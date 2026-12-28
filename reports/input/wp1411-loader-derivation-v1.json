@@ -1,0 +1,139 @@
+{
+  "work_package": "WP-1411",
+  "derivations": [
+    {
+      "source": "scripts/wp1407-timed-ui-pad-stereo.py",
+      "source_sha256": "d3de722f7234dd55de540a9cbecaf016ce314e7665440ebe91ab4cd60ba8391d",
+      "output": "scripts/wp1411-new-game-pad.py",
+      "output_sha256": "d2217dc7996abde062a2596c513085b662e37c87b0f66e2ee6a0d55eb5a41a69",
+      "changes": [
+        {
+          "old": "    assert schedule == [\n        {'at_seconds': 140, 'kind': 'button', 'button': 'b', 'duration_ms': 2000},\n        {'at_seconds': 145, 'kind': 'capture'},\n        {'at_seconds': 147, 'kind': 'host_snapshot', 'name': 'inventory'},\n        {'at_seconds': 150, 'kind': 'button', 'button': 'b', 'duration_ms': 2000},\n        {'at_seconds': 162, 'kind': 'host_snapshot', 'name': 'world-recovery'},\n        {'at_seconds': 240, 'kind': 'finish'},\n    ]\n",
+          "new": "    assert schedule == [{'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 2000}, {'at_seconds': 540, 'kind': 'capture'}, {'at_seconds': 600, 'kind': 'finish'}]\n",
+          "count": 1
+        },
+        {
+          "old": "WP1407",
+          "new": "WP1411",
+          "count": 5
+        },
+        {
+          "old": "XUSB_GAMEPAD_B",
+          "new": "XUSB_GAMEPAD_A",
+          "count": 1
+        },
+        {
+          "old": "Run a fixed menu sequence from host launch time, without reading guest evidence.",
+          "new": "Select ordinary New Game once, then capture the loader outcome without guest reads.",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-controller-new-game-rpcs3-wp1385.ps1",
+      "source_sha256": "298900e68cc38f07caae516f131b6a4690bfa52bd3d8da04427c0df5b7655874",
+      "output": "scripts/run-new-game-loader-rpcs3-wp1411.ps1",
+      "output_sha256": "8457371528d8234f28f2819115b4c31f280482f0319ba44fbb85213feabb36e2",
+      "changes": [
+        {
+          "old": "    $helperArguments += @('--command-directory', ('\"{0}\"' -f $commands), '--observation-stop', ('\"{0}\"' -f $observationStop), '--hold-seconds', ($ObservationSeconds + 120))",
+          "new": "    $helperArguments += @('--command-directory', ('\"{0}\"' -f $commands), '--observation-stop', ('\"{0}\"' -f $observationStop), '--hold-seconds', ($ObservationSeconds + 120))\n    $helperArguments += @('--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')), '--schedule', ('\"{0}\"' -f (Join-Path $root 'tests/fixtures/wp1411-new-game-loader-sequence.json')))",
+          "count": 1
+        },
+        {
+          "old": "prepare_boot_selection_wp1383.py",
+          "new": "prepare_uniform_candidate_selection_wp1408.py",
+          "count": 1
+        },
+        {
+          "old": "1383",
+          "new": "1408",
+          "count": 13
+        },
+        {
+          "old": "1385",
+          "new": "1411",
+          "count": 6
+        },
+        {
+          "old": "(1372|1374|1375|1408)",
+          "new": "(1372|1374|1375|1402|1408)",
+          "count": 4
+        },
+        {
+          "old": "[ValidateRange(600,1200)][int] $ObservationSeconds = 900",
+          "new": "[ValidateRange(660,1200)][int] $ObservationSeconds = 660",
+          "count": 1
+        },
+        {
+          "old": "wp1373-vgamepad-ui.py",
+          "new": "wp1411-new-game-pad.py",
+          "count": 2
+        },
+        {
+          "old": "WP1373_VGAMEPAD_READY",
+          "new": "WP1411_TIMED_PAD_READY",
+          "count": 1
+        },
+        {
+          "old": "WP1373_VGAMEPAD_DONE bootstrap=0 commands=7 captured=1 finished=1",
+          "new": "WP1411_TIMED_PAD_DONE commands=3 finished=1 guest_reads=0",
+          "count": 1
+        },
+        {
+          "old": "    ordinary_name_committed = $tty -match 'WP1054_CHARGEN schema=1 stage=name_committed bytes=1'\n    name_stage_advanced = $tty -match 'WP1054_CHARGEN schema=1 stage=name_stage_advanced creation_stage=1'\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "$checks = [ordered]@{",
+          "new": "$cellTracePath = Join-Path $EvidenceDirectory 'openmw_ps3_w1402_cell_load_trace.txt'\n$cellTrace = if (Test-Path -LiteralPath $cellTracePath) { [IO.File]::ReadAllText($cellTracePath) } else { '' }\n$checks = [ordered]@{",
+          "count": 1
+        },
+        {
+          "old": "    new_game_trace_collected = Test-Path -LiteralPath (Join-Path $EvidenceDirectory 'openmw_ps3_w1375_new_game_trace.txt')",
+          "new": "    new_game_trace_collected = Test-Path -LiteralPath (Join-Path $EvidenceDirectory 'openmw_ps3_w1375_new_game_trace.txt')\n    cell_load_trace_collected = Test-Path -LiteralPath $cellTracePath\n    interior_body_completed = $cellTrace -match ' stage=interior_body_complete '\n    interior_scope_exited = $cellTrace -match ' stage=interior_scope_exit '",
+          "count": 1
+        },
+        {
+          "old": "wp1411-new-game-result.json",
+          "new": "wp1411-new-game-loader-result.json",
+          "count": 1
+        },
+        {
+          "old": "movement_requested=$false; interactive_commands=$true;",
+          "new": "movement_requested=$false; name_input_requested=$false; interactive_commands=$false; timed_commands=$true;",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-weapon-observation-wp1409.ps1",
+      "source_sha256": "78165ee5d5efe99b437193248655838a635d7458ebe0157947170b29887f1938",
+      "output": "scripts/close-new-game-loader-wp1411.ps1",
+      "output_sha256": "a739969e083c29623eda0e7b8aa556bf0c1fbfe5456e0aa9509042ec358fc028",
+      "changes": [
+        {
+          "old": "WP-1409",
+          "new": "WP-1411",
+          "count": 1
+        },
+        {
+          "old": "wp1409-weapon-pad",
+          "new": "wp1411-new-game-pad",
+          "count": 1
+        },
+        {
+          "old": "WP1409_WEAPON_CLOSED",
+          "new": "WP1411_LOADER_CLOSED",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "unchanged_hardware_payload": "artifacts/diagnostics/wp1410-renderer-update-hardware-v1",
+  "native_rebuilt": false,
+  "movement_requested": false,
+  "name_input_requested": false,
+  "observation_scope": "Ordinary menu activation through first interior; full character creation not claimed."
+}

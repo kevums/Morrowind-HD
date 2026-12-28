@@ -1,0 +1,92 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -387,52 +387,16 @@ namespace MWWorld
+         const auto nearbyActor = [&](const MWWorld::Ptr& ptr) {
+             return ptr.getClass().isActor() && distanceSquared(ptr) <= radiusSquared;
+         };
+-        std::vector<osg::Vec3f> nearbyActorPositions;
+-        for (const MWWorld::Ptr& candidate : mToInsert)
+-        {
+-            if (nearbyActor(candidate))
+-                nearbyActorPositions.push_back(candidate.getRefData().getPosition().asVec3());
+-        }
+-        const auto corridorDistanceSquared = [&](const MWWorld::Ptr& ptr) {
+-            const osg::Vec3f point = ptr.getRefData().getPosition().asVec3();
+-            float best = distanceSquared(ptr);
+-            for (const osg::Vec3f& actorPosition : nearbyActorPositions)
+-            {
+-                const float segmentX = actorPosition.x() - position.x();
+-                const float segmentY = actorPosition.y() - position.y();
+-                const float lengthSquared = segmentX * segmentX + segmentY * segmentY;
+-                float factor = 0.0F;
+-                if (lengthSquared > 0.0F)
+-                {
+-                    factor = std::clamp(
+-                        ((point.x() - position.x()) * segmentX
+-                            + (point.y() - position.y()) * segmentY)
+-                            / lengthSquared,
+-                        0.0F, 1.0F);
+-                }
+-                const float offsetX = point.x() - (position.x() + factor * segmentX);
+-                const float offsetY = point.y() - (position.y() + factor * segmentY);
+-                best = std::min(best, offsetX * offsetX + offsetY * offsetY);
+-            }
+-            return best;
+-        };
++        const std::size_t nearbyActors = static_cast<std::size_t>(
++            std::count_if(mToInsert.begin(), mToInsert.end(), nearbyActor));
+         std::stable_sort(mToInsert.begin(), mToInsert.end(),
+             [&](const MWWorld::Ptr& left, const MWWorld::Ptr& right) {
+                 const bool leftActor = nearbyActor(left);
+                 const bool rightActor = nearbyActor(right);
+                 if (leftActor != rightActor)
+                     return leftActor;
+-                const bool leftWithinRadius = distanceSquared(left) <= radiusSquared;
+-                const bool rightWithinRadius = distanceSquared(right) <= radiusSquared;
+-                if (leftWithinRadius != rightWithinRadius)
+-                    return leftWithinRadius;
+-                const float leftCorridor = corridorDistanceSquared(left);
+-                const float rightCorridor = corridorDistanceSquared(right);
+-                if (leftCorridor != rightCorridor)
+-                    return leftCorridor < rightCorridor;
+                 return distanceSquared(left) < distanceSquared(right);
+             });
+-        const std::size_t nearbyActors = nearbyActorPositions.size();
+         const auto firstOutsideRadius = std::find_if(
+             mToInsert.begin(), mToInsert.end(),
+             [&](const MWWorld::Ptr& ptr) { return distanceSquared(ptr) > radiusSquared; });
+@@ -452,27 +416,28 @@ namespace MWWorld
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_INITIAL_REFERENCE_RETAINED schema=1 slot=%u id=%s "
+-                "actor=%u within_radius=%u x=%.3f y=%.3f corridor_distance_squared=%.3f\n",
++                "actor=%u within_radius=%u x=%.3f y=%.3f radial_distance_squared=%.3f\n",
+                 static_cast<unsigned int>(retainedIndex), ps3ReferenceIdText(retainedPtr),
+                 retainedPtr.getClass().isActor() ? 1u : 0u,
+                 distanceSquared(retainedPtr) <= radiusSquared ? 1u : 0u,
+                 static_cast<double>(retainedPosition.x()),
+                 static_cast<double>(retainedPosition.y()),
+-                static_cast<double>(corridorDistanceSquared(retainedPtr)));
++                static_cast<double>(distanceSquared(retainedPtr)));
+         }
+         std::fflush(stdout);
+         const std::size_t deferred = mToInsert.size() - retained;
+         mDeferred.assign(firstDeferred, mToInsert.end());
+         mToInsert.erase(firstDeferred, mToInsert.end());
+         std::printf(
+             "OPENMW_PS3_WP962_REFERENCE_BOUND schema=1 diagnostic=0 radius=%.1f retained=%u "
+             "deferred=%u player_x=%.3f player_y=%.3f\n",
+             static_cast<double>(radius), static_cast<unsigned int>(retained),
+             static_cast<unsigned int>(deferred), static_cast<double>(position.x()),
+             static_cast<double>(position.y()));
+         std::fflush(stdout);
+         std::printf(
+             "OPENMW_PS3_EXTERIOR_INITIAL_REFERENCE_FLOOR schema=1 minimum=%u "
+-            "maximum=%u nearby_actors=%u corridor_priority=1 radial=%u retained=%u promoted=%u capped=%u\n",
++            "maximum=%u nearby_actors=%u corridor_priority=0 radial_priority=1 "
++            "radial=%u retained=%u promoted=%u capped=%u\n",
+             static_cast<unsigned int>(minimumRetained),
+             static_cast<unsigned int>(maximumRetained),
+             static_cast<unsigned int>(nearbyActors),
+-- 
+2.43.0

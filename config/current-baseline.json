@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "owner_confirmed_authoritative_baseline",
+  "selected_on": "2026-09-28",
+  "work_package": "WP1444",
+  "release": "v2.71-traversal-r6",
+  "base_source_commit": "f30a3ce6",
+  "title_id": "OMWP00010",
+  "app_version": "02.71",
+  "package_kind": "standalone-baseline",
+  "package": "artifacts/baseline/wp1444-v2.71-traversal-r6/openmw-ps3-wp1444-v2.71-traversal-r6-baseline.gnpdrm.pkg",
+  "package_bytes": 1154668528,
+  "package_sha256": "6aaaeb45a3e3d72d3ef5fb4d7f4d34150427e880a127da311aea577443c5cdb3",
+  "eboot_sha256": "59f4e81e6c7506b746c0fff49f7d07b5637917166323e390fa76e6ae6bbf568d",
+  "native_identity": "artifacts/diagnostics/wp1444-traversal-nativepack-v19/candidate-identity.json",
+  "native_identity_sha256": "fc288435f4ef0b338668c82b469535c40c800b75594cb782543c7a8db4904011",
+  "source_set": "artifacts/diagnostics/wp1444-traversal-source-v16",
+  "object_set": "artifacts/diagnostics/wp1444-traversal-objects-v16",
+  "fog_set": "artifacts/diagnostics/wp1444-radial-fog-v2",
+  "package_audit": "reports/input/wp1444-traversal-r6-standalone-baseline.json",
+  "update_package": "artifacts/updates/wp1444-v2.71-traversal-r6/openmw-ps3-wp1444-v2.71-traversal-r6-update.gnpdrm.pkg",
+  "update_package_sha256": "641e2feb731cdbce272d36ba85e9e0bc25c07a030e87bce5240d25fbd9571a5b",
+  "prior_installation_required": false,
+  "working_reference": "720p 2D",
+  "known_blockers": [
+    {
+      "mode": "frame-packed 3D",
+      "symptom": "Owner reported failure to boot on original r6.",
+      "evidence": "Owner report on 2026-09-28",
+      "status": "open"
+    }
+  ],
+  "excluded_later_ui_merge": true,
+  "retained_ui": "WP1441 UI/loading resources already present in original r6",
+  "superseded_releases": [
+    {
+      "release": "v2.71-traversal-r6-ui",
+      "status": "owner_reported_hardware_boot_to_black",
+      "report": "reports/input/wp1444-traversal-r6-ui-hardware-rejection.json",
+      "root_cause_established": false
+    }
+  ],
+  "standalone_package_created": true,
+  "standalone_package_rpcs3_tested": false,
+  "full_port_complete": false,
+  "authoritative_release": "wp1444-v2.71-traversal-r6",
+  "owner_confirmation": {
+    "date": "2026-09-28",
+    "statement": "wp1444-v2.71-traversal-r6 is the best working absolute new baseline. note it.",
+    "scope": "Working release accepted by owner as the best baseline for all future work. No new agent-run hardware test performed.",
+    "report": "reports/input/wp1444-r6-owner-baseline-confirmation.json"
+  },
+  "standalone_package_hardware_test_status": "Owner confirms the release works; no independent hardware test was performed by the agent.",
+  "saved_display_preference": {
+    "path": "/dev_hdd0/home/<user-id>/savedata/OPENMWPS3-W1444/INPUTCFG",
+    "survives_game_uninstall": true,
+    "diagnostic_note": "Owner reported 3D enabled before clean reinstall and black screen. Persisted 3D is the leading explanation, not a proven package defect or confirmed root cause."
+  }
+}

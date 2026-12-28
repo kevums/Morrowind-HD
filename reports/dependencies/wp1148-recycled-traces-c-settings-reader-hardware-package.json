@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1148-HARDWARE",
+  "status": "physical_package_ready",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-1147-RECYCLED-TRACES-C-SETTINGS-READER",
+    "report": "reports/dependencies/wp1147-recycled-traces-c-settings-reader.json",
+    "adr": "docs/adr/0307-use-the-c-runtime-for-ps3-settings-files.md",
+    "rpcs3_evidence": "reports/runtime/wp1147-recycled-traces-c-settings-reader-rpcs3-0001",
+    "rpcs3_gate_passed": true,
+    "rpcs3_is_not_physical_proof": true
+  },
+  "package": {
+    "instructions": "docs/wp1148-hardware-c-settings-reader-check.md",
+    "title": "OpenMW PS3 WP1148 C SETTINGS",
+    "version": "01.88",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp1148-v1.88-recycled-traces-c-settings-reader-hardware/openmw-ps3-wp1148-v1.88-recycled-traces-c-settings-reader-hardware-update.gnpdrm.pkg",
+    "bytes": 26476000,
+    "sha256": "cd0b752385fb232f5b4a06723ebfdc4dd8fb189d41a229933af29e272e702b36",
+    "raw_package_sha256": "0d5440cbd45e181df971894d25e21f0e65bdc04765ba135cd0a35043b9b67eea",
+    "payload_manifest_sha256": "1ec160d4e13dadb10e74fafebd2d5a2956f71d750b0e046d1d8790864943f3e1",
+    "param_sfo_sha256": "ab04a4c4d86a36c2358177bf88da7a9d2c8c421d70c4df43a49a7f075f31e48d",
+    "package_verification_sha256": "de8ccd847b9064a8580fdf3e4f02b8a500781af8854cc63397ebb6c44e1625bb",
+    "package_contents_sha256": "0beabd82ab6b4267e39600f4b8744392f79e6d10f8228df4d6708b917eac44a9",
+    "eboot_sha256": "525a901243b763b8a78bb9a68926f9e95accb02089e534e0bb6953203d4b6f68",
+    "config_sha256": "3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3",
+    "files": 385,
+    "directories": 67,
+    "items": 452,
+    "raw_inventory_verified": true,
+    "all_four_iteration_icons_included": true,
+    "bethesda_game_data_included": false,
+    "requires_installed_wp620_owner_content": true,
+    "tes3mp_session_layer_compiled": false,
+    "only_single_player_requested": true
+  },
+  "hardware_boundary": {
+    "wp1146_v1_87_result": "black_then_return_to_xmb",
+    "wp1148_v1_88_result": "pending",
+    "single_player_physical_main_menu": "pending",
+    "single_player_physical_load_to_cabin": "pending",
+    "single_player_broad_world_complete": false,
+    "tes3mp_physical_start_to_visible_world": "open_not_tested_and_parked"
+  },
+  "pause_boundary": {
+    "requested_by_user_after_package_handoff": true,
+    "next_feature_work_started": false,
+    "resume_from": "physical WP1148 v1.88 result"
+  }
+}

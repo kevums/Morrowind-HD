@@ -1,0 +1,82 @@
+{
+  "work_package": "WP-1312",
+  "control": {
+    "source_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f",
+    "exit_code": 1,
+    "cases": {
+      "initial_sparse_slots": true,
+      "unchanged_topology_silent": true,
+      "remove_keeps_other_connection": true,
+      "reconnect_has_fresh_id": false,
+      "removal_names_replacement": true,
+      "query_failure_preserves_topology": true,
+      "64_reconnections_keep_distinct_lifetimes": false,
+      "reinit_has_fresh_id": false
+    }
+  },
+  "candidate": {
+    "source_sha256": "3a9eed64089909572c917f52a0b0eb01ad9c2c88fdf3ad1092d64bcdf0966e6e",
+    "exit_code": 0,
+    "cases": {
+      "initial_sparse_slots": true,
+      "unchanged_topology_silent": true,
+      "remove_keeps_other_connection": true,
+      "reconnect_has_fresh_id": true,
+      "removal_names_replacement": true,
+      "query_failure_preserves_topology": true,
+      "64_reconnections_keep_distinct_lifetimes": true,
+      "reinit_has_fresh_id": true
+    }
+  },
+  "driver_contract_passed": true,
+  "sdl_core_compiled": false,
+  "patch_applied_to_live_source": false,
+  "physical_timeout_recovery_verified": false,
+  "ppu_compile": {
+    "source_sha256": "3a9eed64089909572c917f52a0b0eb01ad9c2c88fdf3ad1092d64bcdf0966e6e",
+    "object_sha256": "bedb5029b4135fc1aa53b98b25709ff3f6d3142d016eabde9ceb7140edbaacaa",
+    "compile_command": [
+      "/home/kevums/.local/ps3dev-gcc13-da9c7f75/ppu/bin/ppu-gcc",
+      "-c",
+      "/tmp/openmw-wp1312-ppu-4qk26k5e/src/joystick/psl1ght/SDL_sysjoystick.c",
+      "-o",
+      "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1312-connection-id-ppu-v1/SDL_sysjoystick.o",
+      "-O2",
+      "-mcpu=cell",
+      "-mhard-float",
+      "-mminimal-toc",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-maltivec",
+      "-fno-strict-aliasing",
+      "-DOPENMW_PS3_EXTERNAL_RSX=1",
+      "-D__PSL1GHT__=1",
+      "-DSDL_BUILD_MAJOR_VERSION=2",
+      "-DSDL_BUILD_MINOR_VERSION=31",
+      "-DSDL_BUILD_MICRO_VERSION=0",
+      "-I/home/kevums/.cache/openmw-ps3/wp1054-sdl2-canonical-name-v2/build-ppu/include",
+      "-I/home/kevums/.cache/openmw-ps3/sdl2-psl1ght-wp1054-source-v2/include",
+      "-I/home/kevums/.cache/openmw-ps3/sdl2-psl1ght-wp1054-source-v2/src/joystick/psl1ght",
+      "-I/home/kevums/.local/ps3dev-gcc13-da9c7f75/ppu/include"
+    ],
+    "live_source_modified": false,
+    "full_sdl_link_tested": false
+  },
+  "evidence_sha256": "05294cc145ff9aa6f40f8652dfa2c0cf81140dbb73daedfb0bd67c6d2c7210bb",
+  "hardware_package_produced": false,
+  "isolated_archive": {
+    "original_sha256": "03775cd2b1e5524d92386353895ed75905e71f9a27169e43dedbb5eb9bc78de7",
+    "candidate_sha256": "7f5b0d1b9a72ff75d7f7c61b03c49390c7d0f0f1170863c81089d8cf1016a6a4",
+    "member_count": 148,
+    "changed_members": [
+      "SDL_sysjoystick.o"
+    ],
+    "candidate_bytes": 2253476,
+    "original_driver_object_sha256": "a4b2245ee18bd0b3bab0246b16cc847ad4c7139bd8d7f8311a9ca6556830d54b",
+    "original_driver_allocator_imported": false,
+    "authoritative_archive_unchanged": true,
+    "dated_wp480_manifest_matches_current_archive": false,
+    "game_linked": false,
+    "runtime_verified": false
+  }
+}

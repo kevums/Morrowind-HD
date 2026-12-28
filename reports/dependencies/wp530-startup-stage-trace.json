@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-530",
+  "status": "startup_trace_linked_rpcs3_static_loader_only_application_main_unobserved",
+  "date": "2026-08-16",
+  "instrumentation": {
+    "overlay": {
+      "path": "overlays/openmw-0.51.0/wp530-startup-stage-trace.patch",
+      "bytes": 394,
+      "sha256": "98498fc8a13da379c26b71935b37e15ace807439bde52abf8a2f1b4efd2a8bda"
+    },
+    "runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp530.ps1",
+      "bytes": 4897,
+      "sha256": "bdbf324341df8badcf4babfb46847b22cf790e7c008accdc78c57ba81b7efa54"
+    },
+    "guest_path": "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt",
+    "record": "OPENMW_PS3_STARTUP_STAGE schema=1 sequence=%u",
+    "write_modes": ["append_file", "stdout"],
+    "stage_order": [
+      {"sequence": 1, "name": "main_entered"},
+      {"sequence": 2, "name": "game_shell_begin"},
+      {"sequence": 3, "name": "pregame_enter"},
+      {"sequence": 4, "name": "pregame_return"},
+      {"sequence": 5, "name": "pregame_ready"},
+      {"sequence": 6, "name": "renderer_handoff"}
+    ],
+    "production_success_marker_unchanged": true,
+    "success_marker": "OPENMW_PS3_GAME_SHELL_BEGIN schema=1 boundary_reset=1",
+    "success_marker_occurs_after_pregame": true,
+    "cell_stage_names_host_decoded": true
+  },
+  "compact_inline_v074": {
+    "debug_elf": {
+      "bytes": 979017880,
+      "sha256": "9284480dddf3d4261f796580ff51f76578693bc4bc15903e4730775a40539b36",
+      "noop_rebuild_sha256": "9284480dddf3d4261f796580ff51f76578693bc4bc15903e4730775a40539b36"
+    },
+    "loadable": {
+      "text_bytes": 53228479,
+      "data_bytes": 2353546,
+      "bss_bytes": 1623096
+    },
+    "elf_text_section_bytes": 39520576,
+    "delta_from_v073": {
+      "debug_elf_bytes": 1392,
+      "loadable_text_bytes": 480,
+      "loadable_data_bytes": 24,
+      "elf_text_section_bytes": 320,
+      "runtime_elf_bytes": 0,
+      "eboot_bytes": 112,
+      "finalized_package_bytes": 128
+    },
+    "rolling_package": {
+      "label": "wp530-v0.74-startup-stage-trace",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 55649112,
+        "sha256": "5b20e37fee167430c801917040c4e68bb2780b41f56e898ca2966119c77c050c"
+      },
+      "eboot": {
+        "bytes": 18335648,
+        "sha256": "a29b5f519c171d4b5bc57b3bac6d77adeb5805b4a0733b553e3f8abf8503802f",
+        "ppu_executable_hash": "PPU-mQQjtTApo3CWR6euAJMezqP8TU0x"
+      },
+      "raw_package": {
+        "bytes": 18337264,
+        "sha256": "ccd24761d96d95c5139a2931033b63709369800cd68647ab640c86a2d387bc7b"
+      },
+      "finalized_package": {
+        "bytes": 18337264,
+        "sha256": "dc1b574bdcf5f7665e719217b4c67b6edda9225f9ce217638936987a95ca6799"
+      }
+    },
+    "linked_symbols": [
+      "OpenMWPS3::GameShell::recordStartupStage(OpenMWPS3::GameShell::StartupStage)",
+      "OpenMWPS3::GameShell::begin()",
+      "OpenMWPS3::Frontend::runNativePreGame()",
+      "OpenMWPS3::Input::updateOpenMwArcDash(float, bool)"
+    ]
+  },
+  "controlled_runs": {
+    "common": {
+      "artifact": "v0.74 exact packaged EBOOT",
+      "decoder": "Interpreter (static)",
+      "timeout_seconds": 180,
+      "continue_past_loader_boundary": true,
+      "loader_boundary_is_success": false,
+      "global_config_sha256": "0805146859f6599ef91386bc27fd213939fd4a8f85cbd3b52d6344af4ab046f0",
+      "config_unchanged": true
+    },
+    "rpcs3_0030": {
+      "version": "0.0.30-16148-f64d6bc6 Alpha | master",
+      "evidence_directory": "reports/runtime/wp530-startup-trace-rpcs3-0030-static-strict",
+      "opd_read_seconds": 1.458566,
+      "loader_boundary_seconds": 8.529622,
+      "loader_boundary_observed": true,
+      "startup_trace_observed": false,
+      "application_main_observed": false,
+      "production_marker_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 181.015
+    },
+    "rpcs3_0042": {
+      "version": "0.0.42-19745-2dc6cf01 Alpha | master",
+      "evidence_directory": "reports/runtime/wp530-startup-trace-rpcs3-0042-static-strict",
+      "opd_read_seconds": 2.365773,
+      "loader_boundary_seconds": 7.581142,
+      "loader_boundary_observed": true,
+      "startup_trace_observed": false,
+      "application_main_observed": false,
+      "production_marker_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 181.118
+    }
+  },
+  "runtime_evidence_sha256": {
+    "wp530-startup-trace-rpcs3-0030-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "RPCS3.log": "31ac0c4601cb7061332d13ab54f27b14a6530e9dac097787edb5265654f783d2",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "9116b0dcb85ad3341db4be00f5b6494cf949277602e4898236e94341b8a80fc9",
+      "result.txt": "b0ac4aa990e5d32ea4c3932d6eb242d3805f39a519d5549288a7ca3de7e6acf4"
+    },
+    "wp530-startup-trace-rpcs3-0042-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "RPCS3.log": "6a7320460bbd194665a985070ab44780953019e4d231597b76f2167f4db7ea60",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "ceffed0d6a6a9b5c187e8e0c3946a5ca7f50ece1964db8f8c7f5d6e5a6b8913f",
+      "result.txt": "71078d1222ebd5e853a3ed31a2ea617d775a5648ee1129f8d846985df37ef031"
+    }
+  },
+  "verification": {
+    "patch_reverse_check_passed": true,
+    "deterministic_noop_rebuild": true,
+    "required_symbols_present": true,
+    "powershell_parser_passed": true,
+    "production_success_gate_preserved": true,
+    "renderer_evidence_tests_passed": 109,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_policy_verified": true,
+    "donor_import_policy_passed": true,
+    "staged_diff_check_passed": true
+  },
+  "evidence_boundary": {
+    "complete_feature_graph_linked": true,
+    "exact_production_self_accepted_by_rpcs3": true,
+    "rpcs3_static_loader_boundary_observed": true,
+    "startup_trace_observed": false,
+    "complete_shell_openmw_main_observed": false,
+    "production_marker_observed": false,
+    "live_game_shell_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false,
+    "absence_of_trace_proves_main_cannot_execute": false
+  },
+  "next_actions": {
+    "physical_console_procedure": "docs/wp530-hardware-startup-stage-check.md",
+    "emulator_engineering_direction": "localize or partition the pre-main PPU runtime and loader path; do not automate the pre-game flow until main entry is observed"
+  }
+}

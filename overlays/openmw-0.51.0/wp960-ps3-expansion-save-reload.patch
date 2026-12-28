@@ -1,0 +1,785 @@
+diff --git a/apps/openmw/mwgui/mapwindow.cpp b/apps/openmw/mwgui/mapwindow.cpp
+index bfedcab..aad0069 100644
+--- a/apps/openmw/mwgui/mapwindow.cpp
++++ b/apps/openmw/mwgui/mapwindow.cpp
+@@ -1,5 +1,12 @@
+ #include "mapwindow.hpp"
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <osg/Texture2D>
+ 
+ #include <MyGUI_Button.h>
+@@ -37,6 +44,34 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    struct Ps3GlobalMapMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3GlobalMapMemory(Ps3GlobalMapMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    bool shouldSkipPs3GlobalMapImageRestore(const ESM::GlobalMap& map)
++    {
++        constexpr std::uint32_t reserveBytes = 8u * 1024u * 1024u;
++        Ps3GlobalMapMemoryInfo info {};
++        const s32 result = queryPs3GlobalMapMemory(&info);
++        const bool skip = result == 0 && info.available < reserveBytes;
++        std::printf(
++            "OPENMW_PS3_GLOBAL_MAP_RESTORE_POLICY schema=1 result=%d available=%u reserve=%u "
++            "skip_image=%u compressed_bytes=%llu markers=%llu\n",
++            static_cast<int>(result), info.available, reserveBytes, static_cast<unsigned>(skip),
++            static_cast<unsigned long long>(map.mImageData.size()),
++            static_cast<unsigned long long>(map.mMarkers.size()));
++        return skip;
++    }
++#endif
+ 
+     constexpr int cellSize = Constants::CellSizeInUnits;
+     constexpr float speed = 1.08f; // the zoom speed, it should be greater than 1
+@@ -1385,7 +1420,12 @@ namespace MWGui
+             ESM::GlobalMap map;
+             map.load(reader);
+ 
++#if defined(__PSL1GHT__)
++            if (!shouldSkipPs3GlobalMapImageRestore(map))
++                mGlobalMapRender->read(map);
++#else
+             mGlobalMapRender->read(map);
++#endif
+ 
+             for (const ESM::GlobalMap::CellId& cellId : map.mMarkers)
+             {
+diff --git a/components/esm3/activespells.cpp b/components/esm3/activespells.cpp
+index 5d63971..f86cd0c 100644
+--- a/components/esm3/activespells.cpp
++++ b/components/esm3/activespells.cpp
+@@ -81,7 +81,7 @@ namespace ESM
+                 if (params.mWorsenings >= 0)
+                 {
+                     esm.writeHNT("WORS", params.mWorsenings);
+-                    esm.writeHNT("TIME", params.mNextWorsening);
++                    params.mNextWorsening.save(esm);
+                 }
+ 
+                 for (auto& effect : params.mEffects)
+diff --git a/components/esm3/cellstate.cpp b/components/esm3/cellstate.cpp
+index 1d4ad79..32311d5 100644
+--- a/components/esm3/cellstate.cpp
++++ b/components/esm3/cellstate.cpp
+@@ -27,7 +27,7 @@ namespace ESM
+ 
+         esm.writeHNT("HFOW", mHasFogOfWar);
+ 
+-        esm.writeHNT("RESP", mLastRespawn);
++        mLastRespawn.save(esm, "RESP");
+     }
+ 
+ }
+diff --git a/components/esm3/creaturestats.cpp b/components/esm3/creaturestats.cpp
+index 73a4660..20857c1 100644
+--- a/components/esm3/creaturestats.cpp
++++ b/components/esm3/creaturestats.cpp
+@@ -194,7 +194,7 @@ namespace ESM
+             esm.writeHNT("GOLD", mGoldPool);
+ 
+         if (mTradeTime.mDay != 0 || mTradeTime.mHour != 0)
+-            esm.writeHNT("TIME", mTradeTime);
++            mTradeTime.save(esm);
+ 
+         int32_t flags = 0;
+         if (mDead)
+@@ -249,7 +249,7 @@ namespace ESM
+             esm.writeHNT("DANM", mDeathAnimation);
+ 
+         if (mTimeOfDeath.mHour != 0 || mTimeOfDeath.mDay != 0)
+-            esm.writeHNT("DTIM", mTimeOfDeath);
++            mTimeOfDeath.save(esm, "DTIM");
+ 
+         mSpells.save(esm);
+         mActiveSpells.save(esm);
+diff --git a/components/esm3/esmwriter.cpp b/components/esm3/esmwriter.cpp
+index 3820137..17b0644 100644
+--- a/components/esm3/esmwriter.cpp
++++ b/components/esm3/esmwriter.cpp
+@@ -46,7 +46,8 @@ namespace ESM
+             void operator()(FormId v) const
+             {
+                 mWriter.writeT(RefIdType::FormId);
+-                mWriter.writeT(v);
++                mWriter.writeT(v.mIndex);
++                mWriter.writeT(v.mContentFile);
+             }
+ 
+             void operator()(GeneratedRefId v) const
+@@ -197,7 +198,7 @@ namespace ESM
+         mStream->seekp(rec.position);
+ 
+         mCounting = false;
+-        write(reinterpret_cast<const char*>(&rec.size), sizeof(uint32_t));
++        writeT(rec.size);
+         mCounting = true;
+ 
+         mStream->seekp(0, std::ios::end);
+@@ -343,7 +344,12 @@ namespace ESM
+     void ESMWriter::writeFormId(const FormId& formId, bool wide, NAME tag)
+     {
+         if (wide)
+-            writeHNT(tag, formId, 8);
++        {
++            startSubRecord(tag);
++            writeT(formId.mIndex);
++            writeT(formId.mContentFile);
++            endRecord(tag);
++        }
+         else
+             writeHNT(tag, formId.toUint32(), 4);
+     }
+diff --git a/components/esm3/esmwriter.hpp b/components/esm3/esmwriter.hpp
+index 96445bc..8b5e791 100644
+--- a/components/esm3/esmwriter.hpp
++++ b/components/esm3/esmwriter.hpp
+@@ -1,10 +1,13 @@
+ #ifndef OPENMW_ESM_WRITER_H
+ #define OPENMW_ESM_WRITER_H
+ 
++#include <array>
+ #include <iosfwd>
+ #include <list>
+ #include <type_traits>
+ 
++#include <components/misc/endianness.hpp>
++
+ #include "components/esm/decompose.hpp"
+ #include "components/esm/esmcommon.hpp"
+ #include "components/esm/refid.hpp"
+@@ -18,6 +21,46 @@ namespace ToUTF8
+ 
+ namespace ESM
+ {
++    template <class T>
++    struct GetWritableArray
++    {
++        using type = void;
++    };
++    template <class T, size_t N>
++    struct GetWritableArray<std::array<T, N>>
++    {
++        using type = T;
++    };
++    template <class T, size_t N>
++    struct GetWritableArray<T[N]>
++    {
++        using type = T;
++    };
++
++    template <class T>
++    inline constexpr bool IsWritable
++        = std::is_arithmetic_v<T> || std::is_enum_v<T> || IsWritable<typename GetWritableArray<T>::type>;
++    template <>
++    inline constexpr bool IsWritable<void> = false;
++
++    template <typename T>
++    void toLittleEndianInplace(T& value)
++    {
++        if constexpr (std::is_arithmetic_v<T>)
++            value = Misc::toLittleEndian(value);
++        else if constexpr (std::is_enum_v<T>)
++        {
++            using Underlying = std::underlying_type_t<T>;
++            value = static_cast<T>(Misc::toLittleEndian(static_cast<Underlying>(value)));
++        }
++        else
++        {
++            static_assert(IsWritable<T>);
++            for (auto& element : value)
++                toLittleEndianInplace(element);
++        }
++    }
++
+ 
+     class ESMWriter
+     {
+@@ -158,21 +201,27 @@ namespace ESM
+         template <typename T>
+         void writeT(const T& data)
+         {
+-            static_assert(!std::is_pointer_v<T>);
+-            write(reinterpret_cast<const char*>(&data), sizeof(T));
++            static_assert(IsWritable<T>);
++            T littleEndian = data;
++            toLittleEndianInplace(littleEndian);
++            write(reinterpret_cast<const char*>(&littleEndian), sizeof(T));
+         }
+ 
+         template <typename T, std::size_t size>
+         void writeT(const T (&data)[size])
+         {
+-            write(reinterpret_cast<const char*>(data), size * sizeof(T));
++            static_assert(IsWritable<T>);
++            for (const T& element : data)
++                writeT(element);
+         }
+ 
+         template <typename T>
+         void writeT(const T& data, size_t size)
+         {
+-            static_assert(!std::is_pointer_v<T>);
+-            write((char*)&data, size);
++            static_assert(IsWritable<T>);
++            T littleEndian = data;
++            toLittleEndianInplace(littleEndian);
++            write(reinterpret_cast<const char*>(&littleEndian), size);
+         }
+ 
+         void startRecord(NAME name, uint32_t flags = 0);
+diff --git a/components/esm3/fogstate.cpp b/components/esm3/fogstate.cpp
+index 8b89c8f..78428a1 100644
+--- a/components/esm3/fogstate.cpp
++++ b/components/esm3/fogstate.cpp
+@@ -90,7 +90,12 @@ namespace ESM
+     {
+         if (interiorCell)
+         {
+-            esm.writeHNT("BOUN", mBounds);
++            esm.startSubRecord("BOUN");
++            esm.writeT(mBounds.mMinX);
++            esm.writeT(mBounds.mMinY);
++            esm.writeT(mBounds.mMaxX);
++            esm.writeT(mBounds.mMaxY);
++            esm.endRecord("BOUN");
+             esm.writeHNT("ANGL", mNorthMarkerAngle);
+             esm.startSubRecord("CNTR");
+             esm.writeT(mCenterX);
+diff --git a/components/esm3/globalmap.cpp b/components/esm3/globalmap.cpp
+index 519111d..a1fb36f 100644
+--- a/components/esm3/globalmap.cpp
++++ b/components/esm3/globalmap.cpp
+@@ -27,7 +27,12 @@ namespace ESM
+ 
+     void GlobalMap::save(ESMWriter& esm) const
+     {
+-        esm.writeHNT("BNDS", mBounds);
++        esm.startSubRecord("BNDS");
++        esm.writeT(mBounds.mMinX);
++        esm.writeT(mBounds.mMaxX);
++        esm.writeT(mBounds.mMinY);
++        esm.writeT(mBounds.mMaxY);
++        esm.endRecord("BNDS");
+ 
+         esm.startSubRecord("DATA");
+         esm.write(mImageData.data(), mImageData.size());
+diff --git a/components/esm3/loadtes3.cpp b/components/esm3/loadtes3.cpp
+index ab7abac..78849ac 100644
+--- a/components/esm3/loadtes3.cpp
++++ b/components/esm3/loadtes3.cpp
+@@ -65,7 +65,7 @@ namespace ESM
+             esm.writeHNT("FORM", mFormatVersion);
+ 
+         esm.startSubRecord("HEDR");
+-        esm.writeT(mData.version);
++        esm.writeT(mData.version.ui);
+         esm.writeT(mData.type);
+         esm.writeMaybeFixedSizeString(mData.author, 32);
+         esm.writeMaybeFixedSizeString(mData.desc, 256);
+diff --git a/components/esm3/projectilestate.cpp b/components/esm3/projectilestate.cpp
+index 3b23ff7..fd0229d 100644
+--- a/components/esm3/projectilestate.cpp
++++ b/components/esm3/projectilestate.cpp
+@@ -9,8 +9,8 @@ namespace ESM
+     void BaseProjectileState::save(ESMWriter& esm) const
+     {
+         esm.writeHNRefId("ID__", mId);
+-        esm.writeHNT("VEC3", mPosition);
+-        esm.writeHNT("QUAT", mOrientation);
++        esm.writeHNT("VEC3", mPosition.mValues);
++        esm.writeHNT("QUAT", mOrientation.mValues);
+         esm.writeFormId(mCaster, true, "ACTO");
+     }
+ 
+@@ -55,7 +55,7 @@ namespace ESM
+         BaseProjectileState::save(esm);
+ 
+         esm.writeHNRefId("BOW_", mBowId);
+-        esm.writeHNT("VEL_", mVelocity);
++        esm.writeHNT("VEL_", mVelocity.mValues);
+         esm.writeHNT("STR_", mAttackStrength);
+     }
+ 
+diff --git a/components/esm3/spellstate.cpp b/components/esm3/spellstate.cpp
+index 39c98e7..8d95d56 100644
+--- a/components/esm3/spellstate.cpp
++++ b/components/esm3/spellstate.cpp
+@@ -101,7 +101,7 @@ namespace ESM
+         for (auto it = mUsedPowers.begin(); it != mUsedPowers.end(); ++it)
+         {
+             esm.writeHNRefId("USED", it->first);
+-            esm.writeHNT("TIME", it->second);
++            it->second.save(esm);
+         }
+ 
+         if (!mSelectedSpell.empty())
+diff --git a/components/esm3/timestamp.cpp b/components/esm3/timestamp.cpp
+index b89c498..c951e42 100644
+--- a/components/esm3/timestamp.cpp
++++ b/components/esm3/timestamp.cpp
+@@ -1,6 +1,7 @@
+ #include "timestamp.hpp"
+ 
+ #include "esmreader.hpp"
++#include "esmwriter.hpp"
+ 
+ namespace ESM
+ {
+@@ -8,4 +9,12 @@ namespace ESM
+     {
+         esm.getHNT(name, mHour, mDay);
+     }
++
++    void TimeStamp::save(ESMWriter& esm, NAME name) const
++    {
++        esm.startSubRecord(name);
++        esm.writeT(mHour);
++        esm.writeT(mDay);
++        esm.endRecord(name);
++    }
+ }
+diff --git a/components/esm3/timestamp.hpp b/components/esm3/timestamp.hpp
+index 3f3ce8a..6ca00f9 100644
+--- a/components/esm3/timestamp.hpp
++++ b/components/esm3/timestamp.hpp
+@@ -8,6 +8,7 @@
+ namespace ESM
+ {
+     class ESMReader;
++    class ESMWriter;
+ 
+     struct TimeStamp
+     {
+@@ -15,6 +16,7 @@ namespace ESM
+         int32_t mDay;
+ 
+         void load(ESMReader& esm, NAME name = "TIME");
++        void save(ESMWriter& esm, NAME name = "TIME") const;
+     };
+ }
+ 
+diff --git a/components/sceneutil/lightmanager.cpp b/components/sceneutil/lightmanager.cpp
+index 845236d..15eef19 100644
+--- a/components/sceneutil/lightmanager.cpp
++++ b/components/sceneutil/lightmanager.cpp
+@@ -825,6 +825,7 @@ namespace SceneUtil
+         getLightIndexMap(frameNum).clear();
+         mLights.clear();
+         mLightsInViewSpace.clear();
++        ++mLightCollectionGeneration;
+ 
+         // Do an occasional cleanup for orphaned lights.
+         for (int i = 0; i < 2; ++i)
+@@ -1070,9 +1071,12 @@ namespace SceneUtil
+ 
+         // Update light list if necessary
+         // This makes sure we don't update it more than once per frame when rendering with multiple cameras
+-        if (mLastFrameNumber != cv->getTraversalNumber())
++        const size_t lightCollectionGeneration = mLightManager->getLightCollectionGeneration();
++        if (mLastFrameNumber != cv->getTraversalNumber()
++            || mLastLightCollectionGeneration != lightCollectionGeneration)
+         {
+             mLastFrameNumber = cv->getTraversalNumber();
++            mLastLightCollectionGeneration = lightCollectionGeneration;
+ 
+             // Get the node bounds in view space
+             // NB: do not node->getBound() * modelView, that would apply the node's transformation twice
+diff --git a/components/sceneutil/lightmanager.hpp b/components/sceneutil/lightmanager.hpp
+index 0b399aa..0346082 100644
+--- a/components/sceneutil/lightmanager.hpp
++++ b/components/sceneutil/lightmanager.hpp
+@@ -240,6 +240,8 @@ namespace SceneUtil
+         const std::vector<LightSourceViewBound>& getLightsInViewSpace(
+             osgUtil::CullVisitor* cv, const osg::RefMatrix* viewMatrix, size_t frameNum);
+ 
++        size_t getLightCollectionGeneration() const { return mLightCollectionGeneration; }
++
+         osg::ref_ptr<osg::StateSet> getLightListStateSet(
+             const LightList& lightList, size_t frameNum, const osg::RefMatrix* viewMatrix);
+ 
+@@ -291,6 +293,9 @@ namespace SceneUtil
+ 
+         std::vector<LightSourceTransform> mLights;
+ 
++        // Changes whenever update traversal replaces storage referenced by LightListCallback.
++        size_t mLightCollectionGeneration = 0;
++
+         using LightSourceViewBoundCollection = std::vector<LightSourceViewBound>;
+         std::map<osg::observer_ptr<osg::Camera>, LightSourceViewBoundCollection> mLightsInViewSpace;
+ 
+@@ -348,6 +353,7 @@ namespace SceneUtil
+         LightListCallback()
+             : mLightManager(nullptr)
+             , mLastFrameNumber(0)
++            , mLastLightCollectionGeneration(0)
+         {
+         }
+         LightListCallback(const LightListCallback& copy, const osg::CopyOp& copyop)
+@@ -355,6 +361,7 @@ namespace SceneUtil
+             , SceneUtil::NodeCallback<LightListCallback, osg::Node*, osgUtil::CullVisitor*>(copy, copyop)
+             , mLightManager(copy.mLightManager)
+             , mLastFrameNumber(0)
++            , mLastLightCollectionGeneration(0)
+             , mIgnoredLightSources(copy.mIgnoredLightSources)
+         {
+         }
+@@ -370,6 +377,7 @@ namespace SceneUtil
+     private:
+         LightManager* mLightManager;
+         size_t mLastFrameNumber;
++        size_t mLastLightCollectionGeneration;
+         LightManager::LightList mLightList;
+         std::set<SceneUtil::LightSource*> mIgnoredLightSources;
+     };
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -1312,6 +1312,10 @@
+         Resource::collectStatistics(*mViewer);
+ 
+     // Start the game
++#if defined(__PSL1GHT__)
++    const bool wp960ExpansionSaveReloadEnabled
++        = std::filesystem::exists("/app_home/openmw/wp960-expansion-save-reload.enabled");
++#endif
+     if (!mSaveGameFile.empty())
+     {
+         mStateManager->loadGame(mSaveGameFile);
+@@ -1335,6 +1339,19 @@
+         mStateManager->newGame(!mNewGame);
+     }
+ 
++#if defined(__PSL1GHT__)
++    if (wp960ExpansionSaveReloadEnabled
++        && mStateManager->getState() == MWState::StateManager::State_Running)
++    {
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=transition_requested "
++            "cell=Mournhold_Temple\n");
++        mWindowManager->executeInConsole("/app_home/openmw/wp960-expansion-transition.txt");
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=transition_complete "
++            "cell=Mournhold_Temple\n");
++    }
++#endif
+ 
+     if (!mStartupScript.empty() && mStateManager->getState() == MWState::StateManager::State_Running)
+     {
+@@ -1348,6 +1365,20 @@
+ #if defined(__PSL1GHT__)
+     bool wp899AutosavePending
+         = std::filesystem::exists("/app_home/openmw/wp899-autosave-mipmap.enabled");
++    enum class Wp960ExpansionSaveReloadPhase
++    {
++        Disabled,
++        SavePending,
++        ReloadPending,
++        ReloadRequested,
++        Complete,
++    };
++    Wp960ExpansionSaveReloadPhase wp960ExpansionSaveReloadPhase
++        = wp960ExpansionSaveReloadEnabled
++        ? Wp960ExpansionSaveReloadPhase::SavePending
++        : Wp960ExpansionSaveReloadPhase::Disabled;
++    unsigned int wp960ExpansionSaveReloadFrame = 0;
++    std::filesystem::path wp960ExpansionSavePath;
+ #endif
+     while (!mViewer->done() && !mStateManager->hasQuitRequest())
+     {
+@@ -1366,6 +1397,79 @@
+             continue;
+         }
+ #if defined(__PSL1GHT__)
++        if (wp960ExpansionSaveReloadPhase == Wp960ExpansionSaveReloadPhase::SavePending
++            && mStateManager->getState() == MWState::StateManager::State_Running)
++        {
++            constexpr std::string_view saveName = "WP960 Expansion Reload";
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=save_requested frame=%u\n",
++                frameNumber);
++            mStateManager->quickSave(std::string(saveName));
++
++            if (MWState::Character* const character = mStateManager->getCurrentCharacter())
++            {
++                for (auto slot = character->begin(); slot != character->end(); ++slot)
++                {
++                    if (slot->mProfile.mDescription != saveName)
++                        continue;
++                    wp960ExpansionSavePath = slot->mPath;
++                    break;
++                }
++            }
++
++            if (wp960ExpansionSavePath.empty()
++                || !std::filesystem::exists(wp960ExpansionSavePath))
++            {
++                std::fprintf(stderr,
++                    "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=error "
++                    "reason=save_slot_missing\n");
++                wp960ExpansionSaveReloadPhase = Wp960ExpansionSaveReloadPhase::Disabled;
++            }
++            else
++            {
++                std::fprintf(stderr,
++                    "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=save_complete "
++                    "frame=%u bytes=%llu\n",
++                    frameNumber, static_cast<unsigned long long>(
++                        std::filesystem::file_size(wp960ExpansionSavePath)));
++                wp960ExpansionSaveReloadFrame = frameNumber;
++                wp960ExpansionSaveReloadPhase = Wp960ExpansionSaveReloadPhase::ReloadPending;
++            }
++        }
++        else if (wp960ExpansionSaveReloadPhase == Wp960ExpansionSaveReloadPhase::ReloadPending
++            && frameNumber > wp960ExpansionSaveReloadFrame
++            && mStateManager->getState() == MWState::StateManager::State_Running)
++        {
++            MWState::Character* const character = mStateManager->getCurrentCharacter();
++            if (character == nullptr)
++            {
++                std::fprintf(stderr,
++                    "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=error "
++                    "reason=character_missing\n");
++                wp960ExpansionSaveReloadPhase = Wp960ExpansionSaveReloadPhase::Disabled;
++            }
++            else
++            {
++                std::fprintf(stderr,
++                    "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=reload_requested "
++                    "frame=%u\n",
++                    frameNumber);
++                mStateManager->requestLoad(character, wp960ExpansionSavePath);
++                wp960ExpansionSaveReloadFrame = frameNumber;
++                wp960ExpansionSaveReloadPhase = Wp960ExpansionSaveReloadPhase::ReloadRequested;
++            }
++        }
++        else if (wp960ExpansionSaveReloadPhase == Wp960ExpansionSaveReloadPhase::ReloadRequested
++            && frameNumber > wp960ExpansionSaveReloadFrame
++            && mStateManager->getState() == MWState::StateManager::State_Running)
++        {
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP960_EXPANSION_SAVE_RELOAD schema=1 stage=reload_complete "
++                "frame=%u\n",
++                frameNumber);
++            wp960ExpansionSaveReloadPhase = Wp960ExpansionSaveReloadPhase::Complete;
++        }
++
+         if (wp899AutosavePending
+             && mStateManager->getState() == MWState::StateManager::State_Running)
+         {
+--- a/apps/openmw/mwstate/statemanagerimp.cpp
++++ b/apps/openmw/mwstate/statemanagerimp.cpp
+@@ -4,6 +4,12 @@
+ 
+ #include <SDL_clipboard.h>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
+ 
+ #include <components/debug/debuglog.hpp>
+ 
+@@ -55,6 +61,62 @@
+ #include <platform/ps3/multiplayer/OpenMwTes3mpRemotePlayers.hpp>
+ #endif
+ 
++namespace
++{
++#if defined(__PSL1GHT__)
++    struct Ps3SaveMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3SaveMemory(Ps3SaveMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    bool shouldSkipPs3SaveScreenshot()
++    {
++        constexpr std::uint32_t reserveBytes = 8u * 1024u * 1024u;
++        Ps3SaveMemoryInfo info {};
++        const s32 result = queryPs3SaveMemory(&info);
++        const bool skip = result == 0 && info.available < reserveBytes;
++        std::printf(
++            "OPENMW_PS3_SAVE_SCREENSHOT_POLICY schema=1 result=%d available=%u reserve=%u skip=%u\n",
++            static_cast<int>(result), info.available, reserveBytes, static_cast<unsigned>(skip));
++        return skip;
++    }
++
++    bool shouldDeferPs3LowMemoryLoad()
++    {
++        constexpr std::uint32_t reserveBytes = 8u * 1024u * 1024u;
++        Ps3SaveMemoryInfo info {};
++        const s32 result = queryPs3SaveMemory(&info);
++        const bool defer = result == 0 && info.available < reserveBytes;
++        std::printf(
++            "OPENMW_PS3_SAVE_LOAD_DEFER_POLICY schema=1 result=%d available=%u reserve=%u defer=%u\n",
++            static_cast<int>(result), info.available, reserveBytes, static_cast<unsigned>(defer));
++        return defer;
++    }
++
++    void reportPs3SaveLoadMemory(
++        bool enabled, const char* stage, std::string_view record, std::size_t offset)
++    {
++        if (!enabled)
++            return;
++
++        Ps3SaveMemoryInfo info {};
++        const s32 result = queryPs3SaveMemory(&info);
++        std::printf(
++            "OPENMW_PS3_SAVE_LOAD_MEMORY schema=1 stage=%s record=%.*s offset=%llu result=%d "
++            "available=%u\n",
++            stage, static_cast<int>(record.size()), record.data(),
++            static_cast<unsigned long long>(offset), static_cast<int>(result), info.available);
++    }
++#endif
++}
++
+ void MWState::StateManager::cleanup(bool force)
+ {
+     if (mState != State_NoGame || force)
+@@ -265,7 +327,12 @@
+         profile.mMaximumHealth = stats.getHealth().getModified();
+ 
+         Log(Debug::Info) << "Making a screenshot for saved game '" << description << "'";
++#if defined(__PSL1GHT__)
++        if (!shouldSkipPs3SaveScreenshot())
++            writeScreenshot(profile.mScreenshot);
++#else
+         writeScreenshot(profile.mScreenshot);
++#endif
+ 
+         if (!slot)
+             slot = character->createSlot(profile);
+@@ -462,6 +529,11 @@
+     {
+         cleanup();
+ 
++#if defined(__PSL1GHT__)
++        const bool wp960LoadTelemetryEnabled
++            = std::filesystem::exists("/app_home/openmw/wp960-expansion-save-reload.enabled");
++        reportPs3SaveLoadMemory(wp960LoadTelemetryEnabled, "cleanup_complete", {}, 0);
++#endif
+ 
+         Log(Debug::Info) << "Reading save file " << filepath.filename();
+ 
+@@ -498,6 +570,11 @@
+             ESM::NAME n = reader.getRecName();
+             reader.getRecHeader();
+ 
++#if defined(__PSL1GHT__)
++            const std::string_view wp960RecordName = n.toStringView();
++            reportPs3SaveLoadMemory(
++                wp960LoadTelemetryEnabled, "record_begin", wp960RecordName, reader.getFileOffset());
++#endif
+ 
+             switch (n.toInt())
+             {
+@@ -599,6 +676,10 @@
+                     Log(Debug::Warning) << "Warning: Ignoring unknown record: " << n.toStringView();
+                     reader.skipRecord();
+             }
++#if defined(__PSL1GHT__)
++            reportPs3SaveLoadMemory(
++                wp960LoadTelemetryEnabled, "record_complete", wp960RecordName, reader.getFileOffset());
++#endif
+             int progressPercent = static_cast<int>(float(reader.getFileOffset()) / total * 100);
+             if (progressPercent > currentPercent)
+             {
+@@ -606,6 +687,10 @@
+                 currentPercent = progressPercent;
+             }
+         }
++#if defined(__PSL1GHT__)
++        reportPs3SaveLoadMemory(
++            wp960LoadTelemetryEnabled, "records_complete", {}, reader.getFileOffset());
++#endif
+         mCharacterManager.setCurrentCharacter(character);
+ 
+         mState = State_Running;
+@@ -616,11 +701,23 @@
+ 
+         MWBase::Environment::get().getWindowManager()->setNewGame(false);
+         MWBase::Environment::get().getWorld()->saveLoaded(reader);
++#if defined(__PSL1GHT__)
++        reportPs3SaveLoadMemory(wp960LoadTelemetryEnabled, "world_save_loaded", {}, reader.getFileOffset());
++#endif
+         actorIdConverter.apply();
+         MWBase::Environment::get().getWorld()->setupPlayer();
++#if defined(__PSL1GHT__)
++        reportPs3SaveLoadMemory(wp960LoadTelemetryEnabled, "player_setup", {}, reader.getFileOffset());
++#endif
+         MWBase::Environment::get().getWorld()->renderPlayer();
++#if defined(__PSL1GHT__)
++        reportPs3SaveLoadMemory(wp960LoadTelemetryEnabled, "player_rendered", {}, reader.getFileOffset());
++#endif
+         MWBase::Environment::get().getWindowManager()->updatePlayer();
+         MWBase::Environment::get().getMechanicsManager()->playerLoaded();
++#if defined(__PSL1GHT__)
++        reportPs3SaveLoadMemory(wp960LoadTelemetryEnabled, "player_loaded", {}, reader.getFileOffset());
++#endif
+         MWBase::Environment::get().getWorld()->toggleVanityMode(false);
+ 
+         if (firstPersonCam != MWBase::Environment::get().getWorld()->isFirstPerson())
+@@ -785,6 +882,15 @@
+ 
+     if (mLoadRequest)
+     {
++#if defined(__PSL1GHT__)
++        if (!mPs3LoadCleanupPrepared && shouldDeferPs3LowMemoryLoad())
++        {
++            cleanup();
++            mPs3LoadCleanupPrepared = true;
++            std::printf("OPENMW_PS3_SAVE_LOAD_DEFER schema=1 stage=cleanup_complete\n");
++            return;
++        }
++#endif
+         MWBase::Environment::get().getWindowManager()->removeGuiMode(MWGui::GM_MainMenu);
+         const Character* character = mLoadRequest->first;
+         // The character may have been deleted after the request was made
+@@ -795,6 +901,9 @@
+             character = getCurrentCharacter();
+         loadGame(character, mLoadRequest->second);
+         mLoadRequest = std::nullopt;
++#if defined(__PSL1GHT__)
++        mPs3LoadCleanupPrepared = false;
++#endif
+     }
+ }
+ 
+--- a/apps/openmw/mwstate/statemanagerimp.hpp
++++ b/apps/openmw/mwstate/statemanagerimp.hpp
+@@ -17,6 +17,9 @@
+         bool mAskLoadRecent;
+         bool mNewGameRequest = false;
+         std::optional<std::pair<const Character*, std::filesystem::path>> mLoadRequest;
++#if defined(__PSL1GHT__)
++        bool mPs3LoadCleanupPrepared = false;
++#endif
+         State mState;
+         CharacterManager mCharacterManager;
+         double mTimePlayed;

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1110",
+  "date": "2026-08-29",
+  "status": "early_opaque_atmosphere_repair_rejected",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "early_two_sided_opaque_pass0_yields_near_black_panorama",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "source": {
+    "checkpoint": "df0729e",
+    "production_renderer_checkpoint": "8ec219a",
+    "stage": "artifacts/diagnostics/wp1110-owned-base-morrowind-atmosphere-opaque-repair-rpcs3-v1",
+    "stage_result_sha256": "85050c448f327d29063a9e3628731f0256001550e3cbb1108235950cb40ac4c8",
+    "payload_manifest_sha256": "e3bb94baef032b563c612d06fae5a53a55d136fc312763c9dd6df6426439e53c",
+    "stage_files": 387,
+    "raw_openmw_sha256": "11285eebb7cce3fa057887875d554bef8a705f15e1ad2bd8dfa4709e6027a738",
+    "linked_elf_sha256": "09815faf1f88ee98d0a5757e2f433f056774ebd6e28c52cc7c30146925e7d454",
+    "eboot_sha256": "af82b04af50eaf639a8498e40a80299e3af0e632709924c6b49e20ac56f4645c",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1110-base-morrowind-atmosphere-opaque-repair-rpcs3-0001",
+    "result_sha256": "1032443e66ef57d375d0fd85172b064e307f0ab40116a9c300c918b7a6dea62c",
+    "tty_sha256": "308c22a960fa15dda6e4febf1d77da0e3da23147f5bfe9963c91c85fc96f8ff4",
+    "formal_verification": "reports/runtime/wp1110-base-morrowind-atmosphere-opaque-repair-rpcs3-0001/atmosphere-opaque-repair-verification.json",
+    "formal_verification_sha256": "5c4e4f3f8b4b3ed0c62823b6e97ae0c287d33b4887d7c8d782978eb3abd0fd59",
+    "formal_checks_passed": 5,
+    "formal_checks_total": 5,
+    "wp1061_gate_passed": true,
+    "wp1110_panorama_gate_passed": true,
+    "returned_to_world_after_race": true,
+    "world_draws": 469,
+    "geometry_uploads": 226,
+    "simulation_fps_average": 35.32825490196078,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "timed_out": false
+  },
+  "repair": {
+    "runtime_marker_count": 1,
+    "release_default": true,
+    "sky_pass": 0,
+    "source_cull_mode": "back",
+    "applied_cull_mode": "none",
+    "source_blend_mode": "alpha",
+    "applied_blend_mode": "disabled",
+    "cloud_pass_affected": false,
+    "non_sky_state_affected": false
+  },
+  "panorama": {
+    "ppm_sha256": "7320de1d9c6da7a26772a5ca47e054bc2f9230eb630e5775ec6688b9b1196d07",
+    "png_sha256": "ef5b07185c7b71dc4aad547147f6b3ac548d5b46236ade26bbaed5d95ae3f2a9",
+    "top_left_rgb": [0, 0, 0],
+    "black_pixels": 921496,
+    "nonblack_pixels": 104,
+    "wp1108_sky_blue_pixels": 0,
+    "wp1109_blank_background_pixels": 0,
+    "terrain_visible": false,
+    "buildings_visible": false,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "world_content_loader_failure": false,
+    "world_geometry_submission_observed": true,
+    "early_opaque_repair_accepted": false,
+    "packet_level_state_is_sufficient": false,
+    "next_work": "Reassert the atmosphere fragment program and two-sided opaque depth state after texture binding immediately before the final pass-0 RSX draw.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "work_package": "WP-1330",
+  "review_scope": "Bounded real-game mono equipped-weapon routing and visibility",
+  "native_audit_sha256": "10272d4448d85b6e0226b384e32ebde50e827adf051c94842f4fff4cc1c872dc",
+  "assessments_sha256": {
+    "reports\\renderer\\wp1330-street-candidate-assessment.json": "4ccef2829478d03105b42f4c3e49bcf69690f7e76e14be8ead0e17bd8e6b5258",
+    "reports\\renderer\\wp1330-hands-candidate-assessment.json": "ea11615a91888fbe57c93596e402f554d55d3d261d28b8fea4f261f7598c4d01"
+  },
+  "captures_sha256": {
+    "reports\\runtime\\wp1330-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "1e41c6a68551514f96403616e32abf87b4f37236e6f79f48110e1cf01a887f22",
+    "reports\\runtime\\wp1330-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "de8817c4c77a6e0edc2c04aee0158571cfb757c8348f246f965183fd9cc56531",
+    "reports\\runtime\\wp1330-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "15d00da4d01ed46052cf852f0b46a27233285478c0bdaaab6535e9922dd2435d",
+    "reports\\runtime\\wp1330-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "415588cf56b475a49f612e061f0c3237a1296753c0bb48a4bec9cbcc025aa05c",
+    "reports\\runtime\\wp1330-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "1ea0704df79c65c9bba04e1b0e07def51e7030bb682a5dc35a027122fc65ec91",
+    "reports\\runtime\\wp1330-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "032efd19486b6415777e7752162979fb9d283e0988dee83a3847ea8032abbbd3"
+  },
+  "fixture_sources_sha256": {
+    "scripts/audit-nearby-stage-wp1330.ps1": "20d0c055b36b22699e3260f7dbfd2be7f803c1311e3a012682860e302ba6c550",
+    "scripts/run-nearby-town-wp1310.ps1": "7b095111daee279cf730baa531307f05b9842efc874d6ff994cb62ad98bd80a2",
+    "scripts/set-nearby-street-fixture-wp1315.ps1": "fa86795923891950da2e418c9c3e1b4f772d2db9a1dbb77ca6b3a7f25de51808",
+    "scripts/wp1310-vgamepad-idle.py": "91ab1de7928a17a358fe5e16e2b072be74f3bd90ba6f0a321b68e9cd7a652556",
+    "tools/assess_first_person_game_wp1330.py": "009e6e36d035600364ec90e2729f410b7a5c426c009ca88f0d7846ec99f6ba5d",
+    "tests/fixtures/wp1330-seyda-neen-street-hands.txt": "05b60ee5a2a2d690423c13dd82940e5dddd90f91ba07a32cb64020238f70862f"
+  },
+  "ordinary_street_routing_passed": true,
+  "equipped_weapon_routing_passed": true,
+  "nonempty_hand_observations": 21,
+  "leaves_per_hand_color_pass": 7,
+  "leaves_per_hand_depth_pass": 7,
+  "visual_review": {
+    "street_later_3": "Buildings, two actors, smoke, terrain and HUD are visible.",
+    "hands_later_1_2_3": "Drawn dagger and hand remain visible with buildings, actors, smoke and HUD; actor poses/positions change across captures.",
+    "reviewer": "Codex image inspection",
+    "single_mono_weapon_visibility_passed": true,
+    "pose_fidelity_validated": false,
+    "hand_animation_validated": false,
+    "close_wall_occlusion_validated": false,
+    "translucent_equipment_validated": false
+  },
+  "residency": {
+    "wp1325_street": 88,
+    "wp1330_street": 94,
+    "wp1330_equipped": 80,
+    "activation_memory_floor_bytes": 8388608,
+    "frame_cost_comparison_confounded": true
+  },
+  "next_work": [
+    "Avoid attachment/clear work for empty hand bins and keep useful late-hand trace capacity.",
+    "Validate actual hand pose/animation and close-wall depth before broader stereo/Move acceptance.",
+    "Continue nearby residency/frame-cost work before distant land."
+  ],
+  "physical_ps3_evidence": false,
+  "frame_rate_targets_proven": false,
+  "hardware_package_promoted": false,
+  "current_hardware_package": "WP1312 v2.37"
+}

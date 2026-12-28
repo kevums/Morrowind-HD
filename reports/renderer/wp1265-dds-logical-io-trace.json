@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1265-DDS-LOGICAL-IO-TRACE",
+  "status": "diagnostic_complete",
+  "source_checkpoint": "3817294",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "archive_reader_behavior_changed": false,
+  "probe_scope": "bounded prefix of shared-BSA DDS stream creation, logical reads/seeks, and underlying readAt calls on the established exterior route",
+  "runtime_evidence": "reports/runtime/wp1265-dds-logical-io-trace-rpcs3-0001",
+  "trace_coverage": {
+    "stream_markers": 256,
+    "stream_trace_capped": true,
+    "logical_operation_markers": 1024,
+    "logical_trace_capped": true,
+    "logical_read_markers": 1024,
+    "logical_seek_markers": 0,
+    "logical_distinct_streams": 278,
+    "logical_max_stream_id": 278,
+    "logical_requested_bytes": 5112704,
+    "logical_returned_bytes": 5112704,
+    "logical_reads_starting_with_buffered_data": 676,
+    "shared_trace_markers": 256,
+    "dds_shared_calls_before_cap": 229,
+    "nif_shared_calls_before_cap": 27,
+    "dds_shared_bytes_before_cap": 1240544,
+    "dds_streams_reached_by_shared_prefix": 157,
+    "fully_captured_dds_stream_prefix": 156,
+    "distant_instances": 108,
+    "fatal_lines": 0
+  },
+  "logical_request_shape": {
+    "streams_start_with_magic_bytes": 278,
+    "magic_request_bytes": 4,
+    "streams_then_reading_header": 278,
+    "header_request_bytes": 124,
+    "logical_reads_per_stream": {
+      "2": 1,
+      "3": 86,
+      "4": 191
+    },
+    "most_common_payload_requests": [
+      { "bytes": 8192, "calls": 66 },
+      { "bytes": 2720, "calls": 54 },
+      { "bytes": 2048, "calls": 45 },
+      { "bytes": 32768, "calls": 41 },
+      { "bytes": 10912, "calls": 40 },
+      { "bytes": 672, "calls": 26 },
+      { "bytes": 4096, "calls": 25 },
+      { "bytes": 16384, "calls": 19 },
+      { "bytes": 5440, "calls": 19 }
+    ],
+    "seeks_observed": 0,
+    "interpretation": "OSG performs sequential magic, header, and payload reads. Seek-aware buffer reuse cannot improve this workload because no logical seek occurs."
+  },
+  "archive_shape_before_trace_cap": {
+    "streams_with_one_archive_call": 96,
+    "streams_with_multiple_archive_calls": 61,
+    "fully_covered_streams": 156,
+    "partially_covered_streams_at_global_cap": 1,
+    "unique_archive_bytes": 1240544,
+    "repeated_archive_bytes": 0,
+    "common_multi_call_patterns": [
+      {
+        "entry_bytes": 11040,
+        "streams": 36,
+        "archive_calls": 2,
+        "call_bytes": [8192, 2848]
+      },
+      {
+        "entry_bytes": 8320,
+        "streams": 11,
+        "archive_calls": 2,
+        "call_bytes": [8192, 128]
+      },
+      {
+        "entry_bytes": 21952,
+        "streams": 7,
+        "archive_calls": 3,
+        "call_kinds": ["refill", "direct", "refill"],
+        "call_bytes": [8192, 8320, 5440]
+      },
+      {
+        "entry_bytes": 43808,
+        "streams": 3,
+        "archive_calls": 3,
+        "call_kinds": ["refill", "direct", "direct"],
+        "call_bytes": [8192, 24704, 10912]
+      }
+    ]
+  },
+  "next_candidate_prediction": {
+    "policy": "For shared DDS entries no larger than 16384 bytes, fill the complete entry into a fixed 16 KiB stream window; retain the exact 8 KiB policy for larger DDS, NIF, and fallback streams.",
+    "sampled_small_multi_call_streams": 47,
+    "predicted_calls_for_same_156_stream_prefix": 180,
+    "control_calls_for_same_prefix": 227,
+    "bytes_for_same_prefix": 1224032,
+    "predicted_call_reduction": 47,
+    "predicted_call_reduction_percent": 20.70,
+    "predicted_archive_byte_change": 0,
+    "additional_transient_stream_object_bytes": 8192,
+    "additional_payload_allocation": false,
+    "full_payload_prebuffer_for_large_dds": false
+  },
+  "runtime_timing_us": {
+    "dds_read_phase": 31316,
+    "image_decode": 34418,
+    "shared_prefix_total": 40838,
+    "shared_prefix_read": 35365
+  },
+  "correctness": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "memory_floor_passed": true,
+    "minimum_available_bytes": 18128896
+  },
+  "finding": "The accepted 8 KiB stream performs no repeated or out-of-entry reads in the sampled prefix, and OSG issues no logical seeks. Blind read-ahead is therefore the wrong optimization. Forty-seven small entries in the same fully captured 156-stream prefix require exactly one avoidable second archive call because their complete 8320- or 11040-byte entry narrowly exceeds 8 KiB. A small-entry-only fixed 16 KiB window can coalesce those calls without changing bytes for larger textures.",
+  "next_action": "build and compare a small-entry-only 16 KiB DDS window while retaining 8 KiB reads for every DDS entry larger than 16 KiB; require same-prefix stream identities, zero byte amplification, preserved renderer correctness, and replicated timing improvement",
+  "native_artifacts": {
+    "raw_sha256": "f784b2f4568a0776ff3bd2a52e710b554dd9cc01ba37a7a7c7dd93374b42b740",
+    "linked_sha256": "f80050e531427bc49605083cb93abb7510999d45992eff9d67c358823743dd4b",
+    "eboot_sha256": "7b7cf8d1addd119b3bc2b59d344c4438db30b56a65bf22a63401e660976c7d94",
+    "opd_size_hex": "280ff8",
+    "payload_manifest_sha256": "d4c828d456561852cbb061a3f24686c3fbeb8ed40a84f05d06259487bc5a3b79"
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "evidence_sha256": {
+    "tty": "17f4fe1fc46cd4ccd03b97be8d5f1c5f776e80a11207847a01cf2e1344b70ec4",
+    "result": "9a65d28896de0841dfc67056062064e3f9b0494fcc70e8846cd56fa47c65d9a3"
+  },
+  "passed": true
+}

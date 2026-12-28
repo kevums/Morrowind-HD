@@ -1,0 +1,28 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -125,5 +125,12 @@ add_library(openmw-lib STATIC
+ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+     target_compile_options(openmw-lib PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
++    # The pinned PS3 libstdc++ archive was built with the single-threaded
++    # shared_ptr lock policy.  Under -Os these filesystem users emit an
++    # out-of-line move constructor for the engine's E2 policy that the
++    # archive does not provide.  Keep only those translation units at the
++    # established -O2 behavior, where the constructor is inlined.
++    set_property(SOURCE mwstate/charactermanager.cpp mwstate/character.cpp
++        APPEND PROPERTY COMPILE_OPTIONS -O2)
+ endif()
+ 
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -629,6 +629,8 @@ add_library(components STATIC ${COMPONENT_FILES})
+ 
+ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+     target_compile_options(components PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
++    set_property(SOURCE files/multidircollection.cpp files/collections.cpp
++        APPEND PROPERTY COMPILE_OPTIONS -O2)
+ endif()
+ 
+ set(OPENMW_SQLITE_LINK_LIBRARIES

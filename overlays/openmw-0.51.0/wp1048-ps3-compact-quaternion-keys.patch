@@ -1,0 +1,53 @@
+diff --git a/components/nif/nifkey.hpp b/components/nif/nifkey.hpp
+index 75e7f5e..16f3fb9 100644
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -120,11 +120,47 @@ namespace Nif
+     };
+ 
+ #if defined(__PSL1GHT__)
++    struct Ps3CompactQuat
++    {
++        float mX;
++        float mY;
++        float mZ;
++        float mW;
++
++        Ps3CompactQuat() = default;
++
++        Ps3CompactQuat(const osg::Quat& value)
++            : mX(static_cast<float>(value.x()))
++            , mY(static_cast<float>(value.y()))
++            , mZ(static_cast<float>(value.z()))
++            , mW(static_cast<float>(value.w()))
++        {
++        }
++
++        Ps3CompactQuat& operator=(const osg::Quat& value)
++        {
++            mX = static_cast<float>(value.x());
++            mY = static_cast<float>(value.y());
++            mZ = static_cast<float>(value.z());
++            mW = static_cast<float>(value.w());
++            return *this;
++        }
++
++        operator osg::Quat() const
++        {
++            return osg::Quat(mX, mY, mZ, mW);
++        }
++    };
++
+     template <>
+     struct KeyT<osg::Quat>
+     {
+-        osg::Quat mValue;
++        Ps3CompactQuat mValue;
+     };
++
++    static_assert(sizeof(Ps3CompactQuat) == 16);
++    static_assert(sizeof(KeyT<osg::Quat>) == 16);
++    static_assert(sizeof(std::pair<float, KeyT<osg::Quat>>) == 20);
+ #endif
+ 
+     template <typename T>

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1033",
+  "date": "2026-08-26",
+  "title": "A8 corrupt-versus-clean environment and timing differential",
+  "status": "accepted_static_audit_delayed_world_entry_candidate_decoder_evidence_defect_exposed",
+  "source_checkpoint": "36bcffb+WP1033",
+  "verification": "reports/runtime/wp1032-cloud-finish-disabled-positive-control-a8-rpcs3-0003/a8-environment-timing-diff-verification.json",
+  "verification_sha256": "0c61f9b77199ef22e553340cb90394b116cd0a3a0cff2cc137ade8ff9476d6b0",
+  "decision": "docs/adr/0212-fix-rpcs3-decoder-evidence-before-a8-timing-experiments.md",
+  "objective": "Find captured environment or timing fields that distinguish the retained corrupt WP1028 run from three clean repeats of the exact same artifact.",
+  "matched_environment": {
+    "same_eboot_and_stage": true,
+    "eboot_sha256": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "stage_result_sha256": "8122a8c18961ed1e36070e6630f517048492a543195276e606cb52a87a4e36dc",
+    "active_config_backup_sha256_each": "3f7abf5bbd7174ab8817dcb06c90f62efce3937f264143997cde2487cc272616",
+    "rpcs3_version_each": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "operating_system_each": "Windows 10 build 22631",
+    "gpu_and_driver_each": "Radeon Pro 580X driver 2.0.283",
+    "renderer_each": "Vulkan",
+    "shader_mode_each": "Async Recompiler with Shader Interpreter",
+    "vsync_each": "Disabled",
+    "on_disk_shader_cache_disabled_each": true,
+    "configuration_difference_found": false,
+    "host_resource_contention_telemetry_captured": false
+  },
+  "decoder_evidence_defect": {
+    "structured_result_claim_each": "Recompiler (LLVM)",
+    "rpcs3_log_proof_each": "Interpreter (static)",
+    "affects_all_four_runs": true,
+    "explains_corrupt_vs_clean_difference": false,
+    "cause": "The WP705 runner changes the active config only when -UsePpuInterpreter is supplied, but otherwise writes the requested default into result metadata without forcing or parsing the active decoder.",
+    "must_fix_before_controlled_timing_test": true
+  },
+  "timing_differential": {
+    "corrupt_native_world_requested_frame": 173,
+    "clean_native_world_requested_frames": [151, 150, 150],
+    "corrupt_native_world_presented_frame": 174,
+    "clean_native_world_presented_frames": [152, 151, 151],
+    "delayed_frames_vs_clean": [22, 23, 23],
+    "draws_per_delayed_pre_world_frame": 21,
+    "geometry_uploads_per_delayed_pre_world_frame": 1,
+    "relation_exact_for_all_three_clean_comparisons": true,
+    "corrupt_elapsed_seconds": 368.167,
+    "clean_elapsed_seconds": [354.698, 363.239, 357.766]
+  },
+  "fixed_frame_submission_phase": {
+    "frame_120_draws_each": [2520, 2520, 2520, 2520],
+    "frame_240_world_draws_corrupt": 477,
+    "frame_240_world_draws_clean": [631, 638, 638],
+    "frame_360_draws_corrupt": 22568,
+    "frame_360_draws_clean": [24493, 24578, 24658],
+    "frame_360_geometry_uploads_corrupt": 17258,
+    "frame_360_geometry_uploads_clean": [19435, 19511, 19675],
+    "candidate": "native_world_entry_frame_and_cumulative_submission_phase",
+    "causal_proof": false
+  },
+  "rejected_discriminators": {
+    "door_readback_buffers": [1, 0, 0, 1],
+    "buffer_parity_distinguishes_failure": false,
+    "rpcs3_configuration_distinguishes_failure": false,
+    "binary_or_content_distinguishes_failure": false
+  },
+  "validation": {
+    "formal_differential_verifier": "13/13 passed",
+    "focused_python_tests": "416/416 passed (WP971-WP1033 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "new_rpcs3_run_required": false,
+    "production_behavior_changed": false
+  },
+  "finding": {
+    "concrete_temporal_candidate_found": true,
+    "decoder_evidence_integrity_fix_required": true,
+    "finish_effect_observable": false,
+    "a8_production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1034",
+    "objective": "Make the active RPCS3 PPU decoder explicit and log-verified for every run, then exercise the exact WP1028 control under separately verified recompiler and interpreter timing conditions.",
+    "decision_boundary": "Trust decoder labels only when parsed from RPCS3.log and use the resulting native-world entry frame and A8 signature to decide whether decoder timing is a useful reproduction control.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1033_hardware_package_created": false,
+    "wp1033_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

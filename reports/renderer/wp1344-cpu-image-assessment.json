@@ -1,0 +1,927 @@
+{
+  "work_package": "WP-1344",
+  "diagnostic_runtime_accepted": true,
+  "image_inventories": [
+    {
+      "schema": 1,
+      "sample": 1,
+      "entries": 129,
+      "non_images": 0,
+      "unique_images": 129,
+      "duplicate_images": 0,
+      "empty_images": 0,
+      "one_ref_images": 0,
+      "multi_ref_images": 129,
+      "logical_bytes": 5708864,
+      "union_bytes": 5708864,
+      "union_spans": 129,
+      "overlapping_images": 0,
+      "truncated": 0,
+      "invalid_spans": 0,
+      "complete": 1,
+      "allocator_bytes_claimed": 0
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "entries": 156,
+      "non_images": 0,
+      "unique_images": 156,
+      "duplicate_images": 0,
+      "empty_images": 0,
+      "one_ref_images": 0,
+      "multi_ref_images": 156,
+      "logical_bytes": 6158504,
+      "union_bytes": 6158504,
+      "union_spans": 156,
+      "overlapping_images": 0,
+      "truncated": 0,
+      "invalid_spans": 0,
+      "complete": 1,
+      "allocator_bytes_claimed": 0
+    }
+  ],
+  "image_census_boundaries": [
+    {
+      "schema": 1,
+      "sample": 1,
+      "residents": 16,
+      "blocked": 0,
+      "kernel_free": 14786560,
+      "arena_before": 143106048,
+      "allocated_before": 143084656,
+      "arena_after": 143106048,
+      "allocated_after": 143084688,
+      "observer_allocated_delta": 32,
+      "policy_changed": 0
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "residents": 72,
+      "blocked": 1,
+      "kernel_free": 8364032,
+      "arena_before": 149491712,
+      "allocated_before": 149367584,
+      "arena_after": 149491712,
+      "allocated_after": 149367616,
+      "observer_allocated_delta": 32,
+      "policy_changed": 0
+    }
+  ],
+  "largest_images": [
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 1,
+      "bytes": 1048576,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 32993,
+      "type": 5121,
+      "mipmaps": 1,
+      "name": "textures/tx_sky_clear.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 2,
+      "bytes": 1048576,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 32993,
+      "type": 5121,
+      "mipmaps": 1,
+      "name": "textures/tx_sky_cloudy.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 3,
+      "bytes": 349504,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 7,
+      "name": "textures/tx_masser_full.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 4,
+      "bytes": 349504,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 7,
+      "name": "textures/tx_stars.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 5,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_mooncircle_full_m.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 6,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_mooncircle_full_s.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 7,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_secunda_full.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "rank": 8,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_stars_mage.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 1,
+      "bytes": 1048576,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 3,
+      "format": 32993,
+      "type": 5121,
+      "mipmaps": 1,
+      "name": "textures/tx_sky_clear.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 2,
+      "bytes": 1048576,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 32993,
+      "type": 5121,
+      "mipmaps": 1,
+      "name": "textures/tx_sky_cloudy.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 3,
+      "bytes": 349504,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 7,
+      "name": "textures/tx_masser_full.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 4,
+      "bytes": 349504,
+      "width": 512,
+      "height": 512,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 7,
+      "name": "textures/tx_stars.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 5,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_mooncircle_full_m.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 6,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_mooncircle_full_s.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 7,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_secunda_full.dds"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "rank": 8,
+      "bytes": 87360,
+      "width": 256,
+      "height": 256,
+      "depth": 1,
+      "references": 2,
+      "format": 33778,
+      "type": 5121,
+      "mipmaps": 6,
+      "name": "textures/tx_stars_mage.dds"
+    }
+  ],
+  "cache_metrics": [
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "BSShader Material Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "BSShader Material Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "BSShader Material Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "BSShader Material Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Blending Rules Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Blending Rules Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Blending Rules Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Blending Rules Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 129,
+      "name": "Image Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Image Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 431,
+      "name": "Image Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 98,
+      "name": "Image Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 2,
+      "name": "Keyframe Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Keyframe Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 13,
+      "name": "Keyframe Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 8,
+      "name": "Keyframe Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 24,
+      "name": "Land Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Land Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 567,
+      "name": "Land Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 543,
+      "name": "Land Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 66,
+      "name": "Nif Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Nif Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 118,
+      "name": "Nif Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 16,
+      "name": "Nif Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 65,
+      "name": "Node Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Node Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 253,
+      "name": "Node Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 152,
+      "name": "Node Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 10,
+      "name": "Shape Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Shape Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 23,
+      "name": "Shape Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 6,
+      "name": "Shape Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Shape Instance Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Shape Instance Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 16,
+      "name": "Shape Instance Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Shape Instance Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 107,
+      "name": "StateSet"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 144,
+      "name": "Terrain Chunk Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Terrain Chunk Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 144,
+      "name": "Terrain Chunk Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Terrain Chunk Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 20,
+      "name": "Terrain Texture Count"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 0,
+      "name": "Terrain Texture Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 418,
+      "name": "Terrain Texture Get"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 398,
+      "name": "Terrain Texture Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 1,
+      "value": 94,
+      "name": "Texture"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "BSShader Material Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "BSShader Material Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "BSShader Material Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "BSShader Material Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Blending Rules Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Blending Rules Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Blending Rules Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Blending Rules Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 156,
+      "name": "Image Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 6,
+      "name": "Image Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 533,
+      "name": "Image Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 167,
+      "name": "Image Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 2,
+      "name": "Keyframe Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Keyframe Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 13,
+      "name": "Keyframe Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 8,
+      "name": "Keyframe Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 9,
+      "name": "Land Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 15,
+      "name": "Land Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 1591,
+      "name": "Land Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 1567,
+      "name": "Land Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 2,
+      "name": "Nif Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 90,
+      "name": "Nif Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 169,
+      "name": "Nif Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 41,
+      "name": "Nif Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 80,
+      "name": "Node Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 11,
+      "name": "Node Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 307,
+      "name": "Node Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 180,
+      "name": "Node Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 33,
+      "name": "Shape Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 2,
+      "name": "Shape Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 74,
+      "name": "Shape Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 32,
+      "name": "Shape Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Shape Instance Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Shape Instance Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 67,
+      "name": "Shape Instance Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Shape Instance Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 135,
+      "name": "StateSet"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 144,
+      "name": "Terrain Chunk Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Terrain Chunk Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 144,
+      "name": "Terrain Chunk Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Terrain Chunk Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 20,
+      "name": "Terrain Texture Count"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 0,
+      "name": "Terrain Texture Expired"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 418,
+      "name": "Terrain Texture Get"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 398,
+      "name": "Terrain Texture Hit"
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "value": 121,
+      "name": "Texture"
+    }
+  ],
+  "metric_counts": [
+    {
+      "schema": 1,
+      "sample": 1,
+      "count": 46,
+      "complete": 1
+    },
+    {
+      "schema": 1,
+      "sample": 2,
+      "count": 46,
+      "complete": 1
+    }
+  ],
+  "engine_timing_records": 256,
+  "scene_checks": {
+    "expected_executable": true,
+    "closed_and_restored": true,
+    "staged_payloads_unchanged": true,
+    "no_fatal_or_enomem": true,
+    "sixteen_primary_samples": true,
+    "same_camera_and_fog": true,
+    "nearby_terrain_water_sky": true,
+    "no_lowering_skips": true,
+    "opaque_snapshot_route_observed": true,
+    "extraction_did_not_abort": true,
+    "later_capture_joins": true
+  },
+  "nonempty_hand_rows": 32,
+  "production_baseline": "WP-1342",
+  "production_baseline_promoted": false,
+  "hardware_package": "WP1343 v2.38",
+  "physical_ps3_evidence": false,
+  "hardware_fps_claimed": false,
+  "interpretation_limits": [
+    "ImageManager cache only; generated maps, other image owners and non-image allocations are outside this inventory.",
+    "Logical pixel address spans include mipmaps and merge aliases; they do not measure allocator overhead or allocation capacity.",
+    "Multiple strong references do not identify which owners retain an image.",
+    "Stats gathering is observational but has temporary allocation and execution cost, reported separately."
+  ],
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1344-cpu-image-routing.json": "a296bfd6701c1c701801cf4f1e7008ed74ba172970a08afa145885485391341d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\effective-config.yml": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\guest-native-world-active.txt": "36997eb67c94f66af910935dfa5b062d1f004ae5e359f9ba36049b81a15420d2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\guest-pregame-session-marker.txt": "ec77e13da77a2a07b7b5df607755ba5c925645bc948ce263668581686c499961",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\idle-pad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\idle-pad.out": "d2b43eac8a9235628924dbc37082caab61593d611d5f24aff0cd8827a6b48794",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1143_installed_runtime_root.txt": "bfee7eebec0faeb6f007a827b3e171ceb4e0fa9d6baf1bae8cd2dd7fdbaff698",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1298_nearby_frame.ppm": "dcfc5c4bf6db56249123e43dd3f9d39415dc308419c4487d846847f0e89f3bea",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1298_nearby_readback.txt": "bc19519b009c25020db3c30c4cd886342d902368c21b3209016ff5c37954f4f4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "2c1a52a676182383e6f6471c6f2c157e7562cb26d9015707a24f210ee4570d2e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_1.txt": "90be7747e8a06584691cc8b918a4df2598ec75147959eba59f40fa7d896047b1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "98ae2154d254c0ada358b9d8254e7ea867aa605125064a8c340f4d1b782faabf",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_2.txt": "8bfd0936004b8aff2677f51bbee6c98d0ad00f5c60507d8a798da723dc6e6957",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "13fea667491ec429e045ef0f542b79ba8a262bb1acfc4bfd8385398f14edde5a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp1324_later_3.txt": "b1cd8801f695f414181e2ec5f68326892f733a64d4c142a230413a0d6e77c13b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp470_entry.txt": "9f090582f09c2f30ec80480eca62c1ead5723a132354f739c35dffd3519add64",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp795_native_world_present_trace.txt": "abadd8a27d4c2864917c4ea4017d2d4fb858d0ab8cf310e4eb6bb70c90ada798",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp800_native_world_draw.txt": "9193639510a59a63e455319cede7430e76eb12f908e5e9a4a46028942d409982",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp800_native_world_frame.ppm": "dbb370291ad56024e23dd4062211f580c14c42809807e3de72dffdaf88df1333",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\openmw_ps3_wp800_native_world_readback.txt": "ed2e05c61165f2b8fb4e68bf32522ead688f56bdd72a5ae933b35eab27763463",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\post-run-payload-audit.json": "45c4c924184e9d65ffef179612d96a004b30b24b6568af89947e3ca5cfa2df9d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\result.json": "a050771c655b80edfb93abe2b34830bbbc860c37e190d7a747d0c011d4d0208d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\result.txt": "33f79db1d5de80cda1a0afd8ce41222b8fc3c56af383e18aa1db29c74017474e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\RPCS3.log": "3ecd8f0233df6444931ec4be5ed8af51baf433055f489f15f8e1a536fd66db9b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\TTY.log": "808c5cf86e312900361334ed227435c8cb0011e735ca48045a73077c72a2f5b7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\virtual-pad-profile.yml": "906fbfc6de6d571a5cd68d91a77a852a540e846f7fef1223de71efe85eeafad1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1344-cpu-image-rpcs3-0001\\wp1310-runner-result.json": "92d20a2bcc456c78c8368b0e4ebc5dcb2db3a1d22f9add751ccbfb3f1e6c98d6",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1344-native-candidate-verification.json": "59150aaa4d8f97395b2f7d7fc683ed4b68978d5d7f75ddb96bb0a26f83bc409f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1344-cpu-image-nativepack-v1\\EBOOT.BIN": "253e2370d3423f253853be38d965ec23133383a36984829e7db36bb2395802a7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1344-cpu-image-rpcs3-v1\\result.json": "d5e77fd61503d1fb8c0619ceb651fd1113ea9306ab0bad564d04bda2d4b27d71",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1342-rgba-copy-rpcs3-v1\\stage\\USRDIR\\config\\openmw\\settings.cfg": "193a5b014960418598532c7af5b8ec312a12dada09e4c9ea1ac58afa8569be92",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1344-cpu-image-rpcs3-v1\\stage\\USRDIR\\config\\openmw\\settings.cfg": "193a5b014960418598532c7af5b8ec312a12dada09e4c9ea1ac58afa8569be92"
+  }
+}

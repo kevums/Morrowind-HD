@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1026",
+  "date": "2026-08-26",
+  "title": "Passive ordinary A8 cloud-boundary capture",
+  "status": "accepted_rpcs3_capture_suppresses_prior_corruption_but_readback_perturbs_localization",
+  "source_checkpoint": "3d8743b+WP1026",
+  "verification": "reports/runtime/wp1026-cloud-passive-a8-rpcs3-0001/cloud-passive-a8-verification.json",
+  "verification_sha256": "a1f333586cccbaa78043254785cdd23d172be41e1b608e475fe548e08b4f50fe",
+  "decision": "docs/adr/0205-treat-passive-a8-readback-as-a-synchronization-perturbation.md",
+  "objective": "Capture immediately before and after the one ordinary production cloud draw on the A8 main display without changing render state or adding a draw.",
+  "diagnostic_boundary": {
+    "ordinary_production_draw": true,
+    "duplicate_draw": false,
+    "render_state_changed": false,
+    "main_display_surface": "A8R8G8B8",
+    "pre_capture": true,
+    "post_capture": true,
+    "capture_width": 1280,
+    "capture_height": 720,
+    "capture_rows_per_band": 199,
+    "capture_bands_per_frame": 4,
+    "transfer_per_band": "rsxSetTransferImage local_to_main",
+    "finish_per_band": "rsxFinish",
+    "observationally_neutral": false,
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "13/13 passed",
+    "focused_python_tests": "360/360 passed (WP971-WP1026 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "rpcs3_gate": "passed",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1026-cloud-passive-a8-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "bb14a9bbcedf435e5306bd9239001898245a69d5fae1b91b7d919f9045583c08",
+    "eboot_bytes": 18741648,
+    "eboot_sha256": "3743bde96c11ef7d7276c1eeae724b8c14aa601be80c6935f45f8c8814d6e4b1",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1026-owned-goty-cloud-passive-a8-rpcs3-v1",
+    "result_sha256": "3834be4e746b29c2121b03057d674f0170d975f30adfdc2a247077533bcf7de0",
+    "payload_manifest_sha256": "84b1206da0e80f1a09f5a902969889dada563f27de3d853ce692c2d5036bb0e6",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "stage_files": 386,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1026-cloud-passive-a8-rpcs3-0001",
+    "elapsed_seconds": 364.67,
+    "result_sha256": "64e6ac833f7ab7685f001376277e5a9e88ba0ee84fb49eacb9e8195c5a735226",
+    "tty_sha256": "b1d2a3ccb4b3b8f7b6e7a5ecfa3e0d5cc4d47236c96ac72090424b33623661b7",
+    "marker_sha256": "1e33f6400a6d049b0ab2fad0569fad78e9e7287e8db5328ec7198bfe9c90b50b",
+    "frame_sha256": "16024b4745aeab1cdc41f57b4cd2ea37a63a5c4fb3642556e079710c660214c9",
+    "pre_ppm_sha256": "ad24d0f5b9563de4f82102bbd403337f0fc0e88d46dceacf0e5b5a5c15166b2b",
+    "post_ppm_sha256": "51e2e41f519ca91d30ce2a540ac7545f7a992de756d0624c088599e081f3cb0d"
+  },
+  "pixel_results": {
+    "pre_to_post": {
+      "changed_pixels": 5344,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 46],
+      "maximum_channel_delta": 1,
+      "mean_absolute_channel_delta": 0.0038657407407407408,
+      "delta_palette": {"0,-1,-1": 5344}
+    },
+    "post_to_final": {
+      "changed_pixels": 728689,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 719],
+      "maximum_channel_delta": 245,
+      "mean_absolute_channel_delta": 109.36819878472222
+    },
+    "wp1025_a8_final_to_wp1026_final": {
+      "changed_pixels": 898428,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 719],
+      "maximum_channel_delta": 251,
+      "mean_absolute_channel_delta": 18.75424189814815
+    },
+    "pre_saturated_primary_pixels": 0,
+    "post_saturated_primary_pixels": 0,
+    "final_saturated_primary_pixels": 0,
+    "pre_high_chroma_pixels": 0,
+    "post_high_chroma_pixels": 0,
+    "final_high_chroma_pixels": 0
+  },
+  "finding": {
+    "ordinary_cloud_draw_changed_only_5344_one_level_pixels": true,
+    "wp1025_corruption_reproduced": false,
+    "ordinary_cloud_draw_localized_as_corruption_source": false,
+    "passive_readback_is_observationally_neutral": false,
+    "synchronization_or_transfer_sensitivity_exposed": true,
+    "a8_production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1027",
+    "objective": "Issue one finish immediately before the ordinary A8 cloud draw without transfer or readback.",
+    "decision_boundary": "If corruption is suppressed, synchronization alone is sufficient; otherwise transfer/readback or cache interaction remains necessary.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1026_hardware_package_created": false,
+    "wp1026_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

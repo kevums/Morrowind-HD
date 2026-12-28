@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-640",
+  "status": "source_integrated_physical_handoff_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_compile_physical_validation_pending",
+  "display_contract": {
+    "mono_profiles": [
+      {
+        "id": "hd_720p60",
+        "surface": [1280, 720],
+        "target_presentations_per_second": 60
+      },
+      {
+        "id": "full_hd_1080p30",
+        "surface": [1920, 1080],
+        "target_presentations_per_second": 30
+      }
+    ],
+    "frame_packed_profile": {
+      "native_resolution": "VIDEO_RESOLUTION_720_3D_FRAME_PACKING",
+      "physical_surface": [1280, 1470],
+      "logical_openmw_surface": [1280, 720],
+      "left_source_viewport": [0, 0, 640, 720],
+      "right_source_viewport": [640, 0, 640, 720],
+      "left_eye_target": [1280, 720],
+      "right_eye_target": [1280, 720],
+      "left_output_rows_inclusive": [0, 719],
+      "blanking_rows_inclusive": [720, 749],
+      "right_output_rows_inclusive": [750, 1469],
+      "target_stereo_pairs_per_second": 30
+    },
+    "unsupported_frame_packed_mode_fails_initialization": true
+  },
+  "native_packet_boundary": {
+    "osg_viewport_captured": true,
+    "osg_scissor_captured": true,
+    "finite_integral_uint16_rectangles_required": true,
+    "viewport_and_scissor_retained_through_resource_lowering": true
+  },
+  "draw_routing": {
+    "exact_half_viewports_required": true,
+    "left_world_packet_targets_left_eye_once": true,
+    "right_world_packet_targets_right_eye_once": true,
+    "scissor_intersected_with_source_eye": true,
+    "scissor_expanded_to_full_eye_width": true,
+    "ambiguous_perspective_viewport_rejected": true,
+    "stereo_culled_fixed_ui_targets_each_eye_once": true,
+    "single_pass_full_viewport_fixed_ui_may_target_both_eyes": true,
+    "backend_eye_translation_added_to_ui": false
+  },
+  "frame_lifecycle": {
+    "eye_color_and_depth_targets_cleared_at_frame_start": true,
+    "eye_targets_composited_once_before_filter": true,
+    "blanking_interval_cleared_black": true,
+    "presentation_filter_runs_on_physical_surface": true,
+    "shadow_surface_transitions_invalidate_eye_binding_cache": true
+  },
+  "openmw_overlay": {
+    "base": "cumulative OpenMW 0.51.0 PS3 overlay baseline",
+    "brute_force_stereo_selected_for_frame_packed": true,
+    "multiview_disabled": true,
+    "custom_view_disabled": true,
+    "custom_eye_resolution_disabled": true,
+    "split_aspect_auto_adjust_disabled": true,
+    "full_viewport_gui_override_disabled_for_native_frame_packing": true,
+    "head_tracking_installed": false,
+    "saved_depth_step_scales_eye_separation": true,
+    "depth_scale_range": [0.0, 2.0],
+    "overlay_apply_check": true
+  },
+  "source_identity": {
+    "stereo_draw_routing_policy": {
+      "path": "platform/ps3/renderer/StereoDrawRoutingPolicy.hpp",
+      "bytes": 5521,
+      "sha256": "538460c45f725193cf04211667aeb3add1c7e3b0c19445b64b75595d3aec79c2"
+    },
+    "native_packet_header_sha256": "ed24fd573574cda5786af24430a1d65e7a717af39b520913c610695174137469",
+    "osg_render_leaf_bridge_sha256": "a991e204eadc6359cf31f44887cd952a6f831d339008e44951033c2e77af8fbf",
+    "osg_resource_sink_sha256": "16b7db09cad0713956a71c9b353ba747a0868912a392e89fe4c0f8ea21dd0f3e",
+    "gameplay_binding_sha256": "4552de6b7e3be7aa1fb725144f9af626351385f94e29346a4bb1d9c8533e20ee",
+    "game_shell_bootstrap_sha256": "2b66a3c4308f586adddbf999e0aded566c255c5d029f7ed482b3c73ada3bf8ca",
+    "rsx_native_world_header_sha256": "d33a8b25a0e6d59be57c24a00e1ec5bd767e118d0146d8d70f79bc0f346c7d9e",
+    "rsx_native_world_source_sha256": "44f3a1370fb8c5b891200836b831c68ff5cad08c47369b283b12c6a5f165cf97",
+    "rsx_render_device_header_sha256": "0817afe7610822452c43a1e4cc7e46020b701ecde00c0250cde7a37c5fbb1eb4",
+    "rsx_render_device_source_sha256": "b3237b25538b6c0eb6b9abff523f3febd493276cb9be8edfb3f4530c1eb77611",
+    "openmw_overlay": {
+      "path": "overlays/openmw-0.51.0/wp640-frame-packed-live-routing.patch",
+      "bytes": 4016,
+      "sha256": "3b44931eb20044fd5e04b78a088860e811186cb1e70255117d3328ff22b25daf"
+    }
+  },
+  "verification": {
+    "host_release_full": {
+      "passed": 20,
+      "failed": 0
+    },
+    "host_release_osg_full": {
+      "passed": 23,
+      "failed": 0
+    },
+    "host_asan_ubsan_full": {
+      "passed": 20,
+      "failed": 0
+    },
+    "renderer_evidence_python": {
+      "passed": 180,
+      "failed": 0
+    },
+    "content_python": {
+      "passed": 22,
+      "failed": 0
+    },
+    "cell_gcc13": {
+      "rsx_runtime_compiled": true,
+      "rsx_probe_linked": true,
+      "rsx_probe_elf_bytes": 2118704,
+      "rsx_probe_elf_sha256": "a882021c6fdb6d6bf5f33b550fbb28d609a6167b29a7fc5ae53f61f2b5f92d14",
+      "patched_openmw_engine_object_compiled": true,
+      "patched_openmw_stereo_manager_object_compiled": true,
+      "configured_source_restored_after_overlay_compile": true
+    }
+  },
+  "physical_evidence": {
+    "provided_wp530_trace": "reports/runtime/wp620-physical-console-content-backed-handoff-20260820/openmw_ps3_wp530_startup_trace.txt",
+    "provided_owner_config": "reports/runtime/wp620-physical-console-content-backed-handoff-20260820/openmw.cfg",
+    "latest_wp530_launch_sequences": [1, 2, 3, 4, 5, 6],
+    "classification": "content_backed_failure_inside_renderer_handoff_before_openmw_engine_start",
+    "specific_failing_operation_identified": false
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+    "bytes": 20738448,
+    "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3",
+    "unchanged": true,
+    "wp625_handoff_trace_pending": true,
+    "wp640_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical HDMI 3D negotiation accepted",
+    "physical stereo image or UI correctness",
+    "stereo comfort certification",
+    "720p60, 1080p30, or 720p stereo-pair performance",
+    "dual Move plus frame-packed stereo performance"
+  ]
+}

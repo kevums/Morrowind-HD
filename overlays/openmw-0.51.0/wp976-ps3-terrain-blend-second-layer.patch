@@ -1,0 +1,54 @@
+diff --git a/components/terrain/material.cpp b/components/terrain/material.cpp
+--- a/components/terrain/material.cpp
++++ b/components/terrain/material.cpp
+@@ -214,6 +214,15 @@ namespace Terrain
+             std::fclose(sentinel);
+             return true;
+         }();
++        static const bool ps3TerrainBlendSecondLayerDiagnostic = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp976-terrain-blend-second-layer.enabled",
++                "rb");
++            if (sentinel == nullptr)
++                return false;
++            std::fclose(sentinel);
++            return true;
++        }();
+ #endif
+ 
+         unsigned int blendmapIndex = 0;
+@@ -222,6 +231,8 @@ namespace Terrain
+             bool firstLayer = (it == layers.begin());
+             const bool firstBlendLayer
+                 = !firstLayer && it == layers.begin() + 1;
++            const bool secondBlendLayer
++                = !firstLayer && it == layers.begin() + 2;
+             bool useBlendMap = !blendmaps.empty();
+ #if defined(__PSL1GHT__)
+             if (firstLayer && ps3TerrainBaseOpaqueDiagnostic)
+@@ -239,9 +250,11 @@ namespace Terrain
+ #if defined(__PSL1GHT__)
+                 stateset->setName(firstLayer
+                     ? "OpenMWPS3TerrainBaseEnvironment"
+-                    : (firstBlendLayer
+-                            && (ps3TerrainBlendContractDiagnostic
+-                                || ps3TerrainBlendNativeDiagnostic)
++                    : ((firstBlendLayer
++                               && (ps3TerrainBlendContractDiagnostic
++                                   || ps3TerrainBlendNativeDiagnostic))
++                            || (secondBlendLayer
++                                && ps3TerrainBlendSecondLayerDiagnostic)
+                             ? "OpenMWPS3TerrainBlendContractEnvironment"
+                             : "OpenMWPS3TerrainBlendEnvironment"));
+                 static const bool routePs3TerrainNatively = [] {
+@@ -289,5 +302,10 @@ namespace Terrain
+                         "other_blend_layers_unchanged=1\n",
+                         ps3TerrainBlendNativeDiagnostic ? 1U : 0U);
++                    std::printf(
++                        "OPENMW_PS3_WP976_TERRAIN_BLEND_SECOND_LAYER_CONFIG "
++                        "schema=1 enabled=%u selected_layer=2 "
++                        "deeper_layers_fail_closed=1\n",
++                        ps3TerrainBlendSecondLayerDiagnostic ? 1U : 0U);
+                     std::fflush(stdout);
+                     reportedPs3TerrainBin = true;
+                 }

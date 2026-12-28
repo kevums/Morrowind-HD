@@ -1,0 +1,255 @@
+#pragma once
+
+#include <cerrno>
+#include <exception>
+#include <system_error>
+#include <utility>
+
+extern "C" {
+#include <sys/mutex.h>
+}
+
+namespace std
+{
+namespace openmw_ps3_mutex_detail
+{
+[[noreturn]] inline void fail(const char* operation, int result)
+{
+    throw system_error(error_code(result < 0 ? -result : result, generic_category()), operation);
+}
+
+inline sys_mutex_t create(bool recursive) noexcept
+{
+    sys_mutex_attr_t attributes{};
+    sysMutexAttrInitialize(attributes);
+    attributes.attr_recursive = recursive ? SYS_MUTEX_ATTR_RECURSIVE : SYS_MUTEX_ATTR_NOT_RECURSIVE;
+    sys_mutex_t result = -1;
+    if (sysMutexCreate(&result, &attributes) != 0)
+        terminate();
+    return result;
+}
+}
+
+class mutex
+{
+public:
+    using native_handle_type = sys_mutex_t;
+
+    mutex() noexcept
+        : mHandle(openmw_ps3_mutex_detail::create(false))
+    {
+    }
+
+    ~mutex() { static_cast<void>(sysMutexDestroy(mHandle)); }
+    mutex(const mutex&) = delete;
+    mutex& operator=(const mutex&) = delete;
+
+    void lock()
+    {
+        const int result = sysMutexLock(mHandle, 0);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysMutexLock", result);
+    }
+
+    bool try_lock() noexcept { return sysMutexTryLock(mHandle) == 0; }
+
+    void unlock()
+    {
+        const int result = sysMutexUnlock(mHandle);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysMutexUnlock", result);
+    }
+
+    native_handle_type native_handle() noexcept { return mHandle; }
+
+private:
+    native_handle_type mHandle;
+};
+
+class recursive_mutex
+{
+public:
+    using native_handle_type = sys_mutex_t;
+
+    recursive_mutex() noexcept
+        : mHandle(openmw_ps3_mutex_detail::create(true))
+    {
+    }
+
+    ~recursive_mutex() { static_cast<void>(sysMutexDestroy(mHandle)); }
+    recursive_mutex(const recursive_mutex&) = delete;
+    recursive_mutex& operator=(const recursive_mutex&) = delete;
+
+    void lock()
+    {
+        const int result = sysMutexLock(mHandle, 0);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysMutexLock(recursive)", result);
+    }
+
+    bool try_lock() noexcept { return sysMutexTryLock(mHandle) == 0; }
+
+    void unlock()
+    {
+        const int result = sysMutexUnlock(mHandle);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysMutexUnlock(recursive)", result);
+    }
+
+    native_handle_type native_handle() noexcept { return mHandle; }
+
+private:
+    native_handle_type mHandle;
+};
+
+struct defer_lock_t
+{
+    explicit defer_lock_t() = default;
+};
+struct try_to_lock_t
+{
+    explicit try_to_lock_t() = default;
+};
+struct adopt_lock_t
+{
+    explicit adopt_lock_t() = default;
+};
+inline constexpr defer_lock_t defer_lock{};
+inline constexpr try_to_lock_t try_to_lock{};
+inline constexpr adopt_lock_t adopt_lock{};
+
+template <class Mutex>
+class lock_guard
+{
+public:
+    using mutex_type = Mutex;
+
+    explicit lock_guard(mutex_type& value)
+        : mMutex(value)
+    {
+        mMutex.lock();
+    }
+
+    lock_guard(mutex_type& value, adopt_lock_t) noexcept
+        : mMutex(value)
+    {
+    }
+
+    ~lock_guard() { mMutex.unlock(); }
+    lock_guard(const lock_guard&) = delete;
+    lock_guard& operator=(const lock_guard&) = delete;
+
+private:
+    mutex_type& mMutex;
+};
+
+template <class Mutex>
+class unique_lock
+{
+public:
+    using mutex_type = Mutex;
+
+    unique_lock() noexcept = default;
+
+    explicit unique_lock(mutex_type& value)
+        : mMutex(&value)
+        , mOwns(true)
+    {
+        mMutex->lock();
+    }
+
+    unique_lock(mutex_type& value, defer_lock_t) noexcept
+        : mMutex(&value)
+    {
+    }
+
+    unique_lock(mutex_type& value, try_to_lock_t)
+        : mMutex(&value)
+        , mOwns(mMutex->try_lock())
+    {
+    }
+
+    unique_lock(mutex_type& value, adopt_lock_t) noexcept
+        : mMutex(&value)
+        , mOwns(true)
+    {
+    }
+
+    unique_lock(unique_lock&& other) noexcept
+        : mMutex(exchange(other.mMutex, nullptr))
+        , mOwns(exchange(other.mOwns, false))
+    {
+    }
+
+    unique_lock& operator=(unique_lock&& other) noexcept
+    {
+        if (this != &other)
+        {
+            if (mOwns)
+                mMutex->unlock();
+            mMutex = exchange(other.mMutex, nullptr);
+            mOwns = exchange(other.mOwns, false);
+        }
+        return *this;
+    }
+
+    ~unique_lock()
+    {
+        if (mOwns)
+            mMutex->unlock();
+    }
+
+    unique_lock(const unique_lock&) = delete;
+    unique_lock& operator=(const unique_lock&) = delete;
+
+    void lock()
+    {
+        if (mMutex == nullptr || mOwns)
+            openmw_ps3_mutex_detail::fail("unique_lock::lock", EDEADLK);
+        mMutex->lock();
+        mOwns = true;
+    }
+
+    bool try_lock()
+    {
+        if (mMutex == nullptr || mOwns)
+            openmw_ps3_mutex_detail::fail("unique_lock::try_lock", EDEADLK);
+        mOwns = mMutex->try_lock();
+        return mOwns;
+    }
+
+    void unlock()
+    {
+        if (mMutex == nullptr || !mOwns)
+            openmw_ps3_mutex_detail::fail("unique_lock::unlock", EPERM);
+        mMutex->unlock();
+        mOwns = false;
+    }
+
+    void swap(unique_lock& other) noexcept
+    {
+        std::swap(mMutex, other.mMutex);
+        std::swap(mOwns, other.mOwns);
+    }
+
+    mutex_type* release() noexcept
+    {
+        mOwns = false;
+        return exchange(mMutex, nullptr);
+    }
+
+    bool owns_lock() const noexcept { return mOwns; }
+    explicit operator bool() const noexcept { return mOwns; }
+    mutex_type* mutex() const noexcept { return mMutex; }
+
+private:
+    mutex_type* mMutex = nullptr;
+    bool mOwns = false;
+};
+
+template <class Mutex>
+void swap(unique_lock<Mutex>& left, unique_lock<Mutex>& right) noexcept
+{
+    left.swap(right);
+}
+}

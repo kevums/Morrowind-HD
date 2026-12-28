@@ -1,0 +1,91 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -36,6 +36,14 @@ namespace NifOsg
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mBoundTextureEntryElements = 0;
++        std::uint32_t mBoundTexturePostPropertyElements = 0;
++        std::uint32_t mBoundTextureZeroEntryNodes = 0;
++        std::uint32_t mBoundTextureOneEntryNodes = 0;
++        std::uint32_t mBoundTextureTwoToFourEntryNodes = 0;
++        std::uint32_t mBoundTextureEntrySpillNodes = 0;
++        std::uint32_t mBoundTexturePostPropertySpillNodes = 0;
++        std::uint32_t mBoundTextureMaxElements = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -672,6 +672,22 @@ namespace NifOsg
+             if (args.mRootNode && Misc::StringUtils::ciEqual(nifNode->mName, "Bounding Box"))
+                 return nullptr;
+ 
++            if (mPs3Timing != nullptr)
++            {
++                const unsigned int count = static_cast<unsigned int>(args.mBoundTextures.size());
++                mPs3Timing->mBoundTextureEntryElements += count;
++                if (count == 0)
++                    ++mPs3Timing->mBoundTextureZeroEntryNodes;
++                else if (count == 1)
++                    ++mPs3Timing->mBoundTextureOneEntryNodes;
++                else if (count <= 4)
++                    ++mPs3Timing->mBoundTextureTwoToFourEntryNodes;
++                else
++                    ++mPs3Timing->mBoundTextureEntrySpillNodes;
++                if (count > mPs3Timing->mBoundTextureMaxElements)
++                    mPs3Timing->mBoundTextureMaxElements = count;
++            }
++
+             osg::ref_ptr<osg::Group> node = createNode(nifNode);
+ 
+             if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
+@@ -799,6 +815,16 @@ namespace NifOsg
+ 
+             applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
+ 
++            if (mPs3Timing != nullptr)
++            {
++                const unsigned int count = static_cast<unsigned int>(args.mBoundTextures.size());
++                mPs3Timing->mBoundTexturePostPropertyElements += count;
++                if (count > 4)
++                    ++mPs3Timing->mBoundTexturePostPropertySpillNodes;
++                if (count > mPs3Timing->mBoundTextureMaxElements)
++                    mPs3Timing->mBoundTextureMaxElements = count;
++            }
++
+             if (nifNode->mRecordType == Nif::RC_NiParticles)
+                 handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
+ 
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -860,7 +860,8 @@ namespace Resource
+                     "nif_cache_lookup_us=%llu nif_vfs_open_us=%llu nif_hash_us=%llu "
+                     "nif_parse_body_us=%llu nif_cache_insert_us=%llu nif_residual_us=%llu records=%u "
+                     "osg_convert_us=%llu image_requests=%u image_hits=%u image_misses=%u "
+-                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u\n",
++                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u "
++                    "bound_texture_profile=%u/%u/%u/%u/%u/%u/%u/%u\n",
+                     ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
+                     static_cast<unsigned int>(normalizedFilename.value().size()),
+                     static_cast<unsigned long long>(ps3NifTotalUs),
+@@ -874,7 +875,15 @@ namespace Resource
+                     ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs),
+-                    ps3NifTiming.mReader.mPrebufferedBytes);
++                    ps3NifTiming.mReader.mPrebufferedBytes,
++                    ps3OsgTiming.mBoundTextureEntryElements,
++                    ps3OsgTiming.mBoundTexturePostPropertyElements,
++                    ps3OsgTiming.mBoundTextureZeroEntryNodes,
++                    ps3OsgTiming.mBoundTextureOneEntryNodes,
++                    ps3OsgTiming.mBoundTextureTwoToFourEntryNodes,
++                    ps3OsgTiming.mBoundTextureEntrySpillNodes,
++                    ps3OsgTiming.mBoundTexturePostPropertySpillNodes,
++                    ps3OsgTiming.mBoundTextureMaxElements);
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs

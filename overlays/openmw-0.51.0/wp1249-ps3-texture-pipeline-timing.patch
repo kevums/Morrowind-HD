@@ -1,0 +1,225 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+index 14018f5..f7a2df0 100644
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -36,6 +36,23 @@ namespace NifOsg
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint64_t mTexturePropertyUs = 0;
++        std::uint64_t mTextureLoopUs = 0;
++        std::uint64_t mTextureAttachUs = 0;
++        std::uint64_t mTextureObjectUs = 0;
++        std::uint64_t mTextureBindUs = 0;
++        std::uint64_t mTextureSemanticLookupUs = 0;
++        std::uint64_t mTextureSemanticBindUs = 0;
++        std::uint64_t mTextureBookkeepingUs = 0;
++        std::uint64_t mTextureClearUs = 0;
++        std::uint64_t mTextureControllersUs = 0;
++        std::uint32_t mTexturePropertyCount = 0;
++        std::uint32_t mTextureLoopIterationCount = 0;
++        std::uint32_t mTextureActiveStageCount = 0;
++        std::uint32_t mTextureAttachCount = 0;
++        std::uint32_t mTextureSemanticLookupCount = 0;
++        std::uint32_t mTextureEmptySourceSkipCount = 0;
++        std::uint32_t mTextureUnhandledStageCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+index 39e248f..65cbd2e 100644
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1108,23 +1108,66 @@ namespace NifOsg
+ #endif
+         }
+ 
+-        static osg::ref_ptr<osg::Texture2D> attachTexture(const std::string& name, osg::ref_ptr<osg::Image> image,
+-            bool wrapS, bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
+-            std::vector<unsigned int>& boundTextures)
++        osg::ref_ptr<osg::Texture2D> attachTexture(const std::string& name, osg::ref_ptr<osg::Image> image, bool wrapS,
++            bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
++            std::vector<unsigned int>& boundTextures) const
+         {
++#if defined(__PSL1GHT__)
++            using Ps3TextureClock = std::chrono::steady_clock;
++            const Ps3TextureClock::time_point ps3TextureStart
++                = mPs3Timing != nullptr ? Ps3TextureClock::now() : Ps3TextureClock::time_point{};
++#endif
+             osg::ref_ptr<osg::Texture2D> texture2d = new osg::Texture2D(image);
+             if (image)
+                 texture2d->setTextureSize(image->s(), image->t());
+             texture2d->setWrap(osg::Texture::WRAP_S, wrapS ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
+             texture2d->setWrap(osg::Texture::WRAP_T, wrapT ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
++#if defined(__PSL1GHT__)
++            const Ps3TextureClock::time_point ps3AfterTextureObject
++                = mPs3Timing != nullptr ? Ps3TextureClock::now() : Ps3TextureClock::time_point{};
++            Ps3TextureClock::time_point ps3AfterTextureBind = ps3AfterTextureObject;
++            Ps3TextureClock::time_point ps3AfterSemanticLookup = ps3AfterTextureObject;
++            Ps3TextureClock::time_point ps3AfterSemanticBind = ps3AfterTextureObject;
++#endif
+             auto texUnit = static_cast<unsigned int>(boundTextures.size());
+             if (stateset)
+             {
+                 stateset->setTextureAttributeAndModes(texUnit, texture2d, osg::StateAttribute::ON);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterTextureBind = Ps3TextureClock::now();
++#endif
+                 osg::ref_ptr<SceneUtil::TextureType> textureType = shareTextureType(name);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterSemanticLookup = Ps3TextureClock::now();
++#endif
+                 stateset->setTextureAttributeAndModes(texUnit, textureType, osg::StateAttribute::ON);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterSemanticBind = Ps3TextureClock::now();
++#endif
+             }
+             boundTextures.emplace_back(uvSet);
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++            {
++                const Ps3TextureClock::time_point ps3TextureEnd = Ps3TextureClock::now();
++                const auto elapsedUs = [](Ps3TextureClock::time_point begin, Ps3TextureClock::time_point end) {
++                    return static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                mPs3Timing->mTextureAttachUs += elapsedUs(ps3TextureStart, ps3TextureEnd);
++                mPs3Timing->mTextureObjectUs += elapsedUs(ps3TextureStart, ps3AfterTextureObject);
++                mPs3Timing->mTextureBindUs += elapsedUs(ps3AfterTextureObject, ps3AfterTextureBind);
++                mPs3Timing->mTextureSemanticLookupUs += elapsedUs(ps3AfterTextureBind, ps3AfterSemanticLookup);
++                mPs3Timing->mTextureSemanticBindUs += elapsedUs(ps3AfterSemanticLookup, ps3AfterSemanticBind);
++                mPs3Timing->mTextureBookkeepingUs += elapsedUs(ps3AfterSemanticBind, ps3TextureEnd);
++                ++mPs3Timing->mTextureAttachCount;
++                if (stateset != nullptr)
++                    ++mPs3Timing->mTextureSemanticLookupCount;
++            }
++#endif
+             return texture2d;
+         }
+ 
+@@ -2105,16 +2148,35 @@ namespace NifOsg
+             osg::StateSet* stateset, SceneUtil::CompositeStateSetUpdater* composite,
+             std::vector<unsigned int>& boundTextures, int animflags) const
+         {
++#if defined(__PSL1GHT__)
++            using Ps3TexturePropertyClock = std::chrono::steady_clock;
++            const Ps3TexturePropertyClock::time_point ps3TexturePropertyStart
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mTexturePropertyCount;
++#endif
+             // overriding a parent NiTexturingProperty, so remove what was previously bound
+             clearBoundTextures(stateset, boundTextures);
++#if defined(__PSL1GHT__)
++            const Ps3TexturePropertyClock::time_point ps3TextureLoopStart
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++#endif
+ 
+             // If this loop is changed such that the base texture isn't guaranteed to end up in texture unit 0, the
+             // shadow casting shader will need to be updated accordingly.
+             for (size_t i = 0; i < texprop->mTextures.size(); ++i)
+             {
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mTextureLoopIterationCount;
++#endif
+                 const Nif::NiTexturingProperty::Texture& tex = texprop->mTextures[i];
+                 if (tex.mEnabled || (i == Nif::NiTexturingProperty::BaseTexture && !texprop->mController.empty()))
+                 {
++#if defined(__PSL1GHT__)
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mTextureActiveStageCount;
++#endif
+                     std::string textureName;
+                     switch (i)
+                     {
+@@ -2142,6 +2204,10 @@ namespace NifOsg
+                             break;
+                         default:
+                         {
++#if defined(__PSL1GHT__)
++                            if (mPs3Timing != nullptr)
++                                ++mPs3Timing->mTextureUnhandledStageCount;
++#endif
+                             Log(Debug::Info) << "Unhandled texture stage " << i << " on shape \"" << nodeName
+                                              << "\" in " << mFilename;
+                             continue;
+@@ -2152,6 +2218,10 @@ namespace NifOsg
+                     {
+                         if (tex.mSourceTexture.empty() && texprop->mController.empty())
+                         {
++#if defined(__PSL1GHT__)
++                            if (mPs3Timing != nullptr)
++                                ++mPs3Timing->mTextureEmptySourceSkipCount;
++#endif
+                             if (i == 0)
+                                 Log(Debug::Warning) << "Base texture is in use but empty on shape \"" << nodeName
+                                                     << "\" in " << mFilename;
+@@ -2180,7 +2250,27 @@ namespace NifOsg
+                     }
+                 }
+             }
++#if defined(__PSL1GHT__)
++            const Ps3TexturePropertyClock::time_point ps3TextureLoopEnd
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++#endif
+             handleTextureControllers(texprop, composite, stateset, animflags);
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++            {
++                const Ps3TexturePropertyClock::time_point ps3TexturePropertyEnd = Ps3TexturePropertyClock::now();
++                const auto elapsedUs = [](Ps3TexturePropertyClock::time_point begin,
++                                           Ps3TexturePropertyClock::time_point end) {
++                    return static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                mPs3Timing->mTexturePropertyUs
++                    += elapsedUs(ps3TexturePropertyStart, ps3TexturePropertyEnd);
++                mPs3Timing->mTextureClearUs += elapsedUs(ps3TexturePropertyStart, ps3TextureLoopStart);
++                mPs3Timing->mTextureLoopUs += elapsedUs(ps3TextureLoopStart, ps3TextureLoopEnd);
++                mPs3Timing->mTextureControllersUs += elapsedUs(ps3TextureLoopEnd, ps3TexturePropertyEnd);
++            }
++#endif
+         }
+
+         static Bgsm::MaterialFilePtr getShaderMaterial(
+@@ -3010,8 +3100,35 @@ namespace NifOsg
+         LoaderImpl impl(file.getFilename(), file.getVersion(), file.getUserVersion(), file.getBethVersion());
+         impl.mMaterialManager = materialManager;
+         impl.mImageManager = imageManager;
+         impl.mPs3Timing = timing;
+-        return impl.load(file);
++        osg::ref_ptr<osg::Node> loaded = impl.load(file);
++#if defined(__PSL1GHT__)
++        if (timing != nullptr)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1249_TEXTURE_PIPELINE schema=1 "
++                "phase_us=%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu "
++                "counts=%u/%u/%u/%u/%u/%u/%u\n",
++                static_cast<unsigned long long>(timing->mTexturePropertyUs),
++                static_cast<unsigned long long>(timing->mTextureLoopUs),
++                static_cast<unsigned long long>(timing->mTextureAttachUs),
++                static_cast<unsigned long long>(timing->mTextureObjectUs),
++                static_cast<unsigned long long>(timing->mTextureBindUs),
++                static_cast<unsigned long long>(timing->mTextureSemanticLookupUs),
++                static_cast<unsigned long long>(timing->mTextureSemanticBindUs),
++                static_cast<unsigned long long>(timing->mTextureBookkeepingUs),
++                static_cast<unsigned long long>(timing->mTextureClearUs),
++                static_cast<unsigned long long>(timing->mTextureControllersUs),
++                timing->mTexturePropertyCount,
++                timing->mTextureLoopIterationCount,
++                timing->mTextureActiveStageCount,
++                timing->mTextureAttachCount,
++                timing->mTextureSemanticLookupCount,
++                timing->mTextureEmptySourceSkipCount,
++                timing->mTextureUnhandledStageCount);
++        }
++#endif
++        return loaded;
+     }
+ 
+     void Loader::loadKf(Nif::FileView kf, SceneUtil::KeyframeHolder& target)

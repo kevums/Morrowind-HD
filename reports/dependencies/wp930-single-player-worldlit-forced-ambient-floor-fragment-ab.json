@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-930",
+  "status": "rpcs3_forced_ambient_floor_prediction_failed",
+  "date": "2026-08-23",
+  "source_checkpoint": "de20a592daa8e7e8ca1e2ce0aae6e68edc50e9ef",
+  "completion_claimed": false,
+  "decision": "docs/adr/0122-split-worldlit-fragment-binding-from-varyings.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_controlled_worldlit_pair": "passed_wp928_visible_magenta",
+    "single_player_rpcs3_worldlit_forced_fog": "failed_wp929_magenta_unchanged",
+    "single_player_rpcs3_worldlit_forced_ambient_floor": "failed_magenta_unchanged",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3_visible_world": "open_never_observed",
+    "tes3mp_physical_ps3_visible_world": "open_never_observed"
+  },
+  "implementation": {
+    "sentinel": "/app_home/openmw/wp930-single-player-world-diagnostic-ambient-floor-fragment.enabled",
+    "known_triangle_replacement": true,
+    "runtime_worldlit_vertex_program": "world_lit_branch_free_primary",
+    "runtime_worldlit_fragment_program": "world_lit",
+    "ui_textured_fragment_selected": false,
+    "vertex_lighting_color": "magenta",
+    "forced_fragment_ambient_floor": [0.0, 1.0, 0.0, 1.0],
+    "expected_color": "white",
+    "texcoord1_dependency": false,
+    "world_lit_source_unchanged": true
+  },
+  "runtime_image": {
+    "cell_rsx_runtime_built": true,
+    "full_openmw_image_linked": true,
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp930-worldlit-forced-ambient-floor-fragment-runtime/openmw-wp930-linked.elf",
+      "bytes": 56699656,
+      "sha256": "687a56bf8e35724e24df947f75b480a08fbf9ffa8c81bcab093f523dfce9514b"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp930-worldlit-forced-ambient-floor-fragment-runtime/EBOOT.BIN",
+      "bytes": 18619056,
+      "sha256": "7431c3fa5087541ca66e1b36559a5f01d0c7737db8ead5b71cd5c9358e7536f3"
+    }
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp930-owned-goty-single-player-worldlit-forced-ambient-floor-fragment-rpcs3",
+    "stage_files": 373,
+    "payload_manifest_sha256": "756edc91af317731523c2962f82dd426de9b93033edb1ea2381dab61e6f85ee5",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp930-owned-goty-single-player-worldlit-forced-ambient-floor-fragment-rpcs3-0001",
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 356.019,
+    "post_session_grace_seconds": 300,
+    "process_alive_after_grace": true,
+    "fatal_lines": 0,
+    "controlled_draws": 7,
+    "controlled_geometry_uploads": 1,
+    "constant_selection_trace_passed": true,
+    "vertex_program_abort_observed": false,
+    "fragment_program_failure_observed": false,
+    "fifo_failure_observed": false,
+    "classification": "worldlit_fragment_ignored_forced_ambient_floor",
+    "gate_passed": false,
+    "present_frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+      "known_triangle_pixels": 28720,
+      "magenta_pixels": 28688,
+      "white_pixels": 0
+    },
+    "comparison_to_wp928": {
+      "classification": "forced_ambient_floor_did_not_replace_exact_triangle",
+      "differing_pixels": 0,
+      "outside_triangle_differing_pixels": 0,
+      "missing_triangle_differing_pixels": 28720
+    }
+  },
+  "verification": {
+    "focused_wp930_python_tests_passed": 11,
+    "focused_wp8_renderer_python_tests_passed": 158,
+    "focused_wp9_renderer_python_tests_passed": 121,
+    "unique_focused_renderer_python_tests_passed": 293,
+    "compiled_host_ctest_passed": 32,
+    "strict_cell_rsx_runtime_build_passed": true,
+    "full_cell_openmw_link_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true
+  },
+  "localization": {
+    "established": [
+      "the forced ambient-floor selection path executed",
+      "the test does not depend on TEXCOORD1 or fog arithmetic",
+      "the predicted fragment-only white color did not reach the framebuffer"
+    ],
+    "not_yet_distinguished": [
+      "production fragment program binding after UI rendering",
+      "RSX-local embedded fragment constant delivery"
+    ],
+    "next_independent_gate": "bind a hard-coded distinct fragment program with no runtime constants"
+  },
+  "tes3mp_server": {
+    "checked_after_wp930_rpcs3": true,
+    "pid": 10988,
+    "responding": true,
+    "preserved": true
+  },
+  "hardware_boundary": {
+    "physical_ps3_evidence": false,
+    "ordinary_single_player_owner_world_visible": false,
+    "tes3mp_physical_world_visible": false,
+    "hardware_test_requested": false,
+    "hardware_package_created": false,
+    "frozen_wp891_target_unchanged": true,
+    "cecha_b_deferred": true
+  }
+}

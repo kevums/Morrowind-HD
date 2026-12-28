@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1191-DISTANT-OBJECT-QUALITY",
+  "decision": "promoted_as_scalable_natural_object_residency",
+  "profiles": {
+    "performance": {"percent": 50, "activation_radius": 2048, "retirement_radius": 2560, "resident_target": 96, "water_ripple_divisor": 4},
+    "balanced": {"percent": 75, "activation_radius": 3072, "retirement_radius": 3584, "resident_target": 124, "water_ripple_divisor": 2},
+    "quality": {"percent": 100, "activation_radius": 4096, "retirement_radius": 4608, "resident_target": 152, "water_ripple_divisor": 1}
+  },
+  "near_mixed_detail_radius": 2048,
+  "far_policy": "natural landmarks only",
+  "far_memory_floor_bytes": 12582912,
+  "accepted_rpcs3_evidence": "reports/runtime/wp1191-distant-object-quality-rpcs3-0007",
+  "runtime": {"direct_save_read": true, "exterior_transition": true, "balanced_quality_marker": true, "balanced_residency_updates": 4, "compact_water_grid": true, "native_world_active": true, "fatal": 0, "passed": true},
+  "hardware_package": {"path": "artifacts/updates/wp1191-v2.05-scalable-distant-objects-save-safe/openmw-ps3-wp1191-v2.05-scalable-distant-objects-save-safe-update.gnpdrm.pkg", "sha256": "17cce3abcc4ad384085bee4403e7efd5d9b69799a9cf4fc52ba249c67a71ffa5", "bytes": 26475808, "title_id": "OMWP00010", "version": "02.05", "files": 394, "existing_save_files_preserved": true, "bethesda_game_data_included": false, "physical_ps3_result": "pending"},
+  "broad_world_complete": false,
+  "physical_profile_performance_pending": true
+}

@@ -1,0 +1,98 @@
+{
+  "work_package": "WP-1369",
+  "closed_and_audited": true,
+  "source_eboot_sha256": "c73df31281ac672cae9f290b5ac61ac5c0ff0b172a7c2df4f2da0cd736224e7e",
+  "decoder": "Interpreter (static)",
+  "groups": {
+    "before_inventory": {
+      "samples": 36,
+      "skipped_transition_samples": 12,
+      "median_engine_us": {
+        "total_us": 248561.5,
+        "rendering_us": 157132.5,
+        "physics_us": 29258.0,
+        "gui_us": 838.5,
+        "input_us": 3585.5,
+        "lua_sync_us": 3885.0
+      },
+      "median_render_us": {
+        "world_callback_us": 116767.5,
+        "shader_dispatch_us": 31604.0,
+        "resource_emit_us": 27866.0,
+        "ui_submit_us": 5787.0,
+        "idle_wait_us": 0.0
+      },
+      "median_ui_cache": {
+        "batches": 88.0,
+        "geometry_uploads": 49.0,
+        "geometry_hits": 39.5,
+        "capacity": 0.0,
+        "texture_uploads": 0.0
+      }
+    },
+    "inventory_open": {
+      "samples": 61,
+      "skipped_transition_samples": 3,
+      "median_engine_us": {
+        "total_us": 191260,
+        "rendering_us": 166733,
+        "physics_us": 72,
+        "gui_us": 803,
+        "input_us": 4195,
+        "lua_sync_us": 2985
+      },
+      "median_render_us": {
+        "world_callback_us": 115303,
+        "shader_dispatch_us": 30807,
+        "resource_emit_us": 26784,
+        "ui_submit_us": 17136,
+        "idle_wait_us": 0
+      },
+      "median_ui_cache": {
+        "batches": 537,
+        "geometry_uploads": 12,
+        "geometry_hits": 230,
+        "capacity": 0,
+        "texture_uploads": 0
+      }
+    },
+    "after_inventory": {
+      "samples": 141,
+      "skipped_transition_samples": 3,
+      "median_engine_us": {
+        "total_us": 186245,
+        "rendering_us": 125625,
+        "physics_us": 28377,
+        "gui_us": 469,
+        "input_us": 2977,
+        "lua_sync_us": 3753
+      },
+      "median_render_us": {
+        "world_callback_us": 91692,
+        "shader_dispatch_us": 24597,
+        "resource_emit_us": 21331,
+        "ui_submit_us": 4849,
+        "idle_wait_us": 0
+      },
+      "median_ui_cache": {
+        "batches": 88.0,
+        "geometry_uploads": 48.5,
+        "geometry_hits": 39.5,
+        "capacity": 0.0,
+        "texture_uploads": 0.0
+      }
+    }
+  },
+  "native_preview_redraws": 3,
+  "overlapping_render_scopes_not_additive": true,
+  "controlled_performance_comparison": false,
+  "hardware_fps_verified": false,
+  "continuous_preview_retry_observed": false,
+  "next_candidate": "Review redundant native UI program/state submission before adding another cache.",
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1368-opaque-preview-visual-review-v2.json": "84b1b8df9295e1d9bba2b738893f2c2984691a5a454ad1acfd31f1e355abbbb7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1368-opaque-preview-rpcs3-0002\\post-run-payload-audit.json": "2c133877628f11f6b3e04ef95a24d2909bf6b406dd8e56a2969b474985be86ba",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1368-opaque-preview-rpcs3-0002\\TTY.log": "f9e09c0b14aa190422833e1733c4520f9629434fec305daaa381c87644d717d4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1368-opaque-preview-rpcs3-0002\\result.json": "145335c08b5fa567f1992e2fbeaf7b9d1a12aef6955feb1a41df877fc5ebe79a"
+  }
+}

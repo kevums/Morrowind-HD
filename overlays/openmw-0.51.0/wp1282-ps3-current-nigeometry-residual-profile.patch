@@ -1,0 +1,212 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -67,6 +67,20 @@ namespace NifOsg
+         std::uint32_t mLargeArrayCount = 0;
+         std::uint64_t mLargeArrayBytes = 0;
+         std::uint64_t mLargeArrayUs = 0;
++        std::uint64_t mGeometryObjectUs = 0;
++        std::uint64_t mGeometryDataUs = 0;
++        std::uint64_t mGeometryPrimitiveUs = 0;
++        std::uint64_t mGeometryArraySectionUs = 0;
++        std::uint64_t mGeometryDrawableUs = 0;
++        std::uint64_t mGeometryPostUs = 0;
++        std::uint64_t mGeometryAttachUs = 0;
++        std::uint32_t mNiGeometryCount = 0;
++        std::uint32_t mBsGeometryCount = 0;
++        std::uint32_t mValidGeometryCount = 0;
++        std::uint32_t mPrimitiveSetCount = 0;
++        std::uint32_t mSkinGeometryCount = 0;
++        std::uint32_t mMorphGeometryCount = 0;
++        std::uint32_t mGeometryAttachCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1664,6 +1664,13 @@ namespace NifOsg
+             if (vertices.empty())
+                 return;
+ 
++            {
++#if defined(__PSL1GHT__)
++                const unsigned int primitiveSetsBefore = geometry->getNumPrimitiveSets();
++                Ps3OsgGraphPhaseTimer primitiveTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryPrimitiveUs : nullptr);
++#endif
++
+             bool hasPartitions = false;
+             if (!niGeometry->mSkin.empty())
+             {
+@@ -1728,6 +1735,18 @@ namespace NifOsg
+                 }
+             }
+ 
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    mPs3Timing->mPrimitiveSetCount += geometry->getNumPrimitiveSets() - primitiveSetsBefore;
++#endif
++            }
++
++            {
++#if defined(__PSL1GHT__)
++                Ps3OsgGraphPhaseTimer arraySectionTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryArraySectionUs : nullptr);
++#endif
++
+             const auto& normals = niGeometryData->mNormals;
+             const auto& colors = niGeometryData->mColors;
+ 
+@@ -1782,6 +1801,13 @@ namespace NifOsg
+ #endif
+             }
+ 
++            }
++
++            {
++#if defined(__PSL1GHT__)
++                Ps3OsgGraphPhaseTimer drawableTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryDrawableUs : nullptr);
++#endif
+             // osg::Material properties are handled here for two reasons:
+             // - if there are no vertex colors, we need to disable colorMode.
+             // - there are 3 "overlapping" nif properties that all affect the osg::Material, handling them
+@@ -1793,6 +1819,7 @@ namespace NifOsg
+             if (!niGeometry->mAlphaProperty.empty())
+                 drawableProps.emplace_back(niGeometry->mAlphaProperty.getPtr());
+             applyDrawableProperties(parentNode, drawableProps, composite, !niGeometryData->mColors.empty(), animflags);
++            }
+         }
+ 
+         void handleNiGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+@@ -1801,19 +1828,47 @@ namespace NifOsg
+         {
+             assert(isTypeNiGeometry(nifNode->mRecordType));
+ 
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mNiGeometryCount;
++            osg::ref_ptr<osg::Geometry> geom;
++            {
++                Ps3OsgGraphPhaseTimer objectTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryObjectUs : nullptr);
++                geom = new osg::Geometry;
++            }
++            {
++                Ps3OsgGraphPhaseTimer dataTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryDataUs : nullptr);
++                handleNiGeometryData(nifNode, parent, geom, parentNode, composite, boundTextures, animflags);
++            }
++#else
+             osg::ref_ptr<osg::Geometry> geom(new osg::Geometry);
+             handleNiGeometryData(nifNode, parent, geom, parentNode, composite, boundTextures, animflags);
++#endif
+             // If the record had no valid geometry data in it, early-out
+             if (geom->empty() || geom->getVertexArray() == nullptr)
+                 return;
+ 
+-            osg::ref_ptr<osg::Drawable> drawable = geom;
++            osg::ref_ptr<osg::Drawable> drawable;
++            {
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mValidGeometryCount;
++                Ps3OsgGraphPhaseTimer postTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryPostUs : nullptr);
++#endif
++            drawable = geom;
+ 
+             auto niGeometry = static_cast<const Nif::NiGeometry*>(nifNode);
+             if (!niGeometry->mSkin.empty())
+             {
+                 osg::ref_ptr<SceneUtil::RigGeometry> rig(new SceneUtil::RigGeometry);
+                 rig->setSourceGeometry(geom);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mSkinGeometryCount;
++#endif
+ 
+                 const Nif::NiSkinInstance* skin = niGeometry->mSkin.getPtr();
+                 const Nif::NiSkinData* data = skin->mData.getPtr();
+@@ -1860,6 +1915,10 @@ namespace NifOsg
+ 
+                     osg::ref_ptr<SceneUtil::MorphGeometry> morphGeom = new SceneUtil::MorphGeometry;
+                     morphGeom->setSourceGeometry(geom);
++#if defined(__PSL1GHT__)
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mMorphGeometryCount;
++#endif
+                     for (unsigned int i = 0; i < morphs.size(); ++i)
+                         morphGeom->addMorphTarget(new osg::Vec3Array(static_cast<unsigned>(morphs[i].mVertices.size()),
+                                                       morphs[i].mVertices.data()),
+@@ -1873,9 +1932,18 @@ namespace NifOsg
+                     break;
+                 }
+             }
++            }
+ 
++            {
++#if defined(__PSL1GHT__)
++                Ps3OsgGraphPhaseTimer attachTimer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryAttachUs : nullptr);
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mGeometryAttachCount;
++#endif
+             drawable->setName(nifNode->mName);
+             parentNode->addChild(drawable);
++            }
+         }
+ 
+         void handleBSGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+@@ -1884,6 +1952,10 @@ namespace NifOsg
+         {
+             assert(isTypeBSGeometry(nifNode->mRecordType));
+ 
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mBsGeometryCount;
++#endif
+             auto bsTriShape = static_cast<const Nif::BSTriShape*>(nifNode);
+             const std::vector<unsigned short>& triangles = bsTriShape->mTriangles;
+             if (triangles.empty())
+@@ -3245,6 +3317,39 @@ namespace NifOsg
+                 static_cast<unsigned long long>(timing->mColorArrayUs), timing->mUvArrayCount,
+                 static_cast<unsigned long long>(timing->mUvArrayBytes),
+                 static_cast<unsigned long long>(timing->mUvArrayUs));
++            const std::uint64_t arrayOverheadUs = timing->mGeometryArraySectionUs > timing->mArrayUs
++                ? timing->mGeometryArraySectionUs - timing->mArrayUs : 0;
++            const std::uint64_t dataAccountedUs
++                = timing->mGeometryPrimitiveUs + timing->mGeometryArraySectionUs + timing->mGeometryDrawableUs;
++            const std::uint64_t dataResidualUs = timing->mGeometryDataUs > dataAccountedUs
++                ? timing->mGeometryDataUs - dataAccountedUs : 0;
++            const std::uint64_t outerAccountedUs = timing->mGeometryObjectUs + timing->mGeometryDataUs
++                + timing->mGeometryPostUs + timing->mGeometryAttachUs;
++            const std::uint64_t outerResidualUs
++                = timing->mGeometryUs > outerAccountedUs ? timing->mGeometryUs - outerAccountedUs : 0;
++            std::printf(
++                "OPENMW_PS3_WP1282_NIGEOMETRY_RESIDUAL_PROFILE schema=1 "
++                "ni=%u bs=%u valid=%u primitive_sets=%u skins=%u morphs=%u attachments=%u "
++                "geometry_us=%llu object_us=%llu data_us=%llu primitive_us=%llu "
++                "array_section_us=%llu array_constructor_us=%llu array_overhead_us=%llu "
++                "drawable_us=%llu data_accounted_us=%llu data_residual_us=%llu "
++                "post_us=%llu attach_us=%llu outer_accounted_us=%llu outer_residual_us=%llu\n",
++                timing->mNiGeometryCount, timing->mBsGeometryCount, timing->mValidGeometryCount,
++                timing->mPrimitiveSetCount, timing->mSkinGeometryCount, timing->mMorphGeometryCount,
++                timing->mGeometryAttachCount, static_cast<unsigned long long>(timing->mGeometryUs),
++                static_cast<unsigned long long>(timing->mGeometryObjectUs),
++                static_cast<unsigned long long>(timing->mGeometryDataUs),
++                static_cast<unsigned long long>(timing->mGeometryPrimitiveUs),
++                static_cast<unsigned long long>(timing->mGeometryArraySectionUs),
++                static_cast<unsigned long long>(timing->mArrayUs),
++                static_cast<unsigned long long>(arrayOverheadUs),
++                static_cast<unsigned long long>(timing->mGeometryDrawableUs),
++                static_cast<unsigned long long>(dataAccountedUs),
++                static_cast<unsigned long long>(dataResidualUs),
++                static_cast<unsigned long long>(timing->mGeometryPostUs),
++                static_cast<unsigned long long>(timing->mGeometryAttachUs),
++                static_cast<unsigned long long>(outerAccountedUs),
++                static_cast<unsigned long long>(outerResidualUs));
+         }
+ #endif
+         return result;

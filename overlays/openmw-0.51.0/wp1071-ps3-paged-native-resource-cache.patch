@@ -1,0 +1,151 @@
+diff --git a/platform/ps3/osg/OsgNativeResourceSink.cpp b/platform/ps3/osg/OsgNativeResourceSink.cpp
+--- a/platform/ps3/osg/OsgNativeResourceSink.cpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.cpp
+@@ -4244,7 +4244,9 @@ namespace OpenMWPS3::OSG
+             static_cast<std::uint32_t>(mGeometryScanLength));
+         for (std::size_t index = 0; index < mGeometryScanLength; ++index)
+         {
+-            GeometryEntry& entry = mGeometry[index];
++            GeometryEntry& entry
++                = mGeometryPages[index / GeometryPageEntries]
++                    [index % GeometryPageEntries];
+             ++mStats.geometryLookupSlots;
+             if (entry.geometry.get() == draw.geometry && entry.primitives.get() == draw.primitives)
+             {
+@@ -4276,9 +4278,25 @@ namespace OpenMWPS3::OSG
+             if (!entry.geometry.valid() && destination == nullptr)
+                 destination = &entry;
+         }
+-        if (destination == nullptr && mGeometryScanLength < mGeometry.size())
++        if (destination == nullptr && mGeometryScanLength < MaxGeometryResidents)
+         {
+-            destination = &mGeometry[mGeometryScanLength++];
++            const std::size_t pageIndex
++                = mGeometryScanLength / GeometryPageEntries;
++            const std::size_t entryIndex
++                = mGeometryScanLength % GeometryPageEntries;
++            try
++            {
++                if (!mGeometryPages[pageIndex])
++                    mGeometryPages[pageIndex]
++                        = std::make_unique<GeometryEntry[]>(GeometryPageEntries);
++            }
++            catch (const std::bad_alloc&)
++            {
++                skip(ResourceLowerStatus::CacheFull);
++                return false;
++            }
++            destination = &mGeometryPages[pageIndex][entryIndex];
++            ++mGeometryScanLength;
+             mStats.geometryLookupMaximumSpan = std::max(
+                 mStats.geometryLookupMaximumSpan,
+                 static_cast<std::uint32_t>(mGeometryScanLength));
+@@ -4353,7 +4371,9 @@ namespace OpenMWPS3::OSG
+             static_cast<std::uint32_t>(mTextureScanLength));
+         for (std::size_t index = 0; index < mTextureScanLength; ++index)
+         {
+-            TextureEntry& entry = mTextures[index];
++            TextureEntry& entry
++                = mTexturePages[index / TexturePageEntries]
++                    [index % TexturePageEntries];
+             ++mStats.textureLookupSlots;
+             if (entry.image.get() == image)
+             {
+@@ -4374,9 +4394,25 @@ namespace OpenMWPS3::OSG
+             if (!entry.image.valid() && destination == nullptr)
+                 destination = &entry;
+         }
+-        if (destination == nullptr && mTextureScanLength < mTextures.size())
++        if (destination == nullptr && mTextureScanLength < MaxTextureResidents)
+         {
+-            destination = &mTextures[mTextureScanLength++];
++            const std::size_t pageIndex
++                = mTextureScanLength / TexturePageEntries;
++            const std::size_t entryIndex
++                = mTextureScanLength % TexturePageEntries;
++            try
++            {
++                if (!mTexturePages[pageIndex])
++                    mTexturePages[pageIndex]
++                        = std::make_unique<TextureEntry[]>(TexturePageEntries);
++            }
++            catch (const std::bad_alloc&)
++            {
++                skip(ResourceLowerStatus::CacheFull);
++                return false;
++            }
++            destination = &mTexturePages[pageIndex][entryIndex];
++            ++mTextureScanLength;
+             mStats.textureLookupMaximumSpan = std::max(
+                 mStats.textureLookupMaximumSpan,
+                 static_cast<std::uint32_t>(mTextureScanLength));
+@@ -4577,19 +4613,27 @@ namespace OpenMWPS3::OSG
+     {
+         for (std::size_t index = 0; index < mGeometryScanLength; ++index)
+         {
+-            GeometryEntry& entry = mGeometry[index];
++            GeometryEntry& entry
++                = mGeometryPages[index / GeometryPageEntries]
++                    [index % GeometryPageEntries];
+             if (entry.handle != InvalidNativeResource)
+                 mBackend.releaseGeometry(entry.handle);
+             entry = {};
+         }
++        for (auto& page : mGeometryPages)
++            page.reset();
+         mGeometryScanLength = 0;
+         for (std::size_t index = 0; index < mTextureScanLength; ++index)
+         {
+-            TextureEntry& entry = mTextures[index];
++            TextureEntry& entry
++                = mTexturePages[index / TexturePageEntries]
++                    [index % TexturePageEntries];
+             if (entry.handle != InvalidNativeResource)
+                 mBackend.releaseTexture(entry.handle);
+             entry = {};
+         }
++        for (auto& page : mTexturePages)
++            page.reset();
+         mTextureScanLength = 0;
+         if (mDiagnosticTexture != InvalidNativeResource)
+             mBackend.releaseTexture(mDiagnosticTexture);
+diff --git a/platform/ps3/osg/OsgNativeResourceSink.hpp b/platform/ps3/osg/OsgNativeResourceSink.hpp
+--- a/platform/ps3/osg/OsgNativeResourceSink.hpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.hpp
+@@ -3,6 +3,7 @@
+ #include <array>
+ #include <cstddef>
+ #include <cstdint>
++#include <memory>
+ #include <span>
+ #include <vector>
+ 
+@@ -141,6 +142,12 @@ namespace OpenMWPS3::OSG
+     public:
+         static constexpr std::size_t MaxGeometryResidents = 4096;
+         static constexpr std::size_t MaxTextureResidents = 2048;
++        static constexpr std::size_t GeometryPageEntries = 128;
++        static constexpr std::size_t TexturePageEntries = 128;
++        static constexpr std::size_t GeometryPageCount
++            = MaxGeometryResidents / GeometryPageEntries;
++        static constexpr std::size_t TexturePageCount
++            = MaxTextureResidents / TexturePageEntries;
+ 
+         OsgNativeResourceSink(NativeResourceBackend& backend, NativeResourceBudget budget,
+             bool resolveFrameTextures = true)
+@@ -216,8 +223,13 @@ namespace OpenMWPS3::OSG
+         NativeResourceBackend& mBackend;
+         NativeResourceBudget mBudget;
+         bool mResolveFrameTextures = true;
+-        std::array<GeometryEntry, MaxGeometryResidents> mGeometry {};
+-        std::array<TextureEntry, MaxTextureResidents> mTextures {};
++        // Keep the full cache limits without paying for every empty entry at
++        // native-world startup. Fixed-size pages make growth deterministic,
++        // preserve entry addresses, and allocate only the populated prefix.
++        std::array<std::unique_ptr<GeometryEntry[]>, GeometryPageCount>
++            mGeometryPages {};
++        std::array<std::unique_ptr<TextureEntry[]>, TexturePageCount>
++            mTexturePages {};
+         std::size_t mGeometryScanLength = 0;
+         std::size_t mTextureScanLength = 0;
+         std::vector<NativeWorldVertex> mStagedVertices;

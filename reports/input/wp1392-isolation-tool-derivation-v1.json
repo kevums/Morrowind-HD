@@ -1,0 +1,86 @@
+{
+  "work_package": "WP-1392",
+  "passed": true,
+  "generated_tools_reconstructed": 3,
+  "derivations": [
+    {
+      "source": "tools/isolate_scene_clear_wp1388.py",
+      "source_sha256": "d37d26b86274c9ae7dfa3317e679b67462f524e9b93b1db88d05ac301e0b2ad4",
+      "output": "tools/isolate_save_preview_wp1392.py",
+      "output_sha256": "6f1887de7b8fb16804d90ac3603b80a8b25fe5c61eaa39c4dc130e5ebac6e808",
+      "changes": [
+        {
+          "old": "prepare_scene_clear_wp1388",
+          "new": "prepare_save_preview_native_wp1392",
+          "count": 1
+        },
+        {
+          "old": "scene-clear",
+          "new": "save-preview",
+          "count": 2
+        },
+        {
+          "old": "1388",
+          "new": "1392",
+          "count": 9
+        },
+        {
+          "old": "scene cleanup candidate",
+          "new": "save preview candidate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_scene_clear_isolation_wp1388.py",
+      "source_sha256": "5297c0fd6a142ef8586fd5a276d4fb690c63ea529b5d9d05b1e1202fe7b5ad9e",
+      "output": "tools/verify_save_preview_isolation_wp1392.py",
+      "output_sha256": "274f8f33849583526001a757cf0d83cf18fa9f6dea3fe1db8f416e09d7738bf9",
+      "changes": [
+        {
+          "old": "scene-clear",
+          "new": "save-preview",
+          "count": 3
+        },
+        {
+          "old": "SCENE-CLEAR",
+          "new": "SAVE-PREVIEW",
+          "count": 1
+        },
+        {
+          "old": "MAIN_SCENE",
+          "new": "SAVE_PREVIEW",
+          "count": 1
+        },
+        {
+          "old": "1388",
+          "new": "1392",
+          "count": 9
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-scene-clear-wp1388.sh",
+      "source_sha256": "08f71ab8c1eb898691a55ae396cb80bfd64818386de4091a23a4828c096cb07e",
+      "output": "scripts/isolate-save-preview-wp1392.sh",
+      "output_sha256": "5a1e9a3b0cc8937b509c9d92cde71c0df185b5e010ded6b2c362c4e49c89e402",
+      "changes": [
+        {
+          "old": "scene_clear",
+          "new": "save_preview",
+          "count": 1
+        },
+        {
+          "old": "scene-clear",
+          "new": "save-preview",
+          "count": 1
+        },
+        {
+          "old": "1388",
+          "new": "1392",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

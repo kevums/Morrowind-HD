@@ -1,0 +1,52 @@
+{
+  "derivations": [
+    {
+      "source": "scripts/run-main-scene-profiles-rpcs3-wp1380.ps1",
+      "destination": "scripts/run-main-scene-profiles-v2-rpcs3-wp1380.ps1",
+      "source_sha256": "e28e3b2a769ac1bce9698657afb143cb7ec409e7bf728434d5f6a291e0f3545b",
+      "destination_sha256": "a063f5cb8a5723f49b86fa354f5af0d30abd808958f888bb87c2ddff501255ea",
+      "replacements": [
+        [
+          "# WP1380: saved-display-profile observations of the unchanged audited WP1379 EBOOT.",
+          "# WP1380 v2: profile-specific logical-window settings audit; unchanged WP1379 EBOOT."
+        ],
+        [
+          "$payloadAudit = @(",
+          "$logicalWidth = if ($DisplayProfile -in @(1,4)) { 1920 } else { 1280 }\n$logicalHeight = if ($DisplayProfile -in @(1,4)) { 1080 } else { 720 }\n$payloadAudit = @("
+        ],
+        [
+          "resolution x = 1280`nresolution y = 720`n",
+          "resolution x = $logicalWidth`nresolution y = $logicalHeight`n"
+        ],
+        [
+          "expected_720p_settings_write=",
+          "expected_logical_resolution_settings_write="
+        ],
+        [
+          "'wp1380-main-scene-profiles-result.json'",
+          "'wp1380-main-scene-profiles-v2-result.json'"
+        ]
+      ]
+    },
+    {
+      "source": "tools/assess_main_scene_profiles_wp1380.py",
+      "destination": "tools/assess_main_scene_profiles_v2_wp1380.py",
+      "source_sha256": "695581a78e838814724a3337fdecba6557e357e7ae628bec950bd332aec9d102",
+      "destination_sha256": "33079c61a0237646879ae23831ab72c78f2f0127cb45a86e8bd0964ecf4d32ca",
+      "replacements": [
+        [
+          "scripts/run-main-scene-profiles-rpcs3-wp1380.ps1",
+          "scripts/run-main-scene-profiles-v2-rpcs3-wp1380.ps1"
+        ],
+        [
+          "wp1380-main-scene-profiles-result.json",
+          "wp1380-main-scene-profiles-v2-result.json"
+        ]
+      ]
+    }
+  ],
+  "settings_policy_source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\overlays\\openmw-0.51.0\\wp1332-ps3-native-window-resolution.patch",
+  "settings_policy_sha256": "981e42793771b55018d8ea76652272e56dd046255afc50e4f7bbb8e3413dcb3c",
+  "executable_changed": false,
+  "runtime_tested": false
+}

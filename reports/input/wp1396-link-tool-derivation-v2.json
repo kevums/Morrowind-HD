@@ -1,0 +1,64 @@
+{
+  "work_package": "WP-1396",
+  "passed": true,
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_map_save_memory_wp1395.py",
+  "source_sha256": "62c7d5d0d5db3a08dd2ba35f541eb4754f0f7be4f54b2461bd120b2269cdd96c",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_map_restore_wp1396.py",
+  "output_sha256": "bf08cddf4fd6c4213aca6cc2574bb2f0c135564106459ee1f1fac0e1ff2d7b07",
+  "changes": [
+    {
+      "old": "WP-1395",
+      "new": "WP-1396",
+      "count": 1
+    },
+    {
+      "old": "WP1395",
+      "new": "WP1396",
+      "count": 2
+    },
+    {
+      "old": "wp1395",
+      "new": "wp1396",
+      "count": 4
+    },
+    {
+      "old": "from prepare_map_save_memory_wp1396 import BASE, BASE_SHA, ROOT, digest\nfrom compile_map_save_memory_wp1396 import SOURCE\nfrom check_map_save_memory_wp1396 import local_path",
+      "new": "from control_map_restore_wp1396 import BASE, BASE_SHA, SOURCE\nfrom prepare_map_save_memory_wp1395 import ROOT, digest\nfrom check_map_save_memory_wp1395 import local_path",
+      "count": 1
+    },
+    {
+      "old": "map-save memory correction",
+      "new": "map restoration correction",
+      "count": 1
+    },
+    {
+      "old": "len(targets) == 1 and len(current) == 45",
+      "new": "len(targets) == 2 and len(current) == 45",
+      "count": 1
+    },
+    {
+      "old": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/mwrender/globalmap.cpp.obj'}",
+      "new": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/'+p+'.cpp.obj'\n                       for p in ('mwrender/globalmap','mwgui/mapwindow')}",
+      "count": 1
+    },
+    {
+      "old": "rebuilt=1 retained=44",
+      "new": "rebuilt=2 retained=43",
+      "count": 1
+    },
+    {
+      "old": "    watch(__file__)\n",
+      "new": "    version = read(ROOT/'artifacts/diagnostics/wp1396-map-restore-png14-host-v2/result.json')\n    assert version['version_compatibility_passed'] and version['asan_ubsan']\n    for p,h in version['checked_files_sha256'].items(): watch(p,h)\n    watch(__file__)\n",
+      "count": 1
+    },
+    {
+      "old": "    out.mkdir(parents=True)\n",
+      "new": "    helper = watch(manifest['helper'], manifest['helper_sha256'])\n    report['retained_root_controls'][str(ROOT/'platform/ps3/osg/OsgGlobalMapPng.hpp')] = dict(\n        path=str(helper), sha256=digest(helper))\n    out.mkdir(parents=True)\n",
+      "count": 1
+    }
+  ],
+  "script_source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\link-map-save-memory-wp1395.sh",
+  "script_source_sha256": "35ec1b09fe4871d1c68ba2e7bbaee852c691c8c1c8d1715946d717181f91e1b3",
+  "script": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\link-map-restore-wp1396.sh",
+  "script_sha256": "900149a4e0d2e1be96a64878a7479f0b2989fe08fad493493d4513a5dd4bb675"
+}

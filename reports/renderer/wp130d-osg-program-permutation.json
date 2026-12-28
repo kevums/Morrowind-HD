@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130D",
+  "status": "bounded_slice_complete",
+  "evidence_level": "pinned_desktop_corpus_and_osg_host_object_verified",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "openscenegraph": {
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db"
+  },
+  "mapping": {
+    "finite_programs": 6,
+    "attachments": 14,
+    "unique_shader_sources": 12,
+    "source_bytes": 54306,
+    "stages": {
+      "vertex": 5,
+      "fragment": 5,
+      "compute": 2
+    },
+    "trace_contract": [
+      "preserve osg::Program shader-list order",
+      "reproduce OSG 3.6.5 final glShaderSource bytes",
+      "SHA-256 each source",
+      "SHA-256 compact attached-shader JSON",
+      "accept only exact finite-catalog key"
+    ],
+    "runtime_glsl_compiler": false,
+    "open_gl_calls_issued": false,
+    "cache_capacity": 256,
+    "maximum_attached_shaders": 8,
+    "hot_reload_requires_explicit_clear": true
+  },
+  "finite_sink": {
+    "known_program": "forwarded with ProgramId",
+    "unknown_program": "reported and skipped",
+    "downstream_refusal": "abort extraction"
+  },
+  "fail_closed": [
+    "null or empty program",
+    "null or empty shader",
+    "too many attached shaders",
+    "unsupported shader stage",
+    "OSG display-setting substitution",
+    "unknown permutation",
+    "cache exhaustion"
+  ],
+  "verification": {
+    "compiler": "g++ 13.3.0",
+    "build_type": "Release",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror",
+    "ctest": {
+      "passed": 7,
+      "failed": 0
+    },
+    "python_renderer_tests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "sha256_vectors": 3,
+    "exact_corpus_mappings": {
+      "passed": 6,
+      "failed": 0
+    },
+    "no_assets_policy": "passed",
+    "donor_import_policy": "passed",
+    "host_test_executable": {
+      "tracked": false,
+      "bytes": 2571432,
+      "sha256": "933f47fbd64decfc207b09374af4a6b86220d5e04e4783eccf111c8e36b5d256"
+    },
+    "ps3_clean_probe": {
+      "cross_build": "passed",
+      "bytes": 1973128,
+      "sha256": "f034572fb0c5019b6efdcfee4f6b92cb8ce65c044df282b71c961c003b57e474",
+      "byte_identical_to_prior_baseline": true
+    }
+  },
+  "microbenchmark": {
+    "host_only": true,
+    "program": "world_lit",
+    "attached_shaders": 4,
+    "iterations_per_run": 262144,
+    "runs_nanoseconds_per_lookup": [19.549, 20.736, 20.022],
+    "median_nanoseconds_per_lookup": 20.022,
+    "source_hashing_on_measured_path": false
+  },
+  "rolling_baseline": {
+    "runtime_package_changed": false,
+    "current_runtime_update": "wp130b-v0.10",
+    "reason": "clean PS3 probe ELF remains byte-identical; OSG mapping is host-side"
+  },
+  "limitations": [
+    "programs assembled from exact trace corpus rather than live OpenMW cull",
+    "no PS3 OSG cross-build",
+    "no OSG geometry/image residency lowering",
+    "no live RSX command sink yet",
+    "application overlay not installed yet"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130E OSG resource residency and RSX command lowering"
+}

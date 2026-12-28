@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-630",
+  "status": "engine_gamepad_ui_default_integrated_content_v2_audited_external_sources_pending",
+  "date": "2026-08-20",
+  "engine_gamepad_ui": {
+    "provider": "OpenMW 0.51.0",
+    "upstream_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "built_in_evidence": [
+      "components/settings/categories/gui.hpp: controller menus and controller tooltips",
+      "apps/openmw/mwgui/windowmanagerimp.cpp: controller-window focus",
+      "apps/openmw/mwgui/controllerbuttonsoverlay.cpp: controller button overlay",
+      "apps/openmw/mwinput/controllermanager.cpp: gamepad cursor and GUI control",
+      "files/data/scripts/omw/input/gamepadcontrols.lua: GamepadControls interface"
+    ],
+    "upstream_default": false,
+    "ps3_default": true,
+    "user_override_retained": true,
+    "third_party_ui_payload_required": false,
+    "overlay": {
+      "path": "overlays/openmw-0.51.0/wp630-ps3-controller-menus-default.patch",
+      "bytes": 479,
+      "sha256": "5e853eca59ad0afa50c9b61bf15c6a9ee6e2d878d205d18e17f29b0be7ec7a19",
+      "forward_apply_check": true,
+      "reverse_apply_check": true
+    },
+    "generated_cell_defaults": {
+      "bytes": 61004,
+      "sha256": "1cc71cd590b2fca0cb519cae5f4bd02f607965d335fc5e0c77e3147b7ee91d2e",
+      "decoded_controller_menus": true
+    },
+    "shipping_boundary": "queued_for_next_engine_update_after_wp625_hardware_handoff; not present in v1.17 diagnostic"
+  },
+  "content_profile_v2": {
+    "path": "config/content-profile-v2.json",
+    "bytes": 1753,
+    "sha256": "cb2825ac1a53b90f2be402b7273af0574d803bbdc2c7b61de2ec4a1f25aa4370",
+    "profile_id": "openmw-ps3-certified-content-v2",
+    "engine_components": ["modern_gamepad_ui"],
+    "external_components": [
+      "patch_for_purists",
+      "morrowind_optimization_patch",
+      "project_atlas",
+      "expansion_delay"
+    ],
+    "all_external_components_user_supplied_only": true,
+    "all_external_content_order_review_required": true
+  },
+  "source_catalog": {
+    "path": "config/content-source-catalog-v2.json",
+    "bytes": 1412,
+    "sha256": "1b41cbf07a6799f713c3077c3d1b97afedb25560708ab16552ec9b45ecc2c0ca",
+    "candidate_versions_only": true,
+    "automatic_download": false,
+    "candidates": {
+      "patch_for_purists": "5.0.6",
+      "morrowind_optimization_patch": "1.18.0",
+      "project_atlas": "0.7.5",
+      "expansion_delay": "1.3"
+    }
+  },
+  "local_content_audit_v2": {
+    "path": "reports/content/wp630-local-goty-content-audit-v2.json",
+    "bytes": 3790,
+    "sha256": "9114a0f05ec55ce76f1d5b6ce4e7bab80ee44156e60409cff9265f0e9ae99ebc",
+    "goty_files": 7212,
+    "goty_bytes": 967009633,
+    "goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "required_goty_files_present": 6,
+    "missing_external_components": 4,
+    "release_ready": false,
+    "source_paths_included": false
+  },
+  "verification": {
+    "profile_validation": true,
+    "real_goty_read_only_audit": true,
+    "renderer_python": {"passed": 161, "failed": 0},
+    "content_pipeline": {"passed": 11, "failed": 0}
+  },
+  "claims_not_made": [
+    "WP-625 v1.17 contains the new gamepad UI default",
+    "four external mod sources acquired",
+    "external mod plugin or asset layout reviewed",
+    "certified content stage complete",
+    "modern gamepad UI observed on a physical PS3"
+  ]
+}

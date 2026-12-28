@@ -1,0 +1,167 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -81,6 +81,16 @@ namespace NifOsg
+         std::uint32_t mSkinGeometryCount = 0;
+         std::uint32_t mMorphGeometryCount = 0;
+         std::uint32_t mGeometryAttachCount = 0;
++        std::uint32_t mArraySetterCount = 0;
++        std::uint64_t mArraySetterUs = 0;
++        std::uint32_t mVertexArraySetterCount = 0;
++        std::uint64_t mVertexArraySetterUs = 0;
++        std::uint32_t mNormalArraySetterCount = 0;
++        std::uint64_t mNormalArraySetterUs = 0;
++        std::uint32_t mColorArraySetterCount = 0;
++        std::uint64_t mColorArraySetterUs = 0;
++        std::uint32_t mUvArraySetterCount = 0;
++        std::uint64_t mUvArraySetterUs = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -122,6 +122,58 @@ namespace
+         Uv
+     };
+ 
++    void recordPs3OsgArraySetter(
++        NifOsg::LoadTiming& timing, Ps3OsgArrayKind kind, std::uint64_t elapsedUs)
++    {
++        ++timing.mArraySetterCount;
++        timing.mArraySetterUs += elapsedUs;
++        switch (kind)
++        {
++            case Ps3OsgArrayKind::Vertex:
++                ++timing.mVertexArraySetterCount;
++                timing.mVertexArraySetterUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Normal:
++                ++timing.mNormalArraySetterCount;
++                timing.mNormalArraySetterUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Color:
++                ++timing.mColorArraySetterCount;
++                timing.mColorArraySetterUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Uv:
++                ++timing.mUvArraySetterCount;
++                timing.mUvArraySetterUs += elapsedUs;
++                break;
++        }
++    }
++
++    struct Ps3OsgArraySetterTimer
++    {
++        using Clock = std::chrono::steady_clock;
++
++        Ps3OsgArraySetterTimer(NifOsg::LoadTiming* timing, Ps3OsgArrayKind kind)
++            : mTiming(timing)
++            , mKind(kind)
++            , mStart(timing != nullptr ? Clock::now() : Clock::time_point{})
++        {
++        }
++
++        ~Ps3OsgArraySetterTimer()
++        {
++            if (mTiming != nullptr)
++            {
++                const std::uint64_t elapsedUs = static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - mStart).count());
++                recordPs3OsgArraySetter(*mTiming, mKind, elapsedUs);
++            }
++        }
++
++        NifOsg::LoadTiming* mTiming;
++        Ps3OsgArrayKind mKind;
++        Clock::time_point mStart;
++    };
++
+     void recordPs3OsgArrayConstruction(
+         NifOsg::LoadTiming& timing, Ps3OsgArrayKind kind, std::uint64_t bytes, std::uint64_t elapsedUs)
+     {
+@@ -1751,25 +1803,37 @@ namespace NifOsg
+             const auto& colors = niGeometryData->mColors;
+ 
+ #if defined(__PSL1GHT__)
+-            geometry->setVertexArray(
+-                makePs3ProfiledOsgArray<osg::Vec3Array>(vertices, mPs3Timing, Ps3OsgArrayKind::Vertex));
++            osg::Vec3Array* vertexArray
++                = makePs3ProfiledOsgArray<osg::Vec3Array>(vertices, mPs3Timing, Ps3OsgArrayKind::Vertex);
++            {
++                Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Vertex);
++                geometry->setVertexArray(vertexArray);
++            }
+ #else
+             geometry->setVertexArray(new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
+ #endif
+             if (!normals.empty())
+ #if defined(__PSL1GHT__)
++            {
++                osg::Vec3Array* normalArray
++                    = makePs3ProfiledOsgArray<osg::Vec3Array>(normals, mPs3Timing, Ps3OsgArrayKind::Normal);
++                Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Normal);
+                 geometry->setNormalArray(
+-                    makePs3ProfiledOsgArray<osg::Vec3Array>(normals, mPs3Timing, Ps3OsgArrayKind::Normal),
+-                    osg::Array::BIND_PER_VERTEX);
++                    normalArray, osg::Array::BIND_PER_VERTEX);
++            }
+ #else
+                 geometry->setNormalArray(new osg::Vec3Array(static_cast<unsigned>(normals.size()), normals.data()),
+                     osg::Array::BIND_PER_VERTEX);
+ #endif
+             if (!colors.empty())
+ #if defined(__PSL1GHT__)
++            {
++                osg::Vec4Array* colorArray
++                    = makePs3ProfiledOsgArray<osg::Vec4Array>(colors, mPs3Timing, Ps3OsgArrayKind::Color);
++                Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Color);
+                 geometry->setColorArray(
+-                    makePs3ProfiledOsgArray<osg::Vec4Array>(colors, mPs3Timing, Ps3OsgArrayKind::Color),
+-                    osg::Array::BIND_PER_VERTEX);
++                    colorArray, osg::Array::BIND_PER_VERTEX);
++            }
+ #else
+                 geometry->setColorArray(new osg::Vec4Array(static_cast<unsigned>(colors.size()), colors.data()),
+                     osg::Array::BIND_PER_VERTEX);
+@@ -1790,10 +1854,12 @@ namespace NifOsg
+                 }
+ 
+ #if defined(__PSL1GHT__)
+-                geometry->setTexCoordArray(textureStage,
+-                    makePs3ProfiledOsgArray<osg::Vec2Array>(
+-                        uvlist[uvSet], mPs3Timing, Ps3OsgArrayKind::Uv),
+-                    osg::Array::BIND_PER_VERTEX);
++                osg::Vec2Array* uvArray
++                    = makePs3ProfiledOsgArray<osg::Vec2Array>(uvlist[uvSet], mPs3Timing, Ps3OsgArrayKind::Uv);
++                {
++                    Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Uv);
++                    geometry->setTexCoordArray(textureStage, uvArray, osg::Array::BIND_PER_VERTEX);
++                }
+ #else
+                 geometry->setTexCoordArray(textureStage,
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+@@ -3350,6 +3416,23 @@ namespace NifOsg
+                 static_cast<unsigned long long>(timing->mGeometryAttachUs),
+                 static_cast<unsigned long long>(outerAccountedUs),
+                 static_cast<unsigned long long>(outerResidualUs));
++            const std::uint64_t arrayControlUs = arrayOverheadUs > timing->mArraySetterUs
++                ? arrayOverheadUs - timing->mArraySetterUs : 0;
++            std::printf(
++                "OPENMW_PS3_WP1283_OSG_ARRAY_SETTER_PROFILE schema=1 "
++                "setters=%u setter_us=%llu vertex_count=%u vertex_us=%llu "
++                "normal_count=%u normal_us=%llu color_count=%u color_us=%llu "
++                "uv_count=%u uv_us=%llu array_section_us=%llu array_constructor_us=%llu "
++                "array_overhead_us=%llu control_us=%llu\n",
++                timing->mArraySetterCount, static_cast<unsigned long long>(timing->mArraySetterUs),
++                timing->mVertexArraySetterCount, static_cast<unsigned long long>(timing->mVertexArraySetterUs),
++                timing->mNormalArraySetterCount, static_cast<unsigned long long>(timing->mNormalArraySetterUs),
++                timing->mColorArraySetterCount, static_cast<unsigned long long>(timing->mColorArraySetterUs),
++                timing->mUvArraySetterCount, static_cast<unsigned long long>(timing->mUvArraySetterUs),
++                static_cast<unsigned long long>(timing->mGeometryArraySectionUs),
++                static_cast<unsigned long long>(timing->mArrayUs),
++                static_cast<unsigned long long>(arrayOverheadUs),
++                static_cast<unsigned long long>(arrayControlUs));
+         }
+ #endif
+         return result;

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1259-NIF-BUFFER-PHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "scope": "Split the five WP1258 hot NiTriShapeData array families into vector resize, stream read, endian conversion, and residual costs across the same 42 cold distant-model loads.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "nif_parser_behavior_changed": false,
+  "control_work_package": "WP-1258-NITRISHAPEDATA-PHASE-TIMING",
+  "runtime_evidence": [
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0002",
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0003",
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0004"
+  ],
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "restored_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+    "cold_nif_samples_per_run": 42,
+    "buffer_markers_per_run": 210,
+    "nitrishapedata_records_per_run": 206,
+    "records_per_run": 980,
+    "distant_instances_per_run": 108,
+    "buffer_bytes_per_run": 642094
+  },
+  "instrumentation": {
+    "counter_storage": "thread_local fixed-size arrays for five tags",
+    "heap_allocations_for_counters": 0,
+    "timing_source": "std::chrono::steady_clock boundaries around vector resize, istream read, and big-endian conversion",
+    "compile_time_scope": "Only osg::Vec2f, osg::Vec3f, osg::Vec4f, unsigned-short vectors and their float/unsigned-short primitive reads receive timing code",
+    "logging_position": "after the WP1258 NiTriShapeData marker and after all sample load timers close",
+    "accounting": "resize_us plus stream_us plus endian_us plus residual_us equals the matching WP1258 parent phase for every sample and tag",
+    "diagnostic_overhead_note": "Clock reads inside every hot vector operation raise instrumented costs; phase shares and rank are actionable, but absolute duration is not a production benchmark."
+  },
+  "development_history": [
+    "WP1259 v1, v2, and v3 were rejected after RPCS3 raised host C++ exception 0xE06D7363 during static PPU analysis before guest entry.",
+    "WP1259 v4 eliminated the new template descriptors but over-inlined two existing functions, reducing .opd below the WP1258 control and was rejected before signing.",
+    "WP1259 v5 confines instrumentation by element type, restores the exact WP1258 .opd size, and completed three replicated guest runs."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "evidence_run": 2,
+      "parse_body_us": 98330,
+      "payload_read_us": 64267,
+      "nitrishapedata_outer_us": 38847,
+      "buffer_parent_us": 34073,
+      "phase_us": { "resize": 6185, "stream": 13530, "endian": 8892, "residual": 5466 },
+      "phase_share_percent": { "resize": 18.15, "stream": 39.71, "endian": 26.10, "residual": 16.04 },
+      "minimum_available_bytes": 17080320,
+      "correctness_passed": true
+    },
+    {
+      "run": 2,
+      "evidence_run": 3,
+      "parse_body_us": 73276,
+      "payload_read_us": 46872,
+      "nitrishapedata_outer_us": 29113,
+      "buffer_parent_us": 25700,
+      "phase_us": { "resize": 5078, "stream": 9759, "endian": 7050, "residual": 3813 },
+      "phase_share_percent": { "resize": 19.76, "stream": 37.97, "endian": 27.43, "residual": 14.84 },
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    },
+    {
+      "run": 3,
+      "evidence_run": 4,
+      "parse_body_us": 73045,
+      "payload_read_us": 46915,
+      "nitrishapedata_outer_us": 28521,
+      "buffer_parent_us": 24996,
+      "phase_us": { "resize": 4994, "stream": 9103, "endian": 6913, "residual": 3986 },
+      "phase_share_percent": { "resize": 19.98, "stream": 36.42, "endian": 27.66, "residual": 15.95 },
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    }
+  ],
+  "paired_median": {
+    "selection": "run 2, the median run by buffer-parent duration",
+    "buffer_parent_us": 25700,
+    "resize_us": 5078,
+    "resize_share_percent": 19.76,
+    "stream_us": 9759,
+    "stream_share_percent": 37.97,
+    "endian_us": 7050,
+    "endian_share_percent": 27.43,
+    "residual_us": 3813,
+    "residual_share_percent": 14.84,
+    "stream_plus_endian_us": 16809,
+    "stream_plus_endian_share_percent": 65.40,
+    "dominant_phase": "stream"
+  },
+  "tag_contract": [
+    { "tag": "vertices", "vector_calls": 206, "read_calls": 206, "vector_elements": 13302, "primitive_elements": 39906, "bytes": 159624 },
+    { "tag": "normals", "vector_calls": 206, "read_calls": 206, "vector_elements": 13302, "primitive_elements": 39906, "bytes": 159624 },
+    { "tag": "colors", "vector_calls": 115, "read_calls": 115, "vector_elements": 9067, "primitive_elements": 36268, "bytes": 145072 },
+    { "tag": "uv", "vector_calls": 184, "read_calls": 184, "vector_elements": 12288, "primitive_elements": 24576, "bytes": 98304 },
+    { "tag": "triangle_indices", "vector_calls": 206, "read_calls": 206, "vector_elements": 39735, "primitive_elements": 39735, "bytes": 79470 }
+  ],
+  "phase_stability": {
+    "dominant_phase_in_each_run": ["stream", "stream", "stream"],
+    "stream_share_percent_in_each_run": [39.71, 37.97, 36.42],
+    "endian_share_percent_in_each_run": [26.10, 27.43, 27.66],
+    "resize_share_percent_in_each_run": [18.15, 19.76, 19.98],
+    "stream_plus_endian_share_percent_in_each_run": [65.81, 65.40, 64.07]
+  },
+  "decision_basis": [
+    "Stream reads are the largest measured subphase in every run, consuming 36.42 to 39.71 percent of the five hot array parents.",
+    "Big-endian conversion is second at 26.10 to 27.66 percent; stream read and conversion together consume 64.07 to 65.81 percent.",
+    "Vector resize is material but stable at 18.15 to 19.98 percent, so a stream-only change cannot remove all cold-model latency.",
+    "All 210 markers, 42 model samples, 206 NiTriShapeData records, 980 total records, 642094 bytes, and every measured microsecond reconcile exactly in all three accepted runs.",
+    "Ordinary-save loading, exterior cell 16/4, 108 distant instances, compact water, stereo fixed UI, and the 12 MiB memory floor pass in every accepted run.",
+    "WP1259 is diagnostic-only and is not a hardware package; WP1251 remains the physical freeze-isolation build."
+  ],
+  "next_step": "Prototype a PS3-only direct contiguous NIF array path that preserves bounded shared-BSA ownership while reducing std::istream dispatch and fusing or batching float/u16 endian conversion. Measure it against the WP1259 workload before considering a hardware package; keep resize avoidance as a separate follow-up because it accounts for roughly one fifth of the parent interval.",
+  "identity": {
+    "raw_elf_sha256": "c2cd7f467095e1e87a96073a90c94726fd3fafa839f30db77b5a9bc464739519",
+    "linked_elf_sha256": "343ea2fa6f4c0851031816fc2e58dcb2903f57552b1d0a8a1166fbc59924ee5a",
+    "eboot_sha256": "46d37c876c726e1e529147dc41e595233815af932c828830388d733a5eca0220",
+    "payload_manifest_sha256": "c87fca480155391518ce5689bffb9a7dc4616551b6c77c15643e5a51e24d6112",
+    "opd_size_hex": "280e78",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true
+  },
+  "evidence_sha256": {
+    "run1_tty": "831f06e458c71e7845fde1ab7acaa8d49594107550736ecd14e9bd612b895291",
+    "run1_result": "98c39ee2444d6184312ba067c07cda4b495904578acc8e49fdef18295480b6ff",
+    "run2_tty": "aad996a69718ff9135419285036c5ce2933e99032afc41cb7bd3df87e809a85e",
+    "run2_result": "c5892cefd09b21f53da853a69131f494cdc1245ac7e51f3706bc55ae4982cdda",
+    "run3_tty": "91697af471504edc30e3d740943b6f1917bab6a0872b3c4b0f461dbf192b2d6b",
+    "run3_result": "1184ff54fb27ca463d8f98ff274bb46c1abc54810282eab4d903ec44acbd5df8"
+  },
+  "passed_correctness": true
+}

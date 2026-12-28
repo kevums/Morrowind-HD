@@ -1,0 +1,42 @@
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -61,6 +61,7 @@
+ #include <platform/ps3/renderer/GameShellBootstrap.hpp>
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #include <platform/ps3/renderer/EngineFrameTiming.hpp>
++#include <platform/ps3/renderer/ViewerTraversalStats.hpp>
+ #endif
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
+ #include <components/esm3/loadcell.hpp>
+@@ -224,6 +225,7 @@
+ {
+ #if defined(__PSL1GHT__)
+     OpenMWPS3::Renderer::EngineFrameTiming ps3FrameTiming;
++    OpenMWPS3::Renderer::ViewerTraversalStats ps3ViewerStats;
+ #define OPENMW_PS3_FRAME_PHASE(value) ps3FrameTiming.mark(OpenMWPS3::Renderer::EngineFrameTiming::value)
+ #else
+ #define OPENMW_PS3_FRAME_PHASE(value) (static_cast<void>(0))
+@@ -519,13 +521,23 @@
+     OPENMW_PS3_FRAME_PHASE(LuaStart);
+     mLuaWorker->allowUpdate(frameStart, frameNumber, *stats);
+ 
++#if defined(__PSL1GHT__)
++    ps3ViewerStats.begin(*mViewer, frameNumber, ps3FrameTiming.enabled);
++#endif
+     OPENMW_PS3_FRAME_PHASE(Rendering);
+     mViewer->renderingTraversals();
+ 
+     OPENMW_PS3_FRAME_PHASE(LuaFinish);
++#if defined(__PSL1GHT__)
++    ps3ViewerStats.finish(mViewer->getFrameStamp()->getFrameNumber());
++#endif
+     mLuaWorker->finishUpdate(frameStart, frameNumber, *stats);
+ #if defined(__PSL1GHT__)
+     ps3FrameTiming.finish(frameNumber, mViewer->getFrameStamp()->getFrameNumber(), frametime);
++    if (OpenMWPS3::Renderer::EngineFrameTiming::lastFrameReported
++        && OpenMWPS3::Renderer::EngineFrameTiming::lastReportedFrame == frameNumber)
++        ps3ViewerStats.report(OpenMWPS3::Renderer::EngineFrameTiming::samples,
++            frameNumber, mViewer->getFrameStamp()->getFrameNumber());
+ #endif
+ #undef OPENMW_PS3_FRAME_PHASE
+ 

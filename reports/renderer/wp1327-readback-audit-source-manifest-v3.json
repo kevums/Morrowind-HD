@@ -1,0 +1,18 @@
+{
+  "work_package": "WP-1327",
+  "source_sha256": {
+    "platform/ps3/rsx/RsxRenderDevice.cpp": "6077218e29f6392019ba722e7127c105f66d45638d2a87042f29678e97223097",
+    "platform/ps3/rsx/RsxRenderDevice.hpp": "b1eaae5e9a04c41ceadaa84e8c9943e5301ea5043ff6f53df0119472d1046f17",
+    "platform/ps3/rsx/RsxNativeWorldBackend.cpp": "efa20ef3fd0a83f7679fb842c8ff53e2da76ed629438f5aa4341efc08c0674a5",
+    "platform/ps3/rsx/RsxNativeWorldBackend.hpp": "6e5f8cfed51c10371e38a77860b3a2209b84686630a37936e62df9c4148201e2",
+    "platform/ps3/rsx/first_person_probe_main.cpp": "7742519b002906b444974550fa8f69cd7410d92ab42f8e162063b3edb6b5c20e",
+    "platform/ps3/renderer/NativeFirstPersonTargets.hpp": "58ad4302a47af0fc36d0648c649b82118c9c852781acfbf7a6e449c668b9654f"
+  },
+  "auxiliary_sha256": {
+    "platform/ps3/rsx/CMakeLists.txt": "b7b1305c009a9db5f684eb44f52b999b13a5101e16294e9a58e53bde1a5900d7",
+    "tests/renderer/test_first_person_depth_budget_wp1326.cpp": "986d98add70ea3d27b46d41fba3eda086ec69eecd97abceee690122824b29f85",
+    "tools/build_first_person_probe_wp1326.py": "1460c2b0c6a9626f31029a247163a1c10253da288feb908aa41d0249585e2e05"
+  },
+  "revision": 3,
+  "changes": "Add independent GPU depth-test oracle using read-only depth planes and raw color readback; retain raw-depth failures separately"
+}

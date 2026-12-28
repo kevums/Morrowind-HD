@@ -1,0 +1,61 @@
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -24,8 +24,10 @@
+ #include "bsafile.hpp"
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cassert>
+ #include <cerrno>
++#include <cstdio>
+ #include <cstring>
+ #include <filesystem>
+ #include <format>
+@@ -45,6 +47,10 @@ namespace
+ {
+     constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
++    std::atomic<std::uint32_t> sPs3SharedDdsHits{ 0 };
++    std::atomic<std::uint32_t> sPs3SharedDdsArchiveOpens{ 0 };
++    std::atomic<std::uint32_t> sPs3SharedDdsReadCalls{ 0 };
++    std::atomic<std::uint64_t> sPs3SharedDdsBytes{ 0 };
+ 
+     bool isBoundedPs3Dds(const BSAFile::FileStruct& file)
+     {
+@@ -347,10 +353,16 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+     if (isBoundedPs3Dds(*file))
+     {
+         std::string bytes(file->mFileSize, '\0');
++        bool openedArchive = false;
++        std::uint32_t readCalls = 0;
+         {
+             std::lock_guard<std::mutex> lock(mPs3DdsArchiveMutex);
+             if (mPs3DdsArchiveHandle == Platform::File::Handle::Invalid)
++            {
+                 mPs3DdsArchiveHandle = Platform::File::ScopedHandle(Platform::File::open(mFilepath));
++                openedArchive = true;
++            }
+ 
+             Platform::File::seek(mPs3DdsArchiveHandle, file->mOffset);
+             std::size_t total = 0;
+@@ -361,8 +373,21 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+                 if (read == 0)
+                     fail(std::format("Failed to read {} of {} bytes for {}", total, bytes.size(), file->name()));
+                 total += read;
++                ++readCalls;
+             }
+         }
++        sPs3SharedDdsArchiveOpens += openedArchive ? 1 : 0;
++        sPs3SharedDdsReadCalls += readCalls;
++        sPs3SharedDdsBytes += bytes.size();
++        const std::uint32_t hits = ++sPs3SharedDdsHits;
++        if (hits == 42)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1252_SHARED_BSA_DDS schema=1 hits=%u bytes=%llu archive_opens=%u read_calls=%u limit=%u\n",
++                hits, static_cast<unsigned long long>(sPs3SharedDdsBytes.load()),
++                sPs3SharedDdsArchiveOpens.load(), sPs3SharedDdsReadCalls.load(), sPs3SharedDdsLimit);
++        }
+         return std::make_unique<std::istringstream>(std::move(bytes), std::ios::in | std::ios::binary);
+     }
+ #endif

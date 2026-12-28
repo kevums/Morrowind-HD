@@ -1,0 +1,40 @@
+--- a/apps/openmw/mwinput/controllermanager.cpp
++++ b/apps/openmw/mwinput/controllermanager.cpp
+@@ -223,14 +223,36 @@
+             return;
+         }
+ 
++#if defined(__PSL1GHT__)
++        // A modal can consume the release after a stick moved in the world.
++        // Clear its stored binding even though the event belongs to the GUI.
++        const auto releaseConsumedStick = [&] {
++            if (arg.axis >= SDL_CONTROLLER_AXIS_LEFTX && arg.axis <= SDL_CONTROLLER_AXIS_RIGHTY)
++            {
++                SDL_ControllerAxisEvent released = arg;
++                released.value = 0;
++                mBindingsManager->controllerAxisMoved(deviceID, released);
++            }
++        };
++#endif
+         if (!Settings::input().mEnableController || MWBase::Environment::get().getInputManager()->controlsDisabled())
+-            return;
++        {
++#if defined(__PSL1GHT__)
++            releaseConsumedStick();
++#endif
++            return;
++        }
+ 
+         mJoystickLastUsed = true;
+         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
+         {
+             if (gamepadToGuiControl(arg))
++            {
++#if defined(__PSL1GHT__)
++                releaseConsumedStick();
++#endif
+                 return;
++            }
+         }
+         else if (mBindingsManager->actionIsActive(A_TogglePOV)
+             && (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT || arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT))

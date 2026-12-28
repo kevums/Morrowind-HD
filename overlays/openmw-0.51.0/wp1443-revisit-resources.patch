@@ -1,0 +1,205 @@
+--- a/components/resource/resourcesystem.cpp
++++ b/components/resource/resourcesystem.cpp
+@@ -12,10 +12,26 @@
+ namespace Resource
+ {
+ 
++    namespace
++    {
++        double liveResourceExpiry(double requested)
++        {
++#if defined(__PSL1GHT__)
++            // Zero expiry drops even live lookup keys in GenericObjectCache.
++            // One short grace interval preserves sharing; unused entries still
++            // expire on the next update. NIF parsing buffers remain zero expiry.
++            return std::max(0.05, requested);
++#else
++            return requested;
++#endif
++        }
++    }
++
+     ResourceSystem::ResourceSystem(
+         const VFS::Manager* vfs, double expiryDelay, const ToUTF8::StatelessUtf8Encoder* encoder)
+         : mVFS(vfs)
+     {
++        expiryDelay = liveResourceExpiry(expiryDelay);
+         mNifFileManager = std::make_unique<NifFileManager>(vfs, encoder);
+         mBgsmFileManager = std::make_unique<BgsmFileManager>(vfs, expiryDelay);
+         mImageManager = std::make_unique<ImageManager>(vfs, expiryDelay);
+@@ -72,6 +88,7 @@
+ 
+     void ResourceSystem::setExpiryDelay(double expiryDelay)
+     {
++        expiryDelay = liveResourceExpiry(expiryDelay);
+         for (std::vector<BaseResourceManager*>::iterator it = mResourceManagers.begin(); it != mResourceManagers.end();
+              ++it)
+             (*it)->setExpiryDelay(expiryDelay);
+@@ -97,6 +114,13 @@
+ 
+     void ResourceSystem::addResourceManager(BaseResourceManager* resourceMgr)
+     {
++#if defined(__PSL1GHT__)
++        // Physics and terrain managers register after construction and receive
++        // the raw settings value. Give them the same effective expiry as the
++        // core managers, just as setExpiryDelay does for later settings changes.
++        if (resourceMgr != mNifFileManager.get())
++            resourceMgr->setExpiryDelay(mSceneManager->getExpiryDelay());
++#endif
+         mResourceManagers.push_back(resourceMgr);
+     }
+ 
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -944,6 +944,10 @@
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++        // Revisit cleanup also runs after delayed render owners have released
++        // their references, even if this update retires no additional object.
++        static float resourceSweepElapsed = 0.f;
++        resourceSweepElapsed += std::clamp(duration, 0.f, 0.5f);
+         static OpenMWPS3::World::ExteriorWorkingSet workingSet;
+         Ps3SceneInsertMemoryInfo workingMemory {};
+         const int workingMemoryResult = queryPs3SceneInsertMemory(&workingMemory);
+@@ -1318,16 +1322,17 @@
+         int allocatorTrimResult = 0;
+         const auto reclaimRetired = [&]()
+         {
+-            // Drop retired CPU owners first; only orphaned native resources
+-            // should be released. Keep visible geometry, textures and programs.
+             unrefsFlushed += mRendering.flushUnrefQueueAndWait();
+-            mRendering.getResourceSystem()->clearCache();
++            // Preserve live template/image keys and shared states. Clearing all
++            // keys reloads duplicates while visible instances retain originals.
++            mRendering.getResourceSystem()->updateCache(mRendering.getReferenceTime());
+             const auto nativeResources = OpenMWPS3::OSG::pruneNativeWorldResourceCache();
+             nativeGeometryResidents += nativeResources.geometryResidents;
+             nativeTextureResidents += nativeResources.textureResidents;
+             allocatorTrimResult = malloc_trim(0);
++            resourceSweepElapsed = 0.f;
+         };
+-        if (retired != 0)
++        if (retired != 0 || resourceSweepElapsed >= 0.5f)
+             reclaimRetired();
+ 
+         struct ActivationCandidate
+@@ -1416,12 +1421,7 @@
+                     // exterior references. Never lower the admission reserve.
+                     reportPs3ExteriorTransition("reclaim_begin", 0, 0, 0,
+                         static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+-                    const auto cleared = OpenMWPS3::OSG::clearNativeWorldResourceCache();
+-                    nativeGeometryResidents += cleared.geometryResidents;
+-                    nativeTextureResidents += cleared.textureResidents;
+-                    unrefsFlushed += mRendering.flushUnrefQueueAndWait();
+-                    mRendering.getResourceSystem()->clearCache();
+-                    allocatorTrimResult = malloc_trim(0);
++                    reclaimRetired();
+                     reportPs3ExteriorTransition("reclaim_end", 0, 0, 0,
+                         static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+                 });
+@@ -2046,8 +2046,16 @@
+             std::fflush(stdout);
+             const s32 beforeNativeResourceClearResult
+                 = queryPs3SceneInsertMemory(&memoryBeforeNativeResourceClear);
++            // A moving exterior grid retains overlapping cells. Their live
++            // resource identities and GPU uploads must survive the crossing.
++            if (!departingInterior)
++            {
++                mRendering.flushUnrefQueueAndWait();
++                mRendering.getResourceSystem()->updateCache(mRendering.getReferenceTime());
++            }
+             const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
+-                = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++                = departingInterior ? OpenMWPS3::OSG::clearNativeWorldResourceCache()
++                                    : OpenMWPS3::OSG::pruneNativeWorldResourceCache();
+             const s32 afterNativeResourceClearResult
+                 = queryPs3SceneInsertMemory(&memoryAfterNativeResourceClear);
+             std::printf(
+@@ -2102,7 +2110,12 @@
+         }
+         const s32 beforeTrimResult = queryPs3SceneInsertMemory(&memoryBeforeTrim);
+         if (trimDepartedCellResources)
+-            mRendering.getResourceSystem()->clearCache();
++        {
++            if (departingInterior)
++                mRendering.getResourceSystem()->clearCache();
++            else
++                mRendering.getResourceSystem()->updateCache(mRendering.getReferenceTime());
++        }
+         const s32 afterTrimResult = queryPs3SceneInsertMemory(&memoryAfterTrim);
+         struct mallinfo heapBeforeAllocatorTrim {};
+         struct mallinfo heapAfterAllocatorTrim {};
+--- a/platform/ps3/osg/OsgNativeResourceSink.hpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.hpp
+@@ -8,6 +8,7 @@
+ 
+ #include <osg/Geometry>
+ #include <osg/Image>
++#include <osg/observer_ptr>
+ #include <osg/PrimitiveSet>
+ 
+ #include "../renderer/NativeWorldBackend.hpp"
+@@ -194,7 +195,9 @@
+ 
+         struct TextureEntry
+         {
+-            osg::ref_ptr<const osg::Image> image;
++            // Native pixels are uploaded synchronously. Retaining the source image
++            // here keeps the CPU image cache alive forever after scene unload.
++            osg::observer_ptr<const osg::Image> image;
+             NativeResourceHandle handle = InvalidNativeResource;
+             std::size_t nativeBytes = 0;
+             std::uint32_t modifiedCount = 0;
+--- a/platform/ps3/osg/OsgNativeResourceSink.cpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.cpp
+@@ -5348,8 +5348,22 @@
+                 destination = &entry;
+                 break;
+             }
+-            if (!entry.image.valid() && destination == nullptr)
+-                destination = &entry;
++            if (!entry.image.valid()
++                && (entry.handle == InvalidNativeResource || entry.handle != protectedHandle))
++            {
++                // An expired weak identity can still own a GPU handle. Release
++                // it before recycling the slot, including budget-failed uploads.
++                if (entry.handle != InvalidNativeResource)
++                {
++                    mBackend.releaseTexture(entry.handle);
++                    mStats.residentTextureBytes -= entry.nativeBytes;
++                    --mStats.textureResidents;
++                    ++mStats.textureInvalidations;
++                    entry = {};
++                }
++                if (destination == nullptr)
++                    destination = &entry;
++            }
+         }
+         if (destination == nullptr && mTextureScanLength < mTextures.size())
+         {
+@@ -5656,7 +5670,7 @@
+         {
+             TextureEntry& entry = mTextures[index];
+             if (entry.handle == InvalidNativeResource
+-                || (entry.image.valid() && entry.image->referenceCount() > 1))
++                || entry.image.valid())
+                 continue;
+             mBackend.releaseTexture(entry.handle);
+             mStats.residentTextureBytes -= std::min(mStats.residentTextureBytes, entry.nativeBytes);
+--- a/platform/ps3/osg/OsgNativeWorldBridge.cpp
++++ b/platform/ps3/osg/OsgNativeWorldBridge.cpp
+@@ -4116,6 +4116,13 @@
+                 result.textureResidents = before.textureResidents - after.textureResidents;
+                 result.geometryNativeBytes = before.residentGeometryBytes - after.residentGeometryBytes;
+                 result.textureNativeBytes = before.residentTextureBytes - after.residentTextureBytes;
++                // Readback is diagnostic scratch, independent of live uploads.
++                const auto frameBinding = Renderer::nativeFrameLifecycleBinding();
++                if (frameBinding.lifecycle != nullptr)
++                {
++                    result.transientReadbackBytes = frameBinding.lifecycle->releaseTransientReadback();
++                    result.transientReadbackReleased = result.transientReadbackBytes != 0;
++                }
+                 return result;
+             }
+ 

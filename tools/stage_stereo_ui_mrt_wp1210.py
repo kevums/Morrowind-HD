@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Create the save-safe WP1210 single-pass stereo-UI MRT stage."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import stage_physical_video_handoff_wp939 as stage_wp939
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_ROOT = (
+    ROOT
+    / "artifacts/diagnostics/wp1209-ps3-display-settings-ui-hardware-save-safe"
+)
+EBOOT = ROOT / "artifacts/diagnostics/wp1210-stereo-ui-mrt-nativepack-v1/EBOOT.BIN"
+OUTPUT_ROOT = ROOT / "artifacts/diagnostics/wp1210-stereo-ui-mrt-hardware-save-safe"
+PARAM_XML = ROOT / "config/param-openmw-wp1210-stereo-ui-mrt.xml"
+BASE_MANIFEST_SHA256 = "34eab87ab1f00474b10118d680a5846bc757d4a24f7633a67387eb49e1f50712"
+BASE_SETTINGS_SHA256 = "c523e77ace28e6efc06da3dda85680e79fb95570449c14e43f1b9ea65132dc84"
+BASE_LAYOUT_SHA256 = "8a10317543259992d399a02ef01677f1c35a1c92d9f4f396ee83f99041fa3c17"
+EBOOT_SHA256 = "ac6bfcc99c934307c62b33ac2ad78dfab1566493ebc18fe5c6ce733999f06271"
+FRAME_PACKED_SENTINEL = Path(
+    "USRDIR/openmw/wp1204-frame-packed-hardware-request.enabled"
+)
+SBS_SENTINEL = Path("USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled")
+SETTINGS = Path("USRDIR/config/openmw/settings.cfg")
+LAYOUT = Path("USRDIR/openmw/resources/vfs/mygui/openmw_settings_window.layout")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host-tools", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, default=OUTPUT_ROOT)
+    args = parser.parse_args()
+    host_tools = args.host_tools.resolve(strict=True)
+    output_root = args.output_root.resolve()
+    building = output_root.parent / f".{output_root.name}.building"
+    if output_root.exists() or building.exists():
+        raise FileExistsError(f"refusing to replace WP1210 stage: {output_root}")
+    if stage_wp939.sha256_file(BASE_ROOT / "PAYLOAD-SHA256SUMS") != BASE_MANIFEST_SHA256:
+        raise ValueError("WP1209 hardware base drifted")
+    if stage_wp939.sha256_file(EBOOT) != EBOOT_SHA256:
+        raise ValueError("WP1210 stereo-UI MRT EBOOT drifted")
+
+    shutil.copytree(BASE_ROOT, building, copy_function=shutil.copy2)
+    stage = building / "stage"
+    shutil.copy2(EBOOT, stage / "USRDIR/EBOOT.BIN")
+    settings = stage / SETTINGS
+    layout = stage / LAYOUT
+    if stage_wp939.sha256_file(settings) != BASE_SETTINGS_SHA256:
+        raise ValueError("WP1209 production settings drifted")
+    if stage_wp939.sha256_file(layout) != BASE_LAYOUT_SHA256:
+        raise ValueError("WP1209 display-settings layout drifted")
+    if not (stage / FRAME_PACKED_SENTINEL).is_file():
+        raise ValueError("WP1209 frame-packed request sentinel is missing")
+    if (stage / SBS_SENTINEL).exists():
+        raise ValueError("SBS diagnostic sentinel must not enter frame-packed package")
+    subprocess.run(
+        [
+            sys.executable,
+            str(host_tools / "sfo.py"),
+            "--title",
+            "OpenMW PS3 WP1210 Stereo UI MRT",
+            "--appid",
+            "OMWP00010",
+            "-f",
+            str(PARAM_XML),
+            str(stage / "PARAM.SFO"),
+        ],
+        check=True,
+    )
+    if list(stage.rglob("*.omwsave")):
+        raise AssertionError("WP1210 hardware update must not bundle a save fixture")
+    blocked = {".esm", ".esp", ".omwaddon", ".omwgame", ".bsa", ".ba2"}
+    if any(
+        path.suffix.casefold() in blocked
+        for path in stage.rglob("*")
+        if path.is_file()
+    ):
+        raise AssertionError("WP1210 hardware update contains game or mod content")
+
+    entries = stage_wp939.manifest_for(stage)
+    manifest = building / "PAYLOAD-SHA256SUMS"
+    manifest.write_text(
+        "".join(f"{digest}  ./{path.as_posix()}\n" for digest, path in entries),
+        encoding="utf-8",
+        newline="\n",
+    )
+    result_path = building / "result.json"
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    result.update(
+        {
+            "work_package": "WP-1210-STEREO-UI-MRT",
+            "source_work_package": "WP-1209-PS3-DISPLAY-SETTINGS-UI",
+            "title": "OpenMW PS3 WP1210 Stereo UI MRT",
+            "version": "02.23",
+            "eboot_sha256": EBOOT_SHA256,
+            "eboot_bytes": EBOOT.stat().st_size,
+            "layout_sha256": stage_wp939.sha256_file(layout),
+            "settings_sha256": stage_wp939.sha256_file(settings),
+            "payload_manifest_sha256": stage_wp939.sha256_file(manifest),
+            "stage_files": len(entries),
+            "ps3_display_settings_ui": True,
+            "stereo_ui_mrt": True,
+            "stereo_ui_mrt_color_targets": 2,
+            "stereo_ui_world_eye_independence_preserved": True,
+            "stereo_ui_submission_reduction_fraction": 0.5,
+            "rpcs3_evidence": "reports/runtime/wp1210-stereo-ui-mrt-rpcs3-0002",
+            "rpcs3_stereo_ui_logical_left_draws": 2597,
+            "rpcs3_stereo_ui_logical_right_draws": 2597,
+            "rpcs3_stereo_ui_mrt_physical_draws": 2597,
+            "rpcs3_stereo_ui_draws_saved": 2597,
+            "rpcs3_fixed_ui_overlap_fraction": 0.9992965177629265,
+            "rpcs3_left_world_draws": 6,
+            "rpcs3_right_world_draws": 6,
+            "rpcs3_paged_instances": 108,
+            "rpcs3_minimum_available_bytes": 18128896,
+            "rpcs3_stereo_ui_mrt_gate_passed": True,
+            "cached_distant_reference_distance": True,
+            "resolved_distant_model_cache": True,
+            "existing_save_files_preserved": True,
+            "fixture_save_excluded_from_update": True,
+            "bethesda_game_data_included": False,
+            "wp1206_physical_frame_packed_functional_pass": True,
+            "physical_ps3_evidence": False,
+            "hardware_test_requested": True,
+            "physical_hardware_result": "pending_wp1210_frame_rate_and_loading_comparison",
+        }
+    )
+    result_path.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    building.rename(output_root)
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

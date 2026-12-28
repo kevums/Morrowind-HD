@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-987",
+  "date": "2026-08-25",
+  "title": "Isolate the dominant shipwreck-like WorldLit shape",
+  "status": "accepted_rpcs3_bounded_shape_contribution_strict_pixel_ab_rejected",
+  "source_checkpoint": "a7b65ce+WP987",
+  "control_evidence": "reports/runtime/wp987-dominant-shape-control-rpcs3-0002",
+  "suppression_evidence": "reports/runtime/wp987-dominant-shape-suppressed-rpcs3-0003",
+  "decision": "docs/adr/0166-isolate-dominant-shipwreck-like-shape.md",
+  "objective": "Submit or suppress only the ordinary perspective WorldLit shape (3004 vertices, 2509 triangles) in a same-binary RPCS3 A/B while retaining every non-target source.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4), followed by two ordinary A_TogglePOV cycles",
+    "control_sentinel": "wp987-dominant-shape-control.enabled",
+    "suppression_sentinel": "wp987-dominant-shape-suppression.enabled",
+    "sentinels_mutually_exclusive": true,
+    "release_default": false,
+    "production_rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "diagnostic_contract_v3": {
+    "target": {"vertices": 3004, "triangles": 2509, "expected_occurrences": 1},
+    "program": "world_lit",
+    "environment_route": "none",
+    "projection": "perspective",
+    "after_camera_toggle_complete": true,
+    "before_backend_submit": true,
+    "control_submits_target": true,
+    "suppression_omits_target": true,
+    "non_target_sources_retained": true,
+    "fail_closed": true,
+    "readback_waits_for_ready_marker": true,
+    "production_sink_layout_changed": false
+  },
+  "native_package_v3": {
+    "path": "artifacts/diagnostics/wp987-dominant-shape-ab-nativepack-v3",
+    "eboot_bytes": 18705904,
+    "eboot_sha256": "e1bc25eaa1e731c871ce16acf4d15ac680f9f2cb40ae92ca992013443939ea23",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "c29722b2d04e3481f8b2cabb0ebdb3009571cd34ca0c48a28c26c2a9c4dfb611",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed",
+    "import_verification": "passed"
+  },
+  "owner_stages_v3": {
+    "control": {
+      "path": "artifacts/diagnostics/wp987-owned-goty-dominant-shape-control-rpcs3-v3",
+      "stage_files": 382,
+      "payload_manifest_sha256": "d574a047d521071e25537199856d9a3b1701fc32afd1198ab4180849586cfc6e"
+    },
+    "suppressed": {
+      "path": "artifacts/diagnostics/wp987-owned-goty-dominant-shape-suppressed-rpcs3-v3",
+      "stage_files": 382,
+      "payload_manifest_sha256": "bcf0562ac4bc527a59e0cf9e655b71c175c1a27accab7e1cc2bab6921c8d50e4"
+    },
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "same_eboot_both_variants": true,
+    "owner_content_linked_not_copied": true,
+    "payload_manifests_exclude_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "superseded_exploration": {
+    "evidence": "reports/runtime/wp987-dominant-shape-suppression-rpcs3-0001",
+    "ordinary_route_passed": true,
+    "observed_sources": 49,
+    "target_suppressed": 1,
+    "non_target_submitted": 48,
+    "accepted_as_final_pair": false,
+    "reason": "The v2 suppression run had no same-image completed-frame control and was superseded by the v3 paired design."
+  },
+  "runtime_gate": {
+    "state": "accepted_with_explicit_timing_boundary",
+    "verification": "reports/runtime/wp987-dominant-shape-suppressed-rpcs3-0003/verification.json",
+    "formal_verifier": "tools/verify_owned_goty_dominant_shape_ab_rpcs3_wp987.py",
+    "formal_verifier_passed": true,
+    "checks_passed": "9/9",
+    "route": {
+      "destination_grid": [16, 4],
+      "control_gate_passed": true,
+      "suppression_gate_passed": true,
+      "control_fatal_lines": 0,
+      "suppression_fatal_lines": 0,
+      "control_cell_enomem_lines": 0,
+      "suppression_cell_enomem_lines": 0
+    },
+    "control": {
+      "observed_sources": 49,
+      "target_matches": 1,
+      "target_submitted": 1,
+      "target_suppressed": 0,
+      "non_target_submitted": 48,
+      "ordinary_submitted": 49,
+      "post_transition_frame_world_draws": 49
+    },
+    "suppressed": {
+      "observed_sources": 51,
+      "target_matches": 1,
+      "target_submitted": 0,
+      "target_suppressed": 1,
+      "non_target_submitted": 50,
+      "ordinary_submitted": 50,
+      "post_transition_frame_world_draws": 17
+    },
+    "raster": {
+      "different_pixels": 605316,
+      "control_clear_rgb": [206, 227, 255],
+      "suppressed_clear_rgb": [245, 235, 224],
+      "control_upper_left_dark_lt45": 46948,
+      "suppressed_upper_left_dark_lt45": 6728
+    }
+  },
+  "finding": {
+    "bounded_inference": "Combined with WP986's cyan identity mask, the large upper-left dark-geometry reduction supports that (3004,2509) contributes the detached shipwreck-like rails/hull.",
+    "strict_pixel_ab_accepted": false,
+    "strict_pixel_ab_rejection_reason": "The captures contain 49 versus 51 ordinary sources, report 49 versus 17 presentation draws, and use different clear colors.",
+    "semantic_mesh_name_proved": false,
+    "nested_transform_defect_proved": false,
+    "malformed_exterior_repaired": false,
+    "valid_geometry_deletion_adopted": false,
+    "production_change_adopted": false
+  },
+  "validation": {
+    "host_compilation": "passed",
+    "host_tests": "33/33 passed with the existing large sink test run under a 16 MiB stack",
+    "cell_rsx_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_import_verification": "passed",
+    "python_compile": "passed",
+    "formal_runtime_verifier": "passed_all_9_checks",
+    "git_diff_check": "passed"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-988",
+    "objective": "Attribute the (3004,2509) shape to an owner-content NIF mesh/node and audit its complete nested transform chain before changing renderer behavior.",
+    "behavior_change": false,
+    "first_gate": "Produce a deterministic owner-only shape-to-asset/node candidate set and prove whether the native packet's transform omits or misorders any NIF ancestor transform.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp987_hardware_package_created": false,
+    "wp987_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

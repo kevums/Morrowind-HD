@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1053",
+  "status": "canonical_single_player_osk_loads_without_destabilizing_world_or_audio_in_rpcs3",
+  "date": "2026-08-26",
+  "source_checkpoint": "01ebbcb+WP1053",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_implementation_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "root_cause": {
+    "baseline_evidence": "reports/runtime/wp1052-owned-goty-canonical-new-game-rpcs3-0004",
+    "failure": "late PS3 OSK memory-container creation returned 0x80010004 after the canonical cabin had consumed the default memory pool",
+    "error_classification": "CELL_ENOMEM",
+    "official_psl1ght_sample_bytes": 4194304,
+    "rpcs3_container_size_enforced": false
+  },
+  "implementation": {
+    "overlay": "overlays/sdl2-psl1ght-2.31.0/wp1053-reserve-osk-container-at-sdl-init.patch",
+    "overlay_sha256": "6246915416683539b697edfbf41d16f3cd12214d3de4d81fd1bf66febc74f68c",
+    "reserve_at_sdl_init": true,
+    "reserve_only_without_physical_keyboard": true,
+    "retry_at_osk_begin": true,
+    "reuse_until_sdl_shutdown": true,
+    "container_bytes": 2097152,
+    "container_hardware_minimum_proven": false,
+    "reason_for_bounded_size": "a 4 MiB early reservation reproduced audio and music std::bad_alloc failures; 2 MiB retained enough default-pool headroom for the combined RPCS3 path"
+  },
+  "rejected_runtime_attempts": [
+    {
+      "evidence": "reports/runtime/wp1053-owned-goty-canonical-chargen-rpcs3-0001",
+      "container_bytes": 4194304,
+      "result": "OSK loaded, but boat_waves.wav raised std::bad_alloc while the delayed 1 MiB readback allocation was retained"
+    },
+    {
+      "evidence": "reports/runtime/wp1053-owned-goty-canonical-chargen-rpcs3-0002",
+      "container_bytes": 4194304,
+      "result": "the immediate readback released 1 MiB, but queued music still raised an uncaught std::bad_alloc before OSK open"
+    }
+  ],
+  "stage": {
+    "path": "artifacts/diagnostics/wp1053-owned-goty-canonical-chargen-rpcs3-v3",
+    "files": 372,
+    "result_sha256": "c82be21624db6a871586cb589b27a7028ec81533e0d74879d5489ba4bc803f7a",
+    "payload_manifest_sha256": "3af7cc5152d0a06c3c090938c609fd7183723018d92b31af990b0ae0b42badf7",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a"
+  },
+  "cell_image": {
+    "sdl2_archive_sha256": "337eb0e1afb8cb2d3a2f9af3f0a565ca12057fb02f87e3a045c99ef159a0b715",
+    "raw_openmw_sha256": "8463407ff78201ad016f2339d131de0f4daddc1da13749a7ccc2de00d5415d69",
+    "linked_elf_bytes": 56931576,
+    "linked_elf_sha256": "21bc55b6298230dbbf577fbec6ae66eacc3d805960d0d3fa1eb7a252f2d3a3ca",
+    "eboot_bytes": 18751072,
+    "eboot_sha256": "5d0837caa8148d1e9be0f776e448096c8dd4551dda5246841a5fe46333ff9831",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1053-owned-goty-canonical-chargen-rpcs3-0003",
+    "elapsed_seconds": 939.571,
+    "normal_new_game": true,
+    "first_loaded_cell": "Imperial Prison Ship",
+    "morrowind_loaded": true,
+    "tribunal_loaded": true,
+    "bloodmoon_loaded": true,
+    "single_player_network_skipped": true,
+    "world_draws": 469,
+    "geometry_uploads": 260,
+    "osk_reserved": 1,
+    "osk_open": 1,
+    "osk_loaded": 1,
+    "osk_unloaded": 1,
+    "osk_open_failed": 0,
+    "music_queued": true,
+    "audio_streams_configured": 2,
+    "fatal_lines": 0,
+    "std_bad_alloc_count": 0,
+    "tty_sha256": "6c6327b9c61fe211231d57f28def2bbdcbd4f441ecaaa3db1a93f5d2b9d72ab3",
+    "result_sha256": "d75d5642ac478ed378029db786f666c78835b5980481ed9a339e3c93260e26bf",
+    "frame_ppm_sha256": "f88fa1d2e2092d69cef69dd109eeeac4a39ba3f93cb7a0e7a51445cd0bf48d45",
+    "gate_passed": true
+  },
+  "open_gates": {
+    "player_name_committed": false,
+    "character_creation_complete": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "osk_2mib_physical_ps3": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_boundary": "RPCS3 no-GUI closes the successfully loaded OSK with result 2, so a controlled nonempty name has not yet been committed"
+  },
+  "validation": {
+    "focused_python_tests": "13/13 passed",
+    "bash_syntax": "passed",
+    "powershell_parse": "passed",
+    "sdl2_cell_build": "passed",
+    "full_cell_openmw_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "accepted_rpcs3_gate": "passed",
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

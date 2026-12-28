@@ -1,0 +1,65 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 67f6fe9f4..7b64c1f80 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -439,32 +439,47 @@ endif()
+ if(OPENMW_USE_SYSTEM_BULLET)
+     set(REQUIRED_BULLET_VERSION 286) # Bullet 286 required due to runtime bugfixes for btCapsuleShape
+     if (DEFINED ENV{TRAVIS_BRANCH} OR DEFINED ENV{APPVEYOR})
+         set(REQUIRED_BULLET_VERSION 283) # but for build testing, 283 is fine
+     endif()
+ 
+-    # First, try BulletConfig-float64.cmake which comes with Debian derivatives.
+-    # This file does not define the Bullet version in a CMake-friendly way.
+-    find_package(Bullet CONFIGS BulletConfig-float64.cmake QUIET COMPONENTS BulletCollision LinearMath)
+-    if (BULLET_FOUND)
+-        string(REPLACE "." "" _bullet_version_num ${BULLET_VERSION_STRING})
+-        if (_bullet_version_num VERSION_LESS REQUIRED_BULLET_VERSION)
+-            message(FATAL_ERROR "System bullet version too old, OpenMW requires at least ${REQUIRED_BULLET_VERSION}, got ${_bullet_version_num}")
++    if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++        foreach(_required BULLET_INCLUDE_DIR BULLET_COLLISION_LIBRARY BULLET_MATH_LIBRARY)
++            if(NOT ${_required})
++                message(FATAL_ERROR
++                    "${_required} is required for the Cell Bullet dependency audit")
++            endif()
++        endforeach()
++        set(BULLET_INCLUDE_DIRS "${BULLET_INCLUDE_DIR}")
++        set(BULLET_LIBRARIES
++            "${BULLET_COLLISION_LIBRARY};${BULLET_MATH_LIBRARY}")
++        set(BULLET_VERSION_STRING "3.17")
++        message(STATUS
++            "Found pinned Cell Bullet: ${BULLET_LIBRARIES} ${BULLET_VERSION_STRING}-float64")
++    else()
++        # First, try BulletConfig-float64.cmake which comes with Debian derivatives.
++        # This file does not define the Bullet version in a CMake-friendly way.
++        find_package(Bullet CONFIGS BulletConfig-float64.cmake QUIET COMPONENTS BulletCollision LinearMath)
++        if (BULLET_FOUND)
++            string(REPLACE "." "" _bullet_version_num ${BULLET_VERSION_STRING})
++            if (_bullet_version_num VERSION_LESS REQUIRED_BULLET_VERSION)
++                message(FATAL_ERROR "System bullet version too old, OpenMW requires at least ${REQUIRED_BULLET_VERSION}, got ${_bullet_version_num}")
++            endif()
++            # Fix the relative include:
++            set(BULLET_INCLUDE_DIRS "${BULLET_ROOT_DIR}/${BULLET_INCLUDE_DIRS}")
++            include(FindPackageMessage)
++            find_package_message(Bullet "Found Bullet: ${BULLET_LIBRARIES} ${BULLET_VERSION_STRING}" "${BULLET_VERSION_STRING}-float64")
++        else()
++            find_package(Bullet ${REQUIRED_BULLET_VERSION} REQUIRED COMPONENTS BulletCollision LinearMath)
+         endif()
+-        # Fix the relative include:
+-        set(BULLET_INCLUDE_DIRS "${BULLET_ROOT_DIR}/${BULLET_INCLUDE_DIRS}")
+-        include(FindPackageMessage)
+-        find_package_message(Bullet "Found Bullet: ${BULLET_LIBRARIES} ${BULLET_VERSION_STRING}" "${BULLET_VERSION_STRING}-float64")
+-    else()
+-        find_package(Bullet ${REQUIRED_BULLET_VERSION} REQUIRED COMPONENTS BulletCollision LinearMath)
+     endif()
+ 
+     # Only link the Bullet libraries that we need:
+     string(REGEX MATCHALL "((optimized|debug);)?[^;]*(BulletCollision|LinearMath)[^;]*" BULLET_LIBRARIES "${BULLET_LIBRARIES}")
+ 
+     include(cmake/CheckBulletPrecision.cmake)
+     if (HAS_DOUBLE_PRECISION_BULLET)
+         message(STATUS "Bullet uses double precision")
+     else()
+         message(FATAL_ERROR "Bullet does not uses double precision")
+     endif()
+ endif()

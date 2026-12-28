@@ -1,0 +1,134 @@
+diff --git a/components/settings/values.hpp b/components/settings/values.hpp
+--- a/components/settings/values.hpp
++++ b/components/settings/values.hpp
+@@ -32,36 +32,130 @@
+ #include <string_view>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ namespace Settings
+ {
++#if defined(__PSL1GHT__)
++    struct DefaultValuesCategoryTrace
++    {
++        explicit DefaultValuesCategoryTrace(unsigned int ordinal)
++        {
++            static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(
++                OpenMWPS3::GameShell::DefaultsSettingsStage::DefaultValuesCategoryBegin,
++                ordinal));
++        }
++    };
++#endif
++
+     struct Values : WithIndex
+     {
+         using WithIndex::WithIndex;
+ 
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mCameraTrace{ 1 };
++#endif
+         CameraCategory mCamera{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mCellsTrace{ 2 };
++#endif
+         CellsCategory mCells{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mTerrainTrace{ 3 };
++#endif
+         TerrainCategory mTerrain{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mFogTrace{ 4 };
++#endif
+         FogCategory mFog{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mMapTrace{ 5 };
++#endif
+         MapCategory mMap{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mGUITrace{ 6 };
++#endif
+         GUICategory mGUI{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mHUDTrace{ 7 };
++#endif
+         HUDCategory mHUD{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mGameTrace{ 8 };
++#endif
+         GameCategory mGame{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mGeneralTrace{ 9 };
++#endif
+         GeneralCategory mGeneral{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mShadersTrace{ 10 };
++#endif
+         ShadersCategory mShaders{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mInputTrace{ 11 };
++#endif
+         InputCategory mInput{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mSavesTrace{ 12 };
++#endif
+         SavesCategory mSaves{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mSoundTrace{ 13 };
++#endif
+         SoundCategory mSound{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mVideoTrace{ 14 };
++#endif
+         VideoCategory mVideo{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mWaterTrace{ 15 };
++#endif
+         WaterCategory mWater{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mWindowsTrace{ 16 };
++#endif
+         WindowsCategory mWindows{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mNavigatorTrace{ 17 };
++#endif
+         NavigatorCategory mNavigator{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mShadowsTrace{ 18 };
++#endif
+         ShadowsCategory mShadows{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mPhysicsTrace{ 19 };
++#endif
+         PhysicsCategory mPhysics{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mModelsTrace{ 20 };
++#endif
+         ModelsCategory mModels{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mGroundcoverTrace{ 21 };
++#endif
+         GroundcoverCategory mGroundcover{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mLuaTrace{ 22 };
++#endif
+         LuaCategory mLua{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mStereoTrace{ 23 };
++#endif
+         StereoCategory mStereo{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mStereoViewTrace{ 24 };
++#endif
+         StereoViewCategory mStereoView{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mPostProcessingTrace{ 25 };
++#endif
+         PostProcessingCategory mPostProcessing{ mIndex };
++#if defined(__PSL1GHT__)
++        DefaultValuesCategoryTrace mCompleteTrace{ 26 };
++#endif
+     };
+ 
+     class StaticValues

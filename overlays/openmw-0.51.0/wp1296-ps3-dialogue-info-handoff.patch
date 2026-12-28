@@ -1,0 +1,49 @@
+diff --git a/components/esm3/infoorder.hpp b/components/esm3/infoorder.hpp
+--- a/components/esm3/infoorder.hpp
++++ b/components/esm3/infoorder.hpp
+@@ -86,8 +86,16 @@ namespace ESM
+ 
+         void extractOrderedInfo(std::list<T>& info)
+         {
++#if defined(__PSL1GHT__)
++            // WP1296: finalized dialogue owns the existing nodes. Retaining a
++            // second deep copy costs resident response/script/filter storage.
++            info.clear();
++            info.splice(info.end(), mOrderedInfo);
++            decltype(mInfoPositions){}.swap(mInfoPositions);
++#else
+             info = mOrderedInfo;
+             mInfoPositions.clear();
++#endif
+         }
+ 
+     private:
+diff --git a/apps/openmw/mwscript/dialogueextensions.cpp b/apps/openmw/mwscript/dialogueextensions.cpp
+--- a/apps/openmw/mwscript/dialogueextensions.cpp
++++ b/apps/openmw/mwscript/dialogueextensions.cpp
+@@ -95,9 +95,15 @@ namespace MWScript
+ 
+                 for (const auto& dialogue : dialogues)
+                 {
++#if defined(__PSL1GHT__)
++                    // WP1296: setup transfers INFO ownership to the runtime list.
++                    const auto& infos = dialogue.mInfo;
++#else
++                    const auto& infos = dialogue.mInfoOrder.getOrderedInfo();
++#endif
+                     if (dialogue.mType == ESM::Dialogue::Type::Journal)
+                     {
+-                        for (const auto& journalInfo : dialogue.mInfoOrder.getOrderedInfo())
++                        for (const auto& journalInfo : infos)
+                         {
+                             if (journalInfo.mQuestStatus != ESM::DialInfo::QS_Name)
+                                 journal->addEntry(dialogue.mId, journalInfo.mData.mJournalIndex, playerPtr);
+@@ -105,7 +111,7 @@ namespace MWScript
+                     }
+                     else if (dialogue.mType == ESM::Dialogue::Type::Topic)
+                     {
+-                        for (const auto& topicInfo : dialogue.mInfoOrder.getOrderedInfo())
++                        for (const auto& topicInfo : infos)
+                         {
+                             journal->addTopic(dialogue.mId, topicInfo.mId, playerPtr);
+                         }

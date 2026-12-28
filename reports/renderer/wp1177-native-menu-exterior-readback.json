@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1177-NATIVE-MENU-EXTERIOR-READBACK",
+  "classification": "the exact WP1175 single-player image produces a populated immediate exterior framebuffer after loading the cabin and traversing its hatch in RPCS3",
+  "source_checkpoint": "96a2632",
+  "implementation": {
+    "cell_image_changed": false,
+    "eboot_sha256": "31f3c1af4c4a0e175aa819afd62088f8c803229758961758455d87da7e36fc22",
+    "stage_only_change": "enable the existing WP961 controller-action door-transition readback sentinel",
+    "authentic_title_menu_load": true,
+    "controller_title_input": "host ViGEm Xbox pad",
+    "door_activation_input": "existing diagnostic SDL controller button routed through OpenMW action 9",
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "tes3mp_session_layer_compiled": false
+  },
+  "paired_controller_boundary": {
+    "wp1176": "normal host-controller A unloaded Unknown Shipwreck, Cabin and loaded Azura's Coast Region (16, 4)",
+    "wp1177": "the same OpenMW action-9 controller route generated the ready marker and retained exterior readback",
+    "physical_controller_claimed": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1177-native-menu-exterior-readback-rpcs3-0001",
+    "ppu_decoder": "Interpreter (static)",
+    "source_cell": "Unknown Shipwreck, Cabin",
+    "destination_cell": "Azura's Coast Region (16, 4)",
+    "neighbor_cells_loaded": 8,
+    "initial_readback_retained": true,
+    "ordered_controller_press_release_complete": true,
+    "width": 1280,
+    "height": 720,
+    "nonblack_pixels": 917144,
+    "world_region_nonblack_pixels": 691191,
+    "bright_pixels": 88228,
+    "depth_different_pixels": 520625,
+    "readback_passed": true,
+    "fatal_or_native_ui_rejection_lines": 0,
+    "gate_passed": true
+  },
+  "visual_inspection": {
+    "performed": true,
+    "visible": [
+      "textured shipwreck deck and rails",
+      "water",
+      "land and shoreline",
+      "multiple textured rocks",
+      "sky gradient",
+      "native HUD and Azura's Coast Region label"
+    ],
+    "camera_limitation": "a nearby rock dominates the right half of the frame",
+    "buildings_visible": false,
+    "foliage_visible": false,
+    "broad_world_complete": false,
+    "blank_beyond_bridge_concern_closed": false
+  },
+  "evidence_hashes": {
+    "tty_sha256": "feae1bceedd91453dd7537b08e5d21c6246a03a2ff5d241ae8ab486cdc10c666",
+    "result_sha256": "d0129bbd3facbfe0343a29f5130701f90c38595cd7b6db15d2f61e67f09922d9",
+    "exterior_frame_ppm_sha256": "27e8311f5ed87eb72dd1700e0351bc7496172c48817712ae3c5dc3c1e94fde69",
+    "exterior_readback_trace_sha256": "d6f3aa42597980d77697a6dfc350dd4c311ac44a0f5d74c6058fbd486b20718c",
+    "transition_ready_sha256": "a7e70a606526a29fb26354cc7cdc4e12ea9dda767abb0a0ea38aae23e37baa1b",
+    "initial_readback_trace_sha256": "bd8adfc7799ce7b73eb1756d7ce775de7b58df103cb8b541c8ca591ef15ce79d",
+    "stage_result_sha256": "619becec85f309af6049b257c45706b7ce95e38799142dcdf23039481ed798a1",
+    "payload_manifest_sha256": "54f5d0fe7733341ca729072c83d9a1da1b93683174defa94b5af49f5d376e7ba"
+  },
+  "gate_status": {
+    "authentic_load_to_correct_cabin_in_rpcs3": "passed by WP1176",
+    "cabin_hatch_to_populated_immediate_exterior_in_rpcs3": "passed",
+    "ordinary_roaming_to_buildings_and_foliage_in_rpcs3": "open",
+    "physical_correct_world": "open",
+    "physical_status_9_repair": "open",
+    "physical_stable_single_player": "open",
+    "tes3mp_start_to_visible_world": "parked"
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1178",
+    "name": "controller roam from the shipwreck to a populated Seyda Neen view",
+    "method": "use ordinary controller movement and camera input after the authentic Load/hatch route, then capture a settled view that must contain attributable structures and foliage rather than only the shipwreck corridor",
+    "hardware_test_policy": "do not request hardware while broad-world visibility remains directly answerable in RPCS3"
+  },
+  "evidence_boundary": {
+    "physical_ps3_evidence": false,
+    "physical_correct_geometry_confirmed": false,
+    "physical_new_game_repaired": false,
+    "physical_status_9_repaired": false,
+    "stable_gameplay_confirmed": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

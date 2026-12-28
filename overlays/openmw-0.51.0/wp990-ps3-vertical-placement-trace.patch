@@ -1,0 +1,329 @@
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+index 150115b..62a21b0 100644
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -1,6 +1,7 @@
+ #include "worldimp.hpp"
+ 
+ #include <charconv>
++#include <cstdarg>
+ #include <new>
+ #include <vector>
+ 
+@@ -161,6 +162,64 @@ namespace MWWorld
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        constexpr const char* ps3VerticalPlacementTracePath
++            = "/dev_hdd0/tmp/openmw_ps3_wp990_vertical_placement_trace.txt";
++
++        bool ps3VerticalPlacementTraceEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel
++                    = std::fopen("/app_home/openmw/wp990-vertical-placement-trace.enabled", "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
++        void reportPs3VerticalPlacement(const char* format, ...)
++        {
++            if (!ps3VerticalPlacementTraceEnabled())
++                return;
++
++            char line[1536] {};
++            va_list arguments;
++            va_start(arguments, format);
++            static_cast<void>(std::vsnprintf(line, sizeof(line), format, arguments));
++            va_end(arguments);
++
++            std::printf("%s", line);
++            std::fflush(stdout);
++            if (std::FILE* const trace = std::fopen(ps3VerticalPlacementTracePath, "ab"))
++            {
++                static_cast<void>(std::fputs(line, trace));
++                static_cast<void>(std::fclose(trace));
++            }
++        }
++
++        const char* ps3VerticalPlacementRefId(const MWWorld::Ptr& ptr)
++        {
++            if (ptr.isEmpty())
++                return "none";
++            const ESM::RefId& id = ptr.getCellRef().getRefId();
++            const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++            return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++        }
++
++        struct Ps3VerticalPlacementState
++        {
++            bool armed = false;
++            unsigned int generation = 0;
++            unsigned int update = 0;
++            float elapsed = 0.0F;
++        };
++
++        Ps3VerticalPlacementState& ps3VerticalPlacementState()
++        {
++            static Ps3VerticalPlacementState state;
++            return state;
++        }
++#endif
++
+         std::vector<std::pair<GlobalVariableName, ESM::Variant>> generateDefaultGlobals()
+         {
+             return {
+@@ -1280,6 +1339,7 @@ namespace MWWorld
+             return;
+         }
+ 
++#if defined(__PSL1GHT__)
++        const osg::Vec3f initialPos(ptr.getRefData().getPosition().asVec3());
++#endif
+         osg::Vec3f pos(ptr.getRefData().getPosition().asVec3());
+ 
+         if (!ptr.getRefData().getBaseNode())
+@@ -1297,19 +1357,82 @@ namespace MWWorld
+         const float terrainHeight = ptr.getCell()->isExterior()
+             ? getTerrainHeightAt(pos, ptr.getCell()->getCell()->getWorldSpace())
+             : -std::numeric_limits<float>::max();
+         pos.z() = std::max(pos.z(), terrainHeight)
+             + 20; // place slightly above terrain. will snap down to ground with code below
++#if defined(__PSL1GHT__)
++        const osg::Vec3f traceStart = pos;
++#endif
+ 
+         // We still should trace down dead persistent actors - they do not use the "swimdeath" animation.
+         bool swims = ptr.getClass().isActor() && isSwimming(ptr)
+             && !(ptr.getClass().isPersistent(ptr) && ptr.getClass().getCreatureStats(ptr).isDeathAnimationFinished());
+-        if (force || !ptr.getClass().isActor() || (!isFlying(ptr) && !swims && isActorCollisionEnabled(ptr)))
++        const bool traceRequired
++            = force || !ptr.getClass().isActor() || (!isFlying(ptr) && !swims && isActorCollisionEnabled(ptr));
++        float traceHeight = 0.0F;
++        osg::Vec3f traced = pos;
++        if (traceRequired)
+         {
+-            float height = static_cast<float>(ESM::getCellSize(ptr.getCell()->getCell()->getWorldSpace()));
+-            osg::Vec3f traced = mPhysics->traceDown(ptr, pos, height);
++            traceHeight = static_cast<float>(ESM::getCellSize(ptr.getCell()->getCell()->getWorldSpace()));
++            traced = mPhysics->traceDown(ptr, pos, traceHeight);
+             pos.z() = std::min(pos.z(), traced.z());
+         }
+ 
++#if defined(__PSL1GHT__)
++        const bool wp990Target = ps3VerticalPlacementTraceEnabled() && ptr == getPlayerPtr()
++            && ptr.getCell()->isExterior() && ptr.getCell()->getCell()->getGridX() == 16
++            && ptr.getCell()->getCell()->getGridY() == 4;
++        if (wp990Target)
++        {
++            Ps3VerticalPlacementState& state = ps3VerticalPlacementState();
++            state.armed = true;
++            state.generation += 1;
++            state.update = 0;
++            state.elapsed = 0.0F;
++            const MWPhysics::Actor* const actor = mPhysics->getActor(ptr);
++            const osg::Vec3f collisionPos
++                = actor == nullptr ? osg::Vec3f() : actor->getCollisionObjectPosition();
++            const osg::Vec3f halfExtents = actor == nullptr ? osg::Vec3f() : actor->getHalfExtents();
++            const float waterLevel = ptr.getCell()->getWaterLevel();
++            reportPs3VerticalPlacement(
++                "OPENMW_PS3_WP990_VERTICAL schema=1 event=adjust generation=%u force=%d "
++                "cell_x=%d cell_y=%d initial_x=%.6f initial_y=%.6f initial_z=%.6f "
++                "initial_yaw=%.9f terrain_z=%.6f water_z=%.6f raised_z=%.6f "
++                "swims=%d trace_required=%d trace_height=%.6f traced_x=%.6f "
++                "traced_y=%.6f traced_z=%.6f final_z=%.6f actor=%d collision_mode=%d "
++                "actor_x=%.6f actor_y=%.6f actor_z=%.6f half_x=%.6f half_y=%.6f half_z=%.6f\n",
++                state.generation, force ? 1 : 0, ptr.getCell()->getCell()->getGridX(),
++                ptr.getCell()->getCell()->getGridY(), static_cast<double>(initialPos.x()),
++                static_cast<double>(initialPos.y()), static_cast<double>(initialPos.z()),
++                static_cast<double>(ptr.getRefData().getPosition().rot[2]), static_cast<double>(terrainHeight),
++                static_cast<double>(waterLevel), static_cast<double>(std::max(initialPos.z(), terrainHeight) + 20.0F),
++                swims ? 1 : 0, traceRequired ? 1 : 0, static_cast<double>(traceHeight),
++                static_cast<double>(traced.x()), static_cast<double>(traced.y()), static_cast<double>(traced.z()),
++                static_cast<double>(pos.z()), actor == nullptr ? 0 : 1,
++                actor != nullptr && actor->getCollisionMode() ? 1 : 0, static_cast<double>(collisionPos.x()),
++                static_cast<double>(collisionPos.y()), static_cast<double>(collisionPos.z()),
++                static_cast<double>(halfExtents.x()), static_cast<double>(halfExtents.y()),
++                static_cast<double>(halfExtents.z()));
++
++            const std::vector<MWWorld::ConstPtr> ignore { ptr };
++            const MWPhysics::RayCastingResult ray = mPhysics->castRay(
++                traceStart, traceStart - osg::Vec3f(0.0F, 0.0F, traceHeight), ignore);
++            reportPs3VerticalPlacement(
++                "OPENMW_PS3_WP990_VERTICAL schema=1 event=ray generation=%u hit=%d "
++                "hit_id=%s collision_group=%d from_z=%.6f to_z=%.6f hit_x=%.6f hit_y=%.6f hit_z=%.6f "
++                "normal_x=%.6f normal_y=%.6f normal_z=%.6f\n",
++                state.generation, ray.mHit ? 1 : 0, ps3VerticalPlacementRefId(ray.mHitObject), ray.mCollisionGroup,
++                static_cast<double>(traceStart.z()), static_cast<double>(traceStart.z() - traceHeight),
++                static_cast<double>(ray.mHitPos.x()), static_cast<double>(ray.mHitPos.y()),
++                static_cast<double>(ray.mHitPos.z()), static_cast<double>(ray.mHitNormal.x()),
++                static_cast<double>(ray.mHitNormal.y()), static_cast<double>(ray.mHitNormal.z()));
++        }
++#endif
++
+         moveObject(ptr, ptr.getCell(), pos);
++
++#if defined(__PSL1GHT__)
++        if (wp990Target)
++        {
++            const MWPhysics::Actor* const actor = mPhysics->getActor(ptr);
++            const osg::Vec3f refPos = ptr.getRefData().getPosition().asVec3();
++            const osg::Vec3f collisionPos
++                = actor == nullptr ? osg::Vec3f() : actor->getCollisionObjectPosition();
++            reportPs3VerticalPlacement(
++                "OPENMW_PS3_WP990_VERTICAL schema=1 event=adjust_moved generation=%u "
++                "ref_x=%.6f ref_y=%.6f ref_z=%.6f actor_x=%.6f actor_y=%.6f actor_z=%.6f on_ground=%d\n",
++                ps3VerticalPlacementState().generation, static_cast<double>(refPos.x()),
++                static_cast<double>(refPos.y()), static_cast<double>(refPos.z()),
++                static_cast<double>(collisionPos.x()), static_cast<double>(collisionPos.y()),
++                static_cast<double>(collisionPos.z()), actor != nullptr && actor->getOnGround() ? 1 : 0);
++        }
++#endif
+     }
+ 
+     void World::fixPosition()
+@@ -1662,6 +1785,56 @@ namespace MWWorld
+         OPENMW_PS3_WORLD_STAGE("rendering");
+         mRendering->update(duration, paused);
+ 
++#if defined(__PSL1GHT__)
++        Ps3VerticalPlacementState& wp990State = ps3VerticalPlacementState();
++        if (wp990State.armed && wp990State.update < 512)
++        {
++            wp990State.update += 1;
++            wp990State.elapsed += duration;
++            const bool record = wp990State.update <= 64 || wp990State.update % 8 == 0;
++            if (record)
++            {
++                const MWWorld::Ptr player = getPlayerPtr();
++                const osg::Vec3f refPos = player.getRefData().getPosition().asVec3();
++                const osg::Vec3f cameraPos = mRendering->getCamera()->getPosition();
++                const MWPhysics::Actor* const actor = mPhysics->getActor(player);
++                const osg::Vec3f collisionPos
++                    = actor == nullptr ? osg::Vec3f() : actor->getCollisionObjectPosition();
++                const osg::Vec3f halfExtents = actor == nullptr ? osg::Vec3f() : actor->getHalfExtents();
++                const osg::Vec3f force = actor == nullptr ? osg::Vec3f() : actor->getInertialForce();
++                const bool exterior = player.isInCell() && player.getCell()->isExterior();
++                const int cellX = exterior ? player.getCell()->getCell()->getGridX() : 0;
++                const int cellY = exterior ? player.getCell()->getCell()->getGridY() : 0;
++                const float terrainHeight = exterior
++                    ? getTerrainHeightAt(refPos, player.getCell()->getCell()->getWorldSpace())
++                    : -std::numeric_limits<float>::max();
++                const float waterLevel = player.isInCell() ? player.getCell()->getWaterLevel() : 0.0F;
++                reportPs3VerticalPlacement(
++                    "OPENMW_PS3_WP990_VERTICAL schema=1 event=update generation=%u update=%u "
++                    "elapsed=%.6f duration=%.6f paused=%d exterior=%d cell_x=%d cell_y=%d "
++                    "ref_x=%.6f ref_y=%.6f ref_z=%.6f collision_x=%.6f collision_y=%.6f collision_z=%.6f "
++                    "half_x=%.6f half_y=%.6f half_z=%.6f camera_x=%.6f camera_y=%.6f camera_z=%.6f "
++                    "terrain_z=%.6f water_z=%.6f swimming=%d player_underwater=%d camera_underwater=%d "
++                    "actor=%d collision_mode=%d on_ground=%d force_x=%.6f force_y=%.6f force_z=%.6f\n",
++                    wp990State.generation, wp990State.update, static_cast<double>(wp990State.elapsed),
++                    static_cast<double>(duration), paused ? 1 : 0, exterior ? 1 : 0, cellX, cellY,
++                    static_cast<double>(refPos.x()), static_cast<double>(refPos.y()),
++                    static_cast<double>(refPos.z()), static_cast<double>(collisionPos.x()),
++                    static_cast<double>(collisionPos.y()), static_cast<double>(collisionPos.z()),
++                    static_cast<double>(halfExtents.x()), static_cast<double>(halfExtents.y()),
++                    static_cast<double>(halfExtents.z()), static_cast<double>(cameraPos.x()),
++                    static_cast<double>(cameraPos.y()), static_cast<double>(cameraPos.z()),
++                    static_cast<double>(terrainHeight), static_cast<double>(waterLevel),
++                    isSwimming(player) ? 1 : 0, isUnderwater(player.getCell(), refPos) ? 1 : 0,
++                    isUnderwater(player.getCell(), cameraPos) ? 1 : 0, actor == nullptr ? 0 : 1,
++                    actor != nullptr && actor->getCollisionMode() ? 1 : 0,
++                    actor != nullptr && actor->getOnGround() ? 1 : 0, static_cast<double>(force.x()),
++                    static_cast<double>(force.y()), static_cast<double>(force.z()));
++            }
++            if (wp990State.update == 512)
++                wp990State.armed = false;
++        }
++#endif
++
+         OPENMW_PS3_WORLD_STAGE("sound_listener");
+         updateSoundListener();
+ 
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+index 8c3909b..ee98133 100644
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -91,6 +91,56 @@ namespace
+         return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
+     }
++
++    bool ps3VerticalPlacementTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen("/app_home/openmw/wp990-vertical-placement-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3ShipwreckCollision(const MWWorld::Ptr& ptr, const MWPhysics::PhysicsSystem& physics)
++    {
++        if (!ps3VerticalPlacementTraceEnabled())
++            return;
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        if (stringId == nullptr || stringId->getValue() != "ex_de_shipwreck")
++            return;
++
++        const MWPhysics::Object* const object = physics.getObject(ptr);
++        btVector3 aabbMin {};
++        btVector3 aabbMax {};
++        btTransform transform = btTransform::getIdentity();
++        const bool hasShape = object != nullptr && object->getShapeInstance() != nullptr
++            && object->getShapeInstance()->mCollisionShape != nullptr;
++        if (object != nullptr)
++            transform = object->getTransform();
++        if (hasShape)
++            object->getShapeInstance()->mCollisionShape->getAabb(transform, aabbMin, aabbMax);
++        const ESM::Position& position = ptr.getRefData().getPosition();
++        static unsigned int insertion = 0;
++        insertion += 1;
++        char line[1536] {};
++        static_cast<void>(std::snprintf(line, sizeof(line),
++            "OPENMW_PS3_WP990_VERTICAL schema=1 event=shipwreck_collision insertion=%u "
++            "object=%d shape=%d ref_x=%.6f ref_y=%.6f ref_z=%.6f rot_x=%.9f rot_y=%.9f rot_z=%.9f "
++            "scale=%.6f transform_x=%.6f transform_y=%.6f transform_z=%.6f "
++            "aabb_min_x=%.6f aabb_min_y=%.6f aabb_min_z=%.6f "
++            "aabb_max_x=%.6f aabb_max_y=%.6f aabb_max_z=%.6f\n",
++            insertion, object == nullptr ? 0 : 1, hasShape ? 1 : 0, static_cast<double>(position.pos[0]),
++            static_cast<double>(position.pos[1]), static_cast<double>(position.pos[2]),
++            static_cast<double>(position.rot[0]), static_cast<double>(position.rot[1]),
++            static_cast<double>(position.rot[2]), static_cast<double>(ptr.getCellRef().getScale()),
++            static_cast<double>(transform.getOrigin().x()), static_cast<double>(transform.getOrigin().y()),
++            static_cast<double>(transform.getOrigin().z()), static_cast<double>(aabbMin.x()),
++            static_cast<double>(aabbMin.y()), static_cast<double>(aabbMin.z()), static_cast<double>(aabbMax.x()),
++            static_cast<double>(aabbMax.y()), static_cast<double>(aabbMax.z())));
++        std::printf("%s", line);
++        std::fflush(stdout);
++        if (std::FILE* const trace
++            = std::fopen("/dev_hdd0/tmp/openmw_ps3_wp990_vertical_placement_trace.txt", "ab"))
++        {
++            static_cast<void>(std::fputs(line, trace));
++            static_cast<void>(std::fclose(trace));
++        }
++    }
++#else
++    void reportPs3ShipwreckCollision(const MWWorld::Ptr&, const MWPhysics::PhysicsSystem&) {}
+ #endif
+ 
+ #if defined(__PSL1GHT__) && defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
+@@ -198,7 +248,10 @@ namespace
+         world.applyLoopingParticles(ptr);
+ 
+         if (!model.empty())
++        {
+             ptr.getClass().insertObject(ptr, model, rotation, physics);
++            reportPs3ShipwreckCollision(ptr, physics);
++        }
+ 
+         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);
+     }

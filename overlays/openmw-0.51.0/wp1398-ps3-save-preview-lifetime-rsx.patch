@@ -1,0 +1,17 @@
+--- a/platform/ps3/rsx/RsxRenderDevice.cpp
++++ b/platform/ps3/rsx/RsxRenderDevice.cpp
+@@ -4120,10 +4120,10 @@
+             || !mGameFrameActive || mGameShadowCascadeActive || mContext == nullptr)
+             return false;
+         const bool hadReadback = mReadbackBuffer != nullptr;
+-        // The caller already owns the bounded RGB destination. Preserve the
+-        // existing reserve plus one mapped tile and space for JPEG encoding.
+-        if (!Renderer::canAllocateSavePreview("capture",
+-                (hadReadback ? 0U : IoMappingAlignment) + 2U * 1024U * 1024U))
++        // The caller already owns the bounded RGB destination. A new tile
++        // is released before returning; JPEG encoding checks its own allowance
++        // afterward. Each phase preserves the same reserve independently.
++        if (!Renderer::canAllocateSavePreview("capture", hadReadback ? 0U : IoMappingAlignment))
+             return false;
+         if (!initializeReadback(true))
+         {

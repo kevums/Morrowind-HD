@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-898",
+  "status": "stock_remote_actor_diagnostic_geometry_pixel_isolated_in_rpcs3_ordinary_textured_and_physical_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "1f6bfbbba349239360f10675692dc0b08be3fdd7",
+  "completion_claimed": false,
+  "decision": "docs/adr/0090-rpcs3-remote-actor-framebuffer-ab.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "updated stock-TES3MP remote-actor provenance controls adjacent native frame captures",
+      "real transformed actor geometry reaches framebuffer pixels under an audited diagnostic material",
+      "the present-versus-suppressed pixel difference is independently verified as bounded and spatially localized"
+    ],
+    "remaining_gaps": [
+      "ordinary textured WorldLit owner-world and remote-actor visibility",
+      "long-duration multiplayer and latency behavior",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "vanilla_plus_external_sources_missing": true,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW engine and owner-content loader",
+      "remote-player registry and OpenMW NPC placement",
+      "OSG render-leaf extraction and finite shader selection",
+      "native RSX resource lowering and submission",
+      "input display and framebuffer presentation"
+    ],
+    "tes3mp_role": "additional selected session and network layer",
+    "diagnostic_enable_sentinel": "/app_home/openmw/wp898-remote-actor-ab.enabled",
+    "suppression_request": "/dev_hdd0/tmp/openmw_ps3_wp898_remote_actor_suppress.request",
+    "updated_actor_tag": "OpenMWPS3Tes3mpRemoteActorUpdated",
+    "present_frame": "real updated-actor geometry and transforms with an emissive-magenta one-texel diagnostic material",
+    "absent_frame": "the next frame with only exact updated-actor draws, including shadow draws, suppressed",
+    "control_identity": "first updated WorldLit draw sequence and projection hash; full projection-plus-model-view hash is diagnostic because actor animation continues",
+    "readback": "existing tiled native-framebuffer readback with allocation release after each capture"
+  },
+  "diagnostic_material": {
+    "scope": "updated remote-actor WorldLit draws only while the WP-898 sentinel exists",
+    "real_geometry_preserved": true,
+    "real_model_view_preserved": true,
+    "real_projection_preserved": true,
+    "source_texture_overridden": true,
+    "white_texture_dimensions": [1, 1],
+    "white_texture_rgba8": "ffffffff",
+    "emissive_rgba": [1.0, 0.0, 1.0, 1.0],
+    "alpha_test_disabled": true,
+    "depth_test_disabled": true,
+    "depth_write_disabled": true,
+    "culling_disabled": true,
+    "ordinary_world_lit_visibility_claimed": false
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984879152,
+      "sha256": "1e5191842667068fd829b9abe7d67444f5c85f5402c04be802a46e0eea6c435e"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp898-remote-actor-ab-runtime/openmw-wp898-linked.elf",
+      "bytes": 56568584,
+      "sha256": "acc0958c3d7c69c411489cae91ac18b4ad19f5460a796df8bb55c46e1a358ccc"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp898-remote-actor-ab-runtime/EBOOT.BIN",
+      "bytes": 18593840,
+      "sha256": "dffad1f3a62368c59cd14cfb823dfd3edd6cd2e2474d2e816308b27bbee23f3d"
+    },
+    "full_openmw_image_linked": true,
+    "cell_compile_passed": true,
+    "cell_combined_tes3mp_probe_compiled": true,
+    "windows_stock_peer_compiled": true,
+    "linker_memory_controls": ["--no-keep-memory", "--reduce-memory-overheads"]
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp898-owned-goty-remote-actor-ab-rpcs3",
+    "source": "exact WP-889 v1.69 signed 353-file free-runtime payload manifest",
+    "source_eboot_sha256": "0233b424e2adc0b5dfe7cd2f95bd429898b1bd2b7d99295e0111ee41a2c5aefc",
+    "free_files": 368,
+    "payload_manifest_sha256": "2e2469f5a50476985441cb8a22af1c699fa0414a7daec22acf0b1d0d88c99f92",
+    "owner_content": {
+      "profile": "config/content-profile-goty-hardware-v1.json",
+      "reference_audit": "reports/content/wp630-local-goty-content-audit-v2.json",
+      "files": 7212,
+      "bytes": 967009633,
+      "tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+      "linked_not_copied": true,
+      "source_paths_included": false,
+      "excluded_from_payload_manifest": true,
+      "distributable": false
+    },
+    "diagnostic_sentinel_included": true,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "stock_peer": {
+    "implementation": "openmw_ps3_tes3mp_probe.exe --stock-world-lifecycle-delayed",
+    "protocol_version": 10,
+    "tes3mp_version": "0.8.1",
+    "startup_delay_milliseconds": 150000,
+    "initial_actor_settle_milliseconds": 5000,
+    "post_update_linger_milliseconds": 15000,
+    "mirrored_cell": "Unknown Shipwreck, Cabin",
+    "rpcs3_player_guid": "1787437705453787",
+    "guest_remote_actor_guid": "1022317115413102592",
+    "translation_y": 24.0,
+    "health_current": 73.25,
+    "position_sends": 3,
+    "stats_sends": 2,
+    "base_receives": 1,
+    "position_receives": 1,
+    "cell_receives": 1,
+    "malformed_packets": 0,
+    "connection_losses": 0,
+    "passed": true
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "renderer": "Vulkan with color-buffer writeback and disk shader cache disabled for capture",
+    "evidence": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0005",
+    "elapsed_seconds": 330.041,
+    "session_mode": 1,
+    "session_ready": true,
+    "all_goty_masters_loaded": true,
+    "cell_activation_observed": true,
+    "world_draws": 15,
+    "geometry_uploads_at_presentation_gate": 342,
+    "presentation_stages": [1, 2, 3, 4],
+    "remote_actor_update": {
+      "target_y": 4345.071,
+      "applied_y": 4345.071,
+      "health_expected": 73.25,
+      "health_applied": 73.25,
+      "interpolated_frames": 60,
+      "stats_updates": 1,
+      "marker_and_tty_agree": true
+    },
+    "diagnostic_native_submission": {
+      "draws_visited": 21,
+      "draws_submitted": 21,
+      "geometry_uploads_at_marker": 445,
+      "first_sequence": 7,
+      "present_full_matrix_hash": "d425112224b84af0",
+      "suppressed_full_matrix_hash": "cec2646db793cde8",
+      "full_matrix_stable": false,
+      "present_projection_hash": "11a107ac15cb05cb",
+      "suppressed_projection_hash": "11a107ac15cb05cb",
+      "projection_stable": true,
+      "diagnostic_draws": 21,
+      "diagnostic_texture_uploads": 1,
+      "marker_and_tty_agree": true
+    },
+    "framebuffer_ab": {
+      "width": 1280,
+      "height": 720,
+      "present_sha256": "6a85049d1299122a047491cc502c3bc02f6e0e55a0de9ab5237fd48235eefb38",
+      "absent_sha256": "2f8d0e21995ab56a617be342c62b3d00d2cdf34494dcba4713808fdc43f36a1e",
+      "bytes_each": 2764816,
+      "differing_pixels": 2641,
+      "rgb_absolute_delta": 1332522,
+      "differing_fraction": 0.0028656684027777777,
+      "bounding_box": {"x": 538, "y": 321, "width": 130, "height": 243},
+      "world_region_height": 540,
+      "world_region_differing_pixels": 2132,
+      "world_region_fraction": 0.8072699734948883,
+      "bounded_difference": true,
+      "spatially_localized": true,
+      "independent_verifier_passed": true,
+      "diagnostic_geometry_pixels_claimed": true,
+      "ordinary_textured_actor_visibility_claimed": false,
+      "ordinary_textured_world_visibility_claimed": false
+    },
+    "fatal_lines": 0,
+    "tty_lf_bytes": 30193,
+    "tty_lf_sha256": "5aa24187604702819b1cda16f98ad869a4579144b4e7989bf8b01202adf7f95b",
+    "result_lf_bytes": 6759,
+    "result_lf_sha256": "fef70b9fffd68123b452971f5acc05ddff733292a86d8f68958598a741a520cc",
+    "anchor_lf_bytes": 825,
+    "anchor_lf_sha256": "e29e37d027239e3f4c8dc4dd60da93a54892c51b2a41ab7605912573fa732a46",
+    "scene_marker_lf_sha256": "0cb8f76b8eb0cad2db9a78707e963ea630482021ea1d423303c2cce2f2eec88b",
+    "initial_render_marker_lf_sha256": "8254d6571e2a347c90add109a42f9af20da81fb1bed0b4aa4ca9a44a590a3e9f",
+    "update_marker_lf_sha256": "c7b25588c5b525459525c940bdfefa5ddc2ba8e629c334a47b9f0fdbb79ebe4b",
+    "updated_render_marker_lf_sha256": "2762123bd353d60341fdfed9da13e4b3c9d12ca8a1270d9134d0e53de3236f30",
+    "suppressed_render_marker_lf_sha256": "7582f56342a630c4e50ab1cb66eda8656a62c9b8b1c8e1d2b6ccb86cac0cc17b",
+    "disconnect_marker_lf_sha256": "e1981d7e1a5697a9a92a749daccefab529e1f8fdf478c2a3039f7705228e126d",
+    "present_marker_lf_sha256": "ab521834afa591a31d4481b506c43e40712d285cda95b07622a1bdcb8f790aff",
+    "absent_marker_lf_sha256": "440dc7f0e064bd29fa0f78c9ab0fb76173a490210cb79ad022da9314fa3e70da",
+    "ab_result_marker_lf_sha256": "fe72f038c4b1bad06a88fee57f5f63ff1993c70c2cc49369e0283693e430f083",
+    "verification_lf_sha256": "85a0fb33e6a1b64f17a5575d2d76616e89e8112f72a14a617bac0d6a4432f00e",
+    "wp898_gate_passed": true,
+    "evidence_claim": "RPCS3 diagnostic geometry framebuffer evidence only; no ordinary textured-visibility or physical claim"
+  },
+  "rejected_attempts": {
+    "mixed_program_control": {
+      "evidence": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0001",
+      "reason": "the first heuristic mixed shadow and WorldLit identity and used an over-specific screen-region rule"
+    },
+    "ordinary_material_and_full_matrix_control": {
+      "evidence": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0002",
+      "reason": "ordinary actor output produced identical frames and actor animation changed the full model-view hash"
+    },
+    "diagnostic_material_with_stale_depth": {
+      "evidence": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0003",
+      "reason": "stale scene depth hid the highlighted geometry and the frames remained identical"
+    },
+    "interpreter_timing_stall": {
+      "evidence": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0004",
+      "reason": "the stock peer published its update but the guest did not reach the inherited lifecycle update marker"
+    },
+    "accepted": "reports/runtime/wp898-owned-goty-remote-actor-ab-rpcs3-0005"
+  },
+  "host_control": {
+    "tes3mp_server_endpoint_after_test": "0.0.0.0:25565/udp",
+    "tes3mp_server_pid_before_and_after": 10988,
+    "tes3mp_server_path": "F:\\DEV\\OpenMW PS3\\.cache\\tes3mp-0.8.1-official-win64\\tes3mp-server.exe",
+    "tes3mp_server_preserved": true,
+    "rpcs3_processes_after_test": 0,
+    "rpcs3_config_restored_to_normal_settings": true
+  },
+  "host_verification": {
+    "status": "passed",
+    "compiled_ctest_passes": 32,
+    "python_unittest_passes": 582,
+    "focused_wp898_contract_passes": 9,
+    "focused_wp898_evidence_passes": 5,
+    "cell_tes3mp_combined_probe_compiled": true,
+    "windows_stock_peer_compiled": true,
+    "full_cell_openmw_image_linked": true,
+    "failures": 0,
+    "accepted_rpcs3_runs": 1
+  },
+  "explicit_gates": {
+    "single_player_start_to_visible_world": {
+      "rpcs3_owner_goty_engine_start_and_native_submission": "passed",
+      "rpcs3_ordinary_textured_world_visibility": "open",
+      "physical_ps3": "open"
+    },
+    "tes3mp_start_to_visible_world": {
+      "rpcs3_owner_goty_engine_start_and_native_submission": "passed",
+      "rpcs3_stock_session_layer": "passed",
+      "rpcs3_remote_actor_scene": "passed",
+      "rpcs3_remote_actor_transform_stats_and_disconnect": "passed",
+      "rpcs3_remote_actor_native_rsx_submission": "passed",
+      "rpcs3_pixel_isolated_remote_actor_diagnostic_geometry": "passed",
+      "rpcs3_ordinary_textured_remote_actor_visibility": "open",
+      "rpcs3_ordinary_textured_world_visibility": "open",
+      "physical_ps3": "open"
+    }
+  },
+  "hardware_boundary": {
+    "wp898_package_created": false,
+    "hardware_test_requested": false,
+    "physical_in_game_geometry_observed": false,
+    "single_player_working_on_hardware_claimed": false,
+    "tes3mp_working_on_hardware_claimed": false,
+    "active_hardware_target": {
+      "label": "WP-891 v1.71",
+      "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+      "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+      "physical_result": "pending"
+    }
+  },
+  "next_independently_testable_gap": "diagnose and repair the shared ordinary WorldLit texture/material/lighting path until an actor-present versus actor-suppressed RPCS3 A/B changes framebuffer pixels without the WP-898 diagnostic override"
+}

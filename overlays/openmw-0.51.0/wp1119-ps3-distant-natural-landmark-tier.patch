@@ -1,0 +1,59 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -178,40 +178,24 @@ namespace MWWorld
+     bool ps3ExteriorVisibleScenery(const MWWorld::Ptr& ptr,
+                                    bool structureOnly = false)
+     {
+-        if (structureOnly)
++        switch (ptr.getType())
+         {
+-            switch (ptr.getType())
++            case ESM::REC_DOOR:
++            case ESM::REC_DOOR4:
++                return std::strcmp(ps3ReferenceIdText(ptr), "PrisonMarker") != 0;
++            case ESM::REC_STAT:
++            case ESM::REC_STAT4:
+             {
+-                case ESM::REC_DOOR:
+-                case ESM::REC_DOOR4:
+-                    return std::strcmp(ps3ReferenceIdText(ptr), "PrisonMarker") != 0;
+-                case ESM::REC_STAT:
+-                case ESM::REC_STAT4:
+-                {
+-                    const char* const id = ps3ReferenceIdText(ptr);
+-                    return std::strlen(id) >= 3
+-                        && (id[0] == 'e' || id[0] == 'E')
+-                        && (id[1] == 'x' || id[1] == 'X')
+-                        && id[2] == '_'
+-                        && std::strncmp(id, "ex_nord_rock_", 13) != 0;
+-                }
+-                default:
+-                    return false;
++                const char* const id = ps3ReferenceIdText(ptr);
++                return (std::strlen(id) >= 3
++                    && (id[0] == 'e' || id[0] == 'E')
++                    && (id[1] == 'x' || id[1] == 'X')
++                    && id[2] == '_'
++                    && std::strncmp(id, "ex_nord_rock_", 13) != 0)
++                    || (!structureOnly
++                        && (std::strncmp(id, "terrain_rock_", 13) == 0
++                            || std::strncmp(id, "flora_bc_tree_", 14) == 0));
+             }
+-        }
+-        if (ptr.getClass().isActor())
+-            return true;
+-        switch (ptr.getType())
+-        {
+-            case ESM::REC_STAT:
+-            case ESM::REC_STAT4:
+-            case ESM::REC_DOOR:
+-            case ESM::REC_DOOR4:
+-            case ESM::REC_CONT:
+-            case ESM::REC_CONT4:
+-            case ESM::REC_LIGH:
+-            case ESM::REC_LIGH4:
+-                return true;
+             default:
+                 return false;
+         }

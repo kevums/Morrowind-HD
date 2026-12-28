@@ -1,0 +1,63 @@
+diff --git a/apps/openmw/mwworld/esmstore.hpp b/apps/openmw/mwworld/esmstore.hpp
+index 6e3dccf..7af7eae 100644
+--- a/apps/openmw/mwworld/esmstore.hpp
++++ b/apps/openmw/mwworld/esmstore.hpp
+@@ -163,6 +163,10 @@ namespace MWWorld
+         std::unique_ptr<ESMStoreImp> mStoreImp;
+ 
+         std::unordered_map<ESM::RefId, int> mRefCount;
++#if defined(__PSL1GHT__)
++        std::vector<std::pair<ESM::RefId, int>> mCompactRefCount;
++        bool mRefCountReady = false;
++#endif
+ 
+         std::vector<StoreBase*> mStores;
+         std::vector<DynamicStore*> mDynamicStores;
+diff --git a/apps/openmw/mwworld/esmstore.cpp b/apps/openmw/mwworld/esmstore.cpp
+index 70b289a..d946b77 100644
+--- a/apps/openmw/mwworld/esmstore.cpp
++++ b/apps/openmw/mwworld/esmstore.cpp
+@@ -603,8 +603,13 @@ namespace MWWorld
+     {
+         // TODO: We currently need to read entire files here again.
+         // We should consider consolidating or deferring this reading.
++#if defined(__PSL1GHT__)
++        if (mRefCountReady)
++            return;
++#else
+         if (!mRefCount.empty())
+             return;
++#endif
+         std::set<ESM::RefId> keyIDs;
+ #if defined(__PSL1GHT__)
+         // Keep the validation scan's transient working set bounded by the largest cell. Moved references are
+@@ -665,13 +670,29 @@ namespace MWWorld
+             if (it != store.end())
+                 it->second.mData.mFlags |= ESM::Miscellaneous::Key;
+         }
++#if defined(__PSL1GHT__)
++        // Counts never change after content validation. Replace the node-based build map with a dense searchable
++        // table before entering the memory-critical world bootstrap.
++        mCompactRefCount.assign(mRefCount.begin(), mRefCount.end());
++        std::sort(mCompactRefCount.begin(), mCompactRefCount.end(),
++            [](const auto& left, const auto& right) { return left.first < right.first; });
++        decltype(mRefCount)().swap(mRefCount);
++        mRefCountReady = true;
++#endif
+     }
+ 
+     int ESMStore::getRefCount(const ESM::RefId& id) const
+     {
++#if defined(__PSL1GHT__)
++        const auto it = std::lower_bound(mCompactRefCount.begin(), mCompactRefCount.end(), id,
++            [](const auto& entry, const ESM::RefId& value) { return entry.first < value; });
++        if (it == mCompactRefCount.end() || it->first != id)
++            return 0;
++#else
+         auto it = mRefCount.find(id);
+         if (it == mRefCount.end())
+             return 0;
++#endif
+         return it->second;
+     }
+ 

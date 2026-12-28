@@ -1,0 +1,90 @@
+{
+  "derivations": [
+    {
+      "source": "tools/prepare_boot_selection_wp1379.py",
+      "destination": "tools/prepare_boot_selection_wp1380.py",
+      "source_sha256": "59eadb23579b26760d1ee51d2edb4582c8325e23724d38bd6aeda5c5759c1309",
+      "destination_sha256": "b872ed36c0c9b6f4fd92ced0228121cbcf1a2606853f9c50420e3916be6827bf",
+      "replacements": [
+        [
+          "choices=(0, 2)",
+          "choices=(0, 1, 2, 3, 4)"
+        ],
+        [
+          "rewritten = rewrite_display(record, '720p60' if args.profile == 0 else 'frame-packed-720p30', 10)",
+          "names = ('720p60', '1080p30', 'frame-packed-720p30',\n             'frame-sequential-720p30', 'side-by-side-1080p30')\n    rewritten = rewrite_display(record, names[args.profile], 10)"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/run-main-scene-clear-rpcs3-wp1379.ps1",
+      "destination": "scripts/run-main-scene-profiles-rpcs3-wp1380.ps1",
+      "source_sha256": "d6e8cf83ae02807a16797a1ade03c4e591f948fbf031e8403caf12dbb6ec8193",
+      "destination_sha256": "e28e3b2a769ac1bce9698657afb143cb7ec409e7bf728434d5f6a291e0f3545b",
+      "replacements": [
+        [
+          "# WP1379: per-eye main-stage clear candidate over v2.45; established scene/input protocol.",
+          "# WP1380: saved-display-profile observations of the unchanged audited WP1379 EBOOT."
+        ],
+        [
+          "[ValidateSet(0,2)]",
+          "[ValidateSet(0,1,2,3,4)]"
+        ],
+        [
+          "tools/prepare_boot_selection_wp1379.py",
+          "tools/prepare_boot_selection_wp1380.py"
+        ],
+        [
+          "if ($DisplayProfile -eq 2) { $tty -match 'OPENMW_PS3_VIDEO_MODE_TRANSITION schema=2 passed=1 [^\\r\\n]*configured=0x81' } else { $tty -match 'OPENMW_PS3_VIDEO_MODE_TRANSITION schema=2 passed=1 [^\\r\\n]*size=1280x720' }",
+          "if ($DisplayProfile -eq 2) { $tty -match 'OPENMW_PS3_VIDEO_MODE_TRANSITION schema=2 passed=1 [^\\r\\n]*configured=0x81 [^\\r\\n]*size=1280x1470 ' } elseif ($DisplayProfile -in @(1,4)) { $tty -match 'OPENMW_PS3_VIDEO_MODE_TRANSITION schema=2 passed=1 [^\\r\\n]*size=1920x1080 ' } else { $tty -match 'OPENMW_PS3_VIDEO_MODE_TRANSITION schema=2 passed=1 [^\\r\\n]*size=1280x720 ' }"
+        ],
+        [
+          "'wp1379-main-scene-clear-result.json'",
+          "'wp1380-main-scene-profiles-result.json'"
+        ],
+        [
+          "work_package='WP-1379-MAIN-SCENE-CLEAR'",
+          "work_package='WP-1380-MAIN-SCENE-PROFILES'"
+        ]
+      ]
+    },
+    {
+      "source": "tools/assess_main_scene_clear_wp1379.py",
+      "destination": "tools/assess_main_scene_profiles_wp1380.py",
+      "source_sha256": "c190233b0b1eaaa19d1a5f539d2a711f43efd0dbe1e52d359da24a80b5ac4b9d",
+      "destination_sha256": "695581a78e838814724a3337fdecba6557e357e7ae628bec950bd332aec9d102",
+      "replacements": [
+        [
+          "wp1379-main-scene-clear-result.json",
+          "wp1380-main-scene-profiles-result.json"
+        ],
+        [
+          "scripts/run-main-scene-clear-rpcs3-wp1379.ps1",
+          "scripts/run-main-scene-profiles-rpcs3-wp1380.ps1"
+        ],
+        [
+          "assert profile in (0,2)",
+          "assert profile in (0,1,2,3,4)"
+        ],
+        [
+          "    helper = read('vgamepad.out'); read('vgamepad.err')",
+          "    targets = records(tty, 'OPENMW_PS3_STEREO_TARGETS')\n    expected_surface = {0:'1280x720', 1:'1920x1080', 2:'1280x1470', 3:'1280x720', 4:'1920x1080'}[profile]\n    expected_logical = '1920x1080' if profile in (1,4) else '1280x720'\n    expected_eye = '960x1080' if profile == 4 else '1280x720'\n    target_ok = not targets if profile < 2 else bool(targets) and all(\n        r['profile'] == str(profile) and r['mode'] == str(profile-1)\n        and r['surface'] == expected_surface and r['logical'] == expected_logical\n        and r['eye'] == expected_eye and r['targets'] == '2' and r['depth_step'] == '10'\n        for r in targets)\n    helper = read('vgamepad.out'); read('vgamepad.err')"
+        ],
+        [
+          "    work = records(tty,'OPENMW_PS3_WP1336_RENDER_WORK')",
+          "    dimensions_ok = bool(images) and all(\n        f\"{r['width']}x{r['height']}\" == expected_surface for r in images)\n    work = records(tty,'OPENMW_PS3_WP1336_RENDER_WORK')"
+        ],
+        [
+          "work_package='WP-1379-MAIN-SCENE'",
+          "work_package='WP-1380-MAIN-SCENE-PROFILES'"
+        ],
+        [
+          "elapsed_seconds=base['elapsed_seconds'],commands=commands,images=images,",
+          "elapsed_seconds=base['elapsed_seconds'],commands=commands,images=images,\n        stereo_targets=targets,stereo_targets_match_profile=target_ok,\n        native_capture_dimensions_match_profile=dimensions_ok,\n        sequential_eye_alternation_visually_verified=False,"
+        ]
+      ]
+    }
+  ],
+  "executable_changed": false,
+  "runtime_tested": false
+}

@@ -1,0 +1,181 @@
+{
+  "derivations": [
+    {
+      "source": "tools/isolate_stereo_clear_trace_wp1378.py",
+      "destination": "tools/isolate_main_scene_clear_wp1379.py",
+      "source_sha256": "99e98c5dead29a9e7869e0e1bd0505a52ac2fef3890a9dbc8de16f1108160b2d",
+      "destination_sha256": "bd61109f028605ce15fc24d0635e175508fba0ef20c2706fdb6f2266677fc3de",
+      "replacements": [
+        [
+          "audited stereo clear trace image",
+          "audited main-scene clear candidate"
+        ],
+        [
+          "from prepare_stereo_clear_trace_wp1378 import",
+          "from control_main_scene_clear_wp1379 import"
+        ],
+        [
+          ",'w1378_stereo_clear'",
+          ""
+        ],
+        [
+          "diagnostic_only=True",
+          "diagnostic_only=False,experimental_candidate=True"
+        ],
+        [
+          "1378-stereo-clear",
+          "1379-main-scene"
+        ],
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/isolate-stereo-clear-trace-wp1378.sh",
+      "destination": "scripts/isolate-main-scene-clear-wp1379.sh",
+      "source_sha256": "4ce7526388628c58567ec5a51c5da2fd1de903a42634793a12492a6912f4ee2d",
+      "destination_sha256": "a67e8b08465c171b612d120f19a8a98cd0ef310d5a0b362fbd38b1a09cebe6d9",
+      "replacements": [
+        [
+          "isolate_stereo_clear_trace_wp1378",
+          "isolate_main_scene_clear_wp1379"
+        ],
+        [
+          "1378-stereo-clear",
+          "1379-main-scene"
+        ],
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "tools/verify_stereo_clear_isolation_wp1378.py",
+      "destination": "tools/verify_main_scene_isolation_wp1379.py",
+      "source_sha256": "a088dca81244998c91f71b9767922ac5a5699a4f257d75ac937ee770fc88d521",
+      "destination_sha256": "ea525848808b094cec63f9143ed05efca62e6464e5c875fea7ae4adad646c10f",
+      "replacements": [
+        [
+          ", 'openmw_ps3_w1378_stereo_clear.txt'",
+          ""
+        ],
+        [
+          "WP-1378-TRACE",
+          "WP-1379-MAIN-SCENE"
+        ],
+        [
+          "WP1378_TRACE",
+          "WP1379_MAIN_SCENE"
+        ],
+        [
+          "1378-stereo-clear",
+          "1379-main-scene"
+        ],
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/stage-stereo-clear-trace-wp1378.ps1",
+      "destination": "scripts/stage-main-scene-clear-wp1379.ps1",
+      "source_sha256": "d09d2d90e5ffcec91395cf1d92d341b6c1db2ec1cb8b903f1ee46c06d0d2f00c",
+      "destination_sha256": "3b87ffed3716764dac36c8e01b49ba18afcffd768d7967d9fa85a4a283afe61c",
+      "replacements": [
+        [
+          "STEREO-CLEAR-TRACE",
+          "MAIN-SCENE-CLEAR"
+        ],
+        [
+          "Latest v2.45 renderer with bounded native stereo clear observation",
+          "Explicit per-eye main-scene clear candidate over v2.45"
+        ],
+        [
+          "diagnostic_only=$true",
+          "diagnostic_only=$false; experimental_candidate=$true"
+        ],
+        [
+          "TRACE_SCENE_STAGE",
+          "MAIN_SCENE_STAGE"
+        ],
+        [
+          "1378-stereo-clear",
+          "1379-main-scene"
+        ],
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "tools/prepare_boot_selection_wp1378.py",
+      "destination": "tools/prepare_boot_selection_wp1379.py",
+      "source_sha256": "f9421cd7b48b3f8e37f848df56d3a9335a2950d53e421839f9166d0e3ed71777",
+      "destination_sha256": "59eadb23579b26760d1ee51d2edb4582c8325e23724d38bd6aeda5c5759c1309",
+      "replacements": [
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/run-stereo-clear-trace-rpcs3-wp1378.ps1",
+      "destination": "scripts/run-main-scene-clear-rpcs3-wp1379.ps1",
+      "source_sha256": "bd413cc384f5c30f96b25d40629488bfebc3892a44f58ef08f6d870cdc105602",
+      "destination_sha256": "d6e8cf83ae02807a16797a1ade03c4e591f948fbf031e8403caf12dbb6ec8193",
+      "replacements": [
+        [
+          "# WP1378: v2.45 with bounded native clear tracing and the established scene/input protocol.",
+          "# WP1379: per-eye main-stage clear candidate over v2.45; established scene/input protocol."
+        ],
+        [
+          "STEREO-CLEAR-TRACE",
+          "MAIN-SCENE-CLEAR"
+        ],
+        [
+          "wp1378-stereo-clear-trace-result",
+          "wp1379-main-scene-clear-result"
+        ],
+        [
+          "(1372|1374|1375|1378)",
+          "(1372|1374|1375|1379)"
+        ],
+        [
+          "1378",
+          "1379"
+        ]
+      ]
+    },
+    {
+      "source": "tools/assess_stereo_clear_trace_wp1378.py",
+      "destination": "tools/assess_main_scene_clear_wp1379.py",
+      "source_sha256": "3fe38ba9e0880e21d8bb4471155e6cd49334297cae74af3c80c4cd21e6249ba5",
+      "destination_sha256": "c190233b0b1eaaa19d1a5f539d2a711f43efd0dbe1e52d359da24a80b5ac4b9d",
+      "replacements": [
+        [
+          "CLOSED native-clear-trace evidence",
+          "CLOSED main-scene-clear candidate evidence"
+        ],
+        [
+          "wp1378-stereo-clear-trace-result",
+          "wp1379-main-scene-clear-result"
+        ],
+        [
+          "run-stereo-clear-trace-rpcs3-wp1378.ps1",
+          "run-main-scene-clear-rpcs3-wp1379.ps1"
+        ],
+        [
+          "WP-1378-TRACE",
+          "WP-1379-MAIN-SCENE"
+        ]
+      ]
+    }
+  ],
+  "runtime_tested": false
+}

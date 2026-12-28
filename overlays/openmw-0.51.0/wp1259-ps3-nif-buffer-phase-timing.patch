@@ -1,0 +1,337 @@
+diff --git a/components/nif/data.cpp b/components/nif/data.cpp
+index ea39c29..01886ea 100644
+--- a/components/nif/data.cpp
++++ b/components/nif/data.cpp
+@@ -156,10 +156,14 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         const Ps3NiTriShapeClock::time_point ps3BeforeVertices
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++        const Ps3NifBufferTimingTag ps3PreviousVerticesTag = sPs3NifBufferTimingTag;
++        sPs3NifBufferTimingTag
++            = ps3Trace ? Ps3NifBufferTimingTag::Vertices : Ps3NifBufferTimingTag::None;
+ #endif
+         if (nif->get<bool>() && hasData)
+             nif->readVector(mVertices, mNumVertices);
+ #if defined(__PSL1GHT__)
++        sPs3NifBufferTimingTag = ps3PreviousVerticesTag;
+         const Ps3NiTriShapeClock::time_point ps3AfterVertices
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+@@ -176,6 +180,9 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         const Ps3NiTriShapeClock::time_point ps3BeforeNormals
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++        const Ps3NifBufferTimingTag ps3PreviousNormalsTag = sPs3NifBufferTimingTag;
++        sPs3NifBufferTimingTag
++            = ps3Trace ? Ps3NifBufferTimingTag::Normals : Ps3NifBufferTimingTag::None;
+ #endif
+         if (nif->get<bool>() && hasData)
+         {
+@@ -187,6 +194,7 @@ namespace Nif
+             }
+         }
+ #if defined(__PSL1GHT__)
++        sPs3NifBufferTimingTag = ps3PreviousNormalsTag;
+         const Ps3NiTriShapeClock::time_point ps3AfterNormals
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+@@ -197,9 +205,15 @@ namespace Nif
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        const Ps3NifBufferTimingTag ps3PreviousColorsTag = sPs3NifBufferTimingTag;
++        sPs3NifBufferTimingTag
++            = ps3Trace ? Ps3NifBufferTimingTag::Colors : Ps3NifBufferTimingTag::None;
++#endif
+         if (nif->get<bool>() && hasData)
+             nif->readVector(mColors, mNumVertices);
+ #if defined(__PSL1GHT__)
++        sPs3NifBufferTimingTag = ps3PreviousColorsTag;
+         const Ps3NiTriShapeClock::time_point ps3AfterColors
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+@@ -222,6 +236,8 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         const Ps3NiTriShapeClock::time_point ps3BeforeUv
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++        const Ps3NifBufferTimingTag ps3PreviousUvTag = sPs3NifBufferTimingTag;
++        sPs3NifBufferTimingTag = ps3Trace ? Ps3NifBufferTimingTag::Uv : Ps3NifBufferTimingTag::None;
+ #endif
+         if (hasData)
+         {
+@@ -229,6 +245,7 @@ namespace Nif
+             nif->readVectorOfRecords(numUVs, readUVSet, mUVList);
+         }
+ #if defined(__PSL1GHT__)
++        sPs3NifBufferTimingTag = ps3PreviousUvTag;
+         const Ps3NiTriShapeClock::time_point ps3AfterUv
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+@@ -283,9 +300,13 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         const Ps3NiTriShapeClock::time_point ps3AfterTriangleHeader
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++        const Ps3NifBufferTimingTag ps3PreviousTriangleTag = sPs3NifBufferTimingTag;
++        sPs3NifBufferTimingTag = ps3Trace
++            ? Ps3NifBufferTimingTag::TriangleIndices : Ps3NifBufferTimingTag::None;
+ #endif
+         nif->readVector(mTriangles, numIndices);
+ #if defined(__PSL1GHT__)
++        sPs3NifBufferTimingTag = ps3PreviousTriangleTag;
+         const Ps3NiTriShapeClock::time_point ps3AfterTriangleIndices
+             = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
+ #endif
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+index ff5781c..3bd4e43 100644
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -648,6 +648,9 @@ namespace Nif
+ 
+ #if defined(__PSL1GHT__)
+         resetPs3NiTriShapeDataTiming(timing != nullptr);
++        sPs3NifBufferTiming = {};
++        sPs3NifBufferTimingTag = Ps3NifBufferTimingTag::None;
++        sPs3NifBufferTimingActive = timing != nullptr;
+ #endif
+         NIFStream nif(*this, std::move(stream), mEncoder);
+         reportPs3NifParseMemory(ps3Trace, "nif_stream_ready", 0, 0, "-");
+@@ -935,12 +938,23 @@ namespace Nif
+             timing->mTriShapeDataTriangleHeaderUs = ps3TriShape.mTriangleHeaderUs;
+             timing->mTriShapeDataTriangleIndicesUs = ps3TriShape.mTriangleIndicesUs;
+             timing->mTriShapeDataMatchGroupsUs = ps3TriShape.mMatchGroupsUs;
++            timing->mBufferVectorCalls = sPs3NifBufferTiming.mVectorCalls;
++            timing->mBufferReadCalls = sPs3NifBufferTiming.mReadCalls;
++            timing->mBufferVectorElements = sPs3NifBufferTiming.mVectorElements;
++            timing->mBufferPrimitiveElements = sPs3NifBufferTiming.mPrimitiveElements;
++            timing->mBufferVectorBytes = sPs3NifBufferTiming.mVectorBytes;
++            timing->mBufferReadBytes = sPs3NifBufferTiming.mReadBytes;
++            timing->mBufferResizeUs = sPs3NifBufferTiming.mResizeUs;
++            timing->mBufferStreamUs = sPs3NifBufferTiming.mStreamUs;
++            timing->mBufferEndianUs = sPs3NifBufferTiming.mEndianUs;
+             timing->mHashUs = static_cast<std::uint64_t>(
+                 std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterHash - ps3ReaderStart).count());
+             timing->mBodyUs = static_cast<std::uint64_t>(
+                 std::chrono::duration_cast<std::chrono::microseconds>(ps3ReaderEnd - ps3AfterHash).count());
+         }
+         resetPs3NiTriShapeDataTiming(false);
++        sPs3NifBufferTimingActive = false;
++        sPs3NifBufferTimingTag = Ps3NifBufferTimingTag::None;
+ #endif
+     }
+ 
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+index e2246b6..038dad8 100644
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -55,6 +55,16 @@ namespace Nif
+         std::uint64_t mTriShapeDataTriangleHeaderUs = 0;
+         std::uint64_t mTriShapeDataTriangleIndicesUs = 0;
+         std::uint64_t mTriShapeDataMatchGroupsUs = 0;
++        static constexpr std::size_t sBufferTimingTagCount = 5;
++        std::array<std::uint32_t, sBufferTimingTagCount> mBufferVectorCalls{};
++        std::array<std::uint32_t, sBufferTimingTagCount> mBufferReadCalls{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferVectorElements{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferPrimitiveElements{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferVectorBytes{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferReadBytes{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferResizeUs{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferStreamUs{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferEndianUs{};
+ #endif
+     };
+ 
+diff --git a/components/nif/nifstream.hpp b/components/nif/nifstream.hpp
+index f4b3e09..350e6ad 100644
+--- a/components/nif/nifstream.hpp
++++ b/components/nif/nifstream.hpp
+@@ -6,6 +6,9 @@
+ #include <array>
+ #include <cassert>
+ #include <cerrno>
++#if defined(__PSL1GHT__)
++#include <chrono>
++#endif
+ #include <format>
+ #include <istream>
+ #include <stdexcept>
+@@ -37,6 +40,39 @@ namespace Nif
+ 
+     class Reader;
+ 
++#if defined(__PSL1GHT__)
++    enum class Ps3NifBufferTimingTag : std::uint8_t
++    {
++        None = 0,
++        Vertices,
++        Normals,
++        Colors,
++        Uv,
++        TriangleIndices,
++        Count,
++    };
++
++    constexpr std::size_t sPs3NifBufferTimingTagCount
++        = static_cast<std::size_t>(Ps3NifBufferTimingTag::Count) - 1;
++
++    struct Ps3NifBufferTiming
++    {
++        std::array<std::uint32_t, sPs3NifBufferTimingTagCount> mVectorCalls{};
++        std::array<std::uint32_t, sPs3NifBufferTimingTagCount> mReadCalls{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mVectorElements{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mPrimitiveElements{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mVectorBytes{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mReadBytes{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mResizeUs{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mStreamUs{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mEndianUs{};
++    };
++
++    inline thread_local bool sPs3NifBufferTimingActive = false;
++    inline thread_local Ps3NifBufferTimingTag sPs3NifBufferTimingTag = Ps3NifBufferTimingTag::None;
++    inline thread_local Ps3NifBufferTiming sPs3NifBufferTiming;
++#endif
++
+     template <std::size_t numInstances, typename T>
+     inline void readBufferOfType(Files::IStreamPtr& pIStream, T* dest)
+     {
+@@ -64,13 +100,51 @@ namespace Nif
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
++#if defined(__PSL1GHT__)
++        constexpr bool ps3TrackType = std::is_same_v<T, float> || std::is_same_v<T, unsigned short>;
++        bool ps3Trace = false;
++        std::chrono::steady_clock::time_point ps3BeforeStream{};
++        if constexpr (ps3TrackType)
++        {
++            ps3Trace = sPs3NifBufferTimingActive && sPs3NifBufferTimingTag != Ps3NifBufferTimingTag::None;
++            if (ps3Trace)
++                ps3BeforeStream = std::chrono::steady_clock::now();
++        }
++#endif
+         pIStream->read((char*)dest, numInstances * sizeof(T));
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
++#if defined(__PSL1GHT__)
++        std::chrono::steady_clock::time_point ps3AfterStream{};
++        if constexpr (ps3TrackType)
++        {
++            if (ps3Trace)
++                ps3AfterStream = std::chrono::steady_clock::now();
++        }
++#endif
+         if constexpr (Misc::IS_BIG_ENDIAN)
+             for (std::size_t i = 0; i < numInstances; i++)
+                 Misc::swapEndiannessInplace(dest[i]);
++#if defined(__PSL1GHT__)
++        if constexpr (ps3TrackType)
++        {
++            if (ps3Trace)
++            {
++                const std::chrono::steady_clock::time_point ps3AfterEndian = std::chrono::steady_clock::now();
++                const std::size_t ps3Index = static_cast<std::size_t>(sPs3NifBufferTimingTag) - 1;
++                ++sPs3NifBufferTiming.mReadCalls[ps3Index];
++                sPs3NifBufferTiming.mPrimitiveElements[ps3Index] += numInstances;
++                sPs3NifBufferTiming.mReadBytes[ps3Index] += numInstances * sizeof(T);
++                sPs3NifBufferTiming.mStreamUs[ps3Index] += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        ps3AfterStream - ps3BeforeStream).count());
++                sPs3NifBufferTiming.mEndianUs[ps3Index] += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        ps3AfterEndian - ps3AfterStream).count());
++            }
++        }
++#endif
+     }
+ 
+     class NIFStream;
+@@ -140,7 +214,35 @@ namespace Nif
+ 
+             checkStreamSize(size * sizeof(T));
+ 
++#if defined(__PSL1GHT__)
++            constexpr bool ps3TrackType = std::is_same_v<T, osg::Vec2f> || std::is_same_v<T, osg::Vec3f>
++                || std::is_same_v<T, osg::Vec4f> || std::is_same_v<T, unsigned short>;
++            bool ps3Trace = false;
++            std::chrono::steady_clock::time_point ps3BeforeResize{};
++            if constexpr (ps3TrackType)
++            {
++                ps3Trace = sPs3NifBufferTimingActive && sPs3NifBufferTimingTag != Ps3NifBufferTimingTag::None;
++                if (ps3Trace)
++                    ps3BeforeResize = std::chrono::steady_clock::now();
++            }
++#endif
+             vec.resize(size);
++#if defined(__PSL1GHT__)
++            if constexpr (ps3TrackType)
++            {
++                if (ps3Trace)
++                {
++                    const std::chrono::steady_clock::time_point ps3AfterResize = std::chrono::steady_clock::now();
++                    const std::size_t ps3Index = static_cast<std::size_t>(sPs3NifBufferTimingTag) - 1;
++                    ++sPs3NifBufferTiming.mVectorCalls[ps3Index];
++                    sPs3NifBufferTiming.mVectorElements[ps3Index] += size;
++                    sPs3NifBufferTiming.mVectorBytes[ps3Index] += size * sizeof(T);
++                    sPs3NifBufferTiming.mResizeUs[ps3Index] += static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            ps3AfterResize - ps3BeforeResize).count());
++                }
++            }
++#endif
+             read(vec.data(), size);
+         }
+ 
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+index 7138301..4d4dcaf 100644
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -960,6 +960,47 @@ namespace Resource
+                     static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataTriangleIndicesUs),
+                     static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataMatchGroupsUs),
+                     static_cast<unsigned long long>(ps3TriOuterResidualUs));
++                constexpr std::array<const char*, Nif::ReaderTiming::sBufferTimingTagCount> ps3BufferNames = {
++                    "vertices", "normals", "colors", "uv", "triangle_indices"
++                };
++                const std::array<std::uint64_t, Nif::ReaderTiming::sBufferTimingTagCount> ps3BufferParents = {
++                    ps3NifTiming.mReader.mTriShapeDataVerticesUs,
++                    ps3NifTiming.mReader.mTriShapeDataNormalsUs,
++                    ps3NifTiming.mReader.mTriShapeDataColorsUs,
++                    ps3NifTiming.mReader.mTriShapeDataUvUs,
++                    ps3NifTiming.mReader.mTriShapeDataTriangleIndicesUs,
++                };
++                for (std::size_t ps3BufferIndex = 0;
++                     ps3BufferIndex < Nif::ReaderTiming::sBufferTimingTagCount; ++ps3BufferIndex)
++                {
++                    const std::uint64_t ps3BufferAccountedUs
++                        = ps3NifTiming.mReader.mBufferResizeUs[ps3BufferIndex]
++                        + ps3NifTiming.mReader.mBufferStreamUs[ps3BufferIndex]
++                        + ps3NifTiming.mReader.mBufferEndianUs[ps3BufferIndex];
++                    const std::uint64_t ps3BufferResidualUs
++                        = ps3BufferParents[ps3BufferIndex] > ps3BufferAccountedUs
++                        ? ps3BufferParents[ps3BufferIndex] - ps3BufferAccountedUs : 0;
++                    std::printf(
++                        "OPENMW_PS3_WP1259_NIF_BUFFER_PHASE schema=1 sample=%u tag=%s "
++                        "vector_calls=%u read_calls=%u vector_elements=%llu primitive_elements=%llu "
++                        "vector_bytes=%llu read_bytes=%llu parent_us=%llu resize_us=%llu stream_us=%llu "
++                        "endian_us=%llu residual_us=%llu\n",
++                        ps3DistantSample, ps3BufferNames[ps3BufferIndex],
++                        ps3NifTiming.mReader.mBufferVectorCalls[ps3BufferIndex],
++                        ps3NifTiming.mReader.mBufferReadCalls[ps3BufferIndex],
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mBufferVectorElements[ps3BufferIndex]),
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mBufferPrimitiveElements[ps3BufferIndex]),
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mBufferVectorBytes[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferReadBytes[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3BufferParents[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferResizeUs[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferStreamUs[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferEndianUs[ps3BufferIndex]),
++                        static_cast<unsigned long long>(ps3BufferResidualUs));
++                }
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs

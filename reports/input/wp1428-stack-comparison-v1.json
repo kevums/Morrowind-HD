@@ -1,0 +1,149 @@
+{
+  "work_package": "WP-1428",
+  "candidate_passed": true,
+  "both_sessions_closed": true,
+  "roles": {
+    "control": {
+      "eboot_sha256": "37fba0501d0da4e41132fd08d8c09bfb5f2ef313cb9099a3ec61b467bed519a9",
+      "stack_record": {
+        "schema": "1",
+        "sequence": "2",
+        "sampled_us": "119954347",
+        "pass": "0",
+        "event": "begin",
+        "phase": "stack_available",
+        "span": "1",
+        "parent": "0",
+        "script": "a_49104_b_65536",
+        "result": "-1",
+        "lost": "0",
+        "dropped": "0"
+      },
+      "bullet_records": 200,
+      "last_record": {
+        "schema": "1",
+        "sequence": "200",
+        "sampled_us": "120189105",
+        "pass": "0",
+        "event": "begin",
+        "phase": "penetration_depth",
+        "span": "106",
+        "parent": "105",
+        "script": "a_0_b_0",
+        "result": "-1",
+        "lost": "0",
+        "dropped": "0"
+      },
+      "runtime_passed": false,
+      "failed_checks": [
+        "engine_loop",
+        "no_fatal_or_enomem",
+        "new_game_complete",
+        "native_world_observed",
+        "capture_collected"
+      ],
+      "intro_begun": false,
+      "intro_completed": false,
+      "new_game_returned": false,
+      "emulator_fault_lines": [
+        "\u00b7F 0:02:09.336698 {PPU[0x1000000] Thread (main_thread) [0x0241e770]} VM: Access violation writing location 0xcfffef10 (unmapped memory)"
+      ],
+      "closure": {
+        "work_package": "WP-1428",
+        "role": "control",
+        "session_id": 34788,
+        "exit_code": 1,
+        "runner_pid": 43104,
+        "rpcs3_pid": 40236,
+        "owned_processes_stopped": true,
+        "exclusive_lease_probe_passed": true,
+        "lock_retained": true,
+        "rpcs3_running": false,
+        "guest_logs_read_only_after_exit": true,
+        "closed_utc": "2026-09-26T21:35:34.5431885Z"
+      },
+      "physical_prefix_differences": [],
+      "matches_physical_stop": true
+    },
+    "candidate": {
+      "eboot_sha256": "572c28590e832f96660c782e7a1bce8e10229dbf8fc843b68d288026eb7bb36f",
+      "stack_record": {
+        "schema": "1",
+        "sequence": "2",
+        "sampled_us": "125525919",
+        "pass": "0",
+        "event": "begin",
+        "phase": "stack_available",
+        "span": "1",
+        "parent": "0",
+        "script": "a_1032144_b_1048576",
+        "result": "-1",
+        "lost": "0",
+        "dropped": "0"
+      },
+      "bullet_records": 410,
+      "last_record": {
+        "schema": "1",
+        "sequence": "410",
+        "sampled_us": "126028267",
+        "pass": "0",
+        "event": "exit",
+        "phase": "startup",
+        "span": "0",
+        "parent": "0",
+        "script": "none",
+        "result": "1",
+        "lost": "0",
+        "dropped": "0"
+      },
+      "runtime_passed": true,
+      "failed_checks": [],
+      "intro_begun": true,
+      "intro_completed": true,
+      "new_game_returned": true,
+      "emulator_fault_lines": [],
+      "closure": {
+        "work_package": "WP-1428",
+        "role": "candidate",
+        "session_id": 62400,
+        "exit_code": 0,
+        "runner_pid": 15944,
+        "rpcs3_pid": 43936,
+        "owned_processes_stopped": true,
+        "exclusive_lease_probe_passed": true,
+        "lock_retained": true,
+        "rpcs3_running": false,
+        "guest_logs_read_only_after_exit": true,
+        "closed_utc": "2026-09-26T21:43:41.8389628Z"
+      }
+    }
+  },
+  "code_identical": true,
+  "only_difference": "main-thread stack size field",
+  "elf_differing_offsets": [
+    47661221
+  ],
+  "small_stack_reproduced_physical_boundary": true,
+  "available_stack_bytes_can_differ_between_launch_environments": true,
+  "physical_ps3_fix_confirmed": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1428-new-game-freeze-20260926\\openmw_ps3_w1427_bullet_sweep.txt": "090f3b408c9fcb06dcc4107f605c279d922a38bd4a8468fd56b2cdc9f9f88f6e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\host-closure.json": "01826cba11a40c6cdf229a4197c13586fb924970578fa0cb981e49850c20693b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\post-run-payload-audit.json": "39067503bcd026e6f3e0508bbbd36fc6b4745a349012ed9aff482d0e76bc2ae8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\boot-isolation.json": "6e31a73dd83918538942c95ad8286a0299ec308ef2e3a8320cbb4ad955b4d2e2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\wp1428-new-game-loader-result.json": "48de1d5c21fe04b64b00b8f974d940bb02d9459ba8c9257eb47b4881b8e3f996",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\openmw_ps3_w1428_bullet_sweep.txt": "3b4ad9e95de5da781b665ebea4c926ae5817ee3559e367dc962aa7cda04f954e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\openmw_ps3_w1375_new_game_trace.txt": "5c9d994a5f2e08c68095f9bdf42d756f3c2eca95084ac6f5b3ec3f450d37efbd",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-control-0001\\RPCS3.log": "f63fb835dd7329d273936a2f6aa9f21fbd07342e0f0665aa73d9bd526db6d3d3",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\host-closure.json": "707f276dc9fa817e1bec100d93a3cb206ecdf90cab02b1f0d97737541f38451a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\post-run-payload-audit.json": "2a79415b79b0c7b52e11369ad01b770d5324cd5f5866ab680bfcc6f3c05440a0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\boot-isolation.json": "d44c98928e4cb9ca001df78b61dfca31d0d6731b851e75fb10fbe0809b4c208e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\wp1428-new-game-loader-result.json": "0870dc64d55ebb0fde8b37ba0aea55a0f86b4ec35d43ddea501fcc4b4c32e505",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\openmw_ps3_w1428_bullet_sweep.txt": "fe9242ff55b18317859041429997fa3e754f6f9970714b86c3d8a2f1142edf9e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\openmw_ps3_w1375_new_game_trace.txt": "f5fbd4bd083e0bd5effdebd00b7a293ef767c32100d3dc51e1d5ad3a7bb5d653",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1428-main-stack-mono-0001\\RPCS3.log": "7c553007918ca979354c9090f869b139c0a30bd8ab043554d8bb084701829b29",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1428-main-stack-isolated-nativepack-v2\\openmw-wp1428-runtime-linked.elf": "2f39d59faa613272e57ce5bd6b4f4708796b9bc20c8e7f5d681c46ad08636ac0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1428-main-stack-64k-control-isolated-nativepack-v2\\openmw-wp1428-runtime-linked.elf": "60bcb064d4e55c70ab7ec7b012de79e749fd1a1431ac409c2a56b571b446b43f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1428-loader-review-v1.json": "e620750c39384ef2a28f8292f923096fd36112ee8c5718dfc80ffba44d04fa9d"
+  }
+}

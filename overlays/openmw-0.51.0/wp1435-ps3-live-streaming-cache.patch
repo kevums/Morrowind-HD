@@ -1,0 +1,281 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -17,6 +17,7 @@
+ #include <platform/ps3/world/ExteriorTransitionRecovery.hpp>
+ #include <platform/ps3/world/ExteriorHeapBudget.hpp>
+ #include <platform/ps3/world/ExteriorStreamingPolicy.hpp>
++#include <platform/ps3/world/ExteriorStreamingWork.hpp>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <platform/ps3/world/NearbyReferenceCensus.hpp>
+@@ -158,7 +159,7 @@
+         bool written = false;
+         if (size > 0 && static_cast<std::size_t>(size) < sizeof(line))
+         {
+-            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1434_exterior_transition.txt", opened ? "ab" : "wb"))
++            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1435_exterior_transition.txt", opened ? "ab" : "wb"))
+             {
+                 opened = true;
+                 std::setvbuf(file, nullptr, _IONBF, 0);
+@@ -927,12 +928,15 @@
+             return;
+         }
+ 
++        const Ptr player = mWorld.getPlayerPtr();
++        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
+         mPs3ExteriorResidencyElapsed += duration;
++        const osg::Vec3f wakeMoved = position - mPs3ExteriorResidencyLastPosition;
++        if (mPs3ExteriorResidencyPositionInitialized
++            && OpenMWPS3::World::ExteriorStreamingRetry::moved(wakeMoved.x(), wakeMoved.y()))
++            mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
+         if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
+             return;
+-
+-        const Ptr player = mWorld.getPlayerPtr();
+-        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
+         const float cameraYaw = mRendering.getCamera()->getYaw();
+         const float cameraForwardX = std::sin(cameraYaw);
+         const float cameraForwardY = std::cos(cameraYaw);
+@@ -1201,7 +1205,8 @@
+                 {
+                     reportPs3ExteriorTransition("stationary_complete", residents,
+                         static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+-                    mPs3ExteriorResidencyElapsed = 0.0F;
++                    mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds
++                        - OpenMWPS3::World::ExteriorStreamingRetry::BlockedSeconds;
+                     return;
+                 }
+                 if (stationaryLocalSettling)
+@@ -1275,12 +1280,13 @@
+         int allocatorTrimResult = 0;
+         const auto reclaimRetired = [&]()
+         {
+-            const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
+-                = OpenMWPS3::OSG::clearNativeWorldResourceCache();
+-            nativeGeometryResidents = nativeResources.geometryResidents;
+-            nativeTextureResidents = nativeResources.textureResidents;
+-            unrefsFlushed = mRendering.flushUnrefQueueAndWait();
++            // Drop retired CPU owners first; only orphaned native resources
++            // should be released. Keep visible geometry, textures and programs.
++            unrefsFlushed += mRendering.flushUnrefQueueAndWait();
+             mRendering.getResourceSystem()->clearCache();
++            const auto nativeResources = OpenMWPS3::OSG::pruneNativeWorldResourceCache();
++            nativeGeometryResidents += nativeResources.geometryResidents;
++            nativeTextureResidents += nativeResources.textureResidents;
+             allocatorTrimResult = malloc_trim(0);
+         };
+         if (retired != 0)
+@@ -1294,7 +1300,13 @@
+             bool visibleScenery;
+             bool cameraVisibleFar;
+         };
+-        std::vector<ActivationCandidate> candidates;
++        const auto candidateLess = [](const ActivationCandidate& left, const ActivationCandidate& right) {
++            if (left.nearMixedDetail != right.nearMixedDetail) return left.nearMixedDetail;
++            if (left.cameraVisibleFar != right.cameraVisibleFar) return left.cameraVisibleFar;
++            return left.distanceSquared < right.distanceSquared;
++        };
++        OpenMWPS3::World::ExteriorCandidateQueue<ActivationCandidate, 8,
++            decltype(candidateLess)> candidates(candidateLess);
+         for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
+         {
+             const Ps3ExteriorReferenceResidency& reference = mPs3ExteriorReferences[index];
+@@ -1309,18 +1321,11 @@
+             const bool visibleScenery = ps3ExteriorVisibleScenery(reference.mPtr);
+             if (eligibleActivation(reference, referenceDistanceSquared)
+                 && OpenMWPS3::World::stationaryCandidateAllowed(stationaryNearOnly, nearMixedDetail))
+-                candidates.push_back(
++                candidates.push(
+                     { index, referenceDistanceSquared, nearMixedDetail, visibleScenery,
+                         cameraVisibleFar(reference, referenceDistanceSquared) });
+         }
+-        std::stable_sort(candidates.begin(), candidates.end(),
+-            [](const ActivationCandidate& left, const ActivationCandidate& right) {
+-                if (left.nearMixedDetail != right.nearMixedDetail)
+-                    return left.nearMixedDetail;
+-                if (left.cameraVisibleFar != right.cameraVisibleFar)
+-                    return left.cameraVisibleFar;
+-                return left.distanceSquared < right.distanceSquared;
+-            });
++
+         if (wideHorizonVisibleScenery)
+         {
+             static bool nearMixedDetailPriorityLogged = false;
+@@ -1372,7 +1377,7 @@
+                     // once from the ordinary scene update, even with no retired
+                     // exterior references. Never lower the admission reserve.
+                     reportPs3ExteriorTransition("reclaim_begin", 0, 0, 0,
+-                        static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
++                        static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+                     const auto cleared = OpenMWPS3::OSG::clearNativeWorldResourceCache();
+                     nativeGeometryResidents += cleared.geometryResidents;
+                     nativeTextureResidents += cleared.textureResidents;
+@@ -1380,7 +1385,7 @@
+                     mRendering.getResourceSystem()->clearCache();
+                     allocatorTrimResult = malloc_trim(0);
+                     reportPs3ExteriorTransition("reclaim_end", 0, 0, 0,
+-                        static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
++                        static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+                 });
+             availableBeforeActivation = admission.after.available;
+             bool admitted = admission.allowed;
+@@ -1393,7 +1398,7 @@
+                 {
+                     static unsigned int rejectedReports = 0;
+                     if (rejectedReports++ < 16)
+-                        std::printf("OPENMW_PS3_WP1434_BUDGET_REJECT schema=1 reason=%u kernel=%u\n",
++                        std::printf("OPENMW_PS3_WP1435_BUDGET_REJECT schema=1 reason=%u kernel=%u\n",
+                             static_cast<unsigned int>(heapBudget.rejection()), availableBeforeActivation);
+                 }
+             }
+@@ -1420,7 +1425,7 @@
+                     }
+                     if (!farthest)
+                         break;
+-                    std::printf("OPENMW_PS3_WP1434_STREAM_REPLACE schema=1 id=%s distance=%.3f "
++                    std::printf("OPENMW_PS3_WP1435_STREAM_REPLACE schema=1 id=%s distance=%.3f "
+                         "pending_distance=%.3f player_x=%.3f player_y=%.3f\n",
+                         ps3ReferenceIdText(farthest->mPtr), static_cast<double>(std::sqrt(farthestSquared)),
+                         static_cast<double>(std::sqrt(candidate.distanceSquared)),
+@@ -1437,7 +1442,7 @@
+                     if (admitted)
+                         ++heapAdmitted;
+                     reportPs3ExteriorTransition("stream_replace", 0, pressureRetired,
+-                        admitted ? 1U : 0U, static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
++                        admitted ? 1U : 0U, static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+                 }
+             }
+             if (!admitted)
+@@ -1470,14 +1475,16 @@
+         if (heapAdmitted != 0)
+         {
+             reportPs3ExteriorTransition("heap_budget", 0, 0, heapAdmitted,
+-                static_cast<unsigned int>(candidates.size()), ps3ExteriorActivationMemoryFloorBytes);
+-            std::printf("OPENMW_PS3_WP1434_BUDGET_ADMISSION schema=1 activated=%u "
++                static_cast<unsigned int>(candidates.eligible()), ps3ExteriorActivationMemoryFloorBytes);
++            std::printf("OPENMW_PS3_WP1435_BUDGET_ADMISSION schema=1 activated=%u "
+                 "heap_credit=%u kernel_minimum=%u batch_limit=%u player_x=%.3f player_y=%.3f\n",
+                 heapAdmitted, heapBudget.creditBytes(), heapBudget.KernelMinimum,
+                 Streaming::PressureBatch,
+                 static_cast<double>(position.x()), static_cast<double>(position.y()));
+         }
+ 
++        mPs3ExteriorResidencyElapsed = OpenMWPS3::World::ExteriorStreamingRetry::elapsedAfter(
++            memoryBlocked, activated, retired, ps3ExteriorResidencyUpdateSeconds);
+         if (retired != 0 || activated != 0 || memoryBlocked)
+         {
+             unsigned int residents = 0;
+@@ -1485,7 +1492,7 @@
+                 residents += reference.mResident ? 1U : 0U;
+             reportPs3ExteriorTransition(memoryBlocked ? "blocked" : "batch", residents,
+                 static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents, activated,
+-                static_cast<unsigned int>(candidates.size()), ps3ExteriorActivationMemoryFloorBytes);
++                static_cast<unsigned int>(candidates.eligible()), ps3ExteriorActivationMemoryFloorBytes);
+             Ps3SceneInsertMemoryInfo memoryAfter {};
+             const s32 memoryAfterResult = queryPs3SceneInsertMemory(&memoryAfter);
+             // Bounded, observational census: kernel availability does not
+--- a/platform/ps3/osg/OsgNativeResourceSink.cpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.cpp
+@@ -5632,6 +5632,44 @@
+         mLastResourceStatus = status;
+     }
+ 
++    void OsgNativeResourceSink::pruneUnused()
++    {
++        bool geometryRemoved = false;
++        bool textureRemoved = false;
++        for (std::size_t index = 0; index < mGeometryScanLength; ++index)
++        {
++            GeometryEntry& entry = mGeometry[index];
++            // A drawable can be cached for several primitive sets. Parentage,
++            // not its refcount, distinguishes these retained entries from a
++            // geometry that is still attached to a scene or mesh template.
++            if (entry.handle == InvalidNativeResource
++                || (entry.geometry.valid() && entry.geometry->getNumParents() != 0))
++                continue;
++            mBackend.releaseGeometry(entry.handle);
++            mStats.residentGeometryBytes -= std::min(mStats.residentGeometryBytes, entry.nativeBytes);
++            --mStats.geometryResidents;
++            ++mStats.geometryInvalidations;
++            entry = {};
++            geometryRemoved = true;
++        }
++        for (std::size_t index = 0; index < mTextureScanLength; ++index)
++        {
++            TextureEntry& entry = mTextures[index];
++            if (entry.handle == InvalidNativeResource
++                || (entry.image.valid() && entry.image->referenceCount() > 1))
++                continue;
++            mBackend.releaseTexture(entry.handle);
++            mStats.residentTextureBytes -= std::min(mStats.residentTextureBytes, entry.nativeBytes);
++            --mStats.textureResidents;
++            ++mStats.textureInvalidations;
++            entry = {};
++            textureRemoved = true;
++        }
++        // Invalidate lookup accelerators, not surviving resource handles.
++        if (geometryRemoved) mGeometryFront.fill(0);
++        if (textureRemoved) mTextureFront.fill(0);
++    }
++
+     void OsgNativeResourceSink::clear()
+     {
+         for (std::size_t index = 0; index < mGeometryScanLength; ++index)
+--- a/platform/ps3/osg/OsgNativeResourceSink.hpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.hpp
+@@ -170,6 +170,7 @@
+         [[nodiscard]] bool finishWp986IdentityOverlay();
+         [[nodiscard]] bool finishWp987DominantShapeSuppression();
+         void clear();
++        void pruneUnused();
+         [[nodiscard]] const NativeResourceSinkStats& stats() const { return mStats; }
+         [[nodiscard]] ResourceLowerStatus lastResourceStatus() const { return mLastResourceStatus; }
+         [[nodiscard]] Renderer::NativeBackendRejectReason lastBackendRejectReason() const
+--- a/platform/ps3/osg/OsgNativeWorldBridge.cpp
++++ b/platform/ps3/osg/OsgNativeWorldBridge.cpp
+@@ -4103,6 +4103,22 @@
+                 mSinglePlayerWorldLastDraws = 0;
+             }
+ 
++            NativeWorldResourceCacheClear pruneResourceCache()
++            {
++                std::lock_guard lock(mMutex);
++                NativeWorldResourceCacheClear result;
++                if (!mResourceSink) return result;
++                const auto before = mResourceSink->stats();
++                mResourceSink->pruneUnused();
++                const auto after = mResourceSink->stats();
++                result.sinkPresent = true;
++                result.geometryResidents = before.geometryResidents - after.geometryResidents;
++                result.textureResidents = before.textureResidents - after.textureResidents;
++                result.geometryNativeBytes = before.residentGeometryBytes - after.residentGeometryBytes;
++                result.textureNativeBytes = before.residentTextureBytes - after.residentTextureBytes;
++                return result;
++            }
++
+             NativeWorldResourceCacheClear clearResourceCache()
+             {
+                 std::lock_guard lock(mMutex);
+@@ -4315,6 +4331,12 @@
+         sCallback = nullptr;
+     }
+ 
++    NativeWorldResourceCacheClear pruneNativeWorldResourceCache()
++    {
++        std::lock_guard lock(sBridgeMutex);
++        return sCallback ? sCallback->pruneResourceCache() : NativeWorldResourceCacheClear {};
++    }
++
+     NativeWorldResourceCacheClear clearNativeWorldResourceCache()
+     {
+         std::lock_guard lock(sBridgeMutex);
+--- a/platform/ps3/osg/OsgNativeWorldBridge.hpp
++++ b/platform/ps3/osg/OsgNativeWorldBridge.hpp
+@@ -34,5 +34,7 @@
+     bool installNativeWorldBridge(osg::Node& sceneRoot);
+     void shutdownNativeWorldBridge();
+     NativeWorldResourceCacheClear clearNativeWorldResourceCache();
++    // Remove orphaned resources after retired scene/template owners are released.
++    NativeWorldResourceCacheClear pruneNativeWorldResourceCache();
+     [[nodiscard]] bool nativeWorldBridgeInstalled();
+ }

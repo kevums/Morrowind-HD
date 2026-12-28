@@ -1,0 +1,46 @@
+float4x4 modelViewProjection;
+float4x4 modelView;
+float4x4 textureMatrix;
+float4x4 shadowMatrix0;
+float4x4 shadowMatrix1;
+float4x4 shadowMatrix2;
+float4 lightPosition[1];
+float4 lightDiffuse[1];
+float3 globalAmbient;
+float4 materialAmbient;
+float4 materialDiffuse;
+float4 materialEmission;
+float emissiveMult;
+
+void main(
+    float4 position : POSITION,
+    float3 normal : NORMAL,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float3 viewPositionOut : TEXCOORD1,
+    out float4 shadowCoord0 : TEXCOORD2,
+    out float4 shadowCoord1 : TEXCOORD3,
+    out float4 shadowCoord2 : TEXCOORD4,
+    out float4 lightingOut : COLOR0,
+    out float4 specularOut : COLOR1)
+{
+    float4 viewPosition = mul(modelView, position);
+    float3 viewNormal = normalize(mul((float3x3)modelView, normal));
+    clipPosition = mul(modelViewProjection, position);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    viewPositionOut = viewPosition.xyz;
+    shadowCoord0 = mul(shadowMatrix0, viewPosition);
+    shadowCoord1 = mul(shadowMatrix1, viewPosition);
+    shadowCoord2 = mul(shadowMatrix2, viewPosition);
+    float3 sunDirection = normalize(lightPosition[0].xyz);
+    float3 directionalDiffuse = lightDiffuse[0].xyz
+        * saturate(dot(viewNormal, sunDirection));
+    float3 materialLighting = materialDiffuse.xyz * directionalDiffuse
+        + materialAmbient.xyz * globalAmbient
+        + materialEmission.xyz * emissiveMult;
+    lightingOut = float4(saturate(materialLighting) * vertexColor.xyz,
+        materialDiffuse.a * vertexColor.a);
+    specularOut = float4(viewNormal, 0.0);
+}

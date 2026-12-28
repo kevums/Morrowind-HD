@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1296-DIALOGUE-INFO-HANDOFF",
+  "decision": "Do not accept or promote: dialogue handoff passes host/binary checks and increases pre-transition memory, but the full-GOTY runtime freezes in an ObjectPaging worker.",
+  "source_baseline": "WP1294 cumulative production candidate",
+  "patch": "overlays/openmw-0.51.0/wp1296-ps3-dialogue-info-handoff.patch",
+  "patch_sha256": "661ffd508a04dc2afe811702aa54e9bcba874efb5b94cf8495552301f3cf7c5a",
+  "behavior": {
+    "ps3_info_ownership": "transfer existing list nodes to Dialogue::mInfo",
+    "construction_list_retained": false,
+    "construction_hash_buckets_released": true,
+    "fill_journal_and_topic_loops_use_runtime_list": true,
+    "desktop_behavior_unchanged": true,
+    "game_content_filtered": false,
+    "setup_boundary": "ESMStore rejects repeated setup; all plugins load before finalization"
+  },
+  "host": {
+    "evidence": "artifacts/diagnostics/wp1296-dialogue-handoff-host-v2",
+    "real_types": "ESM::InfoOrder<ESM::DialInfo>",
+    "control": {
+      "cases": 5,
+      "infos_checked": 3547,
+      "extraction_allocations": 24801,
+      "transferred": false,
+      "passed": true
+    },
+    "candidate": {
+      "cases": 5,
+      "infos_checked": 3547,
+      "extraction_allocations": 0,
+      "transferred": true,
+      "passed": true
+    },
+    "first_attempt": "host-v1 failed an invalid allocation assertion: one legacy destination node and its capacities can be reused. Assertion corrected; this was a harness failure.",
+    "raw_owned_record_census": "artifacts/diagnostics/wp1296-goty-record-census.json",
+    "raw_owned_info_records_before_overrides": 36954
+  },
+  "build": {
+    "log": "artifacts/wp1296-build.log",
+    "log_sha256": "317f4c3d9feaedd7a9557ca1e9f9de26c0e5759ce8b0d33f9fa024249d445144",
+    "exit_code": 0,
+    "rebuilt_steps": 226,
+    "opd_size_hex": "280f98"
+  },
+  "identity": {
+    "raw_elf_sha256": "ecfb44a3a6d25497523efc5cd981d9c16332f5f01f3a4ac86c5b4d5573862fb2",
+    "linked_elf_sha256": "0ba1df1190ae7e82f312b029c141744e8d9d0c4c0ec71828b2199420d9eb15bb",
+    "eboot_sha256": "8b5292296f4b84402fae3d20289d4cc6700602e789072c207de410a186b3ea26",
+    "eboot_bytes": 18538400,
+    "linked_import_count": 585,
+    "linked_import_verification_passed": true,
+    "inline_savres_branches": 0,
+    "package_exit_code": 0,
+    "package_log_sha256": "ee3438d009ade45a822e732ad59562eeae78ff556f745c5c48d985f13e078667"
+  },
+  "code_verification": {
+    "evidence": "artifacts/diagnostics/wp1296-dialogue-code-verification-v1",
+    "result_sha256": "77499c94b46a5199a2f1567bb5f669569f3291a2c798c42b4406dc9cfa135587",
+    "control": {
+      "sha256": "4c32781a4b29db10cc676545cec9517ace87dd1ee0adac271f3a08f65366cfdb",
+      "assembly_sha256": "bb70c597f28f6042c285da342fded3247472844295e55257ebcdbe63e7c50247",
+      "bytes": 2116,
+      "instructions": 529,
+      "new_calls": 3,
+      "string_assign_calls": 5,
+      "condition_copy_calls": 2,
+      "list_transfer_calls": 1
+    },
+    "candidate": {
+      "sha256": "ecfb44a3a6d25497523efc5cd981d9c16332f5f01f3a4ac86c5b4d5573862fb2",
+      "assembly_sha256": "a584cc6d4280e2c25380ab61f185514754e05e89aff92d3313a6f19f8fbc32b0",
+      "bytes": 732,
+      "instructions": 183,
+      "new_calls": 0,
+      "string_assign_calls": 0,
+      "condition_copy_calls": 0,
+      "list_transfer_calls": 1
+    },
+    "checks": {
+      "control_allocates": true,
+      "control_copies_strings": true,
+      "control_copies_conditions": true,
+      "candidate_no_new_calls": true,
+      "candidate_no_string_assign": true,
+      "candidate_no_condition_copy": true,
+      "candidate_transfers_nodes": true,
+      "images_differ": true
+    },
+    "passed": true,
+    "negative_control": "artifacts/diagnostics/wp1296-dialogue-code-negative-control-v1/result.json",
+    "negative_control_sha256": "2d5916be38f62982c9c82eed36b4d6d8db280fc5177899f3641032003fa474f4",
+    "old_image_as_candidate_rejected": true,
+    "vbo_verifier_regression": "artifacts/diagnostics/wp1296-vbo-verifier-regression-v1/result.json",
+    "retained_vbo_in_this_image": {
+      "evidence": "artifacts/diagnostics/wp1296-retained-vbo-code-verification-v1/result.json",
+      "result_sha256": "3bd3f4969017fce088f69b8d74e82aa46bb1dae95c1bf5e4ace5430436d0c890",
+      "passed": true
+    }
+  },
+  "restoration": {
+    "audited_files": 13,
+    "audit": "artifacts/wp1296-restoration.log",
+    "audit_sha256": "5f793c8a9f4f94a582f711c71fdd43c905392008bc28bbd7b48b73c703153fb2",
+    "audit_exit_code": 0,
+    "dialogue_source_expected_hashes": [
+      "b96b720e170a4902cd3eb100634e0238ad6d235cdf8525fa41e6744886e2834e  /home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/esm3/infoorder.hpp",
+      "fcd4a48ed4803e723340139a0e16c3817d2fac037c3fa35c10408a10ab6f7437  /home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwscript/dialogueextensions.cpp"
+    ],
+    "original_production_elf_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "fixture": {
+    "stage": "artifacts/diagnostics/wp1296-dialogue-handoff-production-rpcs3-v1",
+    "stage_result_sha256": "08cceb7ff3b6790f4272deb12c47fb66bad31eaf9612d12aeae0744165eb1a1e",
+    "payload_manifest_sha256": "537be8d3f42678f7a356d9f7e11227ffb8d93550436a028c1f0a4d2b4e654672",
+    "config_sha256": "790a5962ffc701c06d496bafb4ab674042053ecda04b5c84acee10e67e558194",
+    "config_unchanged_from_wp1295": true,
+    "changed_payloads": [
+      "USRDIR/EBOOT.BIN"
+    ],
+    "registered_content": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "registered_archives": [
+      "Morrowind.bsa",
+      "Tribunal.bsa",
+      "Bloodmoon.bsa"
+    ],
+    "owned_game_data_copied": false,
+    "wait_for_native_world_before_input": true,
+    "input_helper_sha256": "a2aaa6b11dce9c247107c7ba1e1348d3b40c4b877544596bacc9b1fcd63b43e2",
+    "timeout_seconds": 480,
+    "post_session_grace_seconds": 360,
+    "payload_audit": {
+      "evidence": "artifacts/diagnostics/wp1296-staged-payload-audit.json",
+      "result_sha256": "5f882c50189291df9e7e84283341c2af3a2aba8c878e1836ed4c908fa69e8a7a",
+      "schema_version": 1,
+      "verified_payload_files": 408,
+      "changed_payloads": [
+        "./USRDIR/EBOOT.BIN"
+      ],
+      "all_payload_hashes_passed": true,
+      "owner_content_not_traversed_by_payload_manifest": true,
+      "passed": true
+    }
+  },
+  "control": "reports/renderer/wp1295-full-goty-reintegration.json",
+  "python_regression_tests_passed": 36,
+  "production_implementation_changed": true,
+  "production_baseline_promoted": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "hardware_fps_claim": false,
+  "full_expansion_gameplay_validated": false,
+  "pending_hardware_checkpoint": "WP1292 v2.35 menu upgrade isolation",
+  "runtime": {
+    "evidence": "reports/runtime/wp1296-dialogue-handoff-production-rpcs3-0001",
+    "inherited_result_sha256": "e1532f785d9ce208a9d4c45dc57408d1cdd5d2882395f13609ee7359827bfd3f",
+    "original_full_goty_result_sha256": "309c171e861309604e5202d8ac8cae68096dd4487b70fb99b72dbd628789eed1",
+    "independent_audit_sha256": "f6e7d015428e3bb52198b2353168f374e04cf9f96366a989095ffbf6289e28d3",
+    "tty_sha256": "1d5619dbee3108fb70cc1e27f42df7dc6a21ad6ae257deb00cf33c49459d4a8f",
+    "rpcs3_log_sha256": "96dafca75e7718d2db21598631a70253aab8f4533598e83d0cae8d274fb97e0d",
+    "checks": {
+      "full_goty_fixture_identity": true,
+      "exact_image": true,
+      "config_identity": true,
+      "emulator_log_available": true,
+      "no_emulator_faults": false,
+      "all_masters_registered_in_order": true,
+      "all_archives_registered_in_order": true,
+      "all_master_loads_announced_in_order": true,
+      "all_archives_opened_in_order": true,
+      "post_load_world_reached": true,
+      "inherited_production_passed": false,
+      "no_allocation_or_loading_faults": true,
+      "memory_floor_passed": true
+    },
+    "elapsed_seconds": 373.866,
+    "freeze_at_emulator_seconds": 115.022278,
+    "minimum_available_bytes": 27959296.0,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true,
+    "cell_enomem_log_lines": 0,
+    "exterior_gate_passed": false,
+    "distant_instances": 0,
+    "engine_loop_observed": false,
+    "emulator_faults": [
+      "\u00b7F 0:01:55.022278 {PPU[0x1000003] Thread (pthread0002__40d63660) [0x025a3a30]} VM: Access violation reading location 0x10 (unmapped memory)",
+      "\u00b7W 0:01:55.029352 {PPU[0x1000003] Thread (pthread0002__40d63660) [0x025a3a30]} SYS: Emulation has been frozen! You can either use debugger tools to inspect current emulation state or terminate it."
+    ],
+    "production_gate_passed": false,
+    "passed": false,
+    "runner_exit_code": 1,
+    "inherited_counter_limitation": "Generic runner detects two fatal/freeze lines, but a later TTY-only wrapper overwrites fatal_lines with zero. The inherited pass still fails. Independent audit now checks RPCS3 VM/freeze faults directly.",
+    "no_hardware_fps_or_loading_speed_claim": true
+  },
+  "common_milestone_available_memory": {
+    "global_map_restore": {
+      "control_bytes": 27303936,
+      "candidate_bytes": 45916160,
+      "difference_bytes": 18612224
+    },
+    "first_person_before_animation": {
+      "control_bytes": 21274624,
+      "candidate_bytes": 39886848,
+      "difference_bytes": 18612224
+    },
+    "departing_interior_music_suspend": {
+      "control_bytes": 9216000,
+      "candidate_bytes": 27959296,
+      "difference_bytes": 18743296
+    }
+  },
+  "memory_comparison_scope": "Same full-GOTY save/config/input readiness; compare identical pre-transition milestones only. Minima cover different execution extents; not a sustained-gameplay memory or FPS claim.",
+  "worker_fault": {
+    "pc_hex": "025a3a30",
+    "next_instruction": "ld r9,16(r31)",
+    "r31": 0,
+    "fault_address_hex": "10",
+    "symbol": "_Unwind_Resume",
+    "source": "libgcc/unwind.inc:237",
+    "stack": "artifacts/diagnostics/wp1296-worker-fault-stack.txt",
+    "stack_sha256": "48638abd6beb4cb4e7fde6d9bda3f03ed21732e7cc544e3e038eb08f66dbae83",
+    "caller_chain": [
+      "ObjectPaging::createChunk lambda",
+      "ObjectPaging::createChunk",
+      "ObjectPaging::getChunk",
+      "Terrain::QuadTreeWorld::loadRenderingNode",
+      "Terrain::QuadTreeWorld::preload"
+    ],
+    "preceding_error": "sys_fs_fstat CELL_EBADF on the same worker",
+    "causality": "Exact exception origin and relationship to the dialogue ownership change are not established."
+  },
+  "owner_priority": "Nearby rendering correctness and frame cost first, distant terrain/object paging disabled for the baseline; investigate excess submissions before further distant-land optimization.",
+  "next_step": "Create a full-GOTY nearby-scene baseline with distant terrain and object paging disabled. Prove nearby terrain, buildings, actors, water, effects and UI, then audit actual per-pass rendering cost before reintroducing distant land. Retain the ObjectPaging worker freeze as unresolved."
+}

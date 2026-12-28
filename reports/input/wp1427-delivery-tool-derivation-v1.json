@@ -1,0 +1,274 @@
+{
+  "work_package": "WP-1427",
+  "derivations": [
+    {
+      "source": "tools/prepare_ground_query_runtime_wp1426.py",
+      "source_sha256": "0801fc0c0d95625ea626d0b615e27afc35b4e61fa7657a2d64c0fd3338070475",
+      "target": "tools/prepare_bullet_sweep_runtime_wp1427.py",
+      "target_sha256": "b60b023b73a5d813c5000a411bdf3d5f24f677b4cd91a0b6eb4f511b6f5848ea",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 22
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 9
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 3
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "wp1425-player-placement-hardware-v1",
+          "new": "wp1426-ground-query-hardware-v1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_ground_query_runtime_wp1426.py",
+      "source_sha256": "9c2643d3e95ece6eb9b9c723bfd0d54dd0851c22aac466be8294509a0c2e7c10",
+      "target": "tools/review_bullet_sweep_runtime_wp1427.py",
+      "target_sha256": "8e2fe2c7cdc22cdbb712d1a068a6d2d0159db1c8b67649ad6f263dfc2163643c",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 8
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 2
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 4
+        },
+        {
+          "old": "ground=[s for s in spans if s['script']=='bullet_sweep']",
+          "new": "ground=[s for s in spans if s['script']=='ground_query']",
+          "count": 1
+        },
+        {
+          "old": "    placement=[s for s in spans",
+          "new": "    bullet=[]; bullet_stack=[]; bullet_spans=[]\n    for line in read(E/'openmw_ps3_w1427_bullet_sweep.txt').decode().splitlines():\n        r=dict(p.split('=',1) for p in line.split()[1:]); bullet.append(r)\n        assert int(r['sequence'])==len(bullet) and r['lost']==r['dropped']=='0'\n        if r['event']=='begin':\n            assert r['parent']==(bullet_stack[-1]['span'] if bullet_stack else '0')\n            bullet_stack.append(r)\n        else:\n            b=bullet_stack.pop(); assert r['span']==b['span'] and r['result']=='1'\n            bullet_spans.append(dict(phase=r['phase'],detail=r['script'],seconds=(int(r['sampled_us'])-int(b['sampled_us']))/1e6))\n    assert not bullet_stack and bullet[-1]['phase']=='startup' and bullet[-1]['result']=='1'\n    phases={r['phase'] for r in bullet}\n    assert {'stack_available','query_shape','sweep_enter','profile_hook','sweep_velocity','temporal_aabb',\n        'sweep_callback_setup','sweep_broadphase','dbvt_thread_index','dbvt_tree_0','dbvt_tree_1','candidate_object','object_query'}<=phases\n    placement=[s for s in spans",
+          "count": 1
+        },
+        {
+          "old": "checks.update(all_bullet_sweep_phases=",
+          "new": "checks.update(bullet_trace_complete=True,bullet_internal_phases_verified=True,all_bullet_sweep_phases=",
+          "count": 1
+        },
+        {
+          "old": "placement_spans=placement,",
+          "new": "bullet_records=len(bullet),bullet_spans=bullet_spans,placement_spans=placement,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/package_ground_query_wp1426.py",
+      "source_sha256": "5312f92c14287fbac9e5701d91dcc51f2ceca565adbff4ecff8baba0db6aabe8",
+      "target": "tools/package_bullet_sweep_wp1427.py",
+      "target_sha256": "6d07f9b96ced1c6042cf996a7888ef70bd268f6a9610230f9186184f8735ca91",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 17
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 7
+        },
+        {
+          "old": "02.57",
+          "new": "02.58",
+          "count": 1
+        },
+        {
+          "old": "v2.57",
+          "new": "v2.58",
+          "count": 1
+        },
+        {
+          "old": "wp1425-player-placement-hardware-v1",
+          "new": "wp1426-ground-query-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1425-hardware-package.json",
+          "new": "wp1426-hardware-package.json",
+          "count": 1
+        },
+        {
+          "old": "1bbf49e45b4bad1befb8eb91a1648c24d0e98a50305e58046b00a43fbef7a4ad",
+          "new": "5eb112c29cdde38ed06f815f16ac89d6cbd94b739a6c791f915b3dbb488361a5",
+          "count": 1
+        },
+        {
+          "old": "WP1425",
+          "new": "WP1426",
+          "count": 1
+        },
+        {
+          "old": "==(3,51)",
+          "new": "==(7,53)",
+          "count": 1
+        },
+        {
+          "old": "controlled_game_objects=54,rebuilt_game_objects=3,retained_game_objects=51",
+          "new": "controlled_game_objects=60,rebuilt_game_objects=7,retained_game_objects=53",
+          "count": 1
+        },
+        {
+          "old": "New Game ground query diagnostic",
+          "new": "New Game Bullet sweep diagnostic",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_ground_query_package_wp1426.py",
+      "source_sha256": "d9b964f674235ac51c07457586b6752ecb52ced174f11e3da8b21979a5cacb50",
+      "target": "tools/audit_bullet_sweep_package_wp1427.py",
+      "target_sha256": "b0a049948b55c099f81e610404ad13a377eb69eff2eaf1fcbffcaeb9d5d2696d",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 7
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 1
+        },
+        {
+          "old": "02.57",
+          "new": "02.58",
+          "count": 3
+        },
+        {
+          "old": "wp1425-player-placement.enabled",
+          "new": "wp1426-ground-query.enabled",
+          "count": 1
+        },
+        {
+          "old": "wp1425",
+          "new": "wp1426",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "config/param-openmw-wp1426-ground-query.xml",
+      "source_sha256": "40697f5d988956c7c7099cdb0ff3d03f7e887dcaeb8c840ac56cd4598417b6ec",
+      "target": "config/param-openmw-wp1427-bullet-sweep.xml",
+      "target_sha256": "2187b0e672bf5202dbd9fea987572cd19fc415b724cf05a08be694064c15271c",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 1
+        },
+        {
+          "old": "02.57",
+          "new": "02.58",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/package-ground-query-wp1426.sh",
+      "source_sha256": "923b9bbf79f5e67127db44b75cc1d5621b2bc9499563ede7c8cd50cf4a936bc6",
+      "target": "scripts/package-bullet-sweep-wp1427.sh",
+      "target_sha256": "b9c23c5e81d5443ad3fc43c579d8a3704c13d500a3864224bf154c0ebf40b711",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 4
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-ground-query-package-wp1426.ps1",
+      "source_sha256": "e6b25698b48aafdb733da062322cd173bedeafa9df168438978b556f58da1046",
+      "target": "scripts/close-bullet-sweep-package-wp1427.ps1",
+      "target_sha256": "1e8ca964b412d9281cdb360c9602488b0377f193ab2ddc1257c0dfed8e83ce58",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 7
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "tools/seal_ground_query_wp1426.py",
+      "source_sha256": "2692b393992090992ffe50c6f177563239b37e0df706f947e1eaa298aab3be7c",
+      "target": "tools/seal_bullet_sweep_wp1427.py",
+      "target_sha256": "52e2db7aa1b0e9a28d1d4cb2679eeb7aeb3ce16d582712fc353d3b6d2c60bbd0",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 11
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 2
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 1
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "02.57",
+          "new": "02.58",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-host-v1",
+          "new": "bullet-sweep-host-v2",
+          "count": 1
+        },
+        {
+          "old": "'overlays/openmw-0.51.0', 'tests/fixtures'",
+          "new": "'overlays/openmw-0.51.0', 'overlays/bullet-3.17', 'tests/fixtures'",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

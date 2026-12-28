@@ -1,0 +1,52 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -112,11 +112,13 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         parseVariant);
+     if (parseVariant >= 952)
+-        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1147
+-                ? "OpenMW-WP1147"
+-                : (parseVariant >= 1145
+-                        ? "OpenMW-WP1145"
+-                        : (parseVariant >= 954
+-                                ? "OpenMW-WP954"
+-                                : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952"))));
++        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1149
++                ? "OpenMW-WP1149"
++                : (parseVariant >= 1147
++                        ? "OpenMW-WP1147"
++                        : (parseVariant >= 1145
++                                ? "OpenMW-WP1145"
++                                : (parseVariant >= 954
++                                        ? "OpenMW-WP954"
++                                        : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952")))));
+     else
+         Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
+diff --git a/components/settings/settings.cpp b/components/settings/settings.cpp
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -192,7 +192,11 @@ namespace Settings
+         const std::string frontPath = paths.front().string();
+         const std::string backPath = paths.back().string();
+         const std::string computedPath = computedDefaultsBin.string();
+-        std::FILE* const pathTrace = std::fopen(
+-            "/dev_hdd0/tmp/openmw_ps3_wp665_combined_load.txt", "ab");
++        const bool dedicatedPathTrace
++            = OpenMWPS3::GameShell::parseOptionsBatchVariant() != 1149;
++        std::FILE* const pathTrace = dedicatedPathTrace
++            ? std::fopen(
++                "/dev_hdd0/tmp/openmw_ps3_wp665_combined_load.txt", "ab")
++            : nullptr;
+         const bool pathTraceWritten = pathTrace != nullptr
+             && std::fprintf(pathTrace,
+@@ -213,8 +217,9 @@ namespace Settings
+         std::printf(
+             "OPENMW_PS3_SETTINGS_PATH schema=2 build=1147 "
+             "recycled_file=wp665 computed_readable=%u "
+-            "direct_readable=%u equal=%u durable=%u\n",
++            "direct_readable=%u equal=%u dedicated_skipped=%u durable=%u\n",
+             computedReadable ? 1U : 0U, defaultsReadable ? 1U : 0U,
+             computedPath == installedDefaultsBin ? 1U : 0U,
++            dedicatedPathTrace ? 0U : 1U,
+             pathTraceWritten && pathTraceClosed ? 1U : 0U);
+         std::fflush(stdout);

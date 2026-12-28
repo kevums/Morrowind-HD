@@ -1,0 +1,50 @@
+diff --git a/apps/openmw/mwworld/esmstore.cpp b/apps/openmw/mwworld/esmstore.cpp
+index 3e9858d..238c68e 100644
+--- a/apps/openmw/mwworld/esmstore.cpp
++++ b/apps/openmw/mwworld/esmstore.cpp
+@@ -562,8 +562,36 @@ namespace MWWorld
+         // We should consider consolidating or deferring this reading.
+         if (!mRefCount.empty())
+             return;
+-        std::vector<Ref> refs;
+         std::set<ESM::RefId> keyIDs;
++#if defined(__PSL1GHT__)
++        // Keep the validation scan's transient working set bounded by the largest cell. Moved references are
++        // excluded from their source cell by readRefs and counted through the destination cell's leased refs,
++        // so override resolution remains cell-local while avoiding world-sized temporary vectors on PS3.
++        std::vector<Ref> refs;
++        std::vector<ESM::RefId> refIDs;
++        const auto lessByRefNum = [](const Ref& l, const Ref& r) { return l.mRefNum < r.mRefNum; };
++        const auto equalByRefNum = [](const Ref& l, const Ref& r) { return l.mRefNum == r.mRefNum; };
++        const auto countCellRefs = [&](const ESM::Cell& cell) {
++            refs.clear();
++            refIDs.clear();
++            readRefs(cell, refs, refIDs, keyIDs, readers);
++            std::stable_sort(refs.begin(), refs.end(), lessByRefNum);
++            Misc::forEachUnique(refs.rbegin(), refs.rend(), equalByRefNum, [&](const Ref& value) {
++                if (value.mRefID != deletedRefID)
++                {
++                    ESM::RefId& refId = refIDs[value.mRefID];
++                    ++mRefCount[std::move(refId)];
++                }
++            });
++        };
++
++        const Store<ESM::Cell>& cells = get<ESM::Cell>();
++        for (auto it = cells.intBegin(); it != cells.intEnd(); ++it)
++            countCellRefs(*it);
++        for (auto it = cells.extBegin(); it != cells.extEnd(); ++it)
++            countCellRefs(*it);
++#else
++        std::vector<Ref> refs;
+         std::vector<ESM::RefId> refIDs;
+         const Store<ESM::Cell>& cells = get<ESM::Cell>();
+         for (auto it = cells.intBegin(); it != cells.intEnd(); ++it)
+@@ -581,6 +609,7 @@ namespace MWWorld
+             }
+         };
+         Misc::forEachUnique(refs.rbegin(), refs.rend(), equalByRefNum, incrementRefCount);
++#endif
+         auto& store = getWritable<ESM::Miscellaneous>().mStatic;
+         for (const auto& id : keyIDs)
+         {

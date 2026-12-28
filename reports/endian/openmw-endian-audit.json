@@ -1,0 +1,1629 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-020",
+  "generated_at": "2026-08-13T21:39:47.465032+00:00",
+  "upstream": {
+    "path": "F:/DEV/OpenMW PS3/openmw-ps3/upstream/openmw",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "tree_state": "clean"
+  },
+  "summary": {
+    "source_files_scanned": 2614,
+    "candidate_count": 217,
+    "by_category": {
+      "native_object_memcpy": 42,
+      "packed_layout": 74,
+      "typed_buffer_alias": 32,
+      "typed_stream_io": 69
+    },
+    "blocking_manual_boundaries": 6
+  },
+  "manual_classifications": [
+    {
+      "path": "components/esm3/esmreader.hpp",
+      "classification": "blocking_conversion",
+      "boundary": "ESM3/ESP and save input",
+      "finding": "getT/getExact reads arithmetic and enum storage directly with no endian conversion.",
+      "line": 328,
+      "sha256": "a8ec690a16cde826e56ea8b6f541d2d57e922fe2346f8b4350c3cc0374da85c9"
+    },
+    {
+      "path": "components/esm3/esmwriter.hpp",
+      "classification": "blocking_conversion",
+      "boundary": "ESM3/save output",
+      "finding": "writeT emits host object representation directly.",
+      "line": 162,
+      "sha256": "f4dad171664102077ea0775bbcba0f3960b38d9dbdc1592812da5ac1684d89de"
+    },
+    {
+      "path": "components/esm4/reader.hpp",
+      "classification": "blocking_conversion",
+      "boundary": "ESM4 plugin input",
+      "finding": "templated scalar reads use host object representation directly.",
+      "line": 230,
+      "sha256": "4eeed9eec047b8238e17b38d51dee15b99b8fc683688b3534370497a0596afcd"
+    },
+    {
+      "path": "components/bsa/bsafile.cpp",
+      "classification": "blocking_conversion",
+      "boundary": "TES3 BSA index input/output",
+      "finding": "index arrays and hashes are read/written as native typed storage.",
+      "line": 253,
+      "sha256": "053f701d54f4b50ca5f004849877ef63196d3a034b7a30416c35c834bad444fb"
+    },
+    {
+      "path": "components/bsa/compressedbsafile.cpp",
+      "classification": "blocking_conversion",
+      "boundary": "compressed BSA input",
+      "finding": "a complete header struct and later integer fields are read directly.",
+      "line": 57,
+      "sha256": "f7d11bdd6ff30dbfc6a0dc28b34b3b4414a3664ab098d3762b3e8b6f23379bf9"
+    },
+    {
+      "path": "components/misc/compression.cpp",
+      "classification": "blocking_conversion",
+      "boundary": "LZ4 wrapper/cache framing",
+      "finding": "the prefix is host-native size_t, so both width and byte order are host-dependent.",
+      "line": 23,
+      "sha256": "82d81c43f711970e3fc6a700c3aa45cf4fd89ce7654e3682562520419250e7aa"
+    },
+    {
+      "path": "components/nif/nifstream.hpp",
+      "classification": "endian_aware_verify_with_fixture",
+      "boundary": "NIF typed input",
+      "finding": "typed arithmetic buffers explicitly swap on big-endian hosts.",
+      "line": 50,
+      "sha256": "23882fcc9e2ba27b3bc601d4c6142b039b7a3dae627097dc194a703d0fb9994a"
+    },
+    {
+      "path": "components/serialization/binaryreader.hpp",
+      "classification": "endian_aware_verify_with_fixture",
+      "boundary": "generic binary serialization input",
+      "finding": "arithmetic values are converted from canonical little-endian storage.",
+      "line": 46,
+      "sha256": "78ad7b0d342837fb2ecf00cc89db54cf291405ff4cfd646de3d28831a171c152"
+    },
+    {
+      "path": "components/serialization/binarywriter.hpp",
+      "classification": "endian_aware_verify_with_fixture",
+      "boundary": "generic binary serialization output",
+      "finding": "arithmetic values are converted to canonical little-endian storage.",
+      "line": 83,
+      "sha256": "4b0d102994a4da2fb61b8429f3a29106666faf4b35a67c4e6e9dc40dfc9123a7"
+    },
+    {
+      "path": "components/lua/serialization.cpp",
+      "classification": "endian_aware_verify_with_fixture",
+      "boundary": "Lua serialization",
+      "finding": "primitive serialization explicitly uses little-endian conversion.",
+      "line": 49,
+      "sha256": "6a49b682f0c400c13e1c5d98f95eadbd87012f6765071464ad24b0714bc9461d"
+    }
+  ],
+  "candidate_findings": [
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testbsafile.cpp",
+      "line": 62,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value.mHeader), sizeof(value.mHeader));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testbsafile.cpp",
+      "line": 65,
+      "snippet": "stream.write(reinterpret_cast<const char*>(value.mOffsets.data()), value.mOffsets.size() * sizeof(std::uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testbsafile.cpp",
+      "line": 72,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&hash), sizeof(BSAFile::Hash));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 46,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value.mHeader), sizeof(value.mHeader));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 50,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&folder.mHash), sizeof(folder.mHash));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 51,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&folder.mCount), sizeof(folder.mCount));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 52,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&folder.mOffset), sizeof(folder.mOffset));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 59,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&folderNameSize), sizeof(folderNameSize));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 65,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&file.mHash), sizeof(file.mHash));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 66,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&file.mSize), sizeof(file.mSize));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/bsa/testcompressedbsafile.cpp",
+      "line": 67,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&file.mOffset), sizeof(file.mOffset));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/lua/testserialization.cpp",
+      "line": 236,
+      "snippet": "std::memcpy(&t, binaryData.data(), sizeof(t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/lua/testserialization.cpp",
+      "line": 248,
+      "snippet": "std::memcpy(&t, binaryData.data(), sizeof(t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/misc/compression.cpp",
+      "line": 19,
+      "snippet": "std::memcpy(&size, compressed.data(), sizeof(size));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/misc/testendianness.cpp",
+      "line": 106,
+      "snippet": "memcpy(&number, &original, sizeof(original));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/misc/testendianness.cpp",
+      "line": 119,
+      "snippet": "memcpy(&number, &original, sizeof(original));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/nif/testphysics.cpp",
+      "line": 15,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value), sizeof(value));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/nif/testphysics.cpp",
+      "line": 20,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value), sizeof(value));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/nif/testphysics.cpp",
+      "line": 25,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value), sizeof(value));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "apps/components_tests/nif/testphysics.cpp",
+      "line": 49,
+      "snippet": "stream.write(reinterpret_cast<const char*>(&value), sizeof(value));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/serialization/binaryreader.cpp",
+      "line": 22,
+      "snippet": "std::memcpy(data.data(), &value, sizeof(value));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/serialization/binaryreader.cpp",
+      "line": 34,
+      "snippet": "std::memcpy(data.data(), &count, sizeof(count));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/serialization/binaryreader.cpp",
+      "line": 36,
+      "snippet": "std::memcpy(data.data() + sizeof(count), &value1, sizeof(std::uint32_t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/serialization/binaryreader.cpp",
+      "line": 38,
+      "snippet": "std::memcpy(data.data() + sizeof(count) + sizeof(std::uint32_t), &value2, sizeof(std::uint32_t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/components_tests/serialization/binaryreader.cpp",
+      "line": 40,
+      "snippet": "std::memcpy(data.data() + sizeof(count) + 2 * sizeof(std::uint32_t), &value3, sizeof(std::uint32_t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/launcher/utils/openalutil.cpp",
+      "line": 45,
+      "snippet": "memcpy(&alcGetStringiSOFT, &funcPtr, sizeof(funcPtr));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwgui/dialogue.cpp",
+      "line": 742,
+      "snippet": "reinterpret_cast<Link*>(link)->activated();"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwgui/journalwindow.cpp",
+      "line": 125,
+      "snippet": "const MWDialogue::Topic& topic = *reinterpret_cast<const MWDialogue::Topic*>(linkId);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwgui/spellview.cpp",
+      "line": 160,
+      "snippet": "Gui::SharedStateButton* nameButton = reinterpret_cast<Gui::SharedStateButton*>(line.mLeftWidget);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwgui/spellview.cpp",
+      "line": 181,
+      "snippet": "Gui::SharedStateButton* costButton = reinterpret_cast<Gui::SharedStateButton*>(line.mRightWidget);"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/openmw/mwlua/objectbindings.cpp",
+      "line": 89,
+      "snippet": "std::memcpy(esmPos.pos, &pos, sizeof(osg::Vec3f));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/openmw/mwlua/objectbindings.cpp",
+      "line": 90,
+      "snippet": "std::memcpy(esmPos.rot, &rot, sizeof(osg::Vec3f));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwrender/localmap.cpp",
+      "line": 468,
+      "snippet": "= reinterpret_cast<const uint32_t*>(segment.mFogOfWarImage->data())[texV * sFogOfWarResolution + texU];"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwrender/localmap.cpp",
+      "line": 536,
+      "snippet": "std::uint32_t* data = reinterpret_cast<std::uint32_t*>(segment.mFogOfWarImage->data());"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/loudness.cpp",
+      "line": 35,
+      "snippet": "value = *reinterpret_cast<const int16_t*>(&mQueue[sample * advance]);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/loudness.cpp",
+      "line": 40,
+      "snippet": "value = *reinterpret_cast<const float*>(&mQueue[sample * advance]);"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 63,
+      "snippet": "memcpy(&dest, &src, sizeof(src));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1389,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1411,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1419,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1428,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1437,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1446,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1491,
+      "snippet": "alSourcei(reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle)->mSource, AL_DIRECT_FILTER,"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1520,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "apps/openmw/mwsound/openaloutput.cpp",
+      "line": 1575,
+      "snippet": "OpenAL_SoundStream* stream = reinterpret_cast<OpenAL_SoundStream*>(sound->mHandle);"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "apps/openmw/mwworld/worldimp.cpp",
+      "line": 990,
+      "snippet": "std::memcpy(pos.pos, &position, sizeof(osg::Vec3f));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bgsm/stream.hpp",
+      "line": 25,
+      "snippet": "pIStream->read(reinterpret_cast<char*>(dest), numInstances * sizeof(T));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 32,
+      "snippet": "in.read(reinterpret_cast<char*>(&nameHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 33,
+      "snippet": "in.read(reinterpret_cast<char*>(&extHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 34,
+      "snippet": "in.read(reinterpret_cast<char*>(&dirHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 38,
+      "snippet": "in.read(reinterpret_cast<char*>(&unknown), sizeof(uint8_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 41,
+      "snippet": "in.read(reinterpret_cast<char*>(&nbChunks), sizeof(uint8_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 46,
+      "snippet": "in.read(reinterpret_cast<char*>(&chunkHeaderSize), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 50,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.height), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 51,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.width), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 52,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.numMips), sizeof(uint8_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 53,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.DXGIFormat), sizeof(uint8_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 54,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.cubeMaps), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 57,
+      "snippet": "in.read(reinterpret_cast<char*>(&texture.offset), sizeof(int64_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 58,
+      "snippet": "in.read(reinterpret_cast<char*>(&texture.packedSize), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 59,
+      "snippet": "in.read(reinterpret_cast<char*>(&texture.size), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 60,
+      "snippet": "in.read(reinterpret_cast<char*>(&texture.startMip), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 61,
+      "snippet": "in.read(reinterpret_cast<char*>(&texture.endMip), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 63,
+      "snippet": "in.read(reinterpret_cast<char*>(&baadfood), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 129,
+      "snippet": "input.read(reinterpret_cast<char*>(&fileNameSize), sizeof(uint16_t));"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 167,
+      "snippet": "#pragma pack(push)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 168,
+      "snippet": "#pragma pack(1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 205,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/bsa/ba2dx10file.cpp",
+      "line": 616,
+      "snippet": "buff = (char*)std::memcpy(buff, &dds, sizeof(uint32_t)) + sizeof(uint32_t);"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 45,
+      "snippet": "in.read(reinterpret_cast<char*>(&nameHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 46,
+      "snippet": "in.read(reinterpret_cast<char*>(&extHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 47,
+      "snippet": "in.read(reinterpret_cast<char*>(&dirHash), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 51,
+      "snippet": "in.read(reinterpret_cast<char*>(&unknown), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 52,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.offset), sizeof(int64_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 53,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.packedSize), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 54,
+      "snippet": "in.read(reinterpret_cast<char*>(&file.size), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 57,
+      "snippet": "in.read(reinterpret_cast<char*>(&baadfood), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/ba2gnrlfile.cpp",
+      "line": 120,
+      "snippet": "input.read(reinterpret_cast<char*>(&fileNameSize), sizeof(uint16_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/bsafile.cpp",
+      "line": 253,
+      "snippet": "output.write(reinterpret_cast<char*>(offsets.data()), sizeof(uint32_t) * offsets.size());"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/bsafile.cpp",
+      "line": 256,
+      "snippet": "output.write(reinterpret_cast<char*>(hashes.data()), sizeof(Hash) * hashes.size());"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/bsafile.cpp",
+      "line": 364,
+      "snippet": "input.read(reinterpret_cast<char*>(head), sizeof(head));"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/bsafile.hpp",
+      "line": 54,
+      "snippet": "#pragma pack(push)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/bsafile.hpp",
+      "line": 55,
+      "snippet": "#pragma pack(1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/bsa/bsafile.hpp",
+      "line": 61,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/compressedbsafile.cpp",
+      "line": 57,
+      "snippet": "input.read(reinterpret_cast<char*>(&mHeader), sizeof(mHeader));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/bsa/compressedbsafile.cpp",
+      "line": 281,
+      "snippet": "streamPtr->read(reinterpret_cast<char*>(&resultSize), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/crashcatcher/windowscrashcatcher.cpp",
+      "line": 129,
+      "snippet": "mShm = reinterpret_cast<CrashSHM*>(MapViewOfFile(mShmHandle, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(CrashSHM)));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/crashcatcher/windowscrashmonitor.cpp",
+      "line": 42,
+      "snippet": "mShm = reinterpret_cast<CrashSHM*>(MapViewOfFile(mShmHandle, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(CrashSHM)));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/generatenavmeshtile.cpp",
+      "line": 90,
+      "snippet": "const dtMeshHeader& header = *reinterpret_cast<dtMeshHeader*>(tileData.mValue.get());"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/generatenavmeshtile.cpp",
+      "line": 117,
+      "snippet": "const dtMeshHeader& header = *reinterpret_cast<dtMeshHeader*>(tileData.mValue.get());"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/navmeshtileview.cpp",
+      "line": 60,
+      "snippet": "const dtMeshHeader* header = reinterpret_cast<const dtMeshHeader*>(data);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/recastallocutils.hpp",
+      "line": 19,
+      "snippet": "return reinterpret_cast<BufferType*>(static_cast<std::size_t*>(ptr) + 1);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/recastallocutils.hpp",
+      "line": 49,
+      "snippet": "return reinterpret_cast<void*>(static_cast<std::size_t*>(ptr) + 2);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/detournavigator/recastallocutils.hpp",
+      "line": 54,
+      "snippet": "return reinterpret_cast<BufferType*>(static_cast<std::size_t*>(dataPtr) - 1);"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm/common.hpp",
+      "line": 9,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm/common.hpp",
+      "line": 21,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm/format.cpp",
+      "line": 29,
+      "snippet": "stream.read(reinterpret_cast<char*>(&format), sizeof(format));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/format.cpp",
+      "line": 40,
+      "snippet": "std::memcpy(&format, value.data(), sizeof(std::uint32_t));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/formid.hpp",
+      "line": 56,
+      "snippet": "memcpy(&s, &formId, sizeof(ESM::FormId));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/indexrefid.cpp",
+      "line": 14,
+      "snippet": "std::memcpy(result.data(), &mRecordType, sizeof(mRecordType));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/indexrefid.cpp",
+      "line": 26,
+      "snippet": "std::memcpy(result.data() + indexRefIdPrefix.size(), &mRecordType, sizeof(mRecordType));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/refid.cpp",
+      "line": 188,
+      "snippet": "std::memcpy(result.data(), &mValue, sizeof(mValue));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/refid.cpp",
+      "line": 197,
+      "snippet": "std::memcpy(&result.mValue, value.data(), sizeof(result.mValue));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/esm/refid.cpp",
+      "line": 225,
+      "snippet": "std::memcpy(&recordType, value.data() + indexRefIdPrefix.size(), sizeof(recordType));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm3/esmwriter.cpp",
+      "line": 200,
+      "snippet": "write(reinterpret_cast<const char*>(&rec.size), sizeof(uint32_t));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm3/esmwriter.hpp",
+      "line": 162,
+      "snippet": "write(reinterpret_cast<const char*>(&data), sizeof(T));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm3/esmwriter.hpp",
+      "line": 168,
+      "snippet": "write(reinterpret_cast<const char*>(data), size * sizeof(T));"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/actor.hpp",
+      "line": 36,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/actor.hpp",
+      "line": 132,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/effect.hpp",
+      "line": 36,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/effect.hpp",
+      "line": 53,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/inventory.hpp",
+      "line": 36,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/inventory.hpp",
+      "line": 52,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/lighting.hpp",
+      "line": 34,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/lighting.hpp",
+      "line": 78,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadalch.hpp",
+      "line": 45,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadalch.hpp",
+      "line": 59,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadaloc.hpp",
+      "line": 42,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadaloc.hpp",
+      "line": 52,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadarmo.hpp",
+      "line": 142,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadarmo.hpp",
+      "line": 150,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadbptd.hpp",
+      "line": 44,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadbptd.hpp",
+      "line": 97,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadclot.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadclot.hpp",
+      "line": 49,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadcrea.hpp",
+      "line": 94,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadcrea.hpp",
+      "line": 107,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadeyes.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadeyes.hpp",
+      "line": 48,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadflor.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadflor.hpp",
+      "line": 59,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadgras.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadgras.hpp",
+      "line": 77,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadhair.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadhair.hpp",
+      "line": 48,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadingr.hpp",
+      "line": 45,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadingr.hpp",
+      "line": 57,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadkeym.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadkeym.hpp",
+      "line": 49,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadland.hpp",
+      "line": 67,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadland.hpp",
+      "line": 99,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadmisc.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadmisc.hpp",
+      "line": 49,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnavi.hpp",
+      "line": 47,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnavi.hpp",
+      "line": 60,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnavm.hpp",
+      "line": 46,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnavm.hpp",
+      "line": 72,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnpc.hpp",
+      "line": 133,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadnpc.hpp",
+      "line": 174,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadpack.hpp",
+      "line": 44,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadpack.hpp",
+      "line": 89,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadpgrd.hpp",
+      "line": 44,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadpgrd.hpp",
+      "line": 68,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadqust.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadqust.hpp",
+      "line": 51,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadrace.hpp",
+      "line": 46,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadrace.hpp",
+      "line": 51,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadregn.hpp",
+      "line": 56,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadregn.hpp",
+      "line": 71,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadroad.hpp",
+      "line": 44,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadroad.hpp",
+      "line": 69,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadslgm.hpp",
+      "line": 43,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadslgm.hpp",
+      "line": 49,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadsndr.hpp",
+      "line": 42,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadsndr.hpp",
+      "line": 58,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadsoun.hpp",
+      "line": 55,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadsoun.hpp",
+      "line": 81,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadtes4.hpp",
+      "line": 42,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/loadtes4.hpp",
+      "line": 49,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 197,
+      "snippet": "mStream->read((char*)&subRecName, sizeof(subRecName));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 382,
+      "snippet": "stream.read(reinterpret_cast<char*>(&numEntries), sizeof(numEntries));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 385,
+      "snippet": "stream.read(reinterpret_cast<char*>(&dataSize), sizeof(dataSize));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 402,
+      "snippet": "stream.read(reinterpret_cast<char*>(&string.mStringId), sizeof(string.mStringId));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 403,
+      "snippet": "stream.read(reinterpret_cast<char*>(&string.mOffset), sizeof(string.mOffset));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 460,
+      "snippet": "stream.read(reinterpret_cast<char*>(&size), sizeof(size));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.cpp",
+      "line": 532,
+      "snippet": "mStream->read(reinterpret_cast<char*>(&uncompressedSize), sizeof(std::uint32_t));"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/reader.hpp",
+      "line": 52,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/reader.hpp",
+      "line": 97,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.hpp",
+      "line": 230,
+      "snippet": "mStream->read((char*)&t, sizeof(T));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/esm4/reader.hpp",
+      "line": 239,
+      "snippet": "mStream->read((char*)&t, sizeof(T));"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/script.hpp",
+      "line": 322,
+      "snippet": "#pragma pack(push, 1)"
+    },
+    {
+      "category": "packed_layout",
+      "description": "compiler-controlled packed layout",
+      "path": "components/esm4/script.hpp",
+      "line": 355,
+      "snippet": "#pragma pack(pop)"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 413,
+      "snippet": "stream.read(reinterpret_cast<char*>(&fontSize), sizeof(fontSize));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 418,
+      "snippet": "stream.read(reinterpret_cast<char*>(&one), sizeof(one));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 425,
+      "snippet": "stream.read(reinterpret_cast<char*>(&one), sizeof(one));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 438,
+      "snippet": "stream.read((char*)data, sizeof(data));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 452,
+      "snippet": "bitmapFile->read(reinterpret_cast<char*>(&width), sizeof(int));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/fontloader/fontloader.cpp",
+      "line": 455,
+      "snippet": "bitmapFile->read(reinterpret_cast<char*>(&height), sizeof(int));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/lua/luastate.cpp",
+      "line": 69,
+      "snippet": "(void)lua_getallocf(state, reinterpret_cast<void**>(&self));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/lua/luastate.hpp",
+      "line": 261,
+      "snippet": "(void)lua_getallocf(fn.lua_state(), reinterpret_cast<void**>(&luaState));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/lua/serialization.cpp",
+      "line": 59,
+      "snippet": "std::memcpy(&v, binaryData.data(), sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/lua/serialization.cpp",
+      "line": 129,
+      "snippet": "std::memcpy(&refnum, data.data(), sizeof(ESM::RefNum));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/compression.cpp",
+      "line": 23,
+      "snippet": "std::memcpy(result.data(), &originalSize, sizeof(originalSize));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/compression.cpp",
+      "line": 31,
+      "snippet": "std::memcpy(&originalSize, data.data(), sizeof(originalSize));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 21,
+      "snippet": "std::memcpy(&v16, &v, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 23,
+      "snippet": "std::memcpy(&v, &v16, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 28,
+      "snippet": "std::memcpy(&v32, &v, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 30,
+      "snippet": "std::memcpy(&v, &v32, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 35,
+      "snippet": "std::memcpy(&v64, &v, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/misc/endianness.hpp",
+      "line": 39,
+      "snippet": "std::memcpy(&v, &v64, sizeof(T));"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/misc/strings/conversion.hpp",
+      "line": 43,
+      "snippet": "return reinterpret_cast<const char8_t*>("
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/misc/strings/conversion.hpp",
+      "line": 49,
+      "snippet": "return reinterpret_cast<char8_t*>(str); // Undefined behavior if the contents of \"char\" aren't UTF8 or ASCII."
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/nif/nifstream.cpp",
+      "line": 35,
+      "snippet": "Nif::readDynamicBufferOfType(stream, reinterpret_cast<elementType*>(dest), size * numElements);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/nif/nifstream.cpp",
+      "line": 125,
+      "snippet": "readBufferOfType<9>(mStream, reinterpret_cast<float*>(&mat.mValues));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/nif/nifstream.hpp",
+      "line": 46,
+      "snippet": "pIStream->read((char*)dest, numInstances * sizeof(T));"
+    },
+    {
+      "category": "typed_stream_io",
+      "description": "stream I/O involving object storage and sizeof without visible endian conversion",
+      "path": "components/nif/nifstream.hpp",
+      "line": 67,
+      "snippet": "pIStream->read((char*)dest, numInstances * sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/nifosg/nifloader.cpp",
+      "line": 1715,
+      "snippet": "std::memcpy(&result, &bits, sizeof(float));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/nifosg/nifloader.cpp",
+      "line": 2035,
+      "snippet": "memcpy(pixel, &palette[index], sizeof(unsigned char) * numChannels);"
+    },
+    {
+      "category": "typed_buffer_alias",
+      "description": "buffer reinterpreted as a non-byte pointer",
+      "path": "components/platform/filestdio.cpp",
+      "line": 18,
+      "snippet": "return reinterpret_cast<FILE*>(static_cast<intptr_t>(handle));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/sceneutil/lightmanager.cpp",
+      "line": 113,
+      "snippet": "std::memcpy(&(*mData)[getOffset(index, Diffuse)], &packedColor, sizeof(unsigned int));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/sceneutil/lightmanager.cpp",
+      "line": 114,
+      "snippet": "std::memcpy(&(*mData)[getOffset(index, DiffuseSign)], &signBit, sizeof(unsigned int));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/sceneutil/lightmanager.cpp",
+      "line": 120,
+      "snippet": "std::memcpy(&(*mData)[getOffset(index, Ambient)], &packed, sizeof(unsigned int));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/sceneutil/lightmanager.cpp",
+      "line": 126,
+      "snippet": "std::memcpy(&(*mData)[getOffset(index, Specular)], &packed, sizeof(unsigned int));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/serialization/binaryreader.hpp",
+      "line": 44,
+      "snippet": "std::memcpy(&value, mPos, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/serialization/binarywriter.hpp",
+      "line": 84,
+      "snippet": "std::memcpy(mDest, &coverted, sizeof(T));"
+    },
+    {
+      "category": "native_object_memcpy",
+      "description": "memcpy involving object storage and sizeof",
+      "path": "components/std140/ubo.hpp",
+      "line": 147,
+      "snippet": "std::memcpy(buffer.data() + offset, &v.mValue, sizeof(v.mValue));"
+    }
+  ],
+  "limitations": [
+    "Regex matches require human review and may include safe in-memory or graphics casts.",
+    "This source audit does not prove any complete file format on real PS3 hardware.",
+    "Third-party dependency internals outside apps/components are handled by WP-030 and format fixtures."
+  ]
+}

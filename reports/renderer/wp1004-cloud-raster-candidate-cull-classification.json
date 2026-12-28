@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1004",
+  "date": "2026-08-25",
+  "title": "Cloud raster-candidate cull classification",
+  "status": "accepted_rpcs3_all_visible_cloud_triangles_back_culled",
+  "source_checkpoint": "686e9ef+WP1004",
+  "verification": "reports/runtime/wp1004-cloud-raster-candidates-rpcs3-0001/cloud-raster-candidates-verification.json",
+  "verification_sha256": "7610f77402af704eda2a8b09ea678c565cd73b82682b10080faa2a8f8936e0c9",
+  "decision": "docs/adr/0183-classify-cloud-raster-candidates-before-front-face-repair.md",
+  "objective": "Apply the live RSX window-space winding and resolved cull rule to every clip-surviving cloud triangle without changing raster behavior.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1004-cloud-raster-candidates.enabled",
+    "trace": "/dev_hdd0/tmp/openmw_ps3_wp1004_cloud_raster_candidates.txt",
+    "release_default": false,
+    "scope": "one successfully submitted sky pass 2 draw; homogeneous clipping, negative-Y viewport winding, resolved front face/cull mode, alpha support, and raster-candidate count",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "formal_runtime_verifier": "10/10 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1004-cloud-raster-candidates-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "52a8512d1262fc32781d9ce555e622ebd03e7096304803a19d2d0e42f885dc11",
+    "eboot_bytes": 18726896,
+    "eboot_sha256": "631e2ea42c039913d5558b198f00f347e80513ae1177432b537da19d4dd8fc16",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1004-owned-goty-cloud-raster-candidates-rpcs3-v1",
+    "result_sha256": "3bed5f6e0097f3935808712f873a5c8c913f4257afb6c6cfc5b454119bd0f3d7",
+    "payload_manifest_sha256": "a0033c5f670a1a3e657af47cc4160909f6a5acca5c4e44ffc32b5438b09c2adf",
+    "stage_files": 384,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1004-cloud-raster-candidates-rpcs3-0001",
+    "elapsed_seconds": 367.72,
+    "passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "native_sky_passes": [0, 2],
+    "frame_sha256": "54933d9b9481d11d607e938ddf5c6a47c7a58a3535219b4d3a0ae16cd209438a",
+    "tty_sha256": "0e62df83553cca8d398799e4ca65e2baac3da2c21e98869fc7b16cb94fde6296",
+    "raster_trace_sha256": "b2acfaeb7dadac35cbf316ffaf168dfacc1c1bc61ca050df62e7a9db1b8f6ae4",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "raster_contract": {
+    "triangles": 112,
+    "clip_surviving_triangles": 21,
+    "resolved_cull_mode": "back",
+    "resolved_front_winding": "counter_clockwise",
+    "window_clockwise": 21,
+    "window_counter_clockwise": 0,
+    "degenerate": 0,
+    "front_facing": 0,
+    "back_facing": 21,
+    "culled": 21,
+    "raster_candidates": 0,
+    "visible_alpha_triangles": 21,
+    "raster_alpha_candidates": 0,
+    "window_signed_area_min": -0.148027778,
+    "window_signed_area_max": -0.000953410752
+  },
+  "classification": {
+    "cause": "submitSky uses a negative Y viewport scale but forwards the OSG CCW front winding unchanged; all visible cloud triangles therefore become window-clockwise back faces and are culled",
+    "culling_explains_zero_cloud_raster_candidates": true,
+    "depth_sampling_blend_reached": false,
+    "cloud_pixels_observed": false,
+    "cloud_correctness": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1005",
+    "objective": "Run a same-EBOOT RPCS3 A/B that compensates the cloud front-face rule for the negative-Y viewport and compare raster candidates plus framebuffer pixels.",
+    "behavior_change": "release-disabled diagnostic variant only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1004_hardware_package_created": false,
+    "wp1004_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

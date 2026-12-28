@@ -1,0 +1,69 @@
+diff --git a/components/settings/settings.cpp b/components/settings/settings.cpp
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -197,7 +197,15 @@ namespace Settings
+             static_cast<unsigned int>(mDefaultSettings.size()));
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::DefaultsMapCopyBegin,
++            static_cast<unsigned int>(mDefaultSettings.size()));
++#endif
+         const CategorySettingValueMap originalDefaultSettings = mDefaultSettings;
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::DefaultsMapCopyComplete,
++            static_cast<unsigned int>(originalDefaultSettings.size()));
++#endif
+ 
+         // Load "settings.cfg" or "openmw-cs.cfg" from every config dir except the last one as additional default
+         // settings.
+@@ -207,6 +215,10 @@ namespace Settings
+             if (std::filesystem::exists(additionalDefaults))
+                 parser.loadSettingsFile(additionalDefaults, mDefaultSettings, false, true);
+         }
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::AdditionalDefaultsComplete,
++            static_cast<unsigned int>(mDefaultSettings.size()));
++#endif
+ 
+         if (!loadEditorSettings)
+             Settings::StaticValues::initDefaults();
+diff --git a/components/settings/values.cpp b/components/settings/values.cpp
+--- a/components/settings/values.cpp
++++ b/components/settings/values.cpp
+@@ -2,6 +2,10 @@
+ 
+ #include <stdexcept>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ namespace Settings
+ {
+     std::unique_ptr<Index> StaticValues::sIndex;
+@@ -12,8 +16,24 @@ namespace Settings
+     {
+         if (sDefaultValues != nullptr)
+             throw std::logic_error("Default settings are already initialized");
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(
++            OpenMWPS3::GameShell::DefaultsSettingsStage::StaticIndexAllocateBegin, 1));
++#endif
+         sIndex = std::make_unique<Index>();
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(
++            OpenMWPS3::GameShell::DefaultsSettingsStage::StaticIndexAllocateComplete,
++            sIndex != nullptr ? 1U : 0U));
++        static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(
++            OpenMWPS3::GameShell::DefaultsSettingsStage::DefaultValuesAllocateBegin, 1));
++#endif
+         sDefaultValues = std::make_unique<Values>(*sIndex);
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(
++            OpenMWPS3::GameShell::DefaultsSettingsStage::DefaultValuesAllocateComplete,
++            sDefaultValues != nullptr ? 1U : 0U));
++#endif
+     }
+ 
+     void StaticValues::init()

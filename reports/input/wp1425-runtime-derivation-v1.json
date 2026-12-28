@@ -1,0 +1,147 @@
+{
+  "work_package": "WP-1425",
+  "derivations": [
+    {
+      "source": "scripts/run-startup-scripts-rpcs3-wp1412.ps1",
+      "source_sha256": "5406661985c071d78fbf966efa03df92c961efb3c3fb73c100e2e4f1e8763496",
+      "target": "scripts/run-player-placement-rpcs3-wp1425.ps1",
+      "target_sha256": "065d67281bf78bd526d905676e3776309e7c3f75963135bebbfb9912f8a83806",
+      "changes": [
+        {
+          "old": "1412",
+          "new": "1425",
+          "count": 25
+        },
+        {
+          "old": "prepare_startup_selection",
+          "new": "prepare_player_placement_selection",
+          "count": 1
+        },
+        {
+          "old": "ValidateRange(660,1200)",
+          "new": "ValidateRange(240,1200)",
+          "count": 1
+        },
+        {
+          "old": "(1372|1374|1375|1402|1425)",
+          "new": "(1372|1374|1375|1402|1412|1413|1425)",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1412-new-game-pad.py",
+      "source_sha256": "bd56d3bee87a7fbc0072ae224a2f1cb86e2b206e949e4289bb7b4efd32e33837",
+      "target": "scripts/wp1425-new-game-pad.py",
+      "target_sha256": "afc0512bb679f79405db649506db9fce79f97e618cec0c025dd559837887fa8f",
+      "changes": [
+        {
+          "old": "1412",
+          "new": "1425",
+          "count": 5
+        },
+        {
+          "old": "'duration_ms': 2000",
+          "new": "'duration_ms': 180",
+          "count": 1
+        },
+        {
+          "old": "'at_seconds': 540",
+          "new": "'at_seconds': 360",
+          "count": 1
+        },
+        {
+          "old": "'at_seconds': 600",
+          "new": "'at_seconds': 420",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/wp1412-new-game-loader-sequence.json",
+      "source_sha256": "186f25c9c2db958f03110fd299ef6ddebd5abd3b8dcdff4ebe08b9fa3d97b8c7",
+      "target": "tests/fixtures/wp1425-new-game-loader-sequence.json",
+      "target_sha256": "67fba1aaeb5071b1395f1248d18f7488a114e6b7ebedf189c12c698fc28a52c3",
+      "changes": [
+        {
+          "old": "2000",
+          "new": "180",
+          "count": 1
+        },
+        {
+          "old": "540",
+          "new": "360",
+          "count": 1
+        },
+        {
+          "old": "600",
+          "new": "420",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_save_preview_selection_wp1422.py",
+      "source_sha256": "6e0621d51805c7d6f78f2431c4b3d4f833084d752ee6c7c28a4d00c80cad1c89",
+      "target": "tools/prepare_player_placement_selection_wp1425.py",
+      "target_sha256": "09621ae68073b720c099ca03fc7bf022d5ece4614eed2c91f7d23924281db6e0",
+      "changes": [
+        {
+          "old": "1422",
+          "new": "1425",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-startup-scripts-wp1412.ps1",
+      "source_sha256": "52a480998eecfa053405d9c1cdce5c95943ea5857642f81dd1ca81d9ff8c62f5",
+      "target": "scripts/close-player-placement-wp1425.ps1",
+      "target_sha256": "8dd905840b44439949495c3808b3b3dc1f5128869682662266701951844818aa",
+      "changes": [
+        {
+          "old": "1412",
+          "new": "1425",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "source": "scripts/invoke-startup-scripts-wp1412.ps1",
+      "source_sha256": "8582aa642db965971726d8a6ca74313d11aee52d7ba55907b95f657ff6a048c6",
+      "target": "scripts/invoke-player-placement-wp1425.ps1",
+      "target_sha256": "c7d27e8fda6cffa1ca36a68a5d7730815550edc1cb25b74a34f677efc6060821",
+      "changes": [
+        {
+          "old": "1412",
+          "new": "1425",
+          "count": 9
+        },
+        {
+          "old": "startup-scripts",
+          "new": "player-placement",
+          "count": 6
+        },
+        {
+          "old": "bounded ordinary New Game script profiling",
+          "new": "bounded New Game player placement observation",
+          "count": 1
+        },
+        {
+          "old": "player-placement-native-audit-v1",
+          "new": "player-placement-link-audit-v1",
+          "count": 1
+        },
+        {
+          "old": "-ObservationSeconds 660",
+          "new": "-ObservationSeconds 480",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "eboot_sha256": "c27b50742cc75952ebcb608728117b27406f4b84fd6607c20be6f0e9522a2a75",
+  "new_game_presses": 1,
+  "button_hold_ms": 180,
+  "guest_reads_while_running": false
+}

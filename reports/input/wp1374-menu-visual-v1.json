@@ -1,0 +1,41 @@
+{
+  "work_package": "WP-1374",
+  "framebuffers_inspected": true,
+  "method": "Opened all three verified lossless native PNGs with view_image; independently compared their RGB pixels.",
+  "mono_menu_accepted": true,
+  "sequential_menu_accepted": true,
+  "frame_packed_menu_accepted": true,
+  "observations": [
+    "Mono and sequential captures show a readable Morrowind title menu, New/Options/Credits/Exit, version text and an upper-left cursor.",
+    "Frame-packed contains two matching readable title menus separated by a verified black 30-row gap.",
+    "All captured menu RGB pixels match the delivered v2.43 mono menu.",
+    "Sequential capture is the first eye at the capture boundary; this does not verify shutter synchronization or stereo gameplay.",
+    "All three first-frame traces end in flip_complete with command and backend labels matching the last queued milestone."
+  ],
+  "reviews": {
+    "mono": {
+      "review": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1374-mono-menu-review-v1.json",
+      "review_sha256": "0cdaa8ea31e4008465caaabd23a97a2bd3ecdd4e60dba075a324040bc67e712b",
+      "png": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1374-mono-menu-rpcs3-0001\\native-menu.png",
+      "png_sha256": "3eca8a53ea54050e217e89592596c865efa17065fe157670f27c6cba1d99c3df"
+    },
+    "sequential": {
+      "review": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1374-sequential-menu-review-v1.json",
+      "review_sha256": "20443c1d547248018e5633285e7f0b6f4f91852658a2602208b9243d1c1417f9",
+      "png": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1374-sequential-menu-rpcs3-0001\\native-menu.png",
+      "png_sha256": "3eca8a53ea54050e217e89592596c865efa17065fe157670f27c6cba1d99c3df"
+    },
+    "frame-packed": {
+      "review": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1374-frame-packed-menu-review-v1.json",
+      "review_sha256": "085b4f38c1145f9374c76eb0ce426d217e1174a0129fb58542afc2a05cc6cb38",
+      "png": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1374-frame-packed-menu-rpcs3-0001\\native-menu.png",
+      "png_sha256": "50038694a7b3f62c0846ba2562cb519df603805a416e4ad4fcfdd72ca4b49d20"
+    }
+  },
+  "physical_ps3_evidence": false,
+  "hardware_freeze_resolved": false,
+  "hardware_fps_verified": false,
+  "menu_interaction_verified": false,
+  "new_game_verified": false,
+  "world_stereo_depth_verified": false
+}

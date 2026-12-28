@@ -1,0 +1,196 @@
+{
+  "work_package": "WP-1406",
+  "review_sha256": "0814e7183d6212c0d9451ab744290ca83340fa29e809492cdd8830bffb060aed",
+  "derivations": [
+    {
+      "source": "tools/build_composition_order_wp1403.py",
+      "source_sha256": "7f64935e9a659ff6a480f210c5f89c1f5d2dce59367cc2e2995b172d267e723e",
+      "output": "tools/build_ui_reuse_current_wp1406.py",
+      "output_sha256": "59b6fb4c68f1605861fcd702dacc84f17f5b8b238ff7e3defdbe28a4a79c6982",
+      "changes": [
+        {
+          "old": "Link the reviewed composition order while retaining the WP1402 loader diagnostics.",
+          "new": "Link four UI reuse consumers while retaining current stereo, save and loading code.",
+          "count": 1
+        },
+        {
+          "old": "from prepare_composition_order_wp1403 import BASE, BASE_SHA, SOURCE, TARGETS",
+          "new": "from prepare_ui_reuse_current_wp1406 import BASE, BASE_SHA\nfrom prepare_save_preview_lifetime_wp1398 import SOURCE",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-review-v1.json",
+          "new": "wp1406-ui-reuse-current-review-v1.json",
+          "count": 1
+        },
+        {
+          "old": "2a25f44750284ddf50ec01b1204682869f910eba1c1402529561ce9f2b8e7667",
+          "new": "0814e7183d6212c0d9451ab744290ca83340fa29e809492cdd8830bffb060aed",
+          "count": 1
+        },
+        {
+          "old": "'WP-1403'",
+          "new": "'WP-1406'",
+          "count": 1
+        },
+        {
+          "old": "assert len(targets) == 1",
+          "new": "assert len(targets) == 4",
+          "count": 1
+        },
+        {
+          "old": "assert targets == set(TARGETS)",
+          "new": "assert targets == {target for _,target in compiled['selected_consumers']}",
+          "count": 1
+        },
+        {
+          "old": "archives=[], shared_clear_context_verified=False, runtime_tested=False)",
+          "new": "archives=[], shared_clear_context_verified=False, runtime_tested=False,\n        rebuilt_game_objects=4, retained_game_objects=41)",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1403-v1-raw.elf",
+          "new": "openmw-wp1406-v1-raw.elf",
+          "count": 1
+        },
+        {
+          "old": "WP1403_",
+          "new": "WP1406_",
+          "count": 2
+        },
+        {
+          "old": "rebuilt=1 retained=44",
+          "new": "rebuilt=4 retained=41",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-composition-order-wp1403.sh",
+      "source_sha256": "331264055fb2d2029dd5fc74cbea2236b7045d725a0153ae598a449faedb3177",
+      "output": "scripts/link-ui-reuse-current-wp1406.sh",
+      "output_sha256": "177f704bd8e38195a84d5419aa3b0567800d046f35449831bf0c992821b7f19c",
+      "changes": [
+        {
+          "old": "build_composition_order_wp1403.py",
+          "new": "build_ui_reuse_current_wp1406.py",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-native-objects-v1",
+          "new": "wp1406-ui-reuse-current-native-objects-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-nativepack-v1",
+          "new": "wp1406-ui-reuse-current-nativepack-v1",
+          "count": 4
+        },
+        {
+          "old": "wp1403-composition-order-link-v1",
+          "new": "wp1406-ui-reuse-current-link-v1",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1403-v1-raw.elf",
+          "new": "openmw-wp1406-v1-raw.elf",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_ui_program_reuse_wp1373.py",
+      "source_sha256": "813aba6ad724af0b7239d13e87ab01ca5d6be4c15da598931976c28a0d823267",
+      "output": "tools/audit_ui_reuse_current_wp1406.py",
+      "output_sha256": "13cc93bb03123fb8ab7ff769a6b036b9d8189dc2ac6fa297e365acf052c18efc",
+      "changes": [
+        {
+          "old": "import json\n",
+          "new": "import json\nimport subprocess\n",
+          "count": 1
+        },
+        {
+          "old": "from prepare_ui_program_reuse_wp1373 import BASE, BASE_SHA, ROOT, digest",
+          "new": "from prepare_ui_reuse_current_wp1406 import BASE, BASE_SHA, ROOT, AUDIT, AUDIT_SHA, digest",
+          "count": 1
+        },
+        {
+          "old": "read(ROOT/'reports/renderer/wp1372-rsx-wait-native-audit-v1.json')",
+          "new": "read(AUDIT,AUDIT_SHA)",
+          "count": 1
+        },
+        {
+          "old": "    compiled=read(native['compiler_result'],native['compiler_result_sha256'])",
+          "new": "    compiled=read(native['compiler_result'],native['compiler_result_sha256'])\n    review_path=ROOT/'reports/renderer/wp1406-ui-reuse-current-review-v1.json'\n    review=read(review_path,'0814e7183d6212c0d9451ab744290ca83340fa29e809492cdd8830bffb060aed')\n    assert review['verification_passed'] and review['baseline_sha256']==BASE_SHA\n    for p,h in review['checked_files_sha256'].items(): watch(p,h)\n    assert review['compiler_result_sha256']==native['compiler_result_sha256']\n",
+          "count": 1
+        },
+        {
+          "old": "'WP-1373'",
+          "new": "'WP-1406'",
+          "count": 2
+        },
+        {
+          "old": "native['retained_game_objects']==35",
+          "new": "native['retained_game_objects']==41",
+          "count": 1
+        },
+        {
+          "old": "len(current)==39",
+          "new": "len(current)==45",
+          "count": 1
+        },
+        {
+          "old": "    controls={p:watch(r['path'],r['sha256']) for p,r in native['retained_root_controls'].items()}",
+          "new": "    controls={p:watch(r['path'],r['sha256']) for p,r in compiled['retained_root_controls'].items()}",
+          "count": 1
+        },
+        {
+          "old": "    command=list(base['link_command'])",
+          "new": "    expected_controls=dict(controls)\n    for p,row in changed.items(): expected_controls[p]=Path(row['candidate'])\n    assert {p:Path(row['path']) for p,row in native['retained_root_controls'].items()}==expected_controls\n    for p,row in native['retained_root_controls'].items(): watch(row['path'],row['sha256'])\n    for key in ('png14_host_result','png14_host_result_sha256','png_codec_result','png_codec_result_sha256',\n        'png_archive','png_archive_sha256','png_original_link_path','png_error_copy_bound_fixed'):\n        assert native[key]==base[key],key\n    watch(native['png_archive'],native['png_archive_sha256'])\n    assert native['png_archive'] in native['link_command'] and native['png_original_link_path'] not in native['link_command']\n    command=list(base['link_command'])",
+          "count": 1
+        },
+        {
+          "old": "        assert before['original']==after['original'] and after['ordered_members_verified']",
+          "new": "        assert before['original']==after['original'] and after['ordered_members_verified']\n        assert after['control_reproduced_exactly'] and after['control_sha256']==before['sha256']",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1373-v1-raw.elf",
+          "new": "openmw-wp1406-v1-raw.elf",
+          "count": 1
+        },
+        {
+          "old": "    assert command==native['link_command']",
+          "new": "    assert command==native['link_command']\n    raw_bytes=raw.read_bytes()\n    for name in ('w1372_rsx_wait_trace','w1374_gpu_progress','w1375_new_game_trace','w1402_cell_load_trace'):\n        assert ('/dev_hdd0/tmp/openmw_ps3_'+name+'.txt').encode()+b'\\0' in raw_bytes\n    symbols=subprocess.check_output([str(Path(command[0]).with_name('ppu-nm')),'-C',str(raw)],text=True).splitlines()\n    for suffix,key in (('mainSceneClearContext()::context','clear_context'),('nativeSavePreviewBinding()::binding','save_preview_binding')):\n        found=[s for s in symbols if s.endswith('OpenMWPS3::Renderer::'+suffix)]\n        assert len(found)==1 and found[0].split()[1]!='U' and native['shared_'+key+'_verified']\n        assert found==[native['shared_'+key+'_symbol']]\n",
+          "count": 1
+        },
+        {
+          "old": "scripts/build-ui-program-reuse-wp1373.sh",
+          "new": "scripts/link-ui-reuse-current-wp1406.sh",
+          "count": 1
+        },
+        {
+          "old": "retained_game_objects=35",
+          "new": "retained_game_objects=41",
+          "count": 1
+        },
+        {
+          "old": "        eboot_sha256=digest(directory/'EBOOT.BIN'),files_rehashed=len(checked),",
+          "new": "        eboot_sha256=digest(directory/'EBOOT.BIN'),files_rehashed=len(checked),\n        linked_sha256=digest(directory/'openmw-wp1406-v1-linked.elf'),\n        retained_composition_order=True,cell_load_diagnostics_retained=True,png_error_copy_bound_fixed=True,",
+          "count": 1
+        },
+        {
+          "old": "WP1373_",
+          "new": "WP1406_",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=4 retained=35",
+          "new": "rebuilt=4 retained=41",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "linked": false
+}

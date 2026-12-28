@@ -1,0 +1,33 @@
+diff --git a/apps/openmw/mwrender/sky.cpp b/apps/openmw/mwrender/sky.cpp
+index 8d230b5..f7c0552 100644
+--- a/apps/openmw/mwrender/sky.cpp
++++ b/apps/openmw/mwrender/sky.cpp
+@@ -289,15 +289,28 @@ namespace MWRender
+         const bool routeSkyNatively
+             = !diagnosticCensus || skyRouteSentinel != nullptr;
+         if (skyRouteSentinel != nullptr)
+             std::fclose(skyRouteSentinel);
++        std::FILE* const skyBinOverrideSentinel = std::fopen(
++            "/app_home/openmw/wp995-sky-bin-override.enabled", "rb");
++        const bool skyBinOverride
++            = routeSkyNatively && skyBinOverrideSentinel != nullptr;
++        if (skyBinOverrideSentinel != nullptr)
++            std::fclose(skyBinOverrideSentinel);
+         skyStateSet->setRenderBinDetails(RenderBin_Sky,
+-            routeSkyNatively ? "OpenMWPS3WorldBin" : "RenderBin");
++            routeSkyNatively ? "OpenMWPS3WorldBin" : "RenderBin",
++            skyBinOverride ? osg::StateSet::OVERRIDE_RENDERBIN_DETAILS
++                           : osg::StateSet::USE_RENDERBIN_DETAILS);
+         std::printf(
+             "OPENMW_PS3_ENVIRONMENT_BIN_ROUTE schema=1 "
+             "category=sky bin=%d native=%u\n",
+             static_cast<int>(RenderBin_Sky),
+             routeSkyNatively ? 1U : 0U);
++        std::printf(
++            "OPENMW_PS3_WP995_SKY_BIN_OVERRIDE schema=1 enabled=%u "
++            "route_native=%u mode=%u\n",
++            skyBinOverride ? 1U : 0U, routeSkyNatively ? 1U : 0U,
++            static_cast<unsigned>(skyStateSet->getRenderBinMode()));
+         std::fflush(stdout);
+ #else
+         mEarlyRenderBinRoot->getOrCreateStateSet()->setRenderBinDetails(RenderBin_Sky, "RenderBin");

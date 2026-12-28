@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-08-13",
+  "references": {
+    "openmw": {
+      "url": "https://gitlab.com/OpenMW/openmw.git",
+      "ref": "refs/tags/openmw-0.51.0",
+      "commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+      "role": "upstream_baseline",
+      "default_build": false
+    },
+    "openmw_vr": {
+      "url": "https://gitlab.com/madsbuvi/openmw.git",
+      "ref": "refs/heads/openmw-vr",
+      "commit": "0f520f65c3e085369e66d6a90ce871e817d4533f",
+      "role": "read_only_interaction_reference",
+      "default_build": false
+    },
+    "tes3mp_0_8_1": {
+      "url": "https://github.com/TES3MP/TES3MP.git",
+      "ref": "refs/tags/tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "tree": "10351534e00fefb9d0c344578019d9f7283afc60",
+      "openmw_0_47_lineage_commit": "f327288953d5cc1281d12b913bfe877359a68f7e",
+      "license": "GPL-3.0 with TES3MP additional terms",
+      "license_file_sha256": "cf3b46cb76a5f1c142b039beefde332853f200f208ca8b552f9e1bc325b1ac21",
+      "protocol_version": 10,
+      "role": "read_only_multiplayer_protocol_and_engine_integration_reference",
+      "default_build": false
+    },
+    "tes3mp_vr_0_8_1": {
+      "url": "https://github.com/TES3MP/TES3MP.git",
+      "ref": "refs/tags/tes3mp-0.8.1-vr",
+      "commit": "d017fd1545fbc4d78b91bf88d4a08cd5bf5c1532",
+      "tree": "234bdbdb7c7cfe130885729ca8325d3501892ff3",
+      "license": "GPL-3.0 with TES3MP/OpenMW-VR additional notices",
+      "license_file_sha256": "42cfb0904dfb14bcd45bed36810b17a1bf5313cbb73dc73818e5f7d56487f82d",
+      "protocol_version": 10,
+      "role": "read_only_vr_multiplayer_semantics_reference",
+      "default_build": false
+    },
+    "tes3mp_crabnet": {
+      "url": "https://github.com/TES3MP/CrabNet.git",
+      "ref": "refs/heads/master at the immutable TES3MP 0.8.1 dependency state",
+      "commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+      "tree": "ec4c8b2fe3f86c32a7ba6091799c9f70a829456d",
+      "license": "BSD-3-Clause",
+      "license_file_sha256": "da7efae279531d6969da900e53da7b57be40ac983de32d24eeecec0f33cc25f3",
+      "crabnet_protocol_version": 7,
+      "role": "pinned_tes3mp_wire_transport_dependency",
+      "default_build": false
+    },
+    "yquake2_ps3_public": {
+      "url": "https://github.com/TooManySugar/yquake2-ps3.git",
+      "ref": "public_audit_baseline",
+      "commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "role": "public_native_rsx_reconnaissance_reference",
+      "default_build": false
+    },
+    "yquake2_ps3_local": {
+      "url": "https://github.com/bucanero/quake2-ps3.git",
+      "ref": "WP-015 audit ancestor plus hash-pinned dirty snapshot",
+      "commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "role": "external_read_only_mutable_reference_concept_only",
+      "snapshot_manifest": "reports/quake2-ps3/reuse_candidate_manifest.json",
+      "default_build": false
+    }
+  }
+}

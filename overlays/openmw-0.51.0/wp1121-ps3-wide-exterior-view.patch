@@ -1,0 +1,87 @@
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -105,6 +105,8 @@ namespace MWInput
+             = "/app_home/openmw/wp1090-populated-exterior.enabled";
+         constexpr const char* Ps3WideSeydaNeenReadbackSentinelPath
+             = "/app_home/openmw/wp1092-seyda-neen-panorama.enabled";
++        constexpr const char* Ps3WideExteriorMarshViewSentinelPath
++            = "/app_home/openmw/wp1121-wide-exterior-marsh-view.enabled";
+         constexpr int Ps3SdlGamepadDiagnosticDeviceId = 1;
+         constexpr Sint16 Ps3SdlGamepadDiagnosticForwardAxisValue = -32768;
+         constexpr float Ps3SdlGamepadDiagnosticStartSeconds = 8.0F;
+@@ -167,6 +169,8 @@ namespace MWInput
+         constexpr float Ps3WideSeydaNeenCaptureTriggerX = -9260.0F;
+         constexpr float Ps3WideSeydaNeenLookTargetX = -10453.0F;
+         constexpr float Ps3WideSeydaNeenLookTargetY = -71858.0F;
++        constexpr float Ps3WideExteriorMarshLookTargetX = -10050.0F;
++        constexpr float Ps3WideExteriorMarshLookTargetY = -75850.0F;
+         constexpr float Ps3WideSeydaNeenSettleSeconds = 2.0F;
+         constexpr float Ps3WideSeydaNeenYawTolerance = 0.03F;
+         constexpr float Ps3CanonicalClassOfficeWaypointDistance = 32.0F;
+@@ -756,6 +760,9 @@ namespace MWInput
+         mPs3WideSeydaNeenReadbackEnabled
+             = mPs3PopulatedExteriorEnabled
+             && ps3WideSeydaNeenReadbackDiagnosticRequested();
++        mPs3WideExteriorMarshViewEnabled
++            = mPs3WideSeydaNeenReadbackEnabled
++            && ps3DiagnosticFileExists(Ps3WideExteriorMarshViewSentinelPath);
+         if (mPs3CanonicalClassChoiceEnabled)
+         {
+             std::printf(
+@@ -790,5 +797,16 @@ namespace MWInput
+                 "capture=panorama base_morrowind_only=1 "
+                 "direct_position_write=0 direct_teleport=0 console=0\n");
++            std::printf(
++                "OPENMW_PS3_WP1121_WIDE_EXTERIOR_VIEW schema=1 mode=%s "
++                "target_x=%.1f target_y=%.1f same_route=1 same_residency=1 "
++                "ordinary_controller_yaw=1 direct_camera_write=0\n",
++                mPs3WideExteriorMarshViewEnabled ? "marsh" : "town-control",
++                static_cast<double>(mPs3WideExteriorMarshViewEnabled
++                    ? Ps3WideExteriorMarshLookTargetX
++                    : Ps3WideSeydaNeenLookTargetX),
++                static_cast<double>(mPs3WideExteriorMarshViewEnabled
++                    ? Ps3WideExteriorMarshLookTargetY
++                    : Ps3WideSeydaNeenLookTargetY));
+             std::fflush(stdout);
+         }
+         if (binding.configuration.profile
+@@ -2759,9 +2778,15 @@ namespace MWInput
+                 if (mPs3WideSeydaNeenReadbackStage == 1)
+                 {
+                     neutralizePs3MovementAxes(*mControllerManager);
++                    const float lookTargetX = mPs3WideExteriorMarshViewEnabled
++                        ? Ps3WideExteriorMarshLookTargetX
++                        : Ps3WideSeydaNeenLookTargetX;
++                    const float lookTargetY = mPs3WideExteriorMarshViewEnabled
++                        ? Ps3WideExteriorMarshLookTargetY
++                        : Ps3WideSeydaNeenLookTargetY;
+                     const double desiredYaw = std::atan2(
+-                        static_cast<double>(Ps3WideSeydaNeenLookTargetX - position.x()),
+-                        static_cast<double>(Ps3WideSeydaNeenLookTargetY - position.y()));
++                        static_cast<double>(lookTargetX - position.x()),
++                        static_cast<double>(lookTargetY - position.y()));
+                     double yawDelta = desiredYaw - static_cast<double>(yaw);
+                     constexpr double Pi = 3.14159265358979323846;
+                     while (yawDelta > Pi)
+@@ -2806,7 +2831,7 @@ namespace MWInput
+                         static_cast<double>(position.z()),
+                         static_cast<double>(yaw), static_cast<double>(pitch),
+-                        static_cast<double>(Ps3WideSeydaNeenLookTargetX),
+-                        static_cast<double>(Ps3WideSeydaNeenLookTargetY));
++                        static_cast<double>(lookTargetX),
++                        static_cast<double>(lookTargetY));
+                     std::fflush(stdout);
+                     return;
+                 }
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -210,6 +210,7 @@ namespace MWInput
+         bool mPs3CanonicalClassChoiceEnabled = false;
+         bool mPs3PopulatedExteriorEnabled = false;
+         bool mPs3WideSeydaNeenReadbackEnabled = false;
++        bool mPs3WideExteriorMarshViewEnabled = false;
+         bool mPs3CanonicalClassRouteStarted = false;
+         bool mPs3PopulatedExteriorReadbackReadyWritten = false;
+         bool mPs3PopulatedExteriorReadbackObserved = false;

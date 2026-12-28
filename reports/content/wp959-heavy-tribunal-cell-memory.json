@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-959",
+  "status": "heavy_owned_tribunal_cell_visible_in_rpcs3_physical_gates_unchanged",
+  "date": "2026-08-24",
+  "source_checkpoint": "cedccbf+WP959",
+  "decision": "docs/adr/0138-avoid-speculative-interior-materialization-on-ps3.md",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-CONTENT-GOTY"],
+  "completion_claimed": false,
+  "target": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "master": "Tribunal.esm",
+    "cell": "Mournhold, Royal Palace: Reception Area",
+    "cell_flags": 5,
+    "record_bytes": 13672,
+    "placed_references": 163
+  },
+  "root_cause": {
+    "symptom": "All target references could fit after bounding the largest NPC animation, but optional global-map positioning then loaded the connected interior-door graph and exhausted main memory at Norenen-dur, The Teeth that Gnash.",
+    "exact_caller": "MWWorld::World::findInteriorPositionInWorldSpace",
+    "caller_address": "0xedcab0",
+    "source": "apps/openmw/mwworld/worldimp.cpp",
+    "consumer": "MWGui::WindowManager::changeCell",
+    "safe_fallback": "Use the player's last known exterior position for the global map marker when the graph would require an unloaded cell.",
+    "door_travel_affected": false,
+    "active_cell_loading_affected": false,
+    "local_map_affected": false
+  },
+  "implemented_policies": {
+    "interior_transition_resource_cache_trim": {
+      "release_default": true,
+      "effect": "Evict departed-cell cached templates at the clean transition boundary."
+    },
+    "bounded_secondary_beast_animation": {
+      "release_default": true,
+      "reserve_bytes": 25165824,
+      "effect": "Below the reserve, retain the visible skeleton, body, and base animation while omitting redundant secondary default and Argonian-swim sources."
+    },
+    "door_destination_metadata_only": {
+      "release_default": true,
+      "effect": "Destination labels resolve cell metadata without loading destination references."
+    },
+    "low_memory_teleport_door_prefetch": {
+      "release_default": true,
+      "reserve_bytes": 25165824,
+      "effect": "Suppress optional destination prefetch below the reserve."
+    },
+    "interior_worldspace_search": {
+      "release_default": true,
+      "materializes_unloaded_cells": false,
+      "telemetry_reserve_bytes": 25165824,
+      "effect": "Inspect already-loaded cells only and fall back before optional global-map traversal materializes a connected interior."
+    },
+    "diagnostic_only": {
+      "scene_insertion_memory_telemetry_release_default": false,
+      "cell_load_caller_telemetry_release_default": false,
+      "cell_lookup_caller_telemetry_release_default": false
+    }
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp959-heavy-cell-no-speculative-worldspace-search-nativepack",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18630672,
+    "eboot_sha256": "f45b1ef849e7f17007e45eefea22a28d548243c905323b24fd426580a329d3db",
+    "linked_elf_bytes": 56699656,
+    "linked_elf_sha256": "f1427b66a81876ffa2e2e62c87f3ed80c1af55e9fd5e1e6ce24351aaaf6a110a",
+    "physical_hardware_target": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp959-owned-goty-heavy-cell-memory-rpcs3",
+    "files": 372,
+    "result_sha256": "ad95295ea421c06948d1307865fcb026d57f43f43d094c222eebf79fcd8e81f5",
+    "payload_manifest_sha256": "ac699f87691d061b9d7db7e72a078c7e3c6eceacebe69fbeeb3b2d86d572c7a4",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "accepted_evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0021-no-speculative-worldspace-long-grace",
+    "post_session_grace_seconds": 300,
+    "elapsed_seconds": 363.172,
+    "scene_insert_memory_trace_lines": 652,
+    "scene_insert_memory_exception_events": 0,
+    "minimum_available_bytes": 6004736,
+    "maximum_reference_delta_bytes": 7405568,
+    "maximum_reference_delta_id": "effe_tei",
+    "cell_load_caller_lines": 3,
+    "pre_fallback_portal_fanout_loads": 0,
+    "post_fallback_cell_loads": 1,
+    "post_fallback_cell": "Wilderness (0, 0)",
+    "worldspace_fallback_available_bytes": 6004736,
+    "worldspace_fallback_reserve_bytes": 25165824,
+    "worldspace_fallback_checked_cells": 1,
+    "std_bad_alloc_observed": false,
+    "cell_enomem_lines": 0,
+    "native_world_presented": true,
+    "world_draws": 725,
+    "draws": 5295,
+    "geometry_uploads": 531,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 10779,
+    "readback_world_region_nonblack_pixels": 3315,
+    "readback_image_sha256": "c4b8efde2f6ec41262d6ec362399c80ae1c3967e2f9470c647a54d444dcb9ecc",
+    "independent_readback_verification": true,
+    "result_sha256": "16a9a82b85df5292a08e640db1b3506bf408ec09b7368f428b27f194eb33f779",
+    "tty_sha256": "385be637dba4d25ff3500938fcc1f79ba3aa48f5fdcff4526a2918782eb81815",
+    "rpcs3_log_sha256": "34843d8ef94fa7bd6d9e9642ace5e4724896a81cc426eeb6ed63845c833490ad",
+    "gate_passed": true
+  },
+  "rejected_and_intermediate_evidence": [
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0002",
+      "finding": "The unbounded image failed during reference insertion at sequence 117 with 40960 bytes free; Effe-Tei was the largest reference at 14286848 bytes."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0008-bounded-animation",
+      "finding": "All 163 references completed after bounding the beast animation, then Norenen-dur failed with std::bad_alloc."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0009-streaming-get-all",
+      "finding": "No getAll marker appeared and the same failure remained; the global getAll hypothesis was falsified."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0013-door-label-metadata-hot",
+      "finding": "Metadata-only door labels were independently safe but did not remove the connected-cell fan-out hypothesis."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0016-low-memory-door-preload-hot",
+      "finding": "Suppressing optional door prefetch was independently safe but did not intercept the fan-out."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0017-cell-lookup-caller-raw",
+      "rpcs3_log_sha256": "c840a3ce5b62f30511f18419d3fc8d3456a320e8fe85e440fe221c43117fb1cb",
+      "tty_sha256": "a7ce2926381ed95738e702c5924b513e526193b1e659c143497b8f809ffe7a98",
+      "finding": "Every unexpected load resolved to findInteriorPositionInWorldSpace via WorldModel::getCell/findCell."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0018-bounded-worldspace-search-cachewarm-raw",
+      "finding": "A memory-threshold version still permitted speculative graph materialization and failed at Norenen-dur; it was replaced by the no-materialization contract."
+    },
+    {
+      "evidence": "reports/runtime/wp959-owned-heavy-cell-memory-rpcs3-0020-no-speculative-worldspace-search",
+      "finding": "The mitigation completed with no allocation failure, but a 120-second observation grace ended before native-world presentation. The 300-second accepted run closed that emulator-only timing window."
+    },
+    {
+      "attempts": "0003-0006",
+      "finding": "SELF files created directly on the mounted Windows filesystem were malformed and rejected before product execution; all accepted diagnostic packaging is WSL-native."
+    }
+  ],
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp958-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp959-product-requirements-audit.json",
+    "REQ-CONTENT-GOTY": "remains_partial_but_the_163_reference_tribunal_capacity_boundary_now_reaches_verified_visible_world_in_rpcs3",
+    "remaining_gaps": [
+      "physical expansion gameplay",
+      "ordinary quest and door travel",
+      "expansion save and reload compatibility",
+      "sustained representative performance"
+    ]
+  },
+  "verification": {
+    "focused_wp959_python_tests_passed": 8,
+    "affected_runner_and_wp958_regression_tests_passed": 45,
+    "broad_content_python_tests_passed": 155,
+    "broad_renderer_python_tests_passed": 871,
+    "overlay_reverse_check_passed": true,
+    "overlay_forward_check_passed": true,
+    "powershell_parse_errors": 0,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp959_hardware_package_created": false,
+    "wp959_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

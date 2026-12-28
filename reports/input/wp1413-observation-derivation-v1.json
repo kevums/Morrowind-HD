@@ -1,0 +1,41 @@
+{
+  "work_package": "WP-1413",
+  "strict_gate_preserved": true,
+  "strict_comparison_passed": false,
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compare_startup_ref_cache_wp1413.py",
+  "source_sha256": "9e92d26d385fdc343f0c69d143add936200222c46ca9a67f7b50caeec88c6708",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\review_cache_observation_wp1413.py",
+  "output_sha256": "68cc39806f7c6089598e92c2e3c7fd22b58cd32dc51465e7399b32a75f7c5d32",
+  "changes": [
+    {
+      "old": "Compare closed ordinary-New-Game observations and verify cache accounting.",
+      "new": "Report closed cache observations without claiming an identical script workload.",
+      "count": 1
+    },
+    {
+      "old": "    assert Counter(signature(old))==Counter(signature(new)), 'Script workload differs; do not attribute a speedup blindly'",
+      "new": "    old_counts, new_counts = Counter(signature(old)), Counter(signature(new))\n    control_only, candidate_only = old_counts-new_counts, new_counts-old_counts\n    assert control_only == Counter({('compile','bloodmoonScript',2,1):1})\n    assert candidate_only == Counter({(phase,'bloodmoonScript',1,1):1 for phase in ('compile','target','execute','run')})\n    same_workload = old_counts == new_counts\n    assert not same_workload, 'This report must not silently become a controlled comparison'\n    def differences(counts):\n        return [dict(phase=p,script=s,pass_number=n,result=r,count=c) for (p,s,n,r),c in sorted(counts.items())]\n    read(ROOT/'reports/input/wp1413-strict-comparison-rejected-v1.out')\n    read(ROOT/'tools/compare_startup_ref_cache_wp1413.py')",
+      "count": 1
+    },
+    {
+      "old": "        a=old_scripts[r['script']];assert r['runs']==a['runs'] and r['compile_calls']==a['compile_calls']",
+      "new": "        a=old_scripts[r['script']]\n        assert r['compile_calls']==a['compile_calls']\n        assert r['runs']==a['runs']+(1 if r['script']=='bloodmoonScript' else 0)",
+      "count": 1
+    },
+    {
+      "old": "rows.append(dict(script=r['script'],runs=r['runs'],control_execute_seconds=a['execute_seconds'],",
+      "new": "rows.append(dict(script=r['script'],control_runs=a['runs'],candidate_runs=r['runs'],control_execute_seconds=a['execute_seconds'],",
+      "count": 1
+    },
+    {
+      "old": "cache_accounting_passed=True,same_script_workload=True,",
+      "new": "cache_accounting_passed=True,same_script_workload=same_workload,\n        strict_comparison_passed=False,controlled_speedup_established=False,\n        unmatched_control_spans=differences(control_only),unmatched_candidate_spans=differences(candidate_only),",
+      "count": 1
+    },
+    {
+      "old": "Same input schedule, content and script workload; wall intervals include diagnostics. This is not a hardware timing or gameplay FPS claim.",
+      "new": "Same input schedule and content, but different script order and one extra bloodmoonScript execution. Strict comparison rejected. The reported reduction is observational, not a controlled speedup, hardware timing, gameplay FPS, or full gameplay-equivalence claim.",
+      "count": 1
+    }
+  ]
+}

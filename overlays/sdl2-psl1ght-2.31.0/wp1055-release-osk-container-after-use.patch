@@ -1,0 +1,16 @@
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -186,8 +186,10 @@ PSL1GHT_ReleaseOsk(void)
+             "stage=queued bytes=%u source=diagnostic_sentinel\n",
+             (unsigned int)(sizeof(diagnosticName) - 1));
+     }
+-    deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
+-        "stage=reusable\n");
++    PSL1GHT_DestroyOskContainer();
++    deprintf(1, "OPENMW_PS3_WP1055_OSK_CONTAINER_RELEASE schema=1 "
++        "stage=post_use valid=%u\n",
++        (unsigned int)oskState.containerValid);
+     oskState.unloadRequested = SDL_FALSE;
+     oskState.commit = SDL_FALSE;
+ }

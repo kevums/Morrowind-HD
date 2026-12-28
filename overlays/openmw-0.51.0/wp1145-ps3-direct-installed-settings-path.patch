@@ -1,0 +1,84 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -110,8 +110,10 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         parseVariant);
+     if (parseVariant >= 952)
+-        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 954
+-                ? "OpenMW-WP954"
+-                : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952"));
++        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1145
++                ? "OpenMW-WP1145"
++                : (parseVariant >= 954
++                        ? "OpenMW-WP954"
++                        : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952")));
+     else
+         Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
+     recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::LoggingComplete, 1);
+diff --git a/components/settings/settings.cpp b/components/settings/settings.cpp
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -3,6 +3,7 @@
+ #include "values.hpp"
+ 
+ #include <charconv>
++#include <cstdio>
+ #include <filesystem>
+ #include <sstream>
+ #include <system_error>
+@@ -167,7 +168,14 @@ namespace Settings
+         }
+ 
+         // Create the settings manager and load default settings file.
++#if defined(__PSL1GHT__)
++        constexpr const char* installedDefaultsBin
++            = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/defaults.bin";
++        const auto computedDefaultsBin = paths.front() / defaultSettingsFile;
++        const std::filesystem::path defaultsBin(installedDefaultsBin);
++#else
+         const auto defaultsBin = paths.front() / defaultSettingsFile;
++#endif
+ #if defined(__PSL1GHT__)
+         recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::PathReady,
+             static_cast<unsigned int>(defaultsBin.string().size()));
+@@ -175,8 +183,39 @@ namespace Settings
+         recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::MetadataExists,
+             metadataExists ? 1U : 0U);
+         unsigned int defaultsBytes = 0;
+         const bool defaultsReadable = OpenMWPS3::GameShell::runtimeFileReadable(
+-            defaultsBin.c_str(), defaultsBytes);
++            installedDefaultsBin, defaultsBytes);
++        unsigned int computedBytes = 0;
++        const bool computedReadable = OpenMWPS3::GameShell::runtimeFileReadable(
++            computedDefaultsBin.c_str(), computedBytes);
++        const std::string frontPath = paths.front().string();
++        const std::string backPath = paths.back().string();
++        const std::string computedPath = computedDefaultsBin.string();
++        std::FILE* const pathTrace = std::fopen(
++            "/dev_hdd0/tmp/openmw_ps3_wp1145_settings_path.txt", "wb");
++        const bool pathTraceWritten = pathTrace != nullptr
++            && std::fprintf(pathTrace,
++                "OPENMW_PS3_SETTINGS_PATH schema=1 active_paths=%u "
++                "front_bytes=%u front=%s back_bytes=%u back=%s "
++                "computed_bytes=%u computed=%s direct=%s "
++                "computed_readable=%u computed_file_bytes=%u "
++                "direct_readable=%u direct_file_bytes=%u equal=%u\n",
++                static_cast<unsigned int>(paths.size()),
++                static_cast<unsigned int>(frontPath.size()), frontPath.c_str(),
++                static_cast<unsigned int>(backPath.size()), backPath.c_str(),
++                static_cast<unsigned int>(computedPath.size()), computedPath.c_str(),
++                installedDefaultsBin,
++                computedReadable ? 1U : 0U, computedBytes,
++                defaultsReadable ? 1U : 0U, defaultsBytes,
++                computedPath == installedDefaultsBin ? 1U : 0U) > 0;
++        const bool pathTraceClosed = pathTrace != nullptr && std::fclose(pathTrace) == 0;
++        std::printf(
++            "OPENMW_PS3_SETTINGS_PATH schema=1 computed_readable=%u "
++            "direct_readable=%u equal=%u durable=%u\n",
++            computedReadable ? 1U : 0U, defaultsReadable ? 1U : 0U,
++            computedPath == installedDefaultsBin ? 1U : 0U,
++            pathTraceWritten && pathTraceClosed ? 1U : 0U);
++        std::fflush(stdout);
+         recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::NativeOpenComplete,
+             defaultsReadable ? 1U : 0U);
+         recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::NativeBytes,

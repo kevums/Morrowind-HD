@@ -1,0 +1,19 @@
+sampler2D diffuseMap;
+
+float3 fogColor;
+float fogStart;
+float fogScale;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float3 viewPosition : TEXCOORD1,
+    float4 lighting : COLOR0,
+    float4 specularLighting : COLOR1,
+    out float4 color : COLOR0)
+{
+    float4 diffuse = tex2D(diffuseMap, diffuseMapUV);
+    color = float4(diffuse.xyz * lighting.xyz + specularLighting.xyz,
+        lighting.a);
+    float fogAmount = saturate((abs(viewPosition.z) - fogStart) * fogScale);
+    color.xyz = lerp(color.xyz, fogColor, fogAmount);
+}

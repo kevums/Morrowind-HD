@@ -1,0 +1,53 @@
+WP1402_CONTROL_BEGIN unit=scene.cpp.obj
+WP1402_CONTROL_PASS unit=scene.cpp.obj
+WP1402_CONTROLS_VERIFIED count=1 restored=1
+WP1402_CANDIDATE_BEGIN unit=scene.cpp.obj
+WP1402_CANDIDATE_PASS unit=scene.cpp.obj
+WP1402_NATIVE_OBJECTS_PASS consumers=1 restored=1
+WP1402_LINK_BEGIN rebuilt=1 retained=44 archive_controls_exact=3
+WP1402_LINK_PASS sha256=df422d856e2f0b29154c42badae3cb98da3377d43c455b1d7f3420beba813f13
+WP1316_FULL_RESTORATION passed=1 inputs=39/39
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.hpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.cpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.hpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.cpp: OK
+WP1314_RESTORATION_PASS files=15
+PS3_INLINE_SAVRES_PASS executable=/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-nativepack-v1/openmw-wp1402-v1-raw.elf branches=0
+{"bytes": 56239480, "checks": {"all_import_counts_nonzero": true, "fnid_bytes_match_import_counts": true, "fstub_bytes_match_import_counts": true, "ps3_osabi": true, "stub_entries_present": true}, "fnid_bytes": 2340, "fstub_bytes": 2340, "import_count_total": 585, "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 16], "osabi": 102, "passed": true, "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-nativepack-v1/openmw-wp1402-v1-linked.elf", "schema_version": 1, "stub_entry_sizes": [44, 44, 44, 44, 44, 44, 44, 44, 44, 44]}
+ELF header size @ 40
+8 program headers @ 40
+29 section headers @ 35a1e38
+deflated... OK processing segment 0 with rlen 2d5a91c len ff474f offset 0...encrypted...
+deflated... OK processing segment 1 with rlen 4ba91c len 10beb4 offset 2d60000...encrypted...
+deflated... OK processing segment 2 with rlen 364b60 len c2fe9 offset 3220000...encrypted...
+deflated... OK processing segment 3 with rlen 11cfa len 2a8e offset 3590000...encrypted...
+processing segment 4 with rlen 0 len 0 offset 2d5a91c...encrypted...
+deflated... OK processing segment 5 with rlen 4 len c offset 321a918...encrypted...
+processing segment 6 with rlen 0 len 0 offset 0...encrypted...
+deflated... OK processing segment 7 with rlen 28 len 22 offset 2d5a8f4...encrypted...
+segments enumerated
+built crypt data
+file built
+self written in memory
+df422d856e2f0b29154c42badae3cb98da3377d43c455b1d7f3420beba813f13  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-nativepack-v1/openmw-wp1402-v1-raw.elf
+a26b9589f19376beeedc2e66bbb8c6f1b311354e5c715d14dacc11ed5d299efb  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-nativepack-v1/openmw-wp1402-v1-linked.elf
+e84b50f814fe762232c78113ce9c1883338d7fb845182e41d9293a1dad96c53e  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-nativepack-v1/EBOOT.BIN
+WP1402_NATIVE_AUDIT_PASS files=5334
+WP1402_RUNTIME_ISOLATION_PASS strings=152 code_sections_unchanged=5
+{"bytes": 56239480, "checks": {"all_import_counts_nonzero": true, "fnid_bytes_match_import_counts": true, "fstub_bytes_match_import_counts": true, "ps3_osabi": true, "stub_entries_present": true}, "fnid_bytes": 2340, "fstub_bytes": 2340, "import_count_total": 585, "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 16], "osabi": 102, "passed": true, "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1402-cell-load-trace-isolated-nativepack-v1/openmw-wp1402-runtime-linked.elf", "schema_version": 1, "stub_entry_sizes": [44, 44, 44, 44, 44, 44, 44, 44, 44, 44]}
+ELF header size @ 40
+8 program headers @ 40
+29 section headers @ 35a1e38
+deflated... OK processing segment 0 with rlen 2d5a91c len ff474f offset 0...encrypted...
+deflated... OK processing segment 1 with rlen 4ba91c len 10beb4 offset 2d60000...encrypted...
+deflated... OK processing segment 2 with rlen 364b60 len c2ff4 offset 3220000...encrypted...
+deflated... OK processing segment 3 with rlen 11cfa len 2a8e offset 3590000...encrypted...
+processing segment 4 with rlen 0 len 0 offset 2d5a91c...encrypted...
+deflated... OK processing segment 5 with rlen 4 len c offset 321a918...encrypted...
+processing segment 6 with rlen 0 len 0 offset 0...encrypted...
+deflated... OK processing segment 7 with rlen 28 len 22 offset 2d5a8f4...encrypted...
+segments enumerated
+built crypt data
+file built
+self written in memory
+WP1402_CELL_LOAD_TRACE_ISOLATION_RECHECK_PASS strings=152 code_sections_unchanged=5

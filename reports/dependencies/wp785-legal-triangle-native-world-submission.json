@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-785",
+  "status": "legal_triangle_native_world_submission_gate_passed_twice_in_rpcs3",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "6f6f171",
+    "work_package": "WP-780",
+    "prior_boundary": "legal empty-cell world survival with no geometry",
+    "physical_hardware_test_requested": false
+  },
+  "implementation": {
+    "native_world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 13308,
+      "sha256": "319773ab9fac0a35fdf20f61ccd40d82282cd41ebd2f172d5887e4d8c31d10b1",
+      "binding_marker": "OPENMW_PS3_NATIVE_WORLD_BRIDGE schema=1 installed=1 routed=1",
+      "active_marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+      "active_requires_draw_submission": true,
+      "active_requires_geometry_upload": true,
+      "desktop_behavior_changed": false
+    },
+    "reviewed_shader_alias": {
+      "path": "platform/ps3/shader_pack/ShaderPermutationCatalog.hpp",
+      "bytes": 2926,
+      "sha256": "66917e42b6e788419c0bf9761fa0c7d841c4d62ee94bfe28d983df7e11ffa774",
+      "name": "world_lit_reverse_z_off",
+      "runtime_program_sha256": "cbb2c6f1be598104d0e226281e52c3c8455d8b39287d20eb53d8d5809988b761",
+      "canonical_program": "WorldLit",
+      "unknown_hashes_remain_fail_closed": true,
+      "runtime_stage_sha256": {
+        "compatibility/objects.vert": "f74a5293ede54675198de486799b458b19ad503e178115efbc8d7ee323a4358d",
+        "compatibility/objects.frag": "7e4b5af385b684024d76508744e2e579a859c100f471cbc9c01c8b9f359a7081",
+        "lib/core/vertex.glsl": "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc",
+        "lib/core/fragment.glsl": "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b"
+      },
+      "canonical_stage_sha256": {
+        "compatibility/objects.vert": "e032d2f44641bf3a72fad53e8207f3ddd868ffc6267723554a6410838e02d8e8",
+        "compatibility/objects.frag": "8cc169c05614b108dd87cc2608aba9582133a35f491f69e5ba94060ef38b89b3",
+        "lib/core/vertex.glsl": "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc",
+        "lib/core/fragment.glsl": "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b"
+      },
+      "source_difference": {
+        "count": 5,
+        "kind": "preprocessor branches only",
+        "from": "#if 1",
+        "to": "#if 0",
+        "vertex_helpers": [
+          "linearizeDepth",
+          "getLinearDepth"
+        ],
+        "fragment_helpers": [
+          "distortion",
+          "viewDepth",
+          "applyOcclusionDiscard"
+        ],
+        "material_lighting_texture_or_shadow_active_path_difference": false
+      },
+      "runtime_capture": {
+        "path": "reports/runtime/wp785-triangle-native-world-static-interpreter-attempt-09/guest-native-world-unknown-shader.txt",
+        "bytes": 45783,
+        "sha256": "fb5c4699c025aba3c24547810ac4e7741e62af8ecd62e2fe800f0bc89a9ce99f"
+      }
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp705.ps1",
+      "bytes": 15331,
+      "sha256": "d71608b72cd4cdbb3221daef5d06d224fc03f0cd769d42cb67174556c2b919c2",
+      "switch": "RequireNativeWorldActive",
+      "minimum_grace_seconds": 30,
+      "default_behavior_preserved": true
+    },
+    "generators": [
+      {
+        "path": "tools/create_minimal_omwgame.py",
+        "bytes": 26940,
+        "sha256": "0a59f203451e1d4e24e17a9cfe0533e9ec8d5174283342ec380969cfc67df87e",
+        "wp775_default_output_preserved_exactly": true
+      },
+      {
+        "path": "tools/create_minimal_nif_triangle.py",
+        "bytes": 9314,
+        "sha256": "b98d745ebe9369a06d61b6dbab28f8768c9e33ecde52758df908fb8a20e2e834"
+      },
+      {
+        "path": "tools/create_minimal_dds_white.py",
+        "bytes": 2400,
+        "sha256": "e87b9a4e24e1b189b488700ee11a766992e0afb0e2df57642b3633df5225f213"
+      },
+      {
+        "path": "tools/stage_triangle_cell_rpcs3_wp785.py",
+        "bytes": 6022,
+        "sha256": "5c7b309433f2ede05621cf0068563e7218bc91e85759f8c7e12aa5b1e3f3093a"
+      }
+    ]
+  },
+  "build": {
+    "debug_elf_bytes": 983100728,
+    "debug_elf_sha256": "b7e2be1b58e506c634bd0f827a9077a5ef96dd8b57cb0d4795d448a254bcd867",
+    "eboot_bytes": 18562832,
+    "eboot_sha256": "9ca3615aa449eddc2d8343de6cb619d9c2873569734bb80d3a974ab50dd60fdd",
+    "package": {
+      "path": "artifacts/updates/wp785-v1.28-native-world-alias-rpcs3/openmw-ps3-wp785-v1.28-native-world-alias-rpcs3-update.gnpdrm.pkg",
+      "bytes": 20983952,
+      "sha256": "30ca27ee6fdcf4f66d28e1d65c8f8e5bc6e68795c2b90d16f7235fbeb4aab399",
+      "runtime_files": 351,
+      "payload_files": 353,
+      "contains_diagnostic_fixture": false,
+      "hardware_test_target": false
+    },
+    "payload_manifest": {
+      "path": "artifacts/updates/wp785-v1.28-native-world-alias-rpcs3/PAYLOAD-SHA256SUMS",
+      "bytes": 44243,
+      "sha256": "8cc2d6c777accb333599e72686e981b1a03e8cdf9e934540a8918cf0a2a5381a"
+    }
+  },
+  "fixture": {
+    "esm": {
+      "path": "artifacts/diagnostics/wp785-triangle-cell-rpcs3/stage/USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+      "bytes": 5355,
+      "sha256": "173cdb9868280773f9505f260ce27db8e43605caa1ac525cc72059c3536ec48c",
+      "record_count": 82,
+      "cell_name": "OpenMW PS3 Diagnostic Cell",
+      "cell_references": 1,
+      "static_id": "openmw_ps3_triangle"
+    },
+    "triangle": {
+      "path": "artifacts/diagnostics/wp785-triangle-cell-rpcs3/stage/USRDIR/smoke/meshes/openmw_ps3_triangle.nif",
+      "bytes": 582,
+      "sha256": "417d0fcc6e8ff1a0ac2b290aa1850d181164a168baba12edf10e4ec0c0da373d",
+      "vertices": 3,
+      "triangles": 1,
+      "has_normals": true,
+      "has_vertex_colors": true,
+      "uv_sets": 1,
+      "has_base_texture": true
+    },
+    "texture": {
+      "path": "artifacts/diagnostics/wp785-triangle-cell-rpcs3/stage/USRDIR/smoke/textures/openmw_ps3_triangle.dds",
+      "bytes": 144,
+      "sha256": "39c4e60fad6ec9227d7e7ca0230753e21eb74e2aa01c6a4bc170ea4bf8834267",
+      "dimensions": "2x2",
+      "format": "32-bit opaque white DDS"
+    },
+    "settings": {
+      "path": "artifacts/diagnostics/wp785-triangle-cell-rpcs3/stage/USRDIR/config/openmw/settings.cfg",
+      "bytes": 108,
+      "sha256": "200d21310d9f4be2127ff4b3f61f35bc4e68c4dde11908ce76c842346e437bd9",
+      "shadows_enabled": true,
+      "shadow_maps": 3,
+      "shadow_map_resolution": 256
+    },
+    "bethesda_or_third_party_content": false
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp785-triangle-cell-rpcs3",
+    "stage_files": 359,
+    "source_manifest_files": 353,
+    "payload_manifest_sha256": "72a2db19d4d8260a084dff8a3fcce4abcca0cf70638fade05a3d899c61f88731",
+    "stage_verification_sha256": "49e7b14ebba98ab3ad4a404f0f6f8744ee5e81b2836599079cca762300c512db",
+    "distributable": false
+  },
+  "boundary_progression": [
+    {
+      "attempt": "WP-785 attempts 01 and 02",
+      "boundary": "world cell survives but no native draw is active",
+      "resolution": "add one legal textured triangle and one-shot bridge observations"
+    },
+    {
+      "attempt": "WP-785 observation attempt 02",
+      "boundary": "MissingTexCoords",
+      "last_bridge": 13,
+      "resolution": "add UV data and bind a legal generated DDS through NiTexturingProperty"
+    },
+    {
+      "attempt": "WP-785 attempts 04 through 08",
+      "boundary": "UnknownPermutation",
+      "last_program": 8,
+      "resolution": "capture the live shadowed program and all four shader stages"
+    },
+    {
+      "attempt": "WP-785 attempt 09",
+      "boundary": "uncertified runtime shader hash",
+      "resolution": "byte-compare captured sources and add one exact reviewed reverse-Z-off alias"
+    },
+    {
+      "attempt": "WP-785 attempts 10 and 11",
+      "boundary": "30-second legal triangle native-world submission gate",
+      "resolution": "passed twice with one submitted draw, one geometry upload, and zero fatal lines"
+    }
+  ],
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "test_endpoint": "127.0.0.1:25565",
+    "session_marker": "active=1 connected=1 preinit=1 request=1 response=1 status=ready",
+    "active_marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+    "attempts": [
+      {
+        "evidence": "reports/runtime/wp785-triangle-native-world-static-interpreter-attempt-10",
+        "elapsed_seconds": 56.344,
+        "session_ready": true,
+        "renderer_handoff_ready": true,
+        "engine_entry_observed": true,
+        "diagnostic_content_loaded": true,
+        "new_game_start_observed": true,
+        "interior_change_observed": true,
+        "cell_activation_observed": true,
+        "process_alive_after_grace": true,
+        "engine_loop_observed": true,
+        "native_world_active_observed": true,
+        "fatal_lines": 0,
+        "passed": true,
+        "evidence_sha256": {
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+          "result.json": "d37164f7797d56657e9ec6aa70b8847d46cb084b2864050e9d6d12286ac61d02",
+          "result.txt": "6ebc2b0c67295b8b2b38ca17a27226e84c710080241a450f607140c33574bd1c",
+          "RPCS3.log": "5de0a777208d8ce92a762f2a930f1c442aef5131d6c7ebbb598551289a5dda7c",
+          "TTY.log": "aac12401d5df349d04f624567e4a1043d396785e826ee7a2756b808bf8e4f9fd"
+        }
+      },
+      {
+        "evidence": "reports/runtime/wp785-triangle-native-world-static-interpreter-attempt-11",
+        "elapsed_seconds": 54.988,
+        "session_ready": true,
+        "renderer_handoff_ready": true,
+        "engine_entry_observed": true,
+        "diagnostic_content_loaded": true,
+        "new_game_start_observed": true,
+        "interior_change_observed": true,
+        "cell_activation_observed": true,
+        "process_alive_after_grace": true,
+        "engine_loop_observed": true,
+        "native_world_active_observed": true,
+        "fatal_lines": 0,
+        "passed": true,
+        "evidence_sha256": {
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+          "result.json": "da5bcb93cb218e3fca255cf78f609b552af1956fca7475f9870e14d8ebf66991",
+          "result.txt": "abf9f58fb38a535e2285931539034069e58e518a2ae4a5a7ec8e78e16f980067",
+          "RPCS3.log": "2739dea3df05af18fbcdbd2a37a6cebcad76f110b999116d8fbd740b44afce40",
+          "TTY.log": "3a777e58e4f03a18d6294f70f62fb15aec625d87cf8d2312b9a8aaeded219282"
+        }
+      }
+    ],
+    "initial_internal_rejection_observed": {
+      "marker": "OPENMW_PS3_NATIVE_WORLD_OBSERVATION schema=1 bins=1 unsupported_bins=0 leaves=1 rejected=1 draws=0 finite_visited=1 mapped=1 skipped=0 downstream=1 resource_visited=0 submitted=0 resource_skipped=0 bridge_rejections=1 shader_rejections=0 last_bridge=31 last_program=0 last_resource=0 program_sha=cbb2c6f1be598104d0e226281e52c3c8455d8b39287d20eb53d8d5809988b761",
+      "followed_by_successful_draw": true
+    }
+  },
+  "verification": {
+    "focused_python_tests_passed": 39,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "ps3_cross_build_passed": true,
+    "host_osg_program_permutation_test_passed": true,
+    "host_program_cache_iterations": 262144,
+    "source_manifest_hashes_passed": 353,
+    "repeat_count": 2,
+    "physical_hardware_test_now_meaningful": true,
+    "hardware_diagnostic_package_preparation_required": true
+  },
+  "claims_not_made": [
+    "visible pixels or display presentation were confirmed by screenshot or readback",
+    "gameplay is interactive or playable",
+    "full user-owned Morrowind assets or expansions load",
+    "TES3MP reached post-load gameplay replication",
+    "the package passed on physical PS3 hardware",
+    "every world draw was accepted",
+    "the RPCS3 diagnostic stage is distributable"
+  ],
+  "next_work_package": "WP-790 package the generated legal diagnostic fixture for physical PS3 presentation validation, then require the native-world-active marker and visible output on hardware."
+}

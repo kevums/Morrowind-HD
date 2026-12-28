@@ -1,0 +1,67 @@
+{
+  "work_package": "WP-1325",
+  "assessment": "reports/renderer/wp1325-later-scene-assessment.json",
+  "assessment_sha256": "cb60874ba2cadc1afde76b30b83e77b1897772ce9c5c7076d7f3bd83c2d61ff3",
+  "images": [
+    {
+      "ordinal": 0,
+      "frame": 183,
+      "path": "artifacts/diagnostics/wp1325-street-capture-0.png",
+      "sha256": "f9c95adcdefec7b02c739c5d0f1cf7ff0d90278192c054a02eb7a0197f667dc4",
+      "viewed": true,
+      "right_facade_visible": false,
+      "chimney_smoke_visible": false
+    },
+    {
+      "ordinal": 1,
+      "frame": 223,
+      "path": "artifacts/diagnostics/wp1325-street-capture-1.png",
+      "sha256": "05f42eb9e3165f09b8ee9b3965d0444a72bf3e61b16d67b2dccabec53a05922f",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    },
+    {
+      "ordinal": 2,
+      "frame": 287,
+      "path": "artifacts/diagnostics/wp1325-street-capture-2.png",
+      "sha256": "861c6e385ddb9705177c8d391580b7130775c71afc6b972806e340c1afc8777f",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    },
+    {
+      "ordinal": 3,
+      "frame": 383,
+      "path": "artifacts/diagnostics/wp1325-street-capture-3.png",
+      "sha256": "95cd1ae44189e804853bd01cbc143fadf3dbc822dbe8da1c549af1f3cb7187af",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    }
+  ],
+  "observed_early_isolated_door_is_surrounded_by_building_in_all_three_later_images": true,
+  "left_facade_terrain_actors_sky_and_hud_present": true,
+  "chimney_smoke_visible_in_all_three_later_images": true,
+  "actor_positions_and_poses_differ": true,
+  "independent_flame_appearance_proven": false,
+  "untextured_shape_separately_identified_in_image": false,
+  "all_nearby_buildings_verified": false,
+  "loading_complete_proven": false,
+  "settled_visibility_proven": false,
+  "preceding_and_following_residency_counts": [
+    88,
+    88,
+    88
+  ],
+  "residency_records_are_tty_neighbors_not_frame_identified": true,
+  "later_native_draw_counts": [
+    139,
+    139,
+    191
+  ],
+  "changed_draw_count_is_not_new_residency_proof": true,
+  "description": "The right-hand facade, roof, chimney and smoke remain visible in all later images. Actors move through the view. All later neighboring residency records and the final update report 88 residents. The sampled scene is still memory-blocked and does not establish complete loading or FPS.",
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

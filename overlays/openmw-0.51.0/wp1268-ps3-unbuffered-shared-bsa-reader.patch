@@ -1,0 +1,55 @@
+diff --git a/components/platform/file.hpp b/components/platform/file.hpp
+--- a/components/platform/file.hpp
++++ b/components/platform/file.hpp
+@@ -33,6 +33,7 @@ namespace Platform::File
+ 
+     size_t read(Handle handle, void* data, size_t size);
+ 
+ #if defined(__PSL1GHT__)
++    void setUnbuffered(Handle handle);
+     struct Ps3IoTimingSnapshot
+     {
+diff --git a/components/platform/filestdio.cpp b/components/platform/filestdio.cpp
+--- a/components/platform/filestdio.cpp
++++ b/components/platform/filestdio.cpp
+@@ -2,4 +2,5 @@
+ 
+ #include <cassert>
+ #include <chrono>
++#include <cstdio>
+ #include <errno.h>
+@@ -113,4 +114,13 @@ namespace Platform::File
+         return static_cast<size_t>(amount);
+     }
+ 
++#if defined(__PSL1GHT__)
++    void setUnbuffered(Handle handle)
++    {
++        auto nativeHandle = getNativeHandle(handle);
++        if (std::setvbuf(nativeHandle, nullptr, _IONBF, 0) != 0)
++            throw std::runtime_error("Failed to disable stdio buffering");
++    }
++#endif
++
+ }
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -23,4 +23,5 @@ namespace Files
+         std::atomic<std::uint32_t> sPs3DdsStreamIds{ 0 };
+         std::atomic<std::uint32_t> sPs3DdsLogicalOperations{ 0 };
+         std::atomic<bool> sPs3SmallDdsStreamBufferReported{ false };
++        std::atomic<bool> sPs3SharedBsaUnbufferedReported{ false };
+     }
+@@ -38,5 +39,11 @@ namespace Files
+         if (mFile == File::Handle::Invalid)
+         {
+             mFile = File::ScopedHandle(File::open(mPath));
++            File::setUnbuffered(mFile);
++            if (!sPs3SharedBsaUnbufferedReported.exchange(true))
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1268_SHARED_BSA_UNBUFFERED schema=1 mode=ionbf\n");
++            }
+             mPosition = 0;
+             ++sPs3SharedReaderOpens;

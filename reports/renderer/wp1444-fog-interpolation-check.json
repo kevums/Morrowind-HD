@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "shaders": [
+    {
+      "name": "world_lit",
+      "before": [
+        {
+          "offset": 2128,
+          "opcode": 5,
+          "input": 5,
+          "reads_input": true,
+          "disables_pc": true
+        },
+        {
+          "offset": 2240,
+          "opcode": 3,
+          "input": 5,
+          "reads_input": true,
+          "disables_pc": false
+        }
+      ],
+      "after": [
+        {
+          "offset": 912,
+          "opcode": 1,
+          "input": 5,
+          "reads_input": true,
+          "disables_pc": false
+        }
+      ],
+      "sha256": [
+        "f73d535b072c00bef79894b6ef84beea095e1a6339e1020b19f76163991bf458",
+        "ed9d7442643f828c46ea1b7e55ce5bab434b1a7500ab680f57d751f5f18ac712"
+      ]
+    },
+    {
+      "name": "terrain_base",
+      "before": [
+        {
+          "offset": 304,
+          "opcode": 5,
+          "input": 5,
+          "reads_input": true,
+          "disables_pc": true
+        }
+      ],
+      "after": [
+        {
+          "offset": 304,
+          "opcode": 1,
+          "input": 5,
+          "reads_input": true,
+          "disables_pc": false
+        }
+      ],
+      "sha256": [
+        "c346b7219162dc09b16be30fe62c60dc2a1bf884a0924768c357b5eea0a6932e",
+        "67ecfab677d7c42a57f89b69898456d351ed01d6758dfc313d81472119622410"
+      ]
+    },
+    {
+      "name": "terrain_blend",
+      "before": [
+        {
+          "offset": 352,
+          "opcode": 5,
+          "input": 6,
+          "reads_input": true,
+          "disables_pc": true
+        }
+      ],
+      "after": [
+        {
+          "offset": 352,
+          "opcode": 1,
+          "input": 6,
+          "reads_input": true,
+          "disables_pc": false
+        }
+      ],
+      "sha256": [
+        "cf9ab86c54490b9f602a65f096aa36c2a88eedf95bdb7f868995643184fe276f",
+        "d2e228482cb27089a705b54496a4455c0d777a8bd0aff8cc065f2ba084ae45d0"
+      ]
+    }
+  ],
+  "boundary_cases": [
+    {
+      "end": 2048.0,
+      "angle": 0.0,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 2048.0,
+      "angle": 0.4,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 2048.0,
+      "angle": 0.7,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 4096.0,
+      "angle": 0.0,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 4096.0,
+      "angle": 0.4,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 4096.0,
+      "angle": 0.7,
+      "correct": 0.9999999999999999,
+      "disabled": 0.0
+    },
+    {
+      "end": 6144.0,
+      "angle": 0.0,
+      "correct": 1.0,
+      "disabled": 0.0
+    },
+    {
+      "end": 6144.0,
+      "angle": 0.4,
+      "correct": 1.0,
+      "disabled": 0.0
+    },
+    {
+      "end": 6144.0,
+      "angle": 0.7,
+      "correct": 1.0,
+      "disabled": 0.0
+    }
+  ],
+  "native_visual_result_required": true
+}

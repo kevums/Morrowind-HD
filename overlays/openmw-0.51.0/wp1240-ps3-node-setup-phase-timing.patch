@@ -1,0 +1,464 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -34,6 +34,15 @@
+         std::uint64_t mExtraUs = 0;
+         std::uint64_t mEffectUs = 0;
+         std::uint64_t mFinalizeUs = 0;
++        std::uint64_t mNodeCreateUs = 0;
++        std::uint64_t mNodeMetadataUs = 0;
++        std::uint64_t mNodeExtraScanUs = 0;
++        std::uint64_t mNodePolicyUs = 0;
++        std::uint64_t mNodeUpdaterAllocUs = 0;
++        std::uint64_t mNodeSpecialUs = 0;
++        std::uint64_t mNodeChildDispatchUs = 0;
++        std::uint64_t mRootDispatchUs = 0;
++        std::uint64_t mNodeTailUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+         std::uint64_t mImageCacheLookupUs = 0;
+         std::uint64_t mImageVfsOpenUs = 0;
+@@ -47,6 +56,12 @@
+         std::uint32_t mNodeCount = 0;
+         std::uint32_t mGeometryCount = 0;
+         std::uint32_t mPropertyCount = 0;
++        std::uint32_t mPlainGroupCount = 0;
++        std::uint32_t mMatrixTransformCount = 0;
++        std::uint32_t mExtraRecordCount = 0;
++        std::uint32_t mUpdaterCount = 0;
++        std::uint32_t mSpecialNodeCount = 0;
++        std::uint32_t mChildDispatchCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -422,6 +422,7 @@
+ 
+         osg::ref_ptr<osg::Node> load(Nif::FileView nif)
+         {
++            auto ps3RootDispatchStart = Ps3OsgPhaseTimer::Clock::now();
+             const size_t numRoots = nif.numRoots();
+             std::vector<const Nif::NiAVObject*> roots;
+             for (size_t i = 0; i < numRoots; ++i)
+@@ -442,10 +443,19 @@
+             created->setDataVariance(osg::Object::STATIC);
+             for (const Nif::NiAVObject* root : roots)
+             {
++                if (mPs3Timing != nullptr)
++                    mPs3Timing->mRootDispatchUs += static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3OsgPhaseTimer::Clock::now() - ps3RootDispatchStart).count());
+                 auto node = handleNode(
+                     root, nullptr, nullptr, { .mNifVersion = nif.getVersion(), .mTextKeys = &textkeys->mTextKeys });
++                ps3RootDispatchStart = Ps3OsgPhaseTimer::Clock::now();
+                 created->addChild(node);
+             }
++            if (mPs3Timing != nullptr)
++                mPs3Timing->mRootDispatchUs += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        Ps3OsgPhaseTimer::Clock::now() - ps3RootDispatchStart).count());
+             {
+                 Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mFinalizeUs : nullptr);
+                 if (mHasNightDayLabel)
+@@ -652,9 +662,11 @@
+         }
+ 
+         // Get a default dataVariance for this node to be used as a hint by optimization (post)routines
+-        static osg::ref_ptr<osg::Group> createNode(const Nif::NiAVObject* nifNode)
++        static osg::ref_ptr<osg::Group> createNode(const Nif::NiAVObject* nifNode, LoadTiming* ps3Timing)
+         {
++            Ps3OsgPhaseTimer timer(ps3Timing != nullptr ? &ps3Timing->mNodeCreateUs : nullptr);
+             osg::ref_ptr<osg::Group> node;
++            bool plainGroup = false;
+             osg::Object::DataVariance dataVariance = osg::Object::UNSPECIFIED;
+ 
+             switch (nifNode->mRecordType)
+@@ -668,7 +680,10 @@
+                     // loaded from an external .kf file (original engine just throws "can't find node" errors if you
+                     // try).
+                     if (nifNode->mParents.empty() && nifNode->mController.empty() && nifNode->mTransform.isIdentity())
++                    {
+                         node = new osg::Group;
++                        plainGroup = true;
++                    }
+ 
+                     dataVariance = nifNode->mIsBone ? osg::Object::DYNAMIC : osg::Object::STATIC;
+ 
+@@ -678,6 +693,13 @@
+                 node = new NifOsg::MatrixTransform(nifNode->mTransform);
+ 
+             node->setDataVariance(dataVariance);
++            if (ps3Timing != nullptr)
++            {
++                if (plainGroup)
++                    ++ps3Timing->mPlainGroupCount;
++                else
++                    ++ps3Timing->mMatrixTransformCount;
++            }
+ 
+             return node;
+         }
+@@ -690,131 +712,129 @@
+ 
+             if (mPs3Timing != nullptr)
+                 ++mPs3Timing->mNodeCount;
+-            osg::ref_ptr<osg::Group> node = createNode(nifNode);
++            osg::ref_ptr<osg::Group> node = createNode(nifNode, mPs3Timing);
+ 
+-            if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
+             {
+-                node->addCullCallback(new BillboardCallback);
+-            }
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeMetadataUs : nullptr);
++                if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
++                    node->addCullCallback(new BillboardCallback);
+ 
+-            node->setName(nifNode->mName);
++                node->setName(nifNode->mName);
+ 
+-            if (parentNode)
+-                parentNode->addChild(node);
++                if (parentNode)
++                    parentNode->addChild(node);
+ 
+-            if (!args.mRootNode)
+-                args.mRootNode = node;
++                if (!args.mRootNode)
++                    args.mRootNode = node;
+ 
+-            // The original NIF record index is used for a variety of features:
+-            // - finding the correct emitter node for a particle system
+-            // - establishing connections to the animated collision shapes, which are handled in a separate loader
+-            // - finding a random child NiNode in NiBspArrayController
+-            node->setUserValue("recordIndex", nifNode->mRecordIndex);
++                // The original NIF record index is used for a variety of features:
++                // - finding the correct emitter node for a particle system
++                // - establishing connections to the animated collision shapes, which are handled in a separate loader
++                // - finding a random child NiNode in NiBspArrayController
++                node->setUserValue("recordIndex", nifNode->mRecordIndex);
++            }
+ 
+             std::string extraData;
+ 
+-            for (const auto& e : nifNode->getExtraList())
+             {
+-                if (e.empty())
+-                    continue;
+-
+-                if (e->mRecordType == Nif::RC_NiTextKeyExtraData && args.mTextKeys)
+-                {
+-                    const Nif::NiTextKeyExtraData* tk = static_cast<const Nif::NiTextKeyExtraData*>(e.getPtr());
+-                    extractTextKeys(tk, *args.mTextKeys);
+-                }
+-                else if (e->mRecordType == Nif::RC_NiStringExtraData)
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeExtraScanUs : nullptr);
++                for (const auto& e : nifNode->getExtraList())
+                 {
+-                    const Nif::NiStringExtraData* sd = static_cast<const Nif::NiStringExtraData*>(e.getPtr());
+-
+-                    constexpr std::string_view extraDataIdentifer = "omw:data";
++                    if (e.empty())
++                        continue;
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mExtraRecordCount;
+ 
+-                    // String markers may contain important information
+-                    // affecting the entire subtree of this obj
+-                    if (sd->mData == "MRK")
++                    if (e->mRecordType == Nif::RC_NiTextKeyExtraData && args.mTextKeys)
+                     {
+-                        // Marker objects. These meshes are only visible in the editor.
+-                        if (!Loader::getShowMarkers() && args.mRootNode == node)
+-                            args.mHasMarkers = true;
++                        const Nif::NiTextKeyExtraData* tk = static_cast<const Nif::NiTextKeyExtraData*>(e.getPtr());
++                        extractTextKeys(tk, *args.mTextKeys);
+                     }
+-                    else if (sd->mData == "BONE")
++                    else if (e->mRecordType == Nif::RC_NiStringExtraData)
+                     {
+-                        node->getOrCreateUserDataContainer()->addDescription("CustomBone");
++                        const Nif::NiStringExtraData* sd = static_cast<const Nif::NiStringExtraData*>(e.getPtr());
++
++                        constexpr std::string_view extraDataIdentifer = "omw:data";
++
++                        // String markers may contain important information affecting the entire subtree of this obj.
++                        if (sd->mData == "MRK")
++                        {
++                            if (!Loader::getShowMarkers() && args.mRootNode == node)
++                                args.mHasMarkers = true;
++                        }
++                        else if (sd->mData == "BONE")
++                            node->getOrCreateUserDataContainer()->addDescription("CustomBone");
++                        else if (sd->mData.rfind(extraDataIdentifer, 0) == 0)
++                            extraData = sd->mData.substr(extraDataIdentifer.length());
+                     }
+-                    else if (sd->mData.rfind(extraDataIdentifer, 0) == 0)
++                    else if (e->mRecordType == Nif::RC_BSXFlags)
+                     {
+-                        extraData = sd->mData.substr(extraDataIdentifer.length());
+-                    }
+-                }
+-                else if (e->mRecordType == Nif::RC_BSXFlags)
+-                {
+-                    if (args.mRootNode != node)
+-                        continue;
++                        if (args.mRootNode != node)
++                            continue;
+ 
+-                    auto bsxFlags = static_cast<const Nif::NiIntegerExtraData*>(e.getPtr());
+-                    // Marker objects.
+-                    if (!Loader::getShowMarkers() && (bsxFlags->mData & 32))
+-                        args.mHasMarkers = true;
++                        auto bsxFlags = static_cast<const Nif::NiIntegerExtraData*>(e.getPtr());
++                        if (!Loader::getShowMarkers() && (bsxFlags->mData & 32))
++                            args.mHasMarkers = true;
++                    }
+                 }
+             }
+ 
+-            if (nifNode->mRecordType == Nif::RC_NiBSAnimationNode || nifNode->mRecordType == Nif::RC_NiBSParticleNode)
+-                args.mAnimFlags = nifNode->mFlags;
+-
+-            if (nifNode->mRecordType == Nif::RC_NiSortAdjustNode)
+             {
+-                auto sortNode = static_cast<const Nif::NiSortAdjustNode*>(nifNode);
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodePolicyUs : nullptr);
++                if (nifNode->mRecordType == Nif::RC_NiBSAnimationNode
++                    || nifNode->mRecordType == Nif::RC_NiBSParticleNode)
++                    args.mAnimFlags = nifNode->mFlags;
++
++                if (nifNode->mRecordType == Nif::RC_NiSortAdjustNode)
++                {
++                    auto sortNode = static_cast<const Nif::NiSortAdjustNode*>(nifNode);
++                    if (sortNode->mSubSorter.empty())
++                        Log(Debug::Warning) << "Empty accumulator found in '" << nifNode->mRecordName << "' node "
++                                            << nifNode->mRecordIndex;
++                    else
++                    {
++                        if (mPushedSorter && !mPushedSorter->mSubSorter.empty()
++                            && mPushedSorter->mMode != Nif::NiSortAdjustNode::SortingMode::Inherit)
++                            mLastAppliedNoInheritSorter = mPushedSorter;
++                        mPushedSorter = sortNode;
++                    }
++                }
+ 
+-                if (sortNode->mSubSorter.empty())
++                if (nifNode->mRecordType == Nif::RC_RootCollisionNode)
+                 {
+-                    Log(Debug::Warning) << "Empty accumulator found in '" << nifNode->mRecordName << "' node "
+-                                        << nifNode->mRecordIndex;
++                    args.mSkipMeshes = true;
++                    node->setNodeMask(Loader::getHiddenNodeMask());
+                 }
+-                else
++
++                if (nifNode->isHidden())
+                 {
+-                    if (mPushedSorter && !mPushedSorter->mSubSorter.empty()
+-                        && mPushedSorter->mMode != Nif::NiSortAdjustNode::SortingMode::Inherit)
+-                        mLastAppliedNoInheritSorter = mPushedSorter;
+-                    mPushedSorter = sortNode;
++                    bool hasVisController = false;
++                    for (Nif::NiTimeControllerPtr ctrl = nifNode->mController; !ctrl.empty(); ctrl = ctrl->mNext)
++                    {
++                        hasVisController |= (ctrl->mRecordType == Nif::RC_NiVisController);
++                        if (hasVisController)
++                            break;
++                    }
++                    if (!hasVisController)
++                        args.mSkipMeshes = true;
++                    node->setNodeMask(Loader::getHiddenNodeMask());
+                 }
+-            }
+-
+-            // Hide collision shapes, but don't skip the subgraph
+-            // We still need to animate the hidden bones so the physics system can access them
+-            if (nifNode->mRecordType == Nif::RC_RootCollisionNode)
+-            {
+-                args.mSkipMeshes = true;
+-                node->setNodeMask(Loader::getHiddenNodeMask());
+-            }
+ 
+-            // We can skip creating meshes for hidden nodes if they don't have a VisController that
+-            // might make them visible later
+-            if (nifNode->isHidden())
+-            {
+-                bool hasVisController = false;
+-                for (Nif::NiTimeControllerPtr ctrl = nifNode->mController; !ctrl.empty(); ctrl = ctrl->mNext)
++                if (nifNode->mRecordType == Nif::RC_NiCollisionSwitch && !nifNode->collisionActive())
+                 {
+-                    hasVisController |= (ctrl->mRecordType == Nif::RC_NiVisController);
+-                    if (hasVisController)
+-                        break;
++                    node->setNodeMask(Loader::getIntersectionDisabledNodeMask());
++                    node->setDataVariance(osg::Object::DYNAMIC);
+                 }
+-
+-                if (!hasVisController)
+-                    args.mSkipMeshes = true; // skip child meshes, but still create the child node hierarchy for
+-                                             // animating collision shapes
+-
+-                node->setNodeMask(Loader::getHiddenNodeMask());
+             }
+ 
+-            if (nifNode->mRecordType == Nif::RC_NiCollisionSwitch && !nifNode->collisionActive())
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite;
+             {
+-                node->setNodeMask(Loader::getIntersectionDisabledNodeMask());
+-                // Don't let the optimizer mess with this node
+-                node->setDataVariance(osg::Object::DYNAMIC);
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeUpdaterAllocUs : nullptr);
++                composite = new SceneUtil::CompositeStateSetUpdater;
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mUpdaterCount;
+             }
+ 
+-            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite = new SceneUtil::CompositeStateSetUpdater;
+-
+             {
+                 Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mPropertyUs : nullptr);
+                 applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
+@@ -899,32 +919,42 @@
+             // transform to the caller of handleNode instead of the actual LOD/Switch nodes.
+             osg::ref_ptr<osg::Group> currentNode = node;
+ 
+-            if (nifNode->mRecordType == Nif::RC_NiSwitchNode)
+             {
+-                const Nif::NiSwitchNode* niSwitchNode = static_cast<const Nif::NiSwitchNode*>(nifNode);
+-                osg::ref_ptr<osg::Switch> switchNode = handleSwitchNode(niSwitchNode);
+-                node->addChild(switchNode);
+-                if (niSwitchNode->mName == Constants::NightDayLabel)
+-                    mHasNightDayLabel = true;
+-                else if (niSwitchNode->mName == Constants::HerbalismLabel)
+-                    mHasHerbalismLabel = true;
+-
+-                currentNode = switchNode;
+-            }
+-            else if (nifNode->mRecordType == Nif::RC_NiLODNode)
+-            {
+-                const Nif::NiLODNode* niLodNode = static_cast<const Nif::NiLODNode*>(nifNode);
+-                osg::ref_ptr<osg::LOD> lodNode = handleLodNode(niLodNode);
+-                node->addChild(lodNode);
+-                currentNode = lodNode;
+-            }
+-            else if (nifNode->mRecordType == Nif::RC_NiFltAnimationNode)
+-            {
+-                osg::ref_ptr<osg::Sequence> sequenceNode = prepareSequenceNode(nifNode);
+-                node->addChild(sequenceNode);
+-                currentNode = sequenceNode;
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeSpecialUs : nullptr);
++                if (nifNode->mRecordType == Nif::RC_NiSwitchNode)
++                {
++                    const Nif::NiSwitchNode* niSwitchNode = static_cast<const Nif::NiSwitchNode*>(nifNode);
++                    osg::ref_ptr<osg::Switch> switchNode = handleSwitchNode(niSwitchNode);
++                    node->addChild(switchNode);
++                    if (niSwitchNode->mName == Constants::NightDayLabel)
++                        mHasNightDayLabel = true;
++                    else if (niSwitchNode->mName == Constants::HerbalismLabel)
++                        mHasHerbalismLabel = true;
++
++                    currentNode = switchNode;
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mSpecialNodeCount;
++                }
++                else if (nifNode->mRecordType == Nif::RC_NiLODNode)
++                {
++                    const Nif::NiLODNode* niLodNode = static_cast<const Nif::NiLODNode*>(nifNode);
++                    osg::ref_ptr<osg::LOD> lodNode = handleLodNode(niLodNode);
++                    node->addChild(lodNode);
++                    currentNode = lodNode;
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mSpecialNodeCount;
++                }
++                else if (nifNode->mRecordType == Nif::RC_NiFltAnimationNode)
++                {
++                    osg::ref_ptr<osg::Sequence> sequenceNode = prepareSequenceNode(nifNode);
++                    node->addChild(sequenceNode);
++                    currentNode = sequenceNode;
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mSpecialNodeCount;
++                }
+             }
+ 
++            auto ps3ChildDispatchStart = Ps3OsgPhaseTimer::Clock::now();
+             const Nif::NiNode* ninode = dynamic_cast<const Nif::NiNode*>(nifNode);
+             if (ninode)
+             {
+@@ -932,7 +962,22 @@
+                 const Nif::Parent currentParent{ *ninode, parent };
+                 for (const auto& child : children)
+                     if (!child.empty())
++                    {
++                        if (mPs3Timing != nullptr)
++                        {
++                            mPs3Timing->mNodeChildDispatchUs += static_cast<std::uint64_t>(
++                                std::chrono::duration_cast<std::chrono::microseconds>(
++                                    Ps3OsgPhaseTimer::Clock::now() - ps3ChildDispatchStart).count());
++                            ++mPs3Timing->mChildDispatchCount;
++                        }
+                         handleNode(child.getPtr(), &currentParent, currentNode, args);
++                        ps3ChildDispatchStart = Ps3OsgPhaseTimer::Clock::now();
++                    }
++
++                if (mPs3Timing != nullptr)
++                    mPs3Timing->mNodeChildDispatchUs += static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3OsgPhaseTimer::Clock::now() - ps3ChildDispatchStart).count());
+ 
+                 // Propagate effects to the the direct subgraph instead of the node itself
+                 // This simulates their "affected node list" which Morrowind appears to replace with the subgraph (?)
+@@ -950,9 +995,16 @@
+                         }
+                 }
+             }
++            else if (mPs3Timing != nullptr)
++                mPs3Timing->mNodeChildDispatchUs += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        Ps3OsgPhaseTimer::Clock::now() - ps3ChildDispatchStart).count());
+ 
+-            if (nifNode->mRecordType == Nif::RC_NiFltAnimationNode)
+-                activateSequenceNode(currentNode, nifNode);
++            {
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeTailUs : nullptr);
++                if (nifNode->mRecordType == Nif::RC_NiFltAnimationNode)
++                    activateSequenceNode(currentNode, nifNode);
++            }
+ 
+             return node;
+         }
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -862,7 +862,9 @@
+                     "osg_convert_us=%llu image_requests=%u image_hits=%u image_misses=%u "
+                     "image_us=%llu osg_graph_us=%llu loader_us=%llu property_us=%llu "
+                     "geometry_us=%llu controller_us=%llu particle_us=%llu extra_us=%llu "
+-                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u\n",
++                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u "
++                    "node_setup_us=%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu "
++                    "node_setup_counts=%u/%u/%u/%u/%u/%u\n",
+                     ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
+                     static_cast<unsigned int>(normalizedFilename.value().size()),
+                     static_cast<unsigned long long>(ps3NifTotalUs),
+@@ -884,7 +886,19 @@
+                     static_cast<unsigned long long>(ps3OsgTiming.mExtraUs),
+                     static_cast<unsigned long long>(ps3OsgTiming.mEffectUs),
+                     static_cast<unsigned long long>(ps3OsgTiming.mFinalizeUs), ps3OsgTiming.mNodeCount,
+-                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount);
++                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeCreateUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeMetadataUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeExtraScanUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodePolicyUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeUpdaterAllocUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeSpecialUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeChildDispatchUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mRootDispatchUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeTailUs), ps3OsgTiming.mPlainGroupCount,
++                    ps3OsgTiming.mMatrixTransformCount, ps3OsgTiming.mExtraRecordCount,
++                    ps3OsgTiming.mUpdaterCount, ps3OsgTiming.mSpecialNodeCount,
++                    ps3OsgTiming.mChildDispatchCount);
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs

@@ -1,0 +1,299 @@
+{
+  "derivations": [
+    {
+      "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\package_map_hardware_wp1421.py",
+      "source_sha256": "65d20bb9955856e9a4b7e4faceeffe0e26de3ca80602a6d57e750176c0dafb0e",
+      "target": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\package_preview_hardware_wp1423.py",
+      "target_sha256": "01195b9ce5765ef0de681b01541240ecf355d3e400cf000947a3c912a3964024",
+      "edits": [
+        {
+          "old": "wp1421",
+          "new": "wp1423",
+          "count": 4
+        },
+        {
+          "old": "WP1421",
+          "new": "WP1423",
+          "count": 5
+        },
+        {
+          "old": "WP-1421",
+          "new": "WP-1423",
+          "count": 1
+        },
+        {
+          "old": "2.54",
+          "new": "2.55",
+          "count": 2
+        },
+        {
+          "old": "map-lighting",
+          "new": "save-preview",
+          "count": 5
+        },
+        {
+          "old": "Map Lighting",
+          "new": "Save Preview",
+          "count": 1
+        },
+        {
+          "old": "a2a107adc0ad276347909215fcf918a2f5456e2a058d8ff7b6de0ae37d50bb5e",
+          "new": "a989beca111ea1c08f17256954cf60fe6eb74bac765a1340c249b902a5e19562",
+          "count": 1
+        },
+        {
+          "old": "wp1418-new-game-intro-hardware-v1",
+          "new": "wp1421-map-lighting-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "5392f6c181d65296a004470c651b0afabe76f083b300c35181de33902e6a8649",
+          "new": "bca2f14afa56d286cc60fb00df0654ee764e615b76d83815a964c0de67400704",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-sun-isolated-nativepack-v1",
+          "new": "wp1422-save-preview-budget-isolated-nativepack-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-sun-link-audit-v1",
+          "new": "wp1422-save-preview-budget-link-audit-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1420-completion-v1",
+          "new": "wp1422-completion-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-candidate-review-v2",
+          "new": "wp1422-save-preview-review-v2",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1420",
+          "new": "OPENMWPS3-W1422",
+          "count": 1
+        },
+        {
+          "old": "exact_closed_wp1420_executable",
+          "new": "exact_closed_wp1422_executable",
+          "count": 1
+        },
+        {
+          "old": "nighttime_map_lighting_verified",
+          "new": "thumbnail_display_verified",
+          "count": 1
+        },
+        {
+          "old": "Package the exact closed WP1420 executable over the retained WP1418 payload.",
+          "new": "Package the exact closed WP1422 executable over the retained WP1421 payload.",
+          "count": 1
+        },
+        {
+          "old": "4419583519c68216865731d9c8724eed4e848ed3a5044e6eb4548aaa6f54febd",
+          "new": "28d9094ad395ed3279220377922ef98a6e9923bc420c24e9ba0434d48e0274aa",
+          "count": 1
+        },
+        {
+          "old": "e366dfc01a6eda6706b86d8babc6d5de1923f08be1b07bc06fe9c3712468552c",
+          "new": "8c862f4d44faa818feedda01607115b2ffc4722fc136e362c14ba46002290d7d",
+          "count": 1
+        },
+        {
+          "old": "    if len(path) > 2",
+          "new": "    if path.startswith('//wsl.localhost/Ubuntu-24.04/'):\n        path = path[len('//wsl.localhost/Ubuntu-24.04'):]\n    if len(path) > 2",
+          "count": 1
+        },
+        {
+          "old": "'source_and_native_checks_passed'",
+          "new": "'host_sanitizers_and_boundaries_passed'",
+          "count": 1
+        },
+        {
+          "old": "'both_full_map_tabs_visible', 'map_brightness_improvement_observed'",
+          "new": "'thumbnail_visually_verified', 'ordinary_load_and_return_observed'",
+          "count": 1
+        },
+        {
+          "old": "    assert not seal['physical_ps3_tested']",
+          "new": "    assert seal['closed_scoped_runtime_checks_passed'] == 56\n    assert not seal['physical_ps3_tested']",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-sun-nativepack-v2",
+          "new": "wp1422-save-preview-budget-nativepack-v2",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1420-runtime-linked.elf",
+          "new": "openmw-wp1422-runtime-linked.elf",
+          "count": 1
+        },
+        {
+          "old": "runtime['all_five_native_captures_verified']",
+          "new": "runtime['frame_fnv_verified'] and runtime['lossless_conversion_verified']",
+          "count": 1
+        },
+        {
+          "old": "runtime['local_map_published'] == 12",
+          "new": "runtime['checks_passed'] == runtime['checks_total'] == 56",
+          "count": 1
+        },
+        {
+          "old": "wp1418-hardware-package.json",
+          "new": "wp1421-hardware-package.json",
+          "count": 1
+        },
+        {
+          "old": "native_build_baseline='WP1417', delivery_baseline='WP1418'",
+          "new": "native_build_baseline='WP1420', delivery_baseline='WP1421'",
+          "count": 1
+        },
+        {
+          "old": "thumbnail_display_verified=True,",
+          "new": "thumbnail_display_verified=True, map_lighting_code_retained=True, current_map_lighting_retested=False,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\audit_map_hardware_wp1421.py",
+      "source_sha256": "3a730b1174bf8766de0c2a89d0dc422440b82587a958c785ce591c981a52dcce",
+      "target": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\audit_preview_hardware_wp1423.py",
+      "target_sha256": "8723684d786ab327f6bfaa98fb8331cd1c54fb022702681d51f2eda35ab8d39b",
+      "edits": [
+        {
+          "old": "wp1421",
+          "new": "wp1423",
+          "count": 7
+        },
+        {
+          "old": "WP1421",
+          "new": "WP1423",
+          "count": 1
+        },
+        {
+          "old": "WP-1421",
+          "new": "WP-1423",
+          "count": 1
+        },
+        {
+          "old": "2.54",
+          "new": "2.55",
+          "count": 4
+        },
+        {
+          "old": "map-lighting",
+          "new": "save-preview",
+          "count": 4
+        },
+        {
+          "old": "Map Lighting",
+          "new": "Save Preview",
+          "count": 1
+        },
+        {
+          "old": "a2a107adc0ad276347909215fcf918a2f5456e2a058d8ff7b6de0ae37d50bb5e",
+          "new": "a989beca111ea1c08f17256954cf60fe6eb74bac765a1340c249b902a5e19562",
+          "count": 1
+        },
+        {
+          "old": "wp1418-new-game-intro-hardware-v1",
+          "new": "wp1421-map-lighting-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "5392f6c181d65296a004470c651b0afabe76f083b300c35181de33902e6a8649",
+          "new": "bca2f14afa56d286cc60fb00df0654ee764e615b76d83815a964c0de67400704",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-sun-isolated-nativepack-v1",
+          "new": "wp1422-save-preview-budget-isolated-nativepack-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-sun-link-audit-v1",
+          "new": "wp1422-save-preview-budget-link-audit-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1420-completion-v1",
+          "new": "wp1422-completion-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1420-map-candidate-review-v2",
+          "new": "wp1422-save-preview-review-v2",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1420",
+          "new": "OPENMWPS3-W1422",
+          "count": 2
+        },
+        {
+          "old": "exact_closed_wp1420_executable",
+          "new": "exact_closed_wp1422_executable",
+          "count": 2
+        },
+        {
+          "old": "nighttime_map_lighting_verified",
+          "new": "thumbnail_display_verified",
+          "count": 2
+        },
+        {
+          "old": "retained WP1418 installation scope",
+          "new": "retained WP1421 installation scope",
+          "count": 1
+        },
+        {
+          "old": "seal['map_brightness_improvement_observed']",
+          "new": "seal['thumbnail_visually_verified']",
+          "count": 1
+        },
+        {
+          "old": "wp1418-new-game-intro.enabled",
+          "new": "wp1421-map-lighting.enabled",
+          "count": 1
+        },
+        {
+          "old": "unchanged_wp1418_payloads",
+          "new": "unchanged_wp1421_payloads",
+          "count": 1
+        },
+        {
+          "old": "tools/package_map_hardware_wp1423.py",
+          "new": "tools/package_preview_hardware_wp1423.py",
+          "count": 1
+        },
+        {
+          "old": "thumbnail_display_verified=True,",
+          "new": "thumbnail_display_verified=True, map_lighting_code_retained=True, current_map_lighting_retested=False,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\config\\param-openmw-wp1421-map-lighting.xml",
+      "source_sha256": "95d01462e9a38aa81a846f6c36fcd1eaf0d9bdbf167b266668bbb4ded97e85e6",
+      "target": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\config\\param-openmw-wp1423-save-preview.xml",
+      "target_sha256": "751ee18859d0a47018c0bc736891cb7be97afdc9ca0f3e3f8d0e110297ef6226",
+      "edits": [
+        {
+          "old": "2.54",
+          "new": "2.55",
+          "count": 2
+        },
+        {
+          "old": "WP1421 Map Lighting",
+          "new": "WP1423 Save Preview",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "generator_sha256": "25b2a6e89e38aed663f6ce925c43f93580440c3ac283bace6c6a1a364d91ad66"
+}

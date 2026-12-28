@@ -1,0 +1,41 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -320,10 +320,13 @@ set(USED_OSG_PLUGINS
+ set(USED_OSG_PLUGINS
+-    osgdb_bmp
+-    osgdb_dae
++    osgdb_bmp)
++if(NOT OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    list(APPEND USED_OSG_PLUGINS osgdb_dae)
++endif()
++list(APPEND USED_OSG_PLUGINS
+     osgdb_dds
+     osgdb_freetype
+     osgdb_jpeg
+     osgdb_osg
+     osgdb_png
+     osgdb_serializers_osg
+     osgdb_tga)
+@@ -330,12 +333,12 @@ set(USED_OSG_PLUGINS
+ 
+-if(NOT COLLADA_DOM_VERSION_MAJOR)
+-    set(COLLADA_DOM_VERSION_MAJOR 2)
+-endif()
+-
+-if(NOT COLLADA_DOM_VERSION_MINOR)
+-    set(COLLADA_DOM_VERSION_MINOR 5)
+-endif()
+-
+-find_package(collada_dom 2.5)
++if(NOT OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    if(NOT COLLADA_DOM_VERSION_MAJOR)
++        set(COLLADA_DOM_VERSION_MAJOR 2)
++    endif()
++    if(NOT COLLADA_DOM_VERSION_MINOR)
++        set(COLLADA_DOM_VERSION_MINOR 5)
++    endif()
++    find_package(collada_dom 2.5)
++endif()
+ 
+ option(OPENMW_USE_SYSTEM_ICU "Use system ICU library instead of internal. If disabled, requires autotools" ON)

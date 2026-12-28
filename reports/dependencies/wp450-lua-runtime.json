@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-450",
+  "status": "host_and_native_ppu_rpcs3_lua_runtime_contract_passed",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "Lua",
+    "version": "5.4.8",
+    "release_date": "2025-06-04",
+    "url": "https://www.lua.org/ftp/lua-5.4.8.tar.gz",
+    "archive_bytes": 374332,
+    "archive_sha256": "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae",
+    "license": "MIT",
+    "license_file": "doc/readme.html",
+    "license_file_bytes": 11056,
+    "license_file_sha256": "3773a4900f3539c56aea9d6cd48d71c8751d495c4abc28472706bb9553d1493c",
+    "vendored_in_repository": false,
+    "upstream_source_modified": false
+  },
+  "selection": {
+    "accepted": "standard Lua 5.4.8",
+    "rejected_for_baseline": "LuaJIT",
+    "rationale": "portable interpreter baseline with no target JIT or executable-memory dependency",
+    "compatibility": "LUA_COMPAT_5_3",
+    "integer_bits": 64,
+    "number_bits": 64
+  },
+  "cell_build": {
+    "link": "static",
+    "library": "liblua.a",
+    "source_mode": "generic embedded",
+    "features_included": [
+      "base library",
+      "coroutine library",
+      "math library",
+      "string library",
+      "table library",
+      "OS library",
+      "debug library",
+      "binary chunks",
+      "LUA_COMPAT_5_3"
+    ],
+    "features_excluded": [
+      "LuaJIT",
+      "dynamic modules",
+      "POSIX feature overlays",
+      "readline",
+      "target standalone interpreter"
+    ],
+    "compiler_warning_assessment": "newlib longjmp lacks a noreturn annotation; protected error and coroutine transfers pass on Cell",
+    "os_library_policy": "present because OpenMW opens it; only os.time certified, remaining OS functions and sandbox are integration gates"
+  },
+  "tracked_overlays": {
+    "cell_cxx_limits_header": {
+      "path": "overlays/lua-5.4.8/lua-ps3-cxx-limits.hpp",
+      "bytes": 665,
+      "sha256": "bc167c717281bcab8e8bd5d8b06796a3fb71106eeedd9a91c2c82012e8073fc1",
+      "scope": "PSL1GHT-only LLONG_MAX, LLONG_MIN, and ULLONG_MAX definitions"
+    },
+    "openmw_cross_allocator_patch": {
+      "path": "overlays/openmw-0.51.0/wp450-cell-lua-runtime-contract.patch",
+      "bytes": 2185,
+      "sha256": "3b10d65676fa756e179cc903b13f89702589196b1a4cd3ad9dbf86b8f950d991",
+      "scope": "preserve native try_run; require Cell ABI link plus external WP-450 runtime certificate"
+    }
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/LuaContract.cpp",
+      "bytes": 14748,
+      "sha256": "8dbe7e960ee0fedda677036f29ddd67533f763f92dab3cc644e0fffe6a62dc63"
+    },
+    "header": {
+      "path": "platform/ps3/deps/LuaContract.hpp",
+      "bytes": 751,
+      "sha256": "0ffc5d07604c2c65a61ea79c0d91bd16b02b88ea662098dedb536c1c51af24bb"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "static_policy_passed": true,
+    "version_passed": true,
+    "version_api_number": 504,
+    "abi_passed": true,
+    "allocator_lifecycle_passed": true,
+    "libraries_passed": true,
+    "language_passed": true,
+    "coroutine_passed": true,
+    "bytecode_passed": true,
+    "big_endian_pack_passed": true,
+    "protected_errors_passed": true,
+    "all_tracked_memory_released": true,
+    "bytecode_bytes": 234,
+    "peak_tracked_bytes": 21489,
+    "partial_startup_levels_rejected": [0, 1, 2, 3, 4, 5],
+    "semantic_hash_host": "6402ff7415297f97",
+    "semantic_hash_ppu": "6402ff7415297f97"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_lua": {
+      "bytes": 684102,
+      "sha256": "dbd9fb1499c758b27869d672a20f6e2e479239f6d8916398cef80d71d398d5db"
+    },
+    "ppu_lua": {
+      "bytes": 771230,
+      "sha256": "1ccab362efc34a0929f7546b8bb603960de3baddfe232e4510e4e42732bc7b43"
+    },
+    "host_contract": {
+      "bytes": 286720,
+      "sha256": "96624816d568223b9e2d79cb8fc5779c435868d58a86d91e0649d5875ae3ac18"
+    },
+    "ppu_contract_elf": {
+      "bytes": 1484720,
+      "sha256": "b1a6d4b2fadc5604f34463d5fd6acfb672700384f2054b6709e95e45a66c834a",
+      "text_bytes": 446094,
+      "data_bytes": 13288,
+      "bss_bytes": 265696,
+      "total_size_bytes": 725078,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 1572864
+    },
+    "packaged_linked_elf": {
+      "bytes": 595984,
+      "sha256": "9fb10638a9b30f7d3df14b289a2e939393f731423f05b6a1d6027a1b4289b04f"
+    },
+    "eboot": {
+      "bytes": 206448,
+      "sha256": "b8cbac57ddf951c235b2e7ee977e89cfa59244698387b6acddbb61c72ea565c4",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "lua_version": "5.4.8",
+    "lua_static_library_found": true,
+    "custom_allocator_abi_linked": true,
+    "external_runtime_contract_required": true,
+    "external_runtime_contract_passed": true,
+    "native_try_run_preserved": true,
+    "next_blocker": "SQLite3 development headers and static Cell runtime",
+    "configure_log": {
+      "bytes": 5673,
+      "sha256": "7f278974509eba98f6433d9fe6cb1f281a23c0b43aaa5f45b3449fd30e3e3cb6"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 60,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp450-final-rpcs3-1",
+      "reports/runtime/wp450-final-rpcs3-2",
+      "reports/runtime/wp450-final-rpcs3-3",
+      "reports/runtime/wp450-final-rpcs3-4"
+    ],
+    "accepted_result": {
+      "bytes": 335,
+      "sha256": "f0088e08e7bfb2a5897125fd8bee7dfaf3b6d7aa38e0065286d128e14b04ab08"
+    },
+    "accepted_guest_result": {
+      "bytes": 263,
+      "sha256": "c6859e570fd74dde6df1327c1ad6e9cad78c0435c4de497300a44427d2d4ec98"
+    },
+    "all_four_results_byte_identical": true
+  },
+  "regression": {
+    "host_release_ctest": "16/16 passed",
+    "host_asan_ubsan_ctest": "16/16 passed",
+    "ordinary_repository_tests_before_dependency_contract": 14,
+    "goty_asset_audit_test_included": true,
+    "lua_contract_included": true
+  },
+  "decision": {
+    "standard_lua_runtime_passed": true,
+    "openmw_lua_configure_boundary_passed": true,
+    "openmw_custom_allocator_cross_gate_passed": true,
+    "sol3_openmw_binding_compile_passed": false,
+    "full_engine_lua_integration_passed": false,
+    "full_engine_link_passed": false,
+    "next_direction": "pin and validate the SQLite3 Cell runtime, then continue the real OpenMW configure/link frontier"
+  },
+  "reproduction": [
+    "scripts/test-lua-wp450.sh",
+    "scripts/probe-openmw-lua-wp450.sh",
+    "scripts/package-lua-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind lua"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "bundled sol3 and OpenMW binding compilation",
+    "full engine Lua integration",
+    "mod-script compatibility",
+    "OS-library sandbox behavior",
+    "full OpenMW link",
+    "final engine memory",
+    "physical-console timing",
+    "720p60 performance",
+    "1080p30 performance",
+    "Move camera tracking",
+    "frame-packed stereo performance"
+  ]
+}

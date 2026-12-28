@@ -1,0 +1,93 @@
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -698,13 +698,19 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     target_compile_options(components PRIVATE -mminimal-toc)
+     target_sources(components PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/common/hash/Sha256.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgFiniteShaderSink.cpp"
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgMyGuiBridge.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgNativeResourceSink.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgNativeWorldBridge.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgProgramPermutation.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgRenderLeafBridge.cpp"
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgResourceLowering.cpp")
+     target_include_directories(components PRIVATE
+         "${OPENMW_PS3_OVERLAY_ROOT}"
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg"
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer")
+-    message(STATUS "Native MyGUI/RSX bridge wired; WP-465 validation active")
++    message(STATUS "Native MyGUI and OSG world/RSX bridges wired; WP-485 validation active")
+ endif()
+ 
+ if (USE_QT)
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1,8 +1,9 @@
+ #include "renderingmanager.hpp"
+ 
+ #include <cstdlib>
+ #include <limits>
++#include <stdexcept>
+ 
+ #include <osg/ClipControl>
+ #include <osg/ComputeBoundsVisitor>
+ #include <osg/Group>
+@@ -52,8 +53,12 @@
+ #include <components/debug/debugdraw.hpp>
+ #include <components/detournavigator/navigator.hpp>
+ #include <components/detournavigator/navmeshcacheitem.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
++#endif
++
+ #include "../mwworld/cellstore.hpp"
+ #include "../mwworld/class.hpp"
+ #include "../mwworld/groundcoverstore.hpp"
+ #include "../mwworld/scene.hpp"
+@@ -167,9 +172,15 @@ namespace MWRender
+         sceneRoot->setLightingMask(Mask_Lighting);
+         mSceneRoot = sceneRoot;
+         sceneRoot->setStartLight(1);
+         sceneRoot->setNodeMask(Mask_Scene);
+         sceneRoot->setName("Scene Root");
+ 
++#if defined(__PSL1GHT__)
++        if (!OpenMWPS3::OSG::installNativeWorldBridge(*sceneRoot))
++            throw std::runtime_error(
++                "Unable to install the native PS3 OSG world bridge");
++#endif
++
+         int shadowCastingTraversalMask = Mask_Scene;
+         if (Settings::shadows().mActorShadows)
+             shadowCastingTraversalMask |= Mask_Actor;
+@@ -369,6 +380,9 @@ namespace MWRender
+ 
+     RenderingManager::~RenderingManager()
+     {
++#if defined(__PSL1GHT__)
++        OpenMWPS3::OSG::shutdownNativeWorldBridge();
++#endif
+         // let background loading thread finish before we delete anything else
+         mWorkQueue = nullptr;
+     }
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -126,11 +126,13 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     set(_openmw_ps3_legacy_gl_state_header
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/legacy-gl-state-tokens.hpp")
+     if(NOT EXISTS "${_openmw_ps3_legacy_gl_state_header}")
+         message(FATAL_ERROR
+             "Missing Cell legacy GL state-token metadata header: ${_openmw_ps3_legacy_gl_state_header}")
+     endif()
++    set_property(SOURCE mwrender/renderingmanager.cpp APPEND PROPERTY
++        INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
+     target_compile_options(openmw-lib PRIVATE
+         -mminimal-toc
+         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_legacy_gl_state_header}>")
+ endif()

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-615",
+  "status": "emulator_accepted_content_backed_hardware_handoff_failed_wp625_diagnostic_built",
+  "date": "2026-08-20",
+  "scope": {
+    "persistent_pregame_video_filter": true,
+    "modes": ["off", "scanlines", "crt"],
+    "fixed_ui_layout_preserved": true,
+    "frame_packed_eye_gap_isolated": true,
+    "pregame_to_renderer_scanout_ownership_transfer": true
+  },
+  "presentation_filter_contract": {
+    "off": {
+      "filter_geometry_allocations": 0,
+      "draws_per_frame": 0,
+      "intermediate_copies_per_frame": 0,
+      "samples_presented_image": false
+    },
+    "mono_scanlines": {
+      "passes_per_frame": 1,
+      "draws_per_frame": 1,
+      "maximum_attenuation": 0.08
+    },
+    "mono_crt": {
+      "passes_per_frame": 1,
+      "draws_per_frame": 1,
+      "maximum_attenuation": 0.23
+    },
+    "frame_packed_720p": {
+      "surface": "1280x1470",
+      "eye_regions": [
+        {"x": 0, "y": 0, "width": 1280, "height": 720},
+        {"x": 0, "y": 750, "width": 1280, "height": 720}
+      ],
+      "excluded_gap": {"y": 720, "height": 30},
+      "passes_per_frame": 2,
+      "draws_per_frame": 2,
+      "intermediate_copies_per_frame": 0,
+      "samples_presented_image": false
+    },
+    "implementation": "translucent final-surface RSX geometry overlay using the existing solid pipeline"
+  },
+  "persistence": {
+    "record_version": 1,
+    "record_bytes": 16,
+    "storage_byte": 11,
+    "storage_bits": "4-5",
+    "legacy_v1_records_decode_as": "off",
+    "crc_covered": true
+  },
+  "hardware_failure_localization": {
+    "prior_package": "WP-610 v1.15",
+    "physical_console_launch_confirmed": true,
+    "native_pregame_presented": true,
+    "start_game_result": "return_to_xmb",
+    "installed_bethesda_content": true,
+    "installed_content_selection_layer_confirmed": true,
+    "content_backed_handoff_failure_confirmed": true,
+    "result_classification": "renderer_handoff_failure_after_pregame_readiness_before_openmw_engine_start",
+    "player_name_field_reached": false,
+    "leading_hazard": "pregame frame buffers were freed while still registered as the active GCM display buffers",
+    "correction": "transfer both live display-buffer registrations with the process RSX context and reuse them when renderer dimensions match",
+    "replacement_buffers_freed_only_after_both_slots_replaced": true,
+    "hardware_fix_confirmed": false,
+    "specific_failing_operation_identified": false,
+    "physical_evidence": "reports/runtime/wp620-physical-console-content-backed-handoff-20260820/result.json",
+    "next_diagnostic": "WP-625 v1.17 append-only renderer-handoff checkpoint trace"
+  },
+  "cell_build": {
+    "toolchain": "ppu-g++ (GCC) 13.2.0",
+    "rsx_runtime_archive": {
+      "bytes": 824560,
+      "sha256": "5e3a660fd9d1f4cba0a0c7e28e468f359bed911d4aacc910c0f25931b0080079"
+    },
+    "production_debug_elf": {
+      "bytes": 979136936,
+      "sha256": "95708c17d05ad80752ef23450f796b2cad0983bd0c0544a9cecf2ac0952eb621",
+      "got_bytes": 51520,
+      "single_toc_margin_bytes": 14016
+    },
+    "pregame_automation": false
+  },
+  "tests": {
+    "host_ctest": {"passed": 18, "failed": 0},
+    "renderer_python": {"passed": 159, "failed": 0},
+    "ppu_targets": [
+      "openmw_ps3_pregame_probe",
+      "openmw_ps3_rsx_probe",
+      "openmw_ps3_rsx_runtime",
+      "openmw"
+    ],
+    "ppu_targets_linked": true
+  },
+  "rpcs3_evidence": {
+    "directory": "reports/runtime/wp615-owned-goty-rpcs3-0042-interpreter-crt-v3-staging-diagnostic",
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "diagnostic_pregame_automation": true,
+    "elapsed_seconds": 112.871,
+    "surface": "1280x720",
+    "presentation_filter": "crt",
+    "pregame_display_buffers_reused": true,
+    "filter_passes": 1,
+    "filter_draws": 1,
+    "filter_intermediate_copies": 0,
+    "filter_samples_presented_image": false,
+    "fixed_ui_preserved": true,
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "gate_passed": true,
+    "owned_runtime_restored_sha256": "e759b93b64881e27ff72fd64e122bc6ef64dfa824bba93fc84d702098010df4f"
+  },
+  "production_v116": {
+    "label": "wp615-v1.16-presentation-filter-handoff",
+    "contains_proprietary_content": false,
+    "runtime_files": 351,
+    "payload_files": 353,
+    "eboot": {
+      "bytes": 18316080,
+      "sha256": "1ec87d1861e7cbc1f93314b734085bae73bc9e4653d5fbc92e7b742e6903e73a"
+    },
+    "finalized_package": {
+      "bytes": 20737168,
+      "sha256": "469e7bb8a114b90d8ea67c945983d8f70132ab364318a596fbd6dc366bd21374"
+    }
+  },
+  "hardware_acceptance": {
+    "required_now": true,
+    "required_content_supplement": "WP-620 owner-only GOTY hardware supplement (installed and config verified)",
+    "content_backed_test_observed": true,
+    "content_backed_result": "returned_to_xmb_after_renderer_handoff_sequence_6",
+    "next_check": "install WP-625 v1.17 over the existing content-backed title, attempt Start Game once with filter off, and retrieve /dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "title_menu_handoff_confirmed": false,
+    "scanlines_confirmed": false,
+    "crt_confirmed": false,
+    "xmb_osk_confirmed": false,
+    "frame_packed_filter_confirmed": false
+  },
+  "claims_not_made": [
+    "physical-console handoff fix confirmed",
+    "physical-console scanline or CRT output",
+    "physical-console frame-packed eye-gap isolation",
+    "XMB OSK presentation or text commit",
+    "gameplay frame-rate targets"
+  ]
+}

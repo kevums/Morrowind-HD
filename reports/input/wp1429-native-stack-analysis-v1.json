@@ -1,0 +1,26 @@
+{
+  "work_package": "WP-1429",
+  "original_penetration_frame_bytes": 39152,
+  "candidate_penetration_frame_bytes": 2112,
+  "scratch_heap_bytes": 37024,
+  "scratch_alignment": 16,
+  "rebuilt_game_objects": 1,
+  "retained_game_objects": 59,
+  "original_control_reproduced": true,
+  "delivery_process_parameter_segment_empty": true,
+  "wp1428_process_object_not_linked": true,
+  "private_stress_main_stack_bytes": 65536,
+  "private_stress_executable_sections_identical": true,
+  "prologue": "btConvexShape const*, btTransform const&, btConvexShape const*, btTransform const&, btVector3 const&, btGjkEpaSolver2::sResults&, bool)>:\n       0:\t10 00 04 c4 \tvxor    v0,v0,v0\n       4:\t39 60 07 10 \tli      r11,1808\n       8:\t39 40 07 20 \tli      r10,1824\n       c:\t7c 08 02 a6 \tmflr    r0\n      10:\tf8 01 00 10 \tstd     r0,16(r1)\n      14:\t38 00 07 30 \tli      r0,1840\n      18:\tfa e1 ff 90 \tstd     r23,-112(r1)\n      1c:\t7d 80 00 26 \tmfcr    r12\n      20:\t7d 37 4b 78 \tmr      r23,r9\n      24:\tfb 01 ff 98 \tstd     r24,-104(r1)\n      28:\t7c d8 33 78 \tmr      r24,r6\n      2c:\tfb 21 ff a0 \tstd     r25,-96(r1)\n      30:\t7c b9 2b 78 \tmr      r25,r5\n      34:\tfb 41 ff a8 \tstd     r26,-88(r1)\n      38:\t7c 7a 1b 78 \tmr      r26,r3\n      3c:\tfb 81 ff b8 \tstd     r28,-72(r1)\n      40:\t7c fc 3b 78 \tmr      r28,r7\n      44:\tfb a1 ff c0 \tstd     r29,-64(r1)\n      48:\t7d 1d 43 78 \tmr      r29,r8\n      4c:\tfb e1 ff d0 \tstd     r31,-48(r1)\n      50:\t7c 9f 23 78 \tmr      r31,r4\n      54:\tfb 61 ff b0 \tstd     r27,-80(r1)\n      58:\tfb c1 ff c8 \tstd     r30,-56(r1)\n      5c:\t91 81 00 08 \tstw     r12,8(r1)\n      60:\tf8 21 f7 c1 \tstdu    r1,-2112(r1)\n      64:\tf8 41 00 28 \tstd     r2,40(r1)\n      68:\t7c 01 59 ce \tstvx    v0,r1,r11\n      6c:\t39 60 07 40 \tli      r11,1856\n      70:\t7c 01 51 ce \tstvx    v0,r1,r10\n      74:\t39 40 07 50 \tli      r10,1872\n      78:\t7c 01 01 ce \tstvx    v0,r1,r0\n      7c:\t38 00 07 60 \tli      r0,1888\n      80:\t7c 01 59 ce \tstvx    v0,r1,r11\n      84:\t39 60 07 70 \tli      r11,1904\n      88:\t7c 01 51 ce \tstvx    v0,r1,r10\n      8c:\t39 40 07 80 \tli      r10,1920\n      90:\t7c 01 01 ce \tstvx    v0,r1,r0\n      94:\t7c 01 59 ce \tstvx    v0,r1,r11\n      98:\t7c 01 51 ce \tstvx    v0,r1,r10\n      9c:\t48 00 00 01 \tbl      9c <.btGjkEpaSolver2::Penetration(btConvexShape const*, btTransform const&, btConvexShape const*, btTransform const&, btVector3 const&, btGjkEpaSolver2::sResults&, bool)+0x9c>\n\t\t\t9c: R_PPC64_REL24\tOpenMWPS3::Diagnostic::BulletSweep::context()\n      a0:\t60 00 00 00 \tnop\n      a4:\teb c3 00 00 \tld      r30,0(r3)\n      a8:\t7c 1e f0 00 \tcmpw    r30,r30\n      ac:\t40 c2 00 04 \tbne-    b0 <.btGjkEpaSolver2::Penetration(btConvexShape const*, btTransform const&, btConvexShape const*, btTransform const&, btVector3 const&, btGjkEpaSolver2::sResults&, bool)+0xb0>\n      b0:\t4c 00 01 2c \tisync\n      b4:\t2c 3e 00 00 \tcmpdi   r30,0\n      b8:\t40 82 05 f8 \tbne     6b",
+  "hardware_boot_success_not_established": true,
+  "checked_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1427-bullet-sweep-nativepack-v1/candidate-identity.json": "d7c73a0f9e9113b2cdbc976433d185c3a82c61f14cd0397c618eb8da2f693a04",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/input/wp1428-native-stack-prologue-v1.json": "cf0ae5eaa2ebe5a8092e21cc1c1f89fa34f59f74882a47e8d1e9eeeb8cd448dd",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1429-epa-heap-nativepack-v1/candidate-identity.json": "2b3544560eedbca71c3c0f79792261a83f985ef0287563d26087ae11812e9460",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1429-epa-heap-native-objects-v1/candidate/btGjkEpa2.obj": "5f3c5f94de7e59806347b8b710156e9a20f20eccff9c006def5b812c1230922f",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1429-epa-heap-native-objects-v1/assembly.txt": "cb249bad900af4b5d8f418e5c53d29972dcba45d9e28de8f79f647d3562a1372",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1429-epa-heap-isolated-nativepack-v1/openmw-wp1429-runtime-linked.elf": "29edd07dae5b06dba1c897362dc546a9ee3c79082d79fd42b24db60478d6fdc0",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1429-epa-heap-64k-isolated-nativepack-v1/openmw-wp1429-runtime-linked.elf": "2d039786d110e31f80d8c9f6f16579517cc9a02bfba273567de7bb91cefb2f13",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1427-bullet-sweep-nativepack-v1/openmw-wp1427-v1-raw.elf": "44a4d90f5dc12170fa1dd9e71e0cadd5ce7e5ada59d19ed3fe561dee79e11524"
+  }
+}

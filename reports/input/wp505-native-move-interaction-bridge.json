@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-505",
+  "status": "production_move_hand_and_combat_bridge_linked_host_tested_complete_shell_packaged_rpcs3_pre_main_loader_boundary",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "sideband_bridge": {
+    "binding_header": "platform/ps3/input/GameplaySidebandBinding.hpp",
+    "binding_source": "platform/ps3/input/GameplaySidebandBinding.cpp",
+    "whole_action_frame_published": true,
+    "configuration_generation_carried": true,
+    "monotonic_nonzero_sequence": true,
+    "invalid_publication_rejected": true,
+    "clear_replaces_complete_frame": true,
+    "controls_disabled_preserves_hand_presentation": true,
+    "controls_disabled_clears_combat_block_and_arcdash": true,
+    "main_thread_serial_contract": true,
+    "out_of_line_storage_reduces_cell_toc_pressure": true
+  },
+  "tracked_hand_bridge": {
+    "transform_header": "platform/ps3/input/OpenMwHandPresentationTransform.hpp",
+    "transform_source": "platform/ps3/input/OpenMwHandPresentationTransform.cpp",
+    "production_consumer": "MWRender::NpcAnimation::updatePs3TrackedHands()",
+    "player_first_person_only": true,
+    "move_profile_only": true,
+    "generation_match_required": true,
+    "ready_hand_presentation_required": true,
+    "accepted_sources": ["optical_tracked", "optical_predicted"],
+    "fixed_hand_rejected": true,
+    "units_per_metre": 69.99125109,
+    "player_to_openmw_position": ["x", "-z", "y"],
+    "player_to_openmw_quaternion": ["x", "-z", "y", "w"],
+    "left_model_anchor_x_units": -15.0,
+    "right_model_anchor_x_units": 15.0,
+    "forearm_bones": ["bip01 l forearm", "bip01 r forearm"],
+    "applied_after_update_traversal_before_render": true,
+    "drawable_culling_disabled_once": true,
+    "skeleton_bone_matrices_refreshed": true,
+    "first_application_tty": "OPENMW_PS3_TRACKED_HANDS_APPLIED"
+  },
+  "motion_combat_bridge": {
+    "production_consumers": [
+      "MWMechanics::CharacterController",
+      "MWMechanics::Actors"
+    ],
+    "attack_types": ["chop", "slash", "thrust"],
+    "motion_driven_required": true,
+    "classified_charge_clamped_to_unit_range": true,
+    "normal_attack_animation_path_retained": true,
+    "normal_hit_and_damage_path_retained": true,
+    "move_block_requires_block_held": true,
+    "ordinary_ready_to_block_still_required": true,
+    "dualshock3_block_behavior_unchanged": true,
+    "direct_damage_path_added": false
+  },
+  "overlay": {
+    "path": "overlays/openmw-0.51.0/wp505-native-move-interaction-bridge.patch",
+    "bytes": 18766,
+    "sha256": "bdcf0a7e33b22ce8e7986b7370d23fab368013213e6e1457d7e8e3eb896b9285",
+    "forward_apply_to_wp500_check": true,
+    "reverse_apply_from_wp505_check": true
+  },
+  "host_gate": {
+    "configured_tests": 20,
+    "configured_tests_passed": 20,
+    "openmw_input_adapter_test_passed": true,
+    "whole_frame_publication_tested": true,
+    "invalid_publication_tested": true,
+    "clear_and_sequence_tested": true,
+    "attack_type_charge_and_block_preservation_tested": true,
+    "hand_coordinate_and_alignment_tested": true,
+    "fixed_hand_rejection_tested": true,
+    "renderer_evidence_tests": 104,
+    "renderer_evidence_tests_passed": 104
+  },
+  "cell_gate": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "changed_translation_units_compiled": true,
+    "complete_openmw_target_linked": true,
+    "toc_overflow_resolved_by_out_of_line_sideband_storage": true,
+    "linker_contract_relaxed": false,
+    "linked_symbols": [
+      "MWRender::NpcAnimation::updatePs3TrackedHands()",
+      "OpenMWPS3::Input::openMwHandTarget(OpenMWPS3::Input::DisplayedHand const&, OpenMWPS3::Input::Hand, OpenMWPS3::Input::OpenMwHandTarget&, float)",
+      "OpenMWPS3::Input::gameplaySidebandBinding()",
+      "OpenMWPS3::Input::publishGameplaySideband(OpenMWPS3::Input::OpenMwActionFrame const&, unsigned int)"
+    ],
+    "complete_debug_elf": {
+      "bytes": 1081482944,
+      "sha256": "c6934d54e6dd6247b1539e0d038b2eee1b4a90e75dd8d4ed720e12a72a59201f"
+    }
+  },
+  "rolling_package": {
+    "label": "wp505-v0.70-native-move-interaction",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "stripped_sprxlinked_elf": {
+      "bytes": 61350632,
+      "sha256": "afb9e086f144b09f4d8ab52fc62f1c9367542ea851bad4d415477d0bb61192eb"
+    },
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+    },
+    "eboot": {
+      "bytes": 20035248,
+      "sha256": "c5e722e0920361c95ad9e846e42fa9603860016fdbcc3e0317d39606586aaba8"
+    },
+    "finalized_package": {
+      "bytes": 20036848,
+      "sha256": "0403f79f7d916a9873b59a5cb3ae6771de1d00ca55febb8f9a713071d68f8e69"
+    }
+  },
+  "rpcs3_game_shell": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "exact_final_self_accepted": true,
+    "ppu_executable_hash": "PPU-244a3040a7c6fe92ab7416b58f90e95e75a3b204",
+    "opd_read_seconds": 2.665479,
+    "loader_boundary_seconds": 655.233094,
+    "elapsed_seconds": 701.205,
+    "loader_boundary_observed": true,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "production_marker_observed": false,
+    "fatal_lines": 0,
+    "timed_out": false,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a native Move interaction bridge failure",
+    "evidence": {
+      "directory": "reports/runtime/wp505-move-interaction-rpcs3-certified",
+      "result_json_sha256": "592db989f59830d76d28d83928281ebf245dac0bba4fd2da2ef8b5cf777b0ff7",
+      "result_txt_sha256": "29e3652baf14a292ac0a367b180cab29a47240abac56eaa3dec1cdbe5f12ba95",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "89574ffac3eb05a78c81d7787b1d5e0905284478375bb4c94b371412500a478a"
+    }
+  },
+  "evidence_boundary": {
+    "production_sideband_linked": true,
+    "production_hand_consumer_linked": true,
+    "production_motion_mechanics_consumer_linked": true,
+    "portable_sideband_and_transform_executed": true,
+    "complete_shell_linked_and_packaged": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_marker_observed": false,
+    "tracked_hands_rendered_in_openmw_observed": false,
+    "motion_attack_applied_in_openmw_observed": false,
+    "motion_block_applied_in_openmw_observed": false,
+    "physical_hand_alignment_tuned": false,
+    "arcdash_collision_adapter_integrated": false,
+    "physical_controller_usability": false,
+    "dual_move_plus_framepacked_30fps": false,
+    "physical_console": false
+  }
+}

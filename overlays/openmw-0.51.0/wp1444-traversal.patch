@@ -1,0 +1,2009 @@
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -1,6 +1,7 @@
+ #include "engine.hpp"
+ 
+ #include <cerrno>
++#include <malloc.h>
+ #include <chrono>
+ #include <cstdio>
+ #include <future>
+@@ -1264,12 +1265,37 @@
+     }
+     listener->loadingOff();
+ 
++
++#if defined(__PSL1GHT__)
++        const auto ps3Owners = [](const char* stage) {
++            const auto heap = mallinfo();
++            std::printf("OPENMW_PS3_WP1444_OWNER stage=%s allocated=%llu free=%llu arena=%llu\n",
++                stage, static_cast<unsigned long long>(heap.uordblks),
++                static_cast<unsigned long long>(heap.fordblks), static_cast<unsigned long long>(heap.arena));
++        };
++#endif
++
++#if defined(__PSL1GHT__)
++    ps3Owners("world_init_before");
++#endif
+     mWorld->init(mMaxRecastLogLevel, mViewer, std::move(rootNode), mWorkQueue.get(), *mUnrefQueue);
++#if defined(__PSL1GHT__)
++    ps3Owners("world_init_after");
++#endif
+     mEnvironment.setWorldScene(mWorld->getWorldScene());
+     mWorld->setupPlayer();
++#if defined(__PSL1GHT__)
++    ps3Owners("setup_player_after");
++#endif
+     mWorld->setRandomSeed(mRandomSeed);
+     mWindowManager->initUI();
++#if defined(__PSL1GHT__)
++    ps3Owners("init_ui_after");
++#endif
+     mLuaManager->initPostLoad();
++#if defined(__PSL1GHT__)
++    ps3Owners("lua_postload_after");
++#endif
+ 
+     // scripts
+     if (mCompileAll)
+--- a/apps/openmw/mwgui/settingswindow.cpp
++++ b/apps/openmw/mwgui/settingswindow.cpp
+@@ -1,5 +1,5 @@
+ #if defined(__PSL1GHT__)
+-#include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#include <platform/ps3/world/ExteriorTraversal.hpp>
+ #endif
+ #include "settingswindow.hpp"
+ 
+@@ -9,6 +9,8 @@
+ 
+ #include <MyGUI_ComboBox.h>
+ #include <MyGUI_Gui.h>
++#include <MyGUI_InputManager.h>
++#include <MyGUI_TabItem.h>
+ #include <MyGUI_LanguageManager.h>
+ #include <MyGUI_ScrollBar.h>
+ #include <MyGUI_ScrollView.h>
+@@ -150,6 +152,13 @@
+             auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
+             std::string labelCaption
+                 = l10n->formatMessage(scroller->getUserString("SettingLabelCaption"), argNames, args);
++#if defined(__PSL1GHT__)
++            if (scroller->getUserString("SettingCategory") == "Camera"
++                && scroller->getUserString("SettingName") == "viewing distance")
++                labelCaption = "Draw distance: " + std::to_string(static_cast<int>(
++                    OpenMWPS3::World::ExteriorTraversal::distance(Settings::camera().mViewingDistance)))
++                    + " (D-pad Left/Right)";
++#endif
+             textBox->setCaption(labelCaption);
+         }
+     }
+@@ -272,14 +281,14 @@
+             MyGUI::ScrollBar* slider;
+             getWidget(slider, name);
+             slider->setUserString("SettingMin", "2048");
+-            slider->setUserString("SettingMax", "4096");
++            slider->setUserString("SettingMax", "6144");
+             slider->setUserString("SettingValueType", "Float");
+             slider->setUserString("SettingLabelCaption", "ViewDistanceValue");
+-            slider->setScrollRange(2049);
++            slider->setScrollRange(4097);
+             slider->setScrollPage(128);
+         }
+         Settings::camera().mViewingDistance.set(
+-            OpenMWPS3::World::ExteriorDrawDistance::bounded(Settings::camera().mViewingDistance));
++            OpenMWPS3::World::ExteriorTraversal::distance(Settings::camera().mViewingDistance));
+ #endif
+         configureWidgets(mMainWidget, true);
+ 
+@@ -500,6 +509,9 @@
+         mControllerButtons.mA = "#{Interface:Select}";
+         mControllerButtons.mB = "#{Interface:OK}";
+         mControllerButtons.mLStick = "#{Interface:Mouse}";
++#if defined(__PSL1GHT__)
++        mControllerButtons.mX = "Draw Distance";
++#endif
+     }
+ 
+     void SettingsWindow::onTabChanged(MyGUI::TabControl* /*sender*/, size_t /*index*/)
+@@ -1244,6 +1256,37 @@
+ 
+     bool SettingsWindow::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
+     {
++#if defined(__PSL1GHT__)
++        MyGUI::ScrollBar* distanceSlider;
++        getWidget(distanceSlider, "RenderingDistanceSlider");
++        if (!distanceSlider->getVisible())
++            getWidget(distanceSlider, "LargeRenderingDistanceSlider");
++        if (arg.button == SDL_CONTROLLER_BUTTON_X)
++        {
++            // Open the existing slider through its actual tab ancestry; this
++            // also works when the player entered another settings category.
++            for (MyGUI::Widget* parent = distanceSlider->getParent(); parent; parent = parent->getParent())
++                if (auto item = parent->castType<MyGUI::TabItem>(false))
++                    if (auto tabs = item->getParent()->castType<MyGUI::TabControl>(false))
++                        tabs->setItemSelected(item);
++            MyGUI::InputManager::getInstance().setKeyFocusWidget(distanceSlider);
++            MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("Menu Click"));
++            return true;
++        }
++        bool distanceVisible = true;
++        for (MyGUI::Widget* widget = distanceSlider; widget; widget = widget->getParent())
++            distanceVisible = distanceVisible && widget->getVisible();
++        if (distanceVisible && MyGUI::InputManager::getInstance().getKeyFocusWidget() == distanceSlider
++            && (arg.button == SDL_CONTROLLER_BUTTON_DPAD_LEFT || arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT))
++        {
++            const int direction = arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT ? 1 : -1;
++            const int position = std::clamp(static_cast<int>(distanceSlider->getScrollPosition()) + direction * 128,
++                0, static_cast<int>(distanceSlider->getScrollRange()) - 1);
++            distanceSlider->setScrollPosition(position);
++            onSliderChangePosition(distanceSlider, position);
++            return true;
++        }
++#endif
+         if (arg.button == SDL_CONTROLLER_BUTTON_B)
+         {
+             onOkButtonClicked(mOkButton);
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -1,3 +1,5 @@
++#include <malloc.h>
++#include <cstdio>
+ #include "windowmanagerimp.hpp"
+ 
+ #include <platform/ps3/diagnostics/NewGameProgress.hpp>
+@@ -334,40 +336,76 @@
+ 
+     void WindowManager::initUI()
+     {
++
++#if defined(__PSL1GHT__)
++        const auto ps3Owners = [](const char* stage) {
++            const auto heap = mallinfo();
++            std::printf("OPENMW_PS3_WP1444_OWNER stage=%s allocated=%llu free=%llu arena=%llu\n",
++                stage, static_cast<unsigned long long>(heap.uordblks),
++                static_cast<unsigned long long>(heap.fordblks), static_cast<unsigned long long>(heap.arena));
++        };
++#endif
+         // Get size info from the Gui object
+         int w = MyGUI::RenderManager::getInstance().getViewSize().width;
+         int h = MyGUI::RenderManager::getInstance().getViewSize().height;
+ 
+         mTextColours.loadColours();
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_DragAndDrop");
++#endif
+         mDragAndDrop = std::make_unique<DragAndDrop>();
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ItemTransfer");
++#endif
+         mItemTransfer = std::make_unique<ItemTransfer>(*this);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_Recharge");
++#endif
+         auto recharge = std::make_unique<Recharge>();
+         mGuiModeStates[GM_Recharge] = GuiModeState(recharge.get());
+         mWindows.push_back(std::move(recharge));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_MainMenu");
++#endif
+         auto menu = std::make_unique<MainMenu>(w, h, mResourceSystem->getVFS(), mVersionDescription);
+         mGuiModeStates[GM_MainMenu] = GuiModeState(menu.get());
+         mWindows.push_back(std::move(menu));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_MWRender::LocalMap");
++#endif
+         mLocalMapRender = std::make_unique<MWRender::LocalMap>(mViewer->getSceneData()->asGroup());
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_MapWindow");
++#endif
+         auto map = std::make_unique<MapWindow>(mCustomMarkers, mDragAndDrop.get(), mLocalMapRender.get(), mWorkQueue);
+         mMap = map.get();
+         mWindows.push_back(std::move(map));
+         mMap->renderGlobalMap();
+         trackWindow(mMap, makeMapWindowSettingValues());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_StatsWindow");
++#endif
+         auto statsWindow = std::make_unique<StatsWindow>(mDragAndDrop.get());
+         mStatsWindow = statsWindow.get();
+         mWindows.push_back(std::move(statsWindow));
+         trackWindow(mStatsWindow, makeStatsWindowSettingValues());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_InventoryWindow");
++#endif
+         auto inventoryWindow = std::make_unique<InventoryWindow>(
+             *mDragAndDrop, *mItemTransfer, mViewer->getSceneData()->asGroup(), mResourceSystem);
+         mInventoryWindow = inventoryWindow.get();
+         mWindows.push_back(std::move(inventoryWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_SpellWindow");
++#endif
+         auto spellWindow = std::make_unique<SpellWindow>(mDragAndDrop.get());
+         mSpellWindow = spellWindow.get();
+         mWindows.push_back(std::move(spellWindow));
+@@ -376,12 +414,18 @@
+         mGuiModeStates[GM_Inventory] = GuiModeState({ mMap, mInventoryWindow, mSpellWindow, mStatsWindow });
+         mGuiModeStates[GM_None] = GuiModeState({ mMap, mInventoryWindow, mSpellWindow, mStatsWindow });
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_TradeWindow");
++#endif
+         auto tradeWindow = std::make_unique<TradeWindow>();
+         mTradeWindow = tradeWindow.get();
+         mWindows.push_back(std::move(tradeWindow));
+         trackWindow(mTradeWindow, makeBarterWindowSettingValues());
+         mGuiModeStates[GM_Barter] = GuiModeState({ mInventoryWindow, mTradeWindow });
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_Console");
++#endif
+         auto console = std::make_unique<Console>(w, h, mConsoleOnlyScripts, mCfgMgr);
+         mConsole = console.get();
+         mWindows.push_back(std::move(console));
+@@ -393,17 +437,29 @@
+         mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
+         mWindows.push_back(std::move(journal));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_MessageBoxManager");
++#endif
+         mMessageBoxManager = std::make_unique<MessageBoxManager>(
+             mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_SpellBuyingWindow");
++#endif
+         auto spellBuyingWindow = std::make_unique<SpellBuyingWindow>();
+         mGuiModeStates[GM_SpellBuying] = GuiModeState(spellBuyingWindow.get());
+         mWindows.push_back(std::move(spellBuyingWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_TravelWindow");
++#endif
+         auto travelWindow = std::make_unique<TravelWindow>();
+         mGuiModeStates[GM_Travel] = GuiModeState(travelWindow.get());
+         mWindows.push_back(std::move(travelWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_DialogueWindow");
++#endif
+         auto dialogueWindow = std::make_unique<DialogueWindow>();
+         mDialogueWindow = dialogueWindow.get();
+         mWindows.push_back(std::move(dialogueWindow));
+@@ -411,80 +467,134 @@
+         mGuiModeStates[GM_Dialogue] = GuiModeState(mDialogueWindow);
+         mTradeWindow->eventTradeDone += MyGUI::newDelegate(mDialogueWindow, &DialogueWindow::onTradeComplete);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ContainerWindow");
++#endif
+         auto containerWindow = std::make_unique<ContainerWindow>(*mDragAndDrop, *mItemTransfer);
+         mContainerWindow = containerWindow.get();
+         mWindows.push_back(std::move(containerWindow));
+         trackWindow(mContainerWindow, makeContainerWindowSettingValues());
+         mGuiModeStates[GM_Container] = GuiModeState({ mContainerWindow, mInventoryWindow });
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_HUD");
++#endif
+         auto hud = std::make_unique<HUD>(mCustomMarkers, mDragAndDrop.get(), mLocalMapRender.get());
+         mHud = hud.get();
+         mWindows.push_back(std::move(hud));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ToolTips");
++#endif
+         mToolTips = std::make_unique<ToolTips>();
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ScrollWindow");
++#endif
+         auto scrollWindow = std::make_unique<ScrollWindow>();
+         mScrollWindow = scrollWindow.get();
+         mWindows.push_back(std::move(scrollWindow));
+         mGuiModeStates[GM_Scroll] = GuiModeState(mScrollWindow);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_BookWindow");
++#endif
+         auto bookWindow = std::make_unique<BookWindow>();
+         mBookWindow = bookWindow.get();
+         mWindows.push_back(std::move(bookWindow));
+         mGuiModeStates[GM_Book] = GuiModeState(mBookWindow);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_CountDialog");
++#endif
+         auto countDialog = std::make_unique<CountDialog>();
+         mCountDialog = countDialog.get();
+         mWindows.push_back(std::move(countDialog));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_SettingsWindow");
++#endif
+         auto settingsWindow = std::make_unique<SettingsWindow>(mCfgMgr);
+         mSettingsWindow = settingsWindow.get();
+         mWindows.push_back(std::move(settingsWindow));
+         trackWindow(mSettingsWindow, makeSettingsWindowSettingValues());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ConfirmationDialog");
++#endif
+         auto confirmationDialog = std::make_unique<ConfirmationDialog>();
+         mConfirmationDialog = confirmationDialog.get();
+         mWindows.push_back(std::move(confirmationDialog));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_AlchemyWindow");
++#endif
+         auto alchemyWindow = std::make_unique<AlchemyWindow>();
+         trackWindow(alchemyWindow.get(), makeAlchemyWindowSettingValues());
+         mGuiModeStates[GM_Alchemy] = GuiModeState(alchemyWindow.get());
+         mWindows.push_back(std::move(alchemyWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_QuickKeysMenu");
++#endif
+         auto quickKeysMenu = std::make_unique<QuickKeysMenu>();
+         mQuickKeysMenu = quickKeysMenu.get();
+         mWindows.push_back(std::move(quickKeysMenu));
+         mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mQuickKeysMenu);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_LevelupDialog");
++#endif
+         auto levelupDialog = std::make_unique<LevelupDialog>();
+         mGuiModeStates[GM_Levelup] = GuiModeState(levelupDialog.get());
+         mWindows.push_back(std::move(levelupDialog));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_WaitDialog");
++#endif
+         auto waitDialog = std::make_unique<WaitDialog>();
+         mWaitDialog = waitDialog.get();
+         mWindows.push_back(std::move(waitDialog));
+         mGuiModeStates[GM_Rest] = GuiModeState({ mWaitDialog->getProgressBar(), mWaitDialog });
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_SpellCreationDialog");
++#endif
+         auto spellCreationDialog = std::make_unique<SpellCreationDialog>();
+         mGuiModeStates[GM_SpellCreation] = GuiModeState(spellCreationDialog.get());
+         mWindows.push_back(std::move(spellCreationDialog));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_EnchantingDialog");
++#endif
+         auto enchantingDialog = std::make_unique<EnchantingDialog>();
+         mGuiModeStates[GM_Enchanting] = GuiModeState(enchantingDialog.get());
+         mWindows.push_back(std::move(enchantingDialog));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_TrainingWindow");
++#endif
+         auto trainingWindow = std::make_unique<TrainingWindow>();
+         mGuiModeStates[GM_Training] = GuiModeState({ trainingWindow->getProgressBar(), trainingWindow.get() });
+         mWindows.push_back(std::move(trainingWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_MerchantRepair");
++#endif
+         auto merchantRepair = std::make_unique<MerchantRepair>();
+         mGuiModeStates[GM_MerchantRepair] = GuiModeState(merchantRepair.get());
+         mWindows.push_back(std::move(merchantRepair));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_Repair");
++#endif
+         auto repair = std::make_unique<Repair>();
+         mGuiModeStates[GM_Repair] = GuiModeState(repair.get());
+         mWindows.push_back(std::move(repair));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_SoulgemDialog");
++#endif
+         mSoulgemDialog = std::make_unique<SoulgemDialog>(mMessageBoxManager.get());
+ 
+         auto companionWindow
+@@ -493,6 +603,9 @@
+         mGuiModeStates[GM_Companion] = GuiModeState({ mInventoryWindow, companionWindow.get() });
+         mWindows.push_back(std::move(companionWindow));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_JailScreen");
++#endif
+         auto jailScreen = std::make_unique<JailScreen>();
+         mJailScreen = jailScreen.get();
+         mWindows.push_back(std::move(jailScreen));
+@@ -505,6 +618,9 @@
+             mWerewolfFader = werewolfFader.get();
+             mWindows.push_back(std::move(werewolfFader));
+         }
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ScreenFader");
++#endif
+         auto blindnessFader = std::make_unique<ScreenFader>("black");
+         mBlindnessFader = blindnessFader.get();
+         mWindows.push_back(std::move(blindnessFader));
+@@ -518,28 +634,46 @@
+             hitFaderTexture = "textures\\player_hit_01.dds";
+             hitFaderCoord = MyGUI::FloatCoord(0.2f, 0.25f, 0.6f, 0.5f);
+         }
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ScreenFader");
++#endif
+         auto hitFader = std::make_unique<ScreenFader>(hitFaderTexture, hitFaderLayout, hitFaderCoord);
+         mHitFader = hitFader.get();
+         mWindows.push_back(std::move(hitFader));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ScreenFader");
++#endif
+         auto screenFader = std::make_unique<ScreenFader>("black");
+         mScreenFader = screenFader.get();
+         mWindows.push_back(std::move(screenFader));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_DebugWindow");
++#endif
+         auto debugWindow = std::make_unique<DebugWindow>();
+         mDebugWindow = debugWindow.get();
+         mWindows.push_back(std::move(debugWindow));
+         trackWindow(mDebugWindow, makeDebugWindowSettingValues());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_PostProcessorHud");
++#endif
+         auto postProcessorHud = std::make_unique<PostProcessorHud>(mCfgMgr);
+         mPostProcessorHud = postProcessorHud.get();
+         mWindows.push_back(std::move(postProcessorHud));
+         trackWindow(mPostProcessorHud, makePostprocessorWindowSettingValues());
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_ControllerButtonsOverlay");
++#endif
+         auto controllerButtonsOverlay = std::make_unique<ControllerButtonsOverlay>();
+         mControllerButtonsOverlay = controllerButtonsOverlay.get();
+         mWindows.push_back(std::move(controllerButtonsOverlay));
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_InventoryTabsOverlay");
++#endif
+         auto inventoryTabsOverlay = std::make_unique<InventoryTabsOverlay>();
+         mInventoryTabsOverlay = inventoryTabsOverlay.get();
+         mWindows.push_back(std::move(inventoryTabsOverlay));
+@@ -552,6 +686,9 @@
+ 
+         mHud->setVisible(true);
+ 
++#if defined(__PSL1GHT__)
++        ps3Owners("ui_before_CharacterCreation");
++#endif
+         mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(), mResourceSystem);
+ 
+         updatePinnedWindows();
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1,6 +1,6 @@
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/world/ExteriorDrawDistance.hpp>
+-#include <platform/ps3/world/ExteriorWorkingSet.hpp>
++#include <platform/ps3/world/ExteriorTraversal.hpp>
+ #endif
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/renderer/CombinedLoadPerformanceTelemetry.hpp>
+@@ -748,11 +748,8 @@
+         float fogEnd = mFog->getFogEnd(isUnderwater);
+ #if defined(__PSL1GHT__)
+         if (!isUnderwater && MWBase::Environment::get().getWorld()->isCellExterior())
+-            OpenMWPS3::World::ExteriorWorkingSet::constrainFog(
+-                std::min(OpenMWPS3::World::ExteriorDrawDistance::activation(Settings::camera().mViewingDistance,
+-                    4096.f * OpenMWPS3::Renderer::combinedLoadQualityDirectives().distantObjectPercent / 100.f),
+-                    OpenMWPS3::World::exteriorWorkingSetRadius.load(std::memory_order_relaxed)),
+-                fogStart, fogEnd);
++            OpenMWPS3::World::ExteriorTraversal::fog(
++                Settings::camera().mViewingDistance, fogStart, fogEnd);
+ #endif
+         osg::Vec4f fogColor = mFog->getFogColor(isUnderwater);
+ 
+@@ -1479,8 +1476,11 @@
+ #if defined(__PSL1GHT__)
+     void RenderingManager::setPs3TerrainViewDistanceScale(float scale)
+     {
+-        const float bounded = scale < 0.5f ? 0.5f
+-            : scale > 1.f ? 1.f : scale;
++        // The persisted viewing distance also owns the terrain/fog boundary.
++        // Quality adjustments may reduce other costs, but cannot expose an empty
++        // terrain ring inside the distance selected in the menu.
++        static_cast<void>(scale);
++        const float bounded = 1.f;
+         if (bounded == mPs3TerrainViewDistanceScale)
+             return;
+         mPs3TerrainViewDistanceScale = bounded;
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -204,7 +204,9 @@
+         void routePs3BoundedWater(osg::StateSet& stateSet)
+         {
+             stateSet.setName("OpenMWPS3WaterEnvironment");
+-            stateSet.setRenderBinDetails(0, "OpenMWPS3WorldBin",
++            // Transparent water must follow opaque scenery and every terrain
++            // blend layer. Bin zero let those later layers overwrite its color.
++            stateSet.setRenderBinDetails(RenderBin_Water, "OpenMWPS3WorldBin",
+                 osg::StateSet::OVERRIDE_RENDERBIN_DETAILS);
+             static bool reported = false;
+             if (!reported)
+@@ -212,7 +214,7 @@
+                 std::printf(
+                     "OPENMW_PS3_WP1113_SIMPLE_WATER_ROUTE schema=1 "
+                     "release_default=1 state=OpenMWPS3WaterEnvironment "
+-                    "render_bin=OpenMWPS3WorldBin bin=0 override=1 "
++                    "render_bin=OpenMWPS3WorldBin bin=9 override=1 "
+                     "blend=alpha depth_write=0\n");
+                 std::fflush(stdout);
+                 reported = true;
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1,6 +1,6 @@
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/world/ExteriorDrawDistance.hpp>
+-#include <platform/ps3/world/ExteriorWorkingSet.hpp>
++#include <platform/ps3/world/ExteriorTraversal.hpp>
+ #endif
+ #include "scene.hpp"
+ 
+@@ -468,7 +468,7 @@
+     static osg::ref_ptr<SceneUtil::PositionAttitudeTransform> pagedNode = new SceneUtil::PositionAttitudeTransform;
+ 
+     void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const std::vector<ESM::RefNum>& pagedRefs,
+-        MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering)
++        MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering, bool visualOnly = false)
+     {
+         if (ptr.getRefData().getBaseNode() || physics.getActor(ptr))
+         {
+@@ -495,7 +495,7 @@
+         // Restore effect particles
+         world.applyLoopingParticles(ptr);
+ 
+-        if (!model.empty())
++        if (!model.empty() && !visualOnly)
+         {
+             ptr.getClass().insertObject(ptr, model, rotation, physics);
+             reportPs3ShipwreckCollision(ptr, physics);
+@@ -860,7 +860,10 @@
+         float scale = ptr.getCellRef().getScale();
+         osg::Vec3f scaleVec(scale, scale, scale);
+         ptr.getClass().adjustScale(ptr, scaleVec, true);
+-        mRendering.scaleObject(ptr, scaleVec);
++        // Markers and references with no visible model legitimately have
++        // no scene node. Physics scaling remains independent of visibility.
++        if (ptr.getRefData().getBaseNode())
++            mRendering.scaleObject(ptr, scaleVec);
+         mPhysics->updateScale(ptr);
+     }
+ 
+@@ -890,6 +893,7 @@
+             if (reference.mPtr.mRef == ptr.mRef)
+             {
+                 reference.mResident = resident;
++                reference.mVisualOnly = false;
+                 if (resident)
+                     reference.mRetry.reset();
+                 return;
+@@ -932,654 +936,232 @@
+ 
+     void Scene::updatePs3ExteriorReferenceResidency(float duration)
+     {
++        using Policy = OpenMWPS3::World::ExteriorTraversal;
++        if (!mCurrentCell || !mCurrentCell->isExterior() || mPs3ChargenWorldSuspended)
++            return;
++        const float elapsed = std::isfinite(duration) ? std::clamp(duration, 0.f, .5f) : 0.f;
+         for (auto& reference : mPs3ExteriorReferences)
+-            reference.mRetry.update(duration);
+-        if (mPs3ExteriorReferences.empty() || !mCurrentCell || !mCurrentCell->isExterior())
++            reference.mRetry.update(elapsed);
++        const osg::Vec3f position = mWorld.getPlayerPtr().getRefData().getPosition().asVec3();
++        const float requested = Policy::distance(Settings::camera().mViewingDistance);
++        const float loadRadius = Policy::loadRadius(requested);
++        const float retireRadius = Policy::retireRadius(requested);
++        mPs3ExteriorResidencyElapsed += elapsed;
++        const osg::Vec3f movement = position - mPs3ExteriorResidencyLastPosition;
++        if (mPs3ExteriorResidencyElapsed < 0.f && movement.length2() < 64.f * 64.f)
+             return;
+-        if (mPs3ChargenWorldSuspended)
+-        {
+-            reportPs3ExteriorTransition("suspended");
+-            return;
+-        }
+-
+-        const Ptr player = mWorld.getPlayerPtr();
+-        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
+-        // Revisit cleanup also runs after delayed render owners have released
+-        // their references, even if this update retires no additional object.
+-        static float resourceSweepElapsed = 0.f;
+-        resourceSweepElapsed += std::clamp(duration, 0.f, 0.5f);
+-        static OpenMWPS3::World::ExteriorWorkingSet workingSet;
+-        Ps3SceneInsertMemoryInfo workingMemory {};
+-        const int workingMemoryResult = queryPs3SceneInsertMemory(&workingMemory);
+-        const float requestedRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
+-            Settings::camera().mViewingDistance, mPs3DistantObjectActivationRadius);
+-        const bool workingSetChanged = workingSet.update(duration, requestedRadius,
+-            workingMemoryResult, workingMemory.available);
+-        OpenMWPS3::World::exteriorWorkingSetRadius.store(workingSet.radius(), std::memory_order_relaxed);
+-        const float requestedRetirementRadius = workingSet.radius() + 256.f;
+-        if (workingSetChanged || requestedRetirementRadius != mPs3DistantObjectRetirementRadius)
+-        {
+-            mPs3DistantObjectRetirementRadius = requestedRetirementRadius;
+-            mPs3ExteriorResidencyPositionInitialized = false;
+-            mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
+-            std::printf("OPENMW_PS3_WP1442_WORKING_SET schema=1 requested=%.0f active=%.0f "
+-                "fog_end_max=%.0f kernel_free=%u query=%d player_x=%.3f player_y=%.3f\n",
+-                static_cast<double>(requestedRadius), static_cast<double>(workingSet.radius()),
+-                static_cast<double>(OpenMWPS3::World::ExteriorWorkingSet::fogLimit(workingSet.radius())),
+-                workingMemory.available, workingMemoryResult,
+-                static_cast<double>(position.x()), static_cast<double>(position.y()));
+-            reportPs3ExteriorTransition("working_set_changed");
+-        }
+-        mPs3ExteriorResidencyElapsed += duration;
+-        const osg::Vec3f wakeMoved = position - mPs3ExteriorResidencyLastPosition;
+-        if (mPs3ExteriorResidencyPositionInitialized
+-            && OpenMWPS3::World::ExteriorStreamingRetry::moved(wakeMoved.x(), wakeMoved.y()))
+-            mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
+-        if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
+-            return;
+-        const float cameraYaw = mRendering.getCamera()->getYaw();
+-        const float cameraForwardX = std::sin(cameraYaw);
+-        const float cameraForwardY = std::cos(cameraYaw);
+-        const auto distanceSquared = [&](const Ptr& ptr) {
+-            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
+-            return offset.x() * offset.x() + offset.y() * offset.y();
++        std::array<osg::Vec3f, 128> actorPositions;
++        std::size_t actorCount = 0;
++        bool actorOverflow = false;
++        for (const auto& actor : mPs3ExteriorReferences)
++        {
++            if (!actor.mResident || !actor.mPtr.getClass().isActor()) continue;
++            if (actorCount == actorPositions.size()) { actorOverflow = true; break; }
++            actorPositions[actorCount++] = actor.mPtr.getRefData().getPosition().asVec3();
++        }
++        const auto distance = [&](const Ptr& ptr) {
++            const osg::Vec3f delta = ptr.getRefData().getPosition().asVec3() - position;
++            return std::sqrt(delta.x() * delta.x() + delta.y() * delta.y());
+         };
+-        const auto cameraForwardDot = [&](const Ptr& ptr, float referenceDistanceSquared) {
+-            if (referenceDistanceSquared <= 0.0F)
+-                return 1.0F;
+-            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
+-            return (offset.x() * cameraForwardX + offset.y() * cameraForwardY)
+-                / std::sqrt(referenceDistanceSquared);
++        const auto edgeDistance = [&](const Ps3ExteriorReferenceResidency& reference) {
++            return std::max(0.f, distance(reference.mPtr) - reference.mBoundsRadius);
+         };
+-        const int wideHorizonMode = mPs3StationaryLocalSettlingArmed
+-            ? ps3WideHorizonVisibleSceneryMode() : 0;
+-        const bool wideHorizonVisibleScenery = wideHorizonMode == 1;
+-        const bool distantStructureTier = wideHorizonMode == 2;
+-        const float activationRadius = workingSet.radius();
+-        const float retirementRadius = activationRadius + 256.f;
+-        const unsigned int stationaryResidentTarget = wideHorizonVisibleScenery
+-            ? ps3WideHorizonVisibleSceneryResidentTarget
+-            : (distantStructureTier
+-                ? mPs3DistantObjectResidentTarget
+-                : ps3ExteriorStationaryResidentTarget);
+-        const float activationDistanceSquared = activationRadius * activationRadius;
+-        const auto eligibleActivation = [&](const Ps3ExteriorReferenceResidency& reference,
+-                                            float referenceDistanceSquared) {
+-            if (referenceDistanceSquared > activationDistanceSquared)
+-                return false;
+-            if (referenceDistanceSquared
+-                <= ps3ExteriorReferenceActivationRadius
+-                    * ps3ExteriorReferenceActivationRadius)
++        const auto collisionNeeded = [&](const Ps3ExteriorReferenceResidency& reference) {
++            if (edgeDistance(reference) <= Policy::PhysicsRadius)
+                 return true;
+-            if (wideHorizonVisibleScenery)
+-                return ps3ExteriorVisibleScenery(reference.mPtr);
+-            return distantStructureTier
+-                && ps3ExteriorVisibleScenery(reference.mPtr, true);
++            // Nearby actors also need solid ground/buildings, even beyond the player.
++            if (actorOverflow) return true;
++            for (std::size_t i = 0; i < actorCount; ++i)
++            {
++                const auto offset = actorPositions[i] - reference.mPtr.getRefData().getPosition().asVec3();
++                const float range = reference.mBoundsRadius + 512.f;
++                if (offset.x() * offset.x() + offset.y() * offset.y() <= range * range)
++                    return true;
++            }
++            return false;
+         };
+-        const auto cameraVisibleFar = [&](const Ps3ExteriorReferenceResidency& reference,
+-                                          float referenceDistanceSquared) {
+-            return referenceDistanceSquared
+-                    > ps3ExteriorReferenceActivationRadius
+-                        * ps3ExteriorReferenceActivationRadius
+-                && cameraForwardDot(reference.mPtr, referenceDistanceSquared)
+-                    >= ps3ExteriorViewPriorityHalfAngleCos;
++        unsigned retired = 0, demoted = 0, activated = 0, promoted = 0, pending = 0;
++        bool blocked = false;
++        for (auto& reference : mPs3ExteriorReferences)
++        {
++            if (!reference.mResident) continue;
++            if (!mActiveCells.contains(reference.mCell) || reference.mPtr.mRef->isDeleted()
++                || !reference.mPtr.getRefData().isEnabled() || edgeDistance(reference) > retireRadius)
++            {
++                removeObjectFromScene(reference.mPtr);
++                ++retired;
++            }
++            else if (!reference.mVisualOnly && reference.mPtr.getType() == ESM::REC_STAT
++                && !ps3ExteriorCollisionSkeleton(reference.mPtr)
++                && edgeDistance(reference) > Policy::PhysicsRetirement && !collisionNeeded(reference))
++            {
++                if (const auto object = mPhysics->getObject(reference.mPtr))
++                {
++                    if (object->getShapeInstance()->mVisualCollisionType == Resource::VisualCollisionType::None)
++                        mNavigator.removeObject(DetourNavigator::ObjectId(object), nullptr);
++                    mPhysics->remove(reference.mPtr);
++                }
++                reference.mVisualOnly = true;
++                ++demoted;
++            }
++        }
++        const auto reclaim = [&]() {
++            mRendering.flushUnrefQueueAndWait();
++            // Native identities must not keep CPU geometry alive during cache expiry.
++            OpenMWPS3::OSG::pruneNativeWorldResourceCache();
++            mRendering.getResourceSystem()->updateCache(mRendering.getReferenceTime());
++            OpenMWPS3::OSG::pruneNativeWorldResourceCache();
++            malloc_trim(0);
++            mPs3ExteriorResidencyElapsed = 0.f;
+         };
+-        const auto outsideCameraRetention = [&](const Ps3ExteriorReferenceResidency& reference,
+-                                                float referenceDistanceSquared) {
+-            return referenceDistanceSquared
+-                    > ps3ExteriorReferenceActivationRadius
+-                        * ps3ExteriorReferenceActivationRadius
+-                && cameraForwardDot(reference.mPtr, referenceDistanceSquared)
+-                    < ps3ExteriorViewRetentionHalfAngleCos;
++        if (retired || demoted || mPs3ExteriorResidencyElapsed >= Policy::SweepSeconds)
++            reclaim();
++
++        struct Candidate { std::size_t index; float distance; bool promotion; };
++        const auto less = [](const Candidate& a, const Candidate& b) {
++            if (a.promotion != b.promotion) return a.promotion;
++            return a.distance < b.distance;
+         };
+-        if (wideHorizonVisibleScenery)
+-        {
+-            static bool wideHorizonVisibleSceneryLogged = false;
+-            if (!wideHorizonVisibleSceneryLogged)
+-            {
+-                wideHorizonVisibleSceneryLogged = true;
+-                std::printf(
+-                    "OPENMW_PS3_WP1120_DISTANT_GROUND_COVER_TIER "
+-                    "schema=1 diagnostic=1 activation_radius=4096 "
+-                    "retirement_radius=4608 resident_target=160 "
+-                    "base_radius=2048 far_ground_cover=1 "
+-                    "far_memory_floor=8388608 near_memory_floor=8388608 "
+-                    "activation_budget=8 post_chargen_resume=1\n");
+-                std::fflush(stdout);
+-            }
+-        }
+-        if (distantStructureTier)
+-        {
+-            static bool distantStructureTierLogged = false;
+-            if (!distantStructureTierLogged)
+-            {
+-                distantStructureTierLogged = true;
+-                std::printf(
+-                    "OPENMW_PS3_WP1120_DISTANT_NATURAL_CONTROL "
+-                    "schema=1 diagnostic=1 activation_radius=%.0f "
+-                    "retirement_radius=%.0f resident_target=%u "
+-                    "base_radius=2048 far_natural_landmarks_only=1 "
+-                    "far_memory_floor=12582912 near_memory_floor=8388608 "
+-                    "activation_budget=8 post_chargen_resume=1\n",
+-                    static_cast<double>(activationRadius),
+-                    static_cast<double>(retirementRadius),
+-                    stationaryResidentTarget);
+-                std::fflush(stdout);
+-            }
+-        }
+-        bool stationaryNearOnly = false;
+-        bool cameraViewRebalance = false;
+-        if (mPs3ExteriorResidencyPositionInitialized)
+-        {
+-            const osg::Vec3f moved = position - mPs3ExteriorResidencyLastPosition;
+-            if (moved.x() * moved.x() + moved.y() * moved.y()
+-                < ps3ExteriorResidencyUpdateDistance * ps3ExteriorResidencyUpdateDistance)
+-            {
+-                unsigned int residents = 0;
+-                for (const Ps3ExteriorReferenceResidency& reference
+-                    : mPs3ExteriorReferences)
+-                    residents += reference.mResident ? 1U : 0U;
+-                const bool wideSeydaNeenSettling
+-                    = ps3WideSeydaNeenReadbackEnabled()
+-                    && position.x() <= ps3WideSeydaNeenCaptureTriggerX
+-                    && residents < ps3WideSeydaNeenResidentTarget;
+-                const bool stationaryLocalCandidate = std::any_of(
+-                    mPs3ExteriorReferences.begin(), mPs3ExteriorReferences.end(),
+-                    [&](const Ps3ExteriorReferenceResidency& reference) {
+-                        return !reference.mResident
+-                            && mActiveCells.contains(reference.mCell)
+-                            && !reference.mPtr.mRef->isDeleted()
+-                            && reference.mPtr.getRefData().isEnabled()
+-                            && eligibleActivation(reference,
+-                                distanceSquared(reference.mPtr));
+-                    });
+-                const bool stationaryLocalSettling
+-                    = mPs3StationaryLocalSettlingArmed
+-                    && residents < stationaryResidentTarget
+-                    && stationaryLocalCandidate;
+-                const bool missingCameraVisibleFar = wideHorizonVisibleScenery
+-                    && std::any_of(mPs3ExteriorReferences.begin(),
+-                        mPs3ExteriorReferences.end(),
+-                        [&](const Ps3ExteriorReferenceResidency& reference) {
+-                            const float referenceDistanceSquared
+-                                = distanceSquared(reference.mPtr);
+-                            return !reference.mResident
+-                                && mActiveCells.contains(reference.mCell)
+-                                && !reference.mPtr.mRef->isDeleted()
+-                                && reference.mPtr.getRefData().isEnabled()
+-                                && eligibleActivation(reference, referenceDistanceSquared)
+-                                && cameraVisibleFar(reference, referenceDistanceSquared);
+-                        });
+-                const bool retainedFarOutsideCamera = wideHorizonVisibleScenery
+-                    && std::any_of(mPs3ExteriorReferences.begin(),
+-                        mPs3ExteriorReferences.end(),
+-                        [&](const Ps3ExteriorReferenceResidency& reference) {
+-                            const float referenceDistanceSquared
+-                                = distanceSquared(reference.mPtr);
+-                            return reference.mResident
+-                                && mActiveCells.contains(reference.mCell)
+-                                && ps3ExteriorVisibleScenery(reference.mPtr)
+-                                && outsideCameraRetention(
+-                                    reference, referenceDistanceSquared);
+-                        });
+-                cameraViewRebalance = mPs3StationaryLocalSettlingArmed
+-                    && residents >= stationaryResidentTarget
+-                    && missingCameraVisibleFar && retainedFarOutsideCamera;
+-                const bool pendingNearCandidate = mPs3StationaryLocalSettlingArmed
+-                    && residents >= stationaryResidentTarget && stationaryLocalCandidate
+-                    && std::any_of(mPs3ExteriorReferences.begin(), mPs3ExteriorReferences.end(),
+-                        [&](const Ps3ExteriorReferenceResidency& reference) {
+-                            return !reference.mResident && mActiveCells.contains(reference.mCell)
+-                                && !reference.mPtr.mRef->isDeleted() && reference.mPtr.getRefData().isEnabled()
+-                                && distanceSquared(reference.mPtr) <= ps3ExteriorReferenceActivationRadius
+-                                    * ps3ExteriorReferenceActivationRadius;
+-                        });
+-                const bool legacyStationaryWork = wideSeydaNeenSettling || stationaryLocalSettling || cameraViewRebalance;
+-                stationaryNearOnly = OpenMWPS3::World::stationaryNearCompletionRequired(
+-                    mPs3StationaryLocalSettlingArmed, residents, stationaryResidentTarget,
+-                    legacyStationaryWork, pendingNearCandidate);
+-                if (stationaryNearOnly)
++        OpenMWPS3::World::ExteriorCandidateQueue<Candidate, 32, decltype(less)> candidates(less);
++        for (std::size_t i = 0; i < mPs3ExteriorReferences.size(); ++i)
++        {
++            const auto& reference = mPs3ExteriorReferences[i];
++            if (!mActiveCells.contains(reference.mCell) || reference.mPtr.mRef->isDeleted()
++                || !reference.mPtr.getRefData().isEnabled() || !reference.mRetry.ready()) continue;
++            const float d = edgeDistance(reference);
++            const bool promotion = reference.mResident && reference.mVisualOnly && collisionNeeded(reference);
++            if (promotion || (!reference.mResident && d <= loadRadius))
++                candidates.push({i, d, promotion});
++        }
++        pending = static_cast<unsigned>(candidates.eligible());
++        Ps3ExteriorHeapBackend heapBackend;
++        const auto started = std::chrono::steady_clock::now();
++        unsigned attempted = 0;
++        for (const auto& candidate : candidates)
++        {
++            auto& reference = mPs3ExteriorReferences[candidate.index];
++            const bool visualOnly = reference.mPtr.getType() == ESM::REC_STAT
++                && !ps3ExteriorCollisionSkeleton(reference.mPtr) && !collisionNeeded(reference);
++            // The normal insertion reserve covers every visible reference.
++            // Spend the extra preparation budget only outside the fog endpoint;
++            // an arbitrary 2,048-unit cutoff must not starve visible scenery.
++            const bool preparingOnly = candidate.distance > requested && !candidate.promotion;
++            auto heap = heapBackend.sample();
++            if (!Policy::admit(heap, preparingOnly))
++            {
++                // Prefer the nearest missing object. Scenery retired here stays
++                // registered and can return; actors and nearby collision stay intact.
++                for (unsigned n = 0; n < 8; ++n)
+                 {
+-                    static bool nearCompletionReported = false;
+-                    if (!nearCompletionReported)
++                    Ps3ExteriorReferenceResidency* farthest = nullptr;
++                    float farthestDistance = std::max(Policy::PhysicsRetirement, candidate.distance + 768.f);
++                    for (auto& resident : mPs3ExteriorReferences)
+                     {
+-                        nearCompletionReported = true;
+-                        std::printf("OPENMW_PS3_WP1348_NEAR_COMPLETION schema=1 near_only=1 "
+-                            "residents=%u stationary_target=%u near_radius=%.0f legacy_work=%u\n",
+-                            residents, stationaryResidentTarget, static_cast<double>(ps3ExteriorReferenceActivationRadius),
+-                            legacyStationaryWork ? 1U : 0U);
++                        if (!resident.mResident || resident.mPtr.getClass().isActor()
++                            || ps3ExteriorCollisionSkeleton(resident.mPtr)) continue;
++                        const float d = edgeDistance(resident);
++                        if (d > farthestDistance && !collisionNeeded(resident))
++                        { farthest = &resident; farthestDistance = d; }
+                     }
++                    if (!farthest) break;
++                    removeObjectFromScene(farthest->mPtr);
++                    ++retired;
+                 }
+-                // One observation after the near set finishes loading.
+-                // Eligibility is supplied by the real policy above.
+-                static bool nearbyCoverageReported = false;
+-                if (!nearbyCoverageReported && mPs3StationaryLocalSettlingArmed
+-                    && residents >= stationaryResidentTarget && !pendingNearCandidate
+-                    && OpenMWPS3::Renderer::nearbyRenderDiagnostic.enabled.load())
++                reclaim();
++                heap = heapBackend.sample();
++                if (!Policy::admit(heap, preparingOnly)) { blocked = true; break; }
++            }
++            const auto allocationBefore = mallinfo().uordblks;
++            ++attempted;
++            try
++            {
++                // Pure statics can be drawn far away without constructing every
++                // distant Bullet shape. Promote them before player/actor contact.
++                if (candidate.promotion)
+                 {
+-                    nearbyCoverageReported = true;
+-                    const auto observedAt = std::chrono::steady_clock::now();
+-                    const struct mallinfo heapBefore = mallinfo();
+-                    using Kind = OpenMWPS3::World::NearbyReferenceKind;
+-                    OpenMWPS3::World::NearbyReferenceCensus<> census(
+-                        ps3ExteriorReferenceActivationRadius, activationRadius);
+-                    const auto kindOf = [](const Ptr& ptr) {
+-                        switch (ptr.getType())
+-                        {
+-                            case ESM::REC_NPC_: return Kind::Npc;
+-                            case ESM::REC_CREA: return Kind::Creature;
+-                            case ESM::REC_DOOR: return Kind::Door;
+-                            case ESM::REC_STAT: return Kind::Static;
+-                            case ESM::REC_ACTI: return Kind::Activator;
+-                            case ESM::REC_CONT: return Kind::Container;
+-                            case ESM::REC_LIGH: return Kind::Light;
+-                            default: return Kind::Other;
+-                        }
+-                    };
+-                    for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
+-                    {
+-                        const auto& reference = mPs3ExteriorReferences[index];
+-                        const float distance = distanceSquared(reference.mPtr);
+-                        census.observe(index, kindOf(reference.mPtr), mActiveCells.contains(reference.mCell),
+-                            reference.mPtr.mRef->isDeleted(), reference.mPtr.getRefData().isEnabled(),
+-                            reference.mResident, eligibleActivation(reference, distance), distance);
+-                    }
+-                    const auto& total = census.total;
+-                    std::printf("OPENMW_PS3_WP1348_NEARBY_COVERAGE schema=1 frame=%u registered=%u "
+-                        "registered_residents=%u inactive=%u deleted=%u disabled=%u invalid_position=%u "
+-                        "resident=%u dormant=%u eligible_resident=%u eligible_dormant=%u "
+-                        "near_resident=%u near_dormant=%u radius_resident=%u radius_dormant=%u "
+-                        "stationary_target=%u near_radius=%.0f activation_radius=%.0f "
+-                        "player_x=%.3f player_y=%.3f player_z=%.3f nearest_count=%llu policy_changed=1\n",
+-                        OpenMWPS3::Renderer::nearbyRenderDiagnostic.frame.load(), census.registered,
+-                        census.registeredResidents, census.inactive, census.deletedCount, census.disabled,
+-                        census.invalidPosition, total.resident, total.dormant, total.eligibleResident,
+-                        total.eligibleDormant, total.nearResident, total.nearDormant, total.radiusResident,
+-                        total.radiusDormant, stationaryResidentTarget,
+-                        static_cast<double>(ps3ExteriorReferenceActivationRadius), static_cast<double>(activationRadius),
+-                        static_cast<double>(position.x()), static_cast<double>(position.y()), static_cast<double>(position.z()),
+-                        static_cast<unsigned long long>(census.nearestCount));
+-                    for (unsigned kind = 0; kind < census.byKind.size(); ++kind)
+-                    {
+-                        const auto& count = census.byKind[kind];
+-                        std::printf("OPENMW_PS3_WP1348_REFERENCE_KIND schema=1 kind=%u resident=%u dormant=%u "
+-                            "eligible_resident=%u eligible_dormant=%u near_resident=%u near_dormant=%u "
+-                            "radius_resident=%u radius_dormant=%u\n", kind, count.resident, count.dormant,
+-                            count.eligibleResident, count.eligibleDormant, count.nearResident, count.nearDormant,
+-                            count.radiusResident, count.radiusDormant);
+-                    }
+-                    for (std::size_t rank = 0; rank < census.nearestCount; ++rank)
+-                    {
+-                        const auto& missing = census.nearest[rank];
+-                        const auto& ptr = mPs3ExteriorReferences[missing.index].mPtr;
+-                        const auto& refPosition = ptr.getRefData().getPosition();
+-                        char name[96] {};
+-                        const int written = std::snprintf(name, sizeof(name), "%s", ps3ReferenceIdText(ptr));
+-                        for (char& c : name)
+-                            if (c != '\0' && (static_cast<unsigned char>(c) <= 32 || c == '=')) c = '_';
+-                        std::printf("OPENMW_PS3_WP1348_NEAREST_DORMANT schema=1 rank=%llu index=%llu kind=%u "
+-                            "distance=%.3f x=%.3f y=%.3f z=%.3f id_truncated=%u id=%s\n",
+-                            static_cast<unsigned long long>(rank + 1), static_cast<unsigned long long>(missing.index),
+-                            static_cast<unsigned>(missing.kind), static_cast<double>(std::sqrt(missing.distanceSquared)),
+-                            static_cast<double>(refPosition.pos[0]), static_cast<double>(refPosition.pos[1]),
+-                            static_cast<double>(refPosition.pos[2]),
+-                            written < 0 || static_cast<std::size_t>(written) >= sizeof(name) ? 1U : 0U, name);
+-                    }
+-                    const struct mallinfo heapAfter = mallinfo();
+-                    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+-                        std::chrono::steady_clock::now() - observedAt).count();
+-                    std::printf("OPENMW_PS3_WP1348_COVERAGE_BOUNDARY schema=1 elapsed_us=%llu "
+-                        "allocated_before=%d allocated_after=%d observer_delta=%d policy_changed=1\n",
+-                        static_cast<unsigned long long>(elapsed), heapBefore.uordblks, heapAfter.uordblks,
+-                        heapAfter.uordblks - heapBefore.uordblks);
+-                    std::fflush(stdout);
++                    const auto model = getModel(reference.mPtr);
++                    if (!model.empty())
++                        reference.mPtr.getClass().insertObject(reference.mPtr, model,
++                            makeDirectNodeRotation(reference.mPtr), *mPhysics);
++                    addObject(reference.mPtr, mWorld, *mPhysics, mLowestPoint, false, mNavigator);
++                    updateObjectScale(reference.mPtr);
++                    reference.mVisualOnly = false;
++                    ++promoted;
+                 }
+-                const bool retirementPending = std::any_of(mPs3ExteriorReferences.begin(),
+-                    mPs3ExteriorReferences.end(), [&](const Ps3ExteriorReferenceResidency& reference) {
+-                        return reference.mResident && mActiveCells.contains(reference.mCell)
+-                            && distanceSquared(reference.mPtr) > retirementRadius * retirementRadius;
+-                    });
+-                if (!wideSeydaNeenSettling && !stationaryLocalSettling
+-                    && !cameraViewRebalance && !stationaryNearOnly && !stationaryLocalCandidate
+-                    && !retirementPending)
++                else if (visualOnly)
+                 {
+-                    reportPs3ExteriorTransition("stationary_complete", residents,
+-                        static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+-                    mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds
+-                        - OpenMWPS3::World::ExteriorStreamingRetry::BlockedSeconds;
+-                    // Consume this movement wake even when no references need work.
+-                    mPs3ExteriorResidencyLastPosition = position;
+-                    return;
++                    addObject(reference.mPtr, mWorld, mPagedRefs, *mPhysics, mRendering, true);
++                    updateObjectScale(reference.mPtr);
++                    reference.mResident = true;
++                    reference.mVisualOnly = true;
++                    ++activated;
+                 }
+-                if (stationaryLocalSettling)
++                else
+                 {
+-                    static bool stationaryLocalSettlingLogged = false;
+-                    if (!stationaryLocalSettlingLogged)
+-                    {
+-                        stationaryLocalSettlingLogged = true;
+-                        std::printf(
+-                            "OPENMW_PS3_WP1114_STATIONARY_LOCAL_SETTLING "
+-                            "schema=1 release_default=1 resident_target=96 "
+-                            "activation_radius=2048 activation_budget=8 "
+-                            "movement_gate_bypassed=1 memory_floor=8388608 "
+-                            "post_chargen_resume=1\n");
+-                        std::fflush(stdout);
+-                    }
++                    addObjectToScene(reference.mPtr);
++                    if (reference.mResident) ++activated;
+                 }
+-            }
+-        }
+-        mPs3ExteriorResidencyElapsed = 0.0F;
++                if (reference.mResident)
++                {
++                    reference.mRetry.reset();
++                    if (auto* node = reference.mPtr.getRefData().getBaseNode())
++                        reference.mBoundsRadius = std::clamp(node->getBound().radius(), 0.f, 4096.f);
++                }
++                else reference.mRetry.failed();
++            }
++            catch (const std::exception& e)
++            {
++                Log(Debug::Error) << "PS3 exterior insertion failed for " << reference.mPtr.getCellRef().getRefId()
++                    << ": " << e.what();
++                removeObjectFromScene(reference.mPtr);
++                reference.mRetry.failed();
++            }
++            const auto allocationAfter = mallinfo().uordblks;
++            static unsigned costlyAllocations = 0;
++            if (allocationAfter > allocationBefore + 65536 && costlyAllocations < 64)
++            {
++                ++costlyAllocations;
++                const auto model = getModel(reference.mPtr);
++                std::printf("OPENMW_PS3_WP1444_INSERT_COST sample=%u model=[%s] type=%u visual=%u promotion=%u delta=%lld allocated=%llu\n",
++                    costlyAllocations, model.value().c_str(), static_cast<unsigned>(reference.mPtr.getType()),
++                    unsigned(visualOnly), unsigned(candidate.promotion),
++                    static_cast<long long>(allocationAfter) - static_cast<long long>(allocationBefore),
++                    static_cast<unsigned long long>(allocationAfter));
++            }
++            const auto microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
++                std::chrono::steady_clock::now() - started).count();
++            if (attempted >= Policy::MaximumBatch || microseconds >= Policy::WorkMicroseconds) break;
++        }
++        if (activated || retired || promoted || demoted || blocked)
++        {
++            unsigned residents = 0, visual = 0, visiblePending = 0;
++            float nearestPending = loadRadius + 1.f;
++            for (const auto& ref : mPs3ExteriorReferences)
++            {
++                residents += ref.mResident; visual += ref.mResident && ref.mVisualOnly;
++                if (!ref.mResident && mActiveCells.contains(ref.mCell)
++                    && !ref.mPtr.mRef->isDeleted() && ref.mPtr.getRefData().isEnabled())
++                {
++                    const float d = edgeDistance(ref);
++                    visiblePending += d <= requested;
++                    nearestPending = std::min(nearestPending, d);
++                }
++            }
++            const auto heap = heapBackend.sample();
++            std::printf("OPENMW_PS3_WP1444_TRAVERSAL schema=1 requested=%.0f load=%.0f retire=%.0f "
++                "residents=%u visual=%u registered=%llu activated=%u promoted=%u demoted=%u retired=%u "
++                "pending=%u blocked=%u visible_pending=%u nearest_pending=%.0f kernel=%u "
++                "heap_free=%llu heap_credit=%llu x=%.3f y=%.3f\n",
++                double(requested), double(loadRadius), double(retireRadius), residents, visual,
++                static_cast<unsigned long long>(mPs3ExteriorReferences.size()), activated, promoted, demoted, retired,
++                pending, unsigned(blocked), visiblePending, double(nearestPending), heap.kernelFree,
++                static_cast<unsigned long long>(heap.free),
++                static_cast<unsigned long long>(Policy::reusable(heap)), double(position.x()), double(position.y()));
++        }
+         mPs3ExteriorResidencyLastPosition = position;
+         mPs3ExteriorResidencyPositionInitialized = true;
+-
+-        unsigned int retired = 0;
+-        unsigned int cameraViewRetired = 0;
+-        for (Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
+-        {
+-            if (!reference.mResident || !mActiveCells.contains(reference.mCell))
+-                continue;
+-            const float referenceDistanceSquared = distanceSquared(reference.mPtr);
+-            const bool extendedReference = wideHorizonVisibleScenery
+-                ? ps3ExteriorVisibleScenery(reference.mPtr)
+-                : (distantStructureTier
+-                    && ps3ExteriorVisibleScenery(reference.mPtr, true));
+-            const float referenceRetirementRadius = extendedReference
+-                ? retirementRadius : std::min(retirementRadius, ps3ExteriorReferenceRetirementRadius);
+-            const bool cameraViewRetirement = wideHorizonVisibleScenery
+-                && cameraViewRebalance
+-                && cameraViewRetired < ps3PopulatedExteriorActivationsPerUpdate
+-                && extendedReference
+-                && outsideCameraRetention(reference, referenceDistanceSquared);
+-            if (referenceDistanceSquared
+-                    <= referenceRetirementRadius * referenceRetirementRadius
+-                && !cameraViewRetirement)
+-                continue;
+-            std::printf(
+-                "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=retire id=%s "
+-                "distance=%.3f player_x=%.3f player_y=%.3f\n",
+-                ps3ReferenceIdText(reference.mPtr),
+-                static_cast<double>(std::sqrt(referenceDistanceSquared)),
+-                static_cast<double>(position.x()), static_cast<double>(position.y()));
+-            removeObjectFromScene(reference.mPtr);
+-            ++retired;
+-            cameraViewRetired += cameraViewRetirement ? 1U : 0U;
+-        }
+-        if (cameraViewRetired != 0)
+-        {
+-            std::printf(
+-                "OPENMW_PS3_WP1127_CAMERA_VISIBLE_FAR_REBALANCE "
+-                "schema=1 release_default=1 view_half_angle=0.75 "
+-                "retention_half_angle=1.0 camera_yaw=%.6f retired=%u "
+-                "near_radius=2048 far_radius=4096 activation_budget=8 "
+-                "memory_floor=8388608\n",
+-                static_cast<double>(cameraYaw), cameraViewRetired);
+-            std::fflush(stdout);
+-        }
+-
+-        std::size_t nativeGeometryResidents = 0;
+-        std::size_t nativeTextureResidents = 0;
+-        std::size_t unrefsFlushed = 0;
+-        int allocatorTrimResult = 0;
+-        const auto reclaimRetired = [&]()
+-        {
+-            unrefsFlushed += mRendering.flushUnrefQueueAndWait();
+-            // Preserve live template/image keys and shared states. Clearing all
+-            // keys reloads duplicates while visible instances retain originals.
+-            mRendering.getResourceSystem()->updateCache(mRendering.getReferenceTime());
+-            const auto nativeResources = OpenMWPS3::OSG::pruneNativeWorldResourceCache();
+-            nativeGeometryResidents += nativeResources.geometryResidents;
+-            nativeTextureResidents += nativeResources.textureResidents;
+-            allocatorTrimResult = malloc_trim(0);
+-            resourceSweepElapsed = 0.f;
+-        };
+-        if (retired != 0 || resourceSweepElapsed >= 0.5f)
+-            reclaimRetired();
+-
+-        struct ActivationCandidate
+-        {
+-            std::size_t index;
+-            float distanceSquared;
+-            bool nearMixedDetail;
+-            bool visibleScenery;
+-            bool cameraVisibleFar;
+-        };
+-        const auto candidateLess = [](const ActivationCandidate& left, const ActivationCandidate& right) {
+-            if (left.nearMixedDetail != right.nearMixedDetail) return left.nearMixedDetail;
+-            if (left.cameraVisibleFar != right.cameraVisibleFar) return left.cameraVisibleFar;
+-            return left.distanceSquared < right.distanceSquared;
+-        };
+-        OpenMWPS3::World::ExteriorCandidateQueue<ActivationCandidate, 8,
+-            decltype(candidateLess)> candidates(candidateLess);
+-        for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
+-        {
+-            const Ps3ExteriorReferenceResidency& reference = mPs3ExteriorReferences[index];
+-            if (reference.mResident || !reference.mRetry.ready() || !mActiveCells.contains(reference.mCell)
+-                || reference.mPtr.mRef->isDeleted()
+-                || !reference.mPtr.getRefData().isEnabled())
+-                continue;
+-            const float referenceDistanceSquared = distanceSquared(reference.mPtr);
+-            const bool nearMixedDetail = referenceDistanceSquared
+-                <= ps3ExteriorReferenceActivationRadius
+-                    * ps3ExteriorReferenceActivationRadius;
+-            const bool visibleScenery = ps3ExteriorVisibleScenery(reference.mPtr);
+-            if (eligibleActivation(reference, referenceDistanceSquared)
+-                && OpenMWPS3::World::stationaryCandidateAllowed(stationaryNearOnly, nearMixedDetail))
+-                candidates.push(
+-                    { index, referenceDistanceSquared, nearMixedDetail, visibleScenery,
+-                        cameraVisibleFar(reference, referenceDistanceSquared) });
+-        }
+-
+-        if (wideHorizonVisibleScenery)
+-        {
+-            static bool nearMixedDetailPriorityLogged = false;
+-            if (!nearMixedDetailPriorityLogged)
+-            {
+-                nearMixedDetailPriorityLogged = true;
+-                std::printf(
+-                    "OPENMW_PS3_WP1125_NEAR_MIXED_DETAIL_PRIORITY "
+-                    "schema=1 release_default=1 near_radius=2048 near_first=1 "
+-                    "far_visible_second=1 resident_target=160 activation_budget=8 "
+-                    "memory_floor=8388608 terrain_radius=1\n");
+-                std::fflush(stdout);
+-            }
+-        }
+-
+-        unsigned int activated = 0;
+-        bool memoryBlocked = false;
+-        std::uint32_t availableBeforeActivation = 0;
+-        const bool populatedExterior = ps3PopulatedExteriorEnabled();
+-        const unsigned int activationBudget = populatedExterior
+-            ? ps3PopulatedExteriorActivationsPerUpdate
+-            : ps3ExteriorActivationsPerUpdate;
+-        Ps3ExteriorHeapBackend heapBackend;
+-        OpenMWPS3::World::ExteriorHeapBudget<Ps3ExteriorHeapBackend> heapBudget(heapBackend);
+-        unsigned int heapAdmitted = 0;
+-        unsigned int pressureRetired = 0;
+-        using Streaming = OpenMWPS3::World::ExteriorStreamingPolicy;
+-        const auto batchStarted = std::chrono::steady_clock::now();
+-        for (const ActivationCandidate& candidate : candidates)
+-        {
+-            if (activated >= activationBudget)
+-                break;
+-            Ps3SceneInsertMemoryInfo memory {};
+-            const bool distantCandidate = candidate.distanceSquared
+-                > ps3ExteriorReferenceActivationRadius
+-                    * ps3ExteriorReferenceActivationRadius;
+-            const std::uint32_t activationMemoryFloor
+-                = distantStructureTier && distantCandidate
+-                ? ps3DistantStructureMemoryFloorBytes
+-                : ps3ExteriorActivationMemoryFloorBytes;
+-            const auto admission = ps3ExteriorRecovery().admit(activationMemoryFloor,
+-                [&]() {
+-                    const int result = queryPs3SceneInsertMemory(&memory);
+-                    return OpenMWPS3::World::ExteriorTransitionRecovery::Memory{ result, memory.available };
+-                },
+-                [&]() {
+-                    // The departing interior may still have deferred resources
+-                    // during grid construction. Retry their established cleanup
+-                    // once from the ordinary scene update, even with no retired
+-                    // exterior references. Never lower the admission reserve.
+-                    reportPs3ExteriorTransition("reclaim_begin", 0, 0, 0,
+-                        static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+-                    reclaimRetired();
+-                    reportPs3ExteriorTransition("reclaim_end", 0, 0, 0,
+-                        static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+-                });
+-            availableBeforeActivation = admission.after.available;
+-            bool admitted = admission.allowed;
+-            if (!admitted && !distantCandidate)
+-            {
+-                admitted = heapBudget.admit(activationMemoryFloor);
+-                if (admitted)
+-                    ++heapAdmitted;
+-                else
+-                {
+-                    static unsigned int rejectedReports = 0;
+-                    if (rejectedReports++ < 16)
+-                        std::printf("OPENMW_PS3_WP1435_BUDGET_REJECT schema=1 reason=%u kernel=%u\n",
+-                            static_cast<unsigned int>(heapBudget.rejection()), availableBeforeActivation);
+-                }
+-            }
+-            if (!admitted && !distantCandidate && pressureRetired == 0)
+-            {
+-                // Reuse the resident budget for the closest missing reference.
+-                // Do not remove actors, the tutorial collision skeleton, or
+-                // similarly near objects. Retired references remain registered.
+-                for (unsigned int count = 0; count < Streaming::ReplacementBatch; ++count)
+-                {
+-                    auto* farthest = static_cast<Ps3ExteriorReferenceResidency*>(nullptr);
+-                    float farthestSquared = 0.0F;
+-                    for (auto& resident : mPs3ExteriorReferences)
+-                    {
+-                        if (!resident.mResident || !mActiveCells.contains(resident.mCell))
+-                            continue;
+-                        const float d = distanceSquared(resident.mPtr);
+-                        if (d > farthestSquared && Streaming::canReplace(d, candidate.distanceSquared,
+-                            resident.mPtr.getClass().isActor(), ps3ExteriorCollisionSkeleton(resident.mPtr)))
+-                        {
+-                            farthest = &resident;
+-                            farthestSquared = d;
+-                        }
+-                    }
+-                    if (!farthest)
+-                        break;
+-                    std::printf("OPENMW_PS3_WP1435_STREAM_REPLACE schema=1 id=%s distance=%.3f "
+-                        "pending_distance=%.3f player_x=%.3f player_y=%.3f\n",
+-                        ps3ReferenceIdText(farthest->mPtr), static_cast<double>(std::sqrt(farthestSquared)),
+-                        static_cast<double>(std::sqrt(candidate.distanceSquared)),
+-                        static_cast<double>(position.x()), static_cast<double>(position.y()));
+-                    removeObjectFromScene(farthest->mPtr);
+-                    ++pressureRetired;
+-                    ++retired;
+-                }
+-                if (pressureRetired != 0)
+-                {
+-                    reclaimRetired();
+-                    // Same WP1433 memory floor; eviction never grants admission.
+-                    admitted = heapBudget.admit(activationMemoryFloor);
+-                    if (admitted)
+-                        ++heapAdmitted;
+-                    reportPs3ExteriorTransition("stream_replace", 0, pressureRetired,
+-                        admitted ? 1U : 0U, static_cast<unsigned int>(candidates.eligible()), activationMemoryFloor);
+-                }
+-            }
+-            if (!admitted)
+-            {
+-                memoryBlocked = true;
+-                break;
+-            }
+-            Ps3ExteriorReferenceResidency& reference
+-                = mPs3ExteriorReferences[candidate.index];
+-            addObjectToScene(reference.mPtr);
+-            if (!reference.mResident)
+-            {
+-                reference.mRetry.failed();
+-                const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+-                    std::chrono::steady_clock::now() - batchStarted).count();
+-                if (elapsed >= Streaming::BatchMicroseconds)
+-                    break;
+-                continue;
+-            }
+-            std::printf(
+-                "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=activate id=%s "
+-                "distance=%.3f player_x=%.3f player_y=%.3f available_before=%u "
+-                "visible_scenery=%u populated_exterior=%u\n",
+-                ps3ReferenceIdText(reference.mPtr),
+-                static_cast<double>(std::sqrt(candidate.distanceSquared)),
+-                static_cast<double>(position.x()), static_cast<double>(position.y()),
+-                availableBeforeActivation, candidate.visibleScenery ? 1U : 0U,
+-                populatedExterior ? 1U : 0U);
+-            ++activated;
+-            // Every object is admitted independently. Stop the batch between
+-            // insertions when the wall-clock budget or pressure cap is reached.
+-            const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+-                std::chrono::steady_clock::now() - batchStarted).count();
+-            if (Streaming::batchComplete(activated, heapAdmitted != 0, elapsed))
+-                break;
+-        }
+-        if (heapAdmitted != 0)
+-        {
+-            reportPs3ExteriorTransition("heap_budget", 0, 0, heapAdmitted,
+-                static_cast<unsigned int>(candidates.eligible()), ps3ExteriorActivationMemoryFloorBytes);
+-            std::printf("OPENMW_PS3_WP1435_BUDGET_ADMISSION schema=1 activated=%u "
+-                "heap_credit=%u kernel_minimum=%u batch_limit=%u player_x=%.3f player_y=%.3f\n",
+-                heapAdmitted, heapBudget.creditBytes(), heapBudget.KernelMinimum,
+-                Streaming::PressureBatch,
+-                static_cast<double>(position.x()), static_cast<double>(position.y()));
+-        }
+-
+-        mPs3ExteriorResidencyElapsed = OpenMWPS3::World::ExteriorStreamingRetry::elapsedAfter(
+-            memoryBlocked, activated, retired, ps3ExteriorResidencyUpdateSeconds);
+-        if (retired != 0 || activated != 0 || memoryBlocked)
+-        {
+-            unsigned int residents = 0;
+-            for (const Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
+-                residents += reference.mResident ? 1U : 0U;
+-            reportPs3ExteriorTransition(memoryBlocked ? "blocked" : "batch", residents,
+-                static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents, activated,
+-                static_cast<unsigned int>(candidates.eligible()), ps3ExteriorActivationMemoryFloorBytes);
+-            Ps3SceneInsertMemoryInfo memoryAfter {};
+-            const s32 memoryAfterResult = queryPs3SceneInsertMemory(&memoryAfter);
+-            // Bounded, observational census: kernel availability does not
+-            // include reusable blocks already owned by the libc allocator.
+-            static unsigned int heapCensusSamples = 0;
+-            static bool heapCensusBlocked = false;
+-            if (heapCensusSamples < 16
+-                && (activated != 0 || (memoryBlocked && !heapCensusBlocked)))
+-            {
+-                const struct mallinfo heap = mallinfo();
+-                ++heapCensusSamples;
+-                heapCensusBlocked = heapCensusBlocked || memoryBlocked;
+-                std::printf(
+-                    "OPENMW_PS3_WP1313_EXTERIOR_HEAP schema=1 sample=%u "
+-                    "residents=%u dormant=%u activated=%u blocked=%u "
+-                    "query_result=%d kernel_total=%u kernel_free=%u "
+-                    "arena=%d allocated=%d free=%d releasable=%d "
+-                    "mmap_bytes=%d mmap_regions=%d policy_changed=0\n",
+-                    heapCensusSamples, residents,
+-                    static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents,
+-                    activated, memoryBlocked ? 1U : 0U,
+-                    static_cast<int>(memoryAfterResult), memoryAfter.total, memoryAfter.available,
+-                    heap.arena, heap.uordblks, heap.fordblks, heap.keepcost,
+-                    heap.hblkhd, heap.hblks);
+-            }
+-            std::printf(
+-                "OPENMW_PS3_EXTERIOR_RESIDENCY_UPDATE schema=1 activation_radius=%.1f "
+-                "retirement_radius=%.1f activated=%u retired=%u residents=%u dormant=%u "
+-                "memory_blocked=%u before_activation_available=%u after_result=%d "
+-                "after_available=%u native_geometry_cleared=%u native_textures_cleared=%u "
+-                "unrefs_flushed=%u allocator_trim_result=%d player_x=%.3f player_y=%.3f\n",
+-                static_cast<double>(activationRadius),
+-                static_cast<double>(retirementRadius), activated, retired,
+-                residents, static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents,
+-                memoryBlocked ? 1U : 0U, availableBeforeActivation,
+-                static_cast<int>(memoryAfterResult), memoryAfter.available,
+-                static_cast<unsigned int>(nativeGeometryResidents),
+-                static_cast<unsigned int>(nativeTextureResidents),
+-                static_cast<unsigned int>(unrefsFlushed), allocatorTrimResult,
+-                static_cast<double>(position.x()), static_cast<double>(position.y()));
+-            std::fflush(stdout);
+-        }
++        if (blocked && activated == 0 && promoted == 0)
++            mPs3ExteriorResidencyElapsed = -.1f;
+     }
+ 
+     void Scene::setPs3ChargenWorldSuspended(bool suspended)
+@@ -1908,7 +1490,7 @@
+             int cellSize = ESM::getCellSize(worldspace);
+ #if defined(__PSL1GHT__)
+             const float loadingThreshold
+-                = ps3ExteriorActiveGridRadius == 0 ? 0.0F : mCellLoadingThreshold;
++                = ps3ExteriorActiveGridRadius == 0 ? 0.0F : std::min(mCellLoadingThreshold, 512.f);
+ #else
+             const float loadingThreshold = mCellLoadingThreshold;
+ #endif
+@@ -2792,9 +2374,24 @@
+         bool inserted = false;
+         try
+         {
+-            addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
++#if defined(__PSL1GHT__)
++            const bool visualOnly = std::any_of(mPs3ExteriorReferences.begin(), mPs3ExteriorReferences.end(),
++                [&](const Ps3ExteriorReferenceResidency& ref) { return ref.mPtr.mRef == ptr.mRef && ref.mVisualOnly; });
++            if (visualOnly)
++            {
++                const auto model = getModel(ptr);
++                if (!model.empty())
++                    ptr.getClass().insertObject(ptr, model, makeDirectNodeRotation(ptr), *mPhysics);
++            }
++            else
++#endif
++                addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator);
++#if defined(__PSL1GHT__)
++            updateObjectScale(ptr);
++#else
+             mWorld.scaleObject(ptr, ptr.getCellRef().getScale());
++#endif
+             inserted = true;
+         }
+         catch (std::exception& e)
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -115,6 +115,8 @@
+             Ptr mPtr;
+             bool mResident = false;
+             OpenMWPS3::World::ExteriorInsertRetry mRetry;
++            bool mVisualOnly = false;
++            float mBoundsRadius = 0.f;
+         };
+ 
+         int mHalfGridSize = 0;
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -1,6 +1,9 @@
+ #include "myguirendermanager.hpp"
+ 
+ #include <MyGUI_Timer.h>
++#include <algorithm>
++#include <chrono>
++#include <cstdio>
+ 
+ #include <osg/Drawable>
+ #include <osg/State>
+@@ -319,7 +322,39 @@
+ 
+     public:
+         OSGVertexBuffer();
+-        virtual ~OSGVertexBuffer() {}
++        virtual ~OSGVertexBuffer()
++        {
++#if defined(__PSL1GHT__)
++            std::erase(sBuffers, this);
++#endif
++        }
++#if defined(__PSL1GHT__)
++        static inline std::vector<OSGVertexBuffer*> sBuffers;
++        static inline std::size_t sReleasedBytes = 0;
++        static void reportStorage()
++        {
++            static auto next = std::chrono::steady_clock::now();
++            const auto now = std::chrono::steady_clock::now();
++            if (now < next) return;
++            next = now + std::chrono::seconds(10);
++            std::size_t bytes = 0, emptyBytes = 0, arrays = 0, required = 0;
++            for (const auto* buffer : sBuffers)
++            {
++                required += buffer->mNeedVertexCount * sizeof(MyGUI::Vertex);
++                for (const auto& array : buffer->mVertexArray)
++                    if (array)
++                    {
++                        ++arrays;
++                        bytes += array->capacity();
++                        if (!buffer->mNeedVertexCount) emptyBytes += array->capacity();
++                    }
++            }
++            std::printf("OPENMW_PS3_WP1444_UI_BUFFERS buffers=%llu arrays=%llu bytes=%llu required=%llu empty_bytes=%llu released=%llu\n",
++                static_cast<unsigned long long>(sBuffers.size()), static_cast<unsigned long long>(arrays),
++                static_cast<unsigned long long>(bytes), static_cast<unsigned long long>(required),
++                static_cast<unsigned long long>(emptyBytes), static_cast<unsigned long long>(sReleasedBytes));
++        }
++#endif
+ 
+         void markUsed();
+ 
+@@ -338,6 +373,9 @@
+         , mCurrentBuffer(0)
+         , mUsed(false)
+     {
++#if defined(__PSL1GHT__)
++        sBuffers.push_back(this);
++#endif
+     }
+ 
+     void OSGVertexBuffer::markUsed()
+@@ -351,6 +389,23 @@
+             return;
+ 
+         mNeedVertexCount = count;
++#if defined(__PSL1GHT__)
++        // MyGUI marks the RenderItem dirty when its last item is detached.
++        // A future attach calls lock() before drawing, so this empty storage
++        // need not survive closing a window. Existing frame batches retain
++        // their own ref_ptrs until they have finished rendering.
++        if (count == 0)
++        {
++            for (unsigned i = 0; i < sBufferCount; ++i)
++            {
++                if (mVertexArray[i]) sReleasedBytes += mVertexArray[i]->capacity();
++                mVertexArray[i] = nullptr;
++                mBuffer[i] = nullptr;
++            }
++            mCurrentBuffer = 0;
++            mUsed = false;
++        }
++#endif
+     }
+ 
+     size_t OSGVertexBuffer::getVertexCount() const
+@@ -360,6 +415,8 @@
+ 
+     MyGUI::Vertex* OSGVertexBuffer::lock()
+     {
++        if (mNeedVertexCount == 0)
++            return nullptr;
+         if (mUsed)
+         {
+             mCurrentBuffer = (mCurrentBuffer + 1) % sBufferCount;
+@@ -527,7 +584,12 @@
+         mInjectState = stateSet;
+     }
+ 
+-    void RenderManager::end() {}
++    void RenderManager::end()
++    {
++#if defined(__PSL1GHT__)
++        OSGVertexBuffer::reportStorage();
++#endif
++    }
+ 
+     void RenderManager::update()
+     {
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -1,6 +1,7 @@
+ #include "imagemanager.hpp"
+ 
+ #include <cassert>
++#include <osg/Stats>
+ #include <osgDB/Registry>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -225,6 +226,20 @@
+     void ImageManager::reportStats(unsigned int frameNumber, osg::Stats* stats) const
+     {
+         Resource::reportStats("Image", frameNumber, mCache->getStats(), *stats);
++#if defined(__PSL1GHT__)
++        std::size_t bytes = 0, unusedBytes = 0, unused = 0;
++        mCache->call([&](const auto&, osg::Object* object) {
++            if (const auto* image = dynamic_cast<const osg::Image*>(object))
++            {
++                const auto size = image->getTotalSizeInBytesIncludingMipmaps();
++                bytes += size;
++                if (image->referenceCount() == 1) { unusedBytes += size; ++unused; }
++            }
++        });
++        stats->setAttribute(frameNumber, "Image Bytes", static_cast<double>(bytes));
++        stats->setAttribute(frameNumber, "Image Unused Bytes", static_cast<double>(unusedBytes));
++        stats->setAttribute(frameNumber, "Image Unused", static_cast<double>(unused));
++#endif
+     }
+ 
+ }
+--- a/components/resource/resourcesystem.cpp
++++ b/components/resource/resourcesystem.cpp
+@@ -1,6 +1,10 @@
+ #include "resourcesystem.hpp"
+ 
+ #include <algorithm>
++#include <chrono>
++#include <cstdio>
++#include <malloc.h>
++#include <osg/Stats>
+ 
+ #include "animblendrulesmanager.hpp"
+ #include "bgsmfilemanager.hpp"
+@@ -100,9 +104,39 @@
+ 
+     void ResourceSystem::updateCache(double referenceTime)
+     {
++#if defined(__PSL1GHT__)
++        // Wall time also exposes a stuck/reset reference clock. This census does
++        // not clear live keys or alter cache lifetimes.
++        static auto next = std::chrono::steady_clock::now();
++        const auto now = std::chrono::steady_clock::now();
++        const bool census = now >= next;
++        if (census) next = now + std::chrono::seconds(10);
++        osg::ref_ptr<osg::Stats> stats = census ? new osg::Stats("PS3 resource census") : nullptr;
++        unsigned index = 0;
++        for (auto* manager : mResourceManagers)
++        {
++            const auto before = census ? mallinfo().uordblks : 0;
++            manager->updateCache(referenceTime);
++            if (census)
++            {
++                const auto heap = mallinfo();
++                std::printf("OPENMW_PS3_WP1444_CACHE manager=%u time=%.3f allocated=%llu free=%llu delta=%lld\n",
++                    index, referenceTime, static_cast<unsigned long long>(heap.uordblks),
++                    static_cast<unsigned long long>(heap.fordblks),
++                    static_cast<long long>(heap.uordblks) - static_cast<long long>(before));
++                manager->reportStats(0, stats);
++            }
++            ++index;
++        }
++        if (census)
++            for (const auto& [key, value] : stats->getAttributeMap(0))
++                std::printf("OPENMW_PS3_WP1444_CACHE_STAT time=%.3f key=[%s] value=%.0f\n",
++                    referenceTime, key.c_str(), value);
++#else
+         for (std::vector<BaseResourceManager*>::iterator it = mResourceManagers.begin(); it != mResourceManagers.end();
+              ++it)
+             (*it)->updateCache(referenceTime);
++#endif
+     }
+ 
+     void ResourceSystem::clearCache()
+--- a/components/vfs/filesystemarchive.cpp
++++ b/components/vfs/filesystemarchive.cpp
+@@ -140,7 +140,11 @@
+     // ----------------------------------------------------------------------------------
+ 
+     FileSystemArchiveFile::FileSystemArchiveFile(const std::filesystem::path& path)
++#if defined(__PSL1GHT__)
++        : mPath(path.native())
++#else
+         : mPath(path)
++#endif
+     {
+     }
+ 
+@@ -156,7 +160,11 @@
+ 
+     std::string FileSystemArchiveFile::getStem() const
+     {
++#if defined(__PSL1GHT__)
++        return Files::pathToUnicodeString(std::filesystem::path(mPath).stem());
++#else
+         return Files::pathToUnicodeString(mPath.stem());
++#endif
+     }
+ 
+ }
+--- a/components/vfs/filesystemarchive.hpp
++++ b/components/vfs/filesystemarchive.hpp
+@@ -22,7 +22,14 @@
+         std::string getStem() const override;
+ 
+     private:
++#if defined(__PSL1GHT__)
++        // Keep the native spelling, without libstdc++'s separately allocated
++        // parsed components for each indexed loose asset. Construct a path
++        // only while opening/statting the individual file.
++        std::filesystem::path::string_type mPath;
++#else
+         std::filesystem::path mPath;
++#endif
+     };
+ 
+     class FileSystemArchive : public Archive
+--- a/platform/ps3/osg/OsgMyGuiBridge.cpp
++++ b/platform/ps3/osg/OsgMyGuiBridge.cpp
+@@ -37,7 +37,10 @@
+         constexpr std::uint16_t CursorTextureHeight = 24;
+         constexpr float CursorWidthAt720p = 24.f;
+         constexpr float CursorHeightAt720p = 36.f;
+-        constexpr std::size_t RetainedTextureStagingBytes = 256U * 1024U;
++        // The installed loading artwork is 512x512. Releasing its 1 MiB
++        // upload workspace after each frame fragments the arena and can make
++        // an ordinary reload fail despite ample aggregate free memory.
++        constexpr std::size_t RetainedTextureStagingBytes = 512U * 512U * sizeof(std::uint32_t);
+ 
+         bool cursorInterior(int x, int y)
+         {
+@@ -402,9 +405,9 @@
+         {
+             std::fprintf(stderr,
+                 "OPENMW_PS3_UI_STAGING_OOM kind=texture width=%u height=%u "
+-                "requested_bytes=%zu capacity_bytes=%zu\n",
+-                plan.width, plan.height, plan.nativeBytes,
+-                mStagedPixels.capacity() * sizeof(std::uint32_t));
++                "requested_bytes=%llu capacity_bytes=%llu\n",
++                plan.width, plan.height, static_cast<unsigned long long>(plan.nativeBytes),
++                static_cast<unsigned long long>(mStagedPixels.capacity() * sizeof(std::uint32_t)));
+             reject(NativeUiSubmitStatus::StagingAllocationFailed);
+             return false;
+         }
+--- a/platform/ps3/osg/OsgNativeResourceSink.cpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <chrono>
+ #include <cstdio>
+ #include <cstring>
+ #include <limits>
+@@ -3552,6 +3553,35 @@
+     {
+         Renderer::RenderWorkScope wp1336Scope(Renderer::RenderWorkKind::ResourceEmit);
+         ++mStats.drawsVisited;
++#if defined(__PSL1GHT__)
++        // Sample each material route, with a bounded clock query rate. These
++        // counters distinguish scene residency from resources actually uploaded
++        // and submitted; a full streaming queue alone cannot establish drawing.
++        static auto censusNow = std::chrono::steady_clock::now();
++        static std::array<std::chrono::steady_clock::time_point, 5> censusNext{};
++        if ((mStats.drawsVisited & 255U) == 1U)
++            censusNow = std::chrono::steady_clock::now();
++        const std::size_t censusRoute = draw.simpleWater ? 4U
++            : static_cast<std::size_t>(draw.environmentRoute);
++        if (censusRoute < censusNext.size() && censusNow >= censusNext[censusRoute])
++        {
++            censusNext[censusRoute] = censusNow + std::chrono::seconds(10);
++            std::printf("OPENMW_PS3_WP1444_RENDER_CACHE route=%u visited=%u submitted=%u skipped=%u "
++                "geometry=%u geometry_uploads=%u geometry_evictions=%u geometry_bytes=%llu "
++                "textures=%u texture_uploads=%u texture_evictions=%u texture_bytes=%llu "
++                "resource_status=%u backend_reject=%u fog_start=%.3f fog_scale=%.9g "
++                "fog_rgb=%.6f,%.6f,%.6f\n",
++                unsigned(censusRoute), mStats.drawsVisited, mStats.drawsSubmitted, mStats.drawsSkipped,
++                mStats.geometryResidents, mStats.geometryUploads, mStats.geometryCapacityEvictions,
++                static_cast<unsigned long long>(mStats.residentGeometryBytes),
++                mStats.textureResidents, mStats.textureUploads, mStats.textureCapacityEvictions,
++                static_cast<unsigned long long>(mStats.residentTextureBytes),
++                unsigned(mLastResourceStatus), unsigned(mBackend.lastRejectReason()),
++                double(draw.frameState.fogStart), double(draw.frameState.fogScale),
++                double(draw.frameState.fogColor[0]), double(draw.frameState.fogColor[1]),
++                double(draw.frameState.fogColor[2]));
++        }
++#endif
+         switch (draw.environmentRoute)
+         {
+             case EnvironmentRouteCategory::Sky:
+@@ -5204,8 +5234,18 @@
+                 destination = &entry;
+                 break;
+             }
+-            if (!entry.geometry.valid() && destination == nullptr)
+-                destination = &entry;
++            if (!entry.geometry.valid())
++            {
++                if (entry.handle != InvalidNativeResource)
++                {
++                    mBackend.releaseGeometry(entry.handle);
++                    mStats.residentGeometryBytes -= std::min(mStats.residentGeometryBytes, entry.nativeBytes);
++                    --mStats.geometryResidents;
++                    ++mStats.geometryInvalidations;
++                    entry = {};
++                }
++                if (destination == nullptr) destination = &entry;
++            }
+         }
+         if (destination == nullptr && mGeometryScanLength < mGeometry.size())
+         {
+--- a/platform/ps3/osg/OsgNativeResourceSink.hpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.hpp
+@@ -182,12 +182,12 @@
+     private:
+         struct GeometryEntry
+         {
+-            osg::ref_ptr<const osg::Geometry> geometry;
+-            osg::ref_ptr<const osg::PrimitiveSet> primitives;
+-            osg::ref_ptr<const osg::Array> positions;
+-            osg::ref_ptr<const osg::Array> normals;
+-            osg::ref_ptr<const osg::Array> texCoords;
+-            osg::ref_ptr<const osg::Array> colors;
++            osg::observer_ptr<const osg::Geometry> geometry;
++            osg::observer_ptr<const osg::PrimitiveSet> primitives;
++            osg::observer_ptr<const osg::Array> positions;
++            osg::observer_ptr<const osg::Array> normals;
++            osg::observer_ptr<const osg::Array> texCoords;
++            osg::observer_ptr<const osg::Array> colors;
+             NativeResourceHandle handle = InvalidNativeResource;
+             std::size_t nativeBytes = 0;
+             std::array<std::uint32_t, 5> modifiedCounts {};
+--- a/platform/ps3/rsx/RsxNativeWorldBackend.hpp
++++ b/platform/ps3/rsx/RsxNativeWorldBackend.hpp
+@@ -114,12 +114,11 @@
+     class RsxNativeWorldBackend final : public Renderer::NativeResourceBackend
+     {
+     public:
+-        static constexpr std::size_t MaxGeometryResources = 1089;
+-        // The corrected nearby view thrashes 127 world slots while using less
+-        // than 3 MiB. Allow 255 world entries without changing byte budgets or
+-        // taking the fixed UI reservation; retirement accounting still bounds
+-        // live plus in-flight texture allocations.
+-        static constexpr std::size_t MaxTextureResources = 385;
++        static constexpr std::size_t MaxGeometryResources = 1665;
++        // The 6,144-unit traversal exceeds the old entry tables while using
++        // less than 5 MiB of texture data. Keep 1,024 world geometries and 512
++        // world textures, without changing byte budgets or fixed UI reservations.
++        static constexpr std::size_t MaxTextureResources = 642;
+         // MyGUI owns bounded fixed-UI caches in the same backend. Keep those
+         // slots plus the explicit cursor geometry/texture available even when
+         // a newly streamed world fills its cache. The texture reservation also
+--- a/platform/ps3/world/ExteriorTraversal.hpp
++++ b/platform/ps3/world/ExteriorTraversal.hpp
+@@ -0,0 +1,65 @@
++#pragma once
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++
++#include "ExteriorHeapBudget.hpp"
++#include "HeapGrowthGuard.hpp"
++
++namespace OpenMWPS3::World
++{
++    // One persisted distance drives visibility and preparation. The preparation
++    // band lies beyond the visible fog endpoint; retirement has separate hysteresis.
++    struct ExteriorTraversal
++    {
++        static constexpr float Minimum = 2048.f;
++        static constexpr float Maximum = 6144.f;
++        static constexpr float PhysicsRadius = 2048.f;
++        static constexpr float PhysicsRetirement = 2816.f;
++        static constexpr float Preparation = 768.f;
++        static constexpr float Retirement = 768.f;
++        static constexpr float SweepSeconds = .25f;
++        static constexpr std::int64_t WorkMicroseconds = 4000;
++        static constexpr unsigned MaximumBatch = 12;
++        static constexpr std::uint32_t SystemReserve = HeapGrowthGuard::Reserve;
++
++        static float distance(float requested)
++        {
++            return std::isfinite(requested) ? std::clamp(requested, Minimum, Maximum) : 4096.f;
++        }
++        static float loadRadius(float requested) { return distance(requested) + Preparation; }
++        static float retireRadius(float requested) { return loadRadius(requested) + Retirement; }
++        static void fog(float requested, float& start, float& end)
++        {
++            const float limit = distance(requested);
++            // Preserve weather/underwater semantics; exterior fair-weather fog
++            // finishes at the actual selected visibility, not the old 1,229-unit cap.
++            end = std::isfinite(end) && end > 0.f ? std::min(end, limit) : limit;
++            start = std::isfinite(start) ? std::clamp(start, 0.f, end * .65f) : 0.f;
++        }
++        static std::uint64_t reusable(const ExteriorHeapSnapshot& heap)
++        {
++            if (heap.query != 0 || heap.arena > 256ULL * 1024 * 1024 || heap.free > heap.arena)
++                return 0;
++            // Count reusable malloc blocks once, alongside kernel pages. A
++            // percentage discount makes an unchanged amount of free memory
++            // appear to shrink permanently after the allocator grows its arena.
++            // This is an aggregate budget, not a contiguous-allocation promise:
++            // failed real insertions keep their bounded retry path. The 2 MiB
++            // kernel floor and 8/12 MiB aggregate reserves remain independent.
++            return std::min<std::uint64_t>(heap.free, 12ULL * 1024 * 1024);
++        }
++        static bool admit(const ExteriorHeapSnapshot& heap, bool preparingOnly)
++        {
++            // Arena growth can leave fewer than 4 MiB of unmapped pages even
++            // after unloading frees more than 10 MiB inside malloc. Preserve
++            // system pages, but admit reuse against the same aggregate budget.
++            if (heap.query != 0 || heap.kernelFree < SystemReserve
++                || heap.arena > 256ULL * 1024 * 1024 || heap.free > heap.arena)
++                return false;
++            const std::uint64_t reserve = (preparingOnly ? 12ULL : 8ULL) * 1024 * 1024;
++            return heap.kernelFree + reusable(heap) >= reserve;
++        }
++    };
++}
+--- a/platform/ps3/world/HeapGrowthGuard.cpp
++++ b/platform/ps3/world/HeapGrowthGuard.cpp
+@@ -0,0 +1,33 @@
++#include "HeapGrowthGuard.hpp"
++
++#include <sys/reent.h>
++#include <sys/errno.h>
++#include <sys/types.h>
++#include <ppu-lv2.h>
++
++extern "C" caddr_t __real___librt_sbrk_r(struct _reent*, ptrdiff_t);
++
++namespace
++{
++    struct MemoryInfo { std::uint32_t total, available; };
++    s32 queryMemory(MemoryInfo* memory)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(memory));
++        return_to_user_prog(s32);
++    }
++}
++
++extern "C" caddr_t __wrap___librt_sbrk_r(struct _reent* reent, ptrdiff_t increment)
++{
++    if (increment > 0)
++    {
++        MemoryInfo memory{};
++        const int query = queryMemory(&memory);
++        if (!OpenMWPS3::World::HeapGrowthGuard::allow(query, memory.available, increment))
++        {
++            reent->_errno = ENOMEM;
++            return reinterpret_cast<caddr_t>(-1);
++        }
++    }
++    return __real___librt_sbrk_r(reent, increment);
++}
+--- a/platform/ps3/world/HeapGrowthGuard.hpp
++++ b/platform/ps3/world/HeapGrowthGuard.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++
++#include <cstdint>
++#include <limits>
++
++namespace OpenMWPS3::World
++{
++    // Match WP962's 128 KiB regions. Heap reuse never calls sbrk; guard only
++    // growth, leaving system pages available for I/O and other LV2 users.
++    struct HeapGrowthGuard
++    {
++        static constexpr std::uint64_t Region = 128U * 1024;
++        static constexpr std::uint64_t Reserve = 2U * 1024 * 1024;
++
++        static bool allow(int query, std::uint32_t available, std::int64_t increment)
++        {
++            if (increment <= 0) return true;
++            const auto bytes = static_cast<std::uint64_t>(increment);
++            const auto rounded = ((bytes + Region - 1) / Region) * Region;
++            return query == 0 && available >= Reserve && rounded <= available - Reserve;
++        }
++    };
++}

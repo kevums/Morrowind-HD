@@ -1,0 +1,17 @@
+diff --git a/components/debug/debugging.cpp b/components/debug/debugging.cpp
+--- a/components/debug/debugging.cpp
++++ b/components/debug/debugging.cpp
+@@ -473,8 +473,13 @@ namespace Debug
+                 Crash::CrashCatcher crashy(argc, argv, dumpDirectory, crashDumpName, freezeDumpName);
+ #else
+                 const std::string crashLogName = Misc::StringUtils::lowerCase(appName) + "-crash.log";
+                 // install the crash handler as soon as possible.
++#if defined(__PPU__)
++                crashCatcherInstall(
++                    argc, argv, std::filesystem::path("/dev_hdd0/tmp") / crashLogName);
++#else
+                 crashCatcherInstall(argc, argv, std::filesystem::temp_directory_path() / crashLogName);
++#endif
+ #endif
+                 ret = innerApplication(argc, argv);
+             }

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1123",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1122-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1123-clear-background-probe.json"
+      ],
+      "progress": "A clear-only A/B traverses the real single-player route and proves that the exact pale open-marsh band is exposed camera clear while preserving nearby native-world output.",
+      "gap": "Complete single-player world continuity, the expected desktop-reference coverage, and physical PS3 behavior remain open."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1122-extended-terrain-ring.json",
+        "reports/renderer/wp1123-clear-background-probe.json"
+      ],
+      "progress": "The exact weather-colored horizon is classified as camera clear rather than fogged terrain or atmosphere geometry; widening the LAND ring remains rejected.",
+      "gap": "Compare an equivalent desktop OpenMW view and then trace whichever expected opaque world or sky submission is absent from the PS3 path."
+    }
+  ],
+  "resource_result": {
+    "control_minimum_available_bytes": 14589952,
+    "probe_minimum_available_bytes": 14852096,
+    "probe_delta_bytes": 262144,
+    "control_simulation_fps_average": 39.85533928571427,
+    "probe_simulation_fps_average": 41.72327586206895,
+    "cell_enomem_events": 0,
+    "std_bad_alloc_events": 0,
+    "diagnostic_clear_color_promoted": false
+  },
+  "pixel_classification": {
+    "cloudy_day_fog_rgb": [245, 235, 224],
+    "control_exact_fog_pixels": 112303,
+    "probe_exact_fog_pixels": 0,
+    "probe_exact_magenta_pixels": 112524,
+    "control_fog_rows": [312, 425],
+    "probe_magenta_rows": [312, 425],
+    "pale_horizon_clear_buffer_owned": true,
+    "pale_horizon_fogged_geometry_owned": false,
+    "pale_horizon_atmosphere_geometry_owned": false,
+    "missing_opaque_coverage_root_cause_proven": false
+  },
+  "compile_classification": {
+    "cold_compile_evidence": "reports/runtime/wp1123-base-morrowind-clear-background-probe-v1-rpcs3-0001",
+    "accepted_evidence": "reports/runtime/wp1123-base-morrowind-clear-background-probe-v1-rpcs3-0002",
+    "accepted_run_llvm_compilation_observed": false,
+    "game_regression_claimed": false
+  },
+  "next_independently_testable_gap": "Capture an equivalent desktop OpenMW open-marsh reference and determine whether the clear band is expected or which opaque world or sky coverage is missing only on PS3.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

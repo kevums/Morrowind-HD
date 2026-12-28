@@ -1,0 +1,22 @@
+{
+  "work_package": "WP-1430",
+  "user_requested_manual_hardware_test": true,
+  "emulator_elapsed_seconds": 12.812,
+  "emulator_exit_code": 0,
+  "route_completed": false,
+  "new_hardware_package_created": false,
+  "engine_changed": false,
+  "checks": {
+    "emulator_stopped": true,
+    "active_profile_restored": true,
+    "main_config_restored": true,
+    "title_junction_removed": true,
+    "test_profile_removed": true,
+    "lease_free": true
+  },
+  "helper_tail": [
+    "WP1390_VGAMEPAD_READY user_index=1",
+    "WP1390_VGAMEPAD_DONE bootstrap=0 commands=0 captured=0 finished=0"
+  ],
+  "correction": "v1 compared restored outer-wrapper settings against the inner runner input after display normalization. Current config SHA3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93 normalizes to afb841f00e1d4e8548342c55f06f36320b534fd0b6fc9de328e68d8ddfddd6af using only the wrapper display fields, exactly matching the verified base input. No config rewrite was needed. No helper/runner/emulator processes remain."
+}

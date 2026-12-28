@@ -1,0 +1,258 @@
+diff --git a/components/lua/yamlloader.cpp b/components/lua/yamlloader.cpp
+--- a/components/lua/yamlloader.cpp
++++ b/components/lua/yamlloader.cpp
+@@ -203,7 +203,7 @@ namespace LuaUtil
+                 case ScalarType::String:
+                     return sol::make_object<std::string>(lua, value);
+                 case ScalarType::NotNumber:
+-                    return sol::make_object<double>(lua, std::nan(""));
++                    return sol::make_object<double>(lua, std::numeric_limits<double>::quiet_NaN());
+                 case ScalarType::Infinity:
+                 {
+                     if (!value.empty() && value[0] == '-')
+diff --git a/components/settings/sanitizerimpl.cpp b/components/settings/sanitizerimpl.cpp
+--- a/components/settings/sanitizerimpl.cpp
++++ b/components/settings/sanitizerimpl.cpp
+@@ -15,6 +15,21 @@ namespace Settings
+ {
+     namespace
+     {
++        template <class T>
++        T nextAfter(T from, T to)
++        {
++#if defined(__PSL1GHT__)
++            if constexpr (std::is_same_v<T, float>)
++                return __builtin_nextafterf(from, to);
++            else if constexpr (std::is_same_v<T, long double>)
++                return __builtin_nextafterl(from, to);
++            else
++                return __builtin_nextafter(from, to);
++#else
++            return std::nextafter(from, to);
++#endif
++        }
++
+         template <class T>
+         struct Max final : Sanitizer<T>
+         {
+@@ -37,7 +52,7 @@ namespace Settings
+             T mMax;
+ 
+             explicit MaxStrict(const T& max)
+-                : mMax(std::nextafter(max, std::numeric_limits<T>::max()))
++                : mMax(nextAfter(max, std::numeric_limits<T>::max()))
+             {
+             }
+ 
+@@ -50,9 +65,9 @@ namespace Settings
+             osg::Vec3f mMax;
+ 
+             explicit MaxStrict(const osg::Vec3f& max)
+-                : mMax(std::nextafter(max.x(), std::numeric_limits<float>::max()),
+-                    std::nextafter(max.y(), std::numeric_limits<float>::max()),
+-                    std::nextafter(max.z(), std::numeric_limits<float>::max()))
++                : mMax(nextAfter(max.x(), std::numeric_limits<float>::max()),
++                    nextAfter(max.y(), std::numeric_limits<float>::max()),
++                    nextAfter(max.z(), std::numeric_limits<float>::max()))
+             {
+             }
+ 
+@@ -82,7 +97,7 @@ namespace Settings
+         auto getPrev(const T& value) -> std::enable_if_t<std::is_floating_point_v<T>, T>
+         {
+             assert(value > -std::numeric_limits<T>::max());
+-            return std::nextafter(value, -std::numeric_limits<T>::max());
++            return nextAfter(value, -std::numeric_limits<T>::max());
+         }
+ 
+         template <class T>
+diff --git a/components/files/fixedpath.hpp b/components/files/fixedpath.hpp
+--- a/components/files/fixedpath.hpp
++++ b/components/files/fixedpath.hpp
+@@ -6,7 +6,13 @@
+ #include <string>
+ #include <vector>
+ 
+-#if defined(__linux__) || defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__OpenBSD__)
++#if defined(__PSL1GHT__)
++#include <components/files/ps3path.hpp>
++namespace Files
++{
++    typedef Ps3Path TargetPathType;
++}
++#elif defined(__linux__) || defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__OpenBSD__)
+ #ifndef ANDROID
+ #include <components/files/linuxpath.hpp>
+ namespace Files
+diff --git a/components/files/ps3path.hpp b/components/files/ps3path.hpp
+new file mode 100644
+--- /dev/null
++++ b/components/files/ps3path.hpp
+@@ -0,0 +1,63 @@
++#ifndef COMPONENTS_FILES_PS3PATH_H
++#define COMPONENTS_FILES_PS3PATH_H
++
++#if defined(__PSL1GHT__)
++
++#include <filesystem>
++#include <string>
++#include <vector>
++
++namespace Files
++{
++    struct Ps3Path
++    {
++        explicit Ps3Path(const std::string& applicationName)
++            : mName(applicationName)
++        {
++        }
++
++        std::filesystem::path getUserConfigPath() const
++        {
++            return root() / "config" / mName;
++        }
++
++        std::filesystem::path getUserDataPath() const
++        {
++            return root() / "userdata" / mName;
++        }
++
++        std::filesystem::path getGlobalConfigPath() const
++        {
++            return std::filesystem::path(GLOBAL_CONFIG_PATH) / mName;
++        }
++
++        std::filesystem::path getLocalPath() const { return root(); }
++
++        std::filesystem::path getGlobalDataPath() const
++        {
++            return std::filesystem::path(GLOBAL_DATA_PATH) / mName;
++        }
++
++        std::filesystem::path getCachePath() const
++        {
++            return root() / "cache" / mName;
++        }
++
++        std::vector<std::filesystem::path> getInstallPaths() const
++        {
++            return { root() };
++        }
++
++    private:
++        static std::filesystem::path root()
++        {
++            return "USRDIR";
++        }
++
++        std::string mName;
++    };
++}
++
++#endif
++
++#endif
+diff --git a/components/sceneutil/navmesh.cpp b/components/sceneutil/navmesh.cpp
+--- a/components/sceneutil/navmesh.cpp
++++ b/components/sceneutil/navmesh.cpp
+@@ -123,7 +123,11 @@ namespace
+ 
+     int getRgbaComponent(float v, int base)
+     {
++#if defined(__PSL1GHT__)
++        return static_cast<int>(__builtin_roundf(v * base));
++#else
+         return static_cast<int>(std::round(v * base));
++#endif
+     }
+ 
+     unsigned heatToColor(float heat, int alpha)
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -295,6 +295,60 @@ if (OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         endif()
+     endforeach()
+     set(OPENMW_PLATFORM_RENDER_LIBRARIES "")
++
++    set(_openmw_ps3_gthread_include_dir
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/toolchain")
++    set(_openmw_ps3_bullet_memory_include_dir
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/bullet-memory/include")
++    set(_openmw_ps3_lua_cxx_limits_header
++        "${OPENMW_PS3_OVERLAY_ROOT}/overlays/lua-5.4.8/lua-ps3-cxx-limits.hpp")
++    foreach(_required_dir IN ITEMS
++        "${_openmw_ps3_gthread_include_dir}"
++        "${_openmw_ps3_bullet_memory_include_dir}"
++        "${OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR}"
++        "${PSL1GHT_ROOT}/ppu/include"
++        "${OPENMW_PS3_ICU_I18N_INCLUDE_DIR}"
++        "${OPENMW_PS3_KHRONOS_INCLUDE_DIR}")
++        if(NOT IS_DIRECTORY "${_required_dir}")
++            message(FATAL_ERROR
++                "Missing required Cell engine include directory: ${_required_dir}")
++        endif()
++    endforeach()
++    foreach(_required_file IN ITEMS
++        "${_openmw_ps3_gthread_include_dir}/bits/gthr-default.h"
++        "${_openmw_ps3_bullet_memory_include_dir}/memory.h"
++        "${_openmw_ps3_lua_cxx_limits_header}"
++        "${OPENMW_PS3_GTHREAD_LIBRARY}"
++        "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}")
++        if(NOT EXISTS "${_required_file}")
++            message(FATAL_ERROR
++                "Missing required Cell engine runtime input: ${_required_file}")
++        endif()
++    endforeach()
++
++    set(CMAKE_CXX_EXTENSIONS ON)
++    add_compile_definitions(__PSL1GHT__=1 INCLUDE_NP=1)
++    add_compile_definitions(
++        "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX11_USE_C99_STDIO=1>"
++        "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_HAS_GTHREADS=1>"
++        "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_PTHREAD_RWLOCK_T=1>"
++        "$<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_USE_SCHED_YIELD=1>")
++    include_directories(BEFORE
++        "${_openmw_ps3_gthread_include_dir}"
++        "${_openmw_ps3_bullet_memory_include_dir}")
++    include_directories(BEFORE SYSTEM
++        "${OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR}"
++        "${PSL1GHT_ROOT}/ppu/include"
++        "${OPENMW_PS3_ICU_I18N_INCLUDE_DIR}"
++        "${OPENMW_PS3_KHRONOS_INCLUDE_DIR}")
++    add_compile_options(
++        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_lua_cxx_limits_header}>")
++    set(OPENMW_PS3_ENGINE_RUNTIME_LIBRARIES
++        "${OPENMW_PS3_GTHREAD_LIBRARY}"
++        "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}"
++        rt lv2)
++    message(STATUS
++        "Cell engine compile/runtime surface wired; WP-460 validation active")
+ elseif (APPLE)
+     # Force CMake to use the installed version of OpenGL on macOS
+     set(_SAVE_CMAKE_FIND_FRAMEWORK ${CMAKE_FIND_FRAMEWORK})
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -678,6 +678,7 @@ else()
+ endif()
+ 
+ target_link_libraries(components ${BULLET_LIBRARIES})
++target_link_libraries(components ${OPENMW_PS3_ENGINE_RUNTIME_LIBRARIES})
+ 
+ if (USE_QT)
+     add_library(components_qt STATIC ${COMPONENT_QT_FILES})
+diff --git a/components/debug/debugging.cpp b/components/debug/debugging.cpp
+--- a/components/debug/debugging.cpp
++++ b/components/debug/debugging.cpp
+@@ -233,7 +233,9 @@ namespace Debug
+ 
+         bool useColoredOutput()
+         {
+-#if defined(_WIN32)
++#if defined(__PSL1GHT__)
++            return false;
++#elif defined(_WIN32)
+             if (std::getenv("NO_COLOR") != nullptr)
+                 return false;
+ 

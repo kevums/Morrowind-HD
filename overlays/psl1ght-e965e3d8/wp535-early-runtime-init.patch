@@ -1,0 +1,21 @@
+diff --git a/ppu/crt/crt1.c b/ppu/crt/crt1.c
+--- a/ppu/crt/crt1.c
++++ b/ppu/crt/crt1.c
+@@ -56,7 +56,7 @@ extern int __librt_sys_lwmutex_unlock_r(struct _reent *r,sys_lwmutex_t *lwmutex)
+ 
+ extern int main(int argc,const char *[]);
+ 
+-static void __syscalls_init(void) __attribute__((constructor(104)));
++static void __syscalls_init(void) __attribute__((constructor(81)));
+ static void __syscalls_init(void)
+ {
+ 	__syscalls.sbrk_r = __librt_sbrk_r;
+diff --git a/ppu/librt/sbrk.c b/ppu/librt/sbrk.c
+--- a/ppu/librt/sbrk.c
++++ b/ppu/librt/sbrk.c
+@@ -65,4 +65,4 @@
+-static void sbrk_init() __attribute__((constructor(103)));
++static void sbrk_init() __attribute__((constructor(80)));
+ static void sbrk_init()
+ {
+ 	s32 ret;

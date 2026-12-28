@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1204-FRAME-PACKED-HARDWARE-REQUEST",
+  "status": "rpcs3_safe_fallback_passed_physical_frame_packed_pending",
+  "focus": "activate_true_720p_frame_packed_stereo_on_capable_ps3_hdmi_displays",
+  "request": {
+    "display_profile": 2,
+    "mode": "frame_packed",
+    "surface": [1280, 1470],
+    "eye_surface": [1280, 720],
+    "left_eye_y": 0,
+    "blanking": {"y": 720, "height": 30},
+    "right_eye_y": 750,
+    "target_stereo_pairs_per_second": 30,
+    "presentations_per_pair": 1,
+    "default_depth_scale": 1.0,
+    "depth_scale_range": [0.0, 2.0],
+    "fixed_ui_zero_disparity": true,
+    "head_tracking": false,
+    "safe_unavailable_fallback": "1280x720_mono"
+  },
+  "controller_ui": {
+    "presentation": "playstation",
+    "face_glyphs": ["cross", "circle", "square", "triangle"],
+    "legacy_xbox_presentation": false,
+    "rpcs3_runtime_resolved": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1204-frame-packed-hardware-request-nativepack-v2/openmw-wp1204-v2-raw.elf",
+    "raw_elf_sha256": "f3d33ffb55f76210ee8fbe8ffacdadffd2ca8e0eb67102dd3855dee9f35fdd31",
+    "opd_size_hex": "280a88",
+    "linked_elf_sha256": "0a61d2339620ced58ebe5d5fb6b5ab5ffc9cbf5d4b03b23394590903ffbd6c66",
+    "eboot": "artifacts/diagnostics/wp1204-frame-packed-hardware-request-nativepack-v2/EBOOT.BIN",
+    "eboot_sha256": "c8975089071d14ae95c2a227957872830bc55d6d25058ef4cba8cd1553d9c67a",
+    "eboot_bytes": 18508880,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "parked_wp1183_included": false
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1204-frame-packed-request-fallback-rpcs3-0001",
+    "requested_display_profile": 2,
+    "requested_depth_step": 10,
+    "frame_packed_availability_code": 0,
+    "true_hdmi_mode_observable": false,
+    "safe_mono_fallback_observed": true,
+    "effective_surface": [1280, 720],
+    "graphics_quality": "balanced",
+    "paged_instances": 108,
+    "water_sample_divisor": 2,
+    "water_samples_per_32_traversals": 16,
+    "water_texture_matrix_applies": 32,
+    "minimum_available_bytes": 19636224,
+    "ps3_controller_ui_observed": true,
+    "distant_terrain_enabled": true,
+    "direct_save_read_observed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1204-v2.17-frame-packed-hardware-request-save-safe/openmw-ps3-wp1204-v2.17-frame-packed-hardware-request-save-safe-update.gnpdrm.pkg",
+    "sha256": "faae6808e5056e94fb3d1036d0dd897c070b13703ae18680411eaf64c0df8346",
+    "bytes": 26500080,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.17",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_acceptance": {
+    "status": "pending",
+    "requires_3d_capable_hdmi_display": true,
+    "expected_supported_result": "display switches to 720p frame-packed 3D and OpenMW remains visible in both eyes",
+    "expected_unsupported_result": "OpenMW remains bootable in ordinary 1280x720 mono",
+    "evidence_requested": [
+      "whether the TV reports a 3D mode",
+      "whether both eyes show the world with comfortable depth",
+      "whether fixed UI remains readable",
+      "whether land water and distant objects remain present"
+    ]
+  }
+}

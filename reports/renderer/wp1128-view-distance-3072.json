@@ -1,0 +1,80 @@
+{
+  "accepted_3072": {
+    "capture_available_bytes": 9871360,
+    "capture_residents": 189,
+    "changed_pixels_from_control": 471566,
+    "evidence": "reports\\runtime\\wp1128-base-morrowind-view-distance-3072-v5-rpcs3-0005",
+    "far_in_view_missing": 0,
+    "frame_sha256": "91be1dea1932391cceabb9f8827ff203d41abbdc8e5053e39bbb00d98609a2d9",
+    "near_missing": 0,
+    "pale_pixels": 60281,
+    "sim_fps_average": 38.690559322033906,
+    "terminal_available_bytes": 4890624
+  },
+  "broad_world_complete": false,
+  "checks": {
+    "4096_rejected_for_lower_capture_headroom": true,
+    "all_frames_are_720p": true,
+    "all_runs_are_rpc3_only": true,
+    "candidate_capture_preserves_memory_floor": true,
+    "candidate_capture_residency_complete": true,
+    "candidate_has_no_runtime_failure": true,
+    "candidate_materially_changes_frame": true,
+    "candidate_reduces_pale_band": true,
+    "candidate_reuses_exact_trace_eboot": true,
+    "candidate_route_reached_exterior": true,
+    "candidate_sim_fps_at_least_30": true,
+    "candidate_stage_is_wp1128_3072": true,
+    "candidate_terminal_no_worse_than_control": true,
+    "claim_boundaries_remain_open": true,
+    "control_has_no_runtime_failure": true,
+    "future_ps3_default_is_3072": true,
+    "target_clip_census_proves_zero_inside_at_2048": true,
+    "target_inserted_once": true,
+    "target_native_submission_traced": true,
+    "target_never_rejected": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "control_2048": {
+    "capture_available_bytes": 9084928,
+    "evidence": "reports\\runtime\\wp1128-base-morrowind-tree-native-submission-v2-rpcs3-0002",
+    "frame_sha256": "10d77afb80de315af48c9d95e0533b529fe563912686a6d96ae2075f230b31f1",
+    "pale_pixels": 110444,
+    "sim_fps_average": 40.08776271186442,
+    "terminal_available_bytes": 4759552
+  },
+  "diagnosis": {
+    "codex_reset_corruption_observed": false,
+    "grey_screen_is_boot_failure": false,
+    "root_cause": "2048-unit PS3 viewing distance couples fog end and projection far plane, hiding or clipping already-resident scenery",
+    "target_insertions": 1,
+    "target_rejections": 0,
+    "target_submission_events": 512
+  },
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "promotion": {
+    "future_ps3_viewing_distance": 3072,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "rejected_4096": {
+    "capture_available_bytes": 8691712,
+    "changed_pixels_from_control": 500036,
+    "evidence": "reports\\runtime\\wp1128-base-morrowind-view-distance-4096-v4-rpcs3-0004",
+    "pale_pixels": 52970,
+    "reason": "stronger scenery exposure but lower capture headroom and unresolved canopy/rigging fragmentation",
+    "sim_fps_average": 38.73010169491526
+  },
+  "remaining_gaps": [
+    "pale horizon beyond the bounded far plane",
+    "clipped or fragmented distant tree canopy and rigging",
+    "single-player start-to-visible-world hardware gate",
+    "TES3MP start-to-visible-world gate"
+  ],
+  "schema_version": 1,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "work_package": "WP-1128"
+}

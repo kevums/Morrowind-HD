@@ -1,0 +1,77 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -26,7 +26,11 @@ namespace NifOsg
+     struct LoadTiming
+     {
+         std::uint64_t mImageUs = 0;
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mSourceTextureRequests = 0;
++        std::uint32_t mSourceTextureHits = 0;
++        std::uint32_t mSourceTextureMisses = 0;
++        std::uint32_t mSourceTextureEntries = 0;
+     };
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -291,5 +291,8 @@ namespace NifOsg
+         Resource::BgsmFileManager* mMaterialManager{ nullptr };
+         Resource::ImageManager* mImageManager{ nullptr };
+         LoadTiming* mPs3Timing{ nullptr };
++#if defined(__PSL1GHT__)
++        mutable std::vector<std::pair<const Nif::NiSourceTexture*, osg::ref_ptr<osg::Image>>> mPs3SourceTextureImages;
++#endif
+ 
+         size_t mFirstRootTextureIndex{ ~0u };
+@@ -569,11 +572,38 @@ namespace NifOsg
+         osg::ref_ptr<osg::Image> handleSourceTexture(const Nif::NiSourceTexture* st) const
+         {
+             if (st)
+             {
+                 if (st->mExternal)
++                {
++#if defined(__PSL1GHT__)
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mSourceTextureRequests;
++                    for (const auto& cached : mPs3SourceTextureImages)
++                    {
++                        if (cached.first == st)
++                        {
++                            if (mPs3Timing != nullptr)
++                                ++mPs3Timing->mSourceTextureHits;
++                            return cached.second;
++                        }
++                    }
++                    osg::ref_ptr<osg::Image> image = getTextureImage(VFS::Path::toNormalized(st->mFile));
++                    mPs3SourceTextureImages.emplace_back(st, image);
++                    if (mPs3Timing != nullptr)
++                    {
++                        ++mPs3Timing->mSourceTextureMisses;
++                        mPs3Timing->mSourceTextureEntries
++                            = static_cast<std::uint32_t>(mPs3SourceTextureImages.size());
++                    }
++                    return image;
++#else
+                     return getTextureImage(VFS::Path::toNormalized(st->mFile));
++#endif
++                }
+ 
+                 if (!st->mData.empty())
+                     return handleInternalTexture(st->mData.getPtr());
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -873,6 +873,14 @@ namespace Resource
+                     ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs));
++                std::printf(
++                    "OPENMW_PS3_WP1226_SOURCE_TEXTURE_MEMO schema=1 sample=%u "
++                    "requests=%u hits=%u misses=%u entries=%u\n",
++                    ps3DistantSample, ps3OsgTiming.mSourceTextureRequests,
++                    ps3OsgTiming.mSourceTextureHits, ps3OsgTiming.mSourceTextureMisses,
++                    ps3OsgTiming.mSourceTextureEntries);
+             }
+             return loaded;

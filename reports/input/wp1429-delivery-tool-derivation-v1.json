@@ -1,0 +1,35 @@
+{
+  "work_package": "WP-1429",
+  "derivations": [
+    {
+      "source": "tools/package_main_stack_wp1428.py",
+      "source_sha256": "fde7afa36565e2dde7a20d6b8d4da9e4febc2abf070f719382b5373ddae65d5e",
+      "target": "tools/package_epa_heap_wp1429.py",
+      "target_sha256": "35b92f5b042b229d1b8b9bc8ee7d1336d9760a4f8b1199c12d4b85e77ef7c137"
+    },
+    {
+      "source": "tools/audit_main_stack_package_wp1428.py",
+      "source_sha256": "a7024447a4c20b4bf7aa94131862c5b8d214c2235ea9b0fc5df72d1c7c09a7df",
+      "target": "tools/audit_epa_heap_package_wp1429.py",
+      "target_sha256": "b18e3837c7767605afd4b5857e3257e933bfb5fdf7f25577c9017bbd715ec6d9"
+    },
+    {
+      "source": "config/param-openmw-wp1428-main-stack.xml",
+      "source_sha256": "a58b5868d868e3be1a96bb66a1dbce302ef3366267fbe732be4a7140fbfc0d4f",
+      "target": "config/param-openmw-wp1429-epa-heap.xml",
+      "target_sha256": "3e2237ab18cb30a1d78e30a0448aaada98582339472744feb4d4ae23b965fcde"
+    },
+    {
+      "source": "scripts/package-main-stack-wp1428.sh",
+      "source_sha256": "40870848edd97aba51ec6cb5fb20aa92d9584c757be7bc6616ed2c9eedf585ec",
+      "target": "scripts/package-epa-heap-wp1429.sh",
+      "target_sha256": "96ad94de95688eeaed482a6cfad2e8ecf04ec51b73b0b27a3ae26d63fcbc5b7a"
+    },
+    {
+      "source": "scripts/close-main-stack-package-wp1428.ps1",
+      "source_sha256": "12037677a49fa042981616cf3e2e15581f9c2ef594c6e5291bb3c055b5c6f072",
+      "target": "scripts/close-epa-heap-package-wp1429.ps1",
+      "target_sha256": "4ded3a78f46a782c19df0c50fa19a2f6f3480fd6aabf5a6f4e72f6f2e674bbb6"
+    }
+  ]
+}

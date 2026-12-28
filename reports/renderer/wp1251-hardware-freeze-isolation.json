@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1251-HARDWARE-FREEZE-ISOLATION",
+  "status": "physical_hardware_rejected_black_screen_console_freeze",
+  "focus": "isolate the WP1248 black-screen console freeze without losing the physically confirmed RSX software cursor or frame-packed display path",
+  "trigger": {
+    "failed_package": "WP-1248-CURRENT-PRODUCTION-HARDWARE",
+    "user_report": "1248 black screen/console freeze",
+    "cursor_rendered_before_failure": true,
+    "failure_transition": "pending exact user detail",
+    "wp1248_runtime_stability_passed": false
+  },
+  "isolation_baseline": {
+    "source_work_package": "WP-1216-RSX-SOFTWARE-CURSOR",
+    "exact_wp1216_raw_elf_sha256": "352c23901fb340473caadabd5d4d2e95873a51f7db536e8db5842a52e80533b9",
+    "exact_wp1216_eboot_sha256": "fca7fbf5ad81849658383bc303656d20cbe232f548af773bb856b1144cc5cb29",
+    "eboot_bytes": 18524224,
+    "payload_source": "WP1216 hardware stage",
+    "payload_changes": [
+      "PARAM.SFO title advanced to identify WP1251",
+      "APP_VER and VERSION advanced from 02.26 to 02.28 so the update installs over WP1248"
+    ],
+    "engine_or_renderer_code_changes": false,
+    "settings_changes": false,
+    "save_format_changes": false
+  },
+  "post_wp1216_changes_excluded": [
+    "WP1221 distant shader-program last-value cache",
+    "WP1223 optimizer ShareState pass reorder",
+    "WP1230 constrained BSA stream bulk read",
+    "WP1231 small-NIF prebuffer",
+    "WP1239 semantic TextureType cache"
+  ],
+  "retained": {
+    "rsx_software_cursor": true,
+    "frame_packed_request": true,
+    "stereo_ui_mrt": true,
+    "display_settings_ui": true,
+    "stereo_depth_scaler": true,
+    "playstation_controller_ui": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "water_culling": true,
+    "existing_owner_content": true,
+    "existing_saves": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1251-v2.28-hardware-freeze-isolation-save-safe/openmw-ps3-wp1251-v2.28-hardware-freeze-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "2fe52677ca95f40c75609a1f37d0bba497562d1c1a7a5501d27fe7128a1edf9e",
+    "bytes": 26517952,
+    "raw_package_sha256": "182d6c9c47135137faa5cac500752afc42afef2df2ce9f341cb2578a555b7d9d",
+    "payload_manifest_sha256": "39a65fc47b3b29d1d77a52347c4224db129263f0bba7ed66c07f266003914d25",
+    "param_sfo_sha256": "f79f7addb09daaf7f27ea72275d7995335d22a362c8b293db32e041e3e21a9c0",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.28",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_hardware_result": {
+    "tested": true,
+    "user_report": "1251 black screen/console freeze",
+    "runtime_stability_passed": false,
+    "black_screen_observed": true,
+    "console_freeze_observed": true,
+    "cursor_visibility": "not_reported",
+    "frame_packed_entry": "not_separately_reported",
+    "package_accepted_as_baseline": false,
+    "result_source": "physical PS3 user test"
+  },
+  "physical_interpretation": {
+    "if_wp1251_passes_same_transition": "The regression is in the accepted post-WP1216 loading or renderer changes; bisect that five-change set before resuming optimization.",
+    "if_wp1251_freezes_same_way": "The regression predates the post-WP1216 loading changes; next split the WP1216 cursor path from frame-packed mode and capture the exact transition.",
+    "performance_claimed": false,
+    "rolling_baseline_promoted": false,
+    "observed_outcome": "WP1251 froze, so the failure predates the post-WP1216 loading changes excluded by this package.",
+    "next_split": "Keep the exact WP1216 EBOOT and payload, but make the already-supported 1080p side-by-side request supersede the retained frame-packed request. This isolates the frame-packed HDMI route from the cursor-era baseline."
+  }
+}

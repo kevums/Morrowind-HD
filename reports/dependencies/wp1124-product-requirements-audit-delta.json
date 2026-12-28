@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1124",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1123-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1124-desktop-marsh-reference.json"
+      ],
+      "progress": "A matched stock OpenMW 0.51.0 reference proves that the weather-colored open-water horizon is normal and exposes a separate near mixed-detail residency-priority gap on PS3.",
+      "gap": "Prioritize and render all eligible references inside the ordinary 2048-unit radius before extended far scenery, then verify complete single-player world continuity."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1123-clear-background-probe.json",
+        "reports/renderer/wp1124-desktop-marsh-reference.json"
+      ],
+      "progress": "Desktop OpenMW independently confirms a pale clear/fog backdrop at the matched marsh view, so neither the 3x3 LAND ring nor the backdrop itself is the demonstrated defect.",
+      "gap": "Complete cloud/fog appearance and opaque reference coverage remain incomplete on PS3."
+    },
+    {
+      "id": "REQ-PERFORMANCE",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1124-desktop-marsh-reference.json"
+      ],
+      "progress": "The next correction is constrained to queue ordering and keeps the existing activation budget, memory floors, retirement radii, and 3x3 terrain ring.",
+      "gap": "The corrected near-first policy still requires RPCS3 memory and frame-rate verification and eventual physical PS3 validation."
+    }
+  ],
+  "desktop_reference": {
+    "openmw_version": "0.51.0",
+    "openmw_revision": "f4bec41444",
+    "apitrace_version": "14.0",
+    "trace_frames": 8817,
+    "trace_draws": 542137,
+    "snapshot_sha256": "1a0fc11a8df15481b30e28d4ea910950be5ab54bef0ad16c8b850b531262cca7",
+    "fog_colored_horizon_observed": true,
+    "cloud_texture_and_fog_gradient_observed": true
+  },
+  "ps3_priority_finding": {
+    "dynamic_activation_count": 192,
+    "near_activation_count": 53,
+    "far_activation_count": 139,
+    "non_visible_scenery_activation_count": 0,
+    "expected_near_reference": "flora_bc_fern_01",
+    "expected_near_reference_record_type": "CONT",
+    "expected_near_reference_distance": 1625.644388,
+    "expected_near_reference_activation_count": 0,
+    "near_mixed_detail_priority_gap_proven": true
+  },
+  "next_independently_testable_gap": "Sort every eligible reference inside 2048 units ahead of extended far visible scenery and verify that near non-visible references, including flora_bc_fern_01, become resident without exceeding current memory and activation bounds.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

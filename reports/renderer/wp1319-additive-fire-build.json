@@ -1,0 +1,73 @@
+{
+  "work_package": "WP-1319",
+  "producer_session": 62737,
+  "producer_exit_code": 0,
+  "finalizer_session": 25384,
+  "finalizer_exit_code": 0,
+  "restoration_inputs_passed": 39,
+  "restoration_report": "artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/FULL-RESTORATION-RECHECK.json",
+  "restoration_report_sha256": "4b04c7dfda3355c3c487b1073e79a729085fe35fa231b0cfefa7cb18cf31166c",
+  "imports": {
+    "bytes": 56108408,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/openmw-wp1319-v1-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "inline_savres_passed": true,
+  "files": [
+    {
+      "path": "artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/openmw-wp1319-v1-raw.elf",
+      "bytes": 94724528,
+      "sha256": "171b80aabb233ffdf7bf5c4ac0278a29523c75d07c6b0508a10b3093d55a98e1"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/openmw-wp1319-v1-linked.elf",
+      "bytes": 56108408,
+      "sha256": "f1fbf52132be10a665e9473c712088ddf773d0c574f650d98833fd3ee3eea7da"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/EBOOT.BIN",
+      "bytes": 18559280,
+      "sha256": "a67ef3126c2c4ee5acf505280d53dcb703db719dad4f6a364e0d08487e94f1ad"
+    }
+  ],
+  "finalizer_log": "artifacts/wp1319-additive-fire-finalize-v1.log",
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

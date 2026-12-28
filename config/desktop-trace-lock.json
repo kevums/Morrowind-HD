@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "selected_on": "2026-08-13",
+  "work_package": "WP-110",
+  "openmw": {
+    "version": "0.51.0",
+    "revision": "f4bec41444",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "release_page": "https://gitlab.com/OpenMW/openmw/-/releases/openmw-0.51.0",
+    "windows_artifact": {
+      "filename": "OpenMW-0.51.0-Windows-x64.exe",
+      "url": "https://gitlab.com/OpenMW/openmw/-/releases/openmw-0.51.0/downloads/OpenMW-0.51.0-Windows-x64.exe",
+      "sha256": "56f6ccda630860a3197fb10c802e047740ea92230474dc442a39674e227f9ce7"
+    }
+  },
+  "apitrace": {
+    "version": "14.0",
+    "release_page": "https://github.com/apitrace/apitrace/releases/tag/14.0",
+    "windows_artifact": {
+      "filename": "apitrace-14.0-win64.7z",
+      "url": "https://github.com/apitrace/apitrace/releases/download/14.0/apitrace-14.0-win64.7z",
+      "sha256": "32c702683770ba00b06a12a95fe1afdd7d7353cf519adf2073e6433f78147dc3"
+    }
+  },
+  "extractor": {
+    "name": "7-Zip",
+    "version": "26.02",
+    "release_page": "https://github.com/ip7z/7zip/releases/tag/26.02",
+    "artifact": {
+      "filename": "7z2602-linux-x64.tar.xz",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.02/7z2602-linux-x64.tar.xz",
+      "sha256": "41aaba7b1235304ab5aa0624530c67ae829496cd29e875925271efdccc28c03e"
+    },
+    "purpose": "cache-only extraction of the NSIS payload; no administrator install"
+  },
+  "capture_policy": {
+    "api": "OpenGL",
+    "resolution": [640, 480],
+    "raw_trace_tracking": false,
+    "legal_game_data_tracking": false,
+    "bounded_capture_seconds": {
+      "minimum": 5,
+      "default": 8,
+      "maximum": 60
+    },
+    "termination": "stop only newly created processes whose executable path exactly matches the selected OpenMW runtime",
+    "expected_trace_warning": "unexpected end of file after bounded process termination"
+  }
+}

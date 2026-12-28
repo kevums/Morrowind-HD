@@ -1,0 +1,178 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -44,6 +44,7 @@
+ #include "../mwbase/world.hpp"
+ 
+ #include "../mwrender/landmanager.hpp"
++#include "../mwrender/camera.hpp"
+ #include "../mwrender/postprocessor.hpp"
+ #include "../mwrender/renderingmanager.hpp"
+ 
+@@ -102,6 +103,8 @@ namespace
+     constexpr std::uint32_t ps3DistantStructureMemoryFloorBytes = 12u * 1024u * 1024u;
+     constexpr unsigned int ps3WideSeydaNeenResidentTarget = 92;
+     constexpr float ps3WideSeydaNeenCaptureTriggerX = -9260.0F;
++    constexpr float ps3ExteriorViewPriorityHalfAngleCos = 0.73168887F;
++    constexpr float ps3ExteriorViewRetentionHalfAngleCos = 0.54030231F;
+ 
+     bool ps3PopulatedExteriorEnabled()
+     {
+@@ -770,10 +773,20 @@ namespace MWWorld
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++        const float cameraYaw = mRendering.getCamera()->getYaw();
++        const float cameraForwardX = std::sin(cameraYaw);
++        const float cameraForwardY = std::cos(cameraYaw);
+         const auto distanceSquared = [&](const Ptr& ptr) {
+             const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
+             return offset.x() * offset.x() + offset.y() * offset.y();
+         };
++        const auto cameraForwardDot = [&](const Ptr& ptr, float referenceDistanceSquared) {
++            if (referenceDistanceSquared <= 0.0F)
++                return 1.0F;
++            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
++            return (offset.x() * cameraForwardX + offset.y() * cameraForwardY)
++                / std::sqrt(referenceDistanceSquared);
++        };
+         const int wideHorizonMode = mPs3StationaryLocalSettlingArmed
+             ? ps3WideHorizonVisibleSceneryMode() : 0;
+         const bool wideHorizonVisibleScenery = wideHorizonMode == 1;
+@@ -802,6 +815,22 @@ namespace MWWorld
+             return distantStructureTier
+                 && ps3ExteriorVisibleScenery(reference.mPtr, true);
+         };
++        const auto cameraVisibleFar = [&](const Ps3ExteriorReferenceResidency& reference,
++                                          float referenceDistanceSquared) {
++            return referenceDistanceSquared
++                    > ps3ExteriorReferenceActivationRadius
++                        * ps3ExteriorReferenceActivationRadius
++                && cameraForwardDot(reference.mPtr, referenceDistanceSquared)
++                    >= ps3ExteriorViewPriorityHalfAngleCos;
++        };
++        const auto outsideCameraRetention = [&](const Ps3ExteriorReferenceResidency& reference,
++                                                float referenceDistanceSquared) {
++            return referenceDistanceSquared
++                    > ps3ExteriorReferenceActivationRadius
++                        * ps3ExteriorReferenceActivationRadius
++                && cameraForwardDot(reference.mPtr, referenceDistanceSquared)
++                    < ps3ExteriorViewRetentionHalfAngleCos;
++        };
+         if (wideHorizonVisibleScenery)
+         {
+             static bool wideHorizonVisibleSceneryLogged = false;
+@@ -834,6 +863,7 @@ namespace MWWorld
+                 std::fflush(stdout);
+             }
+         }
++        bool cameraViewRebalance = false;
+         if (mPs3ExteriorResidencyPositionInitialized)
+         {
+             const osg::Vec3f moved = position - mPs3ExteriorResidencyLastPosition;
+@@ -862,7 +892,36 @@ namespace MWWorld
+                     = mPs3StationaryLocalSettlingArmed
+                     && residents < stationaryResidentTarget
+                     && stationaryLocalCandidate;
+-                if (!wideSeydaNeenSettling && !stationaryLocalSettling)
++                const bool missingCameraVisibleFar = wideHorizonVisibleScenery
++                    && std::any_of(mPs3ExteriorReferences.begin(),
++                        mPs3ExteriorReferences.end(),
++                        [&](const Ps3ExteriorReferenceResidency& reference) {
++                            const float referenceDistanceSquared
++                                = distanceSquared(reference.mPtr);
++                            return !reference.mResident
++                                && mActiveCells.contains(reference.mCell)
++                                && !reference.mPtr.mRef->isDeleted()
++                                && reference.mPtr.getRefData().isEnabled()
++                                && eligibleActivation(reference, referenceDistanceSquared)
++                                && cameraVisibleFar(reference, referenceDistanceSquared);
++                        });
++                const bool retainedFarOutsideCamera = wideHorizonVisibleScenery
++                    && std::any_of(mPs3ExteriorReferences.begin(),
++                        mPs3ExteriorReferences.end(),
++                        [&](const Ps3ExteriorReferenceResidency& reference) {
++                            const float referenceDistanceSquared
++                                = distanceSquared(reference.mPtr);
++                            return reference.mResident
++                                && mActiveCells.contains(reference.mCell)
++                                && ps3ExteriorVisibleScenery(reference.mPtr)
++                                && outsideCameraRetention(
++                                    reference, referenceDistanceSquared);
++                        });
++                cameraViewRebalance = mPs3StationaryLocalSettlingArmed
++                    && residents >= stationaryResidentTarget
++                    && missingCameraVisibleFar && retainedFarOutsideCamera;
++                if (!wideSeydaNeenSettling && !stationaryLocalSettling
++                    && !cameraViewRebalance)
+                     return;
+                 if (stationaryLocalSettling)
+                 {
+@@ -886,6 +945,7 @@ namespace MWWorld
+         mPs3ExteriorResidencyPositionInitialized = true;
+ 
+         unsigned int retired = 0;
++        unsigned int cameraViewRetired = 0;
+         for (Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
+         {
+             if (!reference.mResident || !mActiveCells.contains(reference.mCell))
+@@ -897,8 +957,14 @@ namespace MWWorld
+                     && ps3ExteriorVisibleScenery(reference.mPtr, true));
+             const float referenceRetirementRadius = extendedReference
+                 ? retirementRadius : ps3ExteriorReferenceRetirementRadius;
++            const bool cameraViewRetirement = wideHorizonVisibleScenery
++                && cameraViewRebalance
++                && cameraViewRetired < ps3PopulatedExteriorActivationsPerUpdate
++                && extendedReference
++                && outsideCameraRetention(reference, referenceDistanceSquared);
+             if (referenceDistanceSquared
+-                <= referenceRetirementRadius * referenceRetirementRadius)
++                    <= referenceRetirementRadius * referenceRetirementRadius
++                && !cameraViewRetirement)
+                 continue;
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=retire id=%s "
+@@ -908,6 +974,18 @@ namespace MWWorld
+                 static_cast<double>(position.x()), static_cast<double>(position.y()));
+             removeObjectFromScene(reference.mPtr);
+             ++retired;
++            cameraViewRetired += cameraViewRetirement ? 1U : 0U;
++        }
++        if (cameraViewRetired != 0)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1127_CAMERA_VISIBLE_FAR_REBALANCE "
++                "schema=1 release_default=1 view_half_angle=0.75 "
++                "retention_half_angle=1.0 camera_yaw=%.6f retired=%u "
++                "near_radius=2048 far_radius=4096 activation_budget=8 "
++                "memory_floor=8388608\n",
++                static_cast<double>(cameraYaw), cameraViewRetired);
++            std::fflush(stdout);
+         }
+ 
+         std::size_t nativeGeometryResidents = 0;
+@@ -931,6 +1009,7 @@ namespace MWWorld
+             float distanceSquared;
+             bool nearMixedDetail;
+             bool visibleScenery;
++            bool cameraVisibleFar;
+         };
+         std::vector<ActivationCandidate> candidates;
+         for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
+@@ -947,12 +1026,15 @@ namespace MWWorld
+             const bool visibleScenery = ps3ExteriorVisibleScenery(reference.mPtr);
+             if (eligibleActivation(reference, referenceDistanceSquared))
+                 candidates.push_back(
+-                    { index, referenceDistanceSquared, nearMixedDetail, visibleScenery });
++                    { index, referenceDistanceSquared, nearMixedDetail, visibleScenery,
++                        cameraVisibleFar(reference, referenceDistanceSquared) });
+         }
+         std::stable_sort(candidates.begin(), candidates.end(),
+             [](const ActivationCandidate& left, const ActivationCandidate& right) {
+                 if (left.nearMixedDetail != right.nearMixedDetail)
+                     return left.nearMixedDetail;
++                if (left.cameraVisibleFar != right.cameraVisibleFar)
++                    return left.cameraVisibleFar;
+                 return left.distanceSquared < right.distanceSquared;
+             });
+         if (wideHorizonVisibleScenery)

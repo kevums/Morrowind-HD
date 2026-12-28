@@ -1,0 +1,468 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+index 0c96762..f332415 100644
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -220,10 +220,12 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameSavedata.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/HandPresentation.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/GameplaySidebandBinding.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/InputRouter.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MotionCombat.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MoveTracking.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwInputAdapter.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwHandPresentationTransform.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGameInput.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePage.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePageRenderer.cpp"
+@@ -235,7 +237,7 @@ if(BUILD_OPENMW)
+             INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
+         target_link_options(openmw PRIVATE "-Wl,--no-toc-sort")
+         message(STATUS
+-            "Cell OpenMW gameplay input consumer wired; WP-500 validation active")
++            "Cell OpenMW native Move interaction bridge wired; WP-505 validation active")
+     endif()
+ 
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+index 3e217b5..63b0be7 100644
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -77,6 +77,11 @@
+ 
+ #include "mwrender/vismask.hpp"
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include "mwmechanics/actorutil.hpp"
++#include "mwrender/npcanimation.hpp"
++#endif
++
+ #include "mwclass/classes.hpp"
+ 
+ #include "mwdialogue/dialoguemanagerimp.hpp"
+@@ -346,6 +351,17 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+     mViewer->eventTraversal();
+     mViewer->updateTraversal();
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    if (mStateManager->getState() == MWBase::StateManager::State_Running)
++    {
++        MWRender::Animation* const animation
++            = mWorld->getAnimation(MWMechanics::getPlayer());
++        if (auto* const npcAnimation
++            = dynamic_cast<MWRender::NpcAnimation*>(animation))
++            npcAnimation->updatePs3TrackedHands();
++    }
++#endif
++
+     // update focus object for GUI
+     {
+         ScopedProfile<UserStatsType::Focus> profile(frameStart, frameNumber, *timer, *stats);
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index 46a7dbe..e982a70 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -24,6 +24,7 @@
+ 
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+ #include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/GameplaySidebandBinding.hpp>
+ #include <platform/ps3/input/Ps3OpenMwInputRuntime.hpp>
+ 
+ #include "../mwworld/player.hpp"
+@@ -103,6 +104,7 @@ namespace MWInput
+         mInputWrapper->setControllerEventCallback(mControllerManager.get());
+         mInputWrapper->setSensorEventCallback(mSensorManager.get());
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        OpenMWPS3::Input::clearGameplaySideband();
+         const OpenMWPS3::Input::GameplayConfigurationBinding binding
+             = OpenMWPS3::Input::gameplayConfigurationBinding();
+         mPs3InputRuntime
+@@ -150,6 +152,7 @@ namespace MWInput
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+         if (mPs3InputRuntime)
+             mPs3InputRuntime->stop();
++        OpenMWPS3::Input::clearGameplaySideband();
+         mBindingsManager->clearNativeActionValues();
+ #endif
+     }
+@@ -163,6 +166,17 @@ namespace MWInput
+             = mPs3InputRuntime->update();
+         if (!frame.sampleReady)
+             return;
++        OpenMWPS3::Input::OpenMwActionFrame sidebandActions = frame.actions;
++        if (disableControls)
++        {
++            sidebandActions.combat = {};
++            sidebandActions.blockHeld = false;
++            sidebandActions.arcDashAim = false;
++            sidebandActions.arcDashCommit = false;
++        }
++        if (!OpenMWPS3::Input::publishGameplaySideband(
++                sidebandActions, frame.bindingGeneration))
++            OpenMWPS3::Input::clearGameplaySideband();
+         for (std::size_t index = 0; index < Ps3ActionMap.size(); ++index)
+         {
+             const OpenMwActionChannel channel
+diff --git a/apps/openmw/mwmechanics/actors.cpp b/apps/openmw/mwmechanics/actors.cpp
+index 61a148b..1441805 100644
+--- a/apps/openmw/mwmechanics/actors.cpp
++++ b/apps/openmw/mwmechanics/actors.cpp
+@@ -57,8 +57,31 @@
+ #include "steering.hpp"
+ #include "summoning.hpp"
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/GameplaySidebandBinding.hpp>
++#endif
++
+ namespace
+ {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    MWMechanics::AttackType ps3MotionAttackType(
++        OpenMWPS3::Input::AttackType attackType)
++    {
++        switch (attackType)
++        {
++            case OpenMWPS3::Input::AttackType::Chop:
++                return MWMechanics::AttackType::Chop;
++            case OpenMWPS3::Input::AttackType::Slash:
++                return MWMechanics::AttackType::Slash;
++            case OpenMWPS3::Input::AttackType::Thrust:
++                return MWMechanics::AttackType::Thrust;
++            case OpenMWPS3::Input::AttackType::None:
++                return MWMechanics::AttackType::Any;
++        }
++        return MWMechanics::AttackType::Any;
++    }
++#endif
+ 
+     bool isConscious(const MWWorld::Ptr& ptr)
+     {
+@@ -383,6 +406,26 @@ namespace MWMechanics
+                 stats.setMovementFlag(MWMechanics::CreatureStats::Flag_Run, controls.mRun);
+                 stats.setMovementFlag(MWMechanics::CreatureStats::Flag_Sneak, controls.mSneak);
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++                if (isPlayer && controls.mUse != AttackType::NoAttack)
++                {
++                    const OpenMWPS3::Input::GameplayConfigurationBinding configuration
++                        = OpenMWPS3::Input::gameplayConfigurationBinding();
++                    const OpenMWPS3::Input::GameplaySidebandBinding sideband
++                        = OpenMWPS3::Input::gameplaySidebandBinding();
++                    if (configuration.ready && sideband.published
++                        && sideband.configurationGeneration
++                            == configuration.generation
++                        && sideband.actions.status
++                            == OpenMWPS3::Input::RouteStatus::Ready
++                        && sideband.actions.combat.motionDriven)
++                    {
++                        controls.mUse = ps3MotionAttackType(
++                            sideband.actions.combat.attackType);
++                    }
++                }
++#endif
++
+                 stats.setAttackingOrSpell(controls.mUse != AttackType::NoAttack);
+                 stats.setAttackType(attackTypeName(controls.mUse));
+ 
+@@ -2338,7 +2381,29 @@ namespace MWMechanics
+         if (it == mIndex.end())
+             return false;
+ 
+-        return it->second->getCharacterController().isReadyToBlock();
++        if (!it->second->getCharacterController().isReadyToBlock())
++            return false;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (ptr == getPlayer())
++        {
++            const OpenMWPS3::Input::GameplayConfigurationBinding configuration
++                = OpenMWPS3::Input::gameplayConfigurationBinding();
++            if (configuration.ready
++                && configuration.configuration.profile
++                    != OpenMWPS3::Input::InputProfile::DualShock3)
++            {
++                const OpenMWPS3::Input::GameplaySidebandBinding sideband
++                    = OpenMWPS3::Input::gameplaySidebandBinding();
++                return sideband.published
++                    && sideband.configurationGeneration
++                        == configuration.generation
++                    && sideband.actions.status
++                        == OpenMWPS3::Input::RouteStatus::Ready
++                    && sideband.actions.blockHeld;
++            }
++        }
++#endif
++        return true;
+     }
+ 
+     bool Actors::isCastingSpell(const MWWorld::Ptr& ptr) const
+diff --git a/apps/openmw/mwmechanics/character.cpp b/apps/openmw/mwmechanics/character.cpp
+index 664f293..14ed705 100644
+--- a/apps/openmw/mwmechanics/character.cpp
++++ b/apps/openmw/mwmechanics/character.cpp
+@@ -57,8 +57,44 @@
+ #include "spellcasting.hpp"
+ #include "weapontype.hpp"
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/GameplaySidebandBinding.hpp>
++#endif
++
+ namespace
+ {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    OpenMWPS3::Input::GameplaySidebandBinding ps3MotionCombatSideband()
++    {
++        const OpenMWPS3::Input::GameplayConfigurationBinding configuration
++            = OpenMWPS3::Input::gameplayConfigurationBinding();
++        const OpenMWPS3::Input::GameplaySidebandBinding sideband
++            = OpenMWPS3::Input::gameplaySidebandBinding();
++        if (!configuration.ready || !sideband.published
++            || sideband.configurationGeneration != configuration.generation
++            || sideband.actions.status != OpenMWPS3::Input::RouteStatus::Ready
++            || !sideband.actions.combat.motionDriven)
++            return {};
++        return sideband;
++    }
++
++    std::string_view ps3MotionAttackName()
++    {
++        switch (ps3MotionCombatSideband().actions.combat.attackType)
++        {
++            case OpenMWPS3::Input::AttackType::Chop:
++                return "chop";
++            case OpenMWPS3::Input::AttackType::Slash:
++                return "slash";
++            case OpenMWPS3::Input::AttackType::Thrust:
++                return "thrust";
++            case OpenMWPS3::Input::AttackType::None:
++                return {};
++        }
++        return {};
++    }
++#endif
+ 
+     std::string_view getBestAttack(const ESM::Weapon* weapon)
+     {
+@@ -1233,6 +1269,16 @@ namespace MWMechanics
+ 
+     float CharacterController::calculateWindUp() const
+     {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (mPtr == getPlayer())
++        {
++            const OpenMWPS3::Input::GameplaySidebandBinding sideband
++                = ps3MotionCombatSideband();
++            if (sideband.published)
++                return std::clamp(
++                    sideband.actions.combat.charge01, 0.0F, 1.0F);
++        }
++#endif
+         if (!mAnimation || mCurrentWeapon.empty() || mWeaponType == ESM::Weapon::PickProbe
+             || isRandomAttackAnimation(mCurrentWeapon))
+             return -1.f;
+@@ -1676,6 +1722,13 @@ namespace MWMechanics
+                             mAttackType = "shoot";
+                         else if (mPtr == getPlayer())
+                         {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++                            const std::string_view motionAttack
++                                = ps3MotionAttackName();
++                            if (!motionAttack.empty())
++                                mAttackType = motionAttack;
++                            else
++#endif
+                             if (Settings::game().mBestAttack)
+                             {
+                                 if (!mWeapon.isEmpty() && mWeapon.getType() == ESM::Weapon::sRecordId)
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+index e8ccfe8..a952fc7 100644
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -13,6 +13,16 @@
+ 
+ #include <components/misc/resourcehelpers.hpp>
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include <components/sceneutil/skeleton.hpp>
++
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/GameplaySidebandBinding.hpp>
++#include <platform/ps3/input/OpenMwHandPresentationTransform.hpp>
++
++#include <cstdio>
++#endif
++
+ #include <components/esm3/loadbody.hpp>
+ #include <components/esm3/loadmgef.hpp>
+ #include <components/esm3/loadrace.hpp>
+@@ -48,6 +58,26 @@
+ 
+ namespace
+ {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    class Ps3DisableTrackedHandCulling final : public osg::NodeVisitor
++    {
++    public:
++        Ps3DisableTrackedHandCulling()
++            : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
++        {
++        }
++
++        void apply(osg::Drawable& drawable) override
++        {
++            drawable.setCullingActive(false);
++        }
++
++        void apply(osg::Geometry& geometry) override
++        {
++            geometry.setCullingActive(false);
++        }
++    };
++#endif
+ 
+     std::string getVampireHead(const ESM::RefId& race, bool female)
+     {
+@@ -516,6 +546,10 @@ namespace MWRender
+         }
+ 
+         setObjectRoot(smodel, true, true, false);
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        mPs3MoveCullingConfigured = false;
++        mPs3TrackedHandReported = false;
++#endif
+ 
+         updateParts();
+ 
+@@ -721,6 +755,99 @@ namespace MWRender
+         return ret;
+     }
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    void NpcAnimation::updatePs3TrackedHands()
++    {
++        using namespace OpenMWPS3::Input;
++        if (mViewMode != VM_FirstPerson || mPtr != MWMechanics::getPlayer()
++            || mObjectRoot == nullptr || mSkeleton == nullptr)
++            return;
++        const GameplayConfigurationBinding configuration
++            = gameplayConfigurationBinding();
++        const GameplaySidebandBinding sideband = gameplaySidebandBinding();
++        if (!configuration.ready
++            || configuration.configuration.profile == InputProfile::DualShock3
++            || !sideband.published
++            || sideband.configurationGeneration != configuration.generation
++            || sideband.actions.handPresentation.status
++                != HandPresentationStatus::Ready)
++            return;
++
++        if (!mPs3MoveCullingConfigured)
++        {
++            Ps3DisableTrackedHandCulling visitor;
++            mObjectRoot->accept(visitor);
++            mPs3MoveCullingConfigured = true;
++        }
++
++        std::uint32_t applied = 0;
++        constexpr std::array<const char*, 2> ForearmBones {
++            "bip01 l forearm", "bip01 r forearm"
++        };
++        for (std::size_t index = 0; index < ForearmBones.size(); ++index)
++        {
++            OpenMwHandTarget target;
++            const Hand hand = static_cast<Hand>(index);
++            if (!openMwHandTarget(
++                    sideband.actions.handPresentation.hands[index], hand,
++                    target))
++                continue;
++            const auto found = getNodeMap().find(ForearmBones[index]);
++            if (found == getNodeMap().end())
++                continue;
++            osg::MatrixTransform* const transform = found->second.get();
++            if (transform == nullptr || transform->getNumChildren() == 0)
++                continue;
++            osg::MatrixTransform* const handTransform
++                = transform->getChild(0)->asTransform() != nullptr
++                ? transform->getChild(0)->asTransform()->asMatrixTransform()
++                : nullptr;
++            if (handTransform == nullptr)
++                continue;
++
++            const osg::Quat orientation(target.orientation.x,
++                target.orientation.y, target.orientation.z,
++                target.orientation.w);
++            osg::Vec3f position(target.positionUnits.x,
++                target.positionUnits.y, target.positionUnits.z);
++            position -= orientation * handTransform->getMatrix().getTrans();
++            position -= orientation * osg::Vec3f(
++                target.modelAnchorOffsetUnits.x,
++                target.modelAnchorOffsetUnits.y,
++                target.modelAnchorOffsetUnits.z);
++
++            const osg::NodePathList paths
++                = transform->getParentalNodePaths(mObjectRoot.get());
++            if (paths.empty())
++                continue;
++            const osg::Matrix rootToLocal
++                = osg::computeWorldToLocal(paths.front());
++            osg::Matrix localToRoot = osg::Matrix::identity();
++            localToRoot.preMultTranslate(position);
++            localToRoot.preMultRotate(orientation);
++            transform->setMatrix(localToRoot * rootToLocal
++                * transform->getMatrix());
++            ++applied;
++        }
++        if (applied == 0)
++            return;
++        mSkeleton->updateBoneMatrices(0);
++        if (!mPs3TrackedHandReported)
++        {
++            mPs3TrackedHandReported = true;
++            std::printf(
++                "OPENMW_PS3_TRACKED_HANDS_APPLIED schema=1 profile=%u "
++                "generation=%u sequence=%llu hands=%u\n",
++                static_cast<unsigned int>(
++                    configuration.configuration.profile),
++                configuration.generation,
++                static_cast<unsigned long long>(sideband.sequence),
++                applied);
++            std::fflush(stdout);
++        }
++    }
++#endif
++
+     void NpcAnimation::removeIndividualPart(ESM::PartReferenceType type)
+     {
+         mPartPriorities[type] = 0;
+diff --git a/apps/openmw/mwrender/npcanimation.hpp b/apps/openmw/mwrender/npcanimation.hpp
+index 1f9a656..1708bff 100644
+--- a/apps/openmw/mwrender/npcanimation.hpp
++++ b/apps/openmw/mwrender/npcanimation.hpp
+@@ -79,6 +79,10 @@ namespace MWRender
+ 
+         bool mAccurateAiming;
+         float mAimingFactor;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        bool mPs3MoveCullingConfigured = false;
++        bool mPs3TrackedHandReported = false;
++#endif
+ 
+         void updateNpcBase();
+ 
+@@ -134,6 +138,12 @@ namespace MWRender
+ 
+         osg::Vec3f runAnimation(float timepassed) override;
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        // Called after OSG update traversal so tracked player-space poses win
++        // over ordinary first-person arm animation for only the selected hands.
++        void updatePs3TrackedHands();
++#endif
++
+         /// A relative factor (0-1) that decides if and how much the skeleton should be pitched
+         /// to indicate the facing orientation of the character.
+         void setPitchFactor(float factor) override { mPitchFactor = factor; }
+

@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-958",
+  "status": "full_product_audit_updated_expansion_cells_visible_advanced_port_incomplete",
+  "date": "2026-08-23",
+  "source_checkpoint": "a9bf7b3+WP958",
+  "requirements": "config/product-requirements-v1.json",
+  "supersedes_audit": "reports/dependencies/wp957-product-requirements-audit.json",
+  "completion_claimed": false,
+  "summary": {
+    "requirements_total": 25,
+    "verified": 1,
+    "partial": 22,
+    "external_sources_missing": 1,
+    "not_implemented": 1
+  },
+  "audit": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp950-parse-options-and-wp951-wp953-hardware-batch.json",
+        "reports/dependencies/wp954-direct-default-settings.json",
+        "reports/dependencies/wp955-physical-direct-default-settings-package.json"
+      ],
+      "gap": "A historical physical run displayed geometry but its exact package and scene are unconfirmed. WP951-WP953 reached the shared OpenMW settings loader and returned to XMB; WP954 fixes that emulator-visible boundary, while physical start-to-cabin remains pending WP955."
+    },
+    {
+      "id": "REQ-CONTENT-GOTY",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp630-local-goty-content-audit-v2.json",
+        "reports/dependencies/wp805-owned-morrowind-native-world-readback.json",
+        "reports/dependencies/wp954-direct-default-settings.json",
+        "reports/content/wp958-expansion-cell-visible-world.json"
+      ],
+      "gap": "All three owner masters validate; exact Tribunal and Bloodmoon interiors now activate and produce independently verified visible 1280x720 world frames on the exact WP957 engine in RPCS3. Physical expansion gameplay, ordinary quest travel, save compatibility, and the heavy-cell memory envelope remain uncertified."
+    },
+    {
+      "id": "REQ-DISPLAY-720P60",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp635-display-profile-menu.json",
+        "reports/dependencies/wp954-direct-default-settings.json"
+      ],
+      "gap": "The selectable 720p renderer and cabin path pass RPCS3; sustained 60 fps representative gameplay and current physical scanout remain unproved."
+    },
+    {
+      "id": "REQ-DISPLAY-1080P30",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp645-presentation-cadence.json",
+        "reports/renderer/wp655-transactional-video-transition.json"
+      ],
+      "gap": "Bounded RPCS3 cadence and restoration pass, but sustained representative 1080p gameplay and physical 30 fps are unproved."
+    },
+    {
+      "id": "REQ-STEREO-FRAMEPACKED",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp400-framepacked-preflight.json",
+        "reports/renderer/wp640-frame-packed-live-routing.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "The first-class 1280x1470 layout, eye routing, fixed UI, and cadence exist; RPCS3 cannot expose the physical HDMI frame-packed mode and no hardware certification exists."
+    },
+    {
+      "id": "REQ-STEREO-FRAMESEQUENTIAL",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "A saved first-class profile alternates full-resolution eyes over eight presentations in RPCS3, but physical eye order, display interpretation, sustained cadence, and comfort are unproved."
+    },
+    {
+      "id": "REQ-STEREO-SBS",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "A saved first-class profile composes independent eyes into non-overlapping 640x720 halves in RPCS3, but physical display interpretation, sustained cadence, and comfort are unproved."
+    },
+    {
+      "id": "REQ-STEREO-DEPTH",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp635-display-profile-menu.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "The 0.0x through 2.0x scaler now applies to every stereo profile and remains simulation-independent; hardware parallax and comfort tuning are missing."
+    },
+    {
+      "id": "REQ-VIDEO-FILTERS",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp615-presentation-filter-handoff.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "OFF, scanlines, and CRT paths are selectable and stereo composition is bounded, but physical visuals and per-profile performance costs are not certified."
+    },
+    {
+      "id": "REQ-PREGAME-PROFILES",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp350-native-pregame-shell.json",
+        "reports/input/wp495-native-pregame-handoff.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json"
+      ],
+      "gap": "Transactional saved selection now covers all requested display and stereo modes plus a graphics-quality ceiling; complete physical device-readiness, calibration, and menu presentation remain unproved."
+    },
+    {
+      "id": "REQ-GAMEPAD",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp889-sdl-gamepad-actions-certification.json",
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json"
+      ],
+      "gap": "RPCS3 automation proves movement and Inventory actions, not raw physical DualShock 3 events or complete controller-only gameplay and menus."
+    },
+    {
+      "id": "REQ-MOVE-NAV",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp310-native-move-tracking.json",
+        "reports/input/wp505-native-move-interaction-bridge.json"
+      ],
+      "gap": "Native tracking and one-hand consumers are linked and host-tested; physical camera poses, Navigation Controller travel, motion combat, and visible hand alignment are unproved."
+    },
+    {
+      "id": "REQ-DUAL-MOVE",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp310-native-move-tracking.json",
+        "reports/input/wp505-native-move-interaction-bridge.json"
+      ],
+      "gap": "Two-hand contracts and consumers exist; two optical poses have not driven two continuously visible hands in physical gameplay."
+    },
+    {
+      "id": "REQ-ARCDASH",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp510-continuous-openmw-arcdash-bridge.json"
+      ],
+      "gap": "The continuous no-fade no-teleport Bullet/Detour bridge is linked and host-tested but has not executed in live OpenMW gameplay."
+    },
+    {
+      "id": "REQ-MAXIMUM-LOAD",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp665-combined-load-performance.json",
+        "reports/renderer/wp670-combined-quality-consumers.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json"
+      ],
+      "gap": "Instrumentation, bounded quality consumers, user ceilings, and every stereo cadence exist, but no ten-minute dual-Move two-hand stereo gameplay run exists on hardware."
+    },
+    {
+      "id": "REQ-MODERN-GAMEPAD-UI",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json",
+        "reports/dependencies/wp889-sdl-gamepad-actions-certification.json"
+      ],
+      "gap": "OpenMW controller menus are enabled and Inventory opens in RPCS3; full controller-only coverage and physical presentation are unproved."
+    },
+    {
+      "id": "REQ-VANILLA-PLUS-CONTENT",
+      "result": "external_sources_missing",
+      "evidence": [
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json",
+        "reports/content/wp630-local-goty-content-audit-v2.json"
+      ],
+      "gap": "Patch for Purists, Morrowind Optimization Patch, Project Atlas, and Expansion Delay remain absent; no certified profile can be built without user-owned version-locked sources."
+    },
+    {
+      "id": "REQ-SCALABLE-GRAPHICS",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp670-combined-quality-consumers.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json",
+        "config/shader-pack.json"
+      ],
+      "gap": "Persisted Performance, Balanced, and Quality ceilings now drive live shadow, terrain, filter, and water-ripple consumers in RPCS3. Individual advanced controls, outdoor water comparison, representative per-profile performance, and physical certification remain missing."
+    },
+    {
+      "id": "REQ-LUA",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp450-lua-runtime.json",
+        "reports/content/wp565-owned-goty-runtime-bootstrap.md"
+      ],
+      "gap": "Pinned Lua and bundled scripts execute in RPCS3, but representative external Lua mods and physical release gameplay are not certified."
+    },
+    {
+      "id": "REQ-KBM-OSK",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp610-xmb-osk-text-input.json"
+      ],
+      "gap": "Drivers and OSK callbacks are linked; physical keyboard and mouse, OSK presentation, commit, cancel, Unicode, and automatic suppression remain untested."
+    },
+    {
+      "id": "REQ-TES3MP",
+      "result": "partial",
+      "evidence": [
+        "reports/multiplayer/wp750-tes3mp-stock-interoperability.json",
+        "reports/multiplayer/wp755-tes3mp-dynamic-stats.json",
+        "reports/dependencies/wp891-auto-filter-off-world-handoff.json",
+        "reports/dependencies/wp956-tes3mp-direct-defaults.json"
+      ],
+      "gap": "The exact repaired shared engine completed a stock TES3MP request/response session and cabin readback in RPCS3. Its additional session/network layer still has no physical start-to-visible-world result."
+    },
+    {
+      "id": "REQ-TAMRIEL-REBUILT",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp515-content-profile-pipeline.json"
+      ],
+      "gap": "The external-content model and deterministic load order are compatible in principle, but no user-supplied Tamriel Rebuilt profile or runtime test exists."
+    },
+    {
+      "id": "REQ-SPU",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp675-spu-lz4-navmesh.json"
+      ],
+      "gap": "A bounded LZ4 SPU worker passes RPCS3 with PPU fallback; GEM coexistence and measurable physical gameplay benefit are unproved."
+    },
+    {
+      "id": "REQ-CECHA-B",
+      "result": "not_implemented",
+      "evidence": [],
+      "gap": "No detection bridge, EE/VU job protocol, GS path, or hardware experiment exists; ordinary PS3 paths remain the priority."
+    },
+    {
+      "id": "REQ-ROLLING-BASELINE",
+      "result": "verified",
+      "evidence": [
+        "README.md",
+        "reports/dependencies/wp955-physical-direct-default-settings-package.json"
+      ],
+      "gap": "None for iterative hash-pinned delivery with external owner content; this policy does not imply product completion."
+    }
+  ],
+  "contradictions_exposed": [
+    "The historical report of visible geometry lacks an exact package and scene, so it does not prove the current single-player start-to-cabin gate.",
+    "WP951-WP953 physically reached the shared settings loader but all returned to XMB before visible world; WP954 RPCS3 success is not physical proof.",
+    "Frame-sequential and side-by-side are now implemented, but their physical eye order, display interpretation, comfort, and sustained cadence remain open.",
+    "The accepted maximum-load evidence is not a ten-minute dual-Move two-hand run in every stereo mode.",
+    "TES3MP shares repaired engine infrastructure but its extra session/network layer and physical visible-world gate remain independently open.",
+    "WP957 proves persisted graphics ceilings and their live OpenMW consumers in RPCS3, not outdoor water quality, sustained profile performance, or physical behavior.",
+    "The certified Vanilla+ baseline cannot exist until four user-owned external sources are supplied and reviewed.",
+    "WP958 proves exact expansion-cell activation and visible framebuffers in RPCS3, not physical expansion gameplay, quest progression, or save compatibility.",
+    "The 163-reference Royal Palace Reception Area reaches cell activation but exceeds the current emulator-visible memory envelope with std::bad_alloc; the paired functional gate deliberately uses lighter expansion-native cells."
+  ],
+  "next_work": {
+    "work_package": "WP-955",
+    "objective": "incorporate the pending WP955 physical single-player result while continuing independently testable ordinary-PS3 requirements after the paired expansion-cell implementation gate",
+    "first_gate": "11-stage defaults trace distinguishes filesystem metadata from native readability and proves 61,004 bytes plus 483 initialized settings",
+    "later_gates": [
+      "single-player physical start-to-visible-cabin",
+      "heavy-cell content memory capacity and ordinary expansion travel/save compatibility",
+      "individual graphics controls and outdoor water visual/performance comparison",
+      "ordinary physical controller gameplay and UI",
+      "TES3MP physical start-to-visible-world over the same shared engine infrastructure",
+      "sustained display, stereo, Move, maximum-load, content, save, and mod certification"
+    ],
+    "hardware_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "hardware_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd",
+    "cecha_b_deferred": true
+  }
+}

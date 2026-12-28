@@ -1,0 +1,49 @@
+diff --git a/components/bsa/bsafile.hpp b/components/bsa/bsafile.hpp
+--- a/components/bsa/bsafile.hpp
++++ b/components/bsa/bsafile.hpp
+@@ -103,3 +103,3 @@ namespace Bsa
+ #if defined(__PSL1GHT__)
+-        std::shared_ptr<Files::SharedFileReader> mPs3DdsArchiveReader;
++        std::shared_ptr<Files::SharedFileReader> mPs3SharedArchiveReader;
+ #endif
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -45,1 +45,2 @@ namespace
+     constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
++    constexpr std::uint32_t sPs3SharedNifLimit = 256 * 1024;
+@@ -58,1 +59,14 @@ namespace
+             && asciiLower(name[extension + 2]) == 'd' && asciiLower(name[extension + 3]) == 's';
+     }
++
++    bool isBoundedPs3Nif(const BSAFile::FileStruct& file)
++    {
++        const std::string_view name = file.name();
++        if (file.mFileSize == 0 || file.mFileSize > sPs3SharedNifLimit || name.size() < 4)
++            return false;
++
++        const std::size_t extension = name.size() - 4;
++        const auto asciiLower = [](char value) {
++            return value >= 'A' && value <= 'Z' ? static_cast<char>(value + ('a' - 'A')) : value;
++        };
++        return name[extension] == '.' && asciiLower(name[extension + 1]) == 'n'
++            && asciiLower(name[extension + 2]) == 'i' && asciiLower(name[extension + 3]) == 'f';
++    }
+ }
+@@ -304,3 +318,3 @@ void BSAFile::open(const std::filesystem::path& file)
+ #if defined(__PSL1GHT__)
+-    mPs3DdsArchiveReader = std::make_shared<Files::SharedFileReader>(mFilepath);
++    mPs3SharedArchiveReader = std::make_shared<Files::SharedFileReader>(mFilepath);
+ #endif
+@@ -326,3 +340,3 @@ void Bsa::BSAFile::close()
+ #if defined(__PSL1GHT__)
+-    mPs3DdsArchiveReader.reset();
++    mPs3SharedArchiveReader.reset();
+ #endif
+@@ -343,2 +357,4 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+     if (isBoundedPs3Dds(*file))
+-        return Files::openConstrainedFileStream(mPs3DdsArchiveReader, file->mOffset, file->mFileSize);
++        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++    if (isBoundedPs3Nif(*file))
++        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
+ #endif

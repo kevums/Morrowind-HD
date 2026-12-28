@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "work_packages": ["WP-934", "WP-935"],
+  "status": "wp934_single_player_returned_xmb_wp935_not_tested",
+  "date": "2026-08-23",
+  "source_checkpoint": "36901a4",
+  "source_runtime_work_package": "WP-933",
+  "completion_claimed": false,
+  "hardware_instructions": "docs/wp934-wp935-hardware-cabin-check.md",
+  "shared_runtime": {
+    "source_eboot_work_package": "WP-932",
+    "eboot_bytes": 18621088,
+    "eboot_sha256": "ffc41c03ec41c5db14e518c37a2ed081cb5a02a5a4f98f37849196c0b6e9febf",
+    "config_bytes": 29597,
+    "config_sha256": "82728ef082eea1b648ee85ee7f32b697e0eca60059f7fb57f3abdeddb8085977",
+    "expected_scene": "Unknown Shipwreck, Cabin",
+    "automatic_input_profile": "DualShock3",
+    "automatic_display_profile": "720p60",
+    "automatic_presentation_filter": "OFF",
+    "requires_installed_wp620_owner_content": true,
+    "bethesda_game_data_included": false,
+    "diagnostic_draw_or_shader_sentinel_present": false,
+    "single_player_world_ab_sentinel_present": false
+  },
+  "owner_provided_xmb_media": {
+    "included_in_both_packages": true,
+    "distributable": false,
+    "files": [
+      {
+        "path": "ICON0.PNG",
+        "bytes": 32753,
+        "sha256": "16ae17996eded75bfbdc2027eb04c37823d418be44b649a7680a4511c50e98eb",
+        "format": "PNG 320x176 RGBA"
+      },
+      {
+        "path": "ICON1.PAM",
+        "bytes": 1302528,
+        "sha256": "1939bbb8cf760c424e74b28b46bdf03da72edb7a9a10eae5d38a37a25202bdfe"
+      },
+      {
+        "path": "PIC1.PNG",
+        "bytes": 3482458,
+        "sha256": "c896f183e465343facb72b3033cec37bba07366354fe3f046a8a8ebfe9659473",
+        "format": "PNG 1920x1080 RGB"
+      },
+      {
+        "path": "SND0.AT3",
+        "bytes": 742032,
+        "sha256": "6e7cc57f8e126031262cd3cc10461a5e0ba6a85bb27d670233be31a58bbe8fe1",
+        "format": "ATRAC3 48000 Hz stereo 41.162458 seconds"
+      }
+    ]
+  },
+  "packages": {
+    "single_player": {
+      "work_package": "WP-934",
+      "title": "OpenMW PS3 WP934 SP CABIN",
+      "version": "01.72",
+      "title_id": "OMWP00010",
+      "automatic_session": "SinglePlayer",
+      "path": "artifacts/updates/wp934-v1.72-single-player-cabin/openmw-ps3-wp934-v1.72-single-player-cabin-update.gnpdrm.pkg",
+      "bytes": 26605872,
+      "sha256": "f342a1a68667ea84082655a4d4ba92ce7d185417ff872095210ca1ad8ad6a238",
+      "raw_package_sha256": "5f339882d24c7bbfd1ca93d095edb02b5f2baa576932d1f6dc6d982909e55af7",
+      "payload_manifest_sha256": "f3bddb44b9f690a0c0991e55e854e87016980260da50ab2d2de7c9c7f247c497",
+      "files": 372,
+      "directories": 63,
+      "items": 435,
+      "raw_inventory_verified": true,
+      "single_player_selection_sentinel": true,
+      "tes3mp_selection_sentinel": false
+    },
+    "tes3mp": {
+      "work_package": "WP-935",
+      "title": "OpenMW PS3 WP935 MP CABIN",
+      "version": "01.73",
+      "title_id": "OMWP00010",
+      "automatic_session": "Tes3mp",
+      "host": "192.168.7.5",
+      "port": 25565,
+      "path": "artifacts/updates/wp935-v1.73-tes3mp-cabin/openmw-ps3-wp935-v1.73-tes3mp-cabin-update.gnpdrm.pkg",
+      "bytes": 26605744,
+      "sha256": "7be914801bce54803986e87ecf6d9766ff34faabdcc1e7365c8f24311af75b60",
+      "raw_package_sha256": "8763eb880c5d2e86d60efc8de7c6b5495a19e143e042a4a149e456f3a04a0f06",
+      "payload_manifest_sha256": "e2b4f6c8885753b9e1f05b6d14d00582d9283ff5612c73f9641678d1dd2df8cf",
+      "files": 371,
+      "directories": 63,
+      "items": 434,
+      "raw_inventory_verified": true,
+      "single_player_selection_sentinel": false,
+      "tes3mp_default_selected_by_absence_of_single_player_sentinel": true
+    }
+  },
+  "install_order": [
+    "WP-934 v1.72 single-player",
+    "WP-935 v1.73 TES3MP"
+  ],
+  "rpcs3_runtime_validation": {
+    "single_player": {
+      "evidence": "reports/runtime/wp934-single-player-cabin-hardware-stage-rpcs3-0001",
+      "decoder": "Interpreter (static)",
+      "elapsed_seconds": 354.723,
+      "session": "SinglePlayer",
+      "all_owned_goty_masters_loaded": true,
+      "cell_activation_observed": true,
+      "native_world_presented": true,
+      "world_draws": 15,
+      "geometry_uploads": 372,
+      "process_alive_after_grace": true,
+      "post_session_grace_seconds": 300,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "gate_passed": true,
+      "result_sha256": "489e25fc487bf93d958df17aa8daee527bf5031c98bf31312baf26c5791d7d65",
+      "tty_sha256": "599579910b0c280b3f8f91389624bd1e5cc728552b0d6509d0ba5164486ebdd5"
+    },
+    "tes3mp": {
+      "evidence": "reports/runtime/wp935-tes3mp-cabin-hardware-stage-rpcs3-0001",
+      "decoder": "Interpreter (static)",
+      "elapsed_seconds": 348.181,
+      "session": "Tes3mp",
+      "all_owned_goty_masters_loaded": true,
+      "cell_activation_observed": true,
+      "native_world_presented": true,
+      "world_draws": 15,
+      "geometry_uploads": 381,
+      "process_alive_after_grace": true,
+      "post_session_grace_seconds": 300,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "gate_passed": true,
+      "result_sha256": "e7f7e9d17a4b7a2cacf6db95222ac695d3dc4659469ad9d419e9fdee536ff740",
+      "tty_sha256": "6fd8dc040be3aa5a7cfcb0d521fab094587247e6d52e130b4797a7ac13b3aef7"
+    },
+    "scope": "runtime and config were exact; final stages add only validated PARAM.SFO and XMB media",
+    "physical_ps3_evidence": false
+  },
+  "physical_results": {
+    "single_player": {
+      "work_package": "WP-934",
+      "tested": true,
+      "result": "returned_to_xmb_after_start_game",
+      "pregame_completed": true,
+      "startup_trace_latest_attempt": 3,
+      "renderer_device_initialize_completed": false,
+      "renderer_cleanup_completed": true,
+      "visible_world_observed": false,
+      "engine_or_content_stage_reached": false,
+      "evidence": "reports/runtime/wp934-hardware-xmb-0001",
+      "classification": "controlled_return_after_rsx_device_initialization_failure"
+    },
+    "tes3mp": {
+      "work_package": "WP-935",
+      "tested": false,
+      "result": "not_run_after_single_player_failure",
+      "visible_world_observed": false,
+      "physical_failure_claimed": false
+    }
+  },
+  "verification": {
+    "wp934_wp935_contract_tests_passed": 7,
+    "focused_wp8_renderer_python_tests_passed": 158,
+    "focused_wp9_renderer_python_tests_passed": 141,
+    "standalone_wp929_wp933_verifier_comparator_tests_passed": 31,
+    "unique_focused_renderer_python_tests_passed": 330,
+    "python_compile_passed": true,
+    "shell_parser_passed": true,
+    "git_diff_check_passed": true,
+    "stage_links_remaining": 0,
+    "final_package_hashes_rechecked": true
+  },
+  "tes3mp_server": {
+    "host_ipv4_confirmed": "192.168.7.5/24",
+    "port": 25565,
+    "transport": "UDP",
+    "pid": 10988,
+    "process_alive_after_packaging": true,
+    "udp_endpoint_bound_after_packaging": true,
+    "preserved": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "wp934_failed_before_engine_entry_followup_required",
+    "tes3mp_physical_start_to_visible_world": "open_wp935_not_tested",
+    "single_player_and_tes3mp_results_must_be_reported_separately": true,
+    "hardware_test_requested_by_user": true,
+    "hardware_packages_created": true,
+    "wp891_superseded_for_current_cabin_test": true,
+    "cecha_b_deferred": true
+  }
+}

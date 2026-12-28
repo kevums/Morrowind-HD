@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-495",
+  "status": "production_openmw_pregame_handoff_linked_shared_schema2_probe_passed_complete_shell_packaged_rpcs3_loader_boundary_before_main",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "production_handoff": {
+    "shared_runtime": "platform/ps3/frontend/Ps3PreGameRuntime.cpp",
+    "probe_and_openmw_use_same_runtime": true,
+    "invoked_at_start_of_game_shell_begin": true,
+    "invoked_before_openmw_rsx_device_initialize": true,
+    "profiles": ["dualshock3", "move_navigation", "dual_move"],
+    "gamepad_first_default": true,
+    "automatic_profile_fallback": false,
+    "exact_savedata_record_bytes": 16,
+    "failed_save_returns_to_editing": true,
+    "publication_requires_exact_save": true,
+    "publication_requires_rendered_confirmation": true,
+    "display_pad_callback_and_tracking_released_before_rsx_handoff": true,
+    "immutable_value_binding": true,
+    "invalid_publication_rejected": true,
+    "second_publication_rejected": true,
+    "generation_counted": true,
+    "binding_cleared_on_renderer_failure_and_shutdown": true,
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp495_pregame_handoff.txt",
+    "overlay": {
+      "path": "overlays/openmw-0.51.0/wp495-native-pregame-handoff.patch",
+      "bytes": 2134,
+      "sha256": "270a5cbaf53adb08a23b4a592b6d94a5cc9add4d961449ebb267b87ba7d28043",
+      "reverse_apply_check": true
+    }
+  },
+  "host_gate": {
+    "configured_tests": 19,
+    "configured_tests_passed": 19,
+    "binding_test": "gameplay_configuration_binding",
+    "invalid_configuration_rejected": true,
+    "first_publication_preserved": true,
+    "clear_and_republish_generation_tested": true,
+    "renderer_evidence_tests": 94,
+    "renderer_evidence_tests_passed": 94
+  },
+  "cell_gate": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "shared_pregame_runtime_compiled_with_warnings_as_errors": true,
+    "complete_openmw_target_linked": true,
+    "linked_symbols": [
+      "OpenMWPS3::Frontend::runNativePreGame()",
+      "OpenMWPS3::GameShell::begin()"
+    ],
+    "pregame_probe_debug_elf": {
+      "bytes": 2601040,
+      "sha256": "0b6e5b73bf6dbda3f6c138935379e88be5a4545ff1abdc1bed0242d83aa21852"
+    },
+    "complete_debug_elf": {
+      "bytes": 1081049576,
+      "sha256": "441b57d8d1f0e113680c7b0c17d4a92e35065d782834bbf914722e4fe4fd2886"
+    }
+  },
+  "rpcs3_probe": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "probe_schema": 2,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "exit_code": 0,
+    "frames_presented": 61,
+    "render_fnv1a64": "f80679e5cb95faab",
+    "load_status": "ready",
+    "load_bytes": 16,
+    "save_status": "ready",
+    "save_bytes": 16,
+    "handoff_ready": true,
+    "handoff_configuration_valid": true,
+    "handoff_profile": "dualshock3",
+    "display_presented": true,
+    "openmw_runtime_bound": true,
+    "binding_generation": 1,
+    "evidence": {
+      "directory": "reports/runtime/wp495-native-pregame-handoff-rpcs3-certified",
+      "result_sha256": "2783420535224bfa6f2ac34c953ab365cb1bb0279be08016c8e99f79020ca822",
+      "guest_result_sha256": "d48bd9d7a87b48c4cfc82d9732d46e0ba77121aee389013831b2291179fc46f7",
+      "tty_sha256": "ab0a94280a09635eec18fb563a7c7f6ed48edc4af51af7ecb0c961c4ac7fd5c7",
+      "rpcs3_log_sha256": "73ec14217804798790a2a316d8dba52582f6f32f738c58f3c4eeb810313a2152"
+    }
+  },
+  "rolling_baselines": {
+    "probe": {
+      "label": "wp495-v0.66-pregame-handoff-probe",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "stripped_elf": {
+        "bytes": 465112,
+        "sha256": "0e1aa24fdb14e24097e92accb303ce4e1268ff265b76a38231f5cb0f3b88235a"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "51568ce99675b82f2ee89ccca757e954ad0f73e50182c353d143a3eb3c27d9e1"
+      },
+      "eboot": {
+        "bytes": 134944,
+        "sha256": "266f2ccf7cf6b9d1f3b02548a3af3cf1f494e35ce3b108c95be5f3a98410b5af"
+      },
+      "finalized_package": {
+        "bytes": 136560,
+        "sha256": "f0f5eb89904c6dd1ef1c146da747d86f05e405c9a0274125915863c2c4c35ca7"
+      }
+    },
+    "game_shell": {
+      "label": "wp495-v0.67-pregame-game-shell",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "stripped_elf": {
+        "bytes": 61284664,
+        "sha256": "de56f4e876efa7a74845b46ffe3a7bc7e8f34933cbadc7738b62227a02b1138f"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 20018224,
+        "sha256": "4b83538630a09ed077c466237aea0a58f0d0bbbae4f43115ee6c8040a494676e"
+      },
+      "finalized_package": {
+        "bytes": 20019824,
+        "sha256": "203d31c01b35e5986104bc644b02e35e4d182e3fca3fe9d7e56806c00a137ef8"
+      }
+    }
+  },
+  "rpcs3_game_shell": {
+    "exact_final_self_accepted": true,
+    "cold_cache_elapsed_seconds": 1801.223,
+    "cold_log_loader_boundary_seconds": 381.888036,
+    "warm_run_elapsed_seconds": 61.089,
+    "warm_opd_read_seconds": 2.965270,
+    "warm_cell_process_elf_seconds": 22.489256,
+    "warm_loader_boundary_seconds": 22.543150,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "native_pregame_marker_observed": false,
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a pre-game handoff failure",
+    "cold_evidence": {
+      "directory": "reports/runtime/wp495-pregame-game-shell-rpcs3-cold-final",
+      "result_json_sha256": "03e8d6cad4ae825da6db193483bd5f81a1d94dd0e2a1a6bb1ed8d540c3100ae2",
+      "result_txt_sha256": "d7463036b6c719d23fa9b6b6b9e954f08413c96aabbbd9568676f12b75d1e4d8",
+      "rpcs3_log_sha256": "0eb448d6f67255dda665d13bfe292794938a0ad59ed6dbe49e9e7b2fc4878771"
+    },
+    "warm_evidence": {
+      "directory": "reports/runtime/wp495-pregame-game-shell-rpcs3-warm-certified",
+      "result_json_sha256": "c705f5718ecfc71a21df287271f0fd426d33bd8f6fb2a448c93f4b0de90fb4d3",
+      "result_txt_sha256": "8600c1b06a333e46d5b7e2e9a8b8d908cef88c6703f53d5f3f5f05f05b062186",
+      "rpcs3_log_sha256": "752b347c620199f2a6cc76bb2395cf61f8f96e2c4c152e1fbefe644d76e1c5c0"
+    }
+  },
+  "evidence_boundary": {
+    "production_boot_contract_linked": true,
+    "shared_native_runtime_executed_in_packaged_probe": true,
+    "immutable_configuration_published_to_openmw_process": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_menu_observed_inside_complete_shell": false,
+    "openmw_gameplay_input_manager_consumes_binding": false,
+    "physical_ds3_or_move_usability": false,
+    "dual_move_plus_framepacked_30fps": false,
+    "physical_console": false
+  }
+}

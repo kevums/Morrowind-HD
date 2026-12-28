@@ -1,0 +1,68 @@
+{
+  "work_package": "WP-1365",
+  "closed_and_audited": true,
+  "elapsed_seconds": 319.162,
+  "initial_mono_deferred_publication_accepted": true,
+  "full_map_behavior_accepted": false,
+  "captures_pixel_hash_verified": true,
+  "png_conversion_lossless": true,
+  "visually_inspected_ordinals": [
+    1,
+    2,
+    3
+  ],
+  "pngs": [
+    {
+      "ordinal": 1,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-global-map-deferred-rpcs3-0001\\openmw_ps3_wp1324_later_1.png",
+      "sha256": "df61e3b03ae2cbec8bcc92daa76b1cafa95289e82a14be67de15e4a14f1082be",
+      "pixel_fnv": "7815d12a1144d9ee"
+    },
+    {
+      "ordinal": 2,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-global-map-deferred-rpcs3-0001\\openmw_ps3_wp1324_later_2.png",
+      "sha256": "fe180d0ffec37c0f7616350927d9f24103867bf526c18d7abbd564d12e57868b",
+      "pixel_fnv": "366509b332cbb4db"
+    },
+    {
+      "ordinal": 3,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-global-map-deferred-rpcs3-0001\\openmw_ps3_wp1324_later_3.png",
+      "sha256": "d521e321d0c2f5afa735d7eb10e109bc3875cb217a6ae12897d06a1798d10ede",
+      "pixel_fnv": "fa6c96990a048185"
+    }
+  ],
+  "global_map_changed_pixels": 77,
+  "global_map_change_bounds": [
+    629,
+    466,
+    646,
+    479
+  ],
+  "local_tiles_published": 12,
+  "pending_requests_observed": 1,
+  "published_requests_observed": 1,
+  "inherited_scoped_log_checks_passed": false,
+  "pending_counter_readable": false,
+  "logging_defect": "PS3 printf prints pending=zu for %zu. Fix this diagnostic format in the next candidate; final pending count is not directly observed.",
+  "observations": [
+    "One explored local tile queues before its image exists and publishes before the first world capture, while the map window is hidden.",
+    "The global map gains 77 changed pixels around the player within one 18-pixel-wide cell region; the remaining map interior matches the accepted WP1361 image.",
+    "All twelve local tiles publish on their first attempt. The HUD minimap retains visible detail.",
+    "Buildings, ground, NPC and weapon remain visible before and after opening the menu."
+  ],
+  "emulator_menu_ui_submit_median_us": 10069,
+  "limitations": [
+    "The final pending counter is unreadable; the generic inherited session gate and the scoped all-log-checks gate remain false.",
+    "Walking, pan/zoom, save/reload of explored pixels, stereo and physical PS3 performance are not certified by this run.",
+    "Full ordinary New Game and actor preview remain open."
+  ],
+  "physical_ps3_evidence": false,
+  "production_baseline_promoted": false,
+  "hardware_package_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1365-map-menu-assessment-v1.json": "7c8bb35245d7e471bc586cfdb7f9931aa2cb4182dbbbf6be94800e6a9651719e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1365-global-map-log-review-v1.json": "443943784b47b25108b299402906b6c412f3a7ae98167d2f5b5eae52441bb470",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1361-ui-clip-rpcs3-0001\\openmw_ps3_wp1324_later_2.png": "724ae90f4db8b5d18951efad34322263da6399aea36c2256455d15c8c2b9f141",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1361-visual-review.json": "abb0d64b581b4bf26bded6c2b30a4117608608b7788ee28da86d44768be28da9"
+  }
+}

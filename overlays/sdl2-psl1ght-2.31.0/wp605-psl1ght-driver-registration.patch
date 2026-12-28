@@ -1,0 +1,13 @@
+diff --git a/src/joystick/SDL_joystick.c b/src/joystick/SDL_joystick.c
+--- a/src/joystick/SDL_joystick.c
++++ b/src/joystick/SDL_joystick.c
+@@ -98,6 +98,9 @@ static SDL_JoystickDriver *SDL_joystick_drivers[] = {
+ #ifdef SDL_JOYSTICK_PSP
+     &SDL_PSP_JoystickDriver,
+ #endif
++#ifdef SDL_JOYSTICK_PSL1GHT
++    &SDL_PSL1GHT_JoystickDriver,
++#endif
+ #ifdef SDL_JOYSTICK_VIRTUAL
+     &SDL_VIRTUAL_JoystickDriver,
+ #endif

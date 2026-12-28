@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-490",
+  "status": "production_shadow_handoff_linked_schema12_probe_passed_game_shell_packaged_rpcs3_loader_boundary_before_main",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "production_handoff": {
+    "openmw_source": "components/sceneutil/mwshadowtechnique.cpp",
+    "publication_point": "MWShadowTechnique::prepareStateSetForRenderingShadow",
+    "exact_texture_identity": true,
+    "source_texture_unit_preserved": true,
+    "cascade_index_preserved": true,
+    "camera_projection_preserved": true,
+    "late_shadow_space_matrices_preserved": 3,
+    "max_published_views": 4,
+    "same_traversal_stereo_publications_remain_distinct": true,
+    "projection_match_is_finite_and_unambiguous": true,
+    "world_match_requires_all_three_exact_texture_identities": true,
+    "frame_graph_contract": {
+      "producer_begin_end_owned_by_rsx_device": true,
+      "osg_receives_native_addresses": false,
+      "fixed_native_targets": 3,
+      "target_width": 256,
+      "target_height": 256,
+      "completed_passes_registered": true,
+      "incomplete_passes_discarded": true,
+      "missing_passes_receive_neutral_white_target": true,
+      "main_surface_restored_after_each_operation": true
+    },
+    "production_shadow_sampling_enabled": true,
+    "fail_closed_on_incomplete_state": true,
+    "overlay": {
+      "path": "overlays/openmw-0.51.0/wp490-native-shadow-handoff.patch",
+      "bytes": 3341,
+      "sha256": "d98e076b53962dc8497924320ae501dc35f2d7d8956e4331cbf79447475d2d34",
+      "reverse_apply_check": true
+    }
+  },
+  "host_gate": {
+    "configured_tests": 18,
+    "configured_tests_passed": 18,
+    "renderer_evidence_tests": 89,
+    "renderer_evidence_tests_passed": 89,
+    "same_traversal_multi_view_tested": true,
+    "exact_wrapper_texture_identity_tested": true,
+    "incomplete_texture_mask_fails_closed": true,
+    "three_consumer_ensures_tested": true
+  },
+  "cell_gate": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "shadow_technique_compiled": true,
+    "handoff_translation_unit_compiled": true,
+    "complete_openmw_target_linked": true,
+    "linked_symbols": [
+      "OpenMWPS3::OSG::beginNativeShadowPublication(unsigned int)",
+      "OpenMWPS3::OSG::publishNativeShadowCascade(unsigned int, unsigned int, unsigned char, osg::Texture2D const&, osg::Matrixd const&)",
+      "OpenMWPS3::Rsx::RsxRenderDevice::beginShadowCascade(OpenMWPS3::Renderer::NativeShadowCascadeRequest const&)",
+      "OpenMWPS3::Rsx::RsxRenderDevice::ensureShadowCascade(OpenMWPS3::Renderer::NativeFrameTextureRequest const&)"
+    ],
+    "native_rsx_runtime": {
+      "bytes": 811914,
+      "sha256": "2626528f4d067b48fc65b6344fcee49e596adffdad32a6bd2f14d5ec5b131c71"
+    },
+    "probe_debug_elf": {
+      "bytes": 2117424,
+      "sha256": "ca43c1720f9b7e8ef1151b89782a7d5808e8bb924024fd6f38ac286311268a5b"
+    },
+    "complete_debug_elf": {
+      "bytes": 1080595664,
+      "sha256": "76221feef2486be4d807bf1ac23e1ad16903f4797407b57345ff54fcf7e12773"
+    }
+  },
+  "rpcs3_probe": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "probe_schema": 12,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "shadow_result": {
+      "passed": true,
+      "targets_distinct": true,
+      "frame_textures_resolved": true,
+      "production_frame_graph_passed": true,
+      "neutral_fallback_passed": true,
+      "shadow_shader_submitted": true,
+      "alpha_cutout_passed": true,
+      "cascade_depths_distinct": true,
+      "width": 256,
+      "height": 256,
+      "cascade_passes": 3,
+      "caster_draws": 3,
+      "draws_rejected": 0,
+      "frame_texture_registrations": 6,
+      "map_offsets": ["0x0edb0480", "0x0ed30380", "0x0ecb0280"],
+      "transparent_samples": ["0xffffffff", "0xffffffff", "0xffffffff"],
+      "opaque_samples": ["0xff333333", "0xff808080", "0xffcccccc"],
+      "map_fnv1a64": [
+        "0xb0dd7687cf7ccf03",
+        "0x09a7d1ab279b2e83",
+        "0x0c0a183da10a512b"
+      ]
+    },
+    "native_world_passed": true,
+    "native_ui_passed": true,
+    "evidence": {
+      "directory": "reports/runtime/wp490-native-shadow-handoff-rpcs3",
+      "result_sha256": "015d29c79886f556785b3770b43182fbee7a56041e54b9cabcb575d70a862098",
+      "tty_sha256": "b4c680d0b2df117d07894fc3c1cc5db32fbea97b4f429b4d8167e294b0f4b401",
+      "rpcs3_log_sha256": "4224d20c7ce1f2181d48194e9d0c3f26061c6feab49a4a6e5833d6839aafeb41"
+    }
+  },
+  "rolling_baselines": {
+    "probe": {
+      "label": "wp490-v0.64-native-shadow-handoff-probe",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b"
+      },
+      "eboot": {
+        "bytes": 222320,
+        "sha256": "212674dccbfffa25006cc8e6e3199b8db8c2017c9cf96a2ccf85ce57fb86144b"
+      },
+      "finalized_package": {
+        "bytes": 223920,
+        "sha256": "129f4b9093819692e4c9a356af2e135b8b8641d6c86951e834cff074f7141e8f"
+      }
+    },
+    "game_shell": {
+      "label": "wp490-v0.65-native-shadow-game-shell",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 61219000,
+        "sha256": "f0e11e3a09ce711d1186e324284b7d046091eec9b14e6811797f3cb89e98357c"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 19988336,
+        "sha256": "b5939740287fc7914fe804f61d549c95576c67f704697515d28cd609a922f860"
+      },
+      "finalized_package": {
+        "bytes": 19989936,
+        "sha256": "86e6f553d16487380e732818d9c802d65f9f5c350b140c195dd84136fd7a5b2c"
+      }
+    }
+  },
+  "rpcs3_game_shell": {
+    "exact_final_self_accepted": true,
+    "cold_cache_elapsed_seconds": 1801.306,
+    "warm_run_elapsed_seconds": 61.05,
+    "warm_opd_read_seconds": 2.522953,
+    "warm_cell_process_elf_seconds": 22.114483,
+    "warm_loader_boundary_seconds": 22.168881,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "native_frame_marker_observed": false,
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a production shadow failure",
+    "cold_evidence": {
+      "directory": "reports/runtime/wp490-native-shadow-game-shell-rpcs3-cold-final",
+      "result_json_sha256": "19675182a7fdb35ad989bb2fdad10c11320202712c5cc7e5da143cc711fc838f",
+      "result_txt_sha256": "6706a2804ec7a7c78094b20793f43cea3959cf62f2bf9bcb3b02af3cd412a596",
+      "rpcs3_log_sha256": "d55beb22c62d568def3b8e9f1d6c471d55dc0e27fd5f0683d3c50a823c7c665d"
+    },
+    "warm_evidence": {
+      "directory": "reports/runtime/wp490-native-shadow-game-shell-rpcs3-warm-final",
+      "result_json_sha256": "1c15a741249d228e1a1092aa1ba7dc752cbb12cce65e427bf07efd6c620abe01",
+      "result_txt_sha256": "0c4c2f1c8fb047b769d04d8e658e9d50fd26f6fcdee35a55670d0be174b288c9",
+      "rpcs3_log_sha256": "af224eac5a969b8b0e826a0596c2277f9b41c7dbc3748bed39da5c92403ca7e6"
+    }
+  },
+  "evidence_boundary": {
+    "production_contract_linked": true,
+    "exact_openmw_texture_and_matrix_handoff_implemented": true,
+    "native_frame_graph_gpu_probe_passed": true,
+    "complete_openmw_gameplay_frame_observed": false,
+    "live_outdoor_shadow_observed_from_complete_shell": false,
+    "shadow_quality_claim": false,
+    "performance_claim": false,
+    "frame_packed_stereo_gameplay": false,
+    "physical_console": false
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1037",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior actor allocation diagnostic",
+  "status": "accepted_diagnostic_sustained_exterior_actor_render_memory_failure",
+  "source_checkpoint": "2f9343a+WP1037",
+  "verification": "reports/runtime/wp1037-owned-goty-tes3mp-exterior-actor-settle-rpcs3-0001/exterior-actor-settle-verification.json",
+  "verification_sha256": "9b95b37abccb03f4295b592de2c6430f7634b73be2cb718c7939ecc6552fce38",
+  "decision": "docs/adr/0216-classify-exterior-actor-allocation-as-sustained.md",
+  "objective": "Distinguish transient door-transition pressure from sustained exterior remote-actor allocation pressure on the exact current shared image.",
+  "target_control": {
+    "stage_work_package": "WP-1035",
+    "stage_result_sha256": "0682cc692c9e07e565cfa1873a8b4e8f601fc394aedd6ff46232433cd7227aca",
+    "stage_manifest_sha256": "276e62b6bd0820a152051631aa7a7e8c1811c8d45ff25fe3f72c9f049a0d7f61",
+    "eboot_sha256": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "wp1037_payload_changes": [],
+    "production_target_behavior_changed": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1037-owned-goty-tes3mp-exterior-actor-settle-rpcs3-0001",
+    "result_sha256": "ff6db380c003111cef5b10f99af9718eef75d9d4f3098644292163e3406df60e",
+    "tty_sha256": "0633fa1975891a312b0686fda8cb1f818a686e5f32cdca77cadfc3947a566f3d",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 369.034,
+    "cabin_frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+    "visible_world_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 335,
+    "world_region_nonblack_pixels": 2069,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "anchor_sha256": "e0498aa8b68faf2d47a66d94719c153b263bb777729c3538346d4455237b3368",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "actor": {
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 82,
+    "stats_updates": 2,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0,
+    "render_bad_alloc_count": 1
+  },
+  "memory_evidence": {
+    "departure_cache_trim_released_bytes": 0,
+    "departure_allocator_trim_released_bytes": 0,
+    "region_sound_checkpoint_available_bytes": 6135808,
+    "region_sound_reserve_bytes": 25165824,
+    "native_readback_released_before_actor": true,
+    "classification": "sustained_exterior_actor_allocation_pressure"
+  },
+  "timing_comparison": {
+    "early_exterior_evidence": "reports/runtime/wp1036-owned-goty-tes3mp-current-remote-lifecycle-rpcs3-0003",
+    "early_peer_delay_ms": 150000,
+    "settled_peer_delay_ms": 165000,
+    "additional_settle_ms": 15000,
+    "early_render_passed": false,
+    "settled_render_passed": false
+  },
+  "validation": {
+    "formal_verifier": "10/10 passed",
+    "focused_python_tests": "458/458 passed (WP971-WP1037 content evidence)",
+    "affected_remote_actor_contract_tests": "20/20 passed (WP896-WP897 contract and evidence)",
+    "compiled_host_tests": "33/33 passed with unlimited WSL stack",
+    "host_stack_note": "The default 8 MiB WSL stack reproduces the unrelated osg_resource_lowering_test stack failure; the established unlimited-stack host configuration passes.",
+    "exact_target_reuse_verified": true,
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_cabin_remote_actor_lifecycle": true,
+    "tes3mp_current_image_exterior_actor_memory_failure_sustained": true,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1038",
+    "objective": "Trace rendering insertion, physics/navigation insertion, and scale application around Scene::addObjectToScene for the exterior remote actor, including before/after available memory.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

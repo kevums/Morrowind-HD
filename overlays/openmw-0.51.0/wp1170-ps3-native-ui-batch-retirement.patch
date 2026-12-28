@@ -1,0 +1,35 @@
+diff --git a/components/myguiplatform/myguirendermanager.cpp b/components/myguiplatform/myguirendermanager.cpp
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -99,6 +99,14 @@ namespace MyGUIPlatform
+             const osg::Viewport* viewport = state->getCurrentViewport();
+             MYGUI_PLATFORM_ASSERT(viewport != nullptr, "Native UI draw has no viewport");
+ 
++            // The PS3 path deliberately uses one batch buffer because its viewer
++            // runs cull and draw on one thread.  A retained OSG render leaf can be
++            // visited again after MyGUI stops collecting (for example when the
++            // title Load dialog closes).  Consume each collected batch once so
++            // that visit cannot replay an opaque, stale menu over the live world.
++            if (!mNativeBatchPending)
++                return;
++            mNativeBatchPending = false;
+             mReadFrom = (mReadFrom + 1) % sNumBuffers;
+             const std::vector<Batch>& vec = mBatchVector[mReadFrom];
+             for (const Batch& batch : vec)
+@@ -274,6 +281,9 @@ namespace MyGUIPlatform
+         {
+             mWriteTo = (mWriteTo + 1) % sNumBuffers;
+             mBatchVector[mWriteTo].clear();
++#if defined(__PSL1GHT__)
++            mNativeBatchPending = true;
++#endif
+         }
+ 
+         osg::StateSet* getDrawableStateSet() { return mStateSet; }
+@@ -298,5 +308,6 @@ namespace MyGUIPlatform
+         osg::ref_ptr<osg::Texture2D> mDummyTexture;
+ #if defined(__PSL1GHT__)
+         mutable OpenMWPS3::OSG::OsgMyGuiBridge mNativeUiBridge;
++        mutable bool mNativeBatchPending = false;
+ #endif
+     };

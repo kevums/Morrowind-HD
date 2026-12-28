@@ -1,0 +1,86 @@
+{
+  "work_package": "WP-1321",
+  "producer_session": 97576,
+  "producer_exit_code": 0,
+  "finalizer_session": 78163,
+  "finalizer_exit_code": 0,
+  "restoration_report": "artifacts/diagnostics/wp1321-untextured-capture-nativepack-v1/FULL-RESTORATION-RECHECK.json",
+  "restoration_report_sha256": "4b04c7dfda3355c3c487b1073e79a729085fe35fa231b0cfefa7cb18cf31166c",
+  "imports": {
+    "bytes": 56108408,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1321-untextured-capture-nativepack-v1/openmw-wp1321-v1-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "inline_savres_passed": true,
+  "files": [
+    {
+      "path": "artifacts/diagnostics/wp1321-untextured-capture-nativepack-v1/openmw-wp1321-v1-raw.elf",
+      "bytes": 94724944,
+      "sha256": "71f91a3f9870bc1ca667c7782e290d16479f7bbc76d528244f604a71527d442c"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1321-untextured-capture-nativepack-v1/openmw-wp1321-v1-linked.elf",
+      "bytes": 56108408,
+      "sha256": "3833175b299e73b4aab897b85cb6396d3a99aeb1bd551c6e2ef38041a0e17889"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1321-untextured-capture-nativepack-v1/EBOOT.BIN",
+      "bytes": 18562880,
+      "sha256": "90551a80c4f324c1e4775e094c3734907f0e59ad0ccfef1cdef1a9fe1e6fe270"
+    }
+  ],
+  "diagnostic_markers_verified_in_raw_and_linked_elf": true,
+  "native_compile_warnings": [
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:357:34: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:358:62: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:360:33: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:361:34: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:399:40: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:400:40: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:401:40: warning: enumerated and non-enumerated type in conditional expression [-Wextra]",
+    "/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNearbyRenderCensus.hpp:402:40: warning: enumerated and non-enumerated type in conditional expression [-Wextra]"
+  ],
+  "native_renderer_admission_changed": false,
+  "runtime_acceptance_pending": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false,
+  "restoration_inputs_passed": 39,
+  "diagnostic_runtime_completed": true,
+  "sampled_original_rendering_gates_passed": true
+}

@@ -1,0 +1,27 @@
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1281,7 +1281,23 @@ namespace MWRender
+ 
+     void RenderingManager::setFogColor(const osg::Vec4f& color)
+     {
++#if defined(__PSL1GHT__)
++        mViewer->getCamera()->setClearColor(osg::Vec4f(1.0F, 0.0F, 1.0F, 1.0F));
++        static bool clearBackgroundProbeLogged = false;
++        if (!clearBackgroundProbeLogged)
++        {
++            clearBackgroundProbeLogged = true;
++            std::printf(
++                "OPENMW_PS3_WP1123_CLEAR_BACKGROUND_PROBE schema=1 "
++                "diagnostic=1 clear_rgb=255,0,255 fog_state_preserved=1 "
++                "atmosphere_state_preserved=1 terrain_radius=1 "
++                "same_residency=1 release_default=0\n");
++            std::fflush(stdout);
++        }
++#else
+         mViewer->getCamera()->setClearColor(color);
++#endif
++
+         mStateUpdater->setFogColor(color);
+     }
+ 

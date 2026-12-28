@@ -1,0 +1,81 @@
+{
+  "checks": {
+    "both_modes_are_free_of_bad_alloc_and_fatal_lines": true,
+    "both_runtime_transcripts_are_hash_pinned": true,
+    "both_stage_images_and_source_stack_are_hash_pinned": true,
+    "both_stages_change_only_eboot_over_clean_session_sources": true,
+    "both_static_decoder_visible_world_gates_pass": true,
+    "canonical_cell_image_has_all_imports": true,
+    "claim_boundaries_remain_open": true,
+    "deep_observer_runtime_output_is_absent": true,
+    "session_layers_are_explicit_and_separate": true,
+    "shared_engine_contract_is_explicit": true,
+    "single_player_skips_the_network_layer": true,
+    "source_stack_removes_ten_deep_observers_and_retains_compact_keys": true,
+    "tes3mp_actor_disconnects_and_deletes_cleanly": true,
+    "tes3mp_exterior_actor_reaches_native_submission": true
+  },
+  "checks_passed": 14,
+  "checks_total": 14,
+  "claims": {
+    "clean_single_player_rpcs3_start_to_visible_world": true,
+    "clean_tes3mp_exterior_actor_native_submission": true,
+    "clean_tes3mp_rpcs3_start_to_visible_world": true,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_exterior_actor_pixel_visible": false,
+    "tes3mp_physical_start_to_visible_world": false,
+    "tes3mp_sustained_session": false
+  },
+  "classification": "clean_shared_engine_single_player_and_tes3mp_regression_pass",
+  "eboot_sha256": "6b78e5c84385c3a808338cab5995792b4bc33f2477cf1615a1610fefb5a27d1e",
+  "linked_elf_sha256": "b409189062ee9e1b305f72edf249f0d47d02ae0d166f0688e744f70867eb73fe",
+  "next_test": "capture_and_verify_clean_exterior_actor_pixel_contribution",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "runtime": {
+    "single_player": {
+      "elapsed_seconds": 162.962,
+      "frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+      "geometry_uploads": 337,
+      "network_layer_skipped": true,
+      "result_sha256": "ffced94ed5f80db05a11e336ca8135668de59c4c399590d8d74575738875cce9",
+      "tty_sha256": "7b8b2a2c58ad9941a0e92bf0b10e64cea19e76082ffb07a596d037ab0694da17",
+      "world_draws": 15,
+      "world_region_nonblack_pixels": 2069
+    },
+    "tes3mp": {
+      "actor_draws_submitted": 21,
+      "actor_interpolated_frames": 42,
+      "actor_updated_draws_submitted": 21,
+      "anchor_sha256": "384f7806827da17476254c05be2725e3ec7315142c0bc744b9d85e73cc3d51f6",
+      "elapsed_seconds": 362.991,
+      "frame_sha256": "75d079cf72d28ac612f885956ba22845fb67f8ce8c5444e18e957b8c8cabc429",
+      "geometry_uploads": 349,
+      "result_sha256": "a4b3f4a539e4173cbc7c2a42d405c03cf910abb42fbe9d7219a9922c32533e44",
+      "tty_sha256": "604c4250f83c1b76896a75d00771433d2a67c2560a89958d571a3986566cfd17",
+      "world_draws": 15,
+      "world_region_nonblack_pixels": 2805
+    }
+  },
+  "schema_version": 1,
+  "source_stack_manifest_sha256": "77c5e6c69bf693913dba45f956dba1a67e36ec98fc86d0140a081e5c2395c6e4",
+  "stages": {
+    "single_player_manifest_sha256": "78f967dab074f62d554e7d4b0be3095d6b4c255a4391597acb5b75de9873508f",
+    "single_player_result_sha256": "19302828d3fe1f8ddc37339a6efe2d1a56fd83a22ddfe2a63154eb36ac8999cd",
+    "tes3mp_manifest_sha256": "d3195703d30d956c49e32480388554b90acf2f7b5db7d7f0dac30b7d0350df01",
+    "tes3mp_result_sha256": "76b9da6d92f148108360983bda4ff436c7c1c782b7df1396d55e7b9b94334acc"
+  },
+  "validation": {
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed",
+    "focused_python_tests": "550/550 passed (WP971-WP1049)",
+    "formal_verifier": "14/14 passed",
+    "hardware_run": false,
+    "linked_import_table": "640 imports passed",
+    "powershell_runner_parse": "1/1 passed",
+    "python_tool_compile": "2/2 passed",
+    "rpcs3_session_gates": "2/2 passed",
+    "target_build": "clean incremental Cell OpenMW compile and link passed"
+  },
+  "work_package": "WP-1049"
+}

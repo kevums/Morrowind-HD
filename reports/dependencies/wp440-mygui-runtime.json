@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-440",
+  "status": "host_and_ppu_rpcs3_mygui_runtime_contract_passed",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "MyGUI",
+    "version": "3.4.3",
+    "url": "https://github.com/MyGUI/mygui/archive/refs/tags/MyGUI3.4.3.zip",
+    "archive_bytes": 19797926,
+    "archive_sha256": "5dd90e8d2c069377f1690db075c9838086e540572e4d8ebdcddb6d76a25309c3",
+    "license": "MIT",
+    "license_file_bytes": 1137,
+    "license_file_sha256": "b1f990c5e6b217bd96b8b83be4627201cd0c566cb691b65140f8bdcb6c4397ee",
+    "vendored_in_repository": false,
+    "source_overlay_required": false
+  },
+  "cell_build": {
+    "link": "static",
+    "mygui_library": "libMyGUIEngineStatic.a",
+    "dependency_platform": "Dummy",
+    "openmw_platform_layer": "OSG",
+    "freetype_version": "2.4.3",
+    "zlib_version": "1.2.11",
+    "features_enabled": ["Unicode", "XML", "FreeType", "static engine"],
+    "features_excluded": [
+      "plugins",
+      "demos",
+      "tools",
+      "unit tests",
+      "wrappers",
+      "MSDF fonts",
+      "obsolete APIs"
+    ]
+  },
+  "libstdcxx_startup_compatibility": {
+    "reason": "GCC iostream priority 90 otherwise runs before PSL1GHT/newlib priority 105 runtime constructors under the reverse Cell .ctors walker",
+    "input_archive": {
+      "path": "ppu/powerpc64-ps3-elf/lib/libstdc++.a",
+      "bytes": 47815242,
+      "sha256": "fef14bffb43b3c5a46a4471abd0d871b4e702511b5c34a5203aad44336158f50"
+    },
+    "input_member": {
+      "name": "globals_io.o",
+      "bytes": 28488,
+      "sha256": "c574d13746cc8e209a06b68a3479a9ed503c3f581a9266efc06b95d20b7d2ef0",
+      "original_section": ".ctors.65445",
+      "original_priority": 90
+    },
+    "generated_object": {
+      "bytes": 28488,
+      "sha256": "63ed5c5d98b14b82dcaa1bb5b3cded07bfb93a890a18e8774cbb20890987e536",
+      "replacement_section": ".ctors.65425",
+      "replacement_priority": 110,
+      "vendored_in_repository": false
+    },
+    "runtime_priority": 105,
+    "constructor_table_order_validated": true,
+    "license": "GPL-3.0-or-later WITH GCC-exception-3.1"
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/MyGuiContract.cpp",
+      "bytes": 9182,
+      "sha256": "14c8f94b549eac3ffaeaac22a7e3be9759bee1c6db7508b0ea6c51b5a589ebff"
+    },
+    "header": {
+      "path": "platform/ps3/deps/MyGuiContract.hpp",
+      "bytes": 581,
+      "sha256": "497d3289adda350a315b5c78795908b023a4b3384754e8f5b3fe3e59519b2a34"
+    },
+    "compatibility_generator": {
+      "path": "scripts/make-ps3-libstdcxx-globals-object.sh",
+      "bytes": 2352,
+      "sha256": "c1b02b8cdcba06a037b63b90d063df8a1f5a41286d3a14675f15b4e6713654b1"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "version_passed": true,
+    "static_policy_passed": true,
+    "plugins_disabled_passed": true,
+    "unicode_passed": true,
+    "xml_passed": true,
+    "fixed_pane_values_passed": true,
+    "memory_stream_passed": true,
+    "font_object_passed": true,
+    "freetype_passed": true,
+    "xml_bytes": 85,
+    "semantic_hash_host": "56b0ab04be70abf5",
+    "semantic_hash_ppu": "56b0ab04be70abf5"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_mygui": {
+      "bytes": 6603636,
+      "sha256": "f06008d04095de59b301e7a347460a442bf30e4a2b35e4a6131d59237e1e675d"
+    },
+    "ppu_mygui": {
+      "bytes": 7569330,
+      "sha256": "7e89f7213e366b7d1e5df77dc7d82d37553bcefec8f4909c8b2cf8927f9d832e"
+    },
+    "host_contract": {
+      "bytes": 2663384,
+      "sha256": "8509725fdf65cef6443ba2b7138dcf2b5b22df18532d5082305bc4afb02e5bf3"
+    },
+    "ppu_contract_elf": {
+      "bytes": 11693584,
+      "sha256": "d2710fe48c998d976a6aa687cd0936b6dcdb229b4031250afced53bed984f860",
+      "text_bytes": 1928615,
+      "data_bytes": 43016,
+      "bss_bytes": 276968,
+      "total_size_bytes": 2248599,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 3145728
+    },
+    "packaged_linked_elf": {
+      "bytes": 2103784,
+      "sha256": "a02bc761482740abf95b46559df2ce85762f6fb697a8660d97bc627493131bbf"
+    },
+    "eboot": {
+      "bytes": 699504,
+      "sha256": "e0710f4179063b1ec54172e689d3e59068eef96f32a04931590505b4a14daf48",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "mygui_version": "3.4.3",
+    "mygui_static_library_found": true,
+    "sdl2_version": "2.31.0",
+    "sdl2_config_package_found": true,
+    "next_blocker": "OpenAL development headers and Cell runtime",
+    "configure_log": {
+      "bytes": 5328,
+      "sha256": "3e1ec75661e0f71caf52ee94acfb7d980835a459ca0b79cec470e46068ee7f22"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 90,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp440-final-rpcs3-1",
+      "reports/runtime/wp440-final-rpcs3-2",
+      "reports/runtime/wp440-final-rpcs3-3",
+      "reports/runtime/wp440-final-rpcs3-4"
+    ],
+    "accepted_result": {
+      "bytes": 342,
+      "sha256": "802b06c1480f2c93038a880e8864a5cf2478599c836395e4b5cd988f36372643"
+    },
+    "accepted_guest_result": {
+      "bytes": 204,
+      "sha256": "14705e25f0ddcfaaf0f126d57963af0251aa31cd3597a1087c1d1df339857545"
+    }
+  },
+  "regression": {
+    "host_release_ctest": "16/16 passed",
+    "host_asan_ubsan_ctest": "16/16 passed",
+    "ordinary_repository_tests_before_dependency_contract": 14,
+    "goty_asset_audit_test_included": true,
+    "mygui_contract_included": true
+  },
+  "decision": {
+    "mygui_runtime_passed": true,
+    "openmw_mygui_configure_boundary_passed": true,
+    "openmw_sdl2_configure_boundary_passed": true,
+    "live_osg_gui_rendering_passed": false,
+    "full_engine_link_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "implement or port the OpenAL-compatible Cell audio boundary and advance the real OpenMW configure/link frontier"
+  },
+  "reproduction": [
+    "scripts/test-mygui-wp440.sh",
+    "scripts/probe-openmw-mygui-wp440.sh",
+    "scripts/package-mygui-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind mygui"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "live OSG-backed GUI rendering",
+    "OpenAL integration",
+    "full OpenMW link",
+    "final engine memory",
+    "physical-console timing",
+    "720p60 performance",
+    "1080p30 performance",
+    "Move camera tracking",
+    "frame-packed stereo performance"
+  ]
+}

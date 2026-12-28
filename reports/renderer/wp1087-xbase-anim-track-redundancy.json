@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1087",
+  "date": "2026-08-28",
+  "status": "remaining_xbase_animation_payload_is_predominantly_unique",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "reject_small_lossless_dictionary_iteration_and_measure_next_larger_runtime_allocation",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "analyzer": {
+    "source": "tools/keyframe_content_analyzer/main.cpp",
+    "source_sha256": "1829dcc1bde333930ca642de1aa116f3ef97916d631cda9552add6be21f91ca5",
+    "build_script": "scripts/build-keyframe-content-analyzer.sh",
+    "build_script_sha256": "ef8924051915995b804a6516abcd34c5a9dfec23bcc1a9ea73fbfd3f1c6b19b8",
+    "nifly_commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "compiler": "GCC 13.3.0",
+    "output_sha256": "6090eb6a742615fe15feae62b7ef5b89a5679777eb108e9f4a4f0045f72a8863",
+    "repeat_output_sha256": "6090eb6a742615fe15feae62b7ef5b89a5679777eb108e9f4a4f0045f72a8863",
+    "deterministic_repeat": true,
+    "aggregate_only_output": true
+  },
+  "owned_input": {
+    "name": "xbase_anim.kf",
+    "bytes": 2687299,
+    "sha256": "be084c4814b951f50d34c0e41787dd920cb945ad4da149c9a64390d989ec635b",
+    "modified": false,
+    "content_embedded_in_repository": false
+  },
+  "measurement": {
+    "keyframe_data_blocks": 34,
+    "tracks": 69,
+    "keys": 138899,
+    "wp1086_compact_bytes": 2655012,
+    "by_kind": {
+      "float": {"tracks": 1, "keys": 1, "compact_bytes": 16},
+      "vector3": {"tracks": 34, "keys": 32301, "compact_bytes": 523056},
+      "quaternion": {"tracks": 34, "keys": 106597, "compact_bytes": 2131940}
+    },
+    "all_identical_linear_or_constant": {
+      "tracks": 0,
+      "keys": 0,
+      "collapse_savings_bytes": 0
+    },
+    "exact_duplicate_tracks": {
+      "groups": 0,
+      "tracks": 0,
+      "sharing_savings_bytes": 0
+    },
+    "exact_duplicate_time_sequences": {
+      "groups": 2,
+      "tracks": 28,
+      "sharing_savings_bytes": 67068,
+      "largest_group_tracks": 26,
+      "largest_group_keys": 642
+    },
+    "global_time_dictionary": {
+      "values": 138899,
+      "unique": 5279,
+      "index_bytes": 2,
+      "current_bytes": 555596,
+      "dictionary_bytes": 298914,
+      "savings_bytes": 256682
+    },
+    "global_value_dictionaries": {
+      "float": {"values": 1, "unique": 1, "index_bytes": 2, "current_bytes": 4, "dictionary_bytes": 6, "savings_bytes": 0},
+      "vector3": {"values": 32301, "unique": 25076, "index_bytes": 2, "current_bytes": 387612, "dictionary_bytes": 365514, "savings_bytes": 22098},
+      "quaternion": {"values": 106597, "unique": 86080, "index_bytes": 4, "current_bytes": 1705552, "dictionary_bytes": 1803668, "savings_bytes": 0}
+    },
+    "combined_time_and_value_dictionary_savings_bytes": 278780,
+    "combined_savings_percent_of_compact_payload": 10.5001259889072
+  },
+  "decision": {
+    "constant_track_collapse_candidate": false,
+    "whole_track_sharing_candidate": false,
+    "quaternion_dictionary_candidate": false,
+    "global_time_dictionary_is_lossless": true,
+    "global_time_dictionary_implemented_now": false,
+    "reason_not_implemented_now": "the 256682-byte time saving requires new dictionary ownership and a hot interpolation lookup while the route later exhausts memory by many megabytes",
+    "source_binary32_precision_preserved": true,
+    "inspect_next_larger_runtime_allocation": true,
+    "ordinary_single_player_proven": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "open_gates": {
+    "single_player_exterior_beyond_retained_corridor_populated": false,
+    "census_office_functionally_complete": false,
+    "character_creation_complete": false,
+    "load_from_native_menu_with_real_save": false,
+    "ordinary_single_player_gameplay": false,
+    "physical_ps3_single_player": false,
+    "tes3mp_start_to_visible_world": false,
+    "product_complete": false,
+    "next_boundary": "measure the largest retained growth after the shared keyframe holder and before office static geometry allocation failures"
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "limited cabin or wooden-door geometry only",
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

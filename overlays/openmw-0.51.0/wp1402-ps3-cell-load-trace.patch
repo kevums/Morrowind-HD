@@ -1,0 +1,220 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -12,6 +12,8 @@
+ #include <malloc.h>
+ 
+ #include <ppu-lv2.h>
++#include <sys/systime.h>
++#include <platform/ps3/world/CellLoadTrace.hpp>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <platform/ps3/world/NearbyReferenceCensus.hpp>
+@@ -67,6 +69,17 @@
+ #include "player.hpp"
+ #include "worldimp.hpp"
+ 
++#if defined(__PSL1GHT__)
++#define PS3_CELL_STAGE(stage) ps3CellLoadTrace().record(stage);
++#define PS3_CELL_OBJECT(stage) do { if (ps3CellLoadTrace().active()) \
++    ps3CellLoadTrace().object(stage, pass, sequence, ps3ReferenceIdText(ptr)); } while (false);
++#define PS3_CELL_SCOPE OpenMWPS3::Diagnostic::CellLoadTrace::Scope ps3CellScope(ps3CellLoadTrace());
++#else
++#define PS3_CELL_STAGE(stage)
++#define PS3_CELL_OBJECT(stage)
++#define PS3_CELL_SCOPE
++#endif
++
+ namespace
+ {
+     using MWWorld::RotationOrder;
+@@ -82,6 +95,22 @@
+     {
+         lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
+         return_to_user_prog(s32);
++    }
++
++    OpenMWPS3::Diagnostic::CellLoadTrace::Memory samplePs3CellLoadMemory()
++    {
++        Ps3SceneInsertMemoryInfo kernel {};
++        const s32 result = queryPs3SceneInsertMemory(&kernel);
++        const struct mallinfo heap = mallinfo();
++        return { sysGetSystemTime(), static_cast<int>(result), kernel.available,
++            heap.arena, heap.uordblks, heap.fordblks };
++    }
++
++    OpenMWPS3::Diagnostic::CellLoadTrace& ps3CellLoadTrace()
++    {
++        static OpenMWPS3::Diagnostic::CellLoadTrace trace(
++            "/dev_hdd0/tmp/openmw_ps3_w1402_cell_load_trace.txt", samplePs3CellLoadMemory);
++        return trace;
+     }
+ 
+     void reportPs3SceneClearMemory(const char* stage)
+@@ -640,6 +669,7 @@
+         for (MWWorld::Ptr& ptr : mToInsert)
+         {
+             ++sequence;
++            PS3_CELL_OBJECT("begin")
+             reportPs3SceneInsertMemory(pass, sequence, "begin", ptr);
+             const char* event = "skipped";
+             if (!ptr.mRef->isDeleted() && ptr.getRefData().isEnabled())
+@@ -656,9 +686,11 @@
+                 }
+             }
+             reportPs3SceneInsertMemory(pass, sequence, event, ptr);
++            PS3_CELL_OBJECT("object_return")
+ 
+             if (mLoadingListener != nullptr)
+                 mLoadingListener->increaseProgress(1);
++            PS3_CELL_OBJECT("progress_return")
+         }
+     }
+ 
+@@ -1521,6 +1553,7 @@
+                    },
+             *cell.getCell());
+ 
++        PS3_CELL_STAGE("cell_pathgrid_end")
+         // register local scripts
+         // do this before insertCell, to make sure we don't add scripts from levelled creature spawning twice
+         mWorld.getLocalScripts().addCell(&cell);
+@@ -1528,11 +1561,17 @@
+         if (respawn)
+             cell.respawn();
+ 
++        PS3_CELL_STAGE("cell_scripts_respawn_end")
+         insertCell(cell, loadingListener, position, navigatorUpdateGuard);
+-
++        PS3_CELL_STAGE("cell_insert_end")
++
++        PS3_CELL_STAGE("render_cell_begin")
+         mRendering.addCell(&cell);
+-
++        PS3_CELL_STAGE("render_cell_end")
++
++        PS3_CELL_STAGE("ui_add_cell_begin")
+         MWBase::Environment::get().getWindowManager()->addCell(&cell);
++        PS3_CELL_STAGE("ui_add_cell_end")
+         bool waterEnabled = cellVariant.hasWater() || cell.isExterior();
+         float waterLevel = cell.getWaterLevel();
+         mRendering.setWaterEnabled(waterEnabled);
+@@ -1556,10 +1595,13 @@
+         else
+             mPhysics->disableWater();
+ 
++        PS3_CELL_STAGE("water_setup_end")
+         if (!cell.isExterior() && !cellVariant.isQuasiExterior())
+             mRendering.configureAmbient(cellVariant);
+ 
++        PS3_CELL_STAGE("preloader_notify_begin")
+         mPreloader->notifyLoaded(&cell);
++        PS3_CELL_STAGE("preloader_notify_end")
+     }
+ 
+     void Scene::clear()
+@@ -2205,14 +2247,19 @@
+     void Scene::changeToInteriorCell(
+         std::string_view cellName, const ESM::Position& position, bool adjustPlayerPos, bool changeEvent)
+     {
++        PS3_CELL_SCOPE
++        PS3_CELL_STAGE("interior_lookup_begin")
+         CellStore& cell = mWorld.getWorldModel().getInterior(cellName);
++        PS3_CELL_STAGE("interior_lookup_end")
+         bool useFading = (mCurrentCell != nullptr);
+         if (useFading)
+             MWBase::Environment::get().getWindowManager()->fadeScreenOut(0.5);
+ 
+         Loading::Listener* loadingListener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
+         loadingListener->setLabel("#{OMWEngine:LoadingInterior}");
++        PS3_CELL_STAGE("loading_scope_begin")
+         Loading::ScopedLoad load(loadingListener);
++        PS3_CELL_STAGE("loading_scope_ready")
+ 
+         if (mCurrentCell == &cell)
+         {
+@@ -2243,7 +2290,9 @@
+         int interiorAllocatorTrimResult = 0;
+ #endif
+ 
++        PS3_CELL_STAGE("navigator_guard_begin")
+         auto navigatorUpdateGuard = mNavigator.makeUpdateGuard();
++        PS3_CELL_STAGE("navigator_guard_end")
+ 
+         // unload
+         for (auto iter = mActiveCells.begin(); iter != mActiveCells.end();)
+@@ -2303,24 +2352,34 @@
+         std::fflush(stdout);
+ #endif
+ 
++        PS3_CELL_STAGE("progress_range_begin")
+         loadingListener->setProgressRange(cell.count());
++        PS3_CELL_STAGE("progress_range_end")
+ 
+         mNavigator.updateBounds(
+             cell.getCell()->getWorldSpace(), std::nullopt, position.asVec3(), navigatorUpdateGuard.get());
+ 
++        PS3_CELL_STAGE("navigator_bounds_end")
+         // Load cell.
+         mPagedRefs.clear();
++        PS3_CELL_STAGE("load_cell_begin")
+         loadCell(cell, loadingListener, changeEvent, position.asVec3(), navigatorUpdateGuard.get());
+-
++        PS3_CELL_STAGE("load_cell_end")
++
++        PS3_CELL_STAGE("navigator_release_begin")
+         navigatorUpdateGuard.reset();
+-
++        PS3_CELL_STAGE("navigator_release_end")
++
++        PS3_CELL_STAGE("player_cell_begin")
+         changePlayerCell(cell, position, adjustPlayerPos);
++        PS3_CELL_STAGE("player_cell_end")
+ 
+         // adjust fog
+         mRendering.configureFog(*mCurrentCell->getCell());
+ 
+         // Sky system
+         mWorld.adjustSky();
++        PS3_CELL_STAGE("fog_sky_end")
+ 
+         if (changeEvent)
+             mCellChanged = true;
+@@ -2355,9 +2414,12 @@
+         if (useFading)
+             MWBase::Environment::get().getWindowManager()->fadeScreenIn(0.5);
+ 
++        PS3_CELL_STAGE("window_cell_begin")
+         MWBase::Environment::get().getWindowManager()->changeCell(mCurrentCell);
++        PS3_CELL_STAGE("window_cell_end")
+ 
+         MWBase::Environment::get().getWorld()->getPostProcessor()->setExteriorFlag(cell.getCell()->isQuasiExterior());
++        PS3_CELL_STAGE("interior_body_complete")
+     }
+ 
+     void Scene::changeToExteriorCell(
+@@ -2396,7 +2458,9 @@
+     {
+         const bool isInterior = !cell.isExterior();
+         InsertVisitor insertVisitor(cell, loadingListener);
++        PS3_CELL_STAGE("collect_objects_begin")
+         cell.forEach(insertVisitor);
++        PS3_CELL_STAGE("collect_objects_end")
+ #if defined(__PSL1GHT__)
+         if (cell.isExterior())
+         {
+@@ -2424,11 +2488,15 @@
+             }
+         }
+ #endif
++        PS3_CELL_STAGE("rendering_pass_begin")
+         insertVisitor.insert("rendering",
+             [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });
++        PS3_CELL_STAGE("rendering_pass_end")
++        PS3_CELL_STAGE("physics_pass_begin")
+         insertVisitor.insert("physics", [&](const MWWorld::Ptr& ptr) {
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator, navigatorUpdateGuard);
+         });
++        PS3_CELL_STAGE("physics_pass_end")
+ #if defined(__PSL1GHT__)
+         if (cell.isExterior())
+         {

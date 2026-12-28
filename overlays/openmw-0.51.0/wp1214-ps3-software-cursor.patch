@@ -1,0 +1,44 @@
+diff --git a/apps/openmw/mwgui/windowmanagerimp.cpp b/apps/openmw/mwgui/windowmanagerimp.cpp
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -275,10 +275,20 @@ namespace MWGui
+         // Create all cursors in advance
+         createCursors();
+         onCursorChange(MyGUI::PointerManager::getInstance().getDefaultPointer());
++#if defined(__PSL1GHT__)
++        // SDL has no platform cursor plane in the PSL1GHT video backend. Keep
++        // the MyGUI pointer in the ordinary native-UI batches so menus remain
++        // usable with a physical mouse and the controller-driven GUI cursor.
++        mCursorManager->setEnabled(false);
++        MyGUI::PointerManager::getInstance().setVisible(
++            mCursorVisible && mCursorActive);
++        Log(Debug::Info) << "OPENMW_PS3_SOFTWARE_CURSOR schema=1 enabled=1 hardware_cursor=0";
++#else
+         mCursorManager->setEnabled(true);
+ 
+         // hide mygui's pointer
+         MyGUI::PointerManager::getInstance().setVisible(false);
++#endif
+ 
+         mVideoBackground = MyGUI::Gui::getInstance().createWidgetReal<MyGUI::ImageBox>(
+             "ImageBox", 0, 0, 1, 1, MyGUI::Align::Default, "Video");
+@@ -1221,11 +1231,19 @@ namespace MWGui
+     void WindowManager::setCursorVisible(bool visible)
+     {
+         mCursorVisible = visible;
++#if defined(__PSL1GHT__)
++        MyGUI::PointerManager::getInstance().setVisible(
++            mCursorVisible && mCursorActive);
++#endif
+     }
+ 
+     void WindowManager::setCursorActive(bool active)
+     {
+         mCursorActive = active;
++#if defined(__PSL1GHT__)
++        MyGUI::PointerManager::getInstance().setVisible(
++            mCursorVisible && mCursorActive);
++#endif
+     }
+ 
+     void WindowManager::onRetrieveTag(const MyGUI::UString& tag, MyGUI::UString& result)

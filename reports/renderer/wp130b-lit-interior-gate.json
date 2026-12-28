@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130B",
+  "status": "complete_with_constraints",
+  "evidence_level": "user_owned_esm_and_bsa_host_export_plus_rpcs3_verified",
+  "milestone": "staged real Census Office composition rendered with cell ambient, three point lights, direct records, and one repeat-safe native RSX batch",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "scope": {
+    "included": "seven authentic placed static references from the Census Office, five source NIFs, cell ambient/fog, three Flame Light references, 38 logical direct records, repeat-safe atlas conversion, native RSX submission, and quantitative image comparison",
+    "excluded": "the other Census Office references, NPCs, alpha-tested geometry, animation, shadow production, streaming, the live OSG render-leaf bridge, and physical-console performance"
+  },
+  "source": {
+    "esm": {
+      "name": "Morrowind.esm",
+      "bytes": 79837557,
+      "sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647",
+      "tracked": false
+    },
+    "archive": {
+      "name": "Morrowind.bsa",
+      "bytes": 310459500,
+      "sha256": "3dcd5e6bfa08245521a53374bf733ee5c920df49103898a15aa31144ad64cf48",
+      "tracked": false
+    },
+    "cell": {
+      "name": "Seyda Neen, Census and Excise Office",
+      "references_in_source_cell": 268,
+      "ambient_rgb": [55, 45, 45],
+      "fog_rgb": [39, 47, 56],
+      "fog_density": 0.75,
+      "startup_player_position": [-48.0, -134.0, 270.0],
+      "startup_player_yaw_degrees": 90.0
+    },
+    "placement_convention": {
+      "implementation": "Misc::Convert::makeOsgQuat",
+      "order": "Rz(-z) * Ry(-y) * Rx(-x)",
+      "verified_against": "upstream/openmw/components/misc/convert.hpp"
+    },
+    "models": [
+      {
+        "archive_path": "meshes/i/In_C_plain_room_corner.NIF",
+        "instances": 3,
+        "sha256": "7163bf49d13f73e7fece821a8d5d2b4fc30455ba279988f7d74bd7758024d6f7"
+      },
+      {
+        "archive_path": "meshes/i/In_C_plain_room_entry.NIF",
+        "instances": 1,
+        "sha256": "9fd556c400048e212ae213dd0048a4ffa226e4b5dc275d57ec17a95a368c20fb"
+      },
+      {
+        "archive_path": "meshes/i/In_C_plain_room_side.NIF",
+        "instances": 1,
+        "sha256": "98f9776bea8628e60576ec9e5e90a909694bec01984a72ee47f13d651243a71e"
+      },
+      {
+        "archive_path": "meshes/f/Furn_Com_Table_01.NIF",
+        "instances": 1,
+        "sha256": "e2243ea7a1c9c9b8e53f7efe221e0abea543e04293e2c211f433fa33b4b0e0f5"
+      },
+      {
+        "archive_path": "meshes/f/Furn_Com_Chair_01.NIF",
+        "instances": 1,
+        "sha256": "dcecfa563a52e23aca016b98d0d1e22c3e7709736cd08bbffb49e54db8588855"
+      }
+    ],
+    "placed_references": [
+      {"refnum": 119491, "model": "room_corner", "position": [192.0, -384.0, 192.0], "z_rotation_degrees": 180.0},
+      {"refnum": 119492, "model": "room_corner", "position": [-64.0, 128.0, 192.0], "z_rotation_degrees": 0.0},
+      {"refnum": 119506, "model": "room_corner", "position": [-64.0, -384.0, 192.0], "z_rotation_degrees": 270.0},
+      {"refnum": 481427, "model": "room_entry", "position": [-64.0, -128.0, 192.0], "z_rotation_degrees": 270.0},
+      {"refnum": 119512, "model": "room_side", "position": [192.0, -128.0, 192.0], "z_rotation_degrees": 180.0},
+      {"refnum": 119515, "model": "table", "position": [200.428, -196.483, 226.723], "z_rotation_degrees": 180.0},
+      {"refnum": 119517, "model": "chair", "position": [220.924, -287.851, 236.952], "z_rotation_degrees": 135.0}
+    ],
+    "point_lights": {
+      "base_record": "Flame Light",
+      "radius": 128.0,
+      "rgb": [255, 140, 40],
+      "positions": [
+        [276.024, -386.638, 331.294],
+        [276.132, 124.755, 331.294],
+        [276.132, -130.179, 331.294]
+      ],
+      "attenuation": [0.0, 0.0234375, 0.0, 128.0],
+      "attenuation_source": "OpenMW interior fallback: linear value 3 divided by radius"
+    }
+  },
+  "host_content_tool": {
+    "decoder": "nifly",
+    "commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "license": "GPL-3.0-only",
+    "boundary": "host-only tool; not linked into the PS3 executable",
+    "object_instances": 7,
+    "source_shapes": 50,
+    "logical_records": 38,
+    "excluded_shapes": 12,
+    "exclusions": {
+      "collision_shapes": 9,
+      "incompatible_material_shapes": 3,
+      "incompatible_material": "corner detail strips with material ambient 0.1 rather than the shared opaque ambient 1.0"
+    },
+    "source_textures": 12,
+    "composite_source_sha256": "d7dd390f1a790e888aa7234bbd5da8604d61fe0fdccb38ef4055be9f18f2b1c8",
+    "post_atlas_geometry_sha256": "5402de56e19afecae27dd8eb72a0d8997ea55dd66dc71aea8fb8f8d1eb519173"
+  },
+  "cache_only_atlas": {
+    "purpose": "retain arbitrary repeated source UVs while collapsing compatible room records into one physical world-shader draw",
+    "method": "pack one copy of each source texture with one-pixel wrap gutters, split triangles at integer UV tile boundaries, and remap each split polygon into its atlas region",
+    "width": 848,
+    "height": 646,
+    "format": "linear A8R8G8B8",
+    "bytes": 2191232,
+    "rgba_sha256": "084f09be33e89d5d883571669ff614c2538bdfe1805b69318b28d1a4b11bd061",
+    "wrap_gutter_pixels": 1,
+    "rsx_dimension_limit": 4096,
+    "candidate_renderable_source_triangles": 1664,
+    "compatible_source_triangles": 1628,
+    "post_split_triangles": 2890,
+    "post_split_vertices": 8670
+  },
+  "direct_record_route": {
+    "shader": "world_lit",
+    "lighting_model": "vertex lit",
+    "shader_permutation_sha256": "54d78f7d2f94ef9463448ef53e954a06b51c2684552aa15188997cb0d8890f9f",
+    "logical_records": 38,
+    "physical_rsx_batches": 1,
+    "vertices": 8670,
+    "indices": 8670,
+    "triangles": 2890,
+    "vertex_bytes": 450840,
+    "index_bytes": 17340,
+    "texture_bytes": 2191232,
+    "total_runtime_payload_bytes": 2659412,
+    "record_hash": "0xd8e0cd9e7285843b",
+    "replay_hash": "0xd8e0cd9e7285843b",
+    "extraction_iterations": 4096,
+    "extraction_microseconds": 19855,
+    "extraction_microseconds_per_scene": 4.847412109375,
+    "replay_iterations": 4096,
+    "replay_microseconds": 6216,
+    "replay_microseconds_per_scene": 1.517578125,
+    "timing_scope": "RPCS3-relative translated PPU time for cache-resolved shape records; excludes host NIF conversion, OSG traversal, RSX execution, and physical-console performance"
+  },
+  "image_gate": {
+    "resolution": [1280, 720],
+    "dump_bytes": 2764816,
+    "ppm_sha256": "967fe20a19074ca0f87998f89fb3a1b5f236270226b843d6f9b3ff57410923f5",
+    "reference_sha256": "bb85aa56e0e6f13e4233fb24e6ee4f514ab1355273c84d006a40df4b4ad25ad9",
+    "sample_hash": "0x7931e710a7d63ca5",
+    "image_hash": "0xcdd9441d776e2790",
+    "non_clear_samples": 1726,
+    "sampled_pixels": 2304,
+    "passed": true,
+    "metrics": {
+      "silhouette_iou": 0.9993360430475047,
+      "bbox_max_delta_pixels": 0,
+      "centroid_distance_pixels": 0.13412458104368352,
+      "union_rgb_mae": 0.012895496836025313,
+      "luminance_correlation": 0.76474833149956
+    },
+    "thresholds": {
+      "minimum_silhouette_iou": 0.9,
+      "maximum_bbox_delta_pixels": 2,
+      "maximum_centroid_distance_pixels": 2.0,
+      "maximum_union_rgb_mae": 0.06,
+      "minimum_luminance_correlation": 0.7
+    }
+  },
+  "diagnostic_observation": {
+    "environment": "pinned RPCS3 only",
+    "multi_batch_trial": {
+      "logical_records": 41,
+      "physical_rsx_batches": 41,
+      "result": "all silhouettes and depth writes appeared, but only the first world-textured batch retained non-black color",
+      "full_white_ambient_control": "unchanged",
+      "interpretation": "not a cell-light calculation error and not proof of a PS3 hardware defect"
+    },
+    "resolution": "fail closed on the three incompatible material leaves and lower the remaining 38 records into one repeat-safe atlas vertex batch"
+  },
+  "build": {
+    "fixture_elf": {
+      "bytes": 4701504,
+      "sha256": "ed3051c05536f57ab848b48be9dbad75faf95659755b90f5f32f071f055d595c"
+    },
+    "asset_free_clean_elf": {
+      "bytes": 1973128,
+      "sha256": "f034572fb0c5019b6efdcfee4f6b92cb8ce65c044df282b71c961c003b57e474",
+      "cell_name_texture_name_and_source_hash_absent": true
+    },
+    "tracked_game_assets": false,
+    "host_ctest": "5/5 passed",
+    "python_renderer_tests": "13/13 passed",
+    "no_assets_policy": "passed",
+    "donor_import_policy": "passed"
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "launch_mode": "--no-gui",
+    "guest_failures": 0,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp130b-rpcs3-20260813-212451",
+      "tty_log": {
+        "bytes": 3762,
+        "sha256": "987b1c3085aa9f8a1e67a84bd36ed8cffe9f0554e5cd27a65cc267b0aba909b6"
+      },
+      "rpcs3_log": {
+        "bytes": 346711,
+        "sha256": "d237982481eb529c28542126e70001167c880bdc97d0bdf0420c5e000853b070"
+      }
+    }
+  },
+  "rolling_update": {
+    "label": "wp130b-v0.10",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "redistributable": false,
+    "reason": "the tested fixture package embeds cache-generated data from a user-owned Morrowind installation",
+    "param_sfo": {"bytes": 1040, "sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b"},
+    "eboot": {"bytes": 684096, "sha256": "9f1619617e51964405678433f84d9ce19816e0545b1d363e20d48502bd109a1d"},
+    "raw_package": {"bytes": 685744, "sha256": "58c8ead315c2902399c61089a1bdcffd14321d94847774bf621e5d10c0a6b6c2"},
+    "final_package": {"bytes": 685744, "sha256": "f8cbb98843b88212d63839602153bb0741421249b3b03a071883b113888e87d8"}
+  },
+  "decision": {
+    "status": "go_with_constraints",
+    "route": "continue direct render records and cache-only repeat-safe atlas preparation, then replace the fixture boundary with live OpenMW resolved leaves",
+    "wp125_revisit_triggered": false,
+    "reason": "a placed, point-lit multi-object Morrowind interior subset survives state extraction, record replay, native world shading, and quantitative whole-scene comparison"
+  },
+  "limitations": [
+    "the seven placed references are a staged subset of a 268-reference cell, not the complete Census Office",
+    "the runtime input is a cache-generated fixture rather than live OpenMW/OSG resolved render leaves",
+    "three material-incompatible detail strips are explicitly excluded from the physical gate",
+    "the one-batch lowering expands geometry from 1664 to 2890 triangles and is not yet a general multi-material strategy",
+    "alpha test, NPCs, animation, skinning, shadows, streaming, and UI are not in this gate",
+    "RPCS3 does not establish physical PS3 performance or HDMI behavior"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130C live OpenMW/OSG resolved render-leaf bridge, followed by broader cell coverage and a multi-material lowering decision"
+}

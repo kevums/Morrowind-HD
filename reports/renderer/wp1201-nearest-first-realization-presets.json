@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1201-NEAREST-FIRST-REALIZATION",
+  "status": "rpcs3_passed_hardware_package_ready",
+  "focus": "distant_objects_render_nearest_first_with_less_template_work",
+  "controller_ui": {
+    "presentation": "playstation",
+    "face_glyphs": ["cross", "circle", "square", "triangle"],
+    "dpad_glyphs": "psx",
+    "legacy_xbox_presentation": false,
+    "gameplay_bindings_unchanged": true,
+    "rpcs3_runtime_resolved": true
+  },
+  "change": {
+    "scope": "distant_object_realization",
+    "candidate_set": "unchanged_exact_nearest_set_from_wp1200",
+    "realization_order": "distance_then_refnum",
+    "storage_during_model_loading": "contiguous_vector",
+    "map_nodes_released_before_model_templates": true,
+    "early_exit_condition": "accepted_instances_equals_chunk_budget",
+    "active_grid_unchanged": true,
+    "desktop_path_unchanged": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1201-nearest-first-realization-nativepack-v1/openmw-wp1201-v1-raw.elf",
+    "raw_elf_sha256": "15d19585657b1077b996fdc71c67ae3af04e92b5d68d1e766de75d91dabbef1f",
+    "opd_size_hex": "280a58",
+    "eboot": "artifacts/diagnostics/wp1201-nearest-first-realization-nativepack-v1/EBOOT.BIN",
+    "eboot_sha256": "9deb95226fe9c0622a10ea60678cf3ae2901dd35401ebf3c7b2fb660116aac49",
+    "eboot_bytes": 18507888,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "parked_wp1183_included": false
+  },
+  "rpcs3": {
+    "all_presets_passed": true,
+    "physical_ps3_evidence": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1201-performance-nearest-first-rpcs3-0001",
+        "view_distance": 9459.307,
+        "paged_instances": 0,
+        "realization_markers": 0,
+        "selected_candidates": 0,
+        "examined_candidates": 0,
+        "unvisited_candidates": 0,
+        "early_exit_chunks": 0,
+        "water_sample_divisor": 4,
+        "minimum_available_bytes": 23830528
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1201-balanced-nearest-first-rpcs3-0001",
+        "view_distance": 14188.96,
+        "paged_instances": 108,
+        "realization_markers": 8,
+        "selected_candidates": 352,
+        "examined_candidates": 238,
+        "unvisited_candidates": 114,
+        "unvisited_percent": 32.3863636364,
+        "map_nodes_released": 352,
+        "early_exit_chunks": 7,
+        "water_sample_divisor": 2,
+        "minimum_available_bytes": 19767296
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1201-quality-nearest-first-rpcs3-0001",
+        "view_distance": 18918.613,
+        "paged_instances": 140,
+        "realization_markers": 13,
+        "selected_candidates": 480,
+        "examined_candidates": 329,
+        "unvisited_candidates": 151,
+        "unvisited_percent": 31.4583333333,
+        "map_nodes_released": 480,
+        "early_exit_chunks": 10,
+        "water_sample_divisor": 1,
+        "minimum_available_bytes": 13213696
+      }
+    },
+    "unchanged_paged_instance_counts_vs_wp1200": true,
+    "ps3_controller_ui_observed_all_presets": true,
+    "visible_water_gate_passed_all_presets": true,
+    "direct_save_read_observed_all_presets": true,
+    "pregame_record_restored_all_presets": true,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1201-v2.14-nearest-first-realization-save-safe/openmw-ps3-wp1201-v2.14-nearest-first-realization-save-safe-update.gnpdrm.pkg",
+    "sha256": "c75fdf36ac7fc42a620ca55940151d83c14876fb91dc5b6f3904320ec749120c",
+    "bytes": 26498480,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.14",
+    "files": 403,
+    "directories": 63,
+    "items": 466,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "physical_hardware_result": "pending"
+  }
+}

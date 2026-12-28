@@ -1,0 +1,266 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -59,6 +59,9 @@
+ 
+ #include "actorutil.hpp"
+ #include "postprocessor.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeupdatenpctrace.hpp"
++#endif
+ #include "renderbin.hpp"
+ #include "renderingmanager.hpp"
+ #include "rotatecontroller.hpp"
+@@ -579,12 +582,24 @@
+ 
+     void NpcAnimation::updateNpcBase()
+     {
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "update_npc_base_total");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "anim_sources_clear");
++#endif
+         reportPs3NpcRebuildMemory("update_npc_base_begin");
+         clearAnimSources();
+         reportPs3NpcRebuildMemory("anim_sources_cleared");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "anim_sources_clear");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "parts_remove");
++#endif
+         for (size_t i = 0; i < ESM::PRT_Count; i++)
+             removeIndividualPart((ESM::PartReferenceType)i);
+         reportPs3NpcRebuildMemory("parts_removed");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "parts_remove");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "actor_records");
++#endif
+ 
+         const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
+         const ESM::Race* race = store.get<ESM::Race>().find(mNpc->mRace);
+@@ -593,6 +608,10 @@
+         bool isVampire = (curType == Type_Vampire);
+         bool isFemale = !mNpc->isMale();
+         reportPs3NpcRebuildMemory("actor_records_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "actor_records");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "head_hair_paths");
++#endif
+ 
+         mHeadModel.clear();
+         mHairModel.clear();
+@@ -618,12 +637,20 @@
+                 Log(Debug::Warning) << "Warning: Failed to load body part '" << hairName << "'";
+         }
+         reportPs3NpcRebuildMemory("head_hair_paths_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "head_hair_paths");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "vampire_head");
++#endif
+ 
+         reportPs3NpcRebuildMemory("vampire_head_before");
+         const std::string vampireHead = getVampireHead(mNpc->mRace, isFemale);
+         if (!isWerewolf && isVampire && !vampireHead.empty())
+             mHeadModel = vampireHead;
+         reportPs3NpcRebuildMemory("vampire_head_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "vampire_head");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "skeleton_paths");
++#endif
+ 
+         bool is1stPerson = mViewMode == VM_FirstPerson;
+         bool isBeast = (race->mData.mFlags & ESM::Race::Beast) != 0;
+@@ -652,6 +679,9 @@
+             smodel = Misc::ResourceHelpers::correctActorModelPath(model, mResourceSystem->getVFS());
+         }
+         reportPs3NpcRebuildMemory("custom_model_path_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "skeleton_paths");
++#endif
+ 
+         bool ps3BaseKeyframesPreloaded = false;
+ #if defined(__PSL1GHT__)
+@@ -672,17 +702,29 @@
+         }
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "object_root");
++#endif
+         reportPs3NpcRebuildMemory("object_root_before");
+         setObjectRoot(smodel, true, true, false);
+         reportPs3NpcRebuildMemory("object_root_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "object_root");
++#endif
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+         mPs3MoveCullingConfigured = false;
+         mPs3TrackedHandReported = false;
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "update_parts");
++#endif
+         reportPs3NpcRebuildMemory("update_parts_before");
+         updateParts();
+         reportPs3NpcRebuildMemory("update_parts_ready");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "update_parts");
++#endif
+ 
+ #if defined(__PSL1GHT__)
+         if (sPs3NpcRebuildTelemetryActive && !ps3BaseKeyframesPreloaded)
+@@ -700,12 +742,18 @@
+         reportBaseAnimSourceSubstages = sPs3NpcRebuildTelemetryActive;
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "base_anim_source");
++#endif
+         if (!base.empty())
+         {
+             reportPs3NpcRebuildMemory("base_anim_source_before");
+             addAnimSource(base, smodel, reportBaseAnimSourceSubstages);
+             reportPs3NpcRebuildMemory("base_anim_source_ready");
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "base_anim_source");
++#endif
+ 
+         bool ps3BoundSecondaryAnimations = false;
+ #if defined(__PSL1GHT__)
+@@ -723,12 +771,19 @@
+         }
+ #endif
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "default_anim_source");
++#endif
+         if (defaultSkeleton != base && !ps3BoundSecondaryAnimations)
+         {
+             reportPs3NpcRebuildMemory("default_anim_source_before");
+             addAnimSource(defaultSkeleton, smodel);
+             reportPs3NpcRebuildMemory("default_anim_source_ready");
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "default_anim_source");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "custom_anim_source");
++#endif
+ 
+         if (isCustomModel)
+         {
+@@ -736,6 +791,10 @@
+             addAnimSource(smodel, smodel);
+             reportPs3NpcRebuildMemory("custom_anim_source_ready");
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "custom_anim_source");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "argonian_anim_source");
++#endif
+ 
+         const bool customArgonianSwim = !is1stPerson && !isWerewolf && isBeast && mNpc->mRace.contains("argonian");
+         if (customArgonianSwim && !ps3BoundSecondaryAnimations)
+@@ -744,6 +803,10 @@
+             addAnimSource(Settings::models().mXargonianswimkna.get().value(), smodel);
+             reportPs3NpcRebuildMemory("argonian_anim_source_ready");
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "argonian_anim_source");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "first_person_setup");
++#endif
+ 
+         if (is1stPerson)
+         {
+@@ -751,11 +814,19 @@
+             mObjectRoot->addCullCallback(new OverrideFieldOfViewCallback(
+                 mFirstPersonFieldOfView, MWBase::Environment::get().getWorld()->getRenderingManager()));
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "first_person_setup");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "before", "weapon_time");
++#endif
+ 
+         reportPs3NpcRebuildMemory("weapon_time_before");
+         mWeaponAnimationTime->updateStartTime();
+         reportPs3NpcRebuildMemory("weapon_time_ready");
+         reportPs3NpcRebuildMemory("update_npc_base_complete");
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "weapon_time");
++        Ps3OfficeUpdateNpcTrace::report(mPtr, "after", "update_npc_base_total");
++#endif
+     }
+ 
+     std::string NpcAnimation::getSheathedShieldMesh(const MWWorld::ConstPtr& shield) const
+diff --git a/apps/openmw/mwrender/ps3officeupdatenpctrace.hpp b/apps/openmw/mwrender/ps3officeupdatenpctrace.hpp
+new file mode 100644
+--- /dev/null
++++ b/apps/openmw/mwrender/ps3officeupdatenpctrace.hpp
+@@ -0,0 +1,69 @@
++#ifndef OPENMW_MWRENDER_PS3OFFICEUPDATENPCTRACE_H
++#define OPENMW_MWRENDER_PS3OFFICEUPDATENPCTRACE_H
++
++#if defined(__PSL1GHT__)
++
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++
++#include "../mwworld/cellstore.hpp"
++#include "../mwworld/ptr.hpp"
++
++namespace MWRender::Ps3OfficeUpdateNpcTrace
++{
++    struct MemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    inline s32 queryMemory(MemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    inline const char* id(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& refId = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = refId.getIf<ESM::StringRefId>();
++        return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++    }
++
++    inline bool isTarget(const MWWorld::Ptr& ptr)
++    {
++        const MWWorld::CellStore* const cell = ptr.getCell();
++        if (cell == nullptr || cell->isExterior()
++            || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
++            return false;
++        const char* const refId = id(ptr);
++        return std::strcmp(refId, "chargen door guard") == 0
++            || std::strcmp(refId, "chargen captain") == 0
++            || std::strcmp(refId, "chargen class") == 0;
++    }
++
++    inline void report(const MWWorld::Ptr& ptr, const char* event, const char* layer)
++    {
++        if (!isTarget(ptr))
++            return;
++        MemoryInfo memory {};
++        const s32 result = queryMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1078_OFFICE_UPDATE_NPC_BASE_HEAP schema=1 id=%s event=%s layer=%s "
++            "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++            "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            id(ptr), event, layer, static_cast<int>(result), memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++}
++
++#endif
++
++#endif
+

@@ -1,0 +1,25 @@
+--- a/apps/openmw/mwphysics/trace.cpp
++++ b/apps/openmw/mwphysics/trace.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
+ #endif
+@@ -50,6 +51,9 @@
+             traceCallback.m_collisionFilterMask &= ~CollisionType_Actor;
+ 
+         PS3_FLOOR_DONE(ps3Setup)
++        PS3_BULLET_QUERY(ps3Query)
++        PS3_BULLET_SCOPE(ps3Input, "query_shape", shape->getShapeType(), actorFilter)
++        PS3_BULLET_END(ps3Input)
+         PS3_FLOOR_SPAN(ps3Sweep, "bullet_convex_sweep", true)
+         world->convexSweepTest(static_cast<const btConvexShape*>(shape), transFrom, transTo, traceCallback);
+         PS3_FLOOR_DONE(ps3Sweep)
+@@ -143,3 +147,7 @@
+     }
+ 
+ }
++
++#if defined(__PSL1GHT__)
++namespace OpenMWPS3::Diagnostic::BulletSweep { Context& context() { static Context state; return state; } }
++#endif

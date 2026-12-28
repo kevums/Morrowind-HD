@@ -1,0 +1,59 @@
+{
+  "work_package": "WP-1428",
+  "derivations": [
+    {
+      "source": "scripts/run-bullet-sweep-rpcs3-wp1427.ps1",
+      "source_sha256": "2223018e8aa896bb781a8373df36e795d732570f09ef9c62f3ec8dbf718ad602",
+      "target": "scripts/run-main-stack-rpcs3-wp1428.ps1",
+      "target_sha256": "fb5685af4446fa85d53e249259acf89d2f052eca58f36791abf280222124cffc"
+    },
+    {
+      "source": "scripts/wp1427-new-game-pad.py",
+      "source_sha256": "4f03fc0306e674564e3f98401b53b3d06804c6aedd97084890ac81df1aea5836",
+      "target": "scripts/wp1428-new-game-pad.py",
+      "target_sha256": "2077fd82107864cb4ec467d754cdf49dd19d4da87fe6af61851c32946e59d882"
+    },
+    {
+      "source": "tests/fixtures/wp1427-new-game-loader-sequence.json",
+      "source_sha256": "67fba1aaeb5071b1395f1248d18f7488a114e6b7ebedf189c12c698fc28a52c3",
+      "target": "tests/fixtures/wp1428-new-game-loader-sequence.json",
+      "target_sha256": "67fba1aaeb5071b1395f1248d18f7488a114e6b7ebedf189c12c698fc28a52c3"
+    },
+    {
+      "source": "tools/prepare_bullet_sweep_selection_wp1427.py",
+      "source_sha256": "b52facc4fab7d7e58ea7b3b033697464d86f996f3c3a16eb47e33243edff21e6",
+      "target": "tools/prepare_main_stack_selection_wp1428.py",
+      "target_sha256": "4b660db682d1b5425067efcf2b4363b35cd9401b950c8a316b408802ed31aba2"
+    },
+    {
+      "source": "scripts/close-bullet-sweep-wp1427.ps1",
+      "source_sha256": "15f86c08ddda476a13d99875fd8fe76f4165e848d1ae2ed3e9366c0aebd08535",
+      "target": "scripts/close-main-stack-wp1428.ps1",
+      "target_sha256": "26c66ec582767c1cab95ad42791043265aa0f79183386edf77b85a44e5c5dd15"
+    },
+    {
+      "source": "scripts/invoke-bullet-sweep-wp1427.ps1",
+      "source_sha256": "88e32f8affc739cce1db925e655b367a50da180083ba0df13a5b61e15c81a8a1",
+      "target": "scripts/invoke-main-stack-wp1428.ps1",
+      "target_sha256": "a4d8e5e3692dc987bde9fe38fb532e7d2fee8d534ae8e2f5d0b22c242e91d10f"
+    },
+    {
+      "source": "scripts/invoke-bullet-sweep-wp1427.ps1",
+      "source_sha256": "88e32f8affc739cce1db925e655b367a50da180083ba0df13a5b61e15c81a8a1",
+      "target": "scripts/invoke-main-stack-control-wp1428.ps1",
+      "target_sha256": "15c663271c97d20ce42a0e5430ebaec06a634ed4c5e9be8c458b08d7b7a8c21b"
+    },
+    {
+      "source": "tools/review_bullet_sweep_runtime_wp1427.py",
+      "source_sha256": "8e2fe2c7cdc22cdbb712d1a068a6d2d0159db1c8b67649ad6f263dfc2163643c",
+      "target": "tools/review_main_stack_runtime_wp1428.py",
+      "target_sha256": "8c3020f505a295a8f7c0e1c991fc000ba85f30c398746cd3b23f666a284d12b5"
+    }
+  ],
+  "guest_reads_while_running": false,
+  "tested_stack_bytes": [
+    65536,
+    1048576
+  ],
+  "only_elf_difference": "one byte of main stack size"
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130E",
+  "status": "bounded_slice_complete",
+  "evidence_level": "pinned_osg_objects_and_real_census_dds_host_verified",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "openscenegraph": {
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db"
+  },
+  "geometry": {
+    "native_vertex_bytes": 52,
+    "position": "float4",
+    "normal": "float3",
+    "texcoord": "float2",
+    "color": "float4",
+    "primitive_modes": ["triangles"],
+    "index_types": ["none", "uint16"],
+    "maximum_vertices_per_resident": 65536
+  },
+  "textures": {
+    "native_format": "numeric 0xAARRGGBB / linear RSX A8R8G8B8",
+    "native_mip_levels": 1,
+    "maximum_dimension": 4096,
+    "uncompressed_source_formats": [
+      "rgba8", "bgra8", "rgb8", "bgr8", "l8", "la8", "a8"
+    ],
+    "compressed_source_formats": ["bc1-rgb", "bc1-rgba", "bc2", "bc3"],
+    "source_mip_chain_discarded": true,
+    "source_row_order_preserved": true
+  },
+  "residency": {
+    "geometry_capacity": 4096,
+    "texture_capacity": 2048,
+    "byte_budget": "required from caller and enforced before upload",
+    "eviction": false,
+    "retains_osg_resources": true,
+    "modified_count_invalidation": true,
+    "destructor_releases_resources": true
+  },
+  "native_draw_packet": {
+    "finite_program_id": true,
+    "resource_handles": true,
+    "primitive_range": true,
+    "projection_matrix": true,
+    "model_view_matrix": true,
+    "texture_matrix": true,
+    "depth_state": true,
+    "cull_state": true,
+    "front_winding": true,
+    "depth_range": true,
+    "sampler_state": true,
+    "material_constants": true
+  },
+  "real_dds_corpus": {
+    "tracked": false,
+    "source": "user-owned Census Office extraction",
+    "images_passed": 12,
+    "images_total": 12,
+    "encoding": "bc1-rgb",
+    "minimum_dimensions": [64, 16],
+    "maximum_dimensions": [256, 256],
+    "minimum_source_mips": 2,
+    "maximum_source_mips": 6,
+    "source_origin": "bottom-left",
+    "base_level_pixels": 316416,
+    "source_base_bytes": 158208,
+    "native_bytes": 1265664,
+    "base_level_expansion_ratio": 8.0,
+    "independent_decoder": {
+      "name": "Pillow",
+      "version": "12.3.0",
+      "matching_argb_sha256": 12,
+      "total": 12
+    },
+    "osg_cpu_get_color_565_mismatches": 287692
+  },
+  "verification": {
+    "compiler": "g++ 13.3.0",
+    "build_type": "Release",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror",
+    "ctest": {
+      "passed": 8,
+      "failed": 0
+    },
+    "python_renderer_tests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "sanitizers": {
+      "address": "passed",
+      "undefined_behavior": "passed",
+      "leak_detection": true,
+      "ctest_passed": 8,
+      "dds_corpus_images_passed": 12
+    },
+    "no_assets_policy": "passed",
+    "donor_import_policy": "passed",
+    "resource_lowering_test": {
+      "tracked": false,
+      "bytes": 2530440,
+      "sha256": "0fa02a3c4bac9f7efcd8eec7856a0c34cfbc7f85c8788f8cf39add59a1767216"
+    },
+    "dds_corpus_probe": {
+      "tracked": false,
+      "bytes": 3623600,
+      "sha256": "6b9ba9c9d6a4264d0bde2c08417d3c7c709fc353775f5528b9fc52a1eb5f6e98"
+    },
+    "ps3_clean_probe": {
+      "cross_build": "passed",
+      "bytes": 1973128,
+      "sha256": "f034572fb0c5019b6efdcfee4f6b92cb8ce65c044df282b71c961c003b57e474",
+      "byte_identical_to_prior_baseline": true
+    }
+  },
+  "rolling_baseline": {
+    "runtime_package_changed": false,
+    "current_runtime_update": "wp130b-v0.10",
+    "reason": "clean PS3 probe ELF remains byte-identical; current OSG residency implementation is host-side"
+  },
+  "limitations": [
+    "no complete live OpenMW cull yet",
+    "resource sink currently accepts only static world_lit draws",
+    "no concrete PSL1GHT RSX resource backend yet",
+    "no world scene-global light/fog/shadow uniform packet yet",
+    "source mip chains are discarded",
+    "direct RSX block-compressed sampling is unproven",
+    "application overlay is not installed yet"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130F live OpenMW world-bin installation and Census Office cull capture"
+}

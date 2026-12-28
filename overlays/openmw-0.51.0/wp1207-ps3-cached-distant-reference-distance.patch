@@ -1,0 +1,154 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -576,6 +576,11 @@ ObjectPaging::ObjectPaging(Resource::SceneManager* sceneManager, osg::Group* pare
+             "coarse_candidate_pool=32 previous_pool=8 target_instances=2 "
+             "template_budget=4 vertex_budget=8192 bounded=1 coverage_reduced=0\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1207_CACHED_DISTANT_REFERENCE_DISTANCE schema=1 "
++            "scope=distant_chunks evaluations=one_per_collected_ref "
++            "reuse=heap_sort_filters_merge candidate_set=unchanged active_grid_unchanged=1\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -589,6 +594,9 @@ namespace
+             osg::Vec3f mPosition;
+             osg::Vec3f mRotation;
+             float mScale;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            float mPs3DistanceSquared = 0.f;
++#endif
+         };
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+@@ -599,14 +607,14 @@ namespace
+             std::size_t mPeakResidentEntries = 0;
+             std::size_t mCollectorCapacity = 0;
++            std::size_t mDistanceEvaluations = 0;
+             bool mGlobalMapMaterialized = true;
+         };
+ 
+         class Ps3BoundedReferenceCollector
+         {
+             struct Candidate
+             {
+-                float mDistanceSquared;
+                 PagedCellRef mRef;
+             };
+ 
+@@ -613,23 +621,28 @@ namespace
+             {
+                 bool operator()(const Candidate& left, const Candidate& right) const
+                 {
+-                    if (left.mDistanceSquared != right.mDistanceSquared)
+-                        return left.mDistanceSquared < right.mDistanceSquared;
++                    if (left.mRef.mPs3DistanceSquared != right.mRef.mPs3DistanceSquared)
++                        return left.mRef.mPs3DistanceSquared < right.mRef.mPs3DistanceSquared;
+                     return left.mRef.mRefNum < right.mRef.mRefNum;
+                 }
+             };
+ 
+         public:
+-            Ps3BoundedReferenceCollector(std::size_t limit, const osg::Vec3f& viewPoint)
++            Ps3BoundedReferenceCollector(std::size_t limit, const osg::Vec3f& viewPoint,
++                Ps3ReferenceCollectionStats& stats)
+                 : mLimit(limit)
+                 , mViewPoint(viewPoint)
++                , mStats(stats)
+             {
+                 mNearest.reserve(limit);
+             }
+ 
+             void add(PagedCellRef ref)
+             {
+-                Candidate candidate{ (mViewPoint - ref.mPosition).length2(), std::move(ref) };
++                ref.mPs3DistanceSquared = (mViewPoint - ref.mPosition).length2();
++                ++mStats.mDistanceEvaluations;
++                Candidate candidate{ std::move(ref) };
+                 if (mNearest.size() < mLimit)
+                 {
+                     mNearest.push_back(std::move(candidate));
+@@ -660,6 +673,7 @@ namespace
+         private:
+             std::size_t mLimit;
+             osg::Vec3f mViewPoint;
++            Ps3ReferenceCollectionStats& mStats;
+             std::vector<Candidate> mNearest;
+         };
+ 
+@@ -710,7 +724,7 @@ namespace
+             std::map<ESM::RefNum, PagedCellRef> refs;
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint);
++            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint, collectionStats);
+ #endif
+             ESM::ReadersCache readers;
+             for (int cellX = startCell.x(); cellX < startCell.x() + size; ++cellX)
+@@ -807,7 +821,7 @@ namespace
+             std::map<ESM::RefNum, PagedCellRef> refs;
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint);
++            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint, collectionStats);
+ #endif
+             const auto& store = MWBase::Environment::get().getWorld()->getStore();
+             for (int cellX = startCell.x(); cellX < startCell.x() + size; ++cellX)
+@@ -921,7 +935,7 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+             nearest.reserve(ps3Budget.mCandidateRefs);
+             for (const auto& [refNum, ref] : refs)
+             {
+-                const RankedRef ranked((viewPoint - ref.mPosition).length2(), refNum);
++                const RankedRef ranked(ref.mPs3DistanceSquared, refNum);
+                 if (nearest.size() < ps3Budget.mCandidateRefs)
+                 {
+                     nearest.push_back(ranked);
+@@ -997,8 +1011,8 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                 ps3OrderedRefs.emplace_back(refNum, std::move(ref));
+             std::sort(ps3OrderedRefs.begin(), ps3OrderedRefs.end(),
+                 [&](const Ps3OrderedRef& left, const Ps3OrderedRef& right) {
+-                    const float leftDistance = (viewPoint - left.second.mPosition).length2();
+-                    const float rightDistance = (viewPoint - right.second.mPosition).length2();
++                    const float leftDistance = left.second.mPs3DistanceSquared;
++                    const float rightDistance = right.second.mPs3DistanceSquared;
+                     if (leftDistance != rightDistance)
+                         return leftDistance < rightDistance;
+                     return left.first < right.first;
+@@ -1062,7 +1076,8 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                     continue;
+             }
+ 
+-            const float dSqr = (viewPoint - ref.mPosition).length2();
++            const float dSqr = activeGrid ? (viewPoint - ref.mPosition).length2()
++                                          : ref.mPs3DistanceSquared;
+             if (!activeGrid)
+             {
+                 std::lock_guard<std::mutex> lock(mSizeCacheMutex);
+@@ -1245,8 +1260,8 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                 const PagedCellRef& ref = *refPtr;
+ 
+                 if (!activeGrid && minSizeMerged != minSize
+                     && cnode->getBound().radius2() * ref.mScale * ref.mScale
+-                        < (viewPoint - ref.mPosition).length2() * minSizeMerged * minSizeMerged)
++                        < ref.mPs3DistanceSquared * minSizeMerged * minSizeMerged)
+                     continue;
+ 
+                 const osg::Vec3f nodePos = ref.mPosition - worldCenter;
+@@ -1449,6 +1464,17 @@ @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                     ps3InstanceBudgetEarlyExit ? 1 : 0);
+                 std::fflush(stdout);
++                std::printf(
++                    "OPENMW_PS3_WP1207_DISTANCE_CACHE_CHUNK schema=1 sample=%u "
++                    "refs_collected=%u distance_evaluations=%u refs_selected=%u "
++                    "refs_examined=%u accepted_instances=%u one_per_collected=%d "
++                    "candidate_set=unchanged\n",
++                    traceIndex + 1, static_cast<unsigned int>(ps3CollectedRefs),
++                    static_cast<unsigned int>(ps3CollectionStats.mDistanceEvaluations),
++                    static_cast<unsigned int>(ps3CandidateRefs),
++                    static_cast<unsigned int>(ps3CandidateRefsExamined),
++                    static_cast<unsigned int>(ps3AcceptedInstances),
++                    ps3CollectionStats.mDistanceEvaluations == ps3CollectedRefs ? 1 : 0);
++                std::fflush(stdout);
+             }
+             if (!activeGrid)
+             {

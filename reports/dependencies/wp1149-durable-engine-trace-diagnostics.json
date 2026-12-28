@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1149-DURABLE-ENGINE-TRACE",
+  "status": "implementation_complete_rpcs3_gate_passed",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "source_checkpoint": "c10633d+wp1149",
+  "physical_input": {
+    "evidence": "reports/runtime/wp1148-v1.88-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "last_engine_boundary": "parse_options_begin",
+    "wrapped_application_return": 1,
+    "all_installed_content_readable": true,
+    "new_or_deleted_trace_filenames_reliable": false
+  },
+  "implementation": {
+    "parse_options_variant": 1149,
+    "engine_trace": "/dev_hdd0/tmp/openmw_ps3_wp942_engine_trace.txt",
+    "engine_trace_schema": 2,
+    "mirrored_categories": [
+      "engine",
+      "parse_options",
+      "settings",
+      "exception"
+    ],
+    "lv2_fsync_per_record": true,
+    "exception_message_maximum_bytes": 512,
+    "dedicated_parse_settings_exception_files": false,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "cell_image": {
+    "bytes": 94441712,
+    "sha256": "d44ccfa4132896e431ac6a5327ac792c1c6098ebfed32d438c37c9251482338a",
+    "opd_size_hex": "0x280608",
+    "development_app_home_references": 0,
+    "inline_savres_branch_count": 0
+  },
+  "eboot": {
+    "bytes": 18473424,
+    "sha256": "d2a1aceda68b630507cadd769a9da27e64bbe06e24f43b1e86541a29541f2671"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1149-durable-engine-trace-rpcs3-0001",
+    "installed_title_layout": true,
+    "ppu_decoder": "Interpreter (static)",
+    "passed": true,
+    "parse_options_completed": true,
+    "defaults_bytes": 61004,
+    "defaults_entries": 483,
+    "engine_loop_observed": true,
+    "exception_absent": true,
+    "dedicated_traces_absent": true,
+    "is_not_physical_proof": true
+  },
+  "adr": "docs/adr/0308-mirror-early-failures-into-the-surviving-engine-trace.md",
+  "hardware_gate": "WP-1150 v1.89 pending"
+}

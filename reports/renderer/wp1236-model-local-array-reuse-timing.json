@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1236-MODEL-LOCAL-ARRAY-REUSE-TIMING",
+  "decision": "do_not_implement_low_material_reuse",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1236-model-local-array-reuse-timing-rpcs3-0001",
+  "samples": 42,
+  "array_population": {
+    "vertex": 184,
+    "normal": 184,
+    "color": 110,
+    "uv": 184,
+    "total": 662,
+    "source_bytes": 529584
+  },
+  "byte_identical_reuse": {
+    "vertex": { "arrays": 7, "bytes": 804 },
+    "normal": { "arrays": 25, "bytes": 3060 },
+    "color": { "arrays": 26, "bytes": 6768 },
+    "uv": { "arrays": 55, "bytes": 6296 },
+    "total_arrays": 113,
+    "total_bytes": 16928,
+    "array_count_percent": 17.07,
+    "source_byte_percent": 3.20
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "arrays": 151,
+    "source_bytes": 155216,
+    "reusable_arrays": 12,
+    "reusable_bytes": 2672,
+    "array_count_percent": 7.95,
+    "source_byte_percent": 1.72,
+    "breakdown": {
+      "vertex": { "arrays": 1, "bytes": 276 },
+      "normal": { "arrays": 1, "bytes": 276 },
+      "color": { "arrays": 1, "bytes": 368 },
+      "uv": { "arrays": 9, "bytes": 1752 }
+    }
+  },
+  "decision_basis": [
+    "A content lookup would inspect or hash the full 529584-byte source population to avoid copying only 16928 bytes.",
+    "Most matches are small arrays, while the dominant model exposes only 1.72 percent reusable source bytes.",
+    "OSG flattening and geometry merging clone shared arrays before mutating a surviving destination, reducing retained sharing and potentially reintroducing copies."
+  ],
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true
+  },
+  "measurement_boundary": "Byte equality is exact within each NIF. The diagnostic uses linear comparisons and is not an absolute performance benchmark.",
+  "next_measurement": "Split the 21266-microsecond non-image node-property phase by property kind and operation before selecting another production optimization.",
+  "identity": {
+    "raw_elf_sha256": "e38a1a77c276efd26d922fb527bc77b44dc98f0421c13d52156c8152df42d868",
+    "linked_elf_sha256": "0af87417802566dd4fc270bab1aab4799141f9b1649c742cceae4710f2a36431",
+    "eboot_sha256": "3f4253c467e8812756af75fc0caf6b25aa4866ee2ab84a2544b19450e7053c1e",
+    "stage_manifest_sha256": "611a96387831e3101fe1eb3a523d017d59ce201bd6e08dc04ac7335ffc863d52",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

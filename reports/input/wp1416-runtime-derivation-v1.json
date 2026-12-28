@@ -1,0 +1,228 @@
+{
+  "work_package": "WP-1416",
+  "derivations": [
+    {
+      "source": "scripts/wp1413-new-game-pad.py",
+      "target": "scripts/wp1416-intro-pad.py",
+      "changes": [
+        {
+          "old": "1413",
+          "new": "1416",
+          "count": 5
+        },
+        {
+          "old": "    assert schedule == [{'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 2000}, {'at_seconds': 540, 'kind': 'capture'}, {'at_seconds': 600, 'kind': 'finish'}]\n",
+          "new": "    assert schedule in ([{'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 2000}, {'at_seconds': 245, 'kind': 'capture'}, {'at_seconds': 600, 'kind': 'finish'}], [{'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 2000}, {'at_seconds': 250, 'kind': 'button', 'button': 'start', 'duration_ms': 2000}, {'at_seconds': 540, 'kind': 'capture'}, {'at_seconds': 600, 'kind': 'finish'}])\n",
+          "count": 1
+        },
+        {
+          "old": "pad.press_button(button=vg.XUSB_BUTTON.XUSB_GAMEPAD_A); pad.update()",
+          "new": "button = {'a': vg.XUSB_BUTTON.XUSB_GAMEPAD_A, 'start': vg.XUSB_BUTTON.XUSB_GAMEPAD_START}[planned['button']]\n                pad.press_button(button=button); pad.update()",
+          "count": 1
+        },
+        {
+          "old": "Select ordinary New Game once, then capture the loader outcome without guest reads.",
+          "new": "Observe the real intro and optional Start-button skip using host-timed input only.",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_startup_selection_wp1413.py",
+      "target": "tools/prepare_intro_selection_wp1416.py",
+      "changes": [
+        {
+          "old": "1413",
+          "new": "1416",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-startup-ref-cache-wp1413.ps1",
+      "target": "scripts/close-intro-game-wp1416.ps1",
+      "changes": [
+        {
+          "old": "1413",
+          "new": "1416",
+          "count": 3
+        },
+        {
+          "old": "wp1416-new-game-pad",
+          "new": "wp1416-intro-pad",
+          "count": 1
+        },
+        {
+          "old": "ValidateSet('control','candidate')",
+          "new": "ValidateSet('full','skip')",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-startup-ref-cache-rpcs3-wp1413.ps1",
+      "target": "scripts/run-intro-game-rpcs3-wp1416.ps1",
+      "changes": [
+        {
+          "old": "1413",
+          "new": "1416",
+          "count": 25
+        },
+        {
+          "old": "[ValidateSet(0)][int] $DisplayProfile = 0",
+          "new": "[ValidateSet(0)][int] $DisplayProfile = 0,\n    [ValidateSet('full','skip')][string] $MovieTest = 'full'",
+          "count": 1
+        },
+        {
+          "old": "(1372|1374|1375|1402|1412|1416)",
+          "new": "(1372|1374|1375|1402|1412|1413|1416)",
+          "count": 4
+        },
+        {
+          "old": "wp1416-new-game-pad.py",
+          "new": "wp1416-intro-pad.py",
+          "count": 2
+        },
+        {
+          "old": "prepare_startup_selection_wp1416.py",
+          "new": "prepare_intro_selection_wp1416.py",
+          "count": 1
+        },
+        {
+          "old": "    $helperArguments += @('--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')), '--schedule', ('\"{0}\"' -f (Join-Path $root 'tests/fixtures/wp1416-new-game-loader-sequence.json')))",
+          "new": "    $helperArguments += @('--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')), '--schedule', ('\"{0}\"' -f (Join-Path $root ('tests/fixtures/wp1416-intro-' + $MovieTest + '-sequence.json'))))",
+          "count": 1
+        },
+        {
+          "old": "$emulatorRoot = Split-Path -Parent $Rpcs3Exe",
+          "new": "$ownerMovies = Join-Path (Split-Path -Parent $OwnerContent) 'Video'\n$movieBefore = [ordered]@{}\nforeach ($file in Get-ChildItem -LiteralPath $ownerMovies -File) { $movieBefore[$file.Name] = Hash-File $file.FullName }\nif ($movieBefore['mw_intro.bik'] -ne 'e882bd7ee2b3c8b0f5848652f177c94812457c0ac0f2fb4087fa79933cbabd16') { throw 'Owned intro changed' }\n$movieRoot = Join-Path $stage 'USRDIR/userdata/openmw/owned-goty-v1/media'\n[void](New-Item -ItemType Directory -Path $movieRoot)\n[void](New-Item -ItemType Junction -Path (Join-Path $movieRoot 'Video') -Target $ownerMovies)\n$emulatorRoot = Split-Path -Parent $Rpcs3Exe",
+          "count": 1
+        },
+        {
+          "old": "$payloadsPreserved =",
+          "new": "$movieAudit = @($movieBefore.Keys | ForEach-Object {\n    $actual = Hash-File (Join-Path $ownerMovies $_)\n    [ordered]@{ path=$_; expected_sha256=$movieBefore[$_]; actual_sha256=$actual; passed=($actual -eq $movieBefore[$_]) }\n})\n$moviesPreserved = $movieAudit.Count -eq $movieBefore.Count -and @($movieAudit | Where-Object { -not $_.passed }).Count -eq 0\n[IO.File]::WriteAllText((Join-Path $EvidenceDirectory 'owner-movie-audit.json'), ($movieAudit | ConvertTo-Json -Depth 6) + \"`n\", [Text.UTF8Encoding]::new($false))\n$payloadsPreserved =",
+          "count": 1
+        },
+        {
+          "old": "    owner_files_preserved = $ownersPreserved",
+          "new": "    owner_files_preserved = $ownersPreserved\n    owner_movies_preserved = $moviesPreserved",
+          "count": 1
+        },
+        {
+          "old": "-match 'WP1416_TIMED_PAD_DONE commands=3 finished=1 guest_reads=0'",
+          "new": "-match ('WP1416_TIMED_PAD_DONE commands=' + $(if ($MovieTest -eq 'full') { '3' } else { '4' }) + ' finished=1 guest_reads=0')",
+          "count": 1
+        },
+        {
+          "old": "    display_profile=$DisplayProfile; movement_requested=$false;",
+          "new": "    movie_test=$MovieTest; display_profile=$DisplayProfile; movement_requested=$false;",
+          "count": 1
+        },
+        {
+          "old": "    no_new_game_exception =",
+          "new": "    no_movie_error = $tty -notmatch 'Failed to play video|Unsupported codec|Could not open.*video|Failed to open.*video'\n    no_new_game_exception =",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/invoke-startup-ref-cache-wp1413.ps1",
+      "target": "scripts/invoke-intro-game-wp1416.ps1",
+      "changes": [
+        {
+          "old": "param()",
+          "new": "param([ValidateSet('full','skip')][string]$MovieTest='full')",
+          "count": 1
+        },
+        {
+          "old": "1413",
+          "new": "1416",
+          "count": 9
+        },
+        {
+          "old": "startup-ref-cache",
+          "new": "intro-game",
+          "count": 6
+        },
+        {
+          "old": "'reports/input/wp1416-loader-mono-session-v1.out'",
+          "new": "('reports/input/wp1416-intro-' + $MovieTest + '-session-v1.out')",
+          "count": 1
+        },
+        {
+          "old": "'artifacts/diagnostics/wp1416-intro-game-mono-0001'",
+          "new": "('artifacts/diagnostics/wp1416-intro-game-' + $MovieTest + '-0001')",
+          "count": 1
+        },
+        {
+          "old": "'reports/runtime/wp1416-intro-game-mono-0001'",
+          "new": "('reports/runtime/wp1416-intro-game-' + $MovieTest + '-0001')",
+          "count": 1
+        },
+        {
+          "old": "-ObservationSeconds 660 -DisplayProfile 0",
+          "new": "-ObservationSeconds 660 -DisplayProfile 0 -MovieTest $MovieTest",
+          "count": 1
+        },
+        {
+          "old": "WP1416 ordinary New Game reference-cache validation",
+          "new": "WP1416 real intro playback and return to character creation",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "checked_files_sha256": {
+    "tests\\fixtures\\wp1416-intro-full-sequence.json": "2df4ae54f43ef2a8da71c1c72651ddf7b4428a483c5cde75d80443e45dea19b7",
+    "tests\\fixtures\\wp1416-intro-skip-sequence.json": "edd637c80f639f92257d7a9fcd749fb07628f1cda39085ef56eba0439939eb16",
+    "scripts/wp1413-new-game-pad.py": "57b17cb99e9f835020a4cb6a49064cf194394f6be44c09575705d1896df3e407",
+    "scripts/wp1416-intro-pad.py": "18d096b365c8d6741a3c09084c0bf63970edaedddcddf70e7acdcfd0d737b9c5",
+    "tools/prepare_startup_selection_wp1413.py": "247d354f8b2f2f45566a7fef5d381a7079b70f08bcee70d22ba3bbfea4c87e83",
+    "tools/prepare_intro_selection_wp1416.py": "48972171661b4b63b99e092dba86621fd2afe42f8bf2d992bf4dc3e69206a116",
+    "scripts/close-startup-ref-cache-wp1413.ps1": "c1bcc72b5bfbb83afcb7eaeb60e89f5c22a398dbde75b056ef4afea4c2acb580",
+    "scripts/close-intro-game-wp1416.ps1": "e24b3d096b86337cd609414c2587b1a7c7a19e5fc7b77d5bc38c45e7130b7cc2",
+    "scripts/run-startup-ref-cache-rpcs3-wp1413.ps1": "489bcc72c437fa018cdef26920ab948e359401561a1b7e202a97df585a530957",
+    "scripts/run-intro-game-rpcs3-wp1416.ps1": "1e238ce5f87bf9dd38a403b169f0f4a7ec483297b4028cfa6c0ce84ec95b88b9",
+    "scripts/invoke-startup-ref-cache-wp1413.ps1": "b12b2cf11b6fb415fce0b1a0801d1f9293b6ff31ba9ec7187080cd5ab807c3ab",
+    "scripts/invoke-intro-game-wp1416.ps1": "57fdb463e2dbe7cbf999112605abc3967aefa5daf4f19a385bcc63acb2ddb220"
+  },
+  "full_movie_schedule": [
+    {
+      "at_seconds": 90,
+      "kind": "button",
+      "button": "a",
+      "duration_ms": 2000
+    },
+    {
+      "at_seconds": 245,
+      "kind": "capture"
+    },
+    {
+      "at_seconds": 600,
+      "kind": "finish"
+    }
+  ],
+  "skip_schedule": [
+    {
+      "at_seconds": 90,
+      "kind": "button",
+      "button": "a",
+      "duration_ms": 2000
+    },
+    {
+      "at_seconds": 250,
+      "kind": "button",
+      "button": "start",
+      "duration_ms": 2000
+    },
+    {
+      "at_seconds": 540,
+      "kind": "capture"
+    },
+    {
+      "at_seconds": 600,
+      "kind": "finish"
+    }
+  ],
+  "live_guest_reads": false
+}

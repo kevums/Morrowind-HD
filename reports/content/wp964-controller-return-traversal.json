@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-964",
+  "status": "controller_return_traversal_and_revisited_residency_passed_in_rpcs3_physical_and_sustained_roaming_gates_open",
+  "date": "2026-08-24",
+  "source_checkpoint": "41b0f1b+WP964",
+  "decision": "docs/adr/0143-controller-return-exterior-traversal.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-GAMEPAD",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "target": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "outbound_source_exterior": "Azura's Coast Region (16, 4)",
+    "return_source_exterior": "Azura's Coast Region (16, 5)",
+    "return_destination_exterior": "Azura's Coast Region (16, 4)",
+    "return_destination_reference_count": 117
+  },
+  "input_route": {
+    "device": "DualShock3",
+    "door_action": "SDL controller A -> OpenMW A_Activate",
+    "movement_actions": [
+      "A_MoveForwardBackward",
+      "A_MoveLeftRight"
+    ],
+    "outbound_axes": {
+      "left_y": -32768,
+      "left_x": 32767
+    },
+    "return_axes": {
+      "left_y": 32767,
+      "left_x": -32768
+    },
+    "return_boundary_clearance_units": 514.066406,
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false,
+    "diagnostic_automation_release_default": false
+  },
+  "residency_lifecycle": {
+    "return_displacement_units": 4085.819504,
+    "source_16_4_load_count": 2,
+    "source_16_4_unload_count": 1,
+    "target_16_5_load_count": 1,
+    "target_16_5_unload_count": 1,
+    "source_16_4_registration_count": 2,
+    "target_16_5_registration_count": 1,
+    "revisited_source_resident_references": 4,
+    "revisited_source_dormant_references": 113,
+    "return_activation_events": 4,
+    "return_retirement_events": 14,
+    "return_update_summaries": 12,
+    "memory_blocked": false
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp964-return-traversal-nativepack-v4",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18657856,
+    "eboot_sha256": "5677cd75d33e53b6daa6d43311efb21ba1156e5d9fa37ee28448f798a426dc0a",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "a7099ce1cfbcb86ceb5237abdf80161b056cc4f7da6a70a9a103bf0f6ea830a0",
+    "physical_hardware_target": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp964-owned-goty-return-traversal-rpcs3-v4",
+    "files": 376,
+    "result_sha256": "c650817fe7d9409b83f2ef5297eb3ad492fdc0436f7911869f4c267914039bb1",
+    "payload_manifest_sha256": "78ab6e51be83a0d847c9a8e07eb62e000b42cfeb38b2c4a6a5b630ca3fab66be",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "source_overlay": {
+    "path": "overlays/openmw-0.51.0/wp964-ps3-controller-return-traversal.patch",
+    "bytes": 133397,
+    "sha256": "4f2bf1a4af2d07f9182eae217cfc201680a2fa521e5a9e554ca2a9e53a46c400"
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "accepted_evidence": "reports/runtime/wp964-owned-return-traversal-rpcs3-0004",
+    "post_session_grace_seconds": 300,
+    "elapsed_seconds": 363.455,
+    "readback_capture_frame_world_draws": 31,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_world_region_nonblack_pixels": 691088,
+    "readback_world_region_min_luma": 3,
+    "readback_world_region_max_luma": 704,
+    "readback_image_hash_fnv1a64": "46979315c91a5281",
+    "readback_image_sha256": "9f51c6d0a89e42b56e9379218f3dca7d11fc6d73d2db597e7b21085ebab7e76f",
+    "visual_inspection": "textured actor geometry and HUD visible; exterior background largely overbright or absent",
+    "correct_exterior_scenery_claimed": false,
+    "post_return_presented_frame": 3480,
+    "post_return_frame_world_draws": 29,
+    "mapper_objects_freed": 15,
+    "mapper_object_limit_avoided": true,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc_observed": false,
+    "fatal_lines": 0,
+    "independent_readback_verification": true,
+    "result_sha256": "2cea7b42b6be7a41bc0015c0b76cb6e9d9d1eef9b5aeb759d17419ffb4dbc621",
+    "tty_sha256": "00ef778a4a7eff6eb8c7ed31bbb573bc57190e512d614015ad670f0664a24cb9",
+    "rpcs3_log_sha256": "9647d6f5adbb004922c7b6108a4975b7a0e02936155a726b0e55b52c4f06428d",
+    "gate_passed": true
+  },
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp963-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp964-product-requirements-audit.json",
+    "REQ-CORE-OPENMW": "remains_partial_but_revisited_exterior_cell_reload_and_residency_reconstruction_now_pass_in_rpcs3",
+    "REQ-CONTENT-GOTY": "remains_partial_but_owned_references_survive_an_outbound_and_return_cell_lifecycle",
+    "REQ-GAMEPAD": "remains_partial_but_normal_controller_axes_now_drive_both_exterior_directions",
+    "REQ-MAXIMUM-LOAD": "remains_partial_but_reverse_reload_activation_and_retirement_complete_without_allocator_failure",
+    "next_work": "WP965 sustained multi-cell dynamic exterior roaming"
+  },
+  "verification": {
+    "focused_wp964_python_tests_passed": 8,
+    "affected_regression_tests_passed": 48,
+    "broad_content_python_tests_passed": 195,
+    "broad_renderer_python_tests_passed": 871,
+    "source_full_ps3_incremental_build_passed": true,
+    "overlay_reverse_check_passed": true,
+    "overlay_forward_check_passed": true,
+    "powershell_parse_errors": 0,
+    "rpcs3_gate_passed": true,
+    "visual_readback_inspection_passed": true
+  },
+  "hardware_boundary": {
+    "historical_geometry_report": "wooden doors maybe; exact package and scene unconfirmed",
+    "physical_v181_v182_v183_single_player_result": "all returned to XMB after Start Game",
+    "physical_v181_v182_v183_tes3mp_result": "not tested after single-player failures",
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp964_hardware_package_created": false,
+    "wp964_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

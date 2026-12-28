@@ -1,0 +1,35 @@
+{
+  "work_package": "WP-1397",
+  "source": "Direct inspection of Computer Use sky.get_window_state outputs",
+  "physical_ps3_evidence": false,
+  "observations": {
+    "host-023-reload-confirmation-reobserved.jpg": "6 p.m. save selected; real office thumbnail; ordinary reload confirmation with Yes focused.",
+    "host-024-reload-six-pm.jpg": "Loading Save Game progress bar after confirming the 6 p.m. reload.",
+    "host-025-six-pm-reload-world.jpg": "Reload returned to the office with guard, doorway, lamps and HUD.",
+    "host-027-post-reload-map.jpg": "World map and position marker visible after reload; exploration pixels require closed-file verification.",
+    "host-031-l1-journal-after-reload.jpg": "Caius Cosades orders remain readable in the journal after reload.",
+    "host-036-second-save-dialog.jpg": "Proposed 6 p.m. name duplicates the first save; cancelled without saving.",
+    "host-044-second-save-distinct-name.jpg": "Proposed 7 p.m. name differs from existing 5 p.m. and 6 p.m. saves.",
+    "host-045-second-save-completed-world.jpg": "Second save action returned to gameplay.",
+    "host-050-seven-pm-save-preview.jpg": "Three saves listed; 7 p.m. selected; office metadata visible; preview blank.",
+    "host-051-seven-pm-preview-remains-blank.jpg": "Second save preview still blank after another observation.",
+    "host-053-final-world-before-readback.jpg": "Returned to gameplay without a third load; office and HUD remain visible."
+  },
+  "ordinary_reload_returned_to_world": true,
+  "journal_entry_retained_visually": true,
+  "first_new_save_thumbnail_visible": true,
+  "second_new_save_thumbnail_visible": false,
+  "world_map_visible_after_reload": true,
+  "map_pixels_certified_by_host_screenshots": false,
+  "load_error_path_exercised": false,
+  "pause_menu_highlight_focus_disagreement_observed": true,
+  "controller_route_corrections": [
+    "Command 8 incorrectly inferred logical focus from the stale Load highlight; fresh observations corrected navigation, and Exit was never activated.",
+    "Command 24 used Select to check the journal; no journal appeared. Command 25 used the established L1 binding and opened the journal."
+  ],
+  "limitations": [
+    "Host JPEG screenshots are presentation observations, not native framebuffer-byte evidence.",
+    "The observed_utc metadata field is archival time immediately after capture, except host-001 was archived about a minute later.",
+    "Local-map presentation, hardware frame rates, hardware New Game and stereo freezes are not established as fixed by this test."
+  ]
+}

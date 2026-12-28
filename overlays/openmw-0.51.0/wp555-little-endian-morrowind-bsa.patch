@@ -1,0 +1,144 @@
+diff --git a/apps/components_tests/bsa/testbsafile.cpp b/apps/components_tests/bsa/testbsafile.cpp
+index 365697e..f115611 100644
+--- a/apps/components_tests/bsa/testbsafile.cpp
++++ b/apps/components_tests/bsa/testbsafile.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <components/bsa/compressedbsafile.hpp>
+ #include <components/files/memorystream.hpp>
++#include <components/misc/endianness.hpp>
+ #include <components/testing/util.hpp>
+ 
+ #include <gmock/gmock.h>
+@@ -59,17 +60,30 @@ namespace Bsa
+ 
+         void writeArchive(const Archive& value, std::ostream& stream)
+         {
+-            stream.write(reinterpret_cast<const char*>(&value.mHeader), sizeof(value.mHeader));
++            Header header = value.mHeader;
++            header.mFormat = Misc::toLittleEndian(header.mFormat);
++            header.mDirSize = Misc::toLittleEndian(header.mDirSize);
++            header.mFileCount = Misc::toLittleEndian(header.mFileCount);
++            stream.write(reinterpret_cast<const char*>(&header), sizeof(header));
+ 
+             if (!value.mOffsets.empty())
+-                stream.write(reinterpret_cast<const char*>(value.mOffsets.data()),
+-                    value.mOffsets.size() * sizeof(std::uint32_t));
++            {
++                std::vector<std::uint32_t> offsets = value.mOffsets;
++                for (std::uint32_t& offset : offsets)
++                    offset = Misc::toLittleEndian(offset);
++                stream.write(reinterpret_cast<const char*>(offsets.data()), offsets.size() * sizeof(std::uint32_t));
++            }
+ 
+             if (!value.mStringBuffer.empty())
+                 stream.write(reinterpret_cast<const char*>(value.mStringBuffer.data()), value.mStringBuffer.size());
+ 
+             for (const BSAFile::Hash& hash : value.mHashes)
+-                stream.write(reinterpret_cast<const char*>(&hash), sizeof(BSAFile::Hash));
++            {
++                BSAFile::Hash encodedHash = hash;
++                encodedHash.mLow = Misc::toLittleEndian(encodedHash.mLow);
++                encodedHash.mHigh = Misc::toLittleEndian(encodedHash.mHigh);
++                stream.write(reinterpret_cast<const char*>(&encodedHash), sizeof(BSAFile::Hash));
++            }
+ 
+             const std::size_t chunkSize = 4096;
+             std::vector<char> chunk(chunkSize);
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+index 20dc09a..4d55986 100644
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -36,6 +36,7 @@
+ #include <components/esm/fourcc.hpp>
+ #include <components/files/constrainedfilestream.hpp>
+ #include <components/files/utils.hpp>
++#include <components/misc/endianness.hpp>
+ 
+ using namespace Bsa;
+ 
+@@ -126,6 +127,9 @@ void BSAFile::readHeader(std::istream& input)
+         if (input.fail())
+             fail(std::format("Failed to read head: {}", std::generic_category().message(errno)));
+ 
++        for (std::uint32_t& value : head)
++            value = Misc::fromLittleEndian(value);
++
+         if (head[0] != 0x100)
+             fail("Unrecognized BSA header");
+ 
+@@ -150,6 +154,9 @@ void BSAFile::readHeader(std::istream& input)
+     if (input.fail())
+         fail(std::format("Failed to read offsets: {}", std::generic_category().message(errno)));
+ 
++    for (std::uint32_t& value : offsets)
++        value = Misc::fromLittleEndian(value);
++
+     // Read the string table
+     mStringBuf.resize(dirsize - 12 * filenum);
+     input.read(mStringBuf.data(), mStringBuf.size());
+@@ -166,6 +173,12 @@ void BSAFile::readHeader(std::istream& input)
+     if (input.fail())
+         fail(std::format("Failed to read hashes: {}", std::generic_category().message(errno)));
+ 
++    for (Hash& hash : hashes)
++    {
++        hash.mLow = Misc::fromLittleEndian(hash.mLow);
++        hash.mHigh = Misc::fromLittleEndian(hash.mHigh);
++    }
++
+     // Calculate the offset of the data buffer. All file offsets are
+     // relative to this. 12 header bytes + directory + hash table
+     // (skipped)
+@@ -224,16 +237,17 @@ void Bsa::BSAFile::writeHeader()
+ {
+     std::fstream output(mFilepath, std::ios::binary | std::ios::in | std::ios::out);
+ 
+-    uint32_t head[3];
+-    head[0] = 0x100;
+-    auto fileDataOffset = mFiles.empty() ? 12 : mFiles.front().mOffset;
+-    head[1] = static_cast<uint32_t>(fileDataOffset - 12 - 8 * mFiles.size());
++    const auto fileDataOffset = mFiles.empty() ? 12 : mFiles.front().mOffset;
++    const uint32_t head[3]{
++        Misc::toLittleEndian(0x100u),
++        Misc::toLittleEndian(static_cast<uint32_t>(fileDataOffset - 12 - 8 * mFiles.size())),
++        Misc::toLittleEndian(static_cast<uint32_t>(mFiles.size())),
++    };
+ 
+     output.seekp(0, std::ios_base::end);
+ 
+-    head[2] = static_cast<uint32_t>(mFiles.size());
+     output.seekp(0);
+-    output.write(reinterpret_cast<char*>(head), 12);
++    output.write(reinterpret_cast<const char*>(head), 12);
+ 
+     std::sort(mFiles.begin(), mFiles.end(), [](const FileStruct& left, const FileStruct& right) {
+         return std::make_pair(left.mHash.mLow, left.mHash.mHigh) < std::make_pair(right.mHash.mLow, right.mHash.mHigh);
+@@ -245,10 +259,13 @@ void Bsa::BSAFile::writeHeader()
+     for (size_t i = 0; i < filenum; i++)
+     {
+         auto& f = mFiles[i];
+-        offsets[i * 2] = f.mFileSize;
+-        offsets[i * 2 + 1] = f.mOffset - fileDataOffset;
+-        offsets[2 * filenum + i] = f.mNameOffset;
+-        hashes[i] = f.mHash;
++        offsets[i * 2] = Misc::toLittleEndian(f.mFileSize);
++        offsets[i * 2 + 1] = Misc::toLittleEndian(f.mOffset - fileDataOffset);
++        offsets[2 * filenum + i] = Misc::toLittleEndian(f.mNameOffset);
++        hashes[i] = BSAFile::Hash{
++            .mLow = Misc::toLittleEndian(f.mHash.mLow),
++            .mHigh = Misc::toLittleEndian(f.mHash.mHigh),
++        };
+     }
+     output.write(reinterpret_cast<char*>(offsets.data()), sizeof(uint32_t) * offsets.size());
+     output.write(reinterpret_cast<char*>(mStringBuf.data()), mStringBuf.size());
+@@ -366,6 +383,9 @@ BsaVersion Bsa::BSAFile::detectVersion(const std::filesystem::path& filePath)
+     if (input.gcount() != sizeof(head))
+         return BsaVersion::Unknown;
+ 
++    for (std::uint32_t& value : head)
++        value = Misc::fromLittleEndian(value);
++
+     if (head[0] == static_cast<uint32_t>(BsaVersion::Uncompressed))
+     {
+         return BsaVersion::Uncompressed;

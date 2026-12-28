@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1034",
+  "date": "2026-08-26",
+  "title": "Log-verified RPCS3 decoder controls for the exact WP1028 A8 image",
+  "status": "accepted_rpcs3_decoder_evidence_repaired_both_modes_clean_entry_frame_not_sufficient",
+  "source_checkpoint": "d3f0267+WP1034",
+  "verification": "reports/runtime/wp1034-cloud-finish-disabled-interpreter-a8-rpcs3-0001/a8-decoder-controls-verification.json",
+  "verification_sha256": "11141c590bb9de89451b32433c517bd02764d24ff8972263aa52dd0cb5d6f83e",
+  "decision": "docs/adr/0213-reject-decoder-and-entry-frame-as-sufficient-a8-causes.md",
+  "objective": "Repair the RPCS3 runner decoder evidence boundary and compare the exact WP1028 image under separately proven LLVM and static-interpreter modes.",
+  "runner_evidence_repair": {
+    "runner": "scripts/run-game-shell-rpcs3-wp705.ps1",
+    "runner_sha256": "2331e708b666f9ca81d0e2a0583ca2ec2d5657fefaadee845343ef5567d17440",
+    "explicit_selection_for_every_run": true,
+    "exactly_one_active_config_field_required": true,
+    "effective_config_captured": true,
+    "requested_decoder_recorded": true,
+    "observed_decoder_parsed_from_rpcs3_log": true,
+    "requested_observed_mismatch_fails_gate": true,
+    "pretest_config_restored": true,
+    "production_behavior_changed": false
+  },
+  "matched_control": {
+    "eboot_sha256_each": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "stage_result_sha256_each": "8122a8c18961ed1e36070e6630f517048492a543195276e606cb52a87a4e36dc",
+    "pretest_config_sha256_each": "3f7abf5bbd7174ab8817dcb06c90f62efce3937f264143997cde2487cc272616",
+    "content_and_instrumentation_matched": true,
+    "finish_sentinel_disabled_each": true,
+    "single_player_route_passed_each": true,
+    "fatal_lines_each": 0
+  },
+  "controls": {
+    "recompiler": {
+      "evidence": "reports/runtime/wp1034-cloud-finish-disabled-recompiler-a8-rpcs3-0001",
+      "requested_decoder": "Recompiler (LLVM)",
+      "observed_decoder": "Recompiler (LLVM)",
+      "effective_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+      "llvm_compilation_observed": true,
+      "elapsed_seconds": 973.655,
+      "native_world_requested_frame": 33,
+      "native_world_presented_frame": 34,
+      "post_transition_presented_frame": 480,
+      "frame_sha256": "bffd000e801bea00f73e84d9f4116bb2879e689623071343122b7b6edcc33ac8",
+      "high_chroma_pixels": 0,
+      "saturated_primary_pixels": 0,
+      "passed": true
+    },
+    "interpreter": {
+      "evidence": "reports/runtime/wp1034-cloud-finish-disabled-interpreter-a8-rpcs3-0001",
+      "requested_decoder": "Interpreter (static)",
+      "observed_decoder": "Interpreter (static)",
+      "effective_config_sha256": "3f7abf5bbd7174ab8817dcb06c90f62efce3937f264143997cde2487cc272616",
+      "llvm_compilation_observed": false,
+      "elapsed_seconds": 373.233,
+      "native_world_requested_frame": 179,
+      "native_world_presented_frame": 180,
+      "post_transition_presented_frame": 360,
+      "frame_sha256": "0d2728f3bf5cb652e04960cff869f73e70fbc88ed83686d5c3aceed2a77c6e5a",
+      "high_chroma_pixels": 0,
+      "saturated_primary_pixels": 0,
+      "passed": true
+    }
+  },
+  "hypothesis_results": {
+    "decoder_mode_proven_as_corruption_cause": false,
+    "reason_decoder": "Both explicitly selected and log-verified decoder modes produced clean ordinary A8 frames.",
+    "delayed_native_world_entry_proven_as_corruption_cause": false,
+    "delayed_native_world_entry_is_sufficient": false,
+    "reason_entry_frame": "The new clean interpreter control requested native-world presentation at frame 179, later than the historical corrupt interpreter control at frame 173.",
+    "wall_clock_and_guest_frame_phase_are_equivalent": false,
+    "wall_clock_ratio_recompiler_to_interpreter": 2.608705553903326,
+    "a8_corruption_reproduced": false,
+    "a8_production_repair_selected": false
+  },
+  "validation": {
+    "formal_decoder_control_verifier": "11/11 passed",
+    "runner_static_tests": "6/6 passed",
+    "focused_python_tests": "430/430 passed (WP971-WP1034 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "rpcs3_runs": 2,
+    "hardware_run": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_emulator_start_to_visible_world": true,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_emulator_start_to_visible_world_current_shared_image": false,
+    "tes3mp_physical_start_to_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1035",
+    "objective": "Restage the current exact shared WP1028 engine image for TES3MP by changing only the session selector, then refresh its networked start-to-visible-shipwreck-cabin RPCS3 gate under a log-verified decoder.",
+    "reason": "TES3MP has a separate explicit visible-world gate and is independently testable over the same engine, RSX, input, display, and owner-content path.",
+    "tes3mp_server_observed_alive": true,
+    "tes3mp_server_pid_at_selection": 5456,
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "wp1034_hardware_package_created": false,
+    "wp1034_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

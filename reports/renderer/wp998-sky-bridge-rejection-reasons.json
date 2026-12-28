@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-998",
+  "date": "2026-08-25",
+  "title": "Classify all three native sky bridge rejections",
+  "status": "accepted_rpcs3_ordered_rejection_triplet",
+  "source_checkpoint": "111b16b+WP998",
+  "verification": "reports/runtime/wp998-sky-rejections-rpcs3-0001/sky-rejections-verification.json",
+  "verification_sha256": "e49154b3e148e116bef49c3aa59748eac09fe4dd7d5bc2bdc54454d6fc8c7762",
+  "decision": "docs/adr/0177-classify-three-sky-bridge-rejections.md",
+  "objective": "Record the ordered RejectReason value for each of the three sky leaves before selecting a repair.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to exterior grid (16,4)",
+    "bridge_baseline": "WP-997",
+    "sentinel": "wp998-sky-rejections.enabled",
+    "release_default": false,
+    "prior_causal_sentinels_enabled": false,
+    "owner_content_changed": false,
+    "rendering_behavior_changed": false,
+    "collision_changed_from_wp994": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "stats_header": "platform/ps3/osg/OsgRenderLeafBridge.hpp",
+    "bridge_source": "platform/ps3/osg/OsgRenderLeafBridge.cpp",
+    "trace_source": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp998_sky_rejections.txt",
+    "ordered_reason_capacity": 8,
+    "expected_sky_leaves": 3,
+    "render_or_validation_policy_changed": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp998-sky-rejections-nativepack-v1",
+    "linked_elf_bytes": 56896280,
+    "linked_elf_sha256": "d6b1efa956da75a459ac6144f9f1fc63ec01d739e598ce3b0bcc286a835f2d48",
+    "eboot_bytes": 18718576,
+    "eboot_sha256": "b36c2286e376327b9bad30370c871a0a05ccbf7d6ab901a9e40362f481e87a31",
+    "import_count_total": 640,
+    "all_import_counts_nonzero": true,
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp998-owned-goty-sky-rejections-rpcs3-v1",
+    "stage_files": 381,
+    "payload_manifest_sha256": "6fa4d9ec886f5e2c44348f1e5285486b937259f922b0ff89f2b40b86f83ac0b1",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "wp995_wp996_wp997_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp998-sky-rejections-rpcs3-0001",
+    "elapsed_seconds": 353.426,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 11,
+    "readback_world_region_nonblack_pixels": 691186,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "tty_sha256": "a4bbeaf2beaed1d9203bf51f475e285faa2ee9b2077f1fd2757780ff50f38462",
+    "frame_sha256": "676b0f368c6c41a781fac633949024e13d8e053f31dda3d83ad239716af7f879",
+    "rejections_sha256": "b104604a1bbbde67637c9e570fb4473bac67b8e4f5a248612084aac8c0380b15",
+    "formal_verifier_passed": true,
+    "formal_checks": "13/13",
+    "physical_ps3_evidence": false
+  },
+  "runtime_observation": {
+    "sky_containing_invocations": 2145,
+    "first_invocation": 150,
+    "last_invocation": 2294,
+    "sky_leaves_per_invocation": 3,
+    "sky_rejections_per_invocation": 3,
+    "sky_draws_per_invocation": 0,
+    "ordered_reason_values": [13, 20, 20],
+    "ordered_reason_names": ["MissingTexCoords", "BlendingEnabled", "BlendingEnabled"],
+    "stable_triplet_records": 2145,
+    "initial_extraction_aborted": true,
+    "subsequent_extractions_continue": true
+  },
+  "finding": {
+    "classification": "one_sky_leaf_missing_texcoords_two_sky_leaves_require_blending",
+    "geometry_attribute_boundary_count": 1,
+    "blend_policy_boundary_count": 2,
+    "program_texture_or_resource_boundary_yet_exposed_for_leaf_zero": false,
+    "exact_resolved_leaf_contracts_proved": false,
+    "correct_sky_rendering_claimed": false,
+    "correct_exterior_rendering_claimed": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-999",
+    "objective": "Capture one comprehensive resolved geometry/state/program/texture/primitive contract for each of the three sky leaves before any validation return.",
+    "behavior_change": false,
+    "first_gate": "avoid serial bypass iterations by observing all downstream prerequisites and blend/depth functions in one RPCS3 run",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp998_hardware_package_created": false,
+    "wp998_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

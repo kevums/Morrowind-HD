@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-535",
+  "status": "paired_runtime_initializers_application_main_and_pregame_observed_on_rpcs3",
+  "date": "2026-08-16",
+  "entry_audit": {
+    "entry_descriptor": "0x10000000",
+    "entry_code": "0x00010424",
+    "call_chain": ["._start", "._initialize", "._init", "__do_global_ctors_aux", "main"],
+    "ctors_walk_direction": "reverse",
+    "baseline_execution_order": [
+      {"priority": 90, "symbol": "_GLOBAL__sub_I.00090__ZSt3cin"},
+      {"priority": 103, "symbol": "sbrk_init"},
+      {"priority": 104, "symbol": "__syscalls_init"},
+      {"priority": 105, "symbol": "init_metalock"}
+    ],
+    "baseline_fault": "libstdc++ initializes before the PSL1GHT heap/syscall layer and Newlib meta-lock"
+  },
+  "pinned_sources": {
+    "psl1ght": {
+      "commit": "e965e3d895e13f4d6118e14556e7791967060ce6",
+      "tree": "c97fbae021da2f3615ee0daed74da467087e7eb2",
+      "files": ["ppu/crt/crt1.c", "ppu/librt/sbrk.c"]
+    },
+    "ps3toolchain": {
+      "commit": "da9c7f75fad22e45b61fbdd286ae5de5d8ac28ce",
+      "newlib": "1.20.0",
+      "file": "patches/newlib-1.20.0-PS3.patch"
+    }
+  },
+  "implementation": {
+    "psl1ght_patch": {
+      "path": "overlays/psl1ght-e965e3d8/wp535-early-runtime-init.patch",
+      "bytes": 719,
+      "sha256": "e634e5549415bd65830caaf55059a9c2dc348ccc16dac52d2820c28240584e69"
+    },
+    "newlib_patch": {
+      "path": "overlays/ps3toolchain-da9c7f75/wp535-early-newlib-lock-init.patch",
+      "bytes": 477,
+      "sha256": "f1b80622b3eb12321a25fcf79ce60a7b212d538a6a4936d57c5f466badf9674f"
+    },
+    "openmw_patch": {
+      "path": "overlays/openmw-0.51.0/wp535-early-runtime-init.patch",
+      "bytes": 1363,
+      "sha256": "2b4a35ec7da945f06a76a5117d186f45ba28ed202ccbba39da67bb8e6e76e900"
+    },
+    "prefix_builder": {
+      "path": "scripts/build-early-runtime-prefix-wp535.sh",
+      "bytes": 9561,
+      "sha256": "139bdbd35c3a16a8f60ff0e58ecaadac5193eed7be1aaea194899f3dcbdcc243"
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp535.ps1",
+      "bytes": 2072,
+      "sha256": "20962e0ec2c64b710eba47e19830bcc3daba8bee84fabaa2ffef7ea295326155"
+    },
+    "prefix_fail_closed_files": ["lv2-crt0.o", "libc.a", "librt.a"],
+    "initializer_execution_order": [
+      {"priority": 80, "symbol": "sbrk_init", "descriptor": "0x030cfa30", "section": ".ctors.65455"},
+      {"priority": 81, "symbol": "__syscalls_init", "descriptor": "0x02f68ff0", "section": ".ctors.65454"},
+      {"priority": 82, "symbol": "init_metalock", "descriptor": "0x031c9288", "section": ".ctors.65453"},
+      {"priority": 90, "symbol": "_GLOBAL__sub_I.00090__ZSt3cin", "descriptor": "0x031be848", "section": ".ctors.65445"}
+    ]
+  },
+  "deterministic_prefix": {
+    "consecutive_builds_matched": true,
+    "baseline": {
+      "lv2_crt0_sha256": "47689bc332f14f91be956b1c75c0fd16b6fef7baefc6e754360e2619c059f523",
+      "librt_sha256": "31359e3ccede2ee3a708d06b93220b3df2f965f3289c739d5044b52a055b5f86",
+      "libc_sha256": "ce492949bbc15bcff810cd0cf6b2175c222cdf0a9fa00f9f4ba761a462047d46",
+      "newlib_lock_member_sha256": "20ca888f057aae9804b4398dff223652073e9509a31702e9b72b3e77ebd02829"
+    },
+    "early_runtime": {
+      "lv2_crt0_sha256": "0335bf2c502da7bba637276d9a38b6951bdf548beff0ab1d3fd84811af93e124",
+      "librt_sha256": "03e6b0b49ccebbc23568926812856c9dc60baa3d6613cde1b07053ea15e476f2",
+      "libc_sha256": "2633cc09da7dab23409e5471237743ebc9fa8ee1466346e1a7ff4c151fd17e13",
+      "newlib_lock_member_sha256": "b19128e9de995995275e73f4d376f6c363de7732d496e32c0801bbbff2ad67cd"
+    },
+    "archive_member_counts": {"librt": 29, "libc": 517}
+  },
+  "intermediate_v075": {
+    "purpose": "heap and syscall ordering only; expose the next constructor dependency",
+    "debug_elf_sha256": "d072fb10d9860de0ae6ead48504aa690df5981d96a892a00228262dbd8b68bec",
+    "eboot_sha256": "f6cb41fdec67ecb0bde4d3c0006837de92dbc2d878f2ec2274ce85d329a10fd0",
+    "finalized_package_sha256": "bf8cd47a1ab4797126b4e87f5a37d517a7f0d3365f6edf28357dfc3e4567a7c1",
+    "rpcs3_0042": {
+      "evidence_directory": "reports/runtime/wp535-early-runtime-init-rpcs3-0042-static-strict",
+      "loader_boundary_seconds": 7.712464,
+      "guest_exit_status": 1,
+      "wrapper_observed_exit_code": 0,
+      "elapsed_seconds": 10.332,
+      "startup_trace_observed": false,
+      "error": "_sys_lwmutex_lock CELL_ESRCH Invalid ID",
+      "tty": "Abort called."
+    },
+    "symbolized_stack": [
+      "_GLOBAL__sub_I.00090__ZSt3cin",
+      "__cxa_atexit",
+      "__register_exitproc",
+      "__libc_lock_acquire_recursive",
+      "__libc_auto_lock_allocate",
+      "abort"
+    ]
+  },
+  "final_v076": {
+    "debug_elf": {
+      "bytes": 979017880,
+      "sha256": "6f071cccbedee09f2bfcccef5fcd8e4f7d547e94bab2b0f1cdd95d6d686704c2",
+      "noop_rebuild_sha256": "6f071cccbedee09f2bfcccef5fcd8e4f7d547e94bab2b0f1cdd95d6d686704c2"
+    },
+    "loadable": {"text_bytes": 53228479, "data_bytes": 2353546, "bss_bytes": 1623096},
+    "elf_text_section_bytes": 39520576,
+    "rolling_package": {
+      "label": "wp535-v0.76-early-runtime-locks",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {"bytes": 55649112, "sha256": "21711e633a653b7a48c0dbcbdb2d47a0f0600884ebf77d4373812c34861d3691"},
+      "eboot": {"bytes": 18335648, "sha256": "de783fa3ba9f76b73254487ce1705e2ec29c5515553911065e20fad5f42a5186"},
+      "raw_package": {"bytes": 18337264, "sha256": "50358f57fbfbe71d435c64217d7de964eb0ffe5da734a860223f12cc24fb31be"},
+      "finalized_package": {"bytes": 18337264, "sha256": "c7578eddfddff3e503fda2e3bb66f8fac2f52c99a6a7b0141bdd9cbc5bb9007f"}
+    }
+  },
+  "controlled_runs": {
+    "common": {
+      "artifact": "v0.76 exact packaged EBOOT",
+      "decoder": "Interpreter (static)",
+      "timeout_seconds": 180,
+      "continue_past_loader_boundary": true,
+      "loader_boundary_is_success": false,
+      "global_config_sha256": "0805146859f6599ef91386bc27fd213939fd4a8f85cbd3b52d6344af4ab046f0",
+      "config_unchanged": true,
+      "startup_stage_trace": ["main_entered", "game_shell_begin", "pregame_enter"],
+      "production_marker_observed": false
+    },
+    "rpcs3_0030": {
+      "version": "0.0.30-16148-f64d6bc6 Alpha | master",
+      "evidence_directory": "reports/runtime/wp535-early-runtime-locks-rpcs3-0030-static-strict",
+      "loader_boundary_seconds": 8.817586,
+      "main_stage_seconds": 8.905588,
+      "application_main_observed": true,
+      "game_shell_begin_observed": true,
+      "pregame_enter_observed": true,
+      "pregame_return_observed": false,
+      "renderer_handoff_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 181.248
+    },
+    "rpcs3_0042": {
+      "version": "0.0.42-19745-2dc6cf01 Alpha | master",
+      "evidence_directory": "reports/runtime/wp535-early-runtime-locks-rpcs3-0042-static-strict",
+      "loader_boundary_seconds": 8.311647,
+      "main_stage_seconds": 8.411324,
+      "application_main_observed": true,
+      "game_shell_begin_observed": true,
+      "pregame_enter_observed": true,
+      "pregame_return_observed": false,
+      "renderer_handoff_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 181.346
+    }
+  },
+  "runtime_evidence_sha256": {
+    "wp535-early-runtime-init-rpcs3-0042-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "RPCS3.log": "1aed715e9f57fef7e0c6072a05a55cd1a744948be4d6b4b10e129f2fb18cf944",
+      "TTY.log": "acd3fd2ef53d1a6b0ad13aaa6a9961bdbc289515909b39628657ac96ef1244f7",
+      "result.json": "e6b046dd5293c5524f9c3054012200fb7eb6b63d4ac5019453bb62a279cf5f5c",
+      "result.txt": "e99034bbf264f096776e5a30395a713a63c244c0fab0973a9916f018f1708744"
+    },
+    "wp535-early-runtime-locks-rpcs3-0030-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "guest-startup-trace.txt": "c37b822a8f9c7df0884c67806bfb093dda061972b4e7a9ed40ea5581256b4bd9",
+      "RPCS3.log": "719fcca13727cb8a0f660e698c8b32831f4bb061be334d49f193c44d7a94d444",
+      "TTY.log": "58078d022593f7a72a7dbd37821d4d4ce763af6a03781211eff3352ba36df91a",
+      "result.json": "b3d06de52267da9fc6387c451fbad97a67ecd467984c85a8cba34217ae19b29f",
+      "result.txt": "7717122d4fc20cad22f326c00d65dab3ab816263e3d090c898f74c5281574cb6"
+    },
+    "wp535-early-runtime-locks-rpcs3-0042-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "guest-startup-trace.txt": "c37b822a8f9c7df0884c67806bfb093dda061972b4e7a9ed40ea5581256b4bd9",
+      "RPCS3.log": "4b4994c53ef28f1c2f6add32f15810d1238d3a9d1f8933b7cdb2007959778bae",
+      "TTY.log": "a723c0443d1091756c0f92cb77ce25f55d089407957cff2981b0a3f298897a3a",
+      "result.json": "52e03590eedd36db7ed35518e01af97892de1032b8d51c3aa69a9733e8d29685",
+      "result.txt": "9031f33f32ad4ba0696f9a884c7c700f22e86f5d9312c3210d03859a3baacdb8"
+    }
+  },
+  "verification": {
+    "source_patch_checks_passed": true,
+    "deterministic_prefix_consecutive_builds": true,
+    "deterministic_noop_rebuild": true,
+    "constructor_order_verified": true,
+    "powershell_parser_passed": true,
+    "production_success_gate_preserved": true,
+    "renderer_evidence_tests_passed": 110,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_policy_verified": true,
+    "donor_import_policy_passed": true,
+    "staged_diff_check_passed": true
+  },
+  "evidence_boundary": {
+    "complete_feature_graph_linked": true,
+    "exact_production_self_accepted_by_rpcs3": true,
+    "rpcs3_static_loader_boundary_observed": true,
+    "startup_trace_observed": true,
+    "complete_shell_openmw_main_observed": true,
+    "native_pregame_enter_observed": true,
+    "pregame_return_observed": false,
+    "production_marker_observed": false,
+    "renderer_handoff_observed": false,
+    "live_game_shell_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false
+  },
+  "next_actions": {
+    "physical_console_procedure": "docs/wp535-hardware-runtime-entry-check.md",
+    "emulator_engineering_direction": "use the explicit diagnostic pre-game automation path to test pregame return and renderer handoff without weakening the production artifact"
+  }
+}

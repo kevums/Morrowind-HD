@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1018",
+  "date": "2026-08-25",
+  "title": "Cloud contrast source-contract audit",
+  "status": "accepted_static_contract_global_inputs_valid_fragment_local_explanation_open",
+  "source_checkpoint": "b00a1e2+WP1018",
+  "decision": "docs/adr/0197-preserve-cloud-shading-until-fragment-inputs-are-measured.md",
+  "objective": "Audit the ordinary cloud texture alpha, opacity, vertex alpha, material emission, shader equation, and blend contract against WP1017's one-level framebuffer contribution before changing production rendering.",
+  "method": {
+    "kind": "static_and_existing_runtime_evidence",
+    "new_cell_build": false,
+    "new_rpcs3_run": false,
+    "production_behavior_changed": false,
+    "hardware_test_required": false
+  },
+  "evidence": {
+    "wp1017_runtime": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001",
+    "cloud_contract": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001/cloud-contract.txt",
+    "cloud_contract_sha256": "7d59f4b1f6a3f1faaf1803c0346c84e45a9834c8374be150092e2b9daba2ee06",
+    "sky_native_submission": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001/sky-native-submission.txt",
+    "sky_native_submission_sha256": "a90468cb463322e943e15839a1d6e510bcfbfd3bf6242ec3f15f39233c219d26",
+    "sky_leaf_contract": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001/sky-leaf-contract.txt",
+    "sky_leaf_contract_sha256": "19c57ff947acfd8231c3ed1322f0853596e1f57cb662cc9293788071402e7b79",
+    "native_fragment_shader": "platform/ps3/shader_pack/sources/sky.fcg",
+    "native_fragment_shader_sha256": "93ec3d9c88d360d33f6d266e656c9f9680577880961e2ad4b7905dc111fc2746",
+    "openmw_fragment_shader": "upstream/openmw/files/shaders/compatibility/sky.frag",
+    "openmw_fragment_shader_sha256": "8c41732dc30e1124cfd118f9ff95631e05a9afd9895c49426032b6bed778df1a",
+    "openmw_vr_fragment_shader": "reference/openmw-vr/files/shaders/compatibility/sky.frag",
+    "openmw_vr_fragment_shader_sha256": "4af49a034e15d904a5744dcab3d48e523f1f3bcbfcf94bd94a628fd2baeb3d26"
+  },
+  "shader_contract": {
+    "native_cloud_equation_semantically_matches_openmw": true,
+    "native_cloud_equation_semantically_matches_openmw_vr": true,
+    "texture_weight_for_pass_2": 1.0,
+    "rgb_equation": "lerp(fog.rgb, saturate(sampled.rgb * emission.rgb), passColor.a)",
+    "alpha_equation": "sampled.a * passColor.a * opacity",
+    "blend_equation": "source alpha, one minus source alpha",
+    "port_specific_cloud_attenuation_found": false
+  },
+  "source_texture_contract": {
+    "format": "BGRA8",
+    "width": 512,
+    "height": 512,
+    "pixels": 262144,
+    "alpha_minimum_byte": 4,
+    "alpha_maximum_byte": 254,
+    "alpha_sum": 49307355,
+    "alpha_mean_byte": 188.09263229370117,
+    "alpha_mean_normalized": 0.7376181658576516,
+    "alpha_zero_pixels": 0,
+    "alpha_nonzero_pixels": 262144,
+    "alpha_opaque_pixels": 0,
+    "alpha_bins": {
+      "zero": 0,
+      "1_to_64": 23253,
+      "65_to_128": 36453,
+      "129_to_192": 51154,
+      "193_to_254": 151284,
+      "255": 0
+    },
+    "globally_transparent_or_empty": false
+  },
+  "ordinary_draw_contract": {
+    "sky_pass": 2,
+    "sky_opacity": 1.0,
+    "material_emission": [1.09078431, 1.05156863, 1.00843143, 1.0],
+    "vertex_alpha_minimum": 0.0,
+    "vertex_alpha_maximum": 1.0,
+    "vertices_with_nonzero_alpha": 49,
+    "vertices_total": 65,
+    "depth": "enabled LEQUAL, writes disabled",
+    "cull": "back",
+    "fragment_program": "production sky",
+    "texture_binding": "source",
+    "blend": "source alpha, one minus source alpha"
+  },
+  "observed_framebuffer_contribution": {
+    "source": "reports/renderer/wp1017-cloud-passive-contribution.json",
+    "changed_pixels": 5346,
+    "difference_bounds": [0, 0, 1279, 46],
+    "exact_rgb_delta": [0, -1, -1],
+    "maximum_channel_delta": 1,
+    "ordinary_draw": true,
+    "render_state_changed": false,
+    "duplicate_draw": false
+  },
+  "finding": {
+    "bad_global_texture_alpha_ruled_out": true,
+    "zero_sky_opacity_ruled_out": true,
+    "dark_material_emission_ruled_out": true,
+    "shader_port_mismatch_ruled_out": true,
+    "source_blend_contract_matches_openmw": true,
+    "one_level_contrast_explained": false,
+    "reason": "Global asset and uniform statistics cannot determine the sampled texture RGB/alpha or interpolated passColor.a at the 5,346 fragments that passed depth.",
+    "production_shader_or_blend_change_justified": false,
+    "remaining_boundary": "Measure fragment-local sampled texture RGB/alpha, interpolated passColor.a, and production pre-blend color for the ordinary repaired cloud geometry."
+  },
+  "validation": {
+    "static_contract_checks": "5/5 passed",
+    "focused_python_tests": "95/95 passed"
+  },
+  "claims": {
+    "ordinary_cloud_global_source_contract_valid": true,
+    "ordinary_cloud_fragment_inputs_measured": false,
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1019",
+    "objective": "Measure the ordinary repaired cloud's fragment-local sampled texture RGB/alpha, interpolated passColor.a, and production pre-blend output in one release-disabled RPCS3 diagnostic atlas.",
+    "behavior_change": "release-disabled diagnostic only",
+    "production_repair_change": "none",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1018_hardware_package_created": false,
+    "wp1018_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

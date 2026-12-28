@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1003",
+  "date": "2026-08-25",
+  "title": "Submitted cloud texture, alpha, UV, and clip contract",
+  "status": "accepted_rpcs3_inputs_and_clip_signal_raster_compositing_boundary_open",
+  "source_checkpoint": "48e62a9+WP1003",
+  "verification": "reports/runtime/wp1003-cloud-contract-rpcs3-0001/cloud-contract-verification.json",
+  "verification_sha256": "bba9a1c63523117867382f80a899d5bad57023487efc4bc76546b41cbd395b4e",
+  "decision": "docs/adr/0182-bound-submitted-cloud-contract-before-raster-repair.md",
+  "objective": "Explain whether the submitted pass 2 cloud draw lacks pixels because its source texture, vertex alpha, UV transform, or clip coverage is empty before changing rendering behavior.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1003-cloud-contract.enabled",
+    "trace": "/dev_hdd0/tmp/openmw_ps3_wp1003_cloud_contract.txt",
+    "release_default": false,
+    "scope": "one successfully submitted sky pass 2 draw; source texture alpha, vertex alpha, source/transformed UV bounds, clip/NDC bounds, and clip-surviving triangle count",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "formal_runtime_verifier": "10/10 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1003-cloud-contract-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "aaf5f2b1225f23fe51563df462ed4eca0f603ff3caa32c59949bd70fe0dc01df",
+    "eboot_bytes": 18725760,
+    "eboot_sha256": "02b6582f6edff70599604bade59cd53fd73ead4e054e75518c340dcda865037e",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1003-owned-goty-cloud-contract-rpcs3-v1",
+    "result_sha256": "45a9ebfee787fe70775a6534b63eee7f1434d36273818e87af19710a61c2170f",
+    "payload_manifest_sha256": "84cbf15bd0b98e790f1cad42c7b51b0920a30bdd2b73a44ac14592617ab2494c",
+    "stage_files": 383,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1003-cloud-contract-rpcs3-0001",
+    "elapsed_seconds": 365.192,
+    "passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "native_sky_passes": [0, 2],
+    "frame_sha256": "fbfcfaaadb05fa5a0182478d7305227c3322665891e60cc78e5be7355a2a13de",
+    "tty_sha256": "477a426e65dfe2ab539a9cdecb79546a12808552e5020f49b2a1e2ab4df7267b",
+    "cloud_trace_sha256": "91ab2b8c617328a094d38ca88555edc76e26cac2aa07c3a85337a495d23a1776",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "cloud_contract": {
+    "vertices": 65,
+    "triangles": 112,
+    "texture": {
+      "encoding": "BGRA8",
+      "dimensions": [512, 512],
+      "bytes": 1048576,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "alpha_sum": 16880397,
+      "alpha_zero_texels": 31347,
+      "alpha_nonzero_texels": 230797,
+      "alpha_opaque_texels": 27,
+      "alpha_bins_0_1_64_65_128_129_192_193_254_255": [31347, 103604, 103585, 21056, 2525, 27]
+    },
+    "vertex_alpha": {"min": 0.0, "max": 1.0, "nonzero_vertices": 49},
+    "uv": {
+      "source_min": [0.00249773264, -3.99750233],
+      "source_max": [4.99750233, 0.997502267],
+      "transformed_min": [0.00249773264, -3.99667215],
+      "transformed_max": [4.99750233, 0.998332381]
+    },
+    "clip": {
+      "finite_vertices": 65,
+      "positive_w_vertices": 32,
+      "inside_vertices": 8,
+      "visible_triangles": 21,
+      "ndc_min": [-4.19651794, 0.147856429, 0.922573388],
+      "ndc_max": [14.0031528, 18.5567055, 0.998967469],
+      "clipped_ndc_min": [-1.00000012, 0.147856429],
+      "clipped_ndc_max": [1.00000012, 1.0]
+    }
+  },
+  "classification": {
+    "ruled_out": [
+      "fully transparent source texture",
+      "all-zero vertex alpha",
+      "non-finite or degenerate UV range",
+      "complete clip rejection",
+      "cloud draw rejection before backend success"
+    ],
+    "remaining_boundary": "raster acceptance, depth, cull/winding, texture sampling at surviving fragments, or blend output",
+    "cloud_pixels_observed": false,
+    "cloud_correctness": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1004",
+    "objective": "Capture resolved cloud cull/front-winding state and classify the winding and alpha support of every clip-surviving triangle before any raster-state change.",
+    "behavior_change": false,
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1003_hardware_package_created": false,
+    "wp1003_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

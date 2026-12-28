@@ -1,0 +1,74 @@
+{
+  "work_package": "WP-1411",
+  "current_package_version": "02.51",
+  "current_movie_fallbacks": [
+    "fallback=Movies_Project_Logo,openmw_project_logo.webm",
+    "fallback=Movies_Game_Logo,openmw_example_suite_logo.webm",
+    "fallback=Movies_New_Game,new_game.webm",
+    "fallback=Movies_Loading,loading.webm",
+    "fallback=Movies_Options_Menu,options_menu.webm"
+  ],
+  "owner_ini_movies": [
+    {
+      "ini_key": "Company Logo",
+      "name": "bethesda logo.bik",
+      "exists": true,
+      "source": "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\bethesda logo.bik",
+      "bytes": 4649856,
+      "sha256": "6e87713e2670d976c58cbe52e5fdbfaecbd39a2f4eff695e4d3ca4370904d03c",
+      "under_staged_data_files": false
+    },
+    {
+      "ini_key": "Morrowind Logo",
+      "name": "mw_logo.bik",
+      "exists": true,
+      "source": "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_logo.bik",
+      "bytes": 6807432,
+      "sha256": "4339ba4fc6e212af74694c1e145988475c9fad862da409137b2382463938df39",
+      "under_staged_data_files": false
+    },
+    {
+      "ini_key": "New Game",
+      "name": "mw_intro.bik",
+      "exists": true,
+      "source": "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_intro.bik",
+      "bytes": 25969988,
+      "sha256": "e882bd7ee2b3c8b0f5848652f177c94812457c0ac0f2fb4087fa79933cbabd16",
+      "under_staged_data_files": false
+    },
+    {
+      "ini_key": "Loading",
+      "name": "mw_load.bik",
+      "exists": false,
+      "source": null,
+      "bytes": null,
+      "sha256": null,
+      "under_staged_data_files": false
+    },
+    {
+      "ini_key": "Options Menu",
+      "name": "mw_menu.bik",
+      "exists": true,
+      "source": "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_menu.bik",
+      "bytes": 4952396,
+      "sha256": "7725f2d75ffb97356fec87f1934bec26a577689be290eb68eb746804fd18c605",
+      "under_staged_data_files": false
+    }
+  ],
+  "staged_content_directory": "F:\\DEV\\OpenMW PS3\\Morrowind\\Data Files",
+  "new_game_target": "video/new_game.webm",
+  "new_game_target_present": false,
+  "owner_intro_found": true,
+  "config_and_owner_staging_unchanged": true,
+  "playback_tested": false,
+  "engine_company_and_morrowind_key_names": "Parked engine source reads Movies_Company_Logo and Movies_Morrowind_Logo; current package uses different example keys. Revalidate exact retained engine source before modifying logos.",
+  "interpretation": "Independent intro-content gap. It is not evidence for the hardware cell-loading freeze. Correct both fallback mapping and owned movie VFS staging, then test native playback before updating hardware package.",
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1410-renderer-update-hardware-v1\\stage\\USRDIR\\openmw\\openmw.cfg": "6af2414c346e412fc66a39178666f2ac4e0dc8913b0565de76de94af5964546a",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Morrowind.ini": "c134b3a959c6606ef8249fae60a81a9129094fb2b089fece647197d76e27c7a4",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\bethesda logo.bik": "6e87713e2670d976c58cbe52e5fdbfaecbd39a2f4eff695e4d3ca4370904d03c",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_logo.bik": "4339ba4fc6e212af74694c1e145988475c9fad862da409137b2382463938df39",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_intro.bik": "e882bd7ee2b3c8b0f5848652f177c94812457c0ac0f2fb4087fa79933cbabd16",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Video\\mw_menu.bik": "7725f2d75ffb97356fec87f1934bec26a577689be290eb68eb746804fd18c605"
+  }
+}

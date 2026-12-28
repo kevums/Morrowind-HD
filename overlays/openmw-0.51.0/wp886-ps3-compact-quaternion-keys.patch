@@ -1,0 +1,36 @@
+diff --git a/components/nif/nifkey.hpp b/components/nif/nifkey.hpp
+index cebfa54..e5bff08 100644
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -37,6 +37,14 @@ namespace Nif
+         T mOutTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
+     };
+ 
++#if defined(__PSL1GHT__)
++    template <>
++    struct KeyT<osg::Quat>
++    {
++        osg::Quat mValue;
++    };
++#endif
++
+     template <typename T>
+     struct TCBKey
+     {
+@@ -134,8 +142,14 @@ namespace Nif
+                 nif->readVectorOfRecords(count, readTCBKey, tcbKeys);
+                 generateTCBTangents(tcbKeys);
+                 for (TCBKey<T>& tcbKey : tcbKeys)
+-                    mKeys.emplace_back(tcbKey.mTime,
+-                        KeyType{ std::move(tcbKey.mValue), std::move(tcbKey.mInTan), std::move(tcbKey.mOutTan) });
++                {
++                    if constexpr (std::is_same_v<T, osg::Quat>)
++                        mKeys.emplace_back(tcbKey.mTime, KeyType{ std::move(tcbKey.mValue) });
++                    else
++                        mKeys.emplace_back(tcbKey.mTime,
++                            KeyType{ std::move(tcbKey.mValue), std::move(tcbKey.mInTan),
++                                std::move(tcbKey.mOutTan) });
++                }
+             }
+             else if (mInterpolationType == InterpolationType_XYZ)
+             {

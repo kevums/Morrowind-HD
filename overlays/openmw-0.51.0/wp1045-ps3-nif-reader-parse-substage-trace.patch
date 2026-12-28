@@ -1,0 +1,151 @@
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -14,6 +14,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <exception>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -33,7 +34,7 @@ namespace Nif
+ {
+     namespace
+     {
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
++#if defined(__PSL1GHT__)
+         struct Ps3NifParseMemoryInfo
+         {
+             std::uint32_t total;
+@@ -46,11 +47,50 @@ namespace Nif
+             return_to_user_prog(s32);
+         }
+ 
++        bool sPs3Wp1045NifParseTraceActive = false;
++        const char* sPs3Wp1045NifParseCurrentStage = "none";
++        std::size_t sPs3Wp1045NifParseCurrentIndex = 0;
++        std::uint32_t sPs3Wp1045NifParseCurrentCount = 0;
++        char sPs3Wp1045NifParseCurrentType[96] = "-";
++
++        bool ps3Wp1045NifParseTraceEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel = std::fopen(
++                    "/app_home/openmw/wp1045-nif-reader-parse-substage-trace.enabled",
++                    "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
++        void reportPs3Wp1045NifParse(
++            const char* event, const char* stage, std::size_t index,
++            std::uint32_t count, const char* type, const char* exception)
++        {
++            if (!sPs3Wp1045NifParseTraceActive)
++                return;
++            Ps3NifParseMemoryInfo info {};
++            const s32 result = queryPs3NifParseMemory(&info);
++            std::printf(
++                "OPENMW_PS3_WP1045_NIF_READER_PARSE_SUBSTAGE schema=1 ref=player "
++                "event=%s substage=%s index=%u count=%u type=%s "
++                "memory_result=%d total=%u available=%u exception=%s\n",
++                event, stage, static_cast<unsigned>(index),
++                static_cast<unsigned>(count), type, static_cast<int>(result),
++                info.total, info.available, exception);
++            std::fflush(stdout);
++        }
++
+         void reportPs3NifParseMemory(
+             bool active, const char* stage, std::size_t index, std::uint32_t count, const char* type)
+         {
+             if (!active)
+                 return;
++#if defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+             Ps3NifParseMemoryInfo info {};
+             const s32 result = queryPs3NifParseMemory(&info);
+             std::printf(
+@@ -59,9 +99,68 @@ namespace Nif
+                 stage, static_cast<unsigned>(index), static_cast<unsigned>(count), type,
+                 static_cast<int>(result), info.total, info.available,
+                 result == 0 && info.total >= info.available ? info.total - info.available : 0);
++#endif
++            sPs3Wp1045NifParseCurrentStage = stage;
++            sPs3Wp1045NifParseCurrentIndex = index;
++            sPs3Wp1045NifParseCurrentCount = count;
++            static_cast<void>(std::snprintf(sPs3Wp1045NifParseCurrentType,
++                sizeof(sPs3Wp1045NifParseCurrentType), "%s", type));
++            reportPs3Wp1045NifParse(
++                "checkpoint", stage, index, count,
++                sPs3Wp1045NifParseCurrentType, "none");
+         }
++
++        class Ps3Wp1045NifParseTraceScope
++        {
++        public:
++            explicit Ps3Wp1045NifParseTraceScope(bool active)
++                : mActive(active)
++                , mUncaughtExceptions(std::uncaught_exceptions())
++            {
++                if (mActive)
++                {
++                    sPs3Wp1045NifParseCurrentStage = "none";
++                    sPs3Wp1045NifParseCurrentIndex = 0;
++                    sPs3Wp1045NifParseCurrentCount = 0;
++                    static_cast<void>(std::snprintf(
++                        sPs3Wp1045NifParseCurrentType,
++                        sizeof(sPs3Wp1045NifParseCurrentType), "-"));
++                    sPs3Wp1045NifParseTraceActive = true;
++                }
++            }
++
++            ~Ps3Wp1045NifParseTraceScope()
++            {
++                if (mActive && std::uncaught_exceptions() > mUncaughtExceptions)
++                {
++                    reportPs3Wp1045NifParse("exception",
++                        sPs3Wp1045NifParseCurrentStage,
++                        sPs3Wp1045NifParseCurrentIndex,
++                        sPs3Wp1045NifParseCurrentCount,
++                        sPs3Wp1045NifParseCurrentType, "escaping");
++                }
++                if (mActive)
++                    sPs3Wp1045NifParseTraceActive = false;
++            }
++
++            Ps3Wp1045NifParseTraceScope(
++                const Ps3Wp1045NifParseTraceScope&) = delete;
++            Ps3Wp1045NifParseTraceScope& operator=(
++                const Ps3Wp1045NifParseTraceScope&) = delete;
++
++        private:
++            bool mActive;
++            int mUncaughtExceptions;
++        };
+ #else
++        bool ps3Wp1045NifParseTraceEnabled() { return false; }
+         void reportPs3NifParseMemory(bool, const char*, std::size_t, std::uint32_t, const char*) {}
++
++        class Ps3Wp1045NifParseTraceScope
++        {
++        public:
++            explicit Ps3Wp1045NifParseTraceScope(bool) {}
++        };
+ #endif
+     }
+ 
+@@ -579,7 +678,9 @@ namespace Nif
+ 
+     void Reader::parse(Files::IStreamPtr&& stream)
+     {
+-        const bool ps3Trace = mFilename.find("xbase_anim") != std::string_view::npos;
++        const bool ps3Trace = ps3Wp1045NifParseTraceEnabled()
++            && mFilename.find("xbase_anim") != std::string_view::npos;
++        Ps3Wp1045NifParseTraceScope traceScope(ps3Trace);
+         reportPs3NifParseMemory(ps3Trace, "parse_begin", 0, 0, "-");
+         const bool writeDebug = sWriteNifDebugLog;
+         if (writeDebug)

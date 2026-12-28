@@ -1,0 +1,148 @@
+* text=auto
+*.c text eol=lf
+*.cc text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.hpp text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.patch text eol=lf whitespace=-trailing-space,-space-before-tab
+*.vcg text eol=lf
+*.fcg text eol=lf
+Dockerfile text eol=lf
+.gitmodules text eol=lf
+/reports/runtime/wp510-arcdash-rpcs3-*/result.txt text eol=lf
+/reports/runtime/wp510-arcdash-rpcs3-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp520-game-shell-*/result.txt text eol=lf
+/reports/runtime/wp520-game-shell-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp525-*/result.txt text eol=lf
+/reports/runtime/wp525-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp530-*/result.txt text eol=lf
+/reports/runtime/wp530-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp535-*/result.txt text eol=lf
+/reports/runtime/wp535-*/guest-startup-trace.txt text eol=lf
+/reports/runtime/wp535-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp535-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp540-*/result.txt text eol=lf
+/reports/runtime/wp540-*/guest-startup-trace.txt text eol=lf
+/reports/runtime/wp540-*/guest-entry-marker.txt text eol=lf
+/reports/runtime/wp540-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp540-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp545-*/result.txt text eol=lf
+/reports/runtime/wp545-*/guest-startup-trace.txt text eol=lf
+/reports/runtime/wp545-*/guest-entry-marker.txt text eol=lf
+/reports/runtime/wp545-*/guest-native-*.txt text eol=lf
+/reports/runtime/wp545-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp545-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp550-*/result.txt text eol=lf
+/reports/runtime/wp550-*/guest-startup-trace.txt text eol=lf
+/reports/runtime/wp550-*/guest-entry-marker.txt text eol=lf
+/reports/runtime/wp550-*/guest-native-*.txt text eol=lf
+/reports/runtime/wp550-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp550-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp565-*/result.txt text eol=lf
+/reports/runtime/wp565-*/guest-startup-trace.txt text eol=lf
+/reports/runtime/wp565-*/guest-entry-marker.txt text eol=lf
+/reports/runtime/wp565-*/guest-native-*.txt text eol=lf
+/reports/runtime/wp565-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp565-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp750-stock-interop-rpcs3-20260821-061453/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp750-stock-interop-rpcs3-20260821-061453/*.txt -text whitespace=-trailing-space
+/reports/runtime/wp755-vitality-rpcs3-20260821-071743/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp755-vitality-rpcs3-20260821-071743/*.txt -text whitespace=-trailing-space
+/reports/runtime/wp1165-*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp1165-*/TTY.log -text whitespace=-trailing-space
+/reports/runtime/wp1165-*/*/RPCS3.log -text whitespace=-trailing-space
+/reports/runtime/wp1165-*/*/TTY.log -text whitespace=-trailing-space
+/tests/fixtures/wp1315-seyda-neen-*.txt text eol=lf
+/tests/fixtures/wp1316-seyda-neen-*.txt text eol=lf
+/tests/fixtures/wp1330-seyda-neen-*.txt text eol=lf
+/tests/fixtures/wp1348-seyda-neen-*.txt text eol=lf
+/tests/renderer/fixtures/wp1332-hand-reference.lua text eol=lf
+/tests/renderer/fixtures/wp1332-hand-reference.omwscripts text eol=lf
+/reports/input/wp1372-hardware-package-v1.log text eol=lf
+# Preserve the WP1373 build driver's bytes recorded by the native build.
+/tools/build_ui_program_reuse_wp1373.py text eol=crlf
+# Preserve the exact bytes of the two physical-console failure bundles.
+/reports/hardware/wp1374-*/*.txt -text
+/reports/input/wp1374-hardware-package-v1.log -text
+/reports/input/wp1374-isolation-recheck.json -text whitespace=cr-at-eol
+/reports/input/wp1375-hardware-package-v1.log text eol=lf
+# Preserve the pre-launch WP1378 input seal exactly as audited after closure.
+/reports/input/wp1378-trace-runtime-inputs-v1.json -text whitespace=cr-at-eol
+/reports/renderer/wp1378-stereo-clear-cpu-trace.txt text eol=lf
+# Preserve the exact native-build and isolation logs sealed for WP1386.
+/reports/input/wp1386-*.log -text whitespace=cr-at-eol
+# Preserve the LF bytes of the WP1388 native and isolation logs.
+/reports/input/wp1388-*.log text eol=lf
+# Preserve the pre-launch WP1390 gate replay bytes recorded by the closure seal.
+/reports/input/wp1390-native-session-gate-replay-v1.json -text whitespace=cr-at-eol
+# Preserve the exact PowerShell session and closure bytes sealed for WP1400.
+/reports/renderer/wp1400-native-session-v1.out -text whitespace=cr-at-eol
+/reports/renderer/wp1400-native-closure-v1.json -text whitespace=cr-at-eol
+# Preserve the packaging log bytes recorded by the WP1400 hardware audit.
+/reports/input/wp1400-hardware-package-v1.log -text whitespace=cr-at-eol
+# Hardware receipt hashes refer to the exact bytes supplied by the user.
+/reports/hardware/wp1400-new-game-loading-stall-0001/** -text whitespace=cr-at-eol
+# Preserve WP1402 native closure and packaging bytes included in audit seals.
+/reports/renderer/wp1402-native-session-v1.out -text whitespace=cr-at-eol
+/reports/renderer/wp1402-native-closure-v1.json -text whitespace=cr-at-eol
+/reports/input/wp1402-hardware-package-v1.log -text whitespace=cr-at-eol
+# Preserve the exact session bytes checked by the WP1403 native-object review.
+/reports/renderer/wp1403-native-compile-session-v1.log -text whitespace=cr-at-eol
+# Preserve full-link closure bytes recorded by the WP1403 native completion seal.
+/reports/renderer/wp1403-native-link-session-v1.out -text whitespace=cr-at-eol
+/reports/renderer/wp1403-native-link-closure-v1.json -text whitespace=cr-at-eol
+# Preserve exact WP1404 host observation logs referenced by runtime closure.
+/reports/input/wp1404-*.out -text whitespace=cr-at-eol
+# Preserve WP1405 packaging output bytes, including native WSL diagnostics.
+/reports/input/wp1405-hardware-package-v1.log -text whitespace=cr-at-eol
+# Preserve exact WP1406 host/native session output, including WSL diagnostics.
+/reports/input/wp1406-*.out -text whitespace=cr-at-eol
+/reports/input/wp1406-native-closure-v1.json -text whitespace=cr-at-eol
+# Preserve exact WP1407 host observation transcripts.
+/reports/input/wp1407-*.out -text whitespace=cr-at-eol
+# Preserve exact WP1408 host/native transcripts, including WSL diagnostics.
+/reports/input/wp1408-*.out -text whitespace=cr-at-eol
+/reports/input/wp1408-linked-runtime-closure-v1.json -text whitespace=cr-at-eol
+# Preserve exact WP1409 runtime transcripts and host closure bytes.
+/reports/input/wp1409-*.out -text whitespace=cr-at-eol
+/reports/input/wp1409-runtime-closure-v1.json -text whitespace=cr-at-eol
+/tests/fixtures/wp1409-static-actors-dagger.txt -text
+# Preserve WP1410 hardware packaging output bytes.
+/reports/input/wp1410-hardware-package-v1.log -text whitespace=cr-at-eol
+# Preserve exact WP1411 closed runtime transcript bytes.
+/reports/input/wp1411-*.out -text whitespace=cr-at-eol
+# Preserve exact WP1412 closed runtime transcript bytes.
+/reports/input/wp1412-*.out -text whitespace=cr-at-eol
+# Preserve exact WP1413 closed runtime transcript bytes.
+/reports/input/wp1413-*.out -text whitespace=cr-at-eol
+# Preserve exact WP1414 packaging output, including native WSL diagnostics.
+/reports/input/wp1414-hardware-package-v1.log -text whitespace=cr-at-eol
+/reports/input/wp1414-package-closure-v1.json -text whitespace=cr-at-eol
+# Preserve exact WP1415 closed native codec observation output.
+/reports/input/wp1415-*.out -text whitespace=cr-at-eol
+/reports/input/wp1416-*.out -text whitespace=cr-at-eol
+/reports/input/wp1417-*.out -text whitespace=cr-at-eol
+/reports/input/wp1418-*.log -text whitespace=cr-at-eol
+/reports/input/wp1418-*.out -text whitespace=cr-at-eol
+/reports/input/wp1419-*.out -text whitespace=cr-at-eol
+# Preserve WP1420 native compiler and closed runtime receipt bytes.
+/reports/input/wp1420-*.out -text whitespace=cr-at-eol
+/reports/renderer/wp1420-*.out -text whitespace=cr-at-eol
+/reports/input/wp1420-final-closure-v1.json -text whitespace=cr-at-eol
+/tests/fixtures/wp1420-night-static-map.txt -text
+# Preserve exact WP1421 package/audit output bytes.
+/reports/input/wp1421-*.log -text whitespace=cr-at-eol
+/reports/input/wp1421-*.out -text whitespace=cr-at-eol
+# Preserve exact WP1422 observation and historical receipt bytes.
+/reports/input/wp1422-*.out -text whitespace=cr-at-eol
+/reports/input/wp1422-closure-tool-derivation-v1.json -text whitespace=cr-at-eol
+/reports/renderer/wp1422-patch-selection-v1.json -text whitespace=cr-at-eol

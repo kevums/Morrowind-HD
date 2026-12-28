@@ -1,0 +1,134 @@
+diff --git a/src/joystick/psl1ght/SDL_sysjoystick.c b/src/joystick/psl1ght/SDL_sysjoystick.c
+--- a/src/joystick/psl1ght/SDL_sysjoystick.c
++++ b/src/joystick/psl1ght/SDL_sysjoystick.c
+@@ -38,13 +38,15 @@ typedef struct SDL_PSL1GHT_JoyData
+ {
+ 	char name[NAMESIZE];
++	int port;
+ } SDL_PSL1GHT_JoyData;
+ 
+ struct joystick_hwdata
+ {
+ 	padData old_pad_data;
++	int port;
+ };
+ 
+-static SDL_PSL1GHT_JoyData joy_data[MAX_PADS];
++static SDL_PSL1GHT_JoyData joy_data[MAX_PORT_NUM];
+ int numberOfJoysticks = 0;
+ 
+ void SDL_SYS_JoystickDetect(void);
+@@ -63,6 +65,11 @@ SDL_SYS_JoystickInit(void)
+ 	pdprintf("SDL_SYS_JoystickInit\n");
+ 
+ 	SDL_zero( joy_data);
++	{
++		unsigned int i;
++		for (i = 0; i < MAX_PORT_NUM; ++i)
++			joy_data[i].port = -1;
++	}
+ 
+ 	if( iReturn == 0)
+ 	{
+@@ -105,15 +112,17 @@ SDL_SYS_JoystickDetect(void)
+ 	if( iReturn == 0)
+ 	{
+ 		unsigned int i;
+-		numberOfJoysticks = padinfo.connected;
++		numberOfJoysticks = 0;
+ 
+-		for(i = 0; i < padinfo.connected; i++)
++		for(i = 0; i < MAX_PORT_NUM; i++)
+ 		{
+ 			if( padinfo.port_status[i] & 1U)
+ 			{
+-				sprintf( joy_data[i].name, "PAD%02X", i);
++				joy_data[numberOfJoysticks].port = (int)i;
++				sprintf( joy_data[numberOfJoysticks].name, "PAD%02X", i);
++				++numberOfJoysticks;
+ 			}
+-		} 
++		}
+ 	}
+ }
+ 
+@@ -122,7 +131,7 @@ SDL_SYS_JoystickGetDeviceName(int device_index)
+ {
+ 	char * name = NULL;
+ 	if (device_index < numberOfJoysticks)
+-		name = "PS1LIGHT Controller";
++		name = "PSL1GHT PS3 Controller";
+ 	else
+ 		SDL_SetError("No joystick available with that index");
+     return name;
+@@ -168,10 +177,11 @@ SDL_SYS_JoystickGetDeviceGUID(int device_index)
+ int
+ SDL_SYS_JoystickOpen(SDL_Joystick * joystick, int device_index)
+ {
+-    if (!(joystick->hwdata = SDL_malloc(sizeof(struct joystick_hwdata))))
++    if (!(joystick->hwdata = SDL_calloc(1, sizeof(struct joystick_hwdata))))
+     {
+         return -1;
+     }
++	joystick->hwdata->port = joy_data[device_index].port;
+ 
+ 	joystick->naxes = 4;
+ 	joystick->nhats = 0;
+@@ -188,19 +198,24 @@ SDL_SYS_JoystickRumble(SDL_Joystick * joystick, Uint16 low_frequency_rumble, Uin
+ }
+ 
+ #define CheckPSL1GHTAxis( btn, bnum) \
+-	if( new_pad_data.btn != joystick->hwdata->old_pad_data.btn) {\
+-		SDL_PrivateJoystickAxis( joystick, (bnum), ((new_pad_data.btn-0x80)<<8)|new_pad_data.btn); \
+-	} \
+-	joystick->hwdata->old_pad_data.btn = new_pad_data.btn;
++	do { \
++		if( new_pad_data.btn != joystick->hwdata->old_pad_data.btn) {\
++			SDL_PrivateJoystickAxis( joystick, (bnum), \
++				(Sint16)(((int)new_pad_data.btn * 257) - 32768)); \
++		} \
++		joystick->hwdata->old_pad_data.btn = new_pad_data.btn; \
++	} while (0)
+ 
+ #define CheckPSL1GHTButton( btn, bnum) \
+-	if( new_pad_data.btn != joystick->hwdata->old_pad_data.btn) {\
+-		if( new_pad_data.btn == 0) \
+-		SDL_PrivateJoystickButton( joystick, (bnum), SDL_RELEASED); \
+-		else \
+-		SDL_PrivateJoystickButton( joystick, (bnum), SDL_PRESSED); \
+-	} \
+-	joystick->hwdata->old_pad_data.btn = new_pad_data.btn;
++	do { \
++		if( new_pad_data.btn != joystick->hwdata->old_pad_data.btn) {\
++			if( new_pad_data.btn == 0) \
++				SDL_PrivateJoystickButton( joystick, (bnum), SDL_RELEASED); \
++			else \
++				SDL_PrivateJoystickButton( joystick, (bnum), SDL_PRESSED); \
++		} \
++		joystick->hwdata->old_pad_data.btn = new_pad_data.btn; \
++	} while (0)
+ 
+ 
+ /* Function to update the state of a joystick - called as a device poll.
+@@ -213,9 +227,9 @@ void
+ SDL_SYS_JoystickUpdate(SDL_Joystick * joystick)
+ {
+ 	padData new_pad_data;
+-	int joystickIndex = SDL_JoystickGetDeviceIndexFromInstanceID(joystick->instance_id);
++	SDL_zero(new_pad_data);
+ 	
+-	if (ioPadGetData(joystickIndex, &new_pad_data) != 0)
++	if (ioPadGetData(joystick->hwdata->port, &new_pad_data) != 0)
+ 	{
+ 		SDL_SetError("No joystick available with that index");
+ 	}
+@@ -255,6 +269,9 @@ SDL_SYS_JoystickClose(SDL_Joystick * joystick)
+ {
+     if (joystick->hwdata)
++    {
+         SDL_free(joystick->hwdata);
++        joystick->hwdata = NULL;
++    }
+ }
+ 
+ /* Function to perform any system-specific joystick related cleanup */

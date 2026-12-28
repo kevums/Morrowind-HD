@@ -1,0 +1,45 @@
+diff --git a/apps/openmw/mwrender/characterpreview.cpp b/apps/openmw/mwrender/characterpreview.cpp
+--- a/apps/openmw/mwrender/characterpreview.cpp
++++ b/apps/openmw/mwrender/characterpreview.cpp
+@@ -2,6 +2,10 @@
+ 
+ #include <cmath>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ #include <osg/BlendFunc>
+ #include <osg/Camera>
+ #include <osg/Fog>
+@@ -38,6 +42,11 @@
+ 
+ namespace MWRender
+ {
++#if defined(__PSL1GHT__)
++    constexpr int raceSelectionPreviewSize = 256;
++#else
++    constexpr int raceSelectionPreviewSize = 512;
++#endif
+ 
+     class DrawOnceCallback : public SceneUtil::NodeCallback<DrawOnceCallback>
+     {
+@@ -514,11 +523,17 @@ namespace MWRender
+ 
+     RaceSelectionPreview::RaceSelectionPreview(osg::Group* parent, Resource::ResourceSystem* resourceSystem)
+         : CharacterPreview(
+-            parent, resourceSystem, MWMechanics::getPlayer(), 512, 512, osg::Vec3f(0, 125, 8), osg::Vec3f(0, 0, 8))
++            parent, resourceSystem, MWMechanics::getPlayer(), raceSelectionPreviewSize, raceSelectionPreviewSize,
++            osg::Vec3f(0, 125, 8), osg::Vec3f(0, 0, 8))
+         , mBase(*mCharacter.get<ESM::NPC>()->mBase)
+         , mRef(ESM::makeBlankCellRef(), &mBase)
+         , mPitchRadians(osg::DegreesToRadians(6.f))
+     {
++#if defined(__PSL1GHT__)
++        std::printf(
++            "OPENMW_PS3_RACE_PREVIEW_CONFIG schema=1 width=256 height=256 baseline_width=512 baseline_height=512\n");
++        std::fflush(stdout);
++#endif
+         mCharacter = MWWorld::Ptr(&mRef, nullptr);
+     }
+ 

@@ -1,0 +1,13 @@
+diff --git a/apps/openmw/mwrender/camera.cpp b/apps/openmw/mwrender/camera.cpp
+index 9927602..3f1b61e 100644
+--- a/apps/openmw/mwrender/camera.cpp
++++ b/apps/openmw/mwrender/camera.cpp
+@@ -80,5 +80,8 @@ namespace MWRender
+         , mDeferredRotationDisabled(false)
+     {
++#if defined(__PSL1GHT__)
++        mTrackingNodePath.reserve(16);
++#endif
+         mUpdateCallback = new UpdateRenderCameraCallback(this);
+         mCamera->addUpdateCallback(mUpdateCallback);
+     }

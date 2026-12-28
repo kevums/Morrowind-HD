@@ -1,0 +1,100 @@
+{
+  "baseline": {
+    "frame": {
+      "lower_pale": 16286,
+      "nonblack": 920837,
+      "pale": 51518,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "c1889d357b9292b3691785597d44112c4ca8e811ba57c03fb516deecb648b197",
+      "world_nonblack": 690712
+    },
+    "simulation_fps_average": 40.773689655172404,
+    "terrain_blend_submitted": 54
+  },
+  "checks": {
+    "ab_uses_same_new_executable": true,
+    "both_routes_complete": true,
+    "claim_boundary_preserved": true,
+    "combined_classes_reproduce_interaction_artifact": true,
+    "emulator_timeout_is_not_presented_as_route_failure": true,
+    "exact_alone_is_visually_safe": true,
+    "exact_class_adds_six": true,
+    "exact_selector_confirmed": true,
+    "first_two_layers_preserved": true,
+    "no_fatal_or_allocation_failure": true,
+    "split_accounts_for_all_fourteen_third_layer_draws": true,
+    "stage_classes_are_mutually_exclusive": true,
+    "stage_manifests_are_pinned": true,
+    "write_normals_alone_is_visually_safe": true,
+    "write_normals_cadence_within_one_percent": true,
+    "write_normals_class_adds_eight": true,
+    "write_normals_is_larger_safe_subset": true,
+    "write_normals_late_frame_is_populated": true,
+    "write_normals_selector_confirmed": true
+  },
+  "checks_passed": 19,
+  "checks_total": 19,
+  "combined": {
+    "decision": "reject because the two program classes interact to create 128 streak pixels",
+    "frame": {
+      "lower_pale": 16379,
+      "nonblack": 920850,
+      "pale": 51756,
+      "saturated_sky_streak_pixels": 128,
+      "sha256": "defbe30ecc044354098bc0ab06b94f7766cbc9badd4a6a5dd7dfd3477abd2d42",
+      "world_nonblack": 690714
+    },
+    "simulation_fps_average": 39.95568965517242,
+    "terrain_blend_submitted": 68,
+    "third_layer_increment": 14
+  },
+  "decision": "promote only the write-normals third-layer class; keep exact third-layer and all fourth-or-deeper leaves fail-closed",
+  "exact_only": {
+    "decision": "safe alone but keep fail-closed because it is the smaller subset",
+    "evidence": "reports\\runtime\\wp1134-base-morrowind-third-exact-rpcs3-0002",
+    "frame": {
+      "lower_pale": 16520,
+      "nonblack": 920832,
+      "pale": 52137,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "c5b8da2844e17b503e1254cddc4d525d18ab0b54dff8d4f30e0f29c78a997fa9",
+      "world_nonblack": 690697
+    },
+    "simulation_fps_average": 40.65198275862069,
+    "terrain_blend_submitted": 60,
+    "third_layer_increment": 6
+  },
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "remaining_gaps": [
+    "exact and write-normals third-layer classes cannot be enabled together without overlap artifacts",
+    "nine fourth-or-deeper terrain-blend leaves remain fail-closed",
+    "pale far horizon and native sky route remain incomplete",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains a separate parked gate"
+  ],
+  "reset_integrity": {
+    "conclusion": "Codex restart did not corrupt the source or prior build; grey horizon is an unresolved renderer coverage gap",
+    "new_raw_executable_sha256": "f979ee619a3df9f323bd74ea3195a5029f698b29d6e8c0c205f0eaaeae55008f",
+    "prepared_source_corruption_observed": false,
+    "previous_raw_executable_sha256_preserved_before_rebuild": "8dd6fad9e2a581a30dd1c7d6af0cfdffee713378ecf1795ba6425e670a6ee2e2"
+  },
+  "same_executable_ab": true,
+  "schema_version": 1,
+  "work_package": "WP-1135",
+  "write_normals_only": {
+    "decision": "promote as the larger independently safe subset",
+    "evidence": "reports\\runtime\\wp1135-base-morrowind-third-write-normals-rpcs3-0001",
+    "frame": {
+      "lower_pale": 16514,
+      "nonblack": 920898,
+      "pale": 52124,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "990bbb0a6f05243c0b2683ab5ce74beb2fef472d99bcfb30703b635af1a31668",
+      "world_nonblack": 690760
+    },
+    "simulation_fps_average": 40.691327586206896,
+    "terrain_blend_submitted": 62,
+    "third_layer_increment": 8
+  }
+}

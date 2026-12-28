@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1234-DUPLICATE-UV-ARRAY-SHARING",
+  "decision": "rejected",
+  "rejection_reason": "The measured corpus had exactly one texture-coordinate binding per NiGeometry, so the proposed per-geometry cache avoided no allocations and added bookkeeping with no useful work to collapse.",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1234-duplicate-uv-array-sharing-rpcs3-0001",
+  "instrumented_candidate": {
+    "samples": 42,
+    "distant_object_instances": 108,
+    "geometries": 184,
+    "uv_bindings": 184,
+    "uv_arrays_constructed": 184,
+    "uv_arrays_reused": 0,
+    "allocations_avoided_percent": 0.0,
+    "longboat": {
+      "path": "meshes/x/ex_longboat02.nif",
+      "path_fnv1a64": "d7454375ef9ea723",
+      "uv_bindings": 43,
+      "uv_arrays_constructed": 43,
+      "uv_arrays_reused": 0
+    }
+  },
+  "single_run_timing_us": {
+    "nif": 127050,
+    "osg": 124377,
+    "image": 49388,
+    "osg_graph": 74989,
+    "resource_chain": 251427,
+    "interpretation": "Diagnostic only. No performance credit is assigned because the proposed mechanism did not fire and only one instrumented candidate run was made."
+  },
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "6ff188629ce02b2a47e567cf8918956aef6cb2fe4145789eaf1574f7877de7a8",
+    "linked_elf_sha256": "033f6c72e2c564d973455ee253b04149d10c460d22c0fc5c663a15fc2a0216b8",
+    "eboot_sha256": "9fb7cf29df0d8eadb6ca0684829e98c7388e0473e2d84b12f3c461558c7094c3",
+    "stage_manifest_sha256": "43cf59e7e0cade2e13c05c3ff8265d3295ad2c0b92646596fa063b147da50056",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_overlay_retained_in_active_source": false,
+  "next_measurement": "Split NiGeometry array construction into vertex, normal, color, and UV time plus element counts before selecting another quality-neutral optimization.",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

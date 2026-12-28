@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1225-DISTANT-RESOURCE-CHAIN-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "runtime_evidence": "reports/runtime/wp1225-distant-resource-chain-rpcs3-0001",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "cross_run_speed_claim": false,
+    "reason": "the current RPCS3 configuration identity differs from WP1224; WP1225 is used only for within-run phase attribution"
+  },
+  "owned_metadata_correlation": {
+    "scope": "read-only ESM exterior references and TES3 BSA directory/entry metadata; no extraction or owned payload copied",
+    "center_grid": [16, 4],
+    "radius_cells": 2,
+    "morrowind_esm_sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647",
+    "morrowind_bsa_sha256": "3dcd5e6bfa08245521a53374bf733ee5c920df49103898a15aa31144ad64cf48",
+    "path_length_26_unique_models": 16,
+    "identified_model": "meshes/x/ex_longboat02.nif",
+    "identified_path_fnv1a64": "d7454375ef9ea723",
+    "archive_entry_bytes": 204380,
+    "raw_nitrishape_tokens": 49,
+    "next_largest_same_length_candidate_raw_shapes": 7
+  },
+  "cold_load_samples": 42,
+  "aggregate_us": {
+    "nif_total": 133218,
+    "nif_cache_lookup": 213,
+    "nif_vfs_open": 26484,
+    "nif_hash": 26358,
+    "nif_parse_body": 75812,
+    "nif_cache_insert": 940,
+    "nif_residual": 3411,
+    "osg_convert": 142768,
+    "image": 59997,
+    "osg_graph": 82771,
+    "nif_plus_osg": 275986
+  },
+  "image_cache": {
+    "requests": 184,
+    "hits": 142,
+    "misses": 42,
+    "hit_percent": 77.17,
+    "accounting_passed": true
+  },
+  "dominant_model": {
+    "sample": 16,
+    "path_fnv1a64": "d7454375ef9ea723",
+    "path_matches_owned_metadata": true,
+    "records": 236,
+    "total_us": 63388,
+    "nif_total_us": 21186,
+    "nif_cache_lookup_us": 4,
+    "nif_vfs_open_us": 395,
+    "nif_hash_us": 5156,
+    "nif_parse_body_us": 15445,
+    "nif_cache_insert_us": 33,
+    "nif_residual_us": 153,
+    "osg_convert_us": 42202,
+    "image_requests": 43,
+    "image_hits": 33,
+    "image_misses": 10,
+    "image_us": 25914,
+    "osg_graph_us": 16288
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "fixed_ui_left": 2731,
+    "fixed_ui_right": 2731,
+    "minimum_available_bytes": 18391040,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "dc0d758b3672fc655872c5cbd76b7719d753620605a70b4f95a5babcf2e33ab0",
+  "native_linked_sha256": "57bbcf8f15a642ba2cbe5a83c8c83972f9c3151bb722cf1a90ccbdd2f1b3aa51",
+  "eboot_sha256": "11389dd97c366776a28649a95d801b874ec846c73170b6a4a7ffa6c2cf43a19d",
+  "payload_manifest_sha256": "e24b27ff9f01ff2a9e04db8d2ea8be4777cc42f9cc05304c984789986fd8ed0e",
+  "evidence_sha256": {
+    "tty": "d14f73a8c23492db1f59bea47131b3160a6907198b5b69679d4c76ae675ba5c2",
+    "result": "f8479ab2afb6f2035765d9df813a861af026ce6be5b213d054f37b101421b9ef"
+  },
+  "passed_correctness": true,
+  "finding": "The dominant cold template is ex_longboat02. Its repeated external source-texture resolution accounts for 43 image requests over 10 misses, so per-loader source-texture image memoization is the next bounded candidate; NIF record parsing remains the next independent target."
+}

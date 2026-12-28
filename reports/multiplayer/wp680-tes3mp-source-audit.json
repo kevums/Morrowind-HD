@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-680",
+  "status": "sources_pinned_protocol_mapped_crabnet_core_cell_linked",
+  "date": "2026-08-20",
+  "sources": {
+    "tes3mp": {"version": "0.8.1", "commit": "68954091c54d0596037c4fb54d2812313b7582a1", "tree": "10351534e00fefb9d0c344578019d9f7283afc60", "license_sha256": "cf3b46cb76a5f1c142b039beefde332853f200f208ca8b552f9e1bc325b1ac21"},
+    "tes3mp_vr": {"version": "0.8.1-vr", "commit": "d017fd1545fbc4d78b91bf88d4a08cd5bf5c1532", "tree": "234bdbdb7c7cfe130885729ca8325d3501892ff3", "license_sha256": "42cfb0904dfb14bcd45bed36810b17a1bf5313cbb73dc73818e5f7d56487f82d"},
+    "crabnet": {"commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21", "tree": "ec4c8b2fe3f86c32a7ba6091799c9f70a829456d", "license_sha256": "da7efae279531d6969da900e53da7b57be40ac983de32d24eeecec0f33cc25f3"},
+    "openmw_0_47_lineage": {"commit": "f327288953d5cc1281d12b913bfe877359a68f7e", "tree": "7e9405b67b0d74cfd8289d66df52042b7312b68e"}
+  },
+  "delta": {
+    "all_changed_files": 817,
+    "all_insertions": 71146,
+    "all_deletions": 475,
+    "multiplayer_files": 555,
+    "multiplayer_insertions": 48073,
+    "shared_protocol_files": 235,
+    "client_integration_files": 154,
+    "server_files": 166
+  },
+  "protocol": {
+    "tes3mp": 10,
+    "crabnet": 7,
+    "connection_password": "0.8.11068954091c54d0596037c4fb54d2812313b7582a1",
+    "startup_sequence": ["crabnet_connection", "ID_GAME_PREINIT", "ID_SYSTEM_HANDSHAKE_request", "ID_SYSTEM_HANDSHAKE_response"],
+    "vr_wire_layout_diverges_without_version_increment": true
+  },
+  "cell_compile": {
+    "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+    "selected_core_objects": 57,
+    "static_archive_linked": true,
+    "plugins_required_by_tes3mp_client": false,
+    "required_adapter": ["PSL1GHT include root", "SO_NBIO", "masked netClose", "sockaddr_in.sin_len", "non-Linux local-address fallback"]
+  },
+  "claims_not_made": ["RPCS3 transport passed", "physical PS3 networking passed", "gameplay synchronization integrated", "full TES3MP client complete"]
+}

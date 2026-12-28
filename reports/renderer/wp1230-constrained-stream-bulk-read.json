@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1230-CONSTRAINED-STREAM-BULK-READ",
+  "status": "accepted",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_promoted": true,
+  "source_overlay_active": true,
+  "diagnostic_overlay_active": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "restored_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "control_runs": [
+    {
+      "evidence": "reports/runtime/wp1228-image-load-phase-timing-rpcs3-0001",
+      "decode_us": 43382,
+      "image_manager_us": 74566,
+      "nif_plus_image_us": 206888,
+      "resource_chain_us": 282151
+    },
+    {
+      "evidence": "reports/runtime/wp1229-texture-miss-format-profile-rpcs3-0001",
+      "decode_us": 31121,
+      "image_manager_us": 58375,
+      "nif_plus_image_us": 198002,
+      "resource_chain_us": 276247
+    }
+  ],
+  "candidate_runs": [
+    {
+      "evidence": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0001",
+      "decode_us": 27021,
+      "image_manager_us": 63157,
+      "nif_plus_image_us": 216907,
+      "resource_chain_us": 318524,
+      "correctness_passed": true
+    },
+    {
+      "evidence": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0002",
+      "decode_us": 25114,
+      "image_manager_us": 53420,
+      "nif_plus_image_us": 187658,
+      "resource_chain_us": 277295,
+      "correctness_passed": true
+    },
+    {
+      "evidence": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0003",
+      "decode_us": 26735,
+      "image_manager_us": 58477,
+      "nif_plus_image_us": 185932,
+      "resource_chain_us": 265973,
+      "correctness_passed": true
+    }
+  ],
+  "median_comparison": {
+    "control": {
+      "decode_us": 37251.5,
+      "image_manager_us": 66470.5,
+      "nif_plus_image_us": 202445,
+      "resource_chain_us": 279199
+    },
+    "candidate": {
+      "decode_us": 26735,
+      "image_manager_us": 58477,
+      "nif_plus_image_us": 187658,
+      "resource_chain_us": 277295
+    },
+    "reduction_percent": {
+      "decode": 28.23,
+      "image_manager": 12.03,
+      "nif_plus_image": 7.30,
+      "resource_chain": 0.68
+    }
+  },
+  "acceptance": {
+    "all_candidate_decode_runs_below_best_control": true,
+    "all_candidate_correctness_runs_passed": true,
+    "median_targeted_work_improved": true,
+    "median_full_resource_chain_non_regressed": true,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines_each_run": 0
+  },
+  "candidate_native": {
+    "raw_sha256": "8efd6d2171dddb625dddde5b8aaca7e0f43925a0e4b897bf2c0362ef48cbc16c",
+    "linked_sha256": "4b7423366c7a4f86042eccaefd22590d6ddd5ef3a0505c129bf95e5232ef2e86",
+    "eboot_sha256": "f63a72bf113c05358f1cb27df7815be514e4bbd16c4f90269a7deb1c663d7e57",
+    "payload_manifest_sha256": "2bb27f8f804b7f7b4af7b4961de345c6878eed97f4772d9e37dca2e9dabc2467"
+  },
+  "accepted_baseline_raw_sha256": "07b7d487a555ea901bcff7a944e3df081096ffa53181b01d0299edbed2acf10a",
+  "evidence_sha256": {
+    "run_1_tty": "f6007a422aeced6af0b70e6d4eb054d36aa6ceaa41fdd853cb484d4bd760578f",
+    "run_1_result": "8c8f1e6923ff90e95b597db59946e7948262820d5b7ed89d3ec53cbee1d37e9e",
+    "run_2_tty": "293f3cf5b4aa03db5893f9840546d75a07d2e6dc6a3e7065bbcea25c622fcb3e",
+    "run_2_result": "cc2cdbad3bdd174111c9ddbde4742fe6c5dd8930121771512dda560d6fd13b73",
+    "run_3_tty": "f0474f4c958c727cf569a8cc8228a7f55b7281ebeda725670a7d31f47915be8f",
+    "run_3_result": "5046852ad2f047fe5735cb3f887a56b2536cbc6b887584c401fe7e1a1e1de077"
+  },
+  "passed_correctness": true,
+  "passed_performance": true,
+  "finding": "The PS3-only constrained-stream direct bulk-read path consistently reduced DDS payload time: all three candidate decode totals beat the better control. Median decode fell 28.23%, image-manager work 12.03%, NIF-plus-image input work 7.30%, and the complete resource chain 0.68%. The rolling source keeps the bulk-read path and removes both timing probes."
+}

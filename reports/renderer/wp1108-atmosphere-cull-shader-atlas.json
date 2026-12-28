@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1108",
+  "date": "2026-08-29",
+  "status": "atmosphere_pass0_output_proven_with_cull_and_blend_disabled",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "pass0_output_with_cull_and_blend_disabled",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "source": {
+    "checkpoint": "f376c3c",
+    "production_renderer_checkpoint": "8ec219a",
+    "stage": "artifacts/diagnostics/wp1108-owned-base-morrowind-atmosphere-cull-shader-atlas-rpcs3-v1",
+    "stage_result_sha256": "b3393bcdae330724b22ca05a7755514e8bcf128eba1ac4a3cb2cd4457e4ac627",
+    "payload_manifest_sha256": "5c472f8b20330a336be75f345de32268ce4b1d2ef47b127b1232972c5b242b7b",
+    "stage_files": 388,
+    "raw_openmw_sha256": "c2a2cd30da37645bb919a8591b288d2330e21e288e447e549e2b182ed52e1de7",
+    "linked_elf_sha256": "d89fbfbf95b03693d0e136151aae6e6ca32a659f6489fd6b9acb34f95e6d3651",
+    "eboot_sha256": "14afdccc0344cfcf1f94e56448851c95717f37807a20102fa66fd0996abe48a5",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1108-base-morrowind-atmosphere-cull-shader-atlas-rpcs3-0001",
+    "result_sha256": "439a113819d72d948f289952770804c8ce802fe85af9e4d3a321dbc9bf8fb995",
+    "tty_sha256": "bc40d7072bf309ef23fcd93b889491ac144f0c16780e559eafc6e0a766b8ffcf",
+    "formal_verification": "reports/runtime/wp1108-base-morrowind-atmosphere-cull-shader-atlas-rpcs3-0001/atmosphere-cull-shader-atlas-verification.json",
+    "formal_verification_sha256": "c068f75131651853ae93913778595f9a870d0c1d6abebb722d031845fff622ca",
+    "formal_checks_passed": 6,
+    "formal_checks_total": 6,
+    "wp1061_gate_passed": true,
+    "wp1108_panorama_gate_passed": true,
+    "world_draws": 469,
+    "geometry_uploads": 218,
+    "simulation_fps_average": 38.2817058823529,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "timed_out": false
+  },
+  "atlas": {
+    "trace_sha256": "83b0045f458eac0418a557dc2f6882eee2efd7c536e44a172a2963b0f4cb1e1a",
+    "same_packet": true,
+    "sky_pass": 0,
+    "cull_mode": "none",
+    "blend": "disabled",
+    "depth_write": false,
+    "conditions": {
+      "production_lequal": 100406,
+      "constant_lequal": 102160,
+      "production_depth_off": 102119,
+      "constant_depth_off": 100472
+    },
+    "production_output_rgb": [117, 160, 215],
+    "constant_output_rgb": [255, 0, 255],
+    "control_sha256": "463d10a98d0bcaf39541a5bcf6f1136b29879e9c07b806a0558613d43f4f5ef0",
+    "atlas_sha256": "95cbd6b125eb672d0e74e00488046f90b5cc094481481bb6425688e0dda30a18",
+    "changed_pixels": 405157,
+    "changed_rgb_bytes": 1215471
+  },
+  "panorama": {
+    "ppm_sha256": "d0186c4122ecbeff398bb1ce615f5d9077f0869130b6dc9ea9a1ee552194f807",
+    "png_sha256": "3784c6a2d367d8fbbfb8c8277a119da75acad6ca0c279d3623adfc0879b5693c",
+    "production_textured_land_visible": true,
+    "buildings_visible": true,
+    "dock_visible": true,
+    "npc_visible": true,
+    "diagnostic_atmosphere_output_visible": true,
+    "production_atmosphere_release_enabled": false,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "world_content_loader_failure": false,
+    "vertex_path_failure": false,
+    "production_fragment_path_failure": false,
+    "ordinary_depth_rejection_is_sufficient_explanation": false,
+    "alpha_blend_is_sufficient_explanation": false,
+    "cull_disable_is_required_for_observed_atlas_output": true,
+    "culling_is_sufficient_complete_repair": false,
+    "production_repair_selected": false,
+    "next_work": "Test a release-default cull-disabled atmosphere pass 0 while preserving production blending, cloud state, and world culling; this isolates whether blending is a second blocker.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

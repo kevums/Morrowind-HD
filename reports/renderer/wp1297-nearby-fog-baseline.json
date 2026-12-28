@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1297-NEARBY-FOG-BASELINE",
+  "decision": "Accept the nearby runtime smoke fixture for investigation; do not promote a visual, performance or product baseline.",
+  "owner_priority": "Nearby rendering correctness and frame cost before distant land; short draw distance and original-Xbox-style fog are acceptable.",
+  "configuration": {
+    "camera_view_distance": 4096,
+    "previous_camera_view_distance": 16384,
+    "distant_terrain": false,
+    "object_paging": false,
+    "groundcover": false,
+    "use_distant_fog": false,
+    "radial_fog": false,
+    "exponential_fog": false,
+    "saved_display_profile": "720p60",
+    "saved_graphics_quality": "Balanced",
+    "full_goty": true,
+    "changed_payloads": [
+      "USRDIR/config/openmw/settings.cfg"
+    ],
+    "owner_content_copied": false,
+    "verified_manifest_payloads_after_run": 408
+  },
+  "executable": {
+    "work_package": "WP1296",
+    "sha256": "8b5292296f4b84402fae3d20289d4cc6700602e789072c207de410a186b3ea26",
+    "rebuilt": false,
+    "distant_fixture_runtime_accepted": false
+  },
+  "stage": {
+    "path": "artifacts\\diagnostics\\wp1297-nearby-fog-baseline-rpcs3-v1",
+    "result_sha256": "78bed868392427788d3e7280653976892b6290421c96c974590bdc6f7231c423",
+    "manifest_sha256": "0695f2dd64373cafd22d841bbb4c28eb5430bd4321713cb5c879033d5a678911",
+    "settings_sha256": "193a5b014960418598532c7af5b8ec312a12dada09e4c9ea1ac58afa8569be92"
+  },
+  "runtime": {
+    "path": "reports\\runtime\\wp1297-nearby-fog-baseline-rpcs3-0001",
+    "analysis_sha256": "919303571e702dc09f495fa64f1fc97cc396bb30a47d8e9a2b472e0820e97e04",
+    "inherited_result_sha256": "4db7030e961be2a3f9956dbf7b053abfed748d7c3a7e5c9152ed64c2b0e1730b",
+    "tty_sha256": "4772f94a0c16f7cbd8b2b76b762c2a23bbf405da19c9d7fe65ea917f2bc48f4a",
+    "rpcs3_log_sha256": "0fc882f5ccb8e0358298b38f476db414d1a6c5bbc6ce7751e60decb625d8ecb0",
+    "independent_nearby_checks": {
+      "emulator_log_present": true,
+      "no_runtime_faults": true,
+      "memory_floor_12mib": true,
+      "all_master_loads_in_order": true,
+      "all_archives_opened_in_order": true,
+      "mono_720p_boot": true,
+      "mono_viewport": true,
+      "no_object_paging_activity": true,
+      "exterior_updates_continue": true,
+      "nearby_fixture_identity": true,
+      "exact_image": true,
+      "settings_identity": true,
+      "short_view_distance": true,
+      "distant_terrain_disabled": true,
+      "object_paging_disabled": true,
+      "groundcover_disabled": true,
+      "standard_linear_fog_configured": true,
+      "full_goty_config_identity": true,
+      "pregame_record_restored": true,
+      "requested_record_written": true,
+      "inherited_nearby_runtime_passed": true,
+      "world_ready_before_input": true,
+      "native_world_submitted": true,
+      "water_resources_prepared": true,
+      "controller_ui_prepared": true,
+      "frame_readback_present": true
+    },
+    "nearby_smoke_passed": true,
+    "elapsed_seconds": 319.108,
+    "minimum_logged_available_bytes": 22585344,
+    "exterior_update_samples": 94,
+    "exterior_update_span_seconds": 188.33726,
+    "emulator_faults": [],
+    "object_paging_markers": [],
+    "generic_session_summary_passed": false,
+    "generic_runner_exit_code": 1,
+    "generic_failure_note": "Generic runner lacks final session summary; the independent nearby runtime boundary passes. Preserve the original console/result fields rather than call the generic gate successful.",
+    "record_original_and_restored_sha256": "5893239aafaf17961af3aef6f03e84da7701f8291590bbba3557921e07fd9cf8"
+  },
+  "visual_review": {
+    "source_ppm": "reports\\runtime\\wp1297-nearby-fog-baseline-rpcs3-0001\\openmw_ps3_wp800_native_world_frame.ppm",
+    "source_sha256": "589d3f05be5eb1dedd74b8c025e8210f6067bd5106d81f70b76e4ba83a6a9245",
+    "inspection_png": "artifacts\\diagnostics\\wp1297-nearby-readback.png",
+    "png_sha256": "bd93c3ee24b4edd7eda1a802122ac587830045c9c3210b4ef790333ee3373d17",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "observed": "Dark cabin view with visible fixed HUD, crosshair and Azuras Coast door tooltip. Captured before exterior entry. Nearby world surfaces are not visually established by this image.",
+    "exterior_fog_validated": false,
+    "buildings_actors_water_effects_validated": false
+  },
+  "measurements_and_limits": {
+    "initial_native_callback": {
+      "leaves": 15,
+      "submitted": 15,
+      "rejected": 0,
+      "scope": "First cabin callback, not steady-state exterior"
+    },
+    "first_environment_callback": {
+      "terrain_base_submitted": 36,
+      "terrain_blend_submitted": 71,
+      "sky_submitted": 0,
+      "scope": "Single first environment callback; missing view/pass identity. May be offscreen/map work. Not a whole-frame or main-view census."
+    },
+    "phase_profile_callbacks": 32,
+    "phase_profile_entirely_before_exterior_load": true,
+    "animation_target_warning_lines": 17644,
+    "nearby_resident_references_last_reported": 52,
+    "dormant_references_last_reported": 1391,
+    "not_an_fps_ab_test": "Compared with earlier fixtures, display mode, draw distance and terrain implementation differ. No causal FPS comparison."
+  },
+  "verification": {
+    "focused_python_tests_passed": 5,
+    "powershell_scripts_parse": true,
+    "all_stage_payload_hashes_pass_after_run": true,
+    "pregame_record_restored": true
+  },
+  "remaining": [
+    "Capture the exterior after it is ready, not the first cabin frame.",
+    "Tag frame, camera, render target, eye and pass in a bounded exterior census; count unique placed instances, actual submissions, triangles and rejections.",
+    "Trace ordinary actor/effect dynamic leaves and update ownership before declaring them supported.",
+    "Investigate repeated animation-target lookup failures as CPU/runtime correctness work.",
+    "Validate fog edge and actual far culling cost, then populated settlement and required stereo modes.",
+    "Keep WP1296 ObjectPaging freeze unresolved until independently fixed."
+  ],
+  "all_nearby_render_categories_validated": false,
+  "frame_cost_validated": false,
+  "full_expansion_gameplay_validated": false,
+  "physical_ps3_evidence": false,
+  "hardware_fps_claim": false,
+  "hardware_package_created": false,
+  "production_baseline_promoted": false
+}

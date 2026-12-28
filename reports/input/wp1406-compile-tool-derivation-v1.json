@@ -1,0 +1,52 @@
+{
+  "work_package": "WP-1406",
+  "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_program_reuse_wp1373.py",
+  "source_sha256": "34966d465e358a285dff15887115316bbacffd55c622a6370e3e1a0bb01003af",
+  "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_reuse_current_wp1406.py",
+  "output_sha256": "2d7aae364d3f2480d8a84b5551a3575985c2540a84f6500b66cf2efb3c4fbb97",
+  "changes": [
+    {
+      "old": "prepare_ui_program_reuse_wp1373 import BASE, BASE_SHA, ROOT, digest",
+      "new": "prepare_ui_reuse_current_wp1406 import BASE, BASE_SHA, ROOT, AUDIT, AUDIT_SHA, digest",
+      "count": 1
+    },
+    {
+      "old": "read(ROOT/'reports/renderer/wp1372-rsx-wait-native-audit-v1.json')",
+      "new": "read(AUDIT,AUDIT_SHA)",
+      "count": 1
+    },
+    {
+      "old": "'WP-1373'",
+      "new": "'WP-1406'",
+      "count": 2
+    },
+    {
+      "old": "len(units)==39",
+      "new": "len(units)==45",
+      "count": 1
+    },
+    {
+      "old": "WP1373_",
+      "new": "WP1406_",
+      "count": 2
+    },
+    {
+      "old": "rebuilt=4 retained=35",
+      "new": "rebuilt=4 retained=41",
+      "count": 1
+    },
+    {
+      "old": "        watch(build/'build.ninja')",
+      "new": "        for name in ('build.ninja','.ninja_deps','.ninja_log'): watch(build/name)",
+      "count": 1
+    },
+    {
+      "old": "                        subprocess.run(command,cwd=unit['build'],env=sdk_environment(command),check=True)",
+      "new": "                        preflight=isolated_compile(command,Path(str(obj)+'.preflight'))\n                        preflight[preflight.index('-c')]='-M'\n                        subprocess.run(preflight,cwd=unit['build'],env=sdk_environment(preflight),check=True)\n                        assert compiled_dependencies(Path(str(obj)+'.preflight'))==set(previous['dependency_paths'])\n                        prehashes={p:digest(p) for p in previous['dependency_paths']}\n                        subprocess.run(command,cwd=unit['build'],env=sdk_environment(command),check=True)\n                        assert all(digest(p)==h for p,h in prehashes.items())",
+      "count": 1
+    }
+  ],
+  "baseline_sha256": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+  "baseline_audit_sha256": "7aa14ddf412e6c075e176406345bcb5b7abeeb78f6e19f74972066c3a131e862",
+  "native_compile_executed": false
+}

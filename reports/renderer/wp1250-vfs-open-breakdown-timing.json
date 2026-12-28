@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1250-VFS-OPEN-BREAKDOWN-TIMING",
+  "decision": "implement_bounded_shared_bsa_handle_candidate",
+  "scope": "Partition PS3 cold DDS VFS-open time into stdio open, archive seek, and residual work.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "runtime_evidence": {
+    "path": "reports/runtime/wp1250-vfs-open-breakdown-timing-rpcs3-0001",
+    "resource_chain_microseconds": 242262,
+    "nif_microseconds": 111262,
+    "osg_microseconds": 131000,
+    "image_manager_microseconds": 50717,
+    "image_decode_microseconds": 22978,
+    "graph_microseconds": 80283,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0,
+    "correctness_passed": true
+  },
+  "vfs_open_population": {
+    "cold_image_misses": 42,
+    "stdio_open_calls": 42,
+    "archive_seek_calls": 42,
+    "one_open_and_seek_per_miss": true,
+    "accounting_passed": true
+  },
+  "aggregate_microseconds": {
+    "vfs_total": 17588,
+    "stdio_open": 14763,
+    "archive_seek": 1450,
+    "lookup_stream_allocation_and_residual": 1375
+  },
+  "vfs_share_percent": {
+    "stdio_open": 83.94,
+    "archive_seek": 8.24,
+    "residual": 7.82
+  },
+  "finding": "Repeated stdio fopen is the VFS-open bottleneck: 42 cold DDS misses spend 14,763 of 17,588 microseconds in file open, while archive seek costs 1,450 microseconds and all map lookup plus stream allocation residual costs 1,375 microseconds.",
+  "next_candidate": {
+    "name": "bounded thread-safe PS3 BSA archive handle",
+    "behavior": "Reuse one read-only archive descriptor and serialize absolute seek plus bulk-read for bounded uncompressed BSA entries; retain the current independent constrained stream fallback for larger or unsupported entries.",
+    "entry_limit_bytes": 524288,
+    "required_invariants": [
+      "exact archive entry bytes",
+      "DDS compression and mip levels unchanged",
+      "texture cache keys and object state unchanged",
+      "non-PS3 behavior unchanged",
+      "thread-safe fallback retained",
+      "candidate and distant-object sets unchanged"
+    ]
+  },
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "b547a027993841567a834b1ca3b427409a89729f07f301c7357671ec440b3982",
+    "linked_elf_sha256": "a3f3fc91ad64b6927abbf665e0e20d405e002a072e60bfb8c102543447416a98",
+    "eboot_sha256": "b69fd799903afabed1bbcba8c6d8cc5baf903b83196d3a1366b03de7edf374f1",
+    "stage_manifest_sha256": "da7922fd85f74449e527f9aafc0fd13205994c368685e37690cb11327842dff1",
+    "tty_sha256": "7bcc00f250ee5d62b85b0e6ec011c285da7fcd379654df7d00e10071c571eb00",
+    "result_sha256": "f88e45e4e4b4398791a098c04191d263bc4ea17c76a609d0977b40651a2dcf24",
+    "opd_size_hex": "280d10",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings rank emulated Cell code paths and file operations; they do not establish physical-PS3 storage latency or frame-packed frame time. The candidate still requires repeat RPCS3 comparison and later physical confirmation.",
+  "timing_overlay_retained_in_active_source": false,
+  "production_baseline_changed": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1248 v2.27 is ready for physical frame-packed land, distant-object, water, and sustained-frame-cadence validation."
+}

@@ -1,0 +1,76 @@
+diff --git a/libavutil/tx_priv.h b/libavutil/tx_priv.h
+index 1f5975e..d87c7ad 100644
+--- a/libavutil/tx_priv.h
++++ b/libavutil/tx_priv.h
+@@ -25,6 +25,14 @@
+ #include "common.h"
+ #include "attributes.h"
+ 
++/*
++ * OpenMW PS3's bounded media profile only enables decoders whose largest
++ * libavutil transform is the 2048-point internal RDFT required by Bink
++ * audio's 1024-point inverse DCT.  Keep larger transforms unavailable so
++ * their three multi-megabyte table families do not consume PS3 main memory.
++ */
++#define FF_TX_OPENMW_PS3_MAX_LEN 2048
++
+ #ifdef TX_FLOAT
+ #define TX_TAB(x) x ## _float
+ #define TX_NAME(x) x ## _float_c
+diff --git a/libavutil/tx_template.c b/libavutil/tx_template.c
+index 93ff134..8a036ae 100644
+--- a/libavutil/tx_template.c
++++ b/libavutil/tx_template.c
+@@ -37,16 +37,6 @@
+     SR_TABLE(512)      \
+     SR_TABLE(1024)     \
+     SR_TABLE(2048)     \
+-    SR_TABLE(4096)     \
+-    SR_TABLE(8192)     \
+-    SR_TABLE(16384)    \
+-    SR_TABLE(32768)    \
+-    SR_TABLE(65536)    \
+-    SR_TABLE(131072)   \
+-    SR_TABLE(262144)   \
+-    SR_TABLE(524288)   \
+-    SR_TABLE(1048576)   \
+-    SR_TABLE(2097152)   \
+ 
+ #define SR_TABLE(len) \
+     TABLE_DEF(len, len/4 + 1);
+@@ -719,10 +709,0 @@ DECL_SR_CODELET(2048,1024,512)
+-DECL_SR_CODELET(4096,2048,1024)
+-DECL_SR_CODELET(8192,4096,2048)
+-DECL_SR_CODELET(16384,8192,4096)
+-DECL_SR_CODELET(32768,16384,8192)
+-DECL_SR_CODELET(65536,32768,16384)
+-DECL_SR_CODELET(131072,65536,32768)
+-DECL_SR_CODELET(262144,131072,65536)
+-DECL_SR_CODELET(524288,262144,131072)
+-DECL_SR_CODELET(1048576,524288,262144)
+-DECL_SR_CODELET(2097152,1048576,524288)
+@@ -2155,10 +2135,0 @@ const FFTXCodelet * const TX_NAME(ff_tx_codelet_list)[] = {
+-    &TX_NAME(ff_tx_fft4096_ns_def),
+-    &TX_NAME(ff_tx_fft8192_ns_def),
+-    &TX_NAME(ff_tx_fft16384_ns_def),
+-    &TX_NAME(ff_tx_fft32768_ns_def),
+-    &TX_NAME(ff_tx_fft65536_ns_def),
+-    &TX_NAME(ff_tx_fft131072_ns_def),
+-    &TX_NAME(ff_tx_fft262144_ns_def),
+-    &TX_NAME(ff_tx_fft524288_ns_def),
+-    &TX_NAME(ff_tx_fft1048576_ns_def),
+-    &TX_NAME(ff_tx_fft2097152_ns_def),
+diff --git a/libavutil/tx.c b/libavutil/tx.c
+index 0d611e6..650c953 100644
+--- a/libavutil/tx.c
++++ b/libavutil/tx.c
+@@ -736,6 +736,9 @@ av_cold int ff_tx_init_subtx(AVTXContext *s, enum AVTXType type,
+                             FF_TX_PRESHUFFLE |
+                             FF_TX_ASM_CALL;
+ 
++    if (len > FF_TX_OPENMW_PS3_MAX_LEN)
++        return AVERROR(EINVAL);
++
+     /* Unaligned codelets are compatible with the aligned flag */
+     if (req_flags & FF_TX_ALIGNED)
+         req_flags |= AV_TX_UNALIGNED;

@@ -1,0 +1,111 @@
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1471,6 +1471,12 @@ namespace MWRender
+                 entry.second.mTerrain->setViewDistance(terrainViewDistance);
+         }
+     }
++
++    void RenderingManager::setPs3WaterRippleUpdateDivisor(
++        std::uint8_t divisor)
++    {
++        mWater->setPs3RippleUpdateDivisor(divisor);
++    }
+ #endif
+ 
+     float RenderingManager::getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace)
+diff --git a/apps/openmw/mwrender/renderingmanager.hpp b/apps/openmw/mwrender/renderingmanager.hpp
+--- a/apps/openmw/mwrender/renderingmanager.hpp
++++ b/apps/openmw/mwrender/renderingmanager.hpp
+@@ -12,6 +12,7 @@
+ 
+ #include <osgUtil/IncrementalCompileOperation>
+ 
++#include <cstdint>
+ #include <deque>
+ #include <memory>
+ #include <span>
+@@ -234,6 +235,7 @@ namespace MWRender
+         void setViewDistance(float distance, bool delay = false);
+ #if defined(__PSL1GHT__)
+         void setPs3TerrainViewDistanceScale(float scale);
++        void setPs3WaterRippleUpdateDivisor(std::uint8_t divisor);
+ #endif
+ 
+         float getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace);
+diff --git a/apps/openmw/mwrender/water.cpp b/apps/openmw/mwrender/water.cpp
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -793,12 +793,37 @@ namespace MWRender
+             mRainSettingsUpdater->setRainIntensity(rainIntensity);
+     }
+ 
++#if defined(__PSL1GHT__)
++    void Water::setPs3RippleUpdateDivisor(std::uint8_t divisor)
++    {
++        const std::uint8_t bounded = divisor < 1 ? 1
++            : divisor > 4 ? 4 : divisor;
++        if (bounded == mPs3RippleUpdateDivisor)
++            return;
++        mPs3RippleUpdateDivisor = bounded;
++        mPs3RippleUpdatePhase = 0;
++        mPs3RippleAccumulatedDt = 0.f;
++    }
++#endif
++
+     void Water::update(float dt, bool paused)
+     {
++#if defined(__PSL1GHT__)
+         if (!paused)
+         {
+-            mSimulation->update(dt);
++            mPs3RippleAccumulatedDt += dt;
++            ++mPs3RippleUpdatePhase;
++            if (mPs3RippleUpdatePhase >= mPs3RippleUpdateDivisor)
++            {
++                mSimulation->update(mPs3RippleAccumulatedDt);
++                mPs3RippleUpdatePhase = 0;
++                mPs3RippleAccumulatedDt = 0.f;
++            }
+         }
++#else
++        if (!paused)
++            mSimulation->update(dt);
++#endif
+ 
+         if (mRipples)
+         {
+diff --git a/apps/openmw/mwrender/water.hpp b/apps/openmw/mwrender/water.hpp
+--- a/apps/openmw/mwrender/water.hpp
++++ b/apps/openmw/mwrender/water.hpp
+@@ -1,6 +1,7 @@
+ #ifndef OPENMW_MWRENDER_WATER_H
+ #define OPENMW_MWRENDER_WATER_H
+ 
++#include <cstdint>
+ #include <memory>
+ #include <vector>
+ 
+@@ -73,6 +74,11 @@ namespace MWRender
+         float mTop;
+         bool mInterior;
+         bool mShowWorld;
++#if defined(__PSL1GHT__)
++        std::uint8_t mPs3RippleUpdateDivisor = 1;
++        std::uint8_t mPs3RippleUpdatePhase = 0;
++        float mPs3RippleAccumulatedDt = 0.f;
++#endif
+ 
+         osg::Callback* mCullCallback;
+         osg::ref_ptr<osg::Callback> mShaderWaterStateSetUpdater;
+@@ -116,6 +122,10 @@ namespace MWRender
+         void setHeight(const float height);
+         void setRainIntensity(const float rainIntensity);
+ 
++#if defined(__PSL1GHT__)
++        void setPs3RippleUpdateDivisor(std::uint8_t divisor);
++#endif
++
+         void update(float dt, bool paused);
+ 
+         osg::Vec3d getPosition() const;

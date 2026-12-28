@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-685",
+  "status": "genuine_crabnet_tes3mp_startup_transport_passed_rpcs3",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_protocol": 10,
+    "crabnet_protocol": 7,
+    "connection_password": "0.8.11068954091c54d0596037c4fb54d2812313b7582a1",
+    "packet_ids_observed": [16, 220, 139, 142],
+    "startup_sequence": [
+      "ID_CONNECTION_REQUEST_ACCEPTED",
+      "ID_GAME_PREINIT_response",
+      "ID_SYSTEM_HANDSHAKE_request",
+      "ID_PLAYER_BASEINFO_acknowledgment"
+    ]
+  },
+  "cell_transport": {
+    "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+    "crabnet_commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+    "selected_core_objects": 57,
+    "overlay": "overlays/tes3mp-crabnet-19e6619/wp685-cell-transport.patch",
+    "overlay_sha256": "5594a7c41b62d1ff9df5f999a672616a77f8951568dde3707c2a8218703f70e5",
+    "adapters": [
+      "PSL1GHT socket facade and SO_NBIO",
+      "masked netClose and sockaddr_in.sin_len",
+      "bounded pthread event polling and usleep timing",
+      "pthread C-linkage wrapper",
+      "type-safe unsigned congestion-control sentinel"
+    ]
+  },
+  "tests": {
+    "linux_host_exchange": {
+      "passed": true,
+      "client_failures": 0,
+      "server_failures": 0
+    },
+    "windows_host_exchange": {
+      "compiler": "Zig 0.16.0 Clang Windows target",
+      "passed": true,
+      "client_failures": 0,
+      "server_failures": 0
+    },
+    "rpcs3": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "headless": true,
+      "internet_enabled": true,
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "server_preinit": true,
+      "server_handshake": true,
+      "server_ack": true,
+      "evidence": "reports/runtime/wp685-rpcs3-20260821-004105"
+    }
+  },
+  "artifacts": {
+    "raw_elf_sha256": "bfbe6e2e69f42830b12e734431fad285991a596e6b9eeb63e7ccb5b43c9decd9",
+    "linked_elf_sha256": "4690c957e53e48cd3fba8270c23753974d3190b3aa76d787f62e9ac362f0fba5",
+    "eboot_sha256": "5c2ef0a2e97bd34b82cd5f8e90d5cc0cc6ff57eed4effa830edfdfef619e082f"
+  },
+  "claims_not_made": [
+    "physical PS3 networking passed",
+    "full TES3MP client integrated into OpenMW 0.51",
+    "gameplay or world-state synchronization passed",
+    "TES3MP-VR packet extensions enabled"
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "work_package": "WP-1395",
+  "passed": true,
+  "generated_tools_reconstructed": 3,
+  "derivations": [
+    {
+      "source": "tools/build_save_preview_wp1392.py",
+      "source_sha256": "d40b6f01dd67314b5688819f90962834161ff912890b094d5af7765adf948ebb",
+      "output": "tools/build_map_save_memory_wp1395.py",
+      "changes": [
+        {
+          "old": "from inspect_save_preview_build_wp1392 import BASE, BASE_SHA, ROOT, SOURCE\nfrom prepare_save_preview_native_wp1392 import digest",
+          "new": "from prepare_map_save_memory_wp1395 import BASE, BASE_SHA, ROOT, digest\nfrom compile_map_save_memory_wp1395 import SOURCE\nfrom check_map_save_memory_wp1395 import local_path",
+          "count": 1
+        },
+        {
+          "old": "p = Path(p).resolve(strict=True)",
+          "new": "p = local_path(str(p)).resolve(strict=True)",
+          "count": 1
+        },
+        {
+          "old": "bounded save preview correction",
+          "new": "map-save memory correction",
+          "count": 1
+        },
+        {
+          "old": "len(targets) == 6 and len(current) == 45 and len(previous) == 44",
+          "new": "len(targets) == 1 and len(current) == 45 and len(previous) == 45",
+          "count": 1
+        },
+        {
+          "old": "assert set(current)-set(previous) == {'apps/openmw/CMakeFiles/openmw-lib.dir/mwgui/savegamedialog.cpp.obj'}",
+          "new": "assert set(current) == set(previous)",
+          "count": 1
+        },
+        {
+          "old": "assert {Path(t).name for t in targets} == {'RsxRenderDevice.cpp.obj', 'GameShellBootstrap.cpp.obj',\n        'LegacyGlRsxCommandSink.cpp.obj', 'screenshotmanager.cpp.obj', 'savegamedialog.cpp.obj', 'statemanagerimp.cpp.obj'}",
+          "new": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/mwrender/globalmap.cpp.obj'}",
+          "count": 1
+        },
+        {
+          "old": "    for name in ('renderer/SavePreview.hpp', 'renderer/SavePreviewMemory.hpp', 'osg/SavePreviewJpeg.hpp'):\n        source = watch(ROOT/'platform/ps3'/name)\n        report['retained_root_controls'][str(source)] = dict(path=str(source), sha256=digest(source))\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=6 retained=39",
+          "new": "rebuilt=1 retained=44",
+          "count": 1
+        },
+        {
+          "old": "WP-1392",
+          "new": "WP-1395",
+          "count": 1
+        },
+        {
+          "old": "WP1392",
+          "new": "WP1395",
+          "count": 2
+        },
+        {
+          "old": "wp1392",
+          "new": "wp1395",
+          "count": 1
+        }
+      ],
+      "output_sha256": "62c7d5d0d5db3a08dd2ba35f541eb4754f0f7be4f54b2461bd120b2269cdd96c"
+    },
+    {
+      "source": "tools/audit_scene_clear_wp1388.py",
+      "source_sha256": "0531ceab1920be60feac900c057069857e2ecf4ca45c6cf861caff6172ff4653",
+      "output": "tools/audit_map_save_memory_wp1395.py",
+      "changes": [
+        {
+          "old": "from prepare_scene_clear_wp1388 import ROOT, SOURCE, BASE, BASE_SHA, RELATIVE, digest, transform",
+          "new": "from prepare_map_save_memory_wp1395 import ROOT, BASE, BASE_SHA, RELATIVE, digest, transform\nfrom compile_map_save_memory_wp1395 import SOURCE, AUDIT, AUDIT_SHA, HOST_SHA\nfrom check_map_save_memory_wp1395 import local_path",
+          "count": 1
+        },
+        {
+          "old": "scene cleanup correction",
+          "new": "map-save memory correction",
+          "count": 1
+        },
+        {
+          "old": "p=Path(path).resolve(strict=True)",
+          "new": "p=local_path(str(path)).resolve(strict=True)",
+          "count": 1
+        },
+        {
+          "old": "prior=read(ROOT/'reports/renderer/wp1386-tutorial-prompts-native-audit-v1.json',\n               '754ca6a1998b93421f3cc2e7255a4f6e43ab91329e4c21418b59691881e73861')",
+          "new": "prior=read(AUDIT,AUDIT_SHA)",
+          "count": 1
+        },
+        {
+          "old": "==(1,43)",
+          "new": "==(1,44)",
+          "count": 1
+        },
+        {
+          "old": "len(old)==44 and len(new)==44",
+          "new": "len(old)==45 and len(new)==45",
+          "count": 1
+        },
+        {
+          "old": "mwworld/scene.cpp.obj",
+          "new": "mwrender/globalmap.cpp.obj",
+          "count": 1
+        },
+        {
+          "old": "    assert manifest['relative']==RELATIVE",
+          "new": "    assert len(manifest['files'])==1\n    manifest=manifest['files'][0]\n    assert manifest['relative']==RELATIVE",
+          "count": 1
+        },
+        {
+          "old": "    assert host['source_manifest_sha256']==native['source_manifest_sha256']\n    assert all(host[k] for k in ('host_tests_passed','actual_scene_clear_body','asan_ubsan_passed','desktop_unchanged'))\n    assert host['variants']['ps3-control']['exit_code']==1\n    assert host['variants']['ps3-candidate']['exit_code']==0\n    assert host['variants']['desktop-control']==host['variants']['desktop-candidate']",
+          "new": "    assert native['host_result_sha256']==HOST_SHA\n    assert all(host[k] for k in ('host_tests_passed','actual_save_method_bodies_tested',\n        'asan_ubsan','real_osg_image_and_png','desktop_preprocessed_source_unchanged'))\n    assert host['control_full_image_clone_bytes_per_preparation']==3297024\n    assert host['candidate_full_image_clones_per_preparation']==0\n    for p,h in host['checked_files_sha256'].items(): watch(p,h)",
+          "count": 1
+        },
+        {
+          "old": "    for line in watch(directory/'SHA256SUMS').read_text().splitlines():",
+          "new": "    preview=[s for s in symbols if s.endswith('OpenMWPS3::Renderer::nativeSavePreviewBinding()::binding')]\n    assert native['shared_save_preview_binding_verified']\n    assert preview==[native['shared_save_preview_binding_symbol']] and preview[0].split()[1]!='U'\n    for line in watch(directory/'SHA256SUMS').read_text().splitlines():",
+          "count": 1
+        },
+        {
+          "old": "retained_game_objects=43",
+          "new": "retained_game_objects=44",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=1 retained=43",
+          "new": "rebuilt=1 retained=44",
+          "count": 1
+        },
+        {
+          "old": "shared_clear_context_verified=True,dependency_closure_verified=True",
+          "new": "shared_clear_context_verified=True,shared_save_preview_binding_verified=True,dependency_closure_verified=True",
+          "count": 1
+        },
+        {
+          "old": "production_baseline_promoted=False,hardware_package_promoted=False,checked_files_sha256=checked",
+          "new": "low_memory_map_restore_fixed=False,production_baseline_promoted=False,hardware_package_promoted=False,checked_files_sha256=checked",
+          "count": 1
+        },
+        {
+          "old": "ROOT/'scripts/link-scene-clear-wp1388.sh',ROOT/'tools/derive_scene_clear_native_wp1388.py',\n                 ROOT/'reports/input/wp1388-native-tool-derivation.json'",
+          "new": "ROOT/'scripts/link-map-save-memory-wp1395.sh',ROOT/'tools/derive_map_save_native_wp1395.py',\n                 ROOT/'tools/build_map_save_memory_wp1395.py',\n                 ROOT/'reports/input/wp1395-native-tool-derivation-v1.json'",
+          "count": 1
+        },
+        {
+          "old": "WP-1388",
+          "new": "WP-1395",
+          "count": 2
+        },
+        {
+          "old": "WP1388",
+          "new": "WP1395",
+          "count": 1
+        },
+        {
+          "old": "wp1388",
+          "new": "wp1395",
+          "count": 2
+        }
+      ],
+      "output_sha256": "f25a96101c6d5f61ce79435164fd2f6b82c6120662dfcd85a8ba7a26cadfcd0b"
+    },
+    {
+      "source": "scripts/link-save-preview-wp1392.sh",
+      "source_sha256": "24b4f09dce69813aaa600aa46e6a7e3a44ee538c6d1d3159792ac5d7adcc7972",
+      "output": "scripts/link-map-save-memory-wp1395.sh",
+      "changes": [
+        {
+          "old": "save_preview",
+          "new": "map_save_memory",
+          "count": 1
+        },
+        {
+          "old": "save-preview",
+          "new": "map-save-memory",
+          "count": 6
+        },
+        {
+          "old": "native-objects-v2",
+          "new": "native-objects-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1392",
+          "new": "wp1395",
+          "count": 8
+        }
+      ],
+      "output_sha256": "35ec1b09fe4871d1c68ba2e7bbaee852c691c8c1c8d1715946d717181f91e1b3"
+    }
+  ]
+}

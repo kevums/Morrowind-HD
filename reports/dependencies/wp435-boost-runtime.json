@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-435",
+  "status": "host_and_ppu_rpcs3_boost_runtime_contract_passed",
+  "date": "2026-08-14",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "Boost",
+    "version": "1.75.0",
+    "url": "https://archives.boost.io/release/1.75.0/source/boost_1_75_0.tar.gz",
+    "archive_bytes": 143817536,
+    "archive_sha256": "aeb26f80e80945e82ee93e5939baebdca47b9dee80a07d3144be1e1a6a66dd6a",
+    "license": "Boost Software License 1.0",
+    "license_file_bytes": 1338,
+    "license_file_sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+    "vendored_in_repository": false
+  },
+  "overlay": {
+    "path": "overlays/boost-1.75.0/wp435-cell-runtime.patch",
+    "bytes": 1096,
+    "sha256": "82f11bb739ecf66e9a854158780ca32e8c175190ea5315958d243c859d913f5c",
+    "desktop_behavior_unchanged": true,
+    "cell_changes": [
+      "declare PSL1GHT Cell PPU platform and pthread capability under __lv2ppu__",
+      "permit omission of the unsupported and unused Iostreams mapped-file translation unit"
+    ]
+  },
+  "openmw_usage": {
+    "required_compiled_components": ["iostreams", "program_options"],
+    "iostreams_direct_source": "components/debug/debugging.cpp",
+    "iostreams_usage": "custom sinks and stream buffers",
+    "mapped_file_used": false,
+    "boost_compression_filters_used": false
+  },
+  "cell_build": {
+    "target_os": "elf",
+    "architecture": "power",
+    "address_model": 64,
+    "binary_format": "elf",
+    "abi": "sysv",
+    "link": "static",
+    "runtime_link": "static",
+    "threading": "multi",
+    "effective_cxx_dialect": "gnu++20",
+    "compression_backends_built": false,
+    "mapped_file_backend_built": false,
+    "compiler_wrapper_filtered_exact_arguments": ["-pthread"],
+    "gthread_runtime": "WP-395",
+    "boost_version_macro": 107500,
+    "boost_platform": "PSL1GHT Cell PPU",
+    "boost_has_threads": true,
+    "boost_has_pthreads": true,
+    "boost_disable_threads": false,
+    "required_iostreams_abi_symbol": "boost::iostreams::file_descriptor::seek(long long, std::_Ios_Seekdir)"
+  },
+  "cell_archive_members": {
+    "iostreams": ["file_descriptor.o"],
+    "program_options": [
+      "cmdline.o",
+      "config_file.o",
+      "options_description.o",
+      "parsers.o",
+      "variables_map.o",
+      "value_semantic.o",
+      "positional_options.o",
+      "utf8_codecvt_facet.o",
+      "convert.o",
+      "winmain.o",
+      "split.o"
+    ]
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/BoostContract.cpp",
+      "bytes": 7188,
+      "sha256": "f8e25a7ce606418fde486a764d6662c68ddbb05d9a174aac951a37ab48442345"
+    },
+    "header": {
+      "path": "platform/ps3/deps/BoostContract.hpp",
+      "bytes": 543,
+      "sha256": "8639f5556cb7baff22fb2b6858ad92bb2416105fa45bec0e3aa17ae1d93d974a"
+    },
+    "boost_build_config": {
+      "path": "config/boost/wp435-user-config.jam",
+      "bytes": 853,
+      "sha256": "183f5db0a7b1cba6a5cd971828ca0b7a652d7743dcc0aa4ba84128d2b29bc0e6"
+    },
+    "compiler_wrapper": {
+      "path": "scripts/boost-ppu-gxx-filter.sh",
+      "bytes": 297,
+      "sha256": "a7a07cbd43fb98c146addef92b6c90e0003256c170b6397c7ea0f186ddbab86d"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "version_passed": true,
+    "platform_passed": true,
+    "threads_passed": true,
+    "pthreads_passed": true,
+    "command_line_passed": true,
+    "config_file_passed": true,
+    "invalid_option_passed": true,
+    "iostreams_file_descriptor_passed": true,
+    "payload_bytes": 32,
+    "semantic_hash_host": "c0ca5cb1a89e08b1",
+    "semantic_hash_ppu": "c0ca5cb1a89e08b1"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_iostreams": {
+      "bytes": 294416,
+      "sha256": "9946b70c9227fd575d560c2cf4b85dd7cf3f4140ee9dc7714bd0a16e30c88652"
+    },
+    "host_program_options": {
+      "bytes": 1206006,
+      "sha256": "f29c1b26c547f556f6feef8c11b08b32b7a841f28c8b77c24142bab466782d62"
+    },
+    "ppu_iostreams": {
+      "bytes": 99830,
+      "sha256": "c33f950858722bea4a58b942696f46e888ca2d0ac52cd8bebfa57fdc74bed9a8"
+    },
+    "ppu_program_options": {
+      "bytes": 1391612,
+      "sha256": "a4fecfc1915c28f1698f89851499017598995f270dcf08ff53d878438da35e68"
+    },
+    "host_contract": {
+      "bytes": 621944,
+      "sha256": "e0aaa18d6f6b491003c62beeb23cfc6f303a91444413193f9126b31a15a039e9"
+    },
+    "ppu_contract_elf": {
+      "bytes": 10688248,
+      "sha256": "ce01ffa7b9a8c581a680d7c78b70f37d9a2943cba2105bd35062994825f2615f",
+      "text_bytes": 1229943,
+      "data_bytes": 40248,
+      "bss_bytes": 272488,
+      "total_size_bytes": 1542679,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 3145728
+    },
+    "packaged_linked_elf": {
+      "bytes": 1383040,
+      "sha256": "0f53d0b12ba5a848bef8245165f9a9f9f5e847c61f50bbfc4cffddf64fc39cff"
+    },
+    "eboot": {
+      "bytes": 459280,
+      "sha256": "98b3c51f8194884e8cec6834f170cbb46662ec64d948ad0ea5dc4aed57e7f1e4",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "boost_version": "1.75.0",
+    "boost_headers_found": true,
+    "boost_iostreams_found": true,
+    "boost_program_options_found": true,
+    "boost_static_runtime_variant_selected": true,
+    "next_blocker": "MyGUI development headers and static Cell runtime",
+    "configure_log": {
+      "bytes": 5932,
+      "sha256": "8649daecba8c5a121fafa2f65673d2be9be813ac507b54edb2f84833e96fcf35"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 60,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp435-final-rpcs3-run-1",
+      "reports/runtime/wp435-final-rpcs3-run-2",
+      "reports/runtime/wp435-final-rpcs3-run-3",
+      "reports/runtime/wp435-final-rpcs3-run-4"
+    ],
+    "accepted_result": {
+      "bytes": 338,
+      "sha256": "c1a6984a41e95d40684cd35eac9c45877a6be55606ab795698695ac9a9579b16"
+    },
+    "accepted_guest_result": {
+      "bytes": 204,
+      "sha256": "08d935ae35d1107091adff2428ee4a0cc136c85cff68693c8f115051f4d0d758"
+    }
+  },
+  "regression": {
+    "host_release_ctest": "16/16 passed",
+    "host_asan_ubsan_ctest": "16/16 passed",
+    "ordinary_repository_tests_before_dependency_contract": 14,
+    "goty_asset_audit_test_included": true,
+    "boost_contract_included": true
+  },
+  "decision": {
+    "boost_runtime_passed": true,
+    "openmw_boost_configure_boundary_passed": true,
+    "full_engine_link_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "cross-build MyGUI and advance the real OpenMW Cell configure/link boundary"
+  },
+  "reproduction": [
+    "scripts/test-boost-wp435.sh",
+    "scripts/probe-openmw-boost-wp435.sh",
+    "scripts/package-boost-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind boost"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "MyGUI integration",
+    "SDL integration",
+    "Lua integration",
+    "full OpenMW link",
+    "final engine memory",
+    "physical-console timing",
+    "720p60 performance",
+    "1080p30 performance",
+    "Move camera tracking",
+    "frame-packed stereo performance"
+  ]
+}

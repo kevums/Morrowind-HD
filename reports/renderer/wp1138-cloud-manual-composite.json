@@ -1,0 +1,95 @@
+{
+  "candidate_accepted": false,
+  "causal_result": {
+    "current_cloud_source_result_material_enough_for_promotion": false,
+    "manual_destination_background_corrected": true,
+    "missing_environment_geometry_owner": false,
+    "next_boundary": "leave cloud behavior unpromoted and reconstruct pass-0 atmosphere alpha against the normal fog-colored clear in a release-disabled probe",
+    "visible_cloud_texture_restored": false,
+    "world_geometry_and_depth_preserved": true
+  },
+  "checks": {
+    "candidate_adds_only_manual_sentinel": true,
+    "candidate_marker_is_exclusive_and_exact": true,
+    "control_reproduces_ordinary_tint": true,
+    "frames_are_complete_and_pinned": true,
+    "manual_path_remains_one_lsb_and_ineffective": true,
+    "manual_path_removes_ordinary_tint": true,
+    "no_fatal_allocation_or_cadence_regression": true,
+    "ordinary_single_player_route_repeated": true,
+    "release_and_claim_boundaries_preserved": true,
+    "same_current_executable": true,
+    "same_eboot_stage_pair": true,
+    "stage_payloads_pinned": true,
+    "v1_wrong_background_is_explicitly_rejected": true,
+    "world_draw_accounting_preserved": true
+  },
+  "checks_passed": 14,
+  "checks_total": 14,
+  "classification": "manual X8 cloud composition over the current atmosphere removes the ordinary two-LSB tint but still yields only a one-LSB output",
+  "completion_claimed": false,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "rejected_v1": {
+    "candidate_evidence": "reports\\runtime\\wp1138-cloud-manual-fog-rpcs3-0001",
+    "control_evidence": "reports\\runtime\\wp1138-cloud-manual-control-rpcs3-0003",
+    "reason": "fog-color background replaced the entire sky with the pale horizon clear"
+  },
+  "release_behavior_promoted": false,
+  "remaining_gaps": [
+    "cloud texture remains effectively invisible",
+    "desktop-matched atmosphere fade remains absent",
+    "broad world completeness remains open",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "runs": [
+    {
+      "evidence": "reports\\runtime\\wp1138-cloud-manual-control-v2-rpcs3-0001",
+      "frame": {
+        "base_atmosphere_pixels": 354377,
+        "height": 720,
+        "manual_tint_bounds": null,
+        "manual_tint_pixels": 0,
+        "ordinary_tint_counts": {
+          "(117, 158, 213)": 16159,
+          "(117, 159, 213)": 551,
+          "(117, 160, 213)": 1413
+        },
+        "ordinary_tint_pixels": 18123,
+        "sha256": "31e1b7568e78f4adaf10337998de06771e10c6ebb8b2b472eb181af867c96488",
+        "width": 1280
+      },
+      "geometry_uploads": 211,
+      "simulation_fps_average": 40.86637931034482,
+      "world_draws": 469
+    },
+    {
+      "evidence": "reports\\runtime\\wp1138-cloud-manual-atmosphere-v2-rpcs3-0001",
+      "frame": {
+        "base_atmosphere_pixels": 368499,
+        "height": 720,
+        "manual_tint_bounds": [
+          449,
+          1,
+          754,
+          32
+        ],
+        "manual_tint_pixels": 4249,
+        "ordinary_tint_counts": {
+          "(117, 158, 213)": 0,
+          "(117, 159, 213)": 0,
+          "(117, 160, 213)": 0
+        },
+        "ordinary_tint_pixels": 0,
+        "sha256": "0bc53e5793713bbdb51b532f0d821ca91b91568822987e5efcdc5b169461ff64",
+        "width": 1280
+      },
+      "geometry_uploads": 210,
+      "simulation_fps_average": 41.74405660377357,
+      "world_draws": 469
+    }
+  ],
+  "schema_version": 1,
+  "work_package": "WP-1138"
+}

@@ -1,0 +1,61 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -178,25 +178,29 @@ namespace MWWorld
+     bool ps3ExteriorVisibleScenery(const MWWorld::Ptr& ptr,
+-                                   bool structureOnly = false)
++                                   bool naturalLandmarksOnly = false)
+     {
+         switch (ptr.getType())
+         {
+             case ESM::REC_DOOR:
+             case ESM::REC_DOOR4:
+                 return std::strcmp(ps3ReferenceIdText(ptr), "PrisonMarker") != 0;
+             case ESM::REC_STAT:
+             case ESM::REC_STAT4:
+             {
+                 const char* const id = ps3ReferenceIdText(ptr);
+                 return (std::strlen(id) >= 3
+                     && (id[0] == 'e' || id[0] == 'E')
+                     && (id[1] == 'x' || id[1] == 'X')
+                     && id[2] == '_'
+                     && std::strncmp(id, "ex_nord_rock_", 13) != 0)
+-                    || (!structureOnly
+-                        && (std::strncmp(id, "terrain_rock_", 13) == 0
+-                            || std::strncmp(id, "flora_bc_tree_", 14) == 0));
++                    || std::strncmp(id, "terrain_rock_", 13) == 0
++                    || std::strncmp(id, "flora_bc_tree_", 14) == 0
++                    || (!naturalLandmarksOnly
++                        && (std::strncmp(id, "ex_nord_rock_", 13) == 0
++                            || std::strncmp(id, "flora_bc_fern_", 14) == 0
++                            || std::strncmp(id, "flora_bc_grass_", 15) == 0
++                            || std::strncmp(id, "flora_bc_knee_", 14) == 0));
+             }
+             default:
+                 return false;
+         }
+     }
+@@ -808,8 +812,8 @@ namespace MWWorld
+                 wideHorizonVisibleSceneryLogged = true;
+                 std::printf(
+-                    "OPENMW_PS3_WP1117_WIDE_HORIZON_VISIBLE_SCENERY "
++                    "OPENMW_PS3_WP1120_DISTANT_GROUND_COVER_TIER "
+                     "schema=1 diagnostic=1 activation_radius=4096 "
+                     "retirement_radius=4608 resident_target=160 "
+-                    "base_radius=2048 extended_visible_only=1 "
+-                    "activation_budget=8 memory_floor=8388608 "
+-                    "post_chargen_resume=1\n");
++                    "base_radius=2048 far_ground_cover=1 "
++                    "far_memory_floor=8388608 near_memory_floor=8388608 "
++                    "activation_budget=8 post_chargen_resume=1\n");
+@@ -824,8 +828,8 @@ namespace MWWorld
+                 distantStructureTierLogged = true;
+                 std::printf(
+-                    "OPENMW_PS3_WP1118_DISTANT_STRUCTURE_TIER "
++                    "OPENMW_PS3_WP1120_DISTANT_NATURAL_CONTROL "
+                     "schema=1 diagnostic=1 activation_radius=4096 "
+                     "retirement_radius=4608 resident_target=152 "
+-                    "base_radius=2048 far_structure_only=1 "
++                    "base_radius=2048 far_natural_landmarks_only=1 "
+                     "far_memory_floor=12582912 near_memory_floor=8388608 "
+                     "activation_budget=8 post_chargen_resume=1\n");

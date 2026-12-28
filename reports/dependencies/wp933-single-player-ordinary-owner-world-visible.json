@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-933",
+  "status": "rpcs3_ordinary_single_player_visible_world_passed",
+  "date": "2026-08-23",
+  "source_checkpoint": "1ffbf0cb39ef8f91518e971757ecab81bd2cdbe2",
+  "completion_claimed": false,
+  "decision": "docs/adr/0125-close-rpcs3-single-player-visible-world-gate.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "passed_wp933_shipwreck_cabin_visible",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3_visible_world": "provisional_user_report_awaiting_device_and_package_confirmation",
+    "tes3mp_physical_ps3_visible_world": "open_never_observed"
+  },
+  "shared_infrastructure_boundary": {
+    "engine_rsx_input_display_content_shared": true,
+    "tes3mp_additional_session_network_layer": true,
+    "session_exercised": "single_player",
+    "single_player_and_tes3mp_physical_gates_independent": true
+  },
+  "runtime_image": {
+    "source_work_package": "WP-932",
+    "source_checkpoint": "1ffbf0c",
+    "strict_cell_rsx_runtime_build_passed": true,
+    "full_openmw_image_linked": true,
+    "fragment_constant_path": "epoch_cpu_patch",
+    "eboot": {
+      "path": "artifacts/diagnostics/wp932-worldlit-cpu-patched-ambient-floor-runtime/EBOOT.BIN",
+      "bytes": 18621088,
+      "sha256": "ffc41c03ec41c5db14e518c37a2ed081cb5a02a5a4f98f37849196c0b6e9febf"
+    }
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp933-owned-goty-single-player-world-repaired-ab-rpcs3",
+    "stage_files": 369,
+    "payload_manifest_sha256": "7d12d22f68730a97e016d108e4c434b2ddbeea114101f831aab1287c470861e3",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "enabled_sentinels": [
+      "wp800-native-world-readback.enabled",
+      "wp810-content-memory.enabled",
+      "wp894-single-player.enabled",
+      "wp903-single-player-world-ab.enabled"
+    ],
+    "diagnostic_draw_or_shader_sentinel_present": false,
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "physical_hardware_target": false
+  },
+  "protocol": {
+    "source": "WP-903 ordinary single-player present-versus-suppressed A/B",
+    "present_phase": "ordinary WorldLit draws enabled",
+    "suppressed_phase": "same ordinary WorldLit draw set suppressed",
+    "scene_filling_difference_allowed": true,
+    "external_capture_controls_required": true,
+    "legacy_remote_actor_localization_ceiling_applied": false,
+    "reason": "an ordinary first-person world can validly cover the full framebuffer"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp933-owned-goty-single-player-world-repaired-ab-rpcs3-0001",
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 355.124,
+    "post_session_grace_seconds": 300,
+    "process_alive_after_grace": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 6,
+    "cell_enomem_recovered_after_native_world": true,
+    "session_mode": "SinglePlayer",
+    "single_player_skipped_network": true,
+    "wp903_infrastructure_passed": true,
+    "capture_controls_passed": true,
+    "identity_stable": true,
+    "present_draws": 7,
+    "suppressed_draws": 7,
+    "first_sequence": 0,
+    "first_projection_hash": "11a107ac15cb05cb",
+    "readbacks_passed": true,
+    "ab_result_passed": true,
+    "classification": "ordinary_single_player_owner_world_visible",
+    "gate_passed": true,
+    "framebuffer_difference": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "differing_pixels": 910937,
+      "differing_fraction": 0.9884299045138889,
+      "world_region_height": 540,
+      "world_region_differing_pixels": 689864,
+      "rgb_absolute_delta": 30942475,
+      "present_sha256": "d7d666a9fc546923ff78f63a29b9e41bc3a58afd24533a9aa6ebfe8d1d22cd30",
+      "suppressed_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177"
+    },
+    "visual_inspection": {
+      "present": [
+        "textured wooden interior geometry",
+        "door tooltip to Azura's Coast Region",
+        "crosshair and HUD",
+        "Unknown Shipwreck, Cabin location label"
+      ],
+      "suppressed": "tooltip, crosshair, and HUD retained over black world",
+      "diagnostic_primitive": false
+    },
+    "physical_ps3_evidence": false
+  },
+  "evidence_sha256": {
+    "TTY.log": "6a73afc34ebb2a8113e43cbf720ceef056d7b6685e16cff511f001174940f4a8",
+    "RPCS3.log": "fd87e3ffe90e34caf65cc6c98b3d4969d26150266fe070a6bed0203df0c1167c",
+    "result.json": "ced1a50e5392f1fadd43cf34b400941edabc38f03cea397c575089fa80abc548",
+    "single-player-world-repaired-ab-verification.json": "42b4aaa9cd946c101e59f049c7d0a9cc2bb421262469019b452339a03594c28e"
+  },
+  "verification": {
+    "focused_wp933_python_tests_passed": 8,
+    "focused_wp8_renderer_python_tests_passed": 158,
+    "focused_wp9_renderer_python_tests_passed": 134,
+    "standalone_wp929_wp933_verifier_comparator_tests_passed": 31,
+    "unique_focused_renderer_python_tests_passed": 323,
+    "compiled_host_ctest_passed_on_exact_runtime": 32,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true
+  },
+  "audit_progress": {
+    "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "ordinary_single_player_rpcs3_gate_closed": true,
+    "ordinary_tes3mp_rpcs3_remote_actor_gate_closed": true,
+    "physical_single_player_gate_closed": false,
+    "physical_tes3mp_gate_closed": false,
+    "broader_gameplay_and_performance_validation_open": true,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "tes3mp_server": {
+    "checked_after_wp933_rpcs3": true,
+    "pid": 10988,
+    "responding": true,
+    "preserved": true
+  },
+  "provisional_user_observation": {
+    "received_during_wp933": true,
+    "description": "actual geometry resembling wooden doors",
+    "physical_device_confirmed": false,
+    "frozen_wp891_package_confirmed": false,
+    "accepted_as_physical_gate_evidence": false,
+    "confirmation_requested": true
+  },
+  "hardware_boundary": {
+    "hardware_test_requested": false,
+    "hardware_package_created": false,
+    "frozen_wp891_target_unchanged": true,
+    "frozen_wp891_sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "single_player_physical_gate": "pending_confirmation",
+    "tes3mp_physical_gate": "open",
+    "cecha_b_deferred": true
+  }
+}

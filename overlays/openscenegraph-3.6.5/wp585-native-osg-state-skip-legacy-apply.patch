@@ -1,0 +1,140 @@
+diff --git a/src/osg/Material.cpp b/src/osg/Material.cpp
+--- a/src/osg/Material.cpp
++++ b/src/osg/Material.cpp
+@@ -442,9 +442,15 @@ void Material::apply(State&) const
+ }
+ #else
+ void Material::apply(State& state) const
+ {
++#if defined(__PSL1GHT__)
++    // The native PS3 draw bridge lowers material state from the retained OSG
++    // graph. State::Color has no callable legacy-GL dispatch on PSL1GHT.
++    return;
++#endif
++
+     OSG_NOTICE<<"Warning: Material::apply(State&) - not supported."<<std::endl;
+ 
+     state.Color(_diffuseFront.r(), _diffuseFront.g(), _diffuseFront.b(), _diffuseFront.a());
+ }
+ #endif
+diff --git a/src/osg/Program.cpp b/src/osg/Program.cpp
+--- a/src/osg/Program.cpp
++++ b/src/osg/Program.cpp
+@@ -413,6 +413,12 @@
+ #include <iostream>
+ void Program::apply( osg::State& state ) const
+ {
++#if defined(__PSL1GHT__)
++    // Native PS3 draw bridges resolve OSG programs to the finite RSX shader
++    // pack. Desktop GL program creation has no callable backend on PSL1GHT.
++    return;
++#endif
++
+     const GLExtensions* extensions = state.get<GLExtensions>();
+     if( ! extensions->isGlslSupported ) return;
+ 
+diff --git a/src/osg/State.cpp b/src/osg/State.cpp
+--- a/src/osg/State.cpp
++++ b/src/osg/State.cpp
+@@ -212,6 +212,15 @@ void State::initializeExtensionProcs()
+         _forceVertexArrayObject = true;
+     }
+ 
++#if defined(__PSL1GHT__)
++    // Native PS3 draw bridges consume retained CPU arrays directly. OSG's
++    // VBO/VAO extension tables have no callable legacy-GL backend.
++    _isVertexBufferObjectSupported = false;
++    _isVertexArrayObjectSupported = false;
++    _forceVertexBufferObject = false;
++    _forceVertexArrayObject = false;
++#endif
++
+     OSG_INFO<<"osg::State::initializeExtensionProcs() _forceVertexArrayObject = "<<_forceVertexArrayObject<<std::endl;
+     OSG_INFO<<"                                       _forceVertexBufferObject = "<<_forceVertexBufferObject<<std::endl;
+ 
+diff --git a/src/osg/Texture2D.cpp b/src/osg/Texture2D.cpp
+--- a/src/osg/Texture2D.cpp
++++ b/src/osg/Texture2D.cpp
+@@ -159,6 +159,12 @@ bool Texture2D::textureObjectValid(State& state) const
+ 
+ void Texture2D::apply(State& state) const
+ {
++#if defined(__PSL1GHT__)
++    // PS3 render bridges lower CPU-side osg::Image data directly to native
++    // RSX resources. Creating a legacy GL texture here cannot contribute to
++    // those packets and crosses the explicit legacy-upload rejection boundary.
++    return;
++#endif
+ 
+     //state.setReportGLErrors(true);
+ 
+diff --git a/src/osg/VertexArrayState.cpp b/src/osg/VertexArrayState.cpp
+--- a/src/osg/VertexArrayState.cpp
++++ b/src/osg/VertexArrayState.cpp
+@@ -471,14 +471,24 @@ struct VertexAttribArrayDispatch : public VertexArrayState::ArrayDispatch
+ 
+     virtual void enable_and_dispatch(osg::State& state, const osg::Array* new_array)
+     {
++#if defined(__PSL1GHT__)
++        // The native PS3 draw bridge reads retained CPU arrays. OSG's generic
++        // vertex-attrib extension entries are not callable on PSL1GHT.
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+ 
+         ext->glEnableVertexAttribArray( unit );
+         callVertexAttribPointer(ext, new_array, new_array->getDataPointer());
+     }
+ 
+     virtual void enable_and_dispatch(osg::State& state, const osg::Array* new_array, const osg::GLBufferObject* vbo)
+     {
++#if defined(__PSL1GHT__)
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+ 
+         ext->glEnableVertexAttribArray( unit );
+@@ -487,6 +499,10 @@ struct VertexAttribArrayDispatch : public VertexArrayState::ArrayDispatch
+ 
+     virtual void enable_and_dispatch(osg::State& state, GLint size, GLenum type, GLsizei stride, const GLvoid *ptr, GLboolean normalized)
+     {
++#if defined(__PSL1GHT__)
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+ 
+         ext->glEnableVertexAttribArray( unit );
+@@ -495,18 +511,30 @@ struct VertexAttribArrayDispatch : public VertexArrayState::ArrayDispatch
+ 
+     virtual void dispatch(osg::State& state, const osg::Array* new_array)
+     {
++#if defined(__PSL1GHT__)
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+         callVertexAttribPointer(ext, new_array, new_array->getDataPointer());
+     }
+ 
+     virtual void dispatch(osg::State& state, const osg::Array* new_array, const osg::GLBufferObject* vbo)
+     {
++#if defined(__PSL1GHT__)
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+         callVertexAttribPointer(ext, new_array, (const GLvoid *)(vbo->getOffset(new_array->getBufferIndex())));
+     }
+ 
+     virtual void disable(osg::State& state)
+     {
++#if defined(__PSL1GHT__)
++        return;
++#endif
++
+         GLExtensions* ext = state.get<GLExtensions>();
+         ext->glDisableVertexAttribArray( unit );
+     }

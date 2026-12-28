@@ -1,0 +1,90 @@
+{
+  "anchor_exe_sha256": "c077b6d47235a40e4ff96ccd426229131a2443f46b84dcd6c865c510d451241c",
+  "checks": {
+    "both_parsers_complete_with_multi_megabyte_margin": true,
+    "both_peers_are_exterior_confirmed": true,
+    "both_runs_preserve_server_and_claim_boundaries": true,
+    "both_runs_remove_bad_alloc_and_failed_render": true,
+    "both_runs_submit_the_remote_actor_to_rsx": true,
+    "both_runs_update_and_delete_the_actor": true,
+    "both_runtime_transcripts_are_hash_pinned": true,
+    "both_static_decoder_visible_world_gates_pass": true,
+    "canonical_cell_image_has_all_imports": true,
+    "compact_layout_halves_key_storage": true,
+    "exact_stage_image_overlay_and_anchor_are_hash_pinned": true,
+    "nif_binary32_precision_is_preserved": true,
+    "stage_diff_is_only_eboot_over_wp1047": true
+  },
+  "checks_passed": 13,
+  "checks_total": 13,
+  "claims": {
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_current_image_exterior_actor_native_submission_repaired": true,
+    "tes3mp_current_image_exterior_actor_pixel_visible": false,
+    "tes3mp_physical_start_to_visible_world": false,
+    "tes3mp_sustained_session": false
+  },
+  "classification": "compact_quaternion_keys_repair_exterior_actor_native_submission",
+  "eboot_sha256": "82c54d3bf56b7a6afc4ca94c07d65e71b062dbf8d4f666de2c968493ec878af4",
+  "linked_elf_sha256": "cb78f82d027c5d048317add6c8c2e290ee6b24874c8973b733bcd3a9b02312a9",
+  "next_test": "remove_diagnostic_observers_and_repeat_exterior_actor_then_regress_single_player",
+  "overlay_sha256": "a70c08ac59b43fc0b8baa9f72814e65063ee855f13989c0ab01641420f6b53eb",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "representation": {
+    "component_count": 4,
+    "failing_key_count": 4994,
+    "key_element_bytes_after": 20,
+    "key_element_bytes_before": 40,
+    "key_element_reduction_percent": 50,
+    "payload_bytes_after": 99880,
+    "payload_bytes_before": 199760,
+    "payload_reduction_bytes": 99880,
+    "source_component_bytes": 4,
+    "source_precision_preserved": true
+  },
+  "runs": [
+    {
+      "actor_draws_submitted": 21,
+      "actor_interpolated_frames": 22,
+      "actor_updated_draws_submitted": 21,
+      "anchor_sha256": "de255148f91f8c60f739bce224d8140afaf01616cf6bcc03e79e6d3ffd824c4b",
+      "elapsed_seconds": 369.087,
+      "evidence_directory": "reports/runtime/wp1048-owned-goty-tes3mp-compact-quaternion-keys-rpcs3-0001",
+      "frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+      "minimum_available_bytes": 4694016,
+      "passed": true,
+      "result_sha256": "453d38e7ad0464d4b85416a93b933eb548898778bf8066ce68bccc3a57fcfda1",
+      "tty_sha256": "3363a79ff1e945d1b95df4d3291d717028f84eba3ae7aaaa89444e4768037343"
+    },
+    {
+      "actor_draws_submitted": 21,
+      "actor_interpolated_frames": 45,
+      "actor_updated_draws_submitted": 21,
+      "anchor_sha256": "d30a5f242b9d07001220ada41a587bfce0ce53bfd331107be2ba978f2671910d",
+      "elapsed_seconds": 370.96,
+      "evidence_directory": "reports/runtime/wp1048-owned-goty-tes3mp-compact-quaternion-keys-rpcs3-0002",
+      "frame_sha256": "2bf78ff0f52374f68062e948304791d2ff957a1400e8ca76f15ef6d986c7c621",
+      "minimum_available_bytes": 4694016,
+      "passed": true,
+      "result_sha256": "ee74d640daa51cbab6b9db0373d497c694d99753293dedd6f43bbe512229fba9",
+      "tty_sha256": "17b72153cf54e4b4f31186f43d0bbcd526c7ad9a3742ded6a3cc857dea7c2743"
+    }
+  ],
+  "schema_version": 1,
+  "stage_manifest_sha256": "4800c2a07afabf7374ee33f5ec2577f222e22fe534a813e5d55c18e33efe0e07",
+  "stage_result_sha256": "72f4895a028d8e7b3153f3fbe0def808587eee9b174f438e8a3be89aadec9bd8",
+  "validation": {
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed",
+    "focused_python_tests": "544/544 passed (WP971-WP1048)",
+    "formal_verifier": "13/13 passed",
+    "hardware_run": false,
+    "linked_import_table": "640 imports passed",
+    "powershell_runner_parse": "1/1 passed",
+    "python_tool_compile": "2/2 passed",
+    "rpcs3_runs": "2/2 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed"
+  },
+  "work_package": "WP-1048"
+}

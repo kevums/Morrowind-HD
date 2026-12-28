@@ -1,0 +1,175 @@
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -374,7 +374,7 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+                 hits, static_cast<unsigned long long>(sPs3SharedDdsRouteBytes.load()), sPs3SharedDdsLimit);
+         }
+-        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize, 1u);
+     }
+     if (isBoundedPs3Nif(*file))
+     {
+@@ -387,7 +387,7 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+                 hits, static_cast<unsigned long long>(sPs3SharedNifRouteBytes.load()), sPs3SharedNifLimit);
+         }
+-        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize, 2u);
+     }
+ #endif
+     return Files::openConstrainedFileStream(mFilepath, file->mOffset, file->mFileSize);
+diff --git a/components/files/constrainedfilestream.hpp b/components/files/constrainedfilestream.hpp
+--- a/components/files/constrainedfilestream.hpp
++++ b/components/files/constrainedfilestream.hpp
+@@ -25,10 +25,10 @@ namespace Files
+ 
+ #if defined(__PSL1GHT__)
+     inline IStreamPtr openConstrainedFileStream(std::shared_ptr<SharedFileReader> file, std::size_t start = 0,
+-        std::size_t length = std::numeric_limits<std::size_t>::max())
++        std::size_t length = std::numeric_limits<std::size_t>::max(), unsigned route = 0)
+     {
+         return std::make_unique<ConstrainedFileStream>(
+-            std::make_unique<ConstrainedFileStreamBuf>(std::move(file), start, length));
++            std::make_unique<ConstrainedFileStreamBuf>(std::move(file), start, length, route));
+     }
+ #endif
+ }
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
+ #include <atomic>
++#include <chrono>
+ #include <cstdio>
+ #include <cstring>
+ #include <filesystem>
+@@ -38,24 +39,57 @@ namespace Files
+         return result;
+     }
+ 
+-    std::size_t SharedFileReader::readAt(std::size_t position, void* destination, std::size_t count)
++    std::size_t SharedFileReader::readAt(
++        std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind)
+     {
+-        std::lock_guard<std::mutex> lock(mMutex);
++        using Ps3SharedReadClock = std::chrono::steady_clock;
++        const Ps3SharedReadClock::time_point start = Ps3SharedReadClock::now();
++        std::unique_lock<std::mutex> lock(mMutex);
++        const Ps3SharedReadClock::time_point afterLock = Ps3SharedReadClock::now();
+         ensureOpen();
+-        if (mPosition != position)
++        const Ps3SharedReadClock::time_point afterOpen = Ps3SharedReadClock::now();
++        const bool repositioned = mPosition != position;
++        if (repositioned)
+         {
+             ++sPs3SharedReaderSeeks;
+             File::seek(mFile, position);
+             mPosition = position;
+         }
++        const Ps3SharedReadClock::time_point afterSeek = Ps3SharedReadClock::now();
+         const std::size_t result = File::read(mFile, destination, count);
++        const Ps3SharedReadClock::time_point afterRead = Ps3SharedReadClock::now();
+         mPosition += result;
+         sPs3SharedReaderBytes += result;
+         const std::uint32_t calls = ++sPs3SharedReaderCalls;
++        const std::uint32_t opens = sPs3SharedReaderOpens.load();
++        const std::uint32_t seeks = sPs3SharedReaderSeeks.load();
++        lock.unlock();
++        const Ps3SharedReadClock::time_point end = Ps3SharedReadClock::now();
++        const auto elapsedUs = [](Ps3SharedReadClock::time_point begin, Ps3SharedReadClock::time_point finish) {
++            return static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(finish - begin).count());
++        };
++        const std::uint64_t lockUs = elapsedUs(start, afterLock);
++        const std::uint64_t openUs = elapsedUs(afterLock, afterOpen);
++        const std::uint64_t seekUs = elapsedUs(afterOpen, afterSeek);
++        const std::uint64_t readUs = elapsedUs(afterSeek, afterRead);
++        const std::uint64_t totalUs = elapsedUs(start, end);
++        const std::uint64_t accountedUs = lockUs + openUs + seekUs + readUs;
++        const std::uint64_t residualUs = totalUs > accountedUs ? totalUs - accountedUs : 0;
+         if (calls == 84)
+         {
+             std::printf(
+                 "OPENMW_PS3_WP1254_SHARED_READER schema=1 calls=%u bytes=%llu opens=%u seeks=%u\n",
+                 calls, static_cast<unsigned long long>(sPs3SharedReaderBytes.load()),
+-                sPs3SharedReaderOpens.load(), sPs3SharedReaderSeeks.load());
++                opens, seeks);
++        }
++        if (calls <= 256)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1263_SHARED_READ_PHASE schema=1 sequence=%u route=%u kind=%u "
++                "position=%llu requested=%u bytes=%u repositioned=%u lock_us=%llu open_us=%llu "
++                "seek_us=%llu read_us=%llu residual_us=%llu total_us=%llu\n",
++                calls, route, kind, static_cast<unsigned long long>(position), static_cast<unsigned>(count),
++                static_cast<unsigned>(result), repositioned ? 1u : 0u,
++                static_cast<unsigned long long>(lockUs), static_cast<unsigned long long>(openUs),
++                static_cast<unsigned long long>(seekUs), static_cast<unsigned long long>(readUs),
++                static_cast<unsigned long long>(residualUs), static_cast<unsigned long long>(totalUs));
+         }
+         return result;
+     }
+@@ -80,11 +114,12 @@ namespace Files
+ 
+ #if defined(__PSL1GHT__)
+     ConstrainedFileStreamBuf::ConstrainedFileStreamBuf(
+-        std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length)
++        std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length, unsigned route)
+         : mOrigin(start)
+         , mSize(length)
+         , mFilePosition(start)
+         , mSharedFile(std::move(file))
++        , mPs3Route(route)
+     {
+         if (length == std::numeric_limits<std::size_t>::max())
+             mSize = mSharedFile->size() - start;
+@@ -99,7 +134,7 @@ namespace Files
+             const std::size_t end = mOrigin + mSize;
+             const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
+             const std::size_t got = mSharedFile != nullptr
+-                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead)
++                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u)
+                 : File::read(mFile, mBuffer, toRead);
+             mFilePosition += got;
+ #else
+@@ -154,7 +189,7 @@ namespace Files
+             const std::size_t directRequest
+                 = std::min(rangeRemaining, static_cast<std::size_t>(requested));
+             const std::size_t got = mSharedFile != nullptr
+-                ? mSharedFile->readAt(mFilePosition, destination + copied, directRequest)
++                ? mSharedFile->readAt(mFilePosition, destination + copied, directRequest, mPs3Route, 2u)
+                 : File::read(mFile, destination + copied, directRequest);
+             mFilePosition += got;
+             copied += static_cast<std::streamsize>(got);
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -20,7 +20,8 @@ namespace Files
+         explicit SharedFileReader(std::filesystem::path path);
+ 
+         std::size_t size();
+-        std::size_t readAt(std::size_t position, void* destination, std::size_t count);
++        std::size_t readAt(
++            std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind);
+ 
+     private:
+         void ensureOpen();
+@@ -37,7 +38,8 @@ namespace Files
+         ConstrainedFileStreamBuf(const std::filesystem::path& fname, std::size_t start, std::size_t length);
+ 
+ #if defined(__PSL1GHT__)
+-        ConstrainedFileStreamBuf(std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length);
++        ConstrainedFileStreamBuf(
++            std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length, unsigned route);
+ #endif
+ 
+         int_type underflow() final;
+@@ -55,6 +57,7 @@ namespace Files
+ #if defined(__PSL1GHT__)
+         std::size_t mFilePosition;
+         std::shared_ptr<SharedFileReader> mSharedFile;
++        unsigned mPs3Route = 0;
+ #endif
+         Platform::File::ScopedHandle mFile;
+         char mBuffer[8192]{ 0 };

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1140",
+  "checkpoint": "the no-sentinel exact material-alpha atmosphere candidate is rejected because its effective emission alpha is zero",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "ordinary_single_player_route": true,
+    "world_draws": 469,
+    "geometry_uploads": 211,
+    "clean_sky_unique_colors": 2,
+    "clean_sky_all_sampled_heights_exact_fog_clear": true,
+    "simulation_fps_average": 40.603,
+    "fatal_or_allocation_failure": false
+  },
+  "classification": {
+    "candidate": "rejected_uniform_fog_clear",
+    "material_emission_alpha_usable": false,
+    "wp1139_vertex_alpha_path_effective": true,
+    "release_behavior_promoted": false,
+    "missing_environment_geometry_owner": false
+  },
+  "open_gates": {
+    "release_default_atmosphere_fade": true,
+    "visible_cloud_texture": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1141",
+    "name": "normalize pass-0 material alpha and promote atmosphere fade",
+    "method": "treat PS3 atmosphere material alpha as one, use the proven pass-color alpha as the fade weight, and verify the ordinary no-sentinel single-player frame",
+    "acceptance": [
+      "no diagnostic sentinel in the staged payload",
+      "material monotonic atmosphere-to-fog gradient and zero hard seam",
+      "current world geometry, depth occlusion, memory, and cadence preserved",
+      "no cloud-restoration or broad-world claim",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while release behavior is directly verifiable in RPCS3"
+  }
+}

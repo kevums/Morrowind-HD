@@ -1,0 +1,161 @@
+{
+  "work_package": "WP-1408",
+  "current_candidate_eboot": "b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63",
+  "modes": {
+    "mono": {
+      "before_inventory": {
+        "frames": 77,
+        "callbacks_per_frame": [
+          1
+        ],
+        "median_per_frame": {
+          "leaves": 246,
+          "total_us": 83077,
+          "entry_us": 203,
+          "state_enter_us": 4290,
+          "route_us": 2753,
+          "geometry_us": 1369,
+          "bindings_us": 15671,
+          "raster_us": 1290,
+          "lighting_us": 17562,
+          "view_us": 3940,
+          "indices_us": 2600,
+          "draw_prepare_us": 5197,
+          "sink_emit_us": 24619,
+          "state_exit_us": 3118
+        },
+        "binding_lighting_share_of_leaf_time": 0.40254133660078384
+      },
+      "inventory_open": {
+        "frames": 57,
+        "callbacks_per_frame": [
+          1
+        ],
+        "median_per_frame": {
+          "leaves": 246,
+          "total_us": 82275,
+          "entry_us": 212,
+          "state_enter_us": 4379,
+          "route_us": 2788,
+          "geometry_us": 1454,
+          "bindings_us": 15654,
+          "raster_us": 1312,
+          "lighting_us": 17788,
+          "view_us": 3990,
+          "indices_us": 2676,
+          "draw_prepare_us": 5325,
+          "sink_emit_us": 24368,
+          "state_exit_us": 3142
+        },
+        "binding_lighting_share_of_leaf_time": 0.4051858138279103
+      },
+      "after_inventory": {
+        "frames": 104,
+        "callbacks_per_frame": [
+          1
+        ],
+        "median_per_frame": {
+          "leaves": 246.0,
+          "total_us": 81479.0,
+          "entry_us": 200.0,
+          "state_enter_us": 4192.0,
+          "route_us": 2724.5,
+          "geometry_us": 1341.5,
+          "bindings_us": 15293.5,
+          "raster_us": 1243.5,
+          "lighting_us": 17365.0,
+          "view_us": 3906.0,
+          "indices_us": 2549.5,
+          "draw_prepare_us": 5125.0,
+          "sink_emit_us": 24052.0,
+          "state_exit_us": 3007.5
+        },
+        "binding_lighting_share_of_leaf_time": 0.40406988145048733
+      }
+    },
+    "frame-packed": {
+      "before_inventory": {
+        "frames": 30,
+        "callbacks_per_frame": [
+          2
+        ],
+        "median_per_frame": {
+          "leaves": 486.0,
+          "total_us": 168741.5,
+          "entry_us": 407.0,
+          "state_enter_us": 8438.5,
+          "route_us": 6090.0,
+          "geometry_us": 2682.5,
+          "bindings_us": 32169.5,
+          "raster_us": 2507.5,
+          "lighting_us": 38474.5,
+          "view_us": 8685.5,
+          "indices_us": 4824.5,
+          "draw_prepare_us": 10441.0,
+          "sink_emit_us": 48933.0,
+          "state_exit_us": 6095.5
+        },
+        "binding_lighting_share_of_leaf_time": 0.4147232517295881
+      },
+      "inventory_open": {
+        "frames": 27,
+        "callbacks_per_frame": [
+          2
+        ],
+        "median_per_frame": {
+          "leaves": 486,
+          "total_us": 178507,
+          "entry_us": 407,
+          "state_enter_us": 8677,
+          "route_us": 6158,
+          "geometry_us": 2878,
+          "bindings_us": 34071,
+          "raster_us": 2634,
+          "lighting_us": 39231,
+          "view_us": 8999,
+          "indices_us": 4954,
+          "draw_prepare_us": 10823,
+          "sink_emit_us": 50120,
+          "state_exit_us": 6467
+        },
+        "binding_lighting_share_of_leaf_time": 0.4147230666440054
+      },
+      "after_inventory": {
+        "frames": 181,
+        "callbacks_per_frame": [
+          2
+        ],
+        "median_per_frame": {
+          "leaves": 492,
+          "total_us": 172123,
+          "entry_us": 411,
+          "state_enter_us": 8446,
+          "route_us": 6052,
+          "geometry_us": 2810,
+          "bindings_us": 33144,
+          "raster_us": 2582,
+          "lighting_us": 38843,
+          "view_us": 8790,
+          "indices_us": 4975,
+          "draw_prepare_us": 10595,
+          "sink_emit_us": 48279,
+          "state_exit_us": 6141
+        },
+        "binding_lighting_share_of_leaf_time": 0.4199004928574869
+      }
+    }
+  },
+  "live_guest_reads": false,
+  "new_runtime": false,
+  "gpu_timing": false,
+  "interpretation": "Existing inclusive leaf phases; per-frame sums join stereo callbacks. No causal attribution to uniform lookups alone.",
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1407-candidate-mono-review-v1.json": "1f1bb46a1c6a157fc051d647e74a1cdcf1f41692444df1736c375e778f0d8ae6",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-candidate-mono-0001\\host-closure.json": "b4b090cd21dd44496abcf392508550fe4d61ddca37af6de758855101c2304f4a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-candidate-mono-0001\\TTY.log": "ead07a0cfd27755c1cc8073309234ac35339fa2a40a7e280ad95d625c3502575",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1407-candidate-frame-packed-review-v1.json": "31465be413bd0bcc8e84334e343cf5b45c02ac43442e1db8e6dff135853c5260",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-candidate-frame-packed-0001\\host-closure.json": "4ab04a3a88d85ddf9f586637f427875739a49b4110a6f780841456e011fe3413",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-candidate-frame-packed-0001\\TTY.log": "29d59d43514d88102e67589f90e212b22fb1a3d6ce21610a18403915482548be",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\review_menu_leaf_cost_wp1408.py": "a0391a9bcf695a5d810bab271923c5718e79e1fde5752db6a83066798c5002a3"
+  }
+}

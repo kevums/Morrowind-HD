@@ -1,0 +1,84 @@
+import hashlib
+import json
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+REPORT = ROOT / "reports/renderer/wp1070-lazy-native-cache.json"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+class Wp1070LazyNativeCacheContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.report = json.loads(REPORT.read_text(encoding="utf-8"))
+
+    def test_deque_result_is_rejected_without_completion_claim(self) -> None:
+        self.assertEqual(self.report["work_package"], "WP-1070")
+        self.assertFalse(self.report["passed"])
+        self.assertFalse(self.report["completion_claimed"])
+        self.assertFalse(self.report["decision"]["retain_deque_native_cache"])
+        self.assertTrue(self.report["decision"]["test_fixed_size_pages_next"])
+
+    def test_single_player_priority_and_tes3mp_boundary_are_preserved(self) -> None:
+        priority = self.report["priority"]
+        self.assertEqual(priority["active_product"], "base Morrowind single-player")
+        self.assertTrue(priority["tes3mp_specific_work_parked"])
+        self.assertTrue(priority["shared_engine_preserved"])
+
+    def test_capacity_and_content_were_not_reduced(self) -> None:
+        implementation = self.report["implementation"]
+        self.assertEqual(implementation["geometry_capacity"], 4096)
+        self.assertEqual(implementation["texture_capacity"], 2048)
+        self.assertFalse(implementation["capacity_reduced"])
+        self.assertFalse(implementation["world_content_suppressed"])
+
+    def test_stage_manifest_and_runtime_hashes_are_exact(self) -> None:
+        stage = self.report["stage"]
+        stage_root = ROOT / stage["path"]
+        self.assertEqual(sha256_file(stage_root / "result.json"), stage["result_sha256"])
+        self.assertEqual(
+            sha256_file(stage_root / "PAYLOAD-SHA256SUMS"),
+            stage["payload_manifest_sha256"],
+        )
+        for key in ("cold_runtime", "accepted_warm_negative_runtime"):
+            runtime = self.report[key]
+            evidence = ROOT / runtime["evidence"]
+            self.assertEqual(sha256_file(evidence / "result.json"), runtime["result_sha256"])
+            self.assertEqual(sha256_file(evidence / "TTY.log"), runtime["tty_sha256"])
+
+    def test_cold_gain_was_not_repeatable_warm(self) -> None:
+        cold = self.report["cold_runtime"]
+        warm = self.report["accepted_warm_negative_runtime"]
+        self.assertEqual(cold["office_available_delta_vs_wp1068_bytes"], 393_216)
+        self.assertEqual(warm["office_available_delta_vs_wp1068_bytes"], -655_360)
+        self.assertFalse(warm["runtime_memory_gate_passed"])
+
+    def test_warm_performance_passed_but_runtime_safety_failed(self) -> None:
+        warm = self.report["accepted_warm_negative_runtime"]
+        self.assertTrue(warm["performance_gate_passed"])
+        self.assertEqual(warm["std_bad_alloc_count"], 2)
+        self.assertEqual(warm["cell_enomem_lines"], 3)
+        self.assertEqual(warm["fatal_lines"], 2)
+
+    def test_office_exterior_product_and_hardware_gates_stay_open(self) -> None:
+        warm = self.report["accepted_warm_negative_runtime"]
+        self.assertFalse(warm["office_reached"])
+        self.assertFalse(warm["class_choice_reached"])
+        self.assertEqual(warm["exterior_activated"], 0)
+        self.assertFalse(warm["single_player_product_gate_passed"])
+        self.assertFalse(self.report["hardware"]["package_created"])
+        self.assertFalse(self.report["hardware"]["test_requested"])
+        self.assertFalse(self.report["hardware"]["physical_ps3_evidence"])
+
+
+if __name__ == "__main__":
+    unittest.main()

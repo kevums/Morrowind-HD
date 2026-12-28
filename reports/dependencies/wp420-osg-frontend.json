@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-420",
+  "tested_on": "2026-08-14",
+  "status": "host_ppu_and_rpcs3_minimal_osg_frontend_validated_full_component_and_engine_gates_open",
+  "openscenegraph": {
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db",
+    "archive_url": "https://github.com/openscenegraph/OpenSceneGraph/archive/a827840baf0786d72e11ac16d5338a4ee25779db.tar.gz",
+    "archive_bytes": 5783343,
+    "archive_sha256": "8f6897a3831464981796269c5536fe64ffb55842c4a159e1b441738e432b8994",
+    "archive_sha512": "a68a71bc1f549566c5bf675cd16541542e25feb2185539be2f040ad47ad504673f8c5d9ea53b63c30155f7703059a26b1b7669df4551ffd9ada3f859c24053d4",
+    "openmw_required_version_matched": true,
+    "openthreads_version": "3.3.1",
+    "license": "OSGPL-1.0 based on LGPL-2.1-only with wxWindows exception",
+    "license_bytes": 29956,
+    "license_sha256": "71a26c322ba253aea9c6d6982291ea86ddf3bf317bfe3eca0fdf49a9ebc8eb56"
+  },
+  "khronos_headers": {
+    "use": "compile-time GL types and prototypes only",
+    "runtime_opengl_linked": false,
+    "license": "MIT",
+    "glcorearb": {
+      "registry": "KhronosGroup/OpenGL-Registry",
+      "commit": "e8f7cd0e35ac8d6f5667a021ff83d04b1fec41ef",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Registry/e8f7cd0e35ac8d6f5667a021ff83d04b1fec41ef/api/GL/glcorearb.h",
+      "bytes": 434366,
+      "sha256": "65fae555a8b3b5709099837001e0c14228b3e45651e2d0fa2ad22649833921e1"
+    },
+    "khrplatform": {
+      "registry": "KhronosGroup/EGL-Registry",
+      "commit": "3d7796b3721d93976b6bfe536aa97bbc4bce8667",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/EGL-Registry/3d7796b3721d93976b6bfe536aa97bbc4bce8667/api/KHR/khrplatform.h",
+      "bytes": 11131,
+      "sha256": "7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83"
+    }
+  },
+  "target_build": {
+    "target": "powerpc64-ps3-elf",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "static": true,
+    "big_endian": true,
+    "optimization": "-O2 then Release -O3",
+    "cxx_standard": "gnu++20",
+    "function_and_data_sections": true,
+    "link_gc_sections": true,
+    "windowing_system": "None",
+    "opengl_profile": "GLCORE compile-time surface only",
+    "libraries": ["OpenThreads", "osg", "osgUtil"],
+    "disabled": [
+      "shared libraries",
+      "OSG plugins",
+      "OSG applications",
+      "examples",
+      "documentation",
+      "packages",
+      "deprecated serializers",
+      "runtime GL symbol loading",
+      "OpenGL rendering"
+    ],
+    "pthread_runtime": "WP-395 pinned pthread-embedded runtime",
+    "gthread_runtime": "WP-395 bounded libstdc++ supplement",
+    "native_render_device": "RSX"
+  },
+  "cell_overlay": {
+    "path": "overlays/openscenegraph-3.6.5/wp420-cell-osg-frontend.patch",
+    "bytes": 12510,
+    "sha256": "66936d9e9eef09d03c19b283df86a2f3723e48a9e7fff71fd5fd36649d7317e4",
+    "zero_fuzz_required": true,
+    "desktop_behavior_guarded": true,
+    "changes": [
+      "Generic Cell build selects no windowing system and pthread OpenThreads",
+      "GCC atomic builtins and sched_yield are selected without target try-run",
+      "pthread declarations retain C linkage and structured handles use pthread_equal",
+      "runtime GL symbol loading returns null on PSL1GHT",
+      "fragile singleton registries remain lazy on PSL1GHT",
+      "diagnostic-only iostream global initialization is avoided on PSL1GHT"
+    ]
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/OsgContract.cpp",
+      "bytes": 22309,
+      "sha256": "b6e0dec4d2642e6bcf79fa3c66c246cb5ef875803d393a007c20bbbe68ca0561"
+    },
+    "header": {
+      "path": "platform/ps3/deps/OsgContract.hpp",
+      "bytes": 1077,
+      "sha256": "fa9ababbdf1900d73c00cb7ebbd6e9674cad4e9cf6030d1fadffe59767f2af20"
+    },
+    "gl_shim_implementation": {
+      "path": "platform/ps3/deps/OsgFrontendGlShim.cpp",
+      "bytes": 4276,
+      "sha256": "52cba3dfbc60661bc074803c34e4c75211a60dd34042e3138f4805a5fef4a6ab"
+    },
+    "gl_shim_header": {
+      "path": "platform/ps3/deps/OsgFrontendGlShim.hpp",
+      "bytes": 128,
+      "sha256": "b7ab890ff582f696f47139dbe0bf7a428a1522e57225211639b76aa551840c2b"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "version_passed": true,
+    "scene_graph_passed": true,
+    "transformed_bounds_q3": [1000, 1000, -6000, 3000, 5000, -4000],
+    "culling_passed": true,
+    "visible_bounds": 1,
+    "culled_bounds": 1,
+    "render_order_passed": true,
+    "ordered_leaves": 3,
+    "frontend_only_passed": true,
+    "gl_calls": 0,
+    "workers_started": 3,
+    "workers_joined": 3,
+    "unique_thread_ids": 3,
+    "mutex_condition_passed": true,
+    "barrier_passed": true,
+    "atomic_passed": true,
+    "api_errors": 0,
+    "semantic_hash_host": "2f95093b69e2ce68",
+    "semantic_hash_ppu": "2f95093b69e2ce68"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_openthreads": {"bytes": 76480, "sha256": "2e555e16ca758859483f29b9118438629bd894c677fcdfa2d97cced0e69e3937"},
+    "host_osg": {"bytes": 11557504, "sha256": "83baf56e192d59024c7730d6597703f74af51a0fd57bb1476d064598e19c949f"},
+    "host_osgutil": {"bytes": 5540120, "sha256": "15efd8ce716a5fed4d4476597dee100f8ce0f111d2309199051b3abd72b6fa0b"},
+    "host_contract": {"bytes": 2956896, "sha256": "a3ad01954504c400bedbe2008d64dbb28c60da86a0fb9f06e65cb6730f8d7176"},
+    "ppu_openthreads": {"bytes": 82344, "sha256": "d7870ae221b5907cf658cc47e88836dd76e89c0b8c0e682478f5b01d193211e6"},
+    "ppu_osg": {"bytes": 12968486, "sha256": "905a995a179e728cb6a09caedc19f1cb2cf9d2ec66b657af2dc9e5372559d10a"},
+    "ppu_osgutil": {"bytes": 6119554, "sha256": "7ab2fdef0e4dc34fbe44206382d78e5af18f0e78409c6d36985c817536170cca"},
+    "ppu_contract_elf": {
+      "bytes": 12276392,
+      "sha256": "689e6d6c98ab95b20d0bedc51a37c3b623e27d6c0bb8315d5a660134728d8ea9",
+      "text_bytes": 2346527,
+      "data_bytes": 108952,
+      "bss_bytes": 280088,
+      "total_size_bytes": 2735567
+    },
+    "packaged_linked_elf": {"bytes": 2629144, "sha256": "b311dcf2aada99fa8ebebdcc36c9f681998f545d70ff6881b1e3d08ee5a3eb87"},
+    "eboot": {"bytes": 910752, "sha256": "7cda5ed2377e3459f6df510265508c756672556e13c09e9fdfb213a2fdfb7350"}
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 30,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "accepted_evidence_directory_ignored": "reports/runtime/wp420-rpcs3-20260814-201652",
+    "tty": {"bytes": 356, "sha256": "7a36c72820c2f6284ead90b49650aa4614e6606a951dd3066b03bb3bb6a6f00d"},
+    "log": {"bytes": 316635, "sha256": "c85dc5825729d6bd0ce953e7569e67a9655b0582a0188b1d2abc0e6838489382"},
+    "result": {"bytes": 340, "sha256": "dcbbef1bcb7474c179ce3ead730c4f7da4be5884fe37ed504791b6e3988ce591"},
+    "guest_result": {"bytes": 326, "sha256": "5f6775f725de5fa62b16cc0ee370aa960f731808043f08aa99756c03f2fbda0f"},
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp420-rpcs3-20260814-201628",
+      "reports/runtime/wp420-rpcs3-20260814-201647",
+      "reports/runtime/wp420-rpcs3-20260814-201650",
+      "reports/runtime/wp420-rpcs3-20260814-201652"
+    ],
+    "cold_cache_join_outlier": {
+      "evidence_directory_ignored": "reports/runtime/wp420-rpcs3-20260814-201314",
+      "condition_completed": true,
+      "guest_workers_exited": 3,
+      "stalled_operation": "one emulator-side pthread_join",
+      "same_eboot_passed_without_rebuild": true
+    }
+  },
+  "regression": {
+    "host_release_ctest": "15/15 passed",
+    "host_asan_ubsan_ctest": "15/15 passed",
+    "osg_contract_included": true
+  },
+  "decision": {
+    "minimal_osg_frontend_passed": true,
+    "openthreads_runtime_passed": true,
+    "native_rsx_boundary_passed": true,
+    "all_openmw_osg_components_passed": false,
+    "full_engine_link_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "WP-425 cross-build the remaining exact OpenMW OSG component surface and continue the real Cell configure"
+  },
+  "reproduction": [
+    "scripts/test-osg-wp420.sh",
+    "scripts/package-osg-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind osg"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "complete OpenMW OSG component set",
+    "OSG plugin or VFS asset loading",
+    "MyGUI integration",
+    "full OpenMW link",
+    "physical-console thread timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

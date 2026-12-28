@@ -1,0 +1,29 @@
+--- a/MyGUIEngine/src/MyGUI_RenderItem.cpp
++++ b/MyGUIEngine/src/MyGUI_RenderItem.cpp
+@@ -38,6 +38,11 @@
+ 		if (mOutOfDate || _update)
+ 		{
+ 			mCountVertex = 0;
++#if defined(__PPU__) || defined(__PSL1GHT__)
++            // A hidden batch may have released its vertex allocation. Restore
++            // the capacity only when MyGUI invalidates and rebuilds the batch.
++            mVertexBuffer->setVertexCount(mNeedVertexCount);
++#endif
+ 			Vertex* buffer = mVertexBuffer->lock();
+ 			if (buffer != nullptr)
+ 			{
+@@ -58,6 +63,14 @@
+ 
+ 			mOutOfDate = false;
+ 		}
++
++#if defined(__PPU__) || defined(__PSL1GHT__)
++        // Invisible widgets remain attached to RenderItem. Retaining capacity
++        // for them keeps every closed menu's geometry in Cell memory. Visibility
++        // changes mark the item dirty, and the next rebuild restores capacity.
++        if (mCountVertex == 0)
++            mVertexBuffer->setVertexCount(0);
++#endif
+ 
+ 		// хоть с 0 не выводиться батч, но все равно не будем дергать стейт и операцию
+ 		if (0 != mCountVertex)

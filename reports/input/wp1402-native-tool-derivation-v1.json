@@ -1,0 +1,290 @@
+{
+  "work_package": "WP-1402",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "tools/control_menu_focus_wp1400.py",
+      "source_sha256": "0ca331e53bc4e482c0915339d9b17fe3266d6a3a8d59357916944ca3625c04e0",
+      "output": "tools/control_cell_load_trace_wp1402.py",
+      "output_sha256": "c717fb72ad0bb925a946672612334efe6f733be4676603ae11b6892cd30fcffe",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 6
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 1
+        },
+        {
+          "old": "native menu consumer before changing focus selection",
+          "new": "native scene consumer before adding loader diagnostics",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/compile_menu_focus_wp1400.py",
+      "source_sha256": "7e75cb9db7a6c6a9d03168325e6e8e85849f67d009cc14846dde9ba720699a90",
+      "output": "tools/compile_cell_load_trace_wp1402.py",
+      "output_sha256": "bf625af73927c90d2fec4190669f0292f9df18d08e3b963f63588dc284a16cdb",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 9
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 4
+        },
+        {
+          "old": "actual_controller_handler_tested",
+          "new": "actual_trace_writer_tested",
+          "count": 1
+        },
+        {
+          "old": "control_restored_focus_mismatch_reproduced",
+          "new": "original_operations_retained",
+          "count": 1
+        },
+        {
+          "old": "candidate_restored_focus_navigation_correct",
+          "new": "bounded_first_interior_trace",
+          "count": 1
+        },
+        {
+          "old": "Compile the menu focus correction",
+          "new": "Compile bounded cell-load diagnostics",
+          "count": 1
+        },
+        {
+          "old": "    units=copy.deepcopy(base['units'])",
+          "new": "    helper=watch(m['helper'],m['helper_sha256'])\n    watch(m['retained_helper'],m['helper_sha256'])\n    units=copy.deepcopy(base['units'])",
+          "count": 1
+        },
+        {
+          "old": "            assert deps==set(previous), 'Menu focus must not change the dependency set'",
+          "new": "            assert set(previous)<=deps, 'No retained dependency may disappear'\n            assert str(helper) in deps",
+          "count": 1
+        },
+        {
+          "old": "                elif p in previous: assert h==previous[p],p",
+          "new": "                elif p in previous: assert h==previous[p],p\n                else:\n                    assert p==str(helper) or p.startswith('/home/kevums/.local/ps3dev-'),p\n                    watch(p,h)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/build_menu_focus_wp1400.py",
+      "source_sha256": "edcf505804c631e9bbc1e2ef94b69199b10c01104da14b4e915f86bf3c833f8c",
+      "output": "tools/build_cell_load_trace_wp1402.py",
+      "output_sha256": "2aaaecfc96f0c83459676319235c2380d68c7e96557dae2cba3d0ad12a9e373a",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 5
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "Link the menu focus correction while retaining the shipped v2.47 image.",
+          "new": "Link cell-load diagnostics while retaining the shipped WP1400 image.",
+          "count": 1
+        },
+        {
+          "old": "    report.update(png14_host_result=str(version_path)",
+          "new": "    helper=watch(manifest['retained_helper'],manifest['helper_sha256'])\n    report['retained_root_controls'][manifest['helper']]=dict(path=str(helper),sha256=digest(helper))\n    report.update(png14_host_result=str(version_path)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_menu_focus_wp1400.py",
+      "source_sha256": "2a3464489a0982a1fbe332efb4b6d77132a6f03c294ce242550ae021af747110",
+      "output": "tools/audit_cell_load_trace_wp1402.py",
+      "output_sha256": "9a29be8aad1756ea6b7ebf51a622b3f6165bc9202fd4b6159292a8a98fa1b72f",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 12
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 4
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 3
+        },
+        {
+          "old": "actual_controller_handler_tested",
+          "new": "actual_trace_writer_tested",
+          "count": 1
+        },
+        {
+          "old": "control_restored_focus_mismatch_reproduced",
+          "new": "original_operations_retained",
+          "count": 1
+        },
+        {
+          "old": "candidate_restored_focus_navigation_correct",
+          "new": "bounded_first_interior_trace",
+          "count": 1
+        },
+        {
+          "old": "Audit the menu focus consumer",
+          "new": "Audit the cell-load diagnostic consumer",
+          "count": 1
+        },
+        {
+          "old": "    expected_root=dict(base['retained_root_controls'])",
+          "new": "    expected_root=dict(base['retained_root_controls'])\n    helper=watch(m['retained_helper'],m['helper_sha256'])\n    watch(m['helper'],m['helper_sha256'])\n    expected_root[m['helper']]=dict(path=str(helper),sha256=digest(helper))",
+          "count": 1
+        },
+        {
+          "old": "        assert set(a)==set(b), 'Menu focus must not change the dependency set'",
+          "new": "        assert set(a)<=set(b) and m['helper'] in b\n        assert all(p==m['helper'] or p.startswith('/home/kevums/.local/ps3dev-') for p in set(b)-set(a))",
+          "count": 1
+        },
+        {
+          "old": "actual_controller_handler_host_tested=True",
+          "new": "actual_trace_writer_host_tested=True",
+          "count": 1
+        },
+        {
+          "old": "restored_focus_navigation_correct=True",
+          "new": "bounded_cell_load_diagnostics=True",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-menu-focus-wp1400.sh",
+      "source_sha256": "12561a660ee002f98693e945ed8e0ef767dd548cbda4ccee7921723f62d78116",
+      "output": "scripts/link-cell-load-trace-wp1402.sh",
+      "output_sha256": "a920bdff71a2711d7085894b3c6de9cf3362fc042554fdde6f9748e5e53a72b0",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 8
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-menu-focus-wp1400.sh",
+      "source_sha256": "7f32478038c0d3e8e3cc84ccbe77dcbf4f9e234a8c7430a2e55f5dae35df3de7",
+      "output": "scripts/isolate-cell-load-trace-wp1402.sh",
+      "output_sha256": "d2cc4424c89f46c1ba7ec4f7da1b24c29da273584a6d718325ca74c05cc929bb",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 3
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/isolate_menu_focus_wp1400.py",
+      "source_sha256": "9a0875c726f772284453bc302fa92384e4753c6ce82ad12cc95cead20c727cc0",
+      "output": "tools/isolate_cell_load_trace_wp1402.py",
+      "output_sha256": "14bf711465df7f4378bff9120d43427e0ce48f8b00a36e66d4e613cb5afbe1bf",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 10
+        },
+        {
+          "old": "menu_focus",
+          "new": "cell_load_trace",
+          "count": 1
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 3
+        },
+        {
+          "old": "'w1375_new_game_trace'):",
+          "new": "'w1375_new_game_trace','w1402_cell_load_trace'):",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_menu_focus_isolation_wp1400.py",
+      "source_sha256": "b5163a46b6893d193c7c456459fcb21aed46bdf88f0928b0427f2ed83df80c28",
+      "output": "tools/verify_cell_load_trace_isolation_wp1402.py",
+      "output_sha256": "b26105e53eea7c3736b3bdf621e40376ea9d9be9ace040eeb6f945e23e33c95b",
+      "changes": [
+        {
+          "old": "1400",
+          "new": "1402",
+          "count": 9
+        },
+        {
+          "old": "menu-focus",
+          "new": "cell-load-trace",
+          "count": 3
+        },
+        {
+          "old": "MENU_FOCUS",
+          "new": "CELL_LOAD_TRACE",
+          "count": 1
+        },
+        {
+          "old": "MENU-FOCUS",
+          "new": "CELL-LOAD-TRACE",
+          "count": 1
+        },
+        {
+          "old": "'openmw_ps3_w1375_new_game_trace.txt'):",
+          "new": "'openmw_ps3_w1375_new_game_trace.txt', 'openmw_ps3_w1402_cell_load_trace.txt'):",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

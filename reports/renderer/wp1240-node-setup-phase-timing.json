@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1240-NODE-SETUP-PHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "scope": "Split the remaining PS3 distant-model OSG node setup cost without changing rendering policy.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "runtime_evidence": {
+    "path": "reports/runtime/wp1240-node-setup-phase-timing-rpcs3-0001",
+    "nif_microseconds": 128868,
+    "osg_microseconds": 135930,
+    "image_manager_microseconds": 53907,
+    "graph_microseconds": 82023,
+    "resource_chain_microseconds": 264798,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0,
+    "correctness_passed": true
+  },
+  "osg_conversion_phases_microseconds": {
+    "loader": 135562,
+    "property_including_image": 74893,
+    "geometry": 32945,
+    "controller": 492,
+    "finalize": 731
+  },
+  "node_setup_microseconds": {
+    "create": 2676,
+    "metadata": 10836,
+    "extra_scan": 610,
+    "policy": 285,
+    "updater_allocation": 1369,
+    "special_node": 260,
+    "child_dispatch": 1496,
+    "root_dispatch": 1333,
+    "tail": 221,
+    "total": 19086
+  },
+  "population": {
+    "models": 42,
+    "nodes": 376,
+    "geometries": 184,
+    "properties": 438,
+    "plain_groups": 42,
+    "matrix_transforms": 334,
+    "extra_records": 14,
+    "updaters": 376,
+    "special_nodes": 0,
+    "child_dispatches": 334
+  },
+  "finding": "Node metadata is the largest node-setup slice at 10836 microseconds, 56.8 percent of the measured 19086-microsecond node-setup total.",
+  "next_step": "Split node metadata into billboard, name, parent-link, root-assignment, and record-index operations.",
+  "identity": {
+    "raw_elf_sha256": "842acc052c493991f78f2ebf74c75d2f79fbc4a2517e6683350ff9fbea8f5aad",
+    "linked_elf_sha256": "3c6786bc764f53a17c2e30d40b87b869fa05d44e4b1e7d378989f914e13061de",
+    "eboot_sha256": "da35a68fd90709b7a1cc501d93813b2a48110652de50842c9f3e9016e270a441",
+    "stage_manifest_sha256": "8ea308bb76dc8c603acc7d2cb340d324da70b4fd6b3c802efcfcd71bbd91dc38",
+    "opd_size_hex": "280d28"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings rank code paths; they do not establish physical-PS3 frame time or frame-packed performance.",
+  "timing_overlay_retained_in_active_source": false,
+  "production_baseline_changed": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

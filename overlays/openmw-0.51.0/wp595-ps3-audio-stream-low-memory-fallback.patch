@@ -1,0 +1,32 @@
+diff --git a/apps/openmw/mwsound/openaloutput.cpp b/apps/openmw/mwsound/openaloutput.cpp
+--- a/apps/openmw/mwsound/openaloutput.cpp
++++ b/apps/openmw/mwsound/openaloutput.cpp
+@@ -3,8 +3,10 @@
+ #include <atomic>
+ #include <chrono>
+ #include <condition_variable>
++#include <cstdio>
+ #include <cstring>
+ #include <memory>
++#include <new>
+ #include <string_view>
+ #include <thread>
+ #include <vector>
+@@ -588,6 +590,17 @@ namespace MWSound
+                 }
+             }
+         }
++        catch (const std::bad_alloc&)
++        {
++#ifdef __PSL1GHT__
++            // Formatting a dynamic Log message can throw again when Cell main
++            // memory is exhausted. Stop only this stream via an allocation-free path.
++            std::fputs("OpenMW PS3: stopping audio stream after allocation failure\n", stderr);
++            mIsFinished = true;
++#else
++            throw;
++#endif
++        }
+         catch (const std::exception& e)
+         {
+             Log(Debug::Error) << "Error updating stream \"" << mDecoder->getName() << "\": " << e.what();

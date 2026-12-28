@@ -1,0 +1,64 @@
+diff --git a/components/nif/nifstream.hpp b/components/nif/nifstream.hpp
+index 350e6ad..2db1bea 100644
+--- a/components/nif/nifstream.hpp
++++ b/components/nif/nifstream.hpp
+@@ -79,7 +79,21 @@ namespace Nif
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
++#if defined(__PSL1GHT__)
++        const std::streamsize ps3RequestedBytes
++            = static_cast<std::streamsize>(numInstances * sizeof(T));
++        std::streamsize ps3ReadBytes = 0;
++        if (pIStream->good())
++        {
++            std::streambuf* ps3Buffer = pIStream->rdbuf();
++            if (ps3Buffer != nullptr)
++                ps3ReadBytes = ps3Buffer->sgetn(reinterpret_cast<char*>(dest), ps3RequestedBytes);
++        }
++        if (ps3ReadBytes != ps3RequestedBytes)
++            pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++#else
+         pIStream->read((char*)dest, numInstances * sizeof(T));
++#endif
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
+@@ -111,7 +125,21 @@ namespace Nif
+                 ps3BeforeStream = std::chrono::steady_clock::now();
+         }
+ #endif
++#if defined(__PSL1GHT__)
++        const std::streamsize ps3RequestedBytes
++            = static_cast<std::streamsize>(numInstances * sizeof(T));
++        std::streamsize ps3ReadBytes = 0;
++        if (pIStream->good())
++        {
++            std::streambuf* ps3Buffer = pIStream->rdbuf();
++            if (ps3Buffer != nullptr)
++                ps3ReadBytes = ps3Buffer->sgetn(reinterpret_cast<char*>(dest), ps3RequestedBytes);
++        }
++        if (ps3ReadBytes != ps3RequestedBytes)
++            pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++#else
+         pIStream->read((char*)dest, numInstances * sizeof(T));
++#endif
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+index 4d4dcaf..d4af1c5 100644
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1000,6 +1000,11 @@ namespace Resource
+                         static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferStreamUs[ps3BufferIndex]),
+                         static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferEndianUs[ps3BufferIndex]),
+                         static_cast<unsigned long long>(ps3BufferResidualUs));
++                    std::printf(
++                        "OPENMW_PS3_WP1260_NIF_DIRECT_READ schema=1 sample=%u tag=%s calls=%u bytes=%llu\n",
++                        ps3DistantSample, ps3BufferNames[ps3BufferIndex],
++                        ps3NifTiming.mReader.mBufferReadCalls[ps3BufferIndex],
++                        static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferReadBytes[ps3BufferIndex]));
+                 }
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs

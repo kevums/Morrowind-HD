@@ -1,0 +1,151 @@
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -16,6 +16,10 @@
+ #include <MyGUI_LanguageManager.h>
+ #include <MyGUI_LayerManager.h>
+ #include <MyGUI_PointerManager.h>
++#if defined(__PSL1GHT__)
++#include <MyGUI_ComboBox.h>
++#include <platform/ps3/renderer/NativeUiCursorImage.hpp>
++#endif
+ #include <MyGUI_UString.h>
+ 
+ // For BT_NO_PROFILE
+@@ -1411,6 +1415,9 @@
+     void WindowManager::onCursorChange(std::string_view name)
+     {
+         mCursorManager->cursorChanged(name);
++#if defined(__PSL1GHT__)
++        OpenMWPS3::Renderer::selectNativeUiCursorImage(name);
++#endif
+     }
+ 
+     void WindowManager::pushGuiMode(GuiMode mode)
+@@ -1915,6 +1922,25 @@
+                 capturesInput = widget->castType<MyGUI::EditBox>(false);
+         }
+ 
++#if defined(__PSL1GHT__)
++        // ComboBox derives from EditBox, including list-only option selectors.
++        // Check ancestors too: skins may put keyboard focus on a child edit.
++        if (capturesInput)
++        {
++            for (MyGUI::Widget* current = widget; current; current = current->getParent())
++            {
++                if (!current->getEnabled() || !current->getVisible())
++                    capturesInput = false;
++                if (auto* edit = current->castType<MyGUI::EditBox>(false))
++                    if (edit->getEditReadOnly())
++                        capturesInput = false;
++                if (auto* combo = current->castType<MyGUI::ComboBox>(false))
++                    if (combo->getComboModeDrop())
++                        capturesInput = false;
++            }
++        }
++#endif
++
+         // The SDL_IsTextInputActive() check helps to avoid duplicate calls in SDL2.
+         // This may no longer be required when switching to SDL3 where the function
+         // has also been renamed to SDL_TextInputActive() and returns bool instead
+@@ -2490,6 +2516,22 @@
+ 
+             if (image.valid())
+             {
++#if defined(__PSL1GHT__)
++                const auto size = imgSetPointer->getSize();
++                const auto hotspot = imgSetPointer->getHotSpot();
++                OpenMWPS3::Renderer::registerNativeUiCursorImage(
++                    imgSetPointer->getResourceName(), size.width, size.height,
++                    hotspot.left, hotspot.top, imgSetPointer->getRotation(), image->s(), image->t(),
++                    [&image](int x, int y) {
++                        const auto color = image->getColor(x, y);
++                        const auto byte = [](float value) {
++                            return static_cast<std::uint32_t>(std::clamp(value, 0.f, 1.f) * 255.f + 0.5f);
++                        };
++                        return (byte(color.a()) << 24) | (byte(color.r()) << 16)
++                            | (byte(color.g()) << 8) | byte(color.b());
++                    });
++                continue; // The PS3 cursor is drawn by the native UI bridge.
++#endif
+                 // everything looks good, send it to the cursor manager
+                 const Uint8 hotspotX = static_cast<Uint8>(imgSetPointer->getHotSpot().left);
+                 const Uint8 hotspotY = static_cast<Uint8>(imgSetPointer->getHotSpot().top);
+--- a/apps/openmw/mwgui/loadingscreen.cpp
++++ b/apps/openmw/mwgui/loadingscreen.cpp
+@@ -16,6 +16,9 @@
+ #include <components/misc/rng.hpp>
+ #include <components/myguiplatform/myguitexture.hpp>
+ #include <components/resource/resourcesystem.hpp>
++#if defined(__PSL1GHT__)
++#include <components/resource/imagemanager.hpp>
++#endif
+ #include <components/settings/values.hpp>
+ #include <components/vfs/manager.hpp>
+ #include <components/vfs/recursivedirectoryiterator.hpp>
+@@ -162,11 +165,18 @@
+ 
+         setVisible(true);
+ 
++#if defined(__PSL1GHT__)
++        // Native RSX UI does not consume OSG framebuffer-copy textures.
++        // Use the owned splash artwork for area transitions as well as startup.
++        mShowWallpaper = true;
++#else
+         mShowWallpaper = MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
++#endif
+ 
+         if (mShowWallpaper)
+         {
+             changeWallpaper();
++            mLastWallpaperChangeTime = mTimer.time_m();
+         }
+ 
+         MWBase::Environment::get().getWindowManager()->pushGuiMode(mShowWallpaper ? GM_LoadingWallpaper : GM_Loading);
+@@ -215,7 +225,27 @@
+             // we can't do this by default, because the Morrowind splash screens are 1024x1024, but should be displayed
+             // as 4:3
+             mSplashImage->setVisible(true);
++#if defined(__PSL1GHT__)
++            // Use a short-lived image manager and one owned texture. Rotating
++            // wallpapers must not accumulate in the world or MyGUI caches.
++            Resource::ImageManager images(mResourceSystem->getVFS(), 0.0);
++            auto image = images.getImage(VFS::Path::Normalized(randomSplash));
++            if (!mTexture)
++            {
++                mTexture = new osg::Texture2D(image);
++                mTexture->setTextureSize(image->s(), image->t());
++                mTexture->setFilter(osg::Texture::MIN_FILTER, osg::Texture::LINEAR);
++                mTexture->setFilter(osg::Texture::MAG_FILTER, osg::Texture::LINEAR);
++                mTexture->setWrap(osg::Texture::WRAP_S, osg::Texture::CLAMP_TO_EDGE);
++                mTexture->setWrap(osg::Texture::WRAP_T, osg::Texture::CLAMP_TO_EDGE);
++                mGuiTexture = std::make_unique<MyGUIPlatform::OSGTexture>(mTexture);
++            }
++            else
++                mTexture->setImage(image);
++            mSplashImage->setBackgroundTexture(mGuiTexture.get(), true, Settings::gui().mStretchMenuBackground);
++#else
+             mSplashImage->setBackgroundImage(randomSplash, true, Settings::gui().mStretchMenuBackground);
++#endif
+         }
+         mSceneImage->setBackgroundImage({});
+         mSceneImage->setVisible(false);
+--- a/apps/openmw/mwgui/backgroundimage.hpp
++++ b/apps/openmw/mwgui/backgroundimage.hpp
+@@ -26,6 +26,17 @@
+          */
+         void setBackgroundImage(const std::string& image, bool fixedRatio = true, bool stretch = true);
+ 
++        // An owned texture lets loading screens replace artwork without
++        // retaining every wallpaper in MyGUI's named-texture cache.
++        void setBackgroundTexture(MyGUI::ITexture* texture, bool fixedRatio, bool stretch)
++        {
++            setBackgroundImage({}, fixedRatio, stretch);
++            if (mChild)
++                mChild->setRenderItemTexture(texture);
++            else
++                setRenderItemTexture(texture);
++        }
++
+         void setSize(const MyGUI::IntSize& value) override;
+         void setCoord(const MyGUI::IntCoord& value) override;
+ 

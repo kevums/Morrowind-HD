@@ -1,0 +1,14 @@
+sampler2D diffuseMap;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float alphaPassthrough : TEXCOORD1,
+    float shadowDepth : TEXCOORD2,
+    out float4 color : COLOR0)
+{
+    float sampledAlpha = tex2D(diffuseMap, diffuseMapUV).a;
+    float alpha = sampledAlpha * alphaPassthrough;
+    float coverage = step(0.5, alpha);
+    float encodedDepth = lerp(1.0, shadowDepth, coverage);
+    color = float4(encodedDepth, encodedDepth, encodedDepth, 1.0);
+}

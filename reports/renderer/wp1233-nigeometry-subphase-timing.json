@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1233-NIGEOMETRY-SUBPHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1233-nigeometry-subphase-timing-rpcs3-0001",
+  "samples": 42,
+  "geometry_corpus": {
+    "total": 184,
+    "morrowind_nigeometry": 184,
+    "bethesda_geometry": 0,
+    "distant_object_instances": 108,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0
+  },
+  "aggregate_us": {
+    "geometry": 41025,
+    "primitive_indices": 4439,
+    "vertex_normal_color_uv_arrays": 21046,
+    "drawable_properties": 8876,
+    "wrapper_and_attachment_residual": 6664
+  },
+  "geometry_share_percent": {
+    "primitive_indices": 10.82,
+    "vertex_normal_color_uv_arrays": 51.30,
+    "drawable_properties": 21.64,
+    "wrapper_and_attachment_residual": 16.24
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "geometries": 43,
+    "geometry_us": 10193,
+    "primitive_indices_us": 1358,
+    "vertex_normal_color_uv_arrays_us": 5438,
+    "drawable_properties_us": 1729,
+    "wrapper_and_attachment_residual_us": 1668,
+    "array_share_percent": 53.35
+  },
+  "gates": {
+    "subphase_accounting_passed": true,
+    "correctness_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "memory_floor_passed": true
+  },
+  "next_candidate": {
+    "name": "PS3 per-geometry duplicate UV-array sharing",
+    "rationale": "NiGeometry array construction is the dominant geometry subphase. When several texture stages bind the same UV set, construct one osg::Vec2Array and bind that immutable array to each stage instead of copying identical coordinates repeatedly.",
+    "quality_policy": "Preserve every texture-stage binding, UV-set selection, vertex coordinate, material, primitive, and model. Apply only on PSL1GHT and verify binding/allocation counts plus repeated RPCS3 timing."
+  },
+  "measurement_boundary": "Inner timers classify relative work within this run and add overhead; absolute WP1233 time is not compared with the clean WP1231 baseline.",
+  "identity": {
+    "raw_elf_sha256": "57a69f58089172ccae6f224646f4f39a7ce1ba9393d3c80b94ac00cbbb95dc87",
+    "linked_elf_sha256": "c2c9bbc9b2d9b831d52a026c5632f663d2cc5f51f0c3e44eacf3d75faf387497",
+    "eboot_sha256": "cc209a873ecce30829b1672eebfbec88c7a3c018f21598e7b7171a4e158543fc",
+    "stage_manifest_sha256": "1d59c3b9e5df25bc6cbe50bb227bc460aa6f2640aac8a67e7ed173fd8e649943",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "timing_overlays_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

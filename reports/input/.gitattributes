@@ -1,0 +1,31 @@
+# WP1423 receipts are emitted with LF; preserve those bytes on checkout.
+wp1423-*.log text eol=lf
+wp1423-*.out text eol=lf
+# WP1425 records include exact PowerShell and Python output hashes.
+wp1425-* -text whitespace=cr-at-eol
+# WP1426 records include exact PowerShell and Python output hashes.
+wp1426-* -text whitespace=cr-at-eol
+# WP1427 build and hardware records retain exact emitted bytes.
+wp1427-* -text whitespace=cr-at-eol
+# WP1428 build, comparison and package receipts retain their emitted bytes.
+wp1428-* -text whitespace=cr-at-eol
+# WP1429 preserves emitted hardware, runtime and package receipt bytes.
+wp1429-* -text whitespace=cr-at-eol
+# WP1430 preserves exact emitted hardware and build receipts.
+wp1430-* -text whitespace=cr-at-eol
+# WP1431/WP1432 build, hardware and closed runtime receipt bytes.
+wp1431-* -text whitespace=cr-at-eol
+wp1432-* -text whitespace=cr-at-eol
+wp1433-* -text whitespace=cr-at-eol
+wp1434-* -text whitespace=cr-at-eol
+wp1435-* -text whitespace=cr-at-eol
+wp1436-* -text whitespace=cr-at-eol
+
+# Combined UI and streaming delivery receipts.
+wp1437-* -text whitespace=cr-at-eol
+wp1438-* -text whitespace=cr-at-eol
+wp1439-* -text whitespace=cr-at-eol
+wp1440-* -text whitespace=cr-at-eol
+wp1441-* -text whitespace=cr-at-eol
+wp1442-* -text whitespace=cr-at-eol
+wp1443-* -text whitespace=cr-at-eol

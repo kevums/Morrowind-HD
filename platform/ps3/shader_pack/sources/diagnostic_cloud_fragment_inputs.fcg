@@ -1,0 +1,22 @@
+sampler2D diffuseMap;
+float4 diagnosticSelector;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float4 passColor : COLOR0,
+    float4 materialEmission : TEXCOORD1,
+    float4 fogColor : TEXCOORD2,
+    float2 skyParameters : TEXCOORD3,
+    out float4 color : COLOR0)
+{
+    float4 sampled = tex2D(diffuseMap, diffuseMapUV);
+    float3 productionRgb = lerp(
+        fogColor.xyz,
+        saturate(sampled.xyz * materialEmission.xyz),
+        passColor.a);
+    float3 encoded = diagnosticSelector.x * sampled.xyz
+        + diagnosticSelector.y * sampled.aaa
+        + diagnosticSelector.z * passColor.aaa
+        + diagnosticSelector.w * productionRgb;
+    color = float4(saturate(encoded), 1.0);
+}

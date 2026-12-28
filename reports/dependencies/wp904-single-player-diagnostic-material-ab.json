@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-904",
+  "status": "single_player_diagnostic_material_with_real_raster_has_zero_framebuffer_contribution_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": "055b205",
+  "completion_claimed": false,
+  "decision": "docs/adr/0096-isolate-single-player-world-material-in-rpcs3.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "single-player diagnostic material is explicitly separate from ordinary visibility",
+      "real geometry transforms projection and raster with diagnostic texture/material have controlled exact-zero RGB contribution",
+      "source texture material and lighting are not sufficient to explain the black single-player world"
+    ],
+    "remaining_gaps": [
+      "isolate single-player depth culling and alpha state with a full diagnostic raster override",
+      "produce nonzero ordinary single-player owner-world framebuffer evidence in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "diagnostic_inputs": {
+    "real_geometry": true,
+    "real_model_view": true,
+    "real_projection": true,
+    "resolved_raster_state": true,
+    "source_texture": false,
+    "diagnostic_white_texture": true,
+    "source_material": false,
+    "diagnostic_emissive_material": true,
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "architecture": {
+    "single_player_only": true,
+    "network_layer_used": false,
+    "ab_sentinel": "/app_home/openmw/wp903-single-player-world-ab.enabled",
+    "diagnostic_sentinel": "/app_home/openmw/wp904-single-player-world-diagnostic-material.enabled",
+    "stable_frames_required": 8,
+    "present_frame": "real-raster diagnostic-material single-player WorldLit submissions",
+    "absent_frame": "adjacent frame with every WorldLit draw suppressed"
+  },
+  "implementation": {
+    "world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 39810,
+      "sha256": "2820b5331fccf9025973d94fe9a432702e8ec755a7be739a57b243afe048e3fb"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-single-player-world-diagnostic-rpcs3-wp904.ps1",
+      "bytes": 7298,
+      "sha256": "d6d5a7de3044fcd0c7b781db7f7478ceaf16a605fb34b2bd33594d26d2da05f9"
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_single_player_world_diagnostic_rpcs3_wp904.py",
+      "bytes": 8476,
+      "sha256": "34bd7231b99bd9d07d5753951e19e7c8834b4a2b8b6c90d38905f597f87c023c"
+    },
+    "frame_verifier": {
+      "path": "tools/verify_single_player_world_diagnostic_frames_wp904.py",
+      "bytes": 2014,
+      "sha256": "e557357706f762f6bb9a390ec3f6a6ddfc549db90df033803a248cdcbb3a5e86",
+      "ordinary_visibility_forced_false": true,
+      "broad_framebuffer_changes_rejected": true
+    }
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984895336,
+      "sha256": "8876ec78fd613742bb4bc1191bebdbea3cdb281dfd2bb7916696962c2387ffa3"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp904-single-player-world-diagnostic-runtime/openmw-wp904-linked.elf",
+      "bytes": 56568584,
+      "sha256": "e608225c2f8c62fc47444c045717ed4dba1c53da3d6baea43db88c4d4f4399df"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp904-single-player-world-diagnostic-runtime/EBOOT.BIN",
+      "bytes": 18596848,
+      "sha256": "c74fe680cca5ba57e55a075114ff3a67f2b531aad2e877bc580c6cb5f263d819"
+    },
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp904-owned-goty-single-player-world-diagnostic-rpcs3",
+    "free_stage_files": 370,
+    "payload_manifest_sha256": "9736fcee48c9c87fbd9deba3387c01a434db05f35a64211fcf4bff92b8907167",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp904-owned-goty-single-player-world-diagnostic-rpcs3-0001",
+      "runner_exit_code": 1,
+      "runner_exit_expected": "the diagnostic isolation is decisive but did not produce visible pixels",
+      "elapsed_seconds": 334.911,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "SinglePlayer",
+      "single_player_skipped_network": true,
+      "wp904_infrastructure_passed": true,
+      "identity_stable": true,
+      "present_draws": 7,
+      "suppressed_draws": 7,
+      "diagnostic_draws": 7,
+      "diagnostic_raster_preserved_draws": 7,
+      "diagnostic_source_texture_preserved_draws": 0,
+      "diagnostic_material_preserved_draws": 0,
+      "diagnostic_texture_uploads": 1,
+      "diagnostic_controls_passed": true,
+      "first_sequence": 0,
+      "first_projection_hash": "11a107ac15cb05cb",
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "classification": "diagnostic_single_player_material_eliminated",
+      "framebuffer_difference": {
+        "width": 1280,
+        "height": 720,
+        "differing_pixels": 0,
+        "rgb_absolute_delta": 0,
+        "present_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "absent_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177"
+      },
+      "visible_with_diagnostic_single_player_material": false,
+      "ordinary_single_player_owner_world_visible": false,
+      "wp904_gate_passed": false,
+      "evidence_sha256": {
+        "TTY.log": "491c5f7f3b62d368e0250bea7ff80093e437f877a5ae136e914d49d80ff4267b",
+        "RPCS3.log": "f0004e5807cca288c663de98a5b0677dd37476b09df7627de966d565d49be272",
+        "result.json": "17b670487a2fc1f7fc324cebe708056d4de5fef22ce385661e45b7c77f612a1b",
+        "guest-single-player-world-diagnostic-material.txt": "39c725cd611f21b69b8073bb98bf5a379dfb0936b4d76313f24c4248f569e440",
+        "guest-single-player-world-ready.txt": "f7561ea89457575e97470c6662ab411f4837b129bfcbdd966865e32fa10e62e3",
+        "guest-single-player-world-suppressed.txt": "339b783b677225edc08979908090bc5a512b166e714ca0198a2a810471062dc9",
+        "guest-single-player-world-present.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "guest-single-player-world-absent.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "single-player-world-diagnostic-verification.json": "09ea1d79977ea6fbc5a2c6cdb96ab029c3ab580f9a55c7cc555687933327aeeb"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp904_python_tests_passed": 6,
+    "focused_wp900_through_wp904_python_tests_passed": 34,
+    "compiled_host_ctest_passed": 29,
+    "focused_osg_resource_lowering_test_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "git_diff_check_passed": true,
+    "full_cell_image_relinked": true,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "diagnostic single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-904 stage is distributable",
+    "the WP-904 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "repeat the stable single-player diagnostic-material A/B with diagnostic depth culling and alpha state",
+    "first_gate": "separate source raster/depth from real geometry transforms and projection",
+    "hardware_request": false
+  }
+}

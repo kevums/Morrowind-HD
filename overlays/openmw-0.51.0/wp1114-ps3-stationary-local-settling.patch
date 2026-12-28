@@ -1,0 +1,105 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -90,8 +90,9 @@ namespace MWWorld
+     constexpr float ps3ExteriorResidencyUpdateDistance = 256.0F;
+     constexpr float ps3ExteriorResidencyUpdateSeconds = 0.25F;
+     constexpr std::uint32_t ps3ExteriorActivationMemoryFloorBytes = 8u * 1024u * 1024u;
+-    constexpr unsigned int ps3ExteriorActivationsPerUpdate = 1;
++    constexpr unsigned int ps3ExteriorActivationsPerUpdate = 8;
+     constexpr unsigned int ps3PopulatedExteriorActivationsPerUpdate = 8;
++    constexpr unsigned int ps3ExteriorStationaryResidentTarget = 96;
+     constexpr unsigned int ps3WideSeydaNeenResidentTarget = 92;
+     constexpr float ps3WideSeydaNeenCaptureTriggerX = -9260.0F;
+ 
+@@ -729,6 +730,10 @@ namespace MWWorld
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++        const auto distanceSquared = [&](const Ptr& ptr) {
++            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
++            return offset.x() * offset.x() + offset.y() * offset.y();
++        };
+         if (mPs3ExteriorResidencyPositionInitialized)
+         {
+             const osg::Vec3f moved = position - mPs3ExteriorResidencyLastPosition;
+@@ -744,8 +749,40 @@ namespace MWWorld
+                     = ps3WideSeydaNeenReadbackEnabled()
+                     && position.x() <= ps3WideSeydaNeenCaptureTriggerX
+                     && residents < ps3WideSeydaNeenResidentTarget;
+-                if (!wideSeydaNeenSettling)
++                const float activationDistanceSquared
++                    = ps3ExteriorReferenceActivationRadius
++                    * ps3ExteriorReferenceActivationRadius;
++                const bool stationaryLocalCandidate = std::any_of(
++                    mPs3ExteriorReferences.begin(), mPs3ExteriorReferences.end(),
++                    [&](const Ps3ExteriorReferenceResidency& reference) {
++                        return !reference.mResident
++                            && mActiveCells.contains(reference.mCell)
++                            && !reference.mPtr.mRef->isDeleted()
++                            && reference.mPtr.getRefData().isEnabled()
++                            && distanceSquared(reference.mPtr)
++                                <= activationDistanceSquared;
++                    });
++                const bool stationaryLocalSettling
++                    = mPs3StationaryLocalSettlingArmed
++                    && residents < ps3ExteriorStationaryResidentTarget
++                    && stationaryLocalCandidate;
++                if (!wideSeydaNeenSettling && !stationaryLocalSettling)
+                     return;
++                if (stationaryLocalSettling)
++                {
++                    static bool stationaryLocalSettlingLogged = false;
++                    if (!stationaryLocalSettlingLogged)
++                    {
++                        stationaryLocalSettlingLogged = true;
++                        std::printf(
++                            "OPENMW_PS3_WP1114_STATIONARY_LOCAL_SETTLING "
++                            "schema=1 release_default=1 resident_target=96 "
++                            "activation_radius=2048 activation_budget=8 "
++                            "movement_gate_bypassed=1 memory_floor=8388608 "
++                            "post_chargen_resume=1\n");
++                        std::fflush(stdout);
++                    }
++                }
+             }
+         }
+         mPs3ExteriorResidencyElapsed = 0.0F;
+@@ -752,10 +789,6 @@ namespace MWWorld
+         mPs3ExteriorResidencyLastPosition = position;
+         mPs3ExteriorResidencyPositionInitialized = true;
+ 
+-        const auto distanceSquared = [&](const Ptr& ptr) {
+-            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
+-            return offset.x() * offset.x() + offset.y() * offset.y();
+-        };
+         const float retirementDistanceSquared = ps3ExteriorReferenceRetirementRadius
+             * ps3ExteriorReferenceRetirementRadius;
+         unsigned int retired = 0;
+@@ -920,6 +953,7 @@ namespace MWWorld
+         if (!suspended)
+         {
+             mPs3ChargenWorldSuspended = false;
++            mPs3StationaryLocalSettlingArmed = true;
+             mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
+             mPs3ExteriorResidencyPositionInitialized = false;
+         }
+@@ -1144,6 +1178,7 @@ namespace MWWorld
+         mPreloader->clear();
+ #if defined(__PSL1GHT__)
+         mPs3ChargenWorldSuspended = false;
++        mPs3StationaryLocalSettlingArmed = false;
+ #endif
+     }
+ 
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -116,6 +116,7 @@ namespace MWWorld
+         osg::Vec3f mPs3ExteriorResidencyLastPosition;
+         float mPs3ExteriorResidencyElapsed = 0.0F;
+         bool mPs3ChargenWorldSuspended = false;
++        bool mPs3StationaryLocalSettlingArmed = false;
+         bool mPs3ExteriorResidencyPositionInitialized = false;
+ #else
+         int mHalfGridSize = Constants::CellGridRadius;

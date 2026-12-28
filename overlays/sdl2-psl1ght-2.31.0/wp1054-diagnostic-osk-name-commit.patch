@@ -1,0 +1,61 @@
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -37,6 +37,8 @@
+ #include <sysutil/osk.h>
+ #include <sysutil/sysutil.h>
+ 
++#include <stdio.h>
++
+ #define PSL1GHT_OSK_TEXT_CAPACITY 256
+ #define PSL1GHT_OSK_UTF8_CAPACITY ((PSL1GHT_OSK_TEXT_CAPACITY * 4) + 1)
+ #define PSL1GHT_OSK_CONTAINER_BYTES (2 * 1024 * 1024)
+@@ -102,6 +104,19 @@ PSL1GHT_DestroyOskContainer(void)
+     }
+ }
+ 
++static SDL_bool
++PSL1GHT_WP1054DiagnosticNameCommitEnabled(void)
++{
++    FILE *sentinel = fopen(
++        "/app_home/openmw/wp1054-canonical-name-commit.enabled", "rb");
++
++    if (sentinel == NULL) {
++        return SDL_FALSE;
++    }
++    fclose(sentinel);
++    return SDL_TRUE;
++}
++
+ static size_t
+ PSL1GHT_OskTextToUtf8(char *destination, size_t capacity)
+ {
+@@ -146,6 +161,7 @@ static void
+ PSL1GHT_ReleaseOsk(void)
+ {
+     char text[PSL1GHT_OSK_UTF8_CAPACITY];
++    SDL_bool normalCommit = SDL_FALSE;
+ 
+     oskState.visible = SDL_FALSE;
+     oskState.active = SDL_FALSE;
+@@ -156,9 +172,20 @@ PSL1GHT_ReleaseOsk(void)
+     if (oskState.commit && oskState.output.res == OSK_OK &&
+         PSL1GHT_OskTextToUtf8(text, sizeof(text)) > 0) {
+         SDL_SendKeyboardText(text);
+         deprintf(1, "WP610_OSK_TEXT bytes=%u\n",
+             (unsigned int)SDL_strlen(text));
++        normalCommit = SDL_TRUE;
++    }
++    if (!normalCommit && PSL1GHT_WP1054DiagnosticNameCommitEnabled()) {
++        static const char diagnosticName[] = "Nerevar";
++
++        SDL_SendKeyboardText(diagnosticName);
++        SDL_SendKeyboardKey(SDL_PRESSED, SDL_SCANCODE_RETURN);
++        SDL_SendKeyboardKey(SDL_RELEASED, SDL_SCANCODE_RETURN);
++        deprintf(1, "OPENMW_PS3_WP1054_OSK_AUTOCOMMIT schema=1 "
++            "stage=queued bytes=%u source=diagnostic_sentinel\n",
++            (unsigned int)(sizeof(diagnosticName) - 1));
+     }
+     deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
+         "stage=reusable\n");
+     oskState.unloadRequested = SDL_FALSE;

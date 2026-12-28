@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1107",
+  "date": "2026-08-29",
+  "status": "depth_and_blend_ruled_out_as_sufficient_atmosphere_explanations",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "front_eligible_atmosphere_noop_with_depth_and_blend_disabled",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "source": {
+    "checkpoint": "7793ccb",
+    "production_renderer_checkpoint": "8ec219a",
+    "stage": "artifacts/diagnostics/wp1107-owned-base-morrowind-atmosphere-depth-blend-atlas-rpcs3-v1",
+    "stage_result_sha256": "ef090ac2c9199e33301b51921462f9bf48744f1a371d64a50640feac99601d4b",
+    "payload_manifest_sha256": "a4d080e6e43d21f452d831ec4ae6fa34ce5b56d79b9a44fe5627ba992d482600",
+    "stage_files": 388,
+    "raw_openmw_sha256": "e6bbf54c5417e7a02b3a916fdb9aae1ce9c53199e8ce4cce6ef69aff3c982407",
+    "linked_elf_sha256": "20c052bd7e4493bf0df6cfd878e48d2c704d87782b2a3de8dd1fbecedafebdc5",
+    "eboot_sha256": "7a2bb6a877f067add14f49d897a2ee887ec5aae448612c1148747dff47ad94c4",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1107-base-morrowind-atmosphere-depth-blend-atlas-rpcs3-0001",
+    "result_sha256": "03730deeecc313ac4e0038c48fceaf0b8b014ea469e76f8ebc477590661602bc",
+    "tty_sha256": "5de4f552566d2d3813160e0aa822018638bc375c8854343b01fa53c91451b3f7",
+    "formal_verification": "reports/runtime/wp1107-base-morrowind-atmosphere-depth-blend-atlas-rpcs3-0001/atmosphere-depth-blend-atlas-verification.json",
+    "formal_verification_sha256": "f8677a7754e02769f067d2617ac4e072cc744463dabd31162bd3a1bed4b8af52",
+    "formal_checks_passed": 5,
+    "formal_checks_total": 5,
+    "wp1061_gate_passed": true,
+    "wp1107_panorama_gate_passed": true,
+    "world_draws": 469,
+    "geometry_uploads": 217,
+    "simulation_fps_average": 34.91419607843137,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "timed_out": false
+  },
+  "atlas": {
+    "trace_sha256": "d4c368ebc77ffc0a124dd814b064f613512d783de81f630f9f5460b7061e4e39",
+    "same_packet": true,
+    "sky_pass": 0,
+    "front_winding": "clockwise",
+    "cull_mode": "back",
+    "depth_write": false,
+    "conditions": {
+      "lequal_blend_on": 0,
+      "lequal_blend_off": 0,
+      "depth_off_blend_on": 0,
+      "depth_off_blend_off": 0
+    },
+    "control_sha256": "463d10a98d0bcaf39541a5bcf6f1136b29879e9c07b806a0558613d43f4f5ef0",
+    "atlas_sha256": "463d10a98d0bcaf39541a5bcf6f1136b29879e9c07b806a0558613d43f4f5ef0",
+    "changed_pixels": 0,
+    "changed_rgb_bytes": 0
+  },
+  "panorama": {
+    "ppm_sha256": "8fc46c7f593571870e9bfa9e6110cf2770785d421cb280e363b4806a41cdcafb",
+    "png_sha256": "6ed8d98f6de969c041145de2e62ae8ceb0b635afc0bd23da0ee37541a0e43763",
+    "production_textured_land_visible": true,
+    "buildings_visible": true,
+    "dock_visible": true,
+    "npc_visible": true,
+    "atmosphere_background_visible": false,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "world_content_loader_failure": false,
+    "ordinary_depth_rejection_is_sufficient_explanation": false,
+    "alpha_blend_is_sufficient_explanation": false,
+    "production_repair_selected": false,
+    "next_work": "Use cull disabled plus production-versus-constant fragment bands to distinguish RSX cull/front-face behavior from the pass-0 shader path.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

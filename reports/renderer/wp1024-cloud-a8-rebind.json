@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1024",
+  "date": "2026-08-26",
+  "title": "Cloud A8 surface-rebind versus draw isolation",
+  "status": "accepted_rpcs3_rebind_noop_first_a8_draw_matches_standard_alpha_within_one_lsb",
+  "source_checkpoint": "88a06c8+WP1024",
+  "verification": "reports/runtime/wp1024-cloud-a8-rebind-rpcs3-0001/cloud-a8-rebind-verification.json",
+  "verification_sha256": "758eb5545cdfe54a54380d17bb6e25122a4c1caa5274522a01bfb95d41064e71",
+  "decision": "docs/adr/0203-accept-a8-source-alpha-blend-within-one-lsb.md",
+  "objective": "Capture same-storage A8 and X8 rebind-only states before draws, then isolate exact A8 production cloud draw effects.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1024-cloud-a8-rebind.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1024_cloud_a8_rebind.txt",
+    "release_default": false,
+    "same_packet": true,
+    "geometry": 65656,
+    "texture": 65631,
+    "vertices": 65,
+    "indices": 336,
+    "sequence": ["X8 pre", "A8 rebind only", "A8 first draw", "A8 repeat draw", "X8 rebind only"],
+    "draws_after_rebind": [0, 0, 1, 2, 2],
+    "changed_state": "surface color format only",
+    "same_storage": true,
+    "fragment_program": "sky_fpo",
+    "texture_binding": "source",
+    "blend": "ADD SRC_ALPHA ONE_MINUS_SRC_ALPHA",
+    "depth": "enabled LEQUAL writes disabled",
+    "cull": "back",
+    "scissor": "source",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "17/17 passed",
+    "focused_python_tests": "344/344 passed (WP971-WP1024 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "rpcs3_gate": "passed",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1024-cloud-a8-rebind-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "7cd1642a46fae203f3fe480deca1da30724265625960922f913d44f79843d06d",
+    "eboot_bytes": 18741296,
+    "eboot_sha256": "01705262ae9c033540b8605592dfde9d59bf71cdfbeda1b179b333f5ea821d92",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1024-owned-goty-cloud-a8-rebind-rpcs3-v1",
+    "result_sha256": "11b996413baddffb00d48b30d60e6adb1e0e39fa038a5fdc3e0fa612fc42b3fa",
+    "payload_manifest_sha256": "721565f8e4c399b5e195ba19db05766ebdce8d2381dc404a82287b2abc1b910f",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1024-cloud-a8-rebind-rpcs3-0001",
+    "elapsed_seconds": 367.484,
+    "result_sha256": "49ef9d367525a6aa9d3d8068ebf69464804036a116feafa4b503be9008266ed6",
+    "tty_sha256": "6028ac319d05a21443854b583bc8bfc13788b8bd346e191d111bc43ee652abdc",
+    "frame_sha256": "4e2281b03e7bd50d88d04de8bf94ec01123e3e63f485e64050e6379cec7daa66",
+    "marker_sha256": "5e9aac7ee84f175bee367dd016115843aa1c03baed0bf4f0a3526845b99fe76e",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11
+  },
+  "captures": {
+    "pre_sha256": "b1242818605129e7af2e2d609d97992095ba1736d89815e5e51fac311170f217",
+    "a8_rebind_only_sha256": "b1242818605129e7af2e2d609d97992095ba1736d89815e5e51fac311170f217",
+    "a8_first_draw_sha256": "4fa26b7446fef6e777f48fc637db59fff0f821ebc80c6780f75637312cf9a990",
+    "a8_repeat_draw_sha256": "edfb917c124120fe8511936548866f3bc2fe70bb924904b0dc6b225cc48187fe",
+    "x8_rebind_only_sha256": "edfb917c124120fe8511936548866f3bc2fe70bb924904b0dc6b225cc48187fe"
+  },
+  "pixel_results": {
+    "a8_rebind_from_pre": {"changed_pixels": 0, "bit_identical": true},
+    "a8_first_draw_from_rebind": {"changed_pixels": 330486, "difference_bounds": [0, 0, 1279, 273], "maximum_channel_delta": 38},
+    "a8_repeat_from_first": {"changed_pixels": 15899, "difference_bounds": [0, 0, 1279, 51], "maximum_channel_delta": 1, "delta_palette": {"-1,-1,-1": 14932, "0,-1,-1": 967}},
+    "x8_rebind_from_a8_repeat": {"changed_pixels": 0, "bit_identical": true}
+  },
+  "standard_alpha_reference": {
+    "source": "WP1022 directly captured production RGB and alpha over the bit-identical pre-frame",
+    "production_coverage_pixels": 385785,
+    "predicted_changed_pixels": 330662,
+    "actual_changed_pixels": 330486,
+    "changed_pixel_count_difference": 176,
+    "predicted_and_actual_bounds": [0, 0, 1279, 273],
+    "exact_pixels": 295437,
+    "mean_absolute_channel_error": 0.08963023445701622,
+    "maximum_absolute_channel_error": 1,
+    "validates_standard_alpha_blending_within_one_lsb": true
+  },
+  "finding": {
+    "a8_rebind_changes_rgb": false,
+    "first_a8_draw_causes_material_change": true,
+    "x8_rebind_changes_rgb": false,
+    "a8_source_alpha_blending_within_one_lsb": true,
+    "transition_vs_draw_attribution": "resolved_material_change_occurs_on_first_a8_draw",
+    "ordinary_a8_production_path_proved": false,
+    "production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1025",
+    "objective": "Run an ordinary main-display A8 production path without a diagnostic cloud draw, clear, or readback.",
+    "behavior_change": "release-disabled main-surface format candidate only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1024_hardware_package_created": false,
+    "wp1024_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

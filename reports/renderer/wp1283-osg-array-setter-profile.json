@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1283-OSG-ARRAY-SETTER-PROFILE",
+  "decision": "diagnostic_complete_osg_array_setters_account_for_most_measured_array_overhead_but_internal_subphase_profile_required_before_optimization",
+  "source_baseline": "WP-1282-CURRENT-NIGEOMETRY-RESIDUAL-PROFILE",
+  "runtime_evidence": "reports/runtime/wp1283-osg-array-setter-profile-rpcs3-0001",
+  "scope": "Measure the full OSG Geometry setter call for each vertex, normal, color, and texture-coordinate array in the current distant-object NiGeometry corpus without changing rendering, candidate selection, array contents, or ownership policy.",
+  "corpus": {
+    "samples": 42,
+    "ni_geometries": 184,
+    "bs_geometries": 0,
+    "valid_geometries": 184,
+    "primitive_sets": 184,
+    "arrays": 662,
+    "array_source_bytes": 529584,
+    "setters": 662,
+    "vertex_setters": 184,
+    "normal_setters": 184,
+    "color_setters": 110,
+    "uv_setters": 184,
+    "distant_object_instances": 108
+  },
+  "aggregate": {
+    "current_graph_us": 76506,
+    "geometry_us": 36990,
+    "geometry_share_of_graph_percent": 48.35,
+    "array_section_us": 19795,
+    "array_constructor_us": 4792,
+    "array_overhead_us": 15003,
+    "setter_us": 13534,
+    "control_us": 1469,
+    "setter_share_of_array_overhead_percent": 90.21,
+    "control_share_of_array_overhead_percent": 9.79,
+    "setter_share_of_geometry_percent": 36.59,
+    "average_setter_us": 20.44,
+    "average_control_us_per_setter": 2.22
+  },
+  "semantic_setters": {
+    "vertex": {
+      "count": 184,
+      "us": 2819,
+      "share_of_setter_percent": 20.83,
+      "average_us": 15.32
+    },
+    "normal": {
+      "count": 184,
+      "us": 3464,
+      "share_of_setter_percent": 25.6,
+      "average_us": 18.83
+    },
+    "color": {
+      "count": 110,
+      "us": 2724,
+      "share_of_setter_percent": 20.13,
+      "average_us": 24.76
+    },
+    "uv": {
+      "count": 184,
+      "us": 4527,
+      "share_of_setter_percent": 33.45,
+      "average_us": 24.6
+    }
+  },
+  "current_geometry_hierarchy": {
+    "object_us": 1719,
+    "primitive_us": 3633,
+    "array_constructor_us": 4792,
+    "array_overhead_us": 15003,
+    "drawable_us": 7246,
+    "data_residual_us": 670,
+    "post_us": 145,
+    "attach_us": 2864,
+    "outer_residual_us": 918,
+    "fully_reconciled_us": 36990
+  },
+  "dependency_inspection": {
+    "openscenegraph_revision": "a827840baf0786d72e11ac16d5338a4ee25779db",
+    "geometry_cpp_sha256": "367261ace0f3ebf633a80e4a5c688c052dd9b18af31bb292427702db0888626a",
+    "geometry_header_sha256": "c9ce10d9b677403aea4aaccefb0115808fdf922373cf988f748f57fa8d2af796",
+    "vertex_array_state_cpp_sha256": "712550f60cd9f0125218f7565da48c0590f332bd79799b5fc501dd695605966a",
+    "observed_setter_work": [
+      "all four setter families assign or resize array storage and call dirtyGLObjects",
+      "setVertexArray additionally calls dirtyBound",
+      "each non-null array assigns a VertexArrayState dispatcher and attaches a shared vertex buffer object when required",
+      "setTexCoordArray can resize the texture-coordinate list and sizes its dispatcher assignment from that list",
+      "VertexArrayStateList dispatcher assignment walks every currently materialized vertex-array state"
+    ],
+    "inference": "UV is largest by total time, while color and UV are nearly tied per call. The common OSG invalidation, dispatcher, and VBO bookkeeping is a stronger next suspect than UV conversion itself, but this profile does not separate those operations."
+  },
+  "measurement_boundary": {
+    "nested_clock_calls_included": true,
+    "cross_run_absolute_comparison_allowed": false,
+    "reason": "Each setter interval contains its own steady-clock measurement and the full diagnostic stack remains active. Values rank work within this executable but are not production frame-time estimates."
+  },
+  "correctness": {
+    "profile_markers": 42,
+    "setter_accounting_passed": true,
+    "array_overhead_accounting_passed": true,
+    "exact_corpus_passed": true,
+    "inherited_runtime_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "visible_water_gate_passed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "stereo_ui_mrt_gate_passed": true,
+    "ps3_controller_ui_observed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "df97c29d955ff797b4ad7de1f834e0089b9d0f89240d6b56bf406cc343c70cd5",
+    "linked_elf_sha256": "e537b900ba028265062a1ddfeb077cd27d1ef1e0dfbc0e1cfaec4008a62a1b28",
+    "eboot_sha256": "3832c75eaf97614ee86314898a79f267c67e32a16374afda11d63fd502f15e96",
+    "eboot_bytes": 18550208,
+    "opd_size_hex": "2810e8",
+    "stage_manifest_sha256": "76ec361593679c55be5379aa3e137fc70b2976c861fe34c18388610b543ef94b",
+    "result_sha256": "04019cf4a26f738e156b369d217bbc89794344873648bd4d732e0a7154ca3db8",
+    "result_text_sha256": "af24c3ac2d482416ecc6192bad4e2360a2dbf9f1a32faad95aada0ff4ceafc38",
+    "tty_sha256": "57a61babb102196aee4a5ab88b2c67ab7a3cf88830b8a73a33271d93c7208314",
+    "rpcs3_log_sha256": "270d549770aa8c4837fd7c179e161ccad7c61abb003adfc736f64d2913080345",
+    "rpcs3_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347",
+    "linked_import_table_passed": true
+  },
+  "next_measurement": {
+    "name": "PS3 OSG Geometry setter internal-subphase profile",
+    "purpose": "separate binding and reference assignment, list resize, GL and bound invalidation, VertexArrayState dispatcher assignment, and vertex-buffer-object attachment before evaluating a construction-only batch API or deferred invalidation",
+    "required_gates": [
+      "same 42 samples, 184 geometries, 662 arrays and setters, 529584 source bytes, and 108 distant instances",
+      "internal OSG subphases reconcile to each semantic setter total",
+      "explicitly measure clock-probe overhead or provide an untimed control",
+      "same ordinary-save, water, stereo UI, controller UI, memory-floor, and fatal-line gates"
+    ]
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "production_build_restored_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_checkpoint": "WP1285 v2.31"
+}

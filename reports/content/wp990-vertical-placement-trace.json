@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-990",
+  "date": "2026-08-25",
+  "title": "Trace owner shipwreck vertical placement across ordinary door travel",
+  "status": "accepted_rpcs3_observation_immediate_forced_adjust_position_change",
+  "source_checkpoint": "9a1a154+WP990",
+  "verification": "reports/runtime/wp990-vertical-placement-rpcs3-0001/vertical-placement-verification.json",
+  "decision": "docs/adr/0169-trace-immediate-owner-shipwreck-vertical-adjustment.md",
+  "objective": "Distinguish an immediate forced adjustPosition snap from later unsupported physics motion after ordinary travel from Unknown Shipwreck, Cabin to exterior cell (16,4).",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate through the owner teleport door",
+    "target_cell": [16, 4],
+    "target_reference": "ex_de_shipwreck",
+    "release_runtime_behavior_changed": false,
+    "player_placement_behavior_changed": false,
+    "collision_behavior_changed": false,
+    "rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp990-ps3-vertical-placement-trace.patch",
+    "sentinel": "wp990-vertical-placement-trace.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp990_vertical_placement_trace.txt",
+    "trace_records": 124,
+    "trace_sha256": "03c870eeea44ce849c509e72696f6d28659bd1d285afb06f9d86386bee096e87",
+    "events": {
+      "shipwreck_collision": 1,
+      "adjust": 1,
+      "ray": 1,
+      "adjust_moved": 1,
+      "update": 120
+    },
+    "update_window": {
+      "dense_samples": "updates 1 through 64",
+      "sparse_samples": "every eighth update through 512",
+      "elapsed_seconds": 28.772558
+    }
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp990-vertical-placement-trace-nativepack-v1",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "6cc1be2a562a16fe9bd204e9961c4f3c62202c309c00611b21ebeb03ad89c6e8",
+    "eboot_bytes": 18709264,
+    "eboot_sha256": "c9c898b370f301049662bda48f3d086480b228d8829ed066139dd79831e699bf",
+    "ps3_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640,
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp990-owned-goty-vertical-placement-rpcs3-v1",
+    "stage_files": 381,
+    "payload_manifest_sha256": "34bc70a4367bb5365591eb90eb2912f0498364e4d139428929d55a99514588d0",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "prior_causal_diagnostics_enabled": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp990-vertical-placement-rpcs3-0001",
+    "elapsed_seconds": 370.095,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 18,
+    "readback_world_region_nonblack_pixels": 685622,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "tty_sha256": "5bdc3a011b2b95d6724e888f934756a02b542c0e53eff22fbd5d662f9799aec9",
+    "frame_sha256": "591ce8973d2b9e58bc882a2f78b19b74eabf042eac4fc0e5a6e490aa00e2afd6",
+    "formal_verifier_passed": true,
+    "formal_checks": "10/10",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "transition": {
+    "owner_destination": {
+      "position": [132578.84375, 37549.3828125, 403.359528],
+      "yaw_radians_runtime_normalized": -0.300196469,
+      "yaw_radians_owner_equivalent": 5.9829888343811035
+    },
+    "terrain_z": -107.746094,
+    "water_z": -1.0,
+    "raised_trace_start_z": 423.359528,
+    "trace_height": 8192.0,
+    "trace_down_result_z": -83.133606,
+    "committed_player_ref_z": -83.133606,
+    "destination_to_committed_delta_z": -486.493134,
+    "actor_before": {
+      "collision_center_z": 469.859528,
+      "half_extent_z": 66.5,
+      "collision_mode": true
+    },
+    "actor_after": {
+      "collision_center_z": -16.633606,
+      "on_ground": true
+    },
+    "identifying_ray": {
+      "hit": true,
+      "hit_id": "none",
+      "collision_group": 8,
+      "hit_position": [132578.84375, 37549.382812, -107.746094],
+      "hit_normal": [-0.479022, 0.212899, 0.851594],
+      "classification": "terrain heightfield"
+    }
+  },
+  "shipwreck_collision": {
+    "object_present": true,
+    "shape_present": true,
+    "reference_position": [132474.25, 37845.820312, -8.011],
+    "reference_rotation_radians": [0.198967531, 0.198967531, 2.883283854],
+    "aabb_min": [131614.612409, 36625.52945, -586.216263],
+    "aabb_max": [133167.640265, 39106.73312, 861.058518],
+    "door_destination_inside_aabb_xy": true,
+    "door_destination_inside_aabb_z": true,
+    "aabb_proves_vertical_triangle_support": false
+  },
+  "post_transition": {
+    "records": 120,
+    "updates_observed": 512,
+    "player_ref_z_first": -83.133606,
+    "player_ref_z_last": -79.193924,
+    "player_ref_z_min": -83.863106,
+    "player_ref_z_max": -73.07637,
+    "camera_z_first": 41.571609,
+    "camera_z_last": 40.563599,
+    "camera_z_min": 31.546293,
+    "camera_z_max": 47.218784,
+    "on_ground_records": 120,
+    "first_downward_update": null,
+    "player_reference_underwater_at_first_sample": true,
+    "camera_underwater_at_first_sample": false
+  },
+  "finding": {
+    "classification": "immediate_forced_adjust_position_change",
+    "door_destination_reached_before_adjustment": true,
+    "door_destination_z_lost_inside_forced_adjustment": true,
+    "later_unsupported_fall_supported": false,
+    "shipwreck_physics_object_missing_supported": false,
+    "shipwreck_aabb_supports_exact_triangle_below_destination": false,
+    "wp989_camera_z_explained": true,
+    "renderer_matrix_defect_supported": false,
+    "production_fix_justified": false,
+    "malformed_exterior_repaired": false,
+    "production_change_adopted": false
+  },
+  "verifier_correction": {
+    "runtime_rerun_required": false,
+    "initial_false_gate": "owner destination yaw",
+    "cause": "the runtime stores the owner yaw modulo 2pi as -0.300196469 while the ESM stores the equivalent 5.982988834",
+    "correction": "compare yaw by circular angular distance",
+    "corrected_result": "10/10 passed"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-991",
+    "objective": "Intersect the owner RootCollisionNode geometry at and around the door destination under the exact OpenMW/Bullet instance transform.",
+    "behavior_change": false,
+    "first_gate": "Prove whether a collision triangle exists below the owner destination, reproduce the runtime collision AABB from owner triangles, and distinguish owner collision topology from a transform, filter, or trace policy defect before changing placement.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp990_hardware_package_created": false,
+    "wp990_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

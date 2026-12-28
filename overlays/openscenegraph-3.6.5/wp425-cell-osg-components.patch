@@ -1,0 +1,70 @@
+diff --git a/src/osgDB/DynamicLibrary.cpp b/src/osgDB/DynamicLibrary.cpp
+index 913429245..c6d0b634d 100644
+--- a/src/osgDB/DynamicLibrary.cpp
++++ b/src/osgDB/DynamicLibrary.cpp
+@@ -25,6 +25,8 @@
+ #include <winbase.h>
+ #elif defined(__APPLE__) && defined(APPLE_PRE_10_3)
+ #include <mach-o/dyld.h>
++#elif defined(__PSL1GHT__)
++// Static plugins are registered at link time; no dynamic loader is available.
+ #else // all other unix
+ #include <unistd.h>
+ #ifdef __hpux
+@@ -63,6 +65,8 @@ DynamicLibrary::~DynamicLibrary()
+         FreeLibrary((HMODULE)_handle);
+ #elif defined(__APPLE__) && defined(APPLE_PRE_10_3)
+         NSUnLinkModule(static_cast<NSModule>(_handle), FALSE);
++#elif defined(__PSL1GHT__)
++        (void)_handle;
+ #elif defined(__hpux)
+         // fortunately, shl_t is a pointer
+         shl_unload (static_cast<shl_t>(_handle));
+@@ -109,6 +113,8 @@ DynamicLibrary::HANDLE DynamicLibrary::getLibraryHandle( const std::string& libra
+         handle = NSLinkModule(image, libraryName.c_str(), TRUE);
+         NSDestroyObjectFileImage(image);
+     }
++#elif defined(__PSL1GHT__)
++    (void)libraryName;
+ #elif defined(__hpux)
+     // BIND_FIRST is necessary for some reason
+     handle = shl_load ( libraryName.c_str(), BIND_DEFERRED|BIND_FIRST|BIND_VERBOSE, 0);
+@@ -158,6 +164,9 @@ DynamicLibrary::PROC_ADDRESS DynamicLibrary::getProcAddress(const std::string& pr
+     temp += procName;   // Mac OS X prepends an underscore on function names
+     symbol = NSLookupSymbolInModule(static_cast<NSModule>(_handle), temp.c_str());
+     return NSAddressOfSymbol(symbol);
++#elif defined(__PSL1GHT__)
++    (void)procName;
++    return NULL;
+ #elif defined(__hpux)
+     void* result = NULL;
+     if (shl_findsym (reinterpret_cast<shl_t*>(&_handle), procName.c_str(), TYPE_PROCEDURE, result) == 0)
+diff --git a/src/osgDB/FileNameUtils.cpp b/src/osgDB/FileNameUtils.cpp
+index 277d80ed3..2f862908a 100644
+--- a/src/osgDB/FileNameUtils.cpp
++++ b/src/osgDB/FileNameUtils.cpp
+@@ -28,6 +28,10 @@
+ #define PATH_MAX 4096
+ #endif
+ 
++#if defined(__PSL1GHT__) && !defined(PATH_MAX)
++#define PATH_MAX 1024
++#endif
++
+ using namespace std;
+ 
+ static const char * const PATH_SEPARATORS = "/\\";
+diff --git a/src/osgDB/FileUtils.cpp b/src/osgDB/FileUtils.cpp
+index c64ac8968..c9c79aacf 100644
+--- a/src/osgDB/FileUtils.cpp
++++ b/src/osgDB/FileUtils.cpp
+@@ -67,7 +67,8 @@ typedef char TCHAR;
+         #define stat64 stat
+     #endif
+ #elif defined(__CYGWIN__) || defined(__FreeBSD__) || defined(__DragonFly__) || \
+-      (defined(__hpux) && !defined(_LARGEFILE64_SOURCE))
++      defined(__PSL1GHT__) || \
++      (defined(__hpux) && !defined(_LARGEFILE64_SOURCE))
+     #define stat64 stat
+ #endif
+ 

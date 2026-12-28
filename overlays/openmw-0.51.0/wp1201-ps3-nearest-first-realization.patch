@@ -1,0 +1,112 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+index dd577ff..c8de175 100644
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -566,6 +566,12 @@ namespace MWRender
+             "scope=distant_chunks resolve=per_cell global_map=elided "
+             "collector=max_heap coverage_reduced=0 active_grid_unchanged=1\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1201_NEAREST_FIRST_REALIZATION schema=1 "
++            "scope=distant_chunks order=distance_then_refnum storage=contiguous "
++            "map_nodes=released_before_templates early_exit=instance_budget "
++            "candidate_set=unchanged active_grid_unchanged=1\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -968,6 +974,29 @@ namespace MWRender
+             }
+         }
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        using Ps3OrderedRef = std::pair<ESM::RefNum, PagedCellRef>;
++        std::vector<Ps3OrderedRef> ps3OrderedRefs;
++        std::size_t ps3CandidateRefsExamined = 0;
++        std::size_t ps3CandidateRefsUnvisited = 0;
++        bool ps3InstanceBudgetEarlyExit = false;
++        if (!activeGrid)
++        {
++            ps3OrderedRefs.reserve(refs.size());
++            for (auto& [refNum, ref] : refs)
++                ps3OrderedRefs.emplace_back(refNum, std::move(ref));
++            std::sort(ps3OrderedRefs.begin(), ps3OrderedRefs.end(),
++                [&](const Ps3OrderedRef& left, const Ps3OrderedRef& right) {
++                    const float leftDistance = (viewPoint - left.second.mPosition).length2();
++                    const float rightDistance = (viewPoint - right.second.mPosition).length2();
++                    if (leftDistance != rightDistance)
++                        return leftDistance < rightDistance;
++                    return left.first < right.first;
++                });
++            refs.clear();
++        }
++#endif
++
+         const osg::Vec2f minBound = (center - osg::Vec2f(size / 2.f, size / 2.f));
+         const osg::Vec2f maxBound = (center + osg::Vec2f(size / 2.f, size / 2.f));
+         const osg::Vec2i floorMinBound(
+@@ -997,8 +1026,22 @@ namespace MWRender
+ 
+         AnalyzeVisitor analyzeVisitor(copyMask);
+         const float minSize = mMinSizeMergeFactor ? mMinSize * mMinSizeMergeFactor : mMinSize;
+-        for (const auto& [refNum, ref] : refs)
++        const auto collectChunkNodes = [&](const auto& refRange)
+         {
++          for (const auto& [refNum, ref] : refRange)
++          {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (!activeGrid)
++            {
++                if (ps3AcceptedInstances >= ps3Budget.mInstances)
++                {
++                    ps3InstanceBudgetEarlyExit = true;
++                    ps3CandidateRefsUnvisited = refRange.size() - ps3CandidateRefsExamined;
++                    break;
++                }
++                ++ps3CandidateRefsExamined;
++            }
++#endif
+             if (size < 1.f)
+             {
+                 const osg::Vec3f cellPos = ref.mPosition / static_cast<float>(cellSize);
+@@ -1127,7 +1170,16 @@ namespace MWRender
+             if (!emplaced.second)
+                 analyzeVisitor.addInstance(emplaced.first->second.mAnalyzeResult);
+             emplaced.first->second.mInstances.push_back(&ref);
+-        }
++          }
++        };
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        if (activeGrid)
++            collectChunkNodes(refs);
++        else
++            collectChunkNodes(ps3OrderedRefs);
++#else
++        collectChunkNodes(refs);
++#endif
+ 
+         const osg::Vec3f worldCenter
+             = osg::Vec3f(center.x(), center.y(), 0) * static_cast<float>(getCellSize(mWorldspace));
+@@ -1347,6 +1399,22 @@ namespace MWRender
+                     ps3CollectionStats.mGlobalMapMaterialized ? 1 : 0);
+                 std::fflush(stdout);
+             }
++            if (!activeGrid)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1201_NEAREST_FIRST_CHUNK schema=1 sample=%u "
++                    "refs_selected=%u refs_examined=%u refs_unvisited=%u "
++                    "map_nodes_released=%u accepted_instances=%u instance_budget=%u "
++                    "early_exit=%d order=distance_then_refnum candidate_set=unchanged\n",
++                    traceIndex + 1, static_cast<unsigned int>(ps3CandidateRefs),
++                    static_cast<unsigned int>(ps3CandidateRefsExamined),
++                    static_cast<unsigned int>(ps3CandidateRefsUnvisited),
++                    static_cast<unsigned int>(ps3OrderedRefs.size()),
++                    static_cast<unsigned int>(ps3AcceptedInstances),
++                    static_cast<unsigned int>(ps3Budget.mInstances),
++                    ps3InstanceBudgetEarlyExit ? 1 : 0);
++                std::fflush(stdout);
++            }
+         }
+ #endif
+ 

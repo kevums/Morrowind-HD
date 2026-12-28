@@ -1,0 +1,147 @@
+diff --git a/apps/openmw/mwrender/water.cpp b/apps/openmw/mwrender/water.cpp
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <cstdio>
+ #include <sstream>
++#include <vector>
+ 
+ #include <osg/ClipNode>
+ #include <osg/Depth>
+@@ -62,22 +63,104 @@ namespace MWRender
+                 return;
+             }
+ 
++            const unsigned int sourceVertexCount
++                = static_cast<unsigned int>(positions->size());
++            const unsigned int quadCount = sourceVertexCount / 4;
++            unsigned int segments = 1;
++            while (segments * segments < quadCount)
++                ++segments;
++            if (segments * segments != quadCount)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1188_COMPACT_WATER_GRID schema=1 "
++                    "prepared=0 reason=non_square_grid source_vertices=%u\n",
++                    sourceVertexCount);
++                std::fflush(stdout);
++                return;
++            }
++
++            const unsigned int compactVertexCount = (segments + 1) * (segments + 1);
++            if (compactVertexCount > 65535)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1188_COMPACT_WATER_GRID schema=1 "
++                    "prepared=0 reason=u16_index_limit source_vertices=%u\n",
++                    sourceVertexCount);
++                std::fflush(stdout);
++                return;
++            }
++
++            osg::ref_ptr<osg::Vec3Array> compactPositions = new osg::Vec3Array;
++            osg::ref_ptr<osg::Vec2Array> compactTexCoords = new osg::Vec2Array;
++            compactPositions->resize(compactVertexCount);
++            compactTexCoords->resize(compactVertexCount);
++            std::vector<bool> assigned(compactVertexCount, false);
++
++            const auto assignVertex = [&](unsigned int compactIndex, unsigned int sourceIndex) {
++                if (assigned[compactIndex])
++                    return (*compactPositions)[compactIndex] == (*positions)[sourceIndex]
++                        && (*compactTexCoords)[compactIndex] == (*texCoords)[sourceIndex];
++                (*compactPositions)[compactIndex] = (*positions)[sourceIndex];
++                (*compactTexCoords)[compactIndex] = (*texCoords)[sourceIndex];
++                assigned[compactIndex] = true;
++                return true;
++            };
++
++            bool exactReuse = true;
++            for (unsigned int x = 0; x < segments && exactReuse; ++x)
++            {
++                for (unsigned int y = 0; y < segments; ++y)
++                {
++                    const unsigned int base = (x * segments + y) * 4;
++                    const unsigned int lowerLeft = x * (segments + 1) + y;
++                    const unsigned int upperLeft = lowerLeft + 1;
++                    const unsigned int lowerRight = (x + 1) * (segments + 1) + y;
++                    const unsigned int upperRight = lowerRight + 1;
++                    if (!assignVertex(upperLeft, base)
++                        || !assignVertex(lowerLeft, base + 1)
++                        || !assignVertex(lowerRight, base + 2)
++                        || !assignVertex(upperRight, base + 3))
++                    {
++                        exactReuse = false;
++                        break;
++                    }
++                }
++            }
++            if (!exactReuse)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1188_COMPACT_WATER_GRID schema=1 "
++                    "prepared=0 reason=position_uv_discontinuity source_vertices=%u\n",
++                    sourceVertexCount);
++                std::fflush(stdout);
++                return;
++            }
++
+             osg::ref_ptr<osg::Vec3Array> normals = new osg::Vec3Array;
+-            normals->resize(positions->size(), osg::Vec3f(0.f, 0.f, 1.f));
+-            geometry.setNormalArray(normals, osg::Array::BIND_PER_VERTEX);
++            normals->resize(compactVertexCount, osg::Vec3f(0.f, 0.f, 1.f));
+ 
+             osg::ref_ptr<osg::DrawElementsUShort> indices
+                 = new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES);
+-            indices->reserve(positions->size() / 4 * 6);
+-            for (unsigned int base = 0; base < positions->size(); base += 4)
++            indices->reserve(quadCount * 6);
++            for (unsigned int x = 0; x < segments; ++x)
+             {
+-                indices->push_back(static_cast<unsigned short>(base));
+-                indices->push_back(static_cast<unsigned short>(base + 1));
+-                indices->push_back(static_cast<unsigned short>(base + 2));
+-                indices->push_back(static_cast<unsigned short>(base));
+-                indices->push_back(static_cast<unsigned short>(base + 2));
+-                indices->push_back(static_cast<unsigned short>(base + 3));
++                for (unsigned int y = 0; y < segments; ++y)
++                {
++                    const unsigned int lowerLeft = x * (segments + 1) + y;
++                    const unsigned int upperLeft = lowerLeft + 1;
++                    const unsigned int lowerRight = (x + 1) * (segments + 1) + y;
++                    const unsigned int upperRight = lowerRight + 1;
++                    indices->push_back(static_cast<unsigned short>(upperLeft));
++                    indices->push_back(static_cast<unsigned short>(lowerLeft));
++                    indices->push_back(static_cast<unsigned short>(lowerRight));
++                    indices->push_back(static_cast<unsigned short>(upperLeft));
++                    indices->push_back(static_cast<unsigned short>(lowerRight));
++                    indices->push_back(static_cast<unsigned short>(upperRight));
++                }
+             }
++            geometry.setVertexArray(compactPositions);
++            geometry.setTexCoordArray(0, compactTexCoords);
++            geometry.setNormalArray(normals, osg::Array::BIND_PER_VERTEX);
+             if (geometry.getNumPrimitiveSets() != 0)
+                 geometry.removePrimitiveSet(0, geometry.getNumPrimitiveSets());
+             geometry.addPrimitiveSet(indices);
+@@ -93,7 +175,19 @@ namespace MWRender
+                 "refraction=0 ripples=0 vertices=%u indices=%u "
+                 "primitive=triangles normals=per_vertex draw_callback=0\n",
+-                static_cast<unsigned int>(positions->size()),
++                sourceVertexCount,
+                 static_cast<unsigned int>(indices->size()));
++            const unsigned int sourceAttributeBytes
++                = sourceVertexCount * (sizeof(osg::Vec3f) * 2 + sizeof(osg::Vec2f));
++            const unsigned int compactAttributeBytes
++                = compactVertexCount * (sizeof(osg::Vec3f) * 2 + sizeof(osg::Vec2f));
++            std::printf(
++                "OPENMW_PS3_WP1188_COMPACT_WATER_GRID schema=1 prepared=1 "
++                "source_vertices=%u compact_vertices=%u indices=%u segments=%u "
++                "source_attribute_bytes=%u compact_attribute_bytes=%u "
++                "exact_position_uv_reuse=1\n",
++                sourceVertexCount, compactVertexCount,
++                static_cast<unsigned int>(indices->size()), segments,
++                sourceAttributeBytes, compactAttributeBytes);
+             std::fflush(stdout);
+         }
+ 

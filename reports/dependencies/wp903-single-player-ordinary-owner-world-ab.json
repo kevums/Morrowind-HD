@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-903",
+  "status": "controlled_single_player_ordinary_owner_world_has_zero_framebuffer_contribution_in_rpcs3_gate_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "0d39d5a",
+  "completion_claimed": false,
+  "decision": "docs/adr/0095-bound-single-player-ordinary-world-visibility-in-rpcs3.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "single-player and TES3MP start-to-visible-world remain explicit separate gates",
+      "stable single-player ordinary WorldLit present versus fully suppressed controls pass in RPCS3",
+      "ordinary owner-world submissions have a decisive exact-zero RGB contribution in the accepted observation"
+    ],
+    "remaining_gaps": [
+      "isolate the single-player owner-world fragment and material path",
+      "produce nonzero ordinary single-player owner-world framebuffer evidence in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout",
+      "broader gameplay and performance validation after visibility"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW owner-content engine and OSG traversal",
+      "finite WorldLit shader selection and resource lowering",
+      "native RSX submission and framebuffer presentation",
+      "input display and content profile implementation"
+    ],
+    "tes3mp_role": "additional session and network layer not used by the WP-903 single-player proof",
+    "ab_sentinel": "/app_home/openmw/wp903-single-player-world-ab.enabled",
+    "suppress_request": "/dev_hdd0/tmp/openmw_ps3_wp903_single_player_world_suppress.request",
+    "present_frame": "stable ordinary single-player owner-world WorldLit submissions",
+    "absent_frame": "the adjacent frame with every single-player WorldLit draw suppressed",
+    "stable_frames_required": 8,
+    "control_identity": "equal positive completed draw counts plus first draw sequence; projection hash recorded and observed equal"
+  },
+  "ordinary_inputs_preserved": {
+    "real_geometry": true,
+    "real_model_view": true,
+    "real_projection": true,
+    "resolved_raster_state": true,
+    "source_texture": true,
+    "source_sampler": true,
+    "source_material": true,
+    "source_lights_and_frame_state": true,
+    "source_fog": true,
+    "source_shadow_inputs": true,
+    "diagnostic_texture": false,
+    "diagnostic_material": false,
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "implementation": {
+    "world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 34391,
+      "sha256": "c4f756ea10cf82d95deb0cd1685117ad62ef3c0d9c392703065b87abf30808e2"
+    },
+    "rsx_header": {
+      "path": "platform/ps3/rsx/RsxRenderDevice.hpp",
+      "bytes": 32300,
+      "sha256": "8614c6139391dfb8018d15bf7de87947557945ea20f5ed2ccd71fa79e0689b79"
+    },
+    "rsx_runtime": {
+      "path": "platform/ps3/rsx/RsxRenderDevice.cpp",
+      "bytes": 257731,
+      "sha256": "d1da6fca41fda26828edf145942e14a69854574c9eade2bf7932fadea9bd59c4"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-single-player-world-ab-rpcs3-wp903.ps1",
+      "bytes": 10552,
+      "sha256": "e0908b90f72ad404214000007f490c71224ee4bf9a13b0a79b18d13f85e88d74"
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_single_player_world_ab_rpcs3_wp903.py",
+      "bytes": 7874,
+      "sha256": "35c8df1532afd23bbee0c6d1a813c2343d918afb6180adbbd03f35dd61ef9043"
+    },
+    "frame_verifier": {
+      "path": "tools/verify_single_player_world_frames_wp903.py",
+      "bytes": 2450,
+      "sha256": "f53f791ba6774c26fa9c7772d195ed28ba7c6b2b9cb4ca707e8950323a95d7ae",
+      "exact_zero_is_decisive_but_does_not_close_visibility_gate": true,
+      "broad_framebuffer_changes_rejected": true
+    }
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984892760,
+      "sha256": "32a228c63e583c8fc7c7817e0873b798026555ed383ec9b14b86675bf6ae16c0"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp903-single-player-world-ab-runtime/openmw-wp903-linked.elf",
+      "bytes": 56568584,
+      "sha256": "22f412e3472ba915cb9c661cbdbd3ac39b50937d5a8b0b17eab00552ad053afd"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp903-single-player-world-ab-runtime/EBOOT.BIN",
+      "bytes": 18598272,
+      "sha256": "686f18528dfaf436d3259c97eb873d652c080322dce9e8fce0c74a5f3228f5c9"
+    },
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp903-owned-goty-single-player-world-ab-rpcs3",
+    "free_stage_files": 369,
+    "payload_manifest_sha256": "6e4bd9d28b2bc092ecaafd9f3b133c6c6f8d9ba073b946f64998ceb2286f8593",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "rejected_attempts": [
+      {
+        "evidence": "reports/runtime/wp903-owned-goty-single-player-world-ab-rpcs3-0001",
+        "accepted": false,
+        "reason": "suppression marker was written after the first draw and the identity contract incorrectly required an invariant projection hash during the cell handoff"
+      },
+      {
+        "evidence": "reports/runtime/wp903-owned-goty-single-player-world-ab-rpcs3-0002",
+        "accepted": false,
+        "reason": "completed counts exposed an uncontrolled first-frame transition: 15 present draws versus 7 suppressed draws"
+      }
+    ],
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp903-owned-goty-single-player-world-ab-rpcs3-0003",
+      "runner_exit_code": 1,
+      "runner_exit_expected": "the diagnostic is decisive but the visibility gate correctly remains open",
+      "elapsed_seconds": 334.273,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "SinglePlayer",
+      "single_player_skipped_network": true,
+      "wp895_gate_passed": true,
+      "wp903_infrastructure_passed": true,
+      "identity_stable": true,
+      "present_draws": 7,
+      "suppressed_draws": 7,
+      "draw_controls_passed": true,
+      "first_sequence": 0,
+      "first_projection_hash": "11a107ac15cb05cb",
+      "readbacks_passed": true,
+      "ab_result_passed": true,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "classification": "ordinary_single_player_owner_world_eliminated",
+      "framebuffer_difference": {
+        "width": 1280,
+        "height": 720,
+        "differing_pixels": 0,
+        "rgb_absolute_delta": 0,
+        "present_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "absent_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177"
+      },
+      "ordinary_single_player_owner_world_visible": false,
+      "wp903_gate_passed": false,
+      "evidence_sha256": {
+        "TTY.log": "3bfea552a63e3b14b1f7c6b04c10cc1bce73c7f6b56132bc7573cb7951643ad5",
+        "RPCS3.log": "d9aa34c5acc4464a99e42e504a5be3bfa750f63137d57a0aeb3d3170148dfbfc",
+        "result.json": "93bf54a23313ba499a26730f5892e9c7a61920e1c20a7fbd098b81725050e72e",
+        "guest-single-player-world-ready.txt": "f7561ea89457575e97470c6662ab411f4837b129bfcbdd966865e32fa10e62e3",
+        "guest-single-player-world-suppressed.txt": "339b783b677225edc08979908090bc5a512b166e714ca0198a2a810471062dc9",
+        "guest-single-player-world-present.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "guest-single-player-world-absent.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "single-player-world-ab-verification.json": "d2493892fd817ee2212624ceac8f9152fe127c2a1e6ae723ccb03169c0b15b30"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp903_python_tests_passed": 7,
+    "focused_wp900_through_wp903_python_tests_passed": 28,
+    "compiled_host_ctest_passed": 29,
+    "focused_osg_resource_lowering_test_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "git_diff_check_passed": true,
+    "full_cell_image_relinked": true,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-903 stage is distributable",
+    "the WP-903 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "repeat the stable single-player owner-world A/B with an opt-in diagnostic WorldLit material",
+    "first_gate": "determine whether real owner geometry and transforms become visible when fragment material inputs are isolated",
+    "hardware_request": false
+  }
+}

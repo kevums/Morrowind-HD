@@ -1,0 +1,89 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+index 7524da754..dc56756f7 100644
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -122,6 +122,30 @@ add_library(openmw-lib STATIC
+     ${OPENMW_SOURCES}
+ )
+
++option(OPENMW_PS3_LIVE_CULL_CAPTURE "Install the PS3 named world-bin capture route" OFF)
++set(OPENMW_PS3_OVERLAY_ROOT "" CACHE PATH "OpenMW PS3 integration repository")
++if(OPENMW_PS3_LIVE_CULL_CAPTURE)
++    if(NOT EXISTS "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgLiveCullCapture.cpp")
++        message(FATAL_ERROR "OPENMW_PS3_OVERLAY_ROOT does not contain the PS3 renderer overlay")
++    endif()
++    target_sources(openmw-lib PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/common/hash/Sha256.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgRenderLeafBridge.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgProgramPermutation.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgFiniteShaderSink.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgResourceLowering.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgNativeResourceSink.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgLiveCullCapture.cpp")
++    target_include_directories(openmw-lib PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/common/hash"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/shader_pack")
++    target_compile_definitions(openmw-lib PRIVATE OPENMW_PS3_LIVE_CULL_CAPTURE=1)
++    target_include_directories(components PRIVATE "${OPENMW_PS3_OVERLAY_ROOT}")
++    target_compile_definitions(components PRIVATE OPENMW_PS3_LIVE_CULL_CAPTURE=1)
++endif()
++
+ if (MSVC)
+     # these TUs take a lot of memory for codegen
+     # in CI, they often go over the 8GB memory limit if another cl.exe is running at the same time
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+index 4390d1b40..1967620bb 100644
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1,5 +1,9 @@
+ #include "renderingmanager.hpp"
+
++#if defined(OPENMW_PS3_LIVE_CULL_CAPTURE)
++#include <platform/ps3/osg/OsgLiveCullCapture.hpp>
++#endif
++
+ #include <cstdlib>
+ #include <limits>
+
+@@ -169,6 +173,15 @@ namespace MWRender
+         sceneRoot->setNodeMask(Mask_Scene);
+         sceneRoot->setName("Scene Root");
+
++#if defined(OPENMW_PS3_LIVE_CULL_CAPTURE)
++        if (const char* output = std::getenv("OPENMW_PS3_CULL_CAPTURE"); output != nullptr && output[0] != '\0')
++        {
++            OpenMWPS3::OSG::LiveCullCaptureConfig config;
++            config.outputPath = output;
++            OpenMWPS3::OSG::installLiveCullCapture(*sceneRoot, config);
++        }
++#endif
++
+         int shadowCastingTraversalMask = Mask_Scene;
+         if (Settings::shadows().mActorShadows)
+             shadowCastingTraversalMask |= Mask_Actor;
+diff --git a/components/sceneutil/mwshadowtechnique.cpp b/components/sceneutil/mwshadowtechnique.cpp
+--- a/components/sceneutil/mwshadowtechnique.cpp
++++ b/components/sceneutil/mwshadowtechnique.cpp
+@@ -18,6 +18,10 @@
+
+ #include "mwshadowtechnique.hpp"
+
++#if defined(OPENMW_PS3_LIVE_CULL_CAPTURE)
++#include <platform/ps3/osg/OsgLiveCullCapture.hpp>
++#endif
++
+ #include <osgShadow/ShadowedScene>
+ #include <osg/CullFace>
+ #include <osg/Geometry>
+@@ -3199,6 +3203,9 @@ osg::StateSet* MWShadowTechnique::prepareStateSetForRenderingShadow(ViewDependentData& vdd, unsigned int traversalNumber) const
+
+     for(const auto& uniform : vdd._uniforms[traversalNumber % 2])
+     {
++#if defined(OPENMW_PS3_LIVE_CULL_CAPTURE)
++        OpenMWPS3::OSG::publishLiveCullShadowUniform(*uniform);
++#endif
+         OSG_INFO<<"addUniform("<<uniform->getName()<<")"<<std::endl;
+         stateset->addUniform(uniform);
+     }

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-992",
+  "date": "2026-08-25",
+  "title": "Observe owner shipwreck collision proxy and exact-target narrowphase",
+  "status": "accepted_rpcs3_observation_direct_shipwreck_narrowphase_miss",
+  "source_checkpoint": "e3e09ee+WP992",
+  "verification": "reports/runtime/wp992-collision-query-rpcs3-0001/collision-query-verification.json",
+  "verification_sha256": "3b3319da85d53a90b01ab9ce43cbf09d88d7a5c29714432645bcc7fa7bd83a47",
+  "decision": "docs/adr/0171-trace-runtime-shipwreck-narrowphase-before-repair.md",
+  "objective": "Separate runtime proxy/filter registration from loaded compound-shape narrowphase at the exact ordinary cabin-door destination before changing placement or collision behavior.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate through the owner teleport door",
+    "target_cell": [16, 4],
+    "target_reference": "ex_de_shipwreck",
+    "release_runtime_behavior_changed": false,
+    "player_placement_behavior_changed": false,
+    "collision_behavior_changed": false,
+    "rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp992-ps3-shipwreck-collision-query-trace.patch",
+    "sentinel": "wp992-collision-query-trace.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp992_collision_query_trace.txt",
+    "trace_records": 9,
+    "trace_sha256": "824410a5489de3a6d2d070e730c529f69805c21313fd2d2a8cf4f584489aa6a6",
+    "events": {"proxy": 1, "ray": 5, "sweep": 2, "result": 1},
+    "query_mutates_production_state": false,
+    "no_hit_coordinates_semantic": false,
+    "no_hit_coordinates_note": "Bullet does not initialize no-hit point/normal storage; the verifier deliberately exposes those fields as null whenever hit=0."
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp992-collision-query-trace-nativepack-v1",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "d5815b5af6aa16a9df093c3dfe9bd01cca9478b16513ebac9f8f5b4a193bb524",
+    "eboot_bytes": 18713776,
+    "eboot_sha256": "61204d8bb945012ada71c2918807d915486ed73d63bcb1f0bfe934a499b0f6b4",
+    "ps3_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640,
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp992-owned-goty-collision-query-rpcs3-v1",
+    "stage_files": 381,
+    "payload_manifest_sha256": "04c880eb73348a914eb5383f4346a1b28588682f94294a0636097001f0b7aace",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "enabled_diagnostic_sentinels": [
+      "wp976-terrain-blend-second-layer.enabled",
+      "wp978-terrain-blend-third-layer.enabled",
+      "wp992-collision-query-trace.enabled"
+    ],
+    "prior_causal_diagnostics_enabled": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp992-collision-query-rpcs3-0001",
+    "elapsed_seconds": 364.866,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 18,
+    "readback_world_region_nonblack_pixels": 548393,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "tty_sha256": "94066bdc20e5840c93cfeef03def9821163fec4ab775a2f43d1b03c150654a71",
+    "frame_sha256": "57638e62301ed5b4671c684572404ef34d394c5a9cbb7e43573917d4f0e0df71",
+    "formal_verifier_passed": true,
+    "formal_checks": "11/11",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "runtime_proxy": {
+    "target_present": true,
+    "shape_present": true,
+    "proxy_present": true,
+    "world_array_index": 3,
+    "world_collision_objects": 24,
+    "collision_group": 1,
+    "collision_group_name": "CollisionType_World",
+    "collision_mask": 28,
+    "collision_mask_names": ["CollisionType_Actor", "CollisionType_HeightMap", "CollisionType_Projectile"],
+    "shape_type": 31,
+    "compound": true,
+    "child_shapes": 22,
+    "collision_flags": 1,
+    "activation_state": 1,
+    "object_position": [132474.25, 37845.820312, -8.011],
+    "shape_aabb_min": [131614.612409, 36625.52945, -586.216263],
+    "shape_aabb_max": [133167.640265, 39106.73312, 861.058518],
+    "proxy_aabb_min": [131614.612409, 36625.52945, -586.216263],
+    "proxy_aabb_max": [133167.640265, 39106.73312, 861.058518],
+    "wp990_aabb_max_absolute_error": 0.0,
+    "registered_and_filterable": true
+  },
+  "rays": {
+    "span_short": {
+      "from": [132578.84375, 37549.382812, 423.359528],
+      "to": [132578.84375, 37549.382812, 250.0],
+      "contains_wp991_highest_center_support_z_319_013920": true
+    },
+    "global_world_short": {"hit": false},
+    "global_all_short": {"hit": false},
+    "direct_target_down": {"hit": false},
+    "direct_target_up": {"hit": false},
+    "global_world_full": {
+      "hit": true,
+      "hit_id": "none",
+      "hit_group": 8,
+      "hit_group_name": "CollisionType_HeightMap",
+      "hit_position": [132578.84375, 37549.382812, -107.746094]
+    }
+  },
+  "actor_sweeps": {
+    "from_z": 489.859528,
+    "to_z": -7702.140472,
+    "direct_target_actor": {"hit": false},
+    "global_actor": {
+      "hit": true,
+      "hit_id": "none",
+      "hit_group": 8,
+      "hit_group_name": "CollisionType_HeightMap",
+      "hit_position": [132608.123333, 37520.903619, -84.133405]
+    },
+    "callback_policy_note": "The direct/global probes use raw ClosestConvexResultCallback and do not substitute for MovementSolver's ActorConvexCallback; the production MovementSolver result is recorded independently."
+  },
+  "movement_solver": {
+    "input": [132578.84375, 37549.382812, 423.359528],
+    "result": [132578.84375, 37549.382812, -83.133606],
+    "wp990_result_reproduced": true
+  },
+  "finding": {
+    "classification": "direct_shipwreck_ray_and_actor_sweep_narrowphase_miss",
+    "shipwreck_object_missing_supported": false,
+    "shipwreck_shape_missing_supported": false,
+    "shipwreck_proxy_missing_supported": false,
+    "shipwreck_world_array_missing_supported": false,
+    "shipwreck_collision_group_or_mask_defect_supported": false,
+    "broadphase_aabb_defect_supported": false,
+    "one_sided_triangle_winding_alone_supported": false,
+    "runtime_loaded_compound_child_or_triangle_representation_open": true,
+    "wp991_static_support_model_confirmed_by_runtime_narrowphase": false,
+    "production_fix_justified": false,
+    "malformed_exterior_repaired": false,
+    "production_change_adopted": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-993",
+    "objective": "Trace the loaded compound child transforms and exact runtime triangle data corresponding to WP991's center/footprint support candidates.",
+    "behavior_change": false,
+    "first_gate": "compare all 22 runtime child transforms/AABBs and the candidate child triangle vertices against the owner export and WP991 model before changing loader or placement code",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp992_hardware_package_created": false,
+    "wp992_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

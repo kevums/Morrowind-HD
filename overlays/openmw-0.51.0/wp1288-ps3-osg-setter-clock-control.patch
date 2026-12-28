@@ -1,0 +1,108 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -91,6 +91,8 @@ namespace NifOsg
+         std::uint64_t mColorArraySetterUs = 0;
+         std::uint32_t mUvArraySetterCount = 0;
+         std::uint64_t mUvArraySetterUs = 0;
++        std::uint32_t mArraySetterClockProbeCount = 0;
++        std::uint64_t mArraySetterClockProbeUs = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -174,6 +174,18 @@ namespace
+         Clock::time_point mStart;
+     };
+ 
++    void recordPs3OsgArraySetterClockProbe(NifOsg::LoadTiming* timing)
++    {
++        if (timing == nullptr)
++            return;
++        using Clock = std::chrono::steady_clock;
++        const Clock::time_point start = Clock::now();
++        const std::uint64_t elapsedUs = static_cast<std::uint64_t>(
++            std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count());
++        ++timing->mArraySetterClockProbeCount;
++        timing->mArraySetterClockProbeUs += elapsedUs;
++    }
++
+     void recordPs3OsgArrayConstruction(
+         NifOsg::LoadTiming& timing, Ps3OsgArrayKind kind, std::uint64_t bytes, std::uint64_t elapsedUs)
+     {
+@@ -1809,6 +1821,7 @@ namespace NifOsg
+                 Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Vertex);
+                 geometry->setVertexArray(vertexArray);
+             }
++            recordPs3OsgArraySetterClockProbe(mPs3Timing);
+ #else
+             geometry->setVertexArray(new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
+ #endif
+@@ -1817,9 +1830,12 @@ namespace NifOsg
+             {
+                 osg::Vec3Array* normalArray
+                     = makePs3ProfiledOsgArray<osg::Vec3Array>(normals, mPs3Timing, Ps3OsgArrayKind::Normal);
+-                Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Normal);
+-                geometry->setNormalArray(
+-                    normalArray, osg::Array::BIND_PER_VERTEX);
++                {
++                    Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Normal);
++                    geometry->setNormalArray(
++                        normalArray, osg::Array::BIND_PER_VERTEX);
++                }
++                recordPs3OsgArraySetterClockProbe(mPs3Timing);
+             }
+ #else
+                 geometry->setNormalArray(new osg::Vec3Array(static_cast<unsigned>(normals.size()), normals.data()),
+@@ -1830,9 +1846,12 @@ namespace NifOsg
+             {
+                 osg::Vec4Array* colorArray
+                     = makePs3ProfiledOsgArray<osg::Vec4Array>(colors, mPs3Timing, Ps3OsgArrayKind::Color);
+-                Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Color);
+-                geometry->setColorArray(
+-                    colorArray, osg::Array::BIND_PER_VERTEX);
++                {
++                    Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Color);
++                    geometry->setColorArray(
++                        colorArray, osg::Array::BIND_PER_VERTEX);
++                }
++                recordPs3OsgArraySetterClockProbe(mPs3Timing);
+             }
+ #else
+                 geometry->setColorArray(new osg::Vec4Array(static_cast<unsigned>(colors.size()), colors.data()),
+@@ -1860,6 +1879,7 @@ namespace NifOsg
+                     Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Uv);
+                     geometry->setTexCoordArray(textureStage, uvArray, osg::Array::BIND_PER_VERTEX);
+                 }
++                recordPs3OsgArraySetterClockProbe(mPs3Timing);
+ #else
+                 geometry->setTexCoordArray(textureStage,
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+@@ -3433,6 +3453,25 @@ namespace NifOsg
+                 static_cast<unsigned long long>(timing->mArrayUs),
+                 static_cast<unsigned long long>(arrayOverheadUs),
+                 static_cast<unsigned long long>(arrayControlUs));
++            const std::uint64_t netSetterUs
++                = timing->mArraySetterUs > timing->mArraySetterClockProbeUs
++                ? timing->mArraySetterUs - timing->mArraySetterClockProbeUs : 0;
++            const std::uint64_t residualControlUs
++                = arrayControlUs > timing->mArraySetterClockProbeUs
++                ? arrayControlUs - timing->mArraySetterClockProbeUs : 0;
++            std::printf(
++                "OPENMW_PS3_WP1288_OSG_SETTER_CLOCK_CONTROL schema=1 "
++                "probes=%u probe_us=%llu setters=%u setter_us=%llu "
++                "net_setter_us=%llu array_overhead_us=%llu "
++                "outer_control_us=%llu residual_control_us=%llu\n",
++                timing->mArraySetterClockProbeCount,
++                static_cast<unsigned long long>(timing->mArraySetterClockProbeUs),
++                timing->mArraySetterCount,
++                static_cast<unsigned long long>(timing->mArraySetterUs),
++                static_cast<unsigned long long>(netSetterUs),
++                static_cast<unsigned long long>(arrayOverheadUs),
++                static_cast<unsigned long long>(arrayControlUs),
++                static_cast<unsigned long long>(residualControlUs));
+         }
+ #endif
+         return result;

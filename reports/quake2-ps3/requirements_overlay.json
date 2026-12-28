@@ -1,0 +1,228 @@
+{
+  "schema_version": "0.2",
+  "overlay_id": "WP-015-LOCAL-Q2-DELTA-20260813",
+  "proposal_status": "review_required",
+  "approval_required": true,
+  "weakens_any_required_target": false,
+  "base_document": {
+    "name": "OpenMW_PS3_Requirements_v0.2.json",
+    "sha256": "122aa89f414e619c2d8535d0ab873dd5a3d0ed474099be8ded10ad990a83be70"
+  },
+  "source_snapshot": {
+    "path": "F:\\DEV\\QuakeIIPS3\\q2ps3",
+    "repository": "https://github.com/bucanero/quake2-ps3.git",
+    "git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+    "git_describe": "v0.1-alpha-dirty",
+    "critical_files_hash_pinned": true,
+    "read_only_audit": true
+  },
+  "operations": [
+    {
+      "stable_id": "ADR-010",
+      "operation": "append_local_evidence",
+      "value": {
+        "local_lineage_is_distinct_from_public_donor": true,
+        "local_runtime_api": "direct_librsx_gcm_with_internal_bounded_GL1_semantic_surface",
+        "external_RSXGL_library_linked": false,
+        "literal_reuse_allowed": false,
+        "reason": "critical local files are untracked and provenance/license confirmation is pending"
+      },
+      "approval_flag": "required_for_v0.3_promotion"
+    },
+    {
+      "stable_id": "Q1",
+      "operation": "add_exact_local_answer",
+      "value": {
+        "classification": "direct_librsx_gcm_no_external_RSXGL_runtime",
+        "hardware_target": "make_-f_Makefile.ps3_PS3_NATIVE_RSX=1",
+        "evidence": [
+          "Makefile.ps3:140-159",
+          "Makefile.ps3:258",
+          "src/client/refresh/rsx/header/rsx_gl.h:2-6"
+        ]
+      },
+      "public_answer_unchanged": true
+    },
+    {
+      "stable_id": "Q2",
+      "operation": "add_exact_local_answer",
+      "value": {
+        "classification": "offline_Cg_to_VPO_FPO_bin2o_embedding_librsx_binding",
+        "additional_requirements": [
+          "pin_exact_Cg_compiler_and_flags",
+          "record_generated_microcode_hashes",
+          "complete_Cg_Toolkit_and_generated_output_license_review"
+        ],
+        "evidence": [
+          "Makefile.ps3:295-299",
+          "Makefile.ps3:311-315",
+          "Makefile.ps3:365-381",
+          "src/client/refresh/rsx/rsx_gl.c:4013-4053"
+        ]
+      },
+      "public_answer_unchanged": true
+    },
+    {
+      "stable_id": "Q3",
+      "operation": "add_exact_local_answer",
+      "value": {
+        "classification": "safe_by_source_inspection_hardware_validation_pending",
+        "policy": "append_only_until_flip_completion_or_explicit_rsxFinish_before_reuse",
+        "OpenMW_action": "retain_label_fenced_segmented_upload_epochs_and_overflow_stress_tests",
+        "evidence": [
+          "src/client/refresh/rsx/rsx_gl.c:1718-1734",
+          "src/client/refresh/rsx/rsx_gl.c:2284-2369",
+          "src/client/refresh/rsx/rsx_gl.c:4429-4531"
+        ]
+      },
+      "public_answer_unchanged": true,
+      "required_target_weakened": false
+    },
+    {
+      "stable_id": "Q4",
+      "operation": "add_exact_local_answer",
+      "value": {
+        "classification": "complete_two_buffer_flip_status_poll_chain",
+        "color_buffers": 2,
+        "color_format": "X8R8G8B8",
+        "depth_format": "Z24S8",
+        "msaa": "none",
+        "backpressure": "bounded_gcmGetFlipStatus_poll",
+        "mode_switch_drain": "backend_label_255",
+        "evidence": [
+          "src/client/vid/glimp_ps3.c:65-67",
+          "src/client/refresh/rsx/rsx_gl.c:3705-3751",
+          "src/client/refresh/rsx/rsx_gl.c:4057-4073",
+          "src/client/refresh/rsx/rsx_gl.c:4628-4685"
+        ]
+      },
+      "public_answer_unchanged": true
+    },
+    {
+      "stable_id": "Q5",
+      "operation": "add_exact_local_answer",
+      "value": {
+        "classification": "candidate_native_framepacked_source_path",
+        "implemented": [
+          "VIDEO_RESOLUTION_720_3D_FRAME_PACKING_capability_check",
+          "blocking_mode_transition",
+          "1280x1470_packed_surface",
+          "two_eye_render_passes",
+          "off_axis_projection",
+          "720_30_720_eye_and_gap_routing",
+          "one_flip_per_stereo_pair",
+          "live_user_depth_scaler"
+        ],
+        "strict_real_hardware_label_allowed": false,
+        "missing": [
+          "exact_source_EBOOT_hardware_log_pair",
+          "display_negotiation_and_surface_trace",
+          "real_3D_display_left_right_gap_test_pattern",
+          "measured_30_pair_per_second_cadence"
+        ],
+        "evidence": [
+          "src/client/vid/glimp_ps3.c:112-154",
+          "src/client/cl_screen.c:1601-1627",
+          "src/client/refresh/gl1/gl1_main.c:1031-1037",
+          "src/client/refresh/rsx/rsx_gl.c:3671-3684",
+          "src/client/refresh/rsx/rsx_gl.c:4577-4624"
+        ]
+      },
+      "public_answer_unchanged": true,
+      "required_target_weakened": false
+    },
+    {
+      "stable_id": "WP-015",
+      "operation": "record_audit_result",
+      "value": {
+        "source_and_manual_audit": "complete",
+        "required_outputs_present": true,
+        "literal_source_imported": false,
+        "open_evidence": [
+          "local_untracked_source_provenance_and_license",
+          "strict_real_hardware_framepacked_artifact_set"
+        ]
+      }
+    },
+    {
+      "stable_id": "WP-090",
+      "operation": "add_local_concept_candidates",
+      "value": {
+        "manifest": "reports/quake2-ps3/reuse_candidate_manifest.json",
+        "allowed_reuse_mode_before_provenance_closure": "concept_only",
+        "candidate_areas": [
+          "two_buffer_present",
+          "bounded_GL1_semantic_surface",
+          "offline_shader_pack",
+          "flip_fenced_append_only_uploads",
+          "framepacked_mode_and_eye_routing",
+          "single_Move_GEM_lifecycle"
+        ]
+      }
+    },
+    {
+      "stable_id": "WP-105",
+      "operation": "retain_and_extend_comparison_cases",
+      "value": {
+        "required_policy": "label_fenced_segmented_epochs",
+        "allow_unretired_wraparound": false,
+        "new_comparison_case": "flip_completion_fenced_reset_with_explicit_finish_on_overflow",
+        "acceptance_criteria_unchanged": true
+      },
+      "required_target_weakened": false
+    },
+    {
+      "stable_id": "WP-400",
+      "operation": "append_local_candidate_reference",
+      "value": {
+        "Quake2_public_stereo_donor": false,
+        "Quake2_local_candidate_source_reference": true,
+        "independent_probe_required": true,
+        "real_hardware_gate_required": true,
+        "additional_probe_cases": [
+          "blocking_mode_confirmation",
+          "1280x1470_surface",
+          "720_30_720_pattern",
+          "eye_order_independent_of_separation_sign",
+          "depth_zero_two_pass_behavior",
+          "viewport_scissor_isolation"
+        ]
+      },
+      "required_target_weakened": false
+    },
+    {
+      "stable_id": "R15",
+      "operation": "append_risk_evidence",
+      "value": {
+        "audited_local_Quake_policy": "source_safe_hardware_unproven",
+        "OpenMW_probability_or_impact_changed": false,
+        "mitigation_unchanged": "label_fenced_segmented_upload_epochs_and_overflow_stress_tests"
+      }
+    },
+    {
+      "stable_id": "R16",
+      "operation": "mark_realized_and_mitigated",
+      "value": {
+        "material_difference_confirmed": true,
+        "mitigation_evidence": [
+          "reports/quake2-ps3/local_manual_verification.md",
+          "reports/quake2-ps3/public_vs_local_diff.md",
+          "reports/quake2-ps3/reuse_candidate_manifest.json"
+        ],
+        "residual_risk": "mutable_uncommitted_local_source"
+      }
+    },
+    {
+      "stable_id": "REQ-STEREO-DEPTH-SCALER",
+      "operation": "link_external_product_overlay_evidence",
+      "value": {
+        "definition_source": "config/product-requirements-overlay.json",
+        "local_reference_supports_feasibility": true,
+        "Quake_numeric_range_or_units_adopted": false,
+        "OpenMW_specific_comfort_and_camera_design_required": true
+      },
+      "new_requirement": true,
+      "required_target_weakened": false
+    }
+  ]
+}

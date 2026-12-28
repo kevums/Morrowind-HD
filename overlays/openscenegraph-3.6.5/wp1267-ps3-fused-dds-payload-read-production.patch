@@ -1,0 +1,38 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -1025,6 +1025,27 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+         return NULL;
+     }
+ 
++#if defined(__PSL1GHT__)
++    // Coalesce the base level and mip chain into one exact constrained-stream
++    // request. A short read still retains the base level when it is complete,
++    // matching the original two-read truncated-mipmap behavior.
++    const unsigned int requestedPayloadBytes = sizeWithMipmaps;
++    _istream.read((char*)imageData, requestedPayloadBytes);
++    const std::streamsize receivedPayloadBytes = _istream.gcount();
++    if (receivedPayloadBytes < static_cast<std::streamsize>(size))
++    {
++        delete [] imageData;
++        OSG_WARN << "ReadDDSFile warning: couldn't read imageData" << std::endl;
++        return NULL;
++    }
++    if (receivedPayloadBytes < static_cast<std::streamsize>(requestedPayloadBytes))
++    {
++        sizeWithMipmaps = size;
++        mipmap_offsets.resize(0);
++        OSG_WARN << "ReadDDSFile warning: couldn't read mipmapData" << std::endl;
++    }
++#else
+     // Read pixels in two chunks. First main image, next mipmaps.
+     if ( !_istream.read( (char*)imageData, size ) )
+     {
+@@ -1042,6 +1063,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+         // if mipmaps read failed we leave some not used overhead memory allocated past main image
+         // this memory will not be used but it will not cause leak in worst meaning of this word.
+     }
++#endif
+ 
+     if (ddsd.ddpfPixelFormat.dwFlags & DDPF_PALETTEINDEXED8)
+     {

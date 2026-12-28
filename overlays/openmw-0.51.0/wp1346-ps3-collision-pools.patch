@@ -1,0 +1,48 @@
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -1,4 +1,10 @@
+ #include "physicssystem.hpp"
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/physics/CollisionPoolPolicy.hpp>
++#include <LinearMath/btPoolAllocator.h>
++#include <cstdint>
++#endif
+ 
+ #include <algorithm>
+ #include <cmath>
+@@ -403,8 +409,34 @@
+     {
+         mResourceSystem->addResourceManager(mShapeManager.get());
+ 
++#if defined(__PSL1GHT__)
++        mCollisionConfiguration = std::make_unique<btDefaultCollisionConfiguration>(
++            OpenMWPS3::Physics::collisionPoolConfiguration());
++#else
+         mCollisionConfiguration = std::make_unique<btDefaultCollisionConfiguration>();
++#endif
+         mDispatcher = std::make_unique<btCollisionDispatcher>(mCollisionConfiguration.get());
++
++#if defined(__PSL1GHT__)
++        // One startup record describes preallocation, not a collision cap.
++        const auto* manifoldPool = mCollisionConfiguration->getPersistentManifoldPool();
++        const auto* algorithmPool = mCollisionConfiguration->getCollisionAlgorithmPool();
++        const btDefaultCollisionConstructionInfo defaultInfo;
++        const std::uint64_t poolBytes = std::uint64_t(manifoldPool->getElementSize()) * manifoldPool->getMaxCount()
++            + std::uint64_t(algorithmPool->getElementSize()) * algorithmPool->getMaxCount();
++        const std::uint64_t defaultBytes = std::uint64_t(manifoldPool->getElementSize())
++                * defaultInfo.m_defaultMaxPersistentManifoldPoolSize
++            + std::uint64_t(algorithmPool->getElementSize()) * defaultInfo.m_defaultMaxCollisionAlgorithmPoolSize;
++        std::printf("OPENMW_PS3_WP1346_COLLISION_POOLS schema=1 manifold_entries=%d algorithm_entries=%d "
++            "manifold_element=%d algorithm_element=%d pool_bytes=%llu default_manifold_entries=%d "
++            "default_algorithm_entries=%d avoided_preallocation_bytes=%llu dynamic_contacts=%d dispatcher_flags=%d\n",
++            manifoldPool->getMaxCount(), algorithmPool->getMaxCount(), manifoldPool->getElementSize(),
++            algorithmPool->getElementSize(), static_cast<unsigned long long>(poolBytes),
++            defaultInfo.m_defaultMaxPersistentManifoldPoolSize, defaultInfo.m_defaultMaxCollisionAlgorithmPoolSize,
++            static_cast<unsigned long long>(defaultBytes - poolBytes),
++            (mDispatcher->getDispatcherFlags() & btCollisionDispatcher::CD_DISABLE_CONTACTPOOL_DYNAMIC_ALLOCATION) == 0 ? 1 : 0,
++            mDispatcher->getDispatcherFlags());
++#endif
+         mBroadphase = std::make_unique<btDbvtBroadphase>();
+ 
+         mCollisionWorld

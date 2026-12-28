@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-870",
+  "status": "full_goty_native_audio_music_gate_passed_twice_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": {
+    "commit": "ece6b32e094a37db7438698da3bfa49d974a9e15",
+    "work_package": "WP-860",
+    "prior_boundary": "the three-master native-world gate passed with sound disabled, leaving only 1,941,504 late guest bytes for a native audio implementation"
+  },
+  "scope": {
+    "certified_content": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "certified_cell": "Unknown Shipwreck, Cabin",
+    "certified_cell_reference_count": 7,
+    "certified_cell_has_water": false,
+    "certified_cell_actor_reference_count": 0,
+    "owned_content_used": true,
+    "synthetic_fixture_used": false,
+    "native_music_stream_certified": true,
+    "dense_sfx_voice_mix_certified": false,
+    "tes3mp_endpoint": "192.168.7.5:25565/udp",
+    "hardware_test_requested": false
+  },
+  "native_audio_profile": {
+    "backend": "OpenAL Soft 1.23.1 through PSL1GHT cellAudio",
+    "device": "PS3 System Audio",
+    "rpcs3_backend_observed": "48000 Hz, stereo, cellAudio port 0 started",
+    "source_budget": 16,
+    "initial_active_voice_budget": 8,
+    "voice_growth_block": 8,
+    "async_event_capacity": 31,
+    "efx_enabled": false,
+    "efx_disable_scope": "PS3 bounded-audio profile only",
+    "hrtf_enabled": false,
+    "stream_buffers": 3,
+    "stream_buffer_milliseconds": 125,
+    "stream_queue_milliseconds": 375,
+    "sound_buffer_cache_min_mib": 1,
+    "sound_buffer_cache_max_mib": 1,
+    "openal_overlay": {
+      "path": "overlays/openal-soft-1.23.1/wp865-ps3-voice-budget.patch",
+      "bytes": 2174,
+      "sha256": "55cd4c6add0ac7bbfc9f4a584b12e97b72e331753eadfb551dc7a336571b75c5"
+    },
+    "openmw_overlays": [
+      {
+        "path": "overlays/openmw-0.51.0/wp865-ps3-bounded-audio.patch",
+        "bytes": 741,
+        "sha256": "225fd7e8d9263775b4901b93e873dccf897612f61c986c3b4b921ccc9e14f5cf"
+      },
+      {
+        "path": "overlays/openmw-0.51.0/wp865-ps3-camera-path-preallocation.patch",
+        "bytes": 473,
+        "sha256": "3746affae05453a53c76f3514bf51f47306f0f531871289df7457f98f1f2e7ce"
+      },
+      {
+        "path": "overlays/openmw-0.51.0/wp870-ps3-deferred-music-stream-floor.patch",
+        "bytes": 4785,
+        "sha256": "c360bdc8aaf88130bde1080401356159b151db43475c08a5031593c8209ef5b9"
+      }
+    ]
+  },
+  "audio_evidence": {
+    "cell_audio_backend_opened": true,
+    "cell_audio_port_started": true,
+    "openal_device_opened": true,
+    "owner_mp3_opened": true,
+    "runs": [
+      {
+        "path": "reports/runtime/wp870-bounded-sound/full-goty-v154-safe-cell-no-vanity-02",
+        "track": "music/explore/mx_explore_4.mp3",
+        "guest_file_bytes": 3140964
+      },
+      {
+        "path": "reports/runtime/wp870-bounded-sound/full-goty-v154-safe-cell-no-vanity-03",
+        "track": "music/explore/mx_explore_7.mp3",
+        "guest_file_bytes": 3327374
+      }
+    ]
+  },
+  "memory_findings": {
+    "progression": [
+      {
+        "candidate": "upstream 256-voice context",
+        "result": "failed during early cell loading",
+        "approximate_audio_cost_mib": 3.0
+      },
+      {
+        "candidate": "32 sources and 32 resident voices",
+        "result": "reached late startup with 762-827 KiB but failed the camera transition"
+      },
+      {
+        "candidate": "16 sources, 8 initial voices, lazy growth by 8",
+        "result": "rendered the authentic world and opened exploration music"
+      }
+    ],
+    "safe_cell_available_before_native_draw_bytes": 1417216,
+    "readback_release_marker": "OPENMW_PS3_NATIVE_WORLD_READBACK_RELEASE schema=1 bytes=1048576 released=1",
+    "recovered_cell_enomem": {
+      "reported_lines_per_run": 3,
+      "first_failed_requests": [
+        "0x40000",
+        "0xd0000"
+      ],
+      "finding": "the main-thread allocator reported bounded fallback failures before readback, but native activation, readback, music open, and 180-second process survival followed",
+      "gate_policy": "retain CELL_ENOMEM count as telemetry; treat it as terminal unless the process remains alive and a positive native-world marker follows"
+    },
+    "terminal_bad_alloc_markers_in_passing_runs": 0
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp865-owned-goty-sound-rpcs3",
+    "source_manifest_files": 353,
+    "free_stage_files": 367,
+    "owned_files_linked_not_copied": 7212,
+    "owned_bytes": 967009633,
+    "owned_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "payload_manifest_bytes": 45829,
+    "payload_manifest_sha256": "0df602ea2b4df3d7a60c1294fd19bd9ac298e4cf2374a2b43a4dbc81e945d515",
+    "stage_verification_bytes": 4377,
+    "stage_verification_sha256": "2d3f5aab67fc9cbeee587b23296a9a7ce363a5a889ce6f90240eb93ca8841c0c",
+    "unattended_idle_vanity_enabled": false,
+    "manual_camera_mode_switch_enabled": true,
+    "owner_only": true,
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "build": {
+    "debug_elf_bytes": 984626128,
+    "debug_elf_sha256": "686a76ae9f6305b99555882587a5f7895a22a1721af9a7e4f609f86ccb1510a0",
+    "openal_archive_bytes": 2251490,
+    "openal_archive_sha256": "56f331c2a03a7ffe00681d53b5144b97f612ba0280bd3a800e0de53387ff3e74",
+    "eboot_bytes": 18582976,
+    "eboot_sha256": "33144f944bafac960c6b9c2b8ab5293085725960b60d579931ac960ec2e0f0d5",
+    "package": {
+      "path": "artifacts/updates/wp870-v1.54-deferred-music-stream-floor-rpcs3/openmw-ps3-wp870-v1.54-deferred-music-stream-floor-rpcs3-update.gnpdrm.pkg",
+      "bytes": 21004112,
+      "sha256": "690165f84d4124ec7da11ebacd5d30108bf62fff355b34d33d021edb96c24482",
+      "payload_manifest_bytes": 44243,
+      "payload_manifest_sha256": "282b40ebf9c7f537e79cccd0da28c6d5dedd17eed16276d40a40d418636cc730",
+      "contains_bethesda_content": false,
+      "rpcs3_only": true,
+      "hardware_test_target": false
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "post_session_grace_seconds": 180,
+    "runs": [
+      {
+        "path": "reports/runtime/wp870-bounded-sound/full-goty-v154-safe-cell-no-vanity-02",
+        "result_bytes": 4753,
+        "result_sha256": "c54cd9cbe003865f9ef6be258f9a808fe19743edfb42449f4d25a4791b89f6cb",
+        "tty_bytes": 26468,
+        "tty_sha256": "1807b20f9d4d69b633046f32e0517ffff747906bc2004f88d1f7bfa5f4d36152",
+        "elapsed_seconds": 208.754,
+        "world_draws": 3,
+        "geometry_uploads": 214,
+        "cell_enomem_lines": 3,
+        "cell_enomem_recovered": true,
+        "fatal_lines": 0,
+        "gate_passed": true
+      },
+      {
+        "path": "reports/runtime/wp870-bounded-sound/full-goty-v154-safe-cell-no-vanity-03",
+        "result_bytes": 4748,
+        "result_sha256": "4e521611b7e344e4e05ffb10ba581aa3cb5270f46ce64ea60a06ac98da14a4d1",
+        "tty_bytes": 26468,
+        "tty_sha256": "4a684990223d43d8a0f642cfc704ce5cf372b53727fc25f9e53feb3b8961ce91",
+        "elapsed_seconds": 209.65,
+        "world_draws": 3,
+        "geometry_uploads": 215,
+        "cell_enomem_lines": 3,
+        "cell_enomem_recovered": true,
+        "fatal_lines": 0,
+        "gate_passed": true
+      }
+    ],
+    "repeatable_color_frame": {
+      "width": 1280,
+      "height": 720,
+      "image_bytes": 2764816,
+      "fnv1a64": "1e8e77fdbb632a72",
+      "sha256": "6bb1ddc66989d3734423ac45bf58fd4e7f0e76de0011d482d7f07dc62ff6f2c5",
+      "rgba_different_pixels": 133617,
+      "nonblack_pixels": 8689,
+      "world_region_nonblack_pixels": 2069,
+      "identical_across_runs": true,
+      "depth_capture_identical_across_runs": false,
+      "independent_verifier_matches_marker_contract": true
+    },
+    "all_runs": {
+      "session_ready": true,
+      "renderer_handoff_ready": true,
+      "engine_loop_observed": true,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "all_three_masters_loaded": true,
+      "native_world_readback_passed": true,
+      "native_world_marker_file_observed": true,
+      "terminal_fatal_lines": 0
+    }
+  },
+  "gate_corrections": {
+    "runner": "scripts/run-game-shell-rpcs3-wp705.ps1",
+    "runner_bytes": 18218,
+    "runner_sha256": "6af5861303059467df2c37f170d6e633b6b41c3983e29781b714b9a0d77d2f05",
+    "positive_count_parser": "parse submitted and geometry_uploads numerically instead of requiring their decimal strings to begin with 1",
+    "enomem_policy": "a CELL_ENOMEM remains terminal unless a positive native-world marker follows and the guest process survives the observation window"
+  },
+  "telemetry_followup": {
+    "path": "overlays/openmw-0.51.0/wp871-ps3-audio-stream-config-format.patch",
+    "bytes": 948,
+    "sha256": "17a7237f91bf8a1e6265b4c8c9ed481da73b072314d2e9ebed8b1afc62b648bf",
+    "included_in_certified_eboot": false,
+    "finding": "PSL1GHT printf does not render %zu; the follow-up casts size_t values to unsigned for readable stream telemetry without changing audio behavior"
+  },
+  "verification": {
+    "focused_tests": {
+      "passed": 24,
+      "failed": 0,
+      "errors": 0
+    },
+    "repository_sweep": {
+      "tests_run": 420,
+      "passed": 411,
+      "failed": 7,
+      "errors": 2,
+      "error_reason": "two NIF fixture modules require the optional numpy dependency, which is not installed in this environment",
+      "failure_reason": "seven older evidence tests pin historical source hashes or values that no longer match the evolved tree; the WP-790 runner hash also changes intentionally with the numeric native-world counter parser",
+      "current_work_regression_found": false
+    },
+    "cross_build_completed": true,
+    "package_completed": true,
+    "repeated_extended_rpcs3_runs_passed": 2,
+    "powershell_runner_parser_check_passed": true,
+    "git_diff_check_passed": true
+  },
+  "remaining_boundary": {
+    "third_person": "the unattended diagnostic disables only idle vanity; deliberate first-to-third-person animation rebuild under the sound-on memory floor remains untested and is expected to need more headroom",
+    "audio_mix": "two native exploration-music streams are certified; dense simultaneous SFX, voice, footsteps, underwater loops, and dynamic voice-pool growth are not",
+    "efx": "reverb/EFX is disabled only on PS3 and needs a separate budget if restored",
+    "visual_completeness": "native frame coverage remains incomplete even though the authentic color frame is stable",
+    "hardware": "no physical package is requested; v1.54 remains an RPCS3-only engineering artifact"
+  }
+}

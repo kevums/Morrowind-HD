@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1248-CURRENT-PRODUCTION-HARDWARE",
+  "status": "physical_hardware_failed_black_screen_console_freeze",
+  "focus": "record the physically confirmed RSX software cursor separately from the subsequent WP1248 black-screen console freeze",
+  "cursor_gate": {
+    "source_work_package": "WP-1216-RSX-SOFTWARE-CURSOR",
+    "user_report": "cursor works",
+    "reported_on": "2026-09-03",
+    "physical_cursor_gate_passed": true,
+    "stereo_fusion_recheck_pending": true,
+    "gameplay_hiding_recheck_pending": true
+  },
+  "physical_runtime_gate": {
+    "user_report": "1248 black screen/console freeze",
+    "reported_on": "2026-09-03",
+    "package_booted_far_enough_to_render_cursor": true,
+    "black_screen_observed": true,
+    "console_freeze_observed": true,
+    "failure_phase": "pending exact user-observed transition",
+    "runtime_stability_passed": false,
+    "frame_packed_and_performance_gate_passed": false,
+    "disposition": "do not use WP1248 as the rolling hardware baseline"
+  },
+  "production_baseline": {
+    "source_work_package": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+    "small_nif_prebuffer": "WP-1231-SMALL-NIF-PREBUFFER",
+    "distant_program_cache": "WP-1221-DISTANT-PROGRAM-LAST-CACHE",
+    "optimizer_pass_order": "WP-1223-SHARE-STATE-AFTER-REDUNDANT",
+    "raw_elf_matches_recorded_wp1239_clean_production": true,
+    "candidate_set_changed": false,
+    "visual_policy_changed": false
+  },
+  "diagnostic_exclusions": {
+    "wp1183_save_reload_fixture": true,
+    "wp1228_image_load_phase_timing": true,
+    "wp1231_prebuffer_timing": true,
+    "wp1238_texture_property_timing": true,
+    "wp1240_through_wp1247_candidate_probes": true,
+    "fixture_save": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1248-current-production-hardware-nativepack-v1/openmw-wp1248-v1-raw.elf",
+    "raw_elf_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+    "raw_elf_bytes": 94585552,
+    "linked_elf_sha256": "322f8b300ce5672961114a219264f727fbae2c052e486f23566a1a26699688fe",
+    "linked_elf_bytes": 55977336,
+    "opd_size_hex": "280ce0",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "eboot_sha256": "c453b7675cac9006d0fb04b38fdefaf20aac94249a546ecacdada00bbdb370da",
+    "eboot_bytes": 18535568
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1248-v2.27-current-production-hardware-save-safe/openmw-ps3-wp1248-v2.27-current-production-hardware-save-safe-update.gnpdrm.pkg",
+    "sha256": "c441284df853d04dd5a08917870b69d17ad7cded1aeeedfeed9ba478a2210716",
+    "bytes": 26529280,
+    "raw_package_sha256": "c5e10689afb589514643b05661fd16ee543576608ba6c4d90d4bb7130a2f05ec",
+    "payload_manifest_sha256": "12263b7b505d6132300533b840142bada4022288e51a00fc77788a585b84a911",
+    "param_sfo_sha256": "bea482a114b31b50559b8400bc7b88a52302f0cca4d9fc5651d248311ed25bf2",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.27",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true,
+    "display_settings_and_depth_scaler_retained": true,
+    "stereo_ui_mrt_retained": true,
+    "software_cursor_retained": true
+  },
+  "physical_test_focus": {
+    "primary": "isolate the black-screen console freeze against the earlier WP1216 cursor engine baseline",
+    "secondary": "resume water and distant-object loading optimization only after hardware runtime stability is restored",
+    "cursor": "confirm zero-disparity fusion in both eyes and hiding during gameplay",
+    "physical_performance_claimed": false
+  }
+}

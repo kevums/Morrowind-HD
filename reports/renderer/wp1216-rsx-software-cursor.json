@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1216-RSX-SOFTWARE-CURSOR",
+  "status": "verified_hardware_package_ready_physical_cursor_pending",
+  "focus": "replace the hardware-failed WP1214 MyGUI pointer toggle with an explicit final RSX fixed-UI cursor packet",
+  "supersedes_cursor_claim": {
+    "work_package": "WP-1214-SOFTWARE-CURSOR-GEOMETRY-REUSE",
+    "physical_result": "failed_no_software_cursor",
+    "correction_record": "reports/renderer/wp1214-software-cursor-geometry-reuse.json",
+    "geometry_optimization_retained": true
+  },
+  "implementation": {
+    "cursor_renderer": "rsx_fixed_ui",
+    "mygui_pointer_widget_visible": false,
+    "visibility_source": "WindowManager cursor visible and active state",
+    "coordinate_source": "MyGUI InputManager mouse position",
+    "texture": {
+      "format": "ARGB8",
+      "dimensions": [16, 24],
+      "filter": "nearest",
+      "appearance": "white northwest arrow with black one-pixel outline"
+    },
+    "geometry": {
+      "vertices": 6,
+      "space": "MyGUI clip space",
+      "stationary_reuse": true,
+      "replacement_on_pointer_motion": true,
+      "submitted_after_ordinary_mygui_batches": true
+    },
+    "stereo": {
+      "draw_kind": "FixedUi",
+      "depth": "zero_disparity",
+      "deferred_until_both_world_eyes_complete": true,
+      "stereo_mrt_supported": true
+    },
+    "resource_capacity": {
+      "geometry_total_before": 576,
+      "geometry_total_after": 577,
+      "geometry_ui_reservation_before": 128,
+      "geometry_ui_reservation_after": 129,
+      "texture_total_before": 256,
+      "texture_total_after": 257,
+      "texture_ui_reservation_before": 129,
+      "texture_ui_reservation_after": 130,
+      "world_geometry_capacity_reduced": false,
+      "world_texture_capacity_reduced": false
+    }
+  },
+  "telemetry": {
+    "enable": "OPENMW_PS3_SOFTWARE_CURSOR schema=2",
+    "bridge_acceptance": "OPENMW_PS3_SOFTWARE_CURSOR_SUBMIT schema=2",
+    "actual_rsx_command": "OPENMW_PS3_SOFTWARE_CURSOR_DRAW schema=2 stage=rsx_draw",
+    "mono_and_stereo_mrt_reported_independently": true
+  },
+  "validation": {
+    "cell_openmw_build_passed": true,
+    "rsx_runtime_build_passed": true,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "content_tests_passed": 26,
+    "overlay_reverse_dry_run_passed": true
+  },
+  "rpcs3_proof": {
+    "evidence": "reports/runtime/wp1216-rsx-software-cursor-rpcs3-0001",
+    "enable_markers": 1,
+    "bridge_submit_markers": 1,
+    "rsx_draw_markers": 1,
+    "stereo_mrt_draw_markers": 1,
+    "cursor_position": [0, 0],
+    "logical_view": [1920, 1080],
+    "routed_eye_viewport": [960, 1080],
+    "paged_object_instances_observed": 108,
+    "minimum_available_bytes": 17080320,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_visibility_claimed": false
+  },
+  "program_cache_included": {
+    "work_package": "WP-1215-PROGRAM-FRONT-CACHE",
+    "direct_map_slots": 512,
+    "strong_signature_validation": true,
+    "collision_fallback": "occupied-prefix scan",
+    "host_test_passed": true,
+    "cell_build_passed": true,
+    "visual_policy_changed": false
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1216-rsx-software-cursor-nativepack-v2/openmw-wp1216-v2-raw.elf",
+    "raw_elf_sha256": "352c23901fb340473caadabd5d4d2e95873a51f7db536e8db5842a52e80533b9",
+    "raw_elf_bytes": 94583872,
+    "linked_elf_sha256": "f19b4abb06d65273fdb5266c847a1a70f668be19aa35d15ba0f0162d04973437",
+    "linked_elf_bytes": 55977336,
+    "opd_size_hex": "280c38",
+    "eboot_sha256": "fca7fbf5ad81849658383bc303656d20cbe232f548af773bb856b1144cc5cb29",
+    "eboot_bytes": 18524224
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1216-v2.26-rsx-cursor-save-safe/openmw-ps3-wp1216-v2.26-rsx-cursor-save-safe-update.gnpdrm.pkg",
+    "sha256": "a2c51ff3ef98bd7d9678dba80850ada050f260bb9e6f2e4141331cab59e3d25e",
+    "bytes": 26517952,
+    "payload_manifest_sha256": "7a8b5d9832f557afda384f8ecd4e32b4b08b86a4f0b742355cd1d8e6af40665e",
+    "param_sfo_sha256": "9f92aba3daceb6bea2b0c0cb1bd3270d43c02672e2753e30b29abb88f4f0f29a",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.26",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true,
+    "display_settings_and_depth_scaler_retained": true,
+    "stereo_ui_mrt_retained": true
+  },
+  "physical_acceptance": {
+    "status": "pending_wp1216_cursor_check",
+    "primary_gate": "confirm the white arrow with black outline is visible and moves in the pre-game or pause menu",
+    "frame_packed_gate": "confirm the cursor is fused at zero disparity in both eyes",
+    "gameplay_gate": "confirm the cursor disappears after resuming gameplay",
+    "performance_work_after_gate": "resume water, land, and distant-object loading/frame-cadence optimization"
+  }
+}

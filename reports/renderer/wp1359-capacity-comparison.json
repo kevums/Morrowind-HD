@@ -1,0 +1,177 @@
+{
+  "work_package": "WP-1359",
+  "closed_same_tab_comparison": true,
+  "changed_stage_payloads": [
+    "USRDIR/EBOOT.BIN"
+  ],
+  "windows": {
+    "world_before": {
+      "batches": {
+        "control": 88,
+        "candidate": 88
+      },
+      "geometry_uploads": {
+        "control": 50,
+        "candidate": 50
+      },
+      "geometry_hits": {
+        "control": 38,
+        "candidate": 38
+      },
+      "capacity": {
+        "control": 0,
+        "candidate": 0
+      },
+      "modified": {
+        "control": 50,
+        "candidate": 50
+      },
+      "texture_uploads": {
+        "control": 0,
+        "candidate": 0
+      },
+      "ui_submit_us": {
+        "control": 3631,
+        "candidate": 4151,
+        "reduction_percent": -14.321123657394658
+      },
+      "world_callback_us": {
+        "control": 81933,
+        "candidate": 92414,
+        "reduction_percent": -12.792159447353326
+      },
+      "total_us": {
+        "control": 157992,
+        "candidate": 186549,
+        "reduction_percent": -18.07496582105423
+      }
+    },
+    "scheduled_menu": {
+      "batches": {
+        "control": 534,
+        "candidate": 534
+      },
+      "geometry_uploads": {
+        "control": 534,
+        "candidate": 34
+      },
+      "geometry_hits": {
+        "control": 0,
+        "candidate": 500
+      },
+      "capacity": {
+        "control": 534,
+        "candidate": 0
+      },
+      "modified": {
+        "control": 0,
+        "candidate": 34
+      },
+      "texture_uploads": {
+        "control": 0,
+        "candidate": 0
+      },
+      "ui_submit_us": {
+        "control": 35817,
+        "candidate": 32278,
+        "reduction_percent": 9.880782868470279
+      },
+      "world_callback_us": {
+        "control": 82857,
+        "candidate": 92834,
+        "reduction_percent": -12.041227657289065
+      },
+      "total_us": {
+        "control": 162799,
+        "candidate": 175262,
+        "reduction_percent": -7.6554524290689745
+      }
+    },
+    "world_after": {
+      "batches": {
+        "control": 88,
+        "candidate": 88
+      },
+      "geometry_uploads": {
+        "control": 50,
+        "candidate": 50
+      },
+      "geometry_hits": {
+        "control": 38,
+        "candidate": 38
+      },
+      "capacity": {
+        "control": 0,
+        "candidate": 0
+      },
+      "modified": {
+        "control": 50,
+        "candidate": 50
+      },
+      "texture_uploads": {
+        "control": 0,
+        "candidate": 0
+      },
+      "ui_submit_us": {
+        "control": 4098,
+        "candidate": 3703,
+        "reduction_percent": 9.63884821864324
+      },
+      "world_callback_us": {
+        "control": 79000,
+        "candidate": 81998,
+        "reduction_percent": -3.7949367088607593
+      },
+      "total_us": {
+        "control": 158080,
+        "candidate": 161395,
+        "reduction_percent": -2.0970394736842106
+      }
+    }
+  },
+  "menu_capacity_thrashing_removed": true,
+  "menu_ui_submission_time_improved": true,
+  "physical_ps3_fps_measured": false,
+  "diagnostic_timings": true,
+  "stereo_runtime_accepted": false,
+  "map_rendering_accepted": false,
+  "production_baseline_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1357-ui-observation-runtime-review.json": "c565092de3411fa9ace0e0571e2265f3abbfacc385ca8cf9dfcc6f6eaff1e42d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1359-ui-observation-runtime-review.json": "a4b040c3d11382a3f90090ea276d6c46954757244b326d8f37fedc0f19b93b82",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1357-map-menu-capture-review.json": "31bf385e773b344e4ed9356957a6e0997b10219619bf3ae3d57cff3542837132",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1359-map-menu-capture-review.json": "2c88b93d76f72bdeba9ab28e2ff6e129ee6ce2bd789c470b026e5c5ae46f053a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1357-ui-observation-rpcs3-v1\\result.json": "ecda56e9d123a44fcb84bedd0588cbed69d458746d2d506619e9f1ded8de2526",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1357-ui-observation-rpcs3-v1\\PAYLOAD-SHA256SUMS": "1eb83a5eae4e2c0bd79700360ba1584fde6ba66ab8902f099461a6a79d9a5080",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1359-ui-capacity-rpcs3-v1\\result.json": "06aa5d076aea9568eb84616a068108462ac7516cebb87ce3cf5c209dfec8eab6",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1359-ui-capacity-rpcs3-v1\\PAYLOAD-SHA256SUMS": "a7878b3e03c7bb0c2d890f5703bde7323d8a743be0028dcd5fc892df2e36a8bf",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1357-native-audit.json": "e6bb19a1cd28762b21bcf9a9fc2d25d63a351fe6bad30394899bec83a2a98099",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\post-run-payload-audit.json": "4a826e13c4011a217a04da96f196ae0e01216ef1e2839da12cfa3b376ac31092",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\wp1310-runner-result.json": "6ee9cced3d58f8636e74372904e4a1d7aa87eaa7c661663ac4ff0d410f1456ec",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\result.json": "3594f09d6139815351d8744d80222d9a74ef96c1dbd17fb9a9b07070931683e3",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\TTY.log": "ec05c3214a64e350149e79015bfc3c82e910b8c77219ff40645f4ca5daec866d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\RPCS3.log": "de28fb7505ea6ebac222797f3f6ea2f45b0cdbb5a245bc6bfd5f282579cac365",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\idle-pad.out": "753c1ddc94c2b44d1f8815e07ea41eb535f9c755ed19f31fb31f487a5a22e199",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\idle-pad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_1.txt": "451735af43d296990b2145c07b6daaa183dfcf762cd423e6644decaa2cb87f6f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "10154781e59404a6c346456d14694f6a3643a12def240f96dd44f173f0325114",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_2.txt": "8dd191c36f98b7b86aa0de4b0298de666a67592ff2b29d6e04a8ff7429b3e247",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "88f1494a05fe14241bf71206f97789f39cd99e65b4f0956c86f06579f6066c05",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_3.txt": "11f177f5893d588640e93a457aadef6c4f56245b11d8ece68a31e1b832ee0ec1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "b8490a3d34c041d9603694b58a56dd95551fbed6e0abbe77de74b9716fcb1b65",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1359-native-audit.json": "414d208a0476be39b4d66f19e88150e1bb519c23a9fb71e6a4c443f29384f331",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\post-run-payload-audit.json": "669e00759cde85c14d9b976ab72e3a31cabe5633f8ef73e0744a2931097eb156",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\wp1310-runner-result.json": "3eef994bf9282c6025063fad4eaa905f27d913b6d8897768103b19463d87389b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\result.json": "12093db90135ae71257ad758c5b2b759bf60f85567cce04c3f7b94a8fef75965",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\TTY.log": "9b522b3429ff4da6c7e465eacdc009dc195356b8116a6303865a2f8da6c1c258",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\RPCS3.log": "773e1d002760f4a227cfec46b647b5e8b08de4b4f58edeebf57b0f0d3f7ebf8b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\idle-pad.out": "5c12cf70f1f07d3cbf2fc45e843cce0bbcec1de512bd4c26288ebc3874a576f3",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\idle-pad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_1.txt": "93799888e2fbe5bf4898658a25638f8b5125b34845583097cd337930270a20ef",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "835e20cbd881f5382e17660119f97124a3939d872b7626adf3400b588a327be9",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_2.txt": "baba17f03a3cde38e370af402e22949e20820c8145a15657cdc706dbb150a9e7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "47d9bee1f80fe4ff7ab514fcd0e209e3d51bc583cfcbbab3e3c04800334506e4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_3.txt": "8b42d59015d394a78874b6c680b3e5ac28f9087dbd8c1770a2d58b80d504e661",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1359-ui-capacity-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "48b525d493615394b6f7a273dff0fb62e231249b439cc19def4b636e958cbb39"
+  }
+}

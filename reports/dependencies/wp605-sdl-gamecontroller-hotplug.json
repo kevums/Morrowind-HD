@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-605",
+  "status": "emulator_tested_late_gamecontroller_open_manual_button_confirmation_pending",
+  "date": "2026-08-20",
+  "implementation": {
+    "sdl_source_commit": "ff728706388b4cfa0bd666e3a8897987e1400681",
+    "sdl_archive": {
+      "bytes": 2237010,
+      "sha256": "e129ffda205a64ec6d090167cec5ff399ec926f6389b711421ad65fa5a0a0fa1"
+    },
+    "overlays": {
+      "gamecontroller_mapping_sha256": "4064959d5cd33b7d43d23374f411bf6156b21aedce2e9fa153448404f1a3823c",
+      "driver_registration_sha256": "73cc19827f6d8dbd936d27a267333b7f3340f104f52933276cea0fad5de30053",
+      "pad_init_limit_sha256": "5599c229570e5aac47a972967ccea7e4bf367c853f8f4ccd4e4ad8d1b09f4ab0",
+      "pad_info2_sha256": "177cbf090a9bca1e148f9b0ae28daf5e883df8f967693fbc7a8f73ba44af3901",
+      "port_state_sha256": "42601f846138c7731a8e14b3d711c7f44dc502c16b9c1f001dbb8d5301d3f402",
+      "hotplug_callbacks_sha256": "1b8169d6385962500d64df0210acbef1b28d24afb0f9a2ec3ecba89ebdf30502"
+    }
+  },
+  "link": {
+    "debug_elf_bytes": 979122656,
+    "debug_elf_sha256": "7929ebf9df5816d2cfacf02960740d1ceda959ff5962b8ed31af175684c2cc65",
+    "got_bytes": 51512,
+    "single_toc_margin_bytes": 14024
+  },
+  "diagnostic_v114": {
+    "label": "wp605-v1.14-required-path-callback",
+    "runtime_files": 351,
+    "payload_files": 353,
+    "contains_proprietary_content": false,
+    "eboot": {
+      "bytes": 18306384,
+      "sha256": "8c9d10752cce5d8dd2066a556807b99ead0c4a8527ef2b0109d1c9a69debc125"
+    },
+    "finalized_package": {
+      "bytes": 20727504,
+      "sha256": "f01a0dd3c9fe303bb5d45738091b9536d0d32d8740ee9b41d1bf71fd4c0ce2b7"
+    }
+  },
+  "runtime_evidence": {
+    "rpcs3_version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "late_pad_root_cause": {
+      "directory": "reports/runtime/wp605-owned-goty-interactive-rpcs3-0042-interpreter-v40-pad-port-state-correctness",
+      "elapsed_seconds": 175.29,
+      "initial_pad_count": 0,
+      "late_pad_count": 1,
+      "hotplug_event_present": false
+    },
+    "null_callback_comparison": {
+      "directory": "reports/runtime/wp605-owned-goty-interactive-rpcs3-0042-interpreter-v41-late-pad-hotplug",
+      "elapsed_seconds": 170.41,
+      "late_hotplug_event_present": true,
+      "fault_symbol": "SDL_JoystickOpen",
+      "fault_address": "0x019bd83c",
+      "null_callback": "GetDevicePath"
+    },
+    "passing_controlled_run": {
+      "directory": "reports/runtime/wp605-owned-goty-interactive-rpcs3-0042-interpreter-v42-required-path-callback",
+      "elapsed_seconds": 176.003,
+      "marker_observed": true,
+      "loader_boundary_observed": true,
+      "fatal_lines": 0,
+      "config_unchanged": true,
+      "topology_transitions": 1,
+      "per_frame_info2_log_lines": 0
+    },
+    "passing_extended_window": {
+      "directory": "reports/runtime/wp605-owned-goty-interactive-rpcs3-0042-interpreter-v43-hands-on-xinput1",
+      "elapsed_seconds": 328.712,
+      "marker_observed": true,
+      "loader_boundary_observed": true,
+      "fatal_lines": 0,
+      "config_unchanged": true,
+      "topology_transitions": 1,
+      "per_frame_info2_log_lines": 0
+    }
+  },
+  "mapping": {
+    "cross": "SDL_CONTROLLER_BUTTON_A",
+    "circle": "SDL_CONTROLLER_BUTTON_B",
+    "square": "SDL_CONTROLLER_BUTTON_X",
+    "triangle": "SDL_CONTROLLER_BUTTON_Y",
+    "sticks": true,
+    "dpad": true,
+    "shoulders": true,
+    "triggers": true,
+    "start_select_l3_r3": true
+  },
+  "evidence_boundary": {
+    "psl1ght_driver_registered": true,
+    "late_controller_added_event_observed": true,
+    "late_gamecontroller_open_path_completed": true,
+    "runtime_stability_observed": true,
+    "physical_xinput_button_response_confirmed": false,
+    "physical_dualshock3_confirmed": false,
+    "physical_console_confirmed": false,
+    "gameplay_cell_input_confirmed": false
+  }
+}

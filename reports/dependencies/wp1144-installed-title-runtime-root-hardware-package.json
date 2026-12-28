@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1144-HARDWARE",
+  "status": "installed_title_runtime_root_physical_package_ready",
+  "date": "2026-08-30",
+  "source_checkpoint": "c18ddd3",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-1143-INSTALLED-RUNTIME-ROOT",
+    "adr": "docs/adr/0305-use-installed-title-runtime-root-on-physical-ps3.md",
+    "report": "reports/dependencies/wp1143-installed-title-runtime-root.json",
+    "rpcs3_evidence": "reports/runtime/wp1143-installed-title-runtime-root-rpcs3-0002",
+    "runtime_root": "/dev_hdd0/game/OMWP00010/USRDIR",
+    "development_app_home_references": 0,
+    "exact_eboot_sha256": "e4b86d41cd977a3f7ca76d1527b2abb50c724b1bca864d98ed68fd83bcec55e0",
+    "exact_config_sha256": "3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3",
+    "fixture_save_sha256": "07c8dd42e2d728a291f64bb39e1dcbd0e08f607b64c4056d86c68d6236f00974",
+    "expected_loaded_cell": "Unknown Shipwreck, Cabin",
+    "rpcs3_gate_passed": true,
+    "rpcs3_is_not_physical_proof": true
+  },
+  "sdoj_video_audit": {
+    "new_display_change_required": false,
+    "already_incorporated_by": "WP1065",
+    "adr": "docs/adr/0241-adopt-sdoj-conservative-scanout-before-openmw-menu.md"
+  },
+  "owner_data_install": {
+    "package_path": "artifacts/owned-content/wp620-owned-goty-hardware-supplement/openmw-ps3-wp620-owned-goty-hardware-supplement.gnpdrm.pkg",
+    "bytes": 969249696,
+    "sha256": "e5decc9f88669dd62065d1a314908fa7adc7c0b8f5090490728b5f6a70a719d0",
+    "title_id": "OMWP00010",
+    "install_before_v1_86_if_missing": true,
+    "reinstall_if_already_present": false,
+    "current_registered_content": [
+      "Morrowind.esm"
+    ]
+  },
+  "package": {
+    "instructions": "docs/wp1144-hardware-installed-title-runtime-root-check.md",
+    "title": "OpenMW PS3 WP1144 INSTALLED ROOT",
+    "version": "01.86",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp1144-v1.86-installed-title-runtime-root-hardware/openmw-ps3-wp1144-v1.86-installed-title-runtime-root-hardware-update.gnpdrm.pkg",
+    "bytes": 26476256,
+    "sha256": "2fcd64e7dac0a13f16afa76dd936f8c0bb369e245f39bf1bf1238f59af0ac62c",
+    "raw_package_sha256": "af479014548bb5360785e6a95514ddd65f1a6dabc509e142d53eba5d11436747",
+    "payload_manifest_sha256": "b5cb568e4aaa9b518c236cd2291c48287eaca6f7ea1485db3c1b3b6deb4811da",
+    "param_sfo_sha256": "0c0933864a3f2089377afa117ea82adf2d195e6d51642eff63bf72ea062220e5",
+    "package_verification_sha256": "3613e5e3bf41e50db8859b05dfdb9b7af33c87602b6f8ff2985339b156f3b36e",
+    "package_contents_sha256": "a272cd18fb971899e2944080f879613758ba774961bdd5ab54ab796496809ff4",
+    "files": 385,
+    "directories": 67,
+    "items": 452,
+    "raw_inventory_verified": true,
+    "fixture_save_prefix_verified": true,
+    "legacy_selector_absent": true,
+    "wp810_route_sentinel_absent": true,
+    "requires_installed_wp620_owner_content": true,
+    "bethesda_game_data_included": false,
+    "all_four_iteration_icons_included": true,
+    "only_single_player_requested": true,
+    "tes3mp_session_layer_compiled": false
+  },
+  "hardware_boundary": {
+    "wp1142_v1_85_result": "black_then_return_to_xmb_defaults_bin_not_found",
+    "single_player_physical_native_menu": "pending_wp1144_v1_86",
+    "single_player_physical_load_to_cabin": "pending_wp1144_v1_86",
+    "single_player_broad_world_complete": false,
+    "tes3mp_physical_start_to_visible_world": "open_not_tested_and_parked",
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  },
+  "pause_boundary": {
+    "requested_by_user_after_package_handoff": true,
+    "next_feature_work_started": false,
+    "resume_from": "physical WP1144 v1.86 result"
+  }
+}

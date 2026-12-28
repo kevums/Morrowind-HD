@@ -1,0 +1,50 @@
+diff --git a/src/osg/Geometry.cpp b/src/osg/Geometry.cpp
+--- a/src/osg/Geometry.cpp
++++ b/src/osg/Geometry.cpp
+@@ -564,6 +564,37 @@ void Geometry::addElementBufferObjectIfRequired(osg::PrimitiveSet* primitiveSet)
+ 
+ osg::VertexBufferObject* Geometry::getOrCreateVertexBufferObject()
+ {
++#if defined(__PSL1GHT__)
++    // WP1293: preserve getArrayList's search order without allocating a
++    // temporary vector or retaining/releasing every array on every setter.
++    osg::Array* fixedArrays[] = {
++        _vertexArray.get(), _normalArray.get(), _colorArray.get(),
++        _secondaryColorArray.get(), _fogCoordArray.get()
++    };
++    for (unsigned int i = 0; i < sizeof(fixedArrays) / sizeof(fixedArrays[0]); ++i)
++    {
++        if (fixedArrays[i])
++        {
++            osg::VertexBufferObject* vbo = fixedArrays[i]->getVertexBufferObject();
++            if (vbo) return vbo;
++        }
++    }
++    for (ArrayList::const_iterator it = _texCoordList.begin(); it != _texCoordList.end(); ++it)
++    {
++        if (it->valid())
++        {
++            osg::VertexBufferObject* vbo = (*it)->getVertexBufferObject();
++            if (vbo) return vbo;
++        }
++    }
++    for (ArrayList::const_iterator it = _vertexAttribList.begin(); it != _vertexAttribList.end(); ++it)
++    {
++        if (it->valid())
++        {
++            osg::VertexBufferObject* vbo = (*it)->getVertexBufferObject();
++            if (vbo) return vbo;
++        }
++    }
++#else
+     ArrayList arrayList;
+     getArrayList(arrayList);
+ 
+@@ -576,6 +607,7 @@ osg::VertexBufferObject* Geometry::getOrCreateVertexBufferObject()
+         osg::Array* array = vitr->get();
+         if (array->getVertexBufferObject()) return array->getVertexBufferObject();
+     }
++#endif
+ 
+     return new osg::VertexBufferObject;
+ }

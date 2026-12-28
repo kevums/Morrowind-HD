@@ -1,0 +1,25 @@
+--- a/platform/ps3/rsx/RsxRenderDevice.cpp
++++ b/platform/ps3/rsx/RsxRenderDevice.cpp
+@@ -4413,6 +4413,12 @@
+     void RsxRenderDevice::bindCompositionPipeline()
+     {
+         rsxLoadVertexProgram(mContext, mTexturedVertexProgram, mTexturedVertexMicrocode);
++        // Every composition target has one mip level. Queue its common LOD
++        // before binding fragment microcode; texture selection must not rewrite
++        // a bound program between the two eye draws.
++        const float lod[4] = { 0.0F, 0.0F, 0.0F, 0.0F };
++        rsxSetFragmentProgramParameter(mContext, mTexturedFragmentProgram, mTextureLodConstant,
++            lod, mTexturedFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+         rsxLoadFragmentProgramLocation(mContext, mTexturedFragmentProgram,
+             mTexturedFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+         rsxBindVertexArrayAttrib(mContext, mTexturedPositionAttribute->index, 0,
+@@ -4526,9 +4532,6 @@
+         rsxTextureWrapMode(mContext, textureUnit,
+             GCM_TEXTURE_CLAMP_TO_EDGE, GCM_TEXTURE_CLAMP_TO_EDGE, GCM_TEXTURE_CLAMP_TO_EDGE,
+             GCM_TEXTURE_UNSIGNED_REMAP_NORMAL, GCM_TEXTURE_ZFUNC_LESS, 0);
+-        const float lod[4] = { 0.0F, 0.0F, 0.0F, 0.0F };
+-        rsxSetFragmentProgramParameter(mContext, mTexturedFragmentProgram, mTextureLodConstant,
+-            lod, mTexturedFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+     }
+ 
+     void RsxRenderDevice::drawTriangle()

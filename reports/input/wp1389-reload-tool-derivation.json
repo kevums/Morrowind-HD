@@ -1,0 +1,217 @@
+{
+  "work_package": "WP-1389",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "scripts/wp1387-vgamepad-ui.py",
+      "source_sha256": "ac8426f3f0b2a99d11902478b0c175d45c795eda01b09e473f4e24b1fdbd1c1d",
+      "output": "scripts/wp1389-vgamepad-ui.py",
+      "output_sha256": "64f94ae846fee252b0f04eebbe64dfb36015374e55c33eaafcde277fcdd680a9",
+      "changes": [
+        {
+          "old": "def main():",
+          "new": "def read_host_command(path, attempts=40):\n    # Windows scanners may briefly hold a newly renamed queue file. Only retry\n    # access/sharing denial; malformed commands and other I/O failures remain fatal.\n    for attempt in range(attempts):\n        try:\n            return path.read_bytes()\n        except PermissionError:\n            if attempt + 1 == attempts:\n                raise\n            time.sleep(.05)\n\n\ndef main():",
+          "count": 1
+        },
+        {
+          "old": "raw = command_path.read_bytes()",
+          "new": "raw = read_host_command(command_path)",
+          "count": 1
+        },
+        {
+          "old": "WP1373",
+          "new": "WP1389",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_boot_selection_wp1386.py",
+      "source_sha256": "e700dc8d2c1a7c5b55adbf1a6bb1ccf49f12e4fbc23e0a2fb5bf0c9471bb84d4",
+      "output": "tools/prepare_reload_selection_wp1389_control.py",
+      "output_sha256": "da390ef1a3bc56acffafded3ca75e182fe26af22cd600fb869831c2bfe612d9f",
+      "changes": [
+        {
+          "old": "isolated test saved-selection",
+          "new": "isolated control reload saved-selection",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-tutorial-observation-rpcs3-wp1387.ps1",
+      "source_sha256": "2001c986bfec08393de98751b0cad240b75233ed8a4109b82fb92b3fa9f6c675",
+      "output": "scripts/run-save-reload-rpcs3-wp1389-control.ps1",
+      "output_sha256": "8c41ebe49c51f75fa7a092caf1165b2703748d3cf3fb3404eca2fb36157f6589",
+      "changes": [
+        {
+          "old": "WP1387",
+          "new": "WP1389",
+          "count": 2
+        },
+        {
+          "old": "WP-1387",
+          "new": "WP-1389",
+          "count": 3
+        },
+        {
+          "old": "wp1387-vgamepad-ui.py",
+          "new": "wp1389-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "WP1373",
+          "new": "WP1389",
+          "count": 2
+        },
+        {
+          "old": "wp1387-tutorial-result.json",
+          "new": "wp1389-reload-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1389-NEW-GAME-RPCS3",
+          "new": "WP-1389-RELOAD-RPCS3",
+          "count": 1
+        },
+        {
+          "old": "[ValidateRange(600,7200)][int] $ObservationSeconds = 7200,",
+          "new": "[ValidateRange(600,7200)][int] $ObservationSeconds = 2700,",
+          "count": 1
+        },
+        {
+          "old": "    [ValidateSet(0)][int] $DisplayProfile = 0",
+          "new": "    [Parameter(Mandatory=$true)][string] $SaveFixture,\n    [ValidateSet(0)][int] $DisplayProfile = 0",
+          "count": 1
+        },
+        {
+          "old": "prepare_boot_selection_wp1386.py",
+          "new": "prepare_reload_selection_wp1389_control.py",
+          "count": 1
+        },
+        {
+          "old": "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "new": "$stage = Join-Path $RuntimeStageRoot 'stage'\n$SaveFixture = [IO.Path]::GetFullPath($SaveFixture)\nif ($SaveFixture -ne $identity.save_fixture -or (Hash-File $SaveFixture) -ne $identity.save_fixture_sha256) { throw 'Save fixture identity changed' }\n$saveCopy = Join-Path $stage 'USRDIR/userdata/openmw/saves/1/Day_2___17_Last_Seed_3_p_m_.omwsave'\nif (Test-Path -LiteralPath $saveCopy) { throw 'Unexpected existing runtime save' }\n[void](New-Item -ItemType Directory -Path (Split-Path -Parent $saveCopy) -Force)\nCopy-Item -LiteralPath $SaveFixture -Destination $saveCopy\nif ((Hash-File $saveCopy) -ne $identity.save_fixture_sha256) { throw 'Save copy mismatch' }",
+          "count": 1
+        },
+        {
+          "old": "    ordinary_new_game_order = $tty -match '(?s)MENU_ACTION schema=1 phase=click name=newgame.*Starting a new game.*Loading cell Imperial Prison Ship'\n    one_new_game_start = [regex]::Matches($tty, 'Starting a new game').Count -eq 1\n    new_game_complete = $tty -match 'NEW_GAME_PROGRESS schema=1 sequence=[0-9]+ stage=menu_dispatch_return '\n    ordinary_name_committed = $tty -match 'WP1054_CHARGEN schema=1 stage=name_committed bytes=1'\n    name_stage_advanced = $tty -match 'WP1054_CHARGEN schema=1 stage=name_stage_advanced creation_stage=1'\n    no_automatic_name = $tty -notmatch 'OSK_AUTOCOMMIT'\n",
+          "new": "    two_ordinary_save_loads = [regex]::Matches($tty, 'Reading save file Day_2___17_Last_Seed_3_p_m_\\.omwsave').Count -eq 2\n    two_save_headers_read = [regex]::Matches($tty, \"Loading saved game 'Day 2 - 17 Last Seed 3 p.m.' for character '1'\").Count -eq 2\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -eq 2\n    no_new_game_started = $tty -notmatch 'Starting a new game'\n    save_fixture_source_preserved = (Hash-File $SaveFixture) -eq $identity.save_fixture_sha256\n    save_fixture_copy_preserved = (Hash-File $saveCopy) -eq $identity.save_fixture_sha256\n",
+          "count": 1
+        },
+        {
+          "old": "    new_game_trace_collected = Test-Path -LiteralPath (Join-Path $EvidenceDirectory 'openmw_ps3_w1375_new_game_trace.txt')\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "    no_new_game_exception = $tty -notmatch 'Failed to start new game|NEW_GAME_PROGRESS[^\\r\\n]*stage=new_game_exception'",
+          "new": "    no_load_exception = $tty -notmatch 'Failed to load saved game'",
+          "count": 1
+        },
+        {
+          "old": "    physical_ps3_evidence=$false; gameplay_validated=$false; chargen_complete=$false;",
+          "new": "    physical_ps3_evidence=$false; gameplay_validated=$false; visual_reload_verified=$false;",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_boot_selection_wp1386.py",
+      "source_sha256": "e700dc8d2c1a7c5b55adbf1a6bb1ccf49f12e4fbc23e0a2fb5bf0c9471bb84d4",
+      "output": "tools/prepare_reload_selection_wp1389_candidate.py",
+      "output_sha256": "a1888fde0f9875b11f0a5b72e25f4ae826f949f1f2c28629d46b3ff55f37a2ea",
+      "changes": [
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-tutorial-observation-rpcs3-wp1387.ps1",
+      "source_sha256": "2001c986bfec08393de98751b0cad240b75233ed8a4109b82fb92b3fa9f6c675",
+      "output": "scripts/run-save-reload-rpcs3-wp1389-candidate.ps1",
+      "output_sha256": "eb5e4363bacae51064af46eaca7011de23cdb19ab7f4b15d43ac87cae7b00756",
+      "changes": [
+        {
+          "old": "WP1387",
+          "new": "WP1389",
+          "count": 2
+        },
+        {
+          "old": "WP-1387",
+          "new": "WP-1389",
+          "count": 3
+        },
+        {
+          "old": "wp1387-vgamepad-ui.py",
+          "new": "wp1389-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "WP1373",
+          "new": "WP1389",
+          "count": 2
+        },
+        {
+          "old": "wp1387-tutorial-result.json",
+          "new": "wp1389-reload-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1389-NEW-GAME-RPCS3",
+          "new": "WP-1389-RELOAD-RPCS3",
+          "count": 1
+        },
+        {
+          "old": "[ValidateRange(600,7200)][int] $ObservationSeconds = 7200,",
+          "new": "[ValidateRange(600,7200)][int] $ObservationSeconds = 2700,",
+          "count": 1
+        },
+        {
+          "old": "    [ValidateSet(0)][int] $DisplayProfile = 0",
+          "new": "    [Parameter(Mandatory=$true)][string] $SaveFixture,\n    [ValidateSet(0)][int] $DisplayProfile = 0",
+          "count": 1
+        },
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 14
+        },
+        {
+          "old": "prepare_boot_selection_wp1388.py",
+          "new": "prepare_reload_selection_wp1389_candidate.py",
+          "count": 1
+        },
+        {
+          "old": "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "new": "$stage = Join-Path $RuntimeStageRoot 'stage'\n$SaveFixture = [IO.Path]::GetFullPath($SaveFixture)\nif ($SaveFixture -ne $identity.save_fixture -or (Hash-File $SaveFixture) -ne $identity.save_fixture_sha256) { throw 'Save fixture identity changed' }\n$saveCopy = Join-Path $stage 'USRDIR/userdata/openmw/saves/1/Day_2___17_Last_Seed_3_p_m_.omwsave'\nif (Test-Path -LiteralPath $saveCopy) { throw 'Unexpected existing runtime save' }\n[void](New-Item -ItemType Directory -Path (Split-Path -Parent $saveCopy) -Force)\nCopy-Item -LiteralPath $SaveFixture -Destination $saveCopy\nif ((Hash-File $saveCopy) -ne $identity.save_fixture_sha256) { throw 'Save copy mismatch' }",
+          "count": 1
+        },
+        {
+          "old": "    ordinary_new_game_order = $tty -match '(?s)MENU_ACTION schema=1 phase=click name=newgame.*Starting a new game.*Loading cell Imperial Prison Ship'\n    one_new_game_start = [regex]::Matches($tty, 'Starting a new game').Count -eq 1\n    new_game_complete = $tty -match 'NEW_GAME_PROGRESS schema=1 sequence=[0-9]+ stage=menu_dispatch_return '\n    ordinary_name_committed = $tty -match 'WP1054_CHARGEN schema=1 stage=name_committed bytes=1'\n    name_stage_advanced = $tty -match 'WP1054_CHARGEN schema=1 stage=name_stage_advanced creation_stage=1'\n    no_automatic_name = $tty -notmatch 'OSK_AUTOCOMMIT'\n",
+          "new": "    two_ordinary_save_loads = [regex]::Matches($tty, 'Reading save file Day_2___17_Last_Seed_3_p_m_\\.omwsave').Count -eq 2\n    two_save_headers_read = [regex]::Matches($tty, \"Loading saved game 'Day 2 - 17 Last Seed 3 p.m.' for character '1'\").Count -eq 2\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -eq 2\n    no_new_game_started = $tty -notmatch 'Starting a new game'\n    save_fixture_source_preserved = (Hash-File $SaveFixture) -eq $identity.save_fixture_sha256\n    save_fixture_copy_preserved = (Hash-File $saveCopy) -eq $identity.save_fixture_sha256\n",
+          "count": 1
+        },
+        {
+          "old": "    new_game_trace_collected = Test-Path -LiteralPath (Join-Path $EvidenceDirectory 'openmw_ps3_w1375_new_game_trace.txt')\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "    no_new_game_exception = $tty -notmatch 'Failed to start new game|NEW_GAME_PROGRESS[^\\r\\n]*stage=new_game_exception'",
+          "new": "    no_load_exception = $tty -notmatch 'Failed to load saved game'",
+          "count": 1
+        },
+        {
+          "old": "    physical_ps3_evidence=$false; gameplay_validated=$false; chargen_complete=$false;",
+          "new": "    physical_ps3_evidence=$false; gameplay_validated=$false; visual_reload_verified=$false;",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "recovery_retry_source_sha256": "534b51dbc27214a875476619cf0f9d6777556eb9d64cd0efaacb2702ffe187ff"
+}

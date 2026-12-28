@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1137",
+  "checkpoint": "the current cloud pass is present but only changes the flat atmosphere by one to two color levels",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "same_eboot_control_suppressed_control": true,
+    "control_cloud_tint_pixels": [18177, 18158],
+    "suppressed_cloud_tint_pixels": 0,
+    "cloud_tint_vertical_bounds": [0, 51],
+    "simulation_fps_minimum_average": 40.654,
+    "fatal_or_allocation_failure": false
+  },
+  "classification": {
+    "cloud_traversal_missing": false,
+    "cloud_native_pass_missing": false,
+    "cloud_output_visually_effective": false,
+    "missing_environment_geometry_owner": false,
+    "current_owner": "ineffective source-alpha cloud composite on the X8 display path"
+  },
+  "open_gates": {
+    "visible_cloud_texture": true,
+    "fog_gradient_and_full_sky_fidelity": true,
+    "flat_blue_openings_behind_structures": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1138",
+    "name": "manual X8 cloud composite candidate",
+    "method": "behind a release-disabled sentinel, compute the source-alpha cloud result against the fog-colored atmosphere in the sky fragment program and disable the ineffective hardware alpha blend for pass 2",
+    "acceptance": [
+      "same executable control and candidate stages",
+      "material textured cloud contrast rather than a one-to-two-LSB tint",
+      "world geometry remains depth-occluding and unchanged outside sky coverage",
+      "no high-chroma or top-scanline framebuffer corruption",
+      "no fatal, allocation, or material cadence regression",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while the cloud composite is directly observable in RPCS3"
+  }
+}

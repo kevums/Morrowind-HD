@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-090",
+  "effective_on": "2026-08-13",
+  "policy": {
+    "default_disposition": "do_not_reuse",
+    "allowed_dispositions": [
+      "concept_only",
+      "clean_room_adapt",
+      "attributed_copy",
+      "do_not_reuse"
+    ],
+    "literal_copy_allowed": false,
+    "local_quake_tree_may_be_modified": false,
+    "unknown_provenance_may_be_imported": false,
+    "generated_shader_microcode_may_be_imported": false,
+    "design_rule": "Implement OpenMW PS3 code from platform documentation, OpenMW requirements, and independently written tests. Public Quake source may inform design reviews; local dirty-tree source remains concept-only."
+  },
+  "sources": {
+    "public": {
+      "repository": "https://github.com/TooManySugar/yquake2-ps3.git",
+      "commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "tree": "df2b2e870ee98d2afdca241d8e9a6a672ae5f140",
+      "license_file_sha256": "84c3060906355b1479ac28382b85c3e561277e4390fbc3837d42bff9b73c70c0",
+      "license_context": "Yamagi/Quake-derived GPLv2 project; inspected RSX C files commonly state GPL version 2 or later. Per-file and embedded-component review remains mandatory before any future attributed copy.",
+      "status": "immutable_public_reference"
+    },
+    "local": {
+      "repository_ancestor": "https://github.com/bucanero/quake2-ps3.git",
+      "commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "snapshot_manifest": "reports/quake2-ps3/reuse_candidate_manifest.json",
+      "status": "mutable_dirty_reference",
+      "provenance": "unresolved_for_critical_untracked_files",
+      "reuse_ceiling": "concept_only"
+    }
+  },
+  "components": [
+    {
+      "id": "PUBLIC-RSX-INIT-PRESENT",
+      "source": "public",
+      "source_path": "src/client/refresh/ref_rsx/rsx_main.c",
+      "source_commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "source_sha256": "f975965cbd576b92e11673dce691dee5dd6209d2b5e3e7d610fc61cbc8bae3b8",
+      "license": "GPL-2.0-or-later header within GPLv2 project context",
+      "dependencies": ["librsx", "gcm_sys", "PSL1GHT video API"],
+      "hazards": ["four-buffer memory cost", "event/callback shutdown complexity", "Quake-specific global state"],
+      "hardware_test_status": "public_project_claim_not_independently_verified",
+      "destination": "platform/ps3/rsx/RsxRenderDevice.cpp",
+      "disposition": "clean_room_adapt",
+      "reuse_notes": "Reimplement initialization, surface, flip, and shutdown concepts against pinned PSL1GHT APIs; do not copy code."
+    },
+    {
+      "id": "PUBLIC-RSX-SHADER-LIFECYCLE",
+      "source": "public",
+      "source_path": "src/client/refresh/ref_rsx/rsx_shaders.c",
+      "source_commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "source_sha256": "065517e88b4f2323d5fec53f204151dfe758ad92588de47c72a00e422e960e75",
+      "license": "GPL-2.0-or-later header within GPLv2 project context",
+      "dependencies": ["librsx program APIs", "offline Cg compiler", "embedded VPO/FPO payloads"],
+      "hazards": ["proprietary Cg compiler", "generated-output licensing", "Quake shader parameters are not OpenMW coverage"],
+      "hardware_test_status": "public_project_claim_not_independently_verified",
+      "destination": "platform/ps3/rsx/RsxShaderLibrary.cpp",
+      "disposition": "concept_only",
+      "reuse_notes": "Use only the offline-pack/loading architecture. Create original shaders and a separately licensed deterministic manifest."
+    },
+    {
+      "id": "PUBLIC-RSX-HEURISTIC-UPLOAD",
+      "source": "public",
+      "source_path": "src/client/refresh/ref_rsx/",
+      "source_commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "source_tree": "335ad519ececa0c38e068437ccca94d70a7b394f",
+      "license": "mixed GPLv2 project files and embedded headers; per-file review required",
+      "dependencies": ["librsx", "Quake frame lifecycle"],
+      "hazards": ["heuristic lifetime reuse is unsafe", "engine-specific allocators", "unbounded port coupling"],
+      "hardware_test_status": "not_acceptable_as_OpenMW_safety_proof",
+      "destination": "none",
+      "disposition": "do_not_reuse",
+      "reuse_notes": "WP-105 must use original label-fenced segmented epochs and deliberate wrap/stall tests."
+    },
+    {
+      "id": "PUBLIC-QUAKE-FRONTEND",
+      "source": "public",
+      "source_path": "src/client/refresh/ref_rsx/",
+      "source_commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+      "source_tree": "335ad519ececa0c38e068437ccca94d70a7b394f",
+      "license": "GPLv2 project with Quake/Yamagi lineage",
+      "dependencies": ["Quake BSP", "PVS", "Quake material and scene contracts"],
+      "hazards": ["wrong engine model", "license coupling", "does not cover OSG/OpenMW state behavior"],
+      "hardware_test_status": "irrelevant_to_OpenMW_frontend_correctness",
+      "destination": "none",
+      "disposition": "do_not_reuse",
+      "reuse_notes": "No Quake scene/frontend code is part of the OpenMW PS3 plan."
+    },
+    {
+      "id": "LOCAL-VIDEO-STEREO",
+      "source": "local",
+      "source_path": "src/client/vid/glimp_ps3.c",
+      "source_commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "audited_source_sha256": "84f8da105d2ade10f3f79f827a2e916d1aff1d82056ae639ea255e286ca565f3",
+      "current_source_sha256_at_wp090": "e5803633a17d1191463c3a1d6959c61c9aa80f44d71dc996ce2f39bd5c595307",
+      "license": "modified tracked file; exact post-ancestor changes and intended license require confirmation",
+      "dependencies": ["PSL1GHT video API", "local RSX implementation"],
+      "hazards": ["source drift after audit", "RPCS3 cannot prove HDMI negotiation", "missing strict physical stereo evidence"],
+      "hardware_test_status": "emulator_tested_source_candidate_only",
+      "destination": "WP-400 independent stereo probe",
+      "disposition": "concept_only",
+      "reuse_notes": "Use audited behaviors as test cases, never current mutable bytes as an implementation donor."
+    },
+    {
+      "id": "LOCAL-RSX-COMPAT-PRESENT-UPLOAD",
+      "source": "local",
+      "source_path": "src/client/refresh/rsx/rsx_gl.c",
+      "source_commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "audited_source_sha256": "87590ec39e13b642a598387a7439c1b23894df01c7a16bd1683016f5765ea011",
+      "current_source_sha256_at_wp090": "b3a57264a2458cbd937e572da53ed904b17119cd6b00e0366e342d256fb5bdb7",
+      "license": "untracked file with unresolved authorship/origin and no file-level license",
+      "dependencies": ["librsx", "gcm_sys", "local GL1 semantics"],
+      "hazards": ["source drift after audit", "unknown provenance", "Quake-specific assumptions", "polling/full-finish cost"],
+      "hardware_test_status": "emulator_tested_source_candidate_only",
+      "destination": "none for code; comparison cases for WP-100/WP-105/WP-125",
+      "disposition": "concept_only",
+      "reuse_notes": "No literal or structural transcription. Preserve only independently stated requirements and tests."
+    },
+    {
+      "id": "LOCAL-SHADER-SOURCES",
+      "source": "local",
+      "source_path": "src/client/refresh/rsx/shaders/",
+      "source_commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "audited_hash_status_at_wp090": "all_five_files_match_WP015_snapshot",
+      "license": "untracked source with unresolved authorship and generated-output/toolchain terms",
+      "dependencies": ["NVIDIA Cg Toolkit", "PSL1GHT cgcomp wrapper", "bin2o"],
+      "hazards": ["unknown provenance", "proprietary compiler dependency", "redistribution terms unresolved"],
+      "hardware_test_status": "emulator_tested_source_candidate_only",
+      "destination": "none",
+      "disposition": "do_not_reuse",
+      "reuse_notes": "Write original shaders; do not import shader source or microcode."
+    },
+    {
+      "id": "LOCAL-MOVE-INERTIAL",
+      "source": "local",
+      "source_path": "src/client/input/input_psmove_ps3.c",
+      "source_commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "audited_source_sha256": "538131347abc3704fc98aa39a099050ac885066d9140d23795f90ce232bfd7d4",
+      "current_source_sha256_at_wp090": "538131347abc3704fc98aa39a099050ac885066d9140d23795f90ce232bfd7d4",
+      "license": "untracked file with unresolved authorship/origin and no file-level license",
+      "dependencies": ["libgem", "SPURS", "sysmodule"],
+      "hazards": ["one controller only", "no Eye optical tracking", "no Nav", "no dual Move", "no exact hardware proof"],
+      "hardware_test_status": "not_tested",
+      "destination": "none",
+      "disposition": "do_not_reuse",
+      "reuse_notes": "WP-310 must be an original optical GEM/Nav/dual-Move backend built from platform APIs and its own tests."
+    }
+  ]
+}

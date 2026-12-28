@@ -1,0 +1,20 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -159,7 +159,7 @@
+         bool written = false;
+         if (size > 0 && static_cast<std::size_t>(size) < sizeof(line))
+         {
+-            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1435_exterior_transition.txt", opened ? "ab" : "wb"))
++            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1436_exterior_transition.txt", opened ? "ab" : "wb"))
+             {
+                 opened = true;
+                 std::setvbuf(file, nullptr, _IONBF, 0);
+@@ -1207,6 +1207,8 @@
+                         static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+                     mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds
+                         - OpenMWPS3::World::ExteriorStreamingRetry::BlockedSeconds;
++                    // Consume this movement wake even when no references need work.
++                    mPs3ExteriorResidencyLastPosition = position;
+                     return;
+                 }
+                 if (stationaryLocalSettling)

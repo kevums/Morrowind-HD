@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1247-COMPACT-RECORD-INDEX-ACTIVE",
+  "decision": "rejected",
+  "scope": "Retry direct PS3 NIF record-index storage with the actual __PSL1GHT__ compiler guard, generic storage for plain root groups, clone preservation, and runtime store/read-back proof.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "candidate_behavior": {
+    "active_ps3_guard": "__PSL1GHT__",
+    "invalid_legacy_guard": "__CELLOS_LV2__",
+    "invalid_legacy_guard_absent": true,
+    "direct_container": "NifOsg::MatrixTransform",
+    "generic_root_storage_retained": true,
+    "clone_copies_direct_index": true,
+    "lookup_reads_direct_then_generic_by_node_type": true,
+    "non_ps3_generic_path_retained": true,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false
+  },
+  "control_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1247-compact-record-index-active-rpcs3-0001",
+      "nif_microseconds": 137516,
+      "osg_microseconds": 142765,
+      "image_manager_microseconds": 62693,
+      "graph_microseconds": 80072,
+      "resource_chain_microseconds": 280281,
+      "minimum_available_bytes": 18259968,
+      "direct_stores_verified": 334,
+      "generic_stores_verified": 42,
+      "store_mismatches": 0,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1247-compact-record-index-active-rpcs3-0002",
+      "nif_microseconds": 122261,
+      "osg_microseconds": 133724,
+      "image_manager_microseconds": 55560,
+      "graph_microseconds": 78164,
+      "resource_chain_microseconds": 255985,
+      "minimum_available_bytes": 18259968,
+      "direct_stores_verified": 334,
+      "generic_stores_verified": 42,
+      "store_mismatches": 0,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1247-compact-record-index-active-rpcs3-0003",
+      "nif_microseconds": 115571,
+      "osg_microseconds": 126241,
+      "image_manager_microseconds": 53242,
+      "graph_microseconds": 72999,
+      "resource_chain_microseconds": 241812,
+      "minimum_available_bytes": 18259968,
+      "direct_stores_verified": 334,
+      "generic_stores_verified": 42,
+      "store_mismatches": 0,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 122261,
+    "osg": 133724,
+    "image_manager": 55560,
+    "graph": 78164,
+    "resource_chain": 255985
+  },
+  "median_change_percent": {
+    "nif_reduction": -5.86,
+    "osg_reduction": 4.89,
+    "image_manager_reduction": 15.75,
+    "graph_reduction": -4.70,
+    "resource_chain_reduction": 6.17
+  },
+  "active_route_result": {
+    "direct_stores_verified_per_run": 334,
+    "generic_stores_verified_per_run": 42,
+    "store_mismatches_per_run": 0,
+    "longboat_direct_stores_verified_per_run": 88,
+    "longboat_generic_stores_verified_per_run": 1,
+    "longboat_store_mismatches_per_run": 0,
+    "intended_candidate_body_activated": true,
+    "diagnostic_valid_for_intended_candidate": true
+  },
+  "decision_basis": [
+    "Every run immediately read back 334 direct MatrixTransform indexes and 42 generic root indexes with zero mismatches, proving the __PSL1GHT__ candidate was active and correcting WP1242's evidence defect.",
+    "The affected graph totals were 80072, 78164, and 72999 microseconds. Their 78164-microsecond median is 4.70 percent slower than WP1239's 74652-microsecond control median, and only one of three runs improved.",
+    "Whole OSG and resource-chain medians improved while image-manager time fell by 15.75 percent outside the candidate path; those broader totals cannot promote a record-index-only change.",
+    "Minimum available memory improved by 131072 bytes relative to the control, but that small memory gain does not outweigh a repeatable regression in the target graph slice."
+  ],
+  "correctness": {
+    "runs_passed": 3,
+    "fatal_lines_total": 0,
+    "prebuffered_samples_per_run": 42,
+    "distant_object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 18259968,
+    "control_minimum_available_bytes": 18128896,
+    "candidate_memory_gain_bytes": 131072,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "clean_candidate_raw_build_sha256": "a4c00e71c532f64f0f0381ae0f3749ea531bc9970ce51ab19166649578c37fce",
+    "diagnostic_raw_elf_sha256": "36d5c653d6ad979233277dc3a8cc7bbe45319a62a5fb38ab6df4e34b85e710d0",
+    "diagnostic_linked_elf_sha256": "004770d646bbb7c916109721cb06c1bea586bd78affff012bfe472a88fb57001",
+    "diagnostic_eboot_sha256": "cc4836f50294cdd269904f6c02624de8f5b6211c01e6d0b1fd8666ae5855ddff",
+    "diagnostic_stage_manifest_sha256": "5916aa896b7101e1f92ce27a8428024e44ce2ee481ee36eac3b3a50d07f744bb",
+    "diagnostic_opd_size_hex": "280cf8",
+    "inline_savres_branches": 0,
+    "linked_import_count": 585,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "restoration": {
+    "active_nifloader_sha256": "a33ecee925ec0dad15c2ff6b8b7fbdf21719b20a0954166d6a36abcb0cc95b9d",
+    "active_matrixtransform_hpp_sha256": "9ac603cea50167e53b1f50643d0bcf6a2e3d588b40554dab6f882ee11958fb75",
+    "active_matrixtransform_cpp_sha256": "3896646e4fcd7bf615ca0333fa08f8b472c6041dbfee17184733d08c85252934",
+    "active_particle_cpp_sha256": "8fe31ca6218dbb30c7e9191c6cd1e6b7dbfe3cc12548632e83b728f3ae80c64b",
+    "candidate_overlay_absent": true,
+    "timing_overlays_absent": true,
+    "production_executable_rebuilt": true,
+    "production_rebuild_sha256": "dc713910a49d7a0bcf4a02a0bc58559b1121e16a94a735bf698c899b117ab776"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings support relative code-path selection, not physical-PS3 frame-rate claims.",
+  "candidate_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

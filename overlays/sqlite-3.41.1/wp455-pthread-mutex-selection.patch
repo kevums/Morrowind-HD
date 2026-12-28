@@ -1,0 +1,16 @@
+diff --git a/sqlite3.c b/sqlite3.c
+index 97c2f1f..48b91a6 100644
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -16788,7 +16788,9 @@ SQLITE_PRIVATE const sqlite3Config sqlite3Config = {
+ #if !SQLITE_THREADSAFE
+ # define SQLITE_MUTEX_OMIT
+ #endif
+ #if SQLITE_THREADSAFE && !defined(SQLITE_MUTEX_NOOP)
+-#  if SQLITE_OS_UNIX
++#  if defined(OPENMW_PS3_SQLITE_PTHREAD_MUTEX)
++#    define SQLITE_MUTEX_PTHREADS
++#  elif SQLITE_OS_UNIX
+ #    define SQLITE_MUTEX_PTHREADS
+ #  elif SQLITE_OS_WIN
+ #    define SQLITE_MUTEX_W32

@@ -1,0 +1,123 @@
+diff --git a/apps/openmw/mwworld/esmstore.cpp b/apps/openmw/mwworld/esmstore.cpp
+index 238c68e..70b289a 100644
+--- a/apps/openmw/mwworld/esmstore.cpp
++++ b/apps/openmw/mwworld/esmstore.cpp
+@@ -229,6 +229,16 @@ namespace
+ namespace MWWorld
+ {
+     using IDMap = std::unordered_map<ESM::RefId, int>;
++#if defined(__PSL1GHT__)
++    using StaticIdIndex = std::vector<std::pair<ESM::RefId, int>>;
++
++    StaticIdIndex::const_iterator findStaticId(const StaticIdIndex& index, const ESM::RefId& id)
++    {
++        const auto it = std::lower_bound(index.begin(), index.end(), id,
++            [](const auto& entry, const ESM::RefId& value) { return entry.first < value; });
++        return it != index.end() && it->first == id ? it : index.end();
++    }
++#endif
+ 
+     struct ESMStoreImp
+     {
+@@ -239,7 +249,13 @@ namespace MWWorld
+         // Lookup of all IDs. Makes looking up references faster. Just
+         // maps the id name to the record type.
+         IDMap mIds;
++#if defined(__PSL1GHT__)
++        // Static content dominates the PS3 ID working set. Store it densely and keep the hash map for the much
++        // smaller dynamic set, preserving exact lookup behavior without two world-sized node allocations.
++        StaticIdIndex mStaticIds;
++#else
+         IDMap mStaticIds;
++#endif
+ 
+         template <typename T>
+         static void assignStoreToIndex(ESMStore& stores, Store<T>& store)
+@@ -295,20 +311,25 @@ namespace MWWorld
+     int ESMStore::find(const ESM::RefId& id) const
+     {
+         IDMap::const_iterator it = mStoreImp->mIds.find(id);
+-        if (it == mStoreImp->mIds.end())
+-        {
+-            return 0;
+-        }
+-        return it->second;
++        if (it != mStoreImp->mIds.end())
++            return it->second;
++#if defined(__PSL1GHT__)
++        const auto staticIt = findStaticId(mStoreImp->mStaticIds, id);
++        return staticIt != mStoreImp->mStaticIds.end() ? staticIt->second : 0;
++#else
++        return 0;
++#endif
+     }
+ 
+     int ESMStore::findStatic(const ESM::RefId& id) const
+     {
++#if defined(__PSL1GHT__)
++        const auto it = findStaticId(mStoreImp->mStaticIds, id);
++#else
+         IDMap::const_iterator it = mStoreImp->mStaticIds.find(id);
++#endif
+         if (it == mStoreImp->mStaticIds.end())
+-        {
+             return 0;
+-        }
+         return it->second;
+     }
+ 
+@@ -326,7 +347,11 @@ namespace MWWorld
+     {
+         for (const auto& store : mDynamicStores)
+             store->clearDynamic();
++#if defined(__PSL1GHT__)
++        IDMap().swap(mStoreImp->mIds);
++#else
+         mStoreImp->mIds = mStoreImp->mStaticIds;
++#endif
+ 
+         movePlayerRecord();
+     }
+@@ -519,7 +544,6 @@ namespace MWWorld
+     {
+         if (mIsSetUpDone)
+             throw std::logic_error("ESMStore::setUp() is called twice");
+-        mIsSetUpDone = true;
+ 
+         for (const auto& [_, store] : mStoreImp->mRecNameToStore)
+             store->setUp();
+@@ -532,7 +556,15 @@ namespace MWWorld
+         getWritable<ESM4::ActorCreature>().preprocessReferences(get<ESM4::Cell>());
+ 
+         rebuildIdsIndex();
++#if defined(__PSL1GHT__)
++        mStoreImp->mStaticIds.assign(mStoreImp->mIds.begin(), mStoreImp->mIds.end());
++        std::sort(mStoreImp->mStaticIds.begin(), mStoreImp->mStaticIds.end(),
++            [](const auto& left, const auto& right) { return left.first < right.first; });
++        IDMap().swap(mStoreImp->mIds);
++#else
+         mStoreImp->mStaticIds = mStoreImp->mIds;
++#endif
++        mIsSetUpDone = true;
+     }
+ 
+     void ESMStore::rebuildIdsIndex()
+@@ -545,7 +577,18 @@ namespace MWWorld
+                 std::vector<ESM::RefId> identifiers;
+                 store->listIdentifier(identifiers);
+                 for (auto& record : identifiers)
++#if defined(__PSL1GHT__)
++                {
++                    // Once setUp has captured the immutable index, later save-load rebuilds need only dynamic IDs.
++                    // An override of a static ID has the same record type and is therefore answered exactly by the
++                    // static entry; generated and otherwise new IDs remain in the hash map.
++                    if (mIsSetUpDone && findStaticId(mStoreImp->mStaticIds, record) != mStoreImp->mStaticIds.end())
++                        continue;
++                    mStoreImp->mIds[record] = recordType;
++                }
++#else
+                     mStoreImp->mIds[record] = recordType;
++#endif
+             }
+         }
+     }

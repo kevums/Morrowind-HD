@@ -1,0 +1,12 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -295,6 +295,8 @@ if(BUILD_OPENMW)
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpProtocol.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpGameplayBridge.cpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpGameplayBridge.hpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpRemotePlayerRegistry.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpRemotePlayerRegistry.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.cpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpSession.cpp"

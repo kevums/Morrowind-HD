@@ -1,0 +1,57 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -273,6 +273,53 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/TrackingSpace.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/OpenMwPerformanceRuntime.cpp")
++        option(OPENMW_PS3_TES3MP_GAME_SHELL
++            "Gate the Cell game shell on a selected TES3MP session" OFF)
++        if(OPENMW_PS3_TES3MP_GAME_SHELL)
++            foreach(required_path
++                "${OPENMW_PS3_TES3MP_SOURCE_DIR}/components/openmw-mp/NetworkMessages.hpp"
++                "${OPENMW_PS3_TES3MP_SOURCE_DIR}/components/openmw-mp/Version.hpp"
++                "${OPENMW_PS3_CRABNET_INCLUDE_DIR}/RakPeerInterface.h"
++                "${OPENMW_PS3_CRABNET_INCLUDE_DIR}/RakNetVersion.h"
++                "${OPENMW_PS3_CRABNET_LIBRARY}"
++                "${OPENMW_PS3_PTHREAD_INCLUDE_DIR}/pthread.h"
++                "${OPENMW_PS3_PTHREAD_LIBRARY}")
++                if(NOT EXISTS "${required_path}" OR IS_DIRECTORY "${required_path}")
++                    message(FATAL_ERROR
++                        "Missing pinned TES3MP game-shell input: ${required_path}")
++                endif()
++            endforeach()
++            target_sources(openmw PRIVATE
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpEndpoint.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpEndpoint.hpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpProtocol.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpProtocol.hpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.hpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpSession.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpSession.hpp")
++            target_include_directories(openmw SYSTEM BEFORE PRIVATE
++                "${OPENMW_PS3_PTHREAD_INCLUDE_DIR}")
++            target_include_directories(openmw SYSTEM PRIVATE
++                "${OPENMW_PS3_TES3MP_SOURCE_DIR}"
++                "${OPENMW_PS3_CRABNET_INCLUDE_DIR}")
++            target_compile_definitions(openmw PRIVATE
++                OPENMW_PS3_TES3MP_GAME_SHELL=1
++                _CRABNET_SUPPORT_TelnetTransport=0
++                _CRABNET_SUPPORT_PacketizedTCP=0
++                _CRABNET_SUPPORT_EmailSender=0
++                _CRABNET_SUPPORT_HTTPConnection=0
++                _CRABNET_SUPPORT_TCPInterface=0
++                INCLUDE_NP=1)
++            target_link_libraries(openmw
++                "-Wl,--start-group"
++                "${OPENMW_PS3_CRABNET_LIBRARY}"
++                "${OPENMW_PS3_PTHREAD_LIBRARY}"
++                "-Wl,--end-group"
++                net)
++            message(STATUS
++                "Cell OpenMW TES3MP session gate wired; WP-705 validation active")
++        endif()
+         if(OPENMW_PS3_PREGAME_AUTOMATION)
+             set_property(SOURCE
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"

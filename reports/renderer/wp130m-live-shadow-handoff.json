@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130M",
+  "status": "rpcs3_live_two_cascade_handoff_complete_performance_open",
+  "implementation": {
+    "fixture_schema": 1,
+    "bounded_callback_capacity": 64,
+    "callback_write_stride_after_capacity": 16,
+    "shadow_program": "ShadowAlpha",
+    "captured_shadow_passes": 2,
+    "finite_shadow_slots": 3,
+    "unused_slot_neutral": true,
+    "shared_caster_resource_set": true,
+    "build_verifies_base_fixture_sha256": true,
+    "native_context_callback_headroom": true,
+    "shadow_microcode_binds_per_cascade": 1,
+    "shadow_submission_stall_draws": 64
+  },
+  "capture": {
+    "named_scene": "Seyda Neen exterior",
+    "preload_bytes": 170184,
+    "preload_sha256": "5caaf63d52f5f72eb51f4b1bbb16e06d68f7c516a9a528cd1a1c0bb3bf6a497e",
+    "census_bytes": 8395,
+    "census_sha256": "df44cca8d79050948ab894bff80959a2261bc442a1fc8aa0f63ab306af411f9d",
+    "total_invocations": 10,
+    "orthographic_invocations": [2, 3],
+    "perspective_fixture": {
+      "bytes": 6676352,
+      "sha256": "71ad0c1b7c5122082a052296300962031ceb52cb120ad7b7e96d2d7b9f0816ba",
+      "geometry": 178,
+      "textures": 61,
+      "packets": 232,
+      "triangles": 23215
+    },
+    "shadow_base_fixture": {
+      "bytes": 12687560,
+      "sha256": "8a59756b5ca4754b66fd9d19f179e96806b1c35cb342ea39871df32d39419e5d",
+      "geometry": 337,
+      "textures": 93,
+      "packets": 859,
+      "triangles": 68512,
+      "unknown_permutations_skipped": 5
+    },
+    "shadow_second_fixture": {
+      "bytes": 12687560,
+      "sha256": "3aa9f1d30dda1b6f08c5996a505933ff1d7f6a4c97d2953430cd3590f8a54301",
+      "geometry": 337,
+      "textures": 93,
+      "packets": 859,
+      "triangles": 68512,
+      "unknown_permutations_skipped": 5
+    }
+  },
+  "exact_pair_reduction": {
+    "manifest_bytes": 1100,
+    "manifest_sha256": "9d8420ee7d2f0be5b86b446668b127159f0df409cd641c36f0593428df891441",
+    "resources_byte_identical": true,
+    "packet_delta_finite": true,
+    "reconstruction_exact": true,
+    "differing_bytes": 3544,
+    "projection_override": {
+      "index": 10,
+      "value": 1.1022076250810642e-05,
+      "bits": "0x3738eb75"
+    },
+    "model_view_add": {
+      "index": 11,
+      "value": 30.48046875,
+      "bits": "0x41f3d800"
+    }
+  },
+  "final_rpcs3_runs": [
+    {
+      "evidence_directory": "reports/runtime/wp130m-rpcs3-v050-live-cascade-baseline-run1",
+      "live_world_passed": true,
+      "shadow_map_hashes": ["0x61a1fa34826c3ccb", "0x4ed612f7b17afacf", "0xcdf9338dc7080383"],
+      "full_probe_passed": true,
+      "full_probe_failures": 0,
+      "tty_sha256": "dd4af8f166a7b6fb56904a853c2e004c69092618495d699b1eff6fbecfef0721",
+      "rpcs3_log_sha256": "9eecb764143bd624de36390101a5156117e070eb2492d65c57fc91c74c25f0fe"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130m-rpcs3-v050-live-cascade-baseline-run2",
+      "live_world_passed": true,
+      "shadow_map_hashes": ["0x7df4b272aec77208", "0x4ed612f7b17afacf", "0xcdf9338dc7080383"],
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 warm-cache render-target stress",
+      "tty_sha256": "c205951680fe5573fbd278c530c0fa44175cc7bfcfe29fe63d5c1cf1ca10616a",
+      "rpcs3_log_sha256": "a40870209bbf94c0a32861483b57771052a36bfef1dff09e04f2018e58a1662e"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130m-rpcs3-v050-live-cascade-baseline-run3",
+      "live_world_passed": true,
+      "shadow_map_hashes": ["0x7df4b272aec77208", "0x4ed612f7b17afacf", "0xcdf9338dc7080383"],
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 warm-cache render-target stress",
+      "tty_sha256": "fd28f33c41a0626210d6421fbe695b953cb02e50d61039aca06645c8e3334e5c",
+      "rpcs3_log_sha256": "a14996581aec1e3ae07bcab85cc8f5bae198e51506dd05238a752236b68ff9c2"
+    }
+  ],
+  "active_gate": {
+    "runs_passed": "3/3",
+    "shadow_passes": 2,
+    "shadow_draws": 1718,
+    "world_draws": 232,
+    "total_draws": 1950,
+    "draws_rejected": 0,
+    "shadow_nonwhite_pixels": [19275, 19275, 0],
+    "geometry_uploads": 515,
+    "texture_uploads": 154,
+    "submission_flushes": 61,
+    "submission_stalls": 26,
+    "packet_rotations": 33,
+    "frame_texture_registrations": 3,
+    "resource_retirements": 669,
+    "resource_reclaims": 669,
+    "retirement_stalls": 0,
+    "sampled_pixels": 2304,
+    "non_clear_samples": 2302,
+    "sample_hash": "0xd4ef8fb8f358a1a6",
+    "image_hash": "0x9bed6554d88387d3",
+    "resident_geometry_after": 0,
+    "resident_texture_after": 0,
+    "allocated_geometry_after": 0,
+    "allocated_texture_after": 0,
+    "rpcs3_fifo_errors": 0,
+    "rpcs3_vulkan_fatals": 0
+  },
+  "retained_image": {
+    "path": "reports/renderer/wp130m-live-cascade.png",
+    "viewpoint": "close exterior view against a Seyda Neen wooden wall",
+    "png_bytes": 320873,
+    "png_sha256": "9d445d08faf1ad71499b685b31ac4bbe89ee0fa1808b10a5f6dce871989061e8",
+    "ppm_bytes": 2764816,
+    "ppm_sha256": "8861c0a4145e691099594465933848165449f08ad636840d6156e64ce55a5b54"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.50-live-cascade-baseline",
+    "raw_elf_bytes": 21493384,
+    "raw_elf_sha256": "f98297fe48820cdb7a52f91f6c11b7d957c6fe5d38b4f5644b2a0b6412fa3225",
+    "sprxlinked_elf_bytes": 20322648,
+    "sprxlinked_elf_sha256": "51e798a067d3d78a34960c9d1e74c3704e39e505b6a559baf77d91eceef5dc55",
+    "param_sfo_sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b",
+    "eboot_bytes": 5860784,
+    "eboot_sha256": "4370e582ab50771e7d2fc9df9db8d12a25d5b7fe2d12d178ab455b1679b4aa00",
+    "raw_package_sha256": "113020ee1b888a326722e8f4e41b4f6a36e31b321983418bcb10635900ee1126",
+    "package_bytes": 5862384,
+    "package_sha256": "38d8e0653f5ef6b003664c5c25be8a4cb9eaa0eed44b697ecca81d2ca1dd77c9",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "redistributable": false,
+    "reason": "cache-only probe embeds locally captured derived game data"
+  },
+  "verification": {
+    "shadow_pair_analyzer": "passed",
+    "capture_script_bash_syntax": "passed",
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "python_renderer_tests": "50/50",
+    "ps3_warnings_as_errors": true,
+    "active_live_runs_passed": "3/3",
+    "main_sample_hashes_matched": "3/3",
+    "main_image_hashes_matched": "3/3",
+    "full_rpcs3_probe_runs_passed": "1/3",
+    "cold_warm_shadow_map_identity_claimed": false
+  },
+  "evidence_boundary": {
+    "live_outdoor_main_camera_capture": true,
+    "orthographic_caster_traversals_retained": true,
+    "exact_second_cascade_reconstructed": true,
+    "live_shadow_maps_populated": true,
+    "live_shadow_maps_sampled": true,
+    "two_distinct_outdoor_cascades": true,
+    "third_live_cascade": false,
+    "visible_shadow_quality": false,
+    "scenic_or_distant_terrain_coverage": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  },
+  "next_gate": {
+    "objective": "replace synchronous shadow FIFO stalls with a measured asynchronous producer path",
+    "hardware_action_requested": false
+  }
+}

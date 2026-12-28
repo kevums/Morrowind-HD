@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-931",
+  "status": "rpcs3_hardcoded_fragment_binding_passed",
+  "date": "2026-08-23",
+  "source_checkpoint": "40548abd9758b8d5b0b94c715ab60823b4fff8d5",
+  "completion_claimed": false,
+  "decision": "docs/adr/0123-prove-hardcoded-fragment-binding.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_controlled_worldlit_pair": "passed_wp928_visible_magenta",
+    "single_player_rpcs3_worldlit_forced_fog": "failed_wp929_magenta_unchanged",
+    "single_player_rpcs3_worldlit_forced_ambient_floor": "failed_wp930_magenta_unchanged",
+    "single_player_rpcs3_hardcoded_fragment_binding": "passed_visible_green",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3_visible_world": "open_never_observed",
+    "tes3mp_physical_ps3_visible_world": "open_never_observed"
+  },
+  "shared_infrastructure_boundary": {
+    "engine_rsx_input_display_content_shared": true,
+    "tes3mp_additional_session_network_layer": true,
+    "diagnostic_session_exercised": "single_player",
+    "single_player_and_tes3mp_physical_gates_independent": true
+  },
+  "implementation": {
+    "sentinel": "/app_home/openmw/wp931-single-player-world-diagnostic-hardcoded-green-fragment.enabled",
+    "known_triangle_replacement": true,
+    "runtime_worldlit_vertex_program": "world_lit_branch_free_primary",
+    "runtime_worldlit_fragment_program": "diagnostic_constant_green",
+    "fragment_source": "platform/ps3/rsx/shaders/diagnostic_constant_green.fcg",
+    "fragment_output": [0.0, 1.0, 0.0, 1.0],
+    "fragment_runtime_constants_required": 0,
+    "production_worldlit_fragment_selected": false,
+    "production_diffuse_and_shadow_textures_bound": false,
+    "ui_textured_fragment_selected": false,
+    "vertex_lighting_color": "magenta",
+    "expected_color": "green"
+  },
+  "runtime_image": {
+    "cell_rsx_runtime_built": true,
+    "full_openmw_image_linked": true,
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp931-worldlit-hardcoded-green-fragment-runtime/openmw-wp931-linked.elf",
+      "bytes": 56699656,
+      "sha256": "20d42874f0020573e2f818327d6429a45fbb37c621c38629db8745979b5c34e2"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp931-worldlit-hardcoded-green-fragment-runtime/EBOOT.BIN",
+      "bytes": 18620048,
+      "sha256": "841ee559c48e4d8ba2f1de6fe2cefc7fee86979db840a5dba8094cb2ec3033ea"
+    }
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp931-owned-goty-single-player-worldlit-hardcoded-green-fragment-rpcs3",
+    "stage_files": 373,
+    "payload_manifest_sha256": "5e38a3c917e86a81394737ac9ffa0386438d130015be491c08e66d324325dd7c",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp931-owned-goty-single-player-worldlit-hardcoded-green-fragment-rpcs3-0001",
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 357.926,
+    "post_session_grace_seconds": 300,
+    "process_alive_after_grace": true,
+    "fatal_lines": 0,
+    "controlled_draws": 7,
+    "controlled_geometry_uploads": 1,
+    "binding_trace_passed": true,
+    "vertex_program_abort_observed": false,
+    "fragment_program_failure_observed": false,
+    "fifo_failure_observed": false,
+    "classification": "visible_with_hardcoded_green_fragment",
+    "gate_passed": true,
+    "present_frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "841f33c56bc2a67b03cef06547b464f22878f9c0635bb4631c34082364b5a40d",
+      "known_triangle_pixels": 28720,
+      "green_pixels": 28688,
+      "magenta_pixels": 0
+    },
+    "comparison_to_wp928": {
+      "classification": "hardcoded_green_replaces_magenta_at_exact_triangle",
+      "differing_pixels": 28720,
+      "outside_triangle_differing_pixels": 0,
+      "missing_triangle_differing_pixels": 0,
+      "magenta_reference_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd"
+    },
+    "ordinary_single_player_owner_world_visible": false,
+    "physical_ps3_evidence": false
+  },
+  "verification": {
+    "focused_wp931_python_tests_passed": 11,
+    "focused_wp8_renderer_python_tests_passed": 158,
+    "focused_wp9_renderer_python_tests_passed": 125,
+    "standalone_wp929_wp931_verifier_comparator_tests_passed": 21,
+    "unique_focused_renderer_python_tests_passed": 304,
+    "compiled_host_ctest_passed": 32,
+    "strict_cell_rsx_runtime_build_passed": true,
+    "full_cell_openmw_link_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true
+  },
+  "localization": {
+    "established": [
+      "a distinct fragment program loaded from RSX-local memory reached the framebuffer",
+      "the hardcoded program required no varying, texture, or runtime fragment constant",
+      "the green output replaced magenta at exactly the known-triangle footprint",
+      "fragment program selection and execution are functional in this controlled RPCS3 path"
+    ],
+    "remaining_controlled_gap": "embedded runtime fragment constant patching or RSX visibility",
+    "next_independent_gate": "retain production world_lit and make a fragment-only runtime constant prediction visible"
+  },
+  "audit_progress": {
+    "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "ordinary_single_player_gate_closed": false,
+    "ordinary_tes3mp_rpcs3_remote_actor_gate_closed": true,
+    "physical_single_player_gate_closed": false,
+    "physical_tes3mp_gate_closed": false,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "tes3mp_server": {
+    "checked_after_wp931_rpcs3": true,
+    "pid": 10988,
+    "responding": true,
+    "preserved": true
+  },
+  "hardware_boundary": {
+    "physical_ps3_evidence": false,
+    "ordinary_single_player_owner_world_visible": false,
+    "tes3mp_physical_world_visible": false,
+    "hardware_test_requested": false,
+    "hardware_package_created": false,
+    "frozen_wp891_target_unchanged": true,
+    "frozen_wp891_sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "cecha_b_deferred": true
+  }
+}

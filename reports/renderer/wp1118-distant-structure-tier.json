@@ -1,0 +1,112 @@
+{
+  "broad_world_complete": false,
+  "checks": {
+    "bounded_performance_cost": true,
+    "claims_remain_open": true,
+    "diagnostic_only_contract": true,
+    "exact_marker_pair": true,
+    "healthy_pair": true,
+    "inherited_world_routes": true,
+    "local_runner_pair": true,
+    "pale_gap_replaced_by_structure": true,
+    "panorama_pair": true,
+    "same_eboot_stage_pair": true,
+    "selective_structure_residency": true
+  },
+  "checks_passed": 11,
+  "checks_total": 11,
+  "classification": "structure_only_distant_tier_closes_observed_gap_with_bounded_memory_and_fps_cost",
+  "control": {
+    "evidence": "reports/runtime/wp1118-base-morrowind-distant-structure-control-v4-rpcs3-0001",
+    "largest_pale_component": {
+      "bottom": 376,
+      "height": 62,
+      "left": 978,
+      "pixels": 5768,
+      "right": 1085,
+      "top": 315,
+      "width": 108
+    },
+    "local_diagnostic_gate_passed": true,
+    "maximum_exterior_residents": 128.0,
+    "mode": "control",
+    "pale_pixels": 5777,
+    "panorama_sha256": "3c74437572cfe351894fe517939cbcc00eb2c0f68e4941abfc1621c91dcdec24",
+    "result_sha256": "6e6678501c3c09bce0ea40fbda42b1f02e302b61fd9552cc2cfcbdc258f79454",
+    "simulation_fps_average": 37.261882352941164,
+    "tty_sha256": "4b767f2c0c672afd991ff754be188aa62b8aefcdb6d2cbbd048a9fbd711f7a3b"
+  },
+  "distant_activation_count": 56,
+  "distant_structure_gap_closed_in_rpcs3": true,
+  "distant_structure_ids": [
+    "Ex_De_Shack_Door",
+    "chargen door captain",
+    "chargendoorjournal",
+    "ex_com_dframe_lthus",
+    "ex_common_house_addon",
+    "ex_common_lighthouse",
+    "ex_common_plat_cent",
+    "ex_common_plat_end",
+    "ex_common_tower_thatch",
+    "ex_de_docks_steps_01",
+    "ex_de_railing_01",
+    "ex_de_railing_02",
+    "ex_de_railing_03",
+    "ex_drystonewall_c_01",
+    "ex_drystonewall_s_01",
+    "ex_nord_chimney_01",
+    "ex_nord_door_01",
+    "ex_nord_doorf_01",
+    "ex_nord_house_01",
+    "ex_nord_house_02",
+    "ex_nord_house_03",
+    "ex_nord_win_01",
+    "ex_nord_win_02",
+    "ex_ship_plank"
+  ],
+  "eboot_sha256": "0971280b887045376e4922d012a8da862d2364090f17baa54ed0e8e377bada15",
+  "forbidden_distant_activation_count": 0,
+  "gap_region": {
+    "box": [
+      968,
+      299,
+      1094,
+      392
+    ],
+    "control": {
+      "dark_geometry_pixels": 4376,
+      "neutral_structure_pixels": 1584,
+      "pale_pixels": 5777,
+      "pixels": 11938
+    },
+    "refined": {
+      "dark_geometry_pixels": 11743,
+      "neutral_structure_pixels": 7904,
+      "pale_pixels": 0,
+      "pixels": 11938
+    }
+  },
+  "hardware_package_created": false,
+  "minimum_distant_available_before_bytes": 16162816,
+  "non_structure_distant_activation_count": 0,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "production_policy_promoted": false,
+  "refined": {
+    "evidence": "reports/runtime/wp1118-base-morrowind-distant-structure-tier-v4-rpcs3-0002",
+    "largest_pale_component": null,
+    "local_diagnostic_gate_passed": true,
+    "maximum_exterior_residents": 171.0,
+    "mode": "structure-tier",
+    "pale_pixels": 0,
+    "panorama_sha256": "c3bdecb244e4ff84ce25eab1d40e35ea29027b613cf1360601a59d19761e69f5",
+    "result_sha256": "5110afa0cb2c6ea83cbf47a7a74588edba349cb8987d7c0afd53cc9cb84b04ea",
+    "simulation_fps_average": 38.597588235294126,
+    "tty_sha256": "06335709a9defed4945895b79227a35a9195cb0c8828214faf5e70ed2fd2c659"
+  },
+  "schema_version": 1,
+  "simulation_fps_delta": 1.3357058823529613,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "work_package": "WP-1118"
+}

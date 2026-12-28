@@ -1,0 +1,51 @@
+{
+  "run": "wp1444-traversal-candidate-0020",
+  "review_method": "assistant visual inspection during the recorded run",
+  "eboot_sha256": "59f4e81e6c7506b746c0fff49f7d07b5637917166323e390fa76e6ae6bbf568d",
+  "images": [
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/04-world-fog.png",
+      "sha256": "48c26b03d971d6188746eeb7524fae29145ceaa4240ddf0fd39cbd4c467ec247",
+      "observation": "Fog visible at default 4096-unit distance."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/06-minimum-world.png",
+      "sha256": "500d4bf4a6c66b071e1c6e23fbca3ab2c5ccfe4d5700f0185a1fd9ca25e482b8",
+      "observation": "Fog covers the shorter 2048-unit scenery boundary."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/08-maximum-world.png",
+      "sha256": "1c5183be22b98afa9aa18794968986389b374422dcfbda656f424659994b3956",
+      "observation": "6144-unit setting shows farther scenery with fog."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/10-return.png",
+      "sha256": "c8d12004529b3d39aadb85bd1441bd76c64b7907d88da85cdd0cecbc479aae54",
+      "observation": "Town buildings visible after the outward and return route."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/13-new-save-loaded.png",
+      "sha256": "58bdf6035edb5ba998b7276e3534c3010fb0c25e24896d5f724297c4f7d8d3ea",
+      "observation": "New noon save loaded; surrounding scenery still settles progressively."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/16-water.png",
+      "sha256": "f588daff35380cd1d4767d2076cc5b74c836dfd37c6f574e0d109c5cfc2c6121",
+      "observation": "Shoreline water visible after original-save reload, with terrain and fog."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/17-persisted-distance.png",
+      "sha256": "44ed496e452c5ce21856e924b72aee6b57916a6f7f9224093736f4ac61fc7b54",
+      "observation": "Options shows 6144 after both save reloads."
+    },
+    {
+      "path": "reports/runtime/wp1444-traversal-candidate-0020/18-settled-hill.png",
+      "sha256": "843e533f6dd25d957d4e85a66913ebf270469325a3c5e405ae7c3a5fdb919ef4",
+      "observation": "Farther hill trees visible after original-save reload and settling."
+    }
+  ],
+  "physical_ps3_evidence": false,
+  "massive_world_travel_qualified": false,
+  "advanced_water_qualified": false,
+  "notes": "Progressive scenery completion remains visible; no FPS or instant-loading claim."
+}

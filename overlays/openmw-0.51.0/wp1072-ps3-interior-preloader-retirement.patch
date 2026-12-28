@@ -1,0 +1,131 @@
+diff --git a/apps/openmw/mwworld/cellpreloader.cpp b/apps/openmw/mwworld/cellpreloader.cpp
+--- a/apps/openmw/mwworld/cellpreloader.cpp
++++ b/apps/openmw/mwworld/cellpreloader.cpp
+@@ -320,6 +320,32 @@ namespace MWWorld
+         }
+     }
+ 
++    CellPreloader::InteriorTransitionRetirement
++    CellPreloader::retireForInteriorTransition()
++    {
++        InteriorTransitionRetirement retired {
++            .cellPreloads = mPreloadCells.size(),
++            .terrainViews = mTerrainViews.size(),
++            .terrainPreloadPositions = mTerrainPreloadPositions.size(),
++            .loadedTerrainPositions = mLoadedTerrainPositions.size(),
++            .terrainWorkItem = mTerrainPreloadItem != nullptr,
++            .cacheWorkItem = mUpdateCacheItem != nullptr,
++        };
++
++        // A completed TerrainPreloadItem and the preloader's independent views
++        // both retain the rendered-node graph. Wait for all producers first,
++        // then release every owner before the destination interior is loaded.
++        clearAllTasks();
++        mTerrainViews.clear();
++        mTerrainViews.shrink_to_fit();
++        mTerrainPreloadPositions.clear();
++        mTerrainPreloadPositions.shrink_to_fit();
++        mLoadedTerrainPositions.clear();
++        mLoadedTerrainPositions.shrink_to_fit();
++        mLoadedTerrainTimestamp = 0.0;
++        return retired;
++    }
++
+     void CellPreloader::updateCache(double timestamp)
+     {
+         for (PreloadMap::iterator it = mPreloadCells.begin(); it != mPreloadCells.end();)
+diff --git a/apps/openmw/mwworld/cellpreloader.hpp b/apps/openmw/mwworld/cellpreloader.hpp
+--- a/apps/openmw/mwworld/cellpreloader.hpp
++++ b/apps/openmw/mwworld/cellpreloader.hpp
+@@ -45,6 +45,16 @@ namespace MWWorld
+     class CellPreloader
+     {
+     public:
++        struct InteriorTransitionRetirement
++        {
++            std::size_t cellPreloads = 0;
++            std::size_t terrainViews = 0;
++            std::size_t terrainPreloadPositions = 0;
++            std::size_t loadedTerrainPositions = 0;
++            bool terrainWorkItem = false;
++            bool cacheWorkItem = false;
++        };
++
+         CellPreloader(Resource::ResourceSystem* resourceSystem, Resource::BulletShapeManager* bulletShapeManager,
+             Terrain::World* terrain, MWRender::LandManager* landManager);
+         ~CellPreloader();
+@@ -57,6 +67,8 @@ namespace MWWorld
+ 
+         void clear();
+ 
++        InteriorTransitionRetirement retireForInteriorTransition();
++
+         /// Removes preloaded cells that have not had a preload request for a while.
+         void updateCache(double timestamp);
+ 
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1697,6 +1697,7 @@ namespace MWWorld
+                                                 .getSoundManager()
+                                                 ->suspendMusicForLoading();
+         OpenMWPS3::OSG::NativeWorldResourceCacheClear interiorNativeResources {};
++        CellPreloader::InteriorTransitionRetirement interiorPreloaderRetirement {};
+         std::size_t interiorViewEntriesCleared = 0;
+         std::size_t interiorUnrefsFlushed = 0;
+         int interiorAllocatorTrimResult = 0;
+@@ -1711,7 +1712,53 @@ namespace MWWorld
+             unloadCell(cellToUnload, navigatorUpdateGuard.get());
+         }
+         assert(mActiveCells.empty());
+ 
+ #if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryBeforePreloaderRetirement {};
++        Ps3SceneInsertMemoryInfo memoryAfterPreloaderRetirement {};
++        const s32 beforePreloaderRetirementResult
++            = queryPs3SceneInsertMemory(&memoryBeforePreloaderRetirement);
++        const struct mallinfo heapBeforePreloaderRetirement = mallinfo();
++        interiorPreloaderRetirement
++            = mPreloader->retireForInteriorTransition();
++        const struct mallinfo heapAfterPreloaderRetirement = mallinfo();
++        const s32 afterPreloaderRetirementResult
++            = queryPs3SceneInsertMemory(&memoryAfterPreloaderRetirement);
++        std::printf(
++            "OPENMW_PS3_INTERIOR_PRELOADER_RETIRE schema=1 destination=%.*s "
++            "cell_preloads=%llu terrain_views=%llu terrain_positions=%llu "
++            "loaded_terrain_positions=%llu terrain_work_item=%u "
++            "cache_work_item=%u before_used=%d after_used=%d reclaimed_used=%d "
++            "before_result=%d before_available=%u after_result=%d "
++            "after_available=%u released=%u\n",
++            static_cast<int>(cellName.size()), cellName.data(),
++            static_cast<unsigned long long>(
++                interiorPreloaderRetirement.cellPreloads),
++            static_cast<unsigned long long>(
++                interiorPreloaderRetirement.terrainViews),
++            static_cast<unsigned long long>(
++                interiorPreloaderRetirement.terrainPreloadPositions),
++            static_cast<unsigned long long>(
++                interiorPreloaderRetirement.loadedTerrainPositions),
++            interiorPreloaderRetirement.terrainWorkItem ? 1U : 0U,
++            interiorPreloaderRetirement.cacheWorkItem ? 1U : 0U,
++            heapBeforePreloaderRetirement.uordblks,
++            heapAfterPreloaderRetirement.uordblks,
++            heapBeforePreloaderRetirement.uordblks
++                    >= heapAfterPreloaderRetirement.uordblks
++                ? heapBeforePreloaderRetirement.uordblks
++                    - heapAfterPreloaderRetirement.uordblks
++                : 0,
++            static_cast<int>(beforePreloaderRetirementResult),
++            memoryBeforePreloaderRetirement.available,
++            static_cast<int>(afterPreloaderRetirementResult),
++            memoryAfterPreloaderRetirement.available,
++            memoryAfterPreloaderRetirement.available
++                    >= memoryBeforePreloaderRetirement.available
++                ? memoryAfterPreloaderRetirement.available
++                    - memoryBeforePreloaderRetirement.available
++                : 0U);
++        std::fflush(stdout);
++
+         // The departed exterior had less than two MiB free at the canonical
+         // customs-office transition. Retire every cache whose live owners were
+         // just unloaded, then synchronously drain deferred OSG releases before

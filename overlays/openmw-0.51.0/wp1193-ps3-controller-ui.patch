@@ -1,0 +1,142 @@
+diff --git a/components/sdlutil/sdlmappings.cpp b/components/sdlutil/sdlmappings.cpp
+--- a/components/sdlutil/sdlmappings.cpp
++++ b/components/sdlutil/sdlmappings.cpp
+@@ -11,6 +11,38 @@ namespace SDLUtil
+ {
+     std::string sdlControllerButtonToString(int button)
+     {
++#if defined(__PSL1GHT__)
++        // SDL's abstract A/B/X/Y names describe the binding positions, but
++        // they are Xbox-facing labels when shown to a player.  Keep the SDL
++        // binding values unchanged and translate only their PS3 presentation.
++        switch (button)
++        {
++            case SDL_CONTROLLER_BUTTON_A:
++                return "Cross";
++            case SDL_CONTROLLER_BUTTON_B:
++                return "Circle";
++            case SDL_CONTROLLER_BUTTON_BACK:
++                return "Select";
++            case SDL_CONTROLLER_BUTTON_GUIDE:
++                return "PS Button";
++            case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
++                return "L1";
++            case SDL_CONTROLLER_BUTTON_LEFTSTICK:
++                return "L3";
++            case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
++                return "R1";
++            case SDL_CONTROLLER_BUTTON_RIGHTSTICK:
++                return "R3";
++            case SDL_CONTROLLER_BUTTON_START:
++                return "Start";
++            case SDL_CONTROLLER_BUTTON_X:
++                return "Square";
++            case SDL_CONTROLLER_BUTTON_Y:
++                return "Triangle";
++            default:
++                break;
++        }
++#endif
+         switch (button)
+         {
+             case SDL_CONTROLLER_BUTTON_A:
+@@ -57,6 +89,12 @@ namespace SDLUtil
+ 
+     std::string sdlControllerAxisToString(int axis)
+     {
++#if defined(__PSL1GHT__)
++        if (axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT)
++            return "L2";
++        if (axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
++            return "R2";
++#endif
+         switch (axis)
+         {
+             case SDL_CONTROLLER_AXIS_LEFTX:
+diff --git a/apps/openmw/mwgui/controllerbuttonsoverlay.cpp b/apps/openmw/mwgui/controllerbuttonsoverlay.cpp
+--- a/apps/openmw/mwgui/controllerbuttonsoverlay.cpp
++++ b/apps/openmw/mwgui/controllerbuttonsoverlay.cpp
+@@ -2,6 +2,8 @@
+ 
+ #include <MyGUI_Window.h>
+ 
++#include <components/debug/debuglog.hpp>
++
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/inputmanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+@@ -58,6 +60,26 @@ namespace MWGui
+             else
+                 setIcon(mButtons[i].mImage, inputMgr->getControllerButtonIcon(sButtonDefs[i].mId.mButton));
+         }
++
++#if defined(__PSL1GHT__)
++        const bool ps3FaceIconsResolved
++            = inputMgr->getControllerButtonIcon(SDL_CONTROLLER_BUTTON_A)
++                == "textures/omw_psx_button_x.dds"
++            && inputMgr->getControllerButtonIcon(SDL_CONTROLLER_BUTTON_B)
++                == "textures/omw_psx_button_circle.dds"
++            && inputMgr->getControllerButtonIcon(SDL_CONTROLLER_BUTTON_X)
++                == "textures/omw_psx_button_square.dds"
++            && inputMgr->getControllerButtonIcon(SDL_CONTROLLER_BUTTON_Y)
++                == "textures/omw_psx_button_triangle.dds"
++            && inputMgr->getControllerButtonIcon(SDL_CONTROLLER_BUTTON_DPAD_UP)
++                == "textures/omw_psx_button_dpad.dds";
++        Log(Debug::Info) << "OPENMW_PS3_WP1193_CONTROLLER_UI schema=1 "
++                            "face=cross,circle,square,triangle dpad=psx "
++                            "text=cross,circle,square,triangle,select,start,l1,r1,l2,r2,l3,r3 "
++                            "layout_defaults=playstation resolved="
++                         << (ps3FaceIconsResolved ? 1 : 0)
++                         << " bindings_unchanged=1";
++#endif
+ 
+         getWidget(mHBox, "ButtonBox");
+     }
+diff --git a/files/data/mygui/openmw_controllerbuttons.layout b/files/data/mygui/openmw_controllerbuttons.layout
+--- a/files/data/mygui/openmw_controllerbuttons.layout
++++ b/files/data/mygui/openmw_controllerbuttons.layout
+@@ -46,7 +46,7 @@
+                 <Property key="Padding" value="0"/>
+                 <Property key="Spacing" value="0"/>
+                 <Widget type="ImageBox" skin="ImageBox" align="Center" position="0 0 24 24" name="BtnDpadImage">
+-                    <Property key="ImageTexture" value="textures\omw_steam_button_dpad.dds"/>
++                    <Property key="ImageTexture" value="textures\omw_psx_button_dpad.dds"/>
+                     <Property key="Colour" value="#ccb589"/>
+                     <Property key="Alpha" value="0.7"/>
+                 </Widget>
+@@ -62,7 +62,7 @@
+                 <Property key="Padding" value="0"/>
+                 <Property key="Spacing" value="0"/>
+                 <Widget type="ImageBox" skin="ImageBox" align="Center" position="0 0 24 24" name="BtnAImage">
+-                    <Property key="ImageTexture" value="textures\omw_steam_button_a.dds"/>
++                    <Property key="ImageTexture" value="textures\omw_psx_button_x.dds"/>
+                     <Property key="Colour" value="#ccb589"/>
+                     <Property key="Alpha" value="0.7"/>
+                 </Widget>
+@@ -142,7 +142,7 @@
+                 <Property key="Padding" value="0"/>
+                 <Property key="Spacing" value="0"/>
+                 <Widget type="ImageBox" skin="ImageBox" align="Center" position="0 0 24 24" name="BtnYImage">
+-                    <Property key="ImageTexture" value="textures\omw_steam_button_y.dds"/>
++                    <Property key="ImageTexture" value="textures\omw_psx_button_triangle.dds"/>
+                     <Property key="Colour" value="#ccb589"/>
+                     <Property key="Alpha" value="0.7"/>
+                 </Widget>
+@@ -222,7 +222,7 @@
+                 <Property key="Padding" value="0"/>
+                 <Property key="Spacing" value="0"/>
+                 <Widget type="ImageBox" skin="ImageBox" align="Center" position="0 0 24 24" name="BtnXImage">
+-                    <Property key="ImageTexture" value="textures\omw_steam_button_x.dds"/>
++                    <Property key="ImageTexture" value="textures\omw_psx_button_square.dds"/>
+                     <Property key="Colour" value="#ccb589"/>
+                     <Property key="Alpha" value="0.7"/>
+                 </Widget>
+@@ -238,7 +238,7 @@
+                 <Property key="Padding" value="0"/>
+                 <Property key="Spacing" value="0"/>
+                 <Widget type="ImageBox" skin="ImageBox" position="0 0 24 24" name="BtnBImage">
+-                    <Property key="ImageTexture" value="textures\omw_steam_button_b.dds"/>
++                    <Property key="ImageTexture" value="textures\omw_psx_button_circle.dds"/>
+                     <Property key="Colour" value="#ccb589"/>
+                     <Property key="Alpha" value="0.7"/>
+                 </Widget>

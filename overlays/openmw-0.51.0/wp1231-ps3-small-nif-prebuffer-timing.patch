@@ -1,0 +1,34 @@
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -9,6 +9,7 @@ namespace Nif
+         std::uint64_t mHashUs = 0;
+         std::uint64_t mBodyUs = 0;
+         std::uint32_t mRecordCount = 0;
++        std::uint32_t mPrebufferedBytes = 0;
+     };
+ 
+ 
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -622,7 +622,8 @@ namespace Nif
+ 
+ #if defined(__PSL1GHT__)
+         const std::size_t ps3PrebufferedBytes = prebufferSmallPs3Nif(mFilename, stream);
+-        static_cast<void>(ps3PrebufferedBytes);
++        if (timing != nullptr)
++            timing->mPrebufferedBytes = static_cast<std::uint32_t>(ps3PrebufferedBytes);
+ #endif
+         const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+         mHash.append(reinterpret_cast<const char*>(fileHash.data()), fileHash.size() * sizeof(std::uint64_t));
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -863 +863 @@ namespace Resource
+-                    "image_us=%llu osg_graph_us=%llu\n",
++                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u\n",
+@@ -876 +876,2 @@ namespace Resource
+-                    static_cast<unsigned long long>(ps3OsgGraphUs));
++                    static_cast<unsigned long long>(ps3OsgGraphUs),
++                    ps3NifTiming.mReader.mPrebufferedBytes);

@@ -1,0 +1,149 @@
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -16,6 +16,10 @@ namespace Files
+ 
+         int_type underflow() final;
+ 
++#if defined(__PSL1GHT__)
++        std::streamsize xsgetn(char_type* destination, std::streamsize count) final;
++#endif
++
+         pos_type seekoff(off_type offset, std::ios_base::seekdir whence, std::ios_base::openmode mode) final;
+ 
+         pos_type seekpos(pos_type pos, std::ios_base::openmode mode) final;
+@@ -23,6 +27,9 @@ namespace Files
+     private:
+         std::size_t mOrigin;
+         std::size_t mSize;
++#if defined(__PSL1GHT__)
++        std::size_t mFilePosition;
++#endif
+         Platform::File::ScopedHandle mFile;
+         char mBuffer[8192]{ 0 };
+     };
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
++#include <cstring>
+ #include <filesystem>
+ #include <limits>
+ 
+@@ -11,6 +12,9 @@ namespace Files
+     ConstrainedFileStreamBuf::ConstrainedFileStreamBuf(
+         const std::filesystem::path& fname, std::size_t start, std::size_t length)
+         : mOrigin(start)
++#if defined(__PSL1GHT__)
++        , mFilePosition(start)
++#endif
+     {
+         mFile = File::open(fname);
+         mSize = length != std::numeric_limits<std::size_t>::max() ? length : File::size(mFile) - start;
+@@ -25,8 +29,15 @@ namespace Files
+     {
+         if (gptr() == egptr())
+         {
++#if defined(__PSL1GHT__)
++            const std::size_t end = mOrigin + mSize;
++            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
++            const std::size_t got = File::read(mFile, mBuffer, toRead);
++            mFilePosition += got;
++#else
+             const std::size_t toRead = std::min((mOrigin + mSize) - (File::tell(mFile)), sizeof(mBuffer));
+             // Read in the next chunk of data, and set the read pointers on success
+             // Failure will throw exception.
+             const std::size_t got = File::read(mFile, mBuffer, toRead);
++#endif
+             setg(mBuffer, mBuffer, mBuffer + got);
+         }
+         if (gptr() == egptr())
+@@ -35,6 +46,47 @@ namespace Files
+         return traits_type::to_int_type(*gptr());
+     }
+ 
++#if defined(__PSL1GHT__)
++    std::streamsize ConstrainedFileStreamBuf::xsgetn(char_type* destination, std::streamsize count)
++    {
++        if (count <= 0)
++            return 0;
++
++        std::streamsize copied = 0;
++        while (copied < count)
++        {
++            const std::streamsize buffered = gptr() != nullptr ? egptr() - gptr() : 0;
++            if (buffered > 0)
++            {
++                const std::streamsize take = std::min(buffered, count - copied);
++                std::memcpy(destination + copied, gptr(), static_cast<std::size_t>(take));
++                gbump(static_cast<int>(take));
++                copied += take;
++                continue;
++            }
++
++            const std::size_t logicalPosition = mFilePosition - mOrigin;
++            const std::size_t rangeRemaining = logicalPosition < mSize ? mSize - logicalPosition : 0;
++            if (rangeRemaining == 0)
++                break;
++
++            const std::streamsize requested = count - copied;
++            if (requested < static_cast<std::streamsize>(sizeof(mBuffer)))
++            {
++                if (traits_type::eq_int_type(underflow(), traits_type::eof()))
++                    break;
++                continue;
++            }
++
++            const std::size_t directRequest
++                = std::min(rangeRemaining, static_cast<std::size_t>(requested));
++            const std::size_t got = File::read(mFile, destination + copied, directRequest);
++            mFilePosition += got;
++            copied += static_cast<std::streamsize>(got);
++            if (got == 0)
++                break;
++        }
++        return copied;
++    }
++#endif
++
+     std::streambuf::pos_type ConstrainedFileStreamBuf::seekoff(
+         off_type offset, std::ios_base::seekdir whence, std::ios_base::openmode mode)
+     {
+@@ -49,7 +101,11 @@ namespace Files
+                 newPos = offset;
+                 break;
+             case std::ios_base::cur:
++            {
++#if defined(__PSL1GHT__)
++                const std::size_t buffered
++                    = gptr() != nullptr ? static_cast<std::size_t>(egptr() - gptr()) : 0;
++                newPos = (mFilePosition - mOrigin - buffered) + offset;
++#else
+                 newPos = (File::tell(mFile) - mOrigin - (egptr() - gptr())) + offset;
++#endif
+                 break;
++            }
+             case std::ios_base::end:
+                 newPos = mSize + offset;
+@@ -62,6 +118,9 @@ namespace Files
+             return traits_type::eof();
+ 
+         File::seek(mFile, mOrigin + newPos);
++#if defined(__PSL1GHT__)
++        mFilePosition = mOrigin + newPos;
++#endif
+ 
+         // Clear read pointers so underflow() gets called on the next read attempt.
+         setg(nullptr, nullptr, nullptr);
+@@ -81,6 +140,9 @@ namespace Files
+             return traits_type::eof();
+ 
+         File::seek(mFile, mOrigin + pos);
++#if defined(__PSL1GHT__)
++        mFilePosition = mOrigin + static_cast<std::size_t>(pos);
++#endif
+ 
+         // Clear read pointers so underflow() gets called on the next read attempt.
+         setg(nullptr, nullptr, nullptr);

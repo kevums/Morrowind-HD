@@ -1,0 +1,32 @@
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1581,6 +1581,9 @@ namespace NifOsg
+                 geometry->setColorArray(new osg::Vec4Array(static_cast<unsigned>(colors.size()), colors.data()),
+                     osg::Array::BIND_PER_VERTEX);
+ 
+             const auto& uvlist = niGeometryData->mUVList;
++#if defined(__PSL1GHT__)
++            std::vector<osg::ref_ptr<osg::Vec2Array>> ps3UvArrays(uvlist.size());
++#endif
+             int textureStage = 0;
+             for (auto it = boundTextures.begin(); it != boundTextures.end(); ++it, ++textureStage)
+             {
+@@ -1593,9 +1596,16 @@ namespace NifOsg
+                     uvSet = 0;
+                 }
+ 
++#if defined(__PSL1GHT__)
++                osg::ref_ptr<osg::Vec2Array>& coordinates = ps3UvArrays[uvSet];
++                if (!coordinates)
++                    coordinates = new osg::Vec2Array(
++                        static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data());
++                geometry->setTexCoordArray(textureStage, coordinates.get(), osg::Array::BIND_PER_VERTEX);
++#else
+                 geometry->setTexCoordArray(textureStage,
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+                     osg::Array::BIND_PER_VERTEX);
++#endif
+             }
+ 
+             // osg::Material properties are handled here for two reasons:

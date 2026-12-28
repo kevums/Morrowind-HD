@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-730",
+  "status": "remote_disconnect_cleanup_passed_engine_actor_binding_pending",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "protocol_version": 10,
+    "crabnet_protocol_version": 7,
+    "disconnect_message_id": 137,
+    "disconnect_layout": "message_id_plus_uint64_guid_header_only",
+    "disconnect_priority": "HIGH_PRIORITY",
+    "disconnect_reliability": "RELIABLE_ORDERED",
+    "disconnect_channel": "CHANNEL_SYSTEM"
+  },
+  "implementation": {
+    "session_disconnect_decode": true,
+    "local_guid_excluded_from_remote_cleanup": true,
+    "registry_entry_removed": true,
+    "disconnect_consumer_queue": true,
+    "disconnect_queue_capacity": 32,
+    "unknown_disconnects_reported": true,
+    "disconnect_queue_drops_reported": true,
+    "remote_actor_state_applied": false
+  },
+  "tests": {
+    "windows_live_peers": {
+      "passed": true,
+      "complete_remote_snapshot_before_disconnect": true,
+      "disconnect_consumed": true,
+      "players_after_disconnect": 0
+    },
+    "focused_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp730-rpcs3-20260821-040600",
+      "guest_failures": 0,
+      "remote_snapshot_revision": 3,
+      "remote_identity_matched": true,
+      "remote_position_matched": true,
+      "remote_cell_matched": true,
+      "remote_disconnect_matched": true,
+      "server_disconnect_sent": true,
+      "players_after_disconnect": 0,
+      "disconnect_events": 1,
+      "unknown_disconnects": 0,
+      "disconnect_queue_drops": 0,
+      "registry_capacity_drops": 0
+    },
+    "cumulative_openmw_cell_link": {
+      "passed": true,
+      "disconnect_decode_symbol_present": true,
+      "disconnect_registry_symbol_present": true,
+      "text_bytes": 53602319,
+      "data_bytes": 2746714,
+      "bss_bytes": 1640728,
+      "got_bytes": 52552,
+      "single_toc_limit_bytes": 65536
+    },
+    "cumulative_full_game_rpcs3": {
+      "passed": false,
+      "status": "known_pre_application_entry_stall"
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "not_run"
+    }
+  },
+  "artifacts": {
+    "focused_raw_elf_sha256": "1e1be90aa454ef596a881495b2057b1d31abf9f933d18093ec31b494cc5f2c84",
+    "focused_linked_elf_sha256": "09cc9fe2fb2d1bc63558f428071956415a7a2d9c9b0c0efda5d578f3a7f1b13b",
+    "focused_eboot_sha256": "16a88fcb51d2c1bb363b6abac791f32094b3c632e3566bf5a0c8cb1986b07a10",
+    "cumulative_openmw_raw_elf_sha256": "179fc236ca8f42ddf6505bb1f5fd1f98f776d44cc42f4c8f90f74552a35da720"
+  },
+  "claims_not_made": [
+    "remote TES3MP players are instantiated, moved, or rendered in OpenMW",
+    "actor, object, or world-state synchronization passed",
+    "the cumulative full game reached application entry in RPCS3",
+    "physical PS3 gameplay or networking passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

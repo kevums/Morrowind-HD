@@ -1,0 +1,36 @@
+{
+  "work_package": "WP-1399",
+  "first_new_save_thumbnail_visible": true,
+  "second_new_save_thumbnail_visible": true,
+  "ordinary_reload_returned_to_world": true,
+  "journal_entry_retained_visually": true,
+  "world_map_visible_after_reload": true,
+  "original_native_images_inspected": true,
+  "observations": {
+    "host-017-first-save-ready.jpg": "Save dialog proposed distinct Day 2 - 17 Last Seed 6 p.m.; only original 5 p.m. save existed and OK was focused.",
+    "host-023-first-save-thumbnail.jpg": "Load dialog selected the new 6 p.m. save and showed the office, guard, door, tapestry and candles in its thumbnail.",
+    "host-024-reload-confirmation.jpg": "Ordinary load confirmation for selected 6 p.m. save, with Yes focused.",
+    "host-025-reload-started.jpg": "Loading Save Game progress bar appeared after confirmation.",
+    "host-026-ordinary-reload-world.jpg": "Reload returned to the office with guard, door, furnished room and HUD visible.",
+    "host-027-reloaded-journal.jpg": "Journal retained the Day 2 orders to report to Caius Cosades in Balmora with the package of documents.",
+    "host-029-reloaded-inventory.jpg": "Gamepad inventory showed the character, equipped dagger, clothing, objects and gold after reload.",
+    "host-030-reloaded-local-map.jpg": "Local map showed a small dark room outline, two door markers and player arrow within a mostly black pane; full local-map correctness remains unproven.",
+    "host-031-reloaded-world-map.jpg": "World map terrain and coast were visible with the player marker near Seyda Neen.",
+    "host-036-second-save-name.jpg": "Second Save dialog proposed distinct 7 p.m. name, with existing 6 p.m. and original 5 p.m. rows.",
+    "host-037-second-save-result.jpg": "Second save returned to the office.",
+    "host-042-second-save-thumbnail.jpg": "Load dialog selected the new 7 p.m. save, displayed the office thumbnail and listed all three saves; no third load was requested.",
+    "host-046-final-capture-settled.jpg": "Office, HUD and animated guard remained visible after the final native capture request."
+  },
+  "native_images": {
+    "native-save-1-preview.jpg": "Inspected original extracted JPEG at 518x266: coherent office with door, tapestry, plates, guard and candles; no save-menu overlay.",
+    "native-save-2-preview.jpg": "Inspected original extracted JPEG at 518x266: coherent same office after reload; visible guard pose differs slightly from first image.",
+    "native-final-interior.png": "Inspected lossless conversion of verified native 1280x720 PPM: office, guard, door, lights, crosshair and HUD are visible."
+  },
+  "limitations": [
+    "RPCS3 mono evidence only; physical PS3 New Game and stereo freezes remain unresolved.",
+    "Static interpreter timing does not establish hardware FPS or rendering performance.",
+    "Local-map presentation and pause-menu focus/highlight mismatch remain open.",
+    "Native load-error handling and ICU formatted-label resource failures were not resolved by this test.",
+    "Exact explored-map preservation is established by the separate closed-file comparison, not by the host screenshots."
+  ]
+}

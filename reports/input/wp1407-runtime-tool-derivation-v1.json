@@ -1,0 +1,212 @@
+{
+  "work_package": "WP-1407",
+  "derivations": [
+    {
+      "source": "tools/prepare_composition_selection_wp1404.py",
+      "source_sha256": "3ed812a985e7884ba1e3f4be16b3f8c0b944f3ae9387ff5654095aad3f32e0de",
+      "output": "tools/prepare_ui_control_selection_wp1407.py",
+      "output_sha256": "3ed812a985e7884ba1e3f4be16b3f8c0b944f3ae9387ff5654095aad3f32e0de",
+      "changes": [
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1403",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-composition-smoke-v2-rpcs3-wp1404.ps1",
+      "source_sha256": "f2764052b1c3a85c29912d57cf9cd485e491be7831007bf0bfeee4530692355b",
+      "output": "scripts/run-ui-control-rpcs3-wp1407.ps1",
+      "output_sha256": "0288ff8fcfbba914f88096c4d98fe3630a98cc871eacab4bd96a6bd9647d808b",
+      "changes": [
+        {
+          "old": "# WP1404: timed saved-world rendering; no controller or UI commands.",
+          "new": "# WP1407: fixed host-timed inventory sequence; inspect guest evidence only after closure.",
+          "count": 1
+        },
+        {
+          "old": "1403",
+          "new": "1403",
+          "count": 17
+        },
+        {
+          "old": "[ValidateRange(120,1800)][int] $ObservationSeconds = 600",
+          "new": "[ValidateRange(210,1800)][int] $ObservationSeconds = 240",
+          "count": 1
+        },
+        {
+          "old": "[ValidateSet(0,1,2,3,4)]",
+          "new": "[ValidateSet(0,2)]",
+          "count": 1
+        },
+        {
+          "old": "wp1404-neutral-pad.py",
+          "new": "wp1407-timed-ui-pad.py",
+          "count": 2
+        },
+        {
+          "old": "WP1404_NEUTRAL_PAD_READY",
+          "new": "WP1407_TIMED_PAD_READY",
+          "count": 1
+        },
+        {
+          "old": "WP1404_NEUTRAL_PAD_DONE commands=0 guest_reads=0",
+          "new": "WP1407_TIMED_PAD_DONE commands=6 finished=1 guest_reads=0",
+          "count": 1
+        },
+        {
+          "old": "prepare_composition_selection_wp1404.py",
+          "new": "prepare_ui_control_selection_wp1407.py",
+          "count": 1
+        },
+        {
+          "old": "$config = Get-Content -LiteralPath",
+          "new": "$captureKey = Join-Path $stage 'USRDIR/openmw/wp1182-post-chargen-visible-ui.w1403of'\n[IO.File]::WriteAllText($captureKey, \"WP1407 scheduled host capture only`n\")\n$captureKeyHash = Hash-File $captureKey\n$config = Get-Content -LiteralPath",
+          "count": 1
+        },
+        {
+          "old": "$captureBefore = @{}",
+          "new": "$captureNames += @('openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt','openmw_ps3_wp1182_post_chargen_visible_ui_readback.txt','openmw_ps3_wp1182_post_chargen_visible_ui_frame.ppm')\n$captureBefore = @{}",
+          "count": 1
+        },
+        {
+          "old": "    $helper = Start-Process",
+          "new": "    $helperArguments += @('--capture-ready', ('\"{0}\"' -f (Join-Path $guestTmp 'openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt')),\n        '--observation-stop', ('\"{0}\"' -f $observationStop), '--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')),\n        '--schedule', ('\"{0}\"' -f (Join-Path $root 'tests/fixtures/wp1407-timed-menu-sequence.json')))\n    $helper = Start-Process",
+          "count": 1
+        },
+        {
+          "old": "    no_controller_commands = @(Get-ChildItem -LiteralPath $commands -Force).Count -eq 0",
+          "new": "    scheduled_controller_commands = @(Get-ChildItem -LiteralPath $commands -Filter '*.done.json').Count -eq 6\n    capture_key_preserved = (Hash-File $captureKey) -eq $captureKeyHash",
+          "count": 1
+        },
+        {
+          "old": "-Filter '*.w1403of').Count -eq 2",
+          "new": "-Filter '*.w1403of').Count -eq 3",
+          "count": 1
+        },
+        {
+          "old": "WP-1404-COMPOSITION-SMOKE",
+          "new": "WP-1407-TIMED-UI",
+          "count": 1
+        },
+        {
+          "old": "wp1404-composition-smoke-result.json",
+          "new": "wp1407-timed-ui-result.json",
+          "count": 1
+        },
+        {
+          "old": "interactive_commands=$false",
+          "new": "interactive_commands=$true",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_composition_selection_wp1404.py",
+      "source_sha256": "3ed812a985e7884ba1e3f4be16b3f8c0b944f3ae9387ff5654095aad3f32e0de",
+      "output": "tools/prepare_ui_candidate_selection_wp1407.py",
+      "output_sha256": "cf48dea12ec8fb510e2d89506868c1a8af0b6e0c96ab95a00b9531680b5c57c3",
+      "changes": [
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1406",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-composition-smoke-v2-rpcs3-wp1404.ps1",
+      "source_sha256": "f2764052b1c3a85c29912d57cf9cd485e491be7831007bf0bfeee4530692355b",
+      "output": "scripts/run-ui-candidate-rpcs3-wp1407.ps1",
+      "output_sha256": "41e0d1b85fe4242fe64dfac7eb0a4419bb862f3e28b998084046e7cefacd64c4",
+      "changes": [
+        {
+          "old": "# WP1404: timed saved-world rendering; no controller or UI commands.",
+          "new": "# WP1407: fixed host-timed inventory sequence; inspect guest evidence only after closure.",
+          "count": 1
+        },
+        {
+          "old": "1403",
+          "new": "1406",
+          "count": 17
+        },
+        {
+          "old": "[ValidateRange(120,1800)][int] $ObservationSeconds = 600",
+          "new": "[ValidateRange(210,1800)][int] $ObservationSeconds = 240",
+          "count": 1
+        },
+        {
+          "old": "[ValidateSet(0,1,2,3,4)]",
+          "new": "[ValidateSet(0,2)]",
+          "count": 1
+        },
+        {
+          "old": "wp1404-neutral-pad.py",
+          "new": "wp1407-timed-ui-pad.py",
+          "count": 2
+        },
+        {
+          "old": "WP1404_NEUTRAL_PAD_READY",
+          "new": "WP1407_TIMED_PAD_READY",
+          "count": 1
+        },
+        {
+          "old": "WP1404_NEUTRAL_PAD_DONE commands=0 guest_reads=0",
+          "new": "WP1407_TIMED_PAD_DONE commands=6 finished=1 guest_reads=0",
+          "count": 1
+        },
+        {
+          "old": "prepare_composition_selection_wp1404.py",
+          "new": "prepare_ui_candidate_selection_wp1407.py",
+          "count": 1
+        },
+        {
+          "old": "$config = Get-Content -LiteralPath",
+          "new": "$captureKey = Join-Path $stage 'USRDIR/openmw/wp1182-post-chargen-visible-ui.w1406of'\n[IO.File]::WriteAllText($captureKey, \"WP1407 scheduled host capture only`n\")\n$captureKeyHash = Hash-File $captureKey\n$config = Get-Content -LiteralPath",
+          "count": 1
+        },
+        {
+          "old": "$captureBefore = @{}",
+          "new": "$captureNames += @('openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt','openmw_ps3_wp1182_post_chargen_visible_ui_readback.txt','openmw_ps3_wp1182_post_chargen_visible_ui_frame.ppm')\n$captureBefore = @{}",
+          "count": 1
+        },
+        {
+          "old": "    $helper = Start-Process",
+          "new": "    $helperArguments += @('--capture-ready', ('\"{0}\"' -f (Join-Path $guestTmp 'openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt')),\n        '--observation-stop', ('\"{0}\"' -f $observationStop), '--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')),\n        '--schedule', ('\"{0}\"' -f (Join-Path $root 'tests/fixtures/wp1407-timed-menu-sequence.json')))\n    $helper = Start-Process",
+          "count": 1
+        },
+        {
+          "old": "    no_controller_commands = @(Get-ChildItem -LiteralPath $commands -Force).Count -eq 0",
+          "new": "    scheduled_controller_commands = @(Get-ChildItem -LiteralPath $commands -Filter '*.done.json').Count -eq 6\n    capture_key_preserved = (Hash-File $captureKey) -eq $captureKeyHash",
+          "count": 1
+        },
+        {
+          "old": "-Filter '*.w1406of').Count -eq 2",
+          "new": "-Filter '*.w1406of').Count -eq 3",
+          "count": 1
+        },
+        {
+          "old": "WP-1404-COMPOSITION-SMOKE",
+          "new": "WP-1407-TIMED-UI",
+          "count": 1
+        },
+        {
+          "old": "wp1404-composition-smoke-result.json",
+          "new": "wp1407-timed-ui-result.json",
+          "count": 1
+        },
+        {
+          "old": "interactive_commands=$false",
+          "new": "interactive_commands=$true",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "control": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1407-ui-control-payload-v1",
+    "candidate": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1407-ui-candidate-payload-v1"
+  },
+  "runtime_tested": false
+}

@@ -1,0 +1,50 @@
+{
+  "work_package": "WP-1367",
+  "host_checks": [
+    {
+      "name": "UI consumer",
+      "path": "artifacts/diagnostics/wp1367-preview-consumer-host-v4/result.json",
+      "sha256": "27b584a746f3c250fff3c495da4ee29ee8ab28607a576fe54a76869009e7545b",
+      "files": 571,
+      "asan_ubsan_passed": true,
+      "gpu_rendered": false
+    },
+    {
+      "name": "Camera and storage lifecycle",
+      "path": "artifacts/diagnostics/wp1367-preview-lifecycle-host-v2/result.json",
+      "sha256": "f164673af2471e155cd32182816dfd3248883cda3d72b9acce2960043813e4e4",
+      "files": 429,
+      "asan_ubsan_passed": true,
+      "gpu_rendered": false
+    },
+    {
+      "name": "Exact engine DrawOnce callback",
+      "path": "artifacts/diagnostics/wp1367-preview-draw-once-host-v1/result.json",
+      "sha256": "ca825e8da9d6d3bd403df6c7342eb35e2a507b2b842f24e77a3a17f0c5f42a12",
+      "files": 428,
+      "asan_ubsan_passed": true,
+      "gpu_rendered": false
+    },
+    {
+      "name": "Real render-leaf alpha extraction",
+      "path": "artifacts/diagnostics/wp1367-preview-blend-host-v2/result.json",
+      "sha256": "f4b8fb982b7c32cf9412cd8355dc1d81f49f4828b25311ecf9d5dd575800d3c7",
+      "files": 679,
+      "asan_ubsan_passed": true,
+      "gpu_rendered": false
+    }
+  ],
+  "native_audit": "reports/renderer/wp1367-preview-native-audit-v1.json",
+  "native_audit_sha256": "beab2103ff893266e8fad27f09abff659c7b3e8426ee0e1dfd484d414f891c50",
+  "native_identity_sha256": "ba8fe22fb241ff186418979d398ccca2b0b2e38121cfe12ee0fea378a07bf319",
+  "eboot_sha256": "0c924fcad0e05ffc811e7dc30c176c647a8cf5f0ca99a682317b80ea8e0e7357",
+  "native_files_checked": 4256,
+  "rebuilt_components": 16,
+  "retained_components": 23,
+  "imports": 585,
+  "native_runtime_tested": false,
+  "hardware_package_promoted": false,
+  "production_baseline_promoted": false,
+  "latest_tested_hardware_package": "WP1366 v2.41",
+  "failed_host_cleanup": "Automatic approval review rejected removal; no cleanup command ran"
+}

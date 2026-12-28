@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1263-SHARED-BSA-READ-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "source_checkpoint": "692f54e",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "archive_reader_behavior_changed": false,
+  "probe_scope": "the first 256 shared BSA readAt calls reached by the existing 42-DDS and 42-NIF distant-resource route",
+  "runtime_evidence": [
+    "reports/runtime/wp1263-shared-bsa-read-phase-timing-rpcs3-0001",
+    "reports/runtime/wp1263-shared-bsa-read-phase-timing-rpcs3-0002",
+    "reports/runtime/wp1263-shared-bsa-read-phase-timing-rpcs3-0003"
+  ],
+  "coverage": {
+    "trace_cap_calls": 256,
+    "dds_calls_before_cap": 229,
+    "nif_calls_before_cap": 27,
+    "dds_refill_calls": 211,
+    "dds_direct_calls": 18,
+    "nif_refill_calls_before_cap": 17,
+    "nif_direct_calls_before_cap": 10,
+    "repositioned_calls": 140,
+    "sequential_calls": 116,
+    "sampled_bytes": 1585782,
+    "dds_sampled_bytes": 1240544,
+    "nif_sampled_bytes_before_cap": 345238,
+    "texture_misses": 42,
+    "decoded_dds_bytes": 928800,
+    "formats": {
+      "DXT1": 37,
+      "DXT3": 5
+    },
+    "distant_instances": 108,
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "fatal_lines": 0
+  },
+  "replicates": [
+    {
+      "run": "wp1263-shared-bsa-read-phase-timing-rpcs3-0001",
+      "shared_read_total_us": 42588,
+      "phases_us": {
+        "lock": 391,
+        "open": 711,
+        "seek": 4571,
+        "read": 36497,
+        "residual": 418
+      },
+      "dds_total_us": 27897,
+      "image_decode_us": 32408,
+      "minimum_available_bytes": 18128896,
+      "passed": true
+    },
+    {
+      "run": "wp1263-shared-bsa-read-phase-timing-rpcs3-0002",
+      "shared_read_total_us": 42269,
+      "phases_us": {
+        "lock": 385,
+        "open": 1063,
+        "seek": 4305,
+        "read": 36088,
+        "residual": 428
+      },
+      "dds_total_us": 24373,
+      "image_decode_us": 27619,
+      "minimum_available_bytes": 13148160,
+      "passed": true
+    },
+    {
+      "run": "wp1263-shared-bsa-read-phase-timing-rpcs3-0003",
+      "shared_read_total_us": 49018,
+      "phases_us": {
+        "lock": 402,
+        "open": 582,
+        "seek": 4515,
+        "read": 43077,
+        "residual": 442
+      },
+      "dds_total_us": 27194,
+      "image_decode_us": 30923,
+      "minimum_available_bytes": 17342464,
+      "passed": true
+    }
+  ],
+  "replicated_medians_us": {
+    "shared_read_total": 42588,
+    "lock": 391,
+    "open": 711,
+    "seek": 4515,
+    "read": 36497,
+    "residual": 428,
+    "dds_total": 27194,
+    "image_decode": 30923
+  },
+  "median_phase_percent": {
+    "lock": 0.92,
+    "open": 1.67,
+    "seek": 10.60,
+    "read": 85.70,
+    "residual": 1.00
+  },
+  "stable_group_shape": [
+    {
+      "route": "DDS",
+      "kind": "refill",
+      "repositioned": false,
+      "calls": 98,
+      "bytes": 431872,
+      "median_total_us": 11703,
+      "median_read_us": 11292
+    },
+    {
+      "route": "DDS",
+      "kind": "refill",
+      "repositioned": true,
+      "calls": 113,
+      "bytes": 375488,
+      "median_total_us": 13719,
+      "median_seek_us": 3200,
+      "median_read_us": 9204
+    },
+    {
+      "route": "DDS",
+      "kind": "direct",
+      "repositioned": false,
+      "calls": 18,
+      "bytes": 433184,
+      "median_total_us": 8520,
+      "median_read_us": 8460
+    },
+    {
+      "route": "NIF",
+      "kind": "refill",
+      "repositioned": true,
+      "calls_before_cap": 17,
+      "bytes_before_cap": 58463,
+      "median_total_us": 2417,
+      "median_seek_us": 749,
+      "median_read_us": 1598
+    },
+    {
+      "route": "NIF",
+      "kind": "direct",
+      "repositioned": true,
+      "calls_before_cap": 10,
+      "bytes_before_cap": 286775,
+      "median_total_us": 7053,
+      "median_seek_us": 468,
+      "median_read_us": 6468
+    }
+  ],
+  "dds_refill_size_distribution": {
+    "minimum_bytes": 128,
+    "median_bytes": 2848,
+    "maximum_bytes": 8192,
+    "full_8192_byte_refills": 61,
+    "interpretation": "Most DDS-side archive calls are small constrained-stream refills rather than full-buffer reads."
+  },
+  "finding": "The shared reader reproduces an identical 256-call shape in all three runs. Actual fread work dominates at an 85.70 percent replicated-median share; seek is secondary at 10.60 percent, while locking is only 0.92 percent and opening is 1.67 percent. DDS causes 211 refill calls plus 18 direct reads and transfers 1240544 sampled bytes for 928800 decoded compressed bytes. Descriptor splitting or lock work is therefore not warranted. The next candidate should reduce DDS refill calls and transferred bytes without allocating and copying a second full payload buffer.",
+  "next_action": "prototype a DDS-scoped constrained stream that decodes from one bounded owned archive read, or equivalently coalesces the decoder's small seeks/refills into the final owned backing without an extra full-payload copy; compare three exact-accounting RPCS3 runs and reject any memory or startup regression",
+  "native_artifacts": {
+    "raw_sha256": "f1806ecde74c2093637c561c0f6f387e8607b09ea0ed7692dc1626a5046cddc7",
+    "linked_sha256": "7a69ab74192efccb78b351ec575675351191575d175ef290089a25c1487a5fed",
+    "eboot_sha256": "6c6a5533e5d3ddaa3d6e057d780b2f6ef8316cf9ca8f3953a118bb6eb753c9ae",
+    "opd_size_hex": "280ff8",
+    "payload_manifest_sha256": "ba5bab3343cee2edeadb126ed31eb61d90d10a2f396cca3da0bd5d64227b499a"
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_object_sha256": "1ce517e77a6526719b6c629aae1e80d96e9b77f568ecdab4d4e7912df7b33264",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "evidence_sha256": [
+    {
+      "run": 1,
+      "tty": "95715341a0ce61bac27c7b1a6f955cd5b9e015507b72b1a821f92b88866a3d6b",
+      "result": "d5147e477d0d06980c5db8efa86326167e03fb1d99ef47d4d5f7612da81d22a6"
+    },
+    {
+      "run": 2,
+      "tty": "326f55d433569b8cc8b26793230734c79b07e9700172a422a54dba353f69be46",
+      "result": "74304f371fa45b79fd803fa3f0ccea6a92e869fd166f8f995e0a7bdee33a60df"
+    },
+    {
+      "run": 3,
+      "tty": "04b7f92f942de2aad414ccdfe7e2c326cbbbd04c6600fba25d0815834aee27fb",
+      "result": "7b8ae1514a843eca9730a06e7f1ea2437c69097b4b88499dea4871f53b4fc10d"
+    }
+  ],
+  "passed": true
+}

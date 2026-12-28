@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1178",
+  "checkpoint": "the current authentic-menu single-player image crosses an exterior cell boundary and returns using controller-axis movement while retaining distinct populated native framebuffers in RPCS3",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "the current shared engine streams exterior cell 15,4 after starting in 16,4 and streams 16,4 again on return",
+      "both settled endpoints submit distinct native framebuffers without a fatal or native UI rejection"
+    ],
+    "REQ-CONTENT-GOTY": [
+      "owned base Morrowind.esm supplies textured terrain, rocks, shoreline or water, and foliage beyond the immediate shipwreck corridor",
+      "the TES3MP session layer remains absent"
+    ],
+    "REQ-GAMEPAD": [
+      "the multi-cell route is driven through existing SDL left-stick axes routed into OpenMW movement",
+      "no direct position write, teleport, or engine console is used"
+    ]
+  },
+  "open_gates": {
+    "structure_bearing_exterior_view": true,
+    "correct_distant_sky_and_background": true,
+    "broad_world_complete": true,
+    "physical_correct_world": true,
+    "physical_status_9_repair": true,
+    "new_game_complete": true,
+    "dialogue_inventory_combat_and_quest_progression": true,
+    "single_player_performance_targets": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1179",
+    "name": "ordinary controller route to an attributable exterior structure",
+    "acceptance": [
+      "reuse the exact current EBOOT and authentic title-menu Load route",
+      "movement and camera changes come through normal controller actions",
+      "a settled direct native framebuffer contains an exterior structure attributable to owned Morrowind.esm",
+      "the route does not rely on a direct position write, teleport, or engine console",
+      "retain and classify the flat-grey distant background if it remains",
+      "zero nonrecoverable fatal and native UI rejection lines",
+      "no broad physical claim from RPCS3"
+    ],
+    "hardware_test_policy": "RPCS3 first; no hardware package or request yet"
+  }
+}

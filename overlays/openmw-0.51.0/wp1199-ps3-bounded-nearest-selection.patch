@@ -1,0 +1,108 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -1,6 +1,7 @@
+ #include "objectpaging.hpp"
+ 
++#include <algorithm>
+ #include <atomic>
+ #include <cstdio>
+ #include <unordered_map>
+@@ -554,6 +555,11 @@ namespace MWRender
+             "cell2_candidates=32 cell2_instances=8 cell2_templates=8 cell2_vertices=16384 "
+             "coarse_candidates=8 coarse_instances=2 coarse_templates=4 coarse_vertices=8192\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1199_BOUNDED_NEAREST_SELECTION schema=1 "
++            "method=max_heap workspace=candidate_budget nearest_set=exact "
++            "coverage_reduced=0 complexity=n_log_k\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -722,20 +728,59 @@ namespace MWRender
+         const Ps3ObjectChunkBudget ps3Budget = ps3ObjectChunkBudget(size);
+         const std::size_t ps3CollectedRefs = refs.size();
+         std::size_t ps3CandidateRefsDropped = 0;
++        std::size_t ps3CandidateWorkspaceCapacity = 0;
++        std::size_t ps3CandidateWorkspaceBytes = 0;
++        std::size_t ps3FullSortWorkspaceBytesAvoided = 0;
+         if (!activeGrid && refs.size() > ps3Budget.mCandidateRefs)
+         {
+-            std::vector<std::pair<float, ESM::RefNum>> byDistance;
+-            byDistance.reserve(refs.size());
++            using RankedRef = std::pair<float, ESM::RefNum>;
++            const auto rankLess = [](const RankedRef& left, const RankedRef& right) {
++                if (left.first != right.first)
++                    return left.first < right.first;
++                return left.second < right.second;
++            };
++            std::vector<RankedRef> nearest;
++            nearest.reserve(ps3Budget.mCandidateRefs);
+             for (const auto& [refNum, ref] : refs)
+-                byDistance.emplace_back((viewPoint - ref.mPosition).length2(), refNum);
+-            std::sort(byDistance.begin(), byDistance.end(), [](const auto& left, const auto& right) {
+-                if (left.first != right.first)
+-                    return left.first < right.first;
+-                return left.second < right.second;
++            {
++                const RankedRef ranked((viewPoint - ref.mPosition).length2(), refNum);
++                if (nearest.size() < ps3Budget.mCandidateRefs)
++                {
++                    nearest.push_back(ranked);
++                    std::push_heap(nearest.begin(), nearest.end(), rankLess);
++                }
++                else if (rankLess(ranked, nearest.front()))
++                {
++                    std::pop_heap(nearest.begin(), nearest.end(), rankLess);
++                    nearest.back() = ranked;
++                    std::push_heap(nearest.begin(), nearest.end(), rankLess);
++                }
++            }
++            std::sort(nearest.begin(), nearest.end(), [](const RankedRef& left, const RankedRef& right) {
++                return left.second < right.second;
+             });
+-            for (std::size_t i = ps3Budget.mCandidateRefs; i < byDistance.size(); ++i)
+-                refs.erase(byDistance[i].second);
++            for (auto it = refs.begin(); it != refs.end();)
++            {
++                const auto found = std::lower_bound(nearest.begin(), nearest.end(), it->first,
++                    [](const RankedRef& ranked, const ESM::RefNum& refNum) {
++                        return ranked.second < refNum;
++                    });
++                if (found == nearest.end() || it->first < found->second)
++                    it = refs.erase(it);
++                else
++                    ++it;
++            }
+             ps3CandidateRefsDropped = ps3CollectedRefs - refs.size();
++            ps3CandidateWorkspaceCapacity = nearest.capacity();
++            ps3CandidateWorkspaceBytes = nearest.capacity() * sizeof(RankedRef);
++            const std::size_t fullSortWorkspaceBytes = ps3CollectedRefs * sizeof(RankedRef);
++            ps3FullSortWorkspaceBytesAvoided
++                = fullSortWorkspaceBytes > ps3CandidateWorkspaceBytes
++                ? fullSortWorkspaceBytes - ps3CandidateWorkspaceBytes : 0;
+         }
+         const std::size_t ps3CandidateRefs = refs.size();
+         std::size_t ps3AcceptedInstances = 0;
+@@ -1047,6 +1092,21 @@ namespace MWRender
+                 mergeGroup->getNumChildren(), compile ? 1 : 0);
+             std::fflush(stdout);
++            if (ps3CandidateRefsDropped > 0)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1199_NEAREST_SELECTION schema=1 sample=%u "
++                    "refs_collected=%u refs_kept=%u candidate_budget=%u "
++                    "workspace_capacity=%u workspace_bytes=%u "
++                    "full_sort_workspace_bytes_avoided=%u nearest_set=exact\n",
++                    traceIndex + 1, static_cast<unsigned int>(ps3CollectedRefs),
++                    static_cast<unsigned int>(ps3CandidateRefs),
++                    static_cast<unsigned int>(ps3Budget.mCandidateRefs),
++                    static_cast<unsigned int>(ps3CandidateWorkspaceCapacity),
++                    static_cast<unsigned int>(ps3CandidateWorkspaceBytes),
++                    static_cast<unsigned int>(ps3FullSortWorkspaceBytesAvoided));
++                std::fflush(stdout);
++            }
+         }
+ #endif
+ 

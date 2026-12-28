@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1000",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "corpus": "reports/renderer/wp110-shader-corpus.json",
+  "entry_point": "main",
+  "compiler_arguments": {
+    "vertex": ["-v", "-d", "-e", "main"],
+    "fragment": ["-f", "-d", "-e", "main"]
+  },
+  "distribution_policy": {
+    "cgcomp_bundled": false,
+    "libcg_bundled": false,
+    "tracked_microcode": false,
+    "runtime_glsl_compiler": false,
+    "release_payload": "microcode embedded in EBOOT.BIN plus reflection manifest metadata",
+    "legal_status": "host tools stay local; public microcode distribution requires release legal review against the Cg 3.1 license"
+  },
+  "programs": [
+    {
+      "name": "ui_textured",
+      "translation": "exact_semantic_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/ui_textured.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/ui_textured.fcg",
+      "openmw_permutations": ["63c115e4acca19179707ba74365b5e6527a36de690b85bf7660436da05f8ac3c"],
+      "openmw_shader_sources": [
+        "baf27e159daa39baedbbe5db1a2a43a5b754e6f4e6591313b6a99d6523c22279",
+        "0792c3656e7b0202ca96b93ba90ba28ef5a2186df62384485b42cc53950ea646"
+      ],
+      "scope": "fixed UI/textured panes and vertex tint"
+    },
+    {
+      "name": "fullscreen_copy",
+      "translation": "exact_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/fullscreen.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/fullscreen_copy.fcg",
+      "openmw_permutations": ["302333add533522554cef131bc88290f7f8a212b699748fb520563162ab3d783"],
+      "openmw_shader_sources": [
+        "0fbc38240db684d2d3481f891c927faaf6ed04f151b1b6cb9f393012e38eddc1",
+        "3f2c42fb061cc44eb5e0e7c4947a09772fcabbeec1df9f9dfd3e587ab15dd26e",
+        "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b",
+        "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc"
+      ],
+      "scope": "fullscreen last-pass copy/resolve"
+    },
+    {
+      "name": "shadow_alpha",
+      "translation": "bounded_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/shadow_alpha.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/shadow_alpha.fcg",
+      "openmw_permutations": ["98760b9b321a7e24464e7ca23f0a236a55358a5dbfa55adec3c5d35252972a4e"],
+      "openmw_shader_sources": [
+        "773e974cadfa9cd2976106802d3d8ed8cae7b4aeff078c0db5411d9a5ba1dd71",
+        "10b79b81045d175ec30e92af79b99417b0b19353f74b8a546005bf83f6c91a7f"
+      ],
+      "scope": "color-encoded normalized shadow depth with diffuse, material, and vertex alpha",
+      "limitations": [
+        "alpha cutoff is the finite 0.5 permutation; dynamic packet alphaRef is fail-closed until separately translated",
+        "native lowering currently requires a diffuse texture; untextured casters need a bounded white fallback resource",
+        "tree-animation displacement remains a vertex preprocessing responsibility"
+      ]
+    },
+    {
+      "name": "world_lit",
+      "translation": "bounded_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/world_lit.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/world_lit.fcg",
+      "openmw_permutations": ["54d78f7d2f94ef9463448ef53e954a06b51c2684552aa15188997cb0d8890f9f"],
+      "openmw_shader_sources": [
+        "e032d2f44641bf3a72fad53e8207f3ddd868ffc6267723554a6410838e02d8e8",
+        "8cc169c05614b108dd87cc2608aba9582133a35f491f69e5ba94060ef38b89b3",
+        "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b",
+        "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc"
+      ],
+      "scope": "diffuse map, vertex tint, eight-light vertex lighting, specular, fog, alpha, and three shadow cascades",
+      "limitations": [
+        "valid-region matrices are folded into prepared cascade matrices",
+        "shadow comparison direction and bias are explicit runtime constants",
+        "normal/parallax/environment/detail/decal/emissive-map variants are fail-closed"
+      ]
+    },
+    {
+      "name": "terrain_base",
+      "translation": "exact_captured_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/terrain_base.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/terrain_base.fcg",
+      "openmw_permutations": ["0be5581e01d72c4b36d1792ab7f8d94356ab20d9634c852a5f632fa6bbb0d180"],
+      "openmw_shader_sources": [],
+      "scope": "opaque diffuse-only terrain base with AmbientAndDiffuse vertex color, eight-light vertex lighting, specular, and linear fog",
+      "limitations": [
+        "blend-map, normal-map, specular-map, parallax, shadow, radial-fog, and exponential-fog paths are fail-closed"
+      ]
+    },
+    {
+      "name": "terrain_blend",
+      "translation": "exact_captured_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/terrain_blend.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/terrain_blend.fcg",
+      "openmw_permutations": ["a7ac1be9a3c29bd93c0adb61c644bbc062f09b348e9b51810f511013c738b6e8"],
+      "openmw_shader_sources": [],
+      "scope": "first non-base terrain layer with diffuse unit 0, blend-map alpha unit 1, SRC_ALPHA/ONE composition, depth EQUAL, and linear fog",
+      "limitations": [
+        "all other terrain blend permutations and texture-unit layouts are fail-closed",
+        "normal-map, specular-map, parallax, shadow, radial-fog, and exponential-fog paths are fail-closed"
+      ]
+    },
+    {
+      "name": "sky",
+      "translation": "exact_captured_active_path_rewrite",
+      "vertex": "platform/ps3/shader_pack/sources/sky.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/sky.fcg",
+      "openmw_permutations": ["3d675dd734cb156d2489dc298242ae03b8a4bcd79fc1f835850152bcef28c47a"],
+      "openmw_shader_sources": [],
+      "scope": "exterior atmosphere, clouds, stars, moons, sun, fullscreen sunglare, and sunflash visibility with shared stereo sky projection",
+      "limitations": [
+        "The depth visibility query uses the left-eye depth buffer in stereo, and both eyes use the same reported visibility."
+      ]
+    },
+    {
+      "name": "ripple_blobber",
+      "translation": "fragment_fallback_for_compute",
+      "vertex": "platform/ps3/shader_pack/sources/fullscreen.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/ripple_blobber.fcg",
+      "openmw_permutations": ["2aa0197fc8a0d5ed2e36a3dd38f437e30e39ab1a63102320258107bcf76830b5"],
+      "openmw_shader_sources": ["24dba2d56aa0bc57acfbf5c1572d899499e1e71c489a2dd2ad48a5d497410272"],
+      "scope": "RGBA16F water-ripple impulse pass",
+      "limitations": ["at most 16 emitters per draw; larger lists are split into deterministic passes"]
+    },
+    {
+      "name": "ripple_simulate",
+      "translation": "fragment_fallback_for_compute",
+      "vertex": "platform/ps3/shader_pack/sources/fullscreen.vcg",
+      "fragment": "platform/ps3/shader_pack/sources/ripple_simulate.fcg",
+      "openmw_permutations": ["f4f0be45175cc483f3b8e780e39dad9704cdf3d3d10cfaae95522a8f788f5cb2"],
+      "openmw_shader_sources": ["afed7a660c72256a2fdcc23d87ab0e55d5b6eb0c9fdf878bd48568c2a8e5410c"],
+      "scope": "RGBA16F water-ripple spring simulation pass"
+    }
+  ],
+  "fail_closed": {
+    "unknown_permutation": true,
+    "uncertified_shader_mod": true,
+    "fallback_program": null
+  }
+}

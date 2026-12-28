@@ -1,0 +1,62 @@
+diff --git a/apps/openmw/mwgui/mainmenu.cpp b/apps/openmw/mwgui/mainmenu.cpp
+index 12def72..fd3e22f 100644
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -218,6 +218,35 @@ namespace MWGui
+ #ifdef __PSL1GHT__
+         Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=controller button="
+                             << static_cast<int>(arg.button);
++
++        auto moveControllerFocus = [this](int direction) {
++            static constexpr std::string_view order[] = {
++                "return", "newgame", "savegame", "loadgame", "options", "credits", "exitgame"
++            };
++            std::vector<std::pair<std::string_view, Gui::ImageButton*>> visible;
++            for (std::string_view id : order)
++            {
++                const auto it = mButtons.find(id);
++                if (it != mButtons.end() && it->second->getVisible())
++                    visible.emplace_back(id, it->second);
++            }
++            if (visible.empty())
++                return;
++
++            MyGUI::Widget* current = MyGUI::InputManager::getInstance().getKeyFocusWidget();
++            std::size_t next = direction > 0 ? 0 : visible.size() - 1;
++            for (std::size_t i = 0; i < visible.size(); ++i)
++            {
++                if (visible[i].second == current)
++                {
++                    next = direction > 0 ? (i + 1) % visible.size()
++                                         : (i + visible.size() - 1) % visible.size();
++                    break;
++                }
++            }
++            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(visible[next].second);
++            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus name=" << visible[next].first;
++        };
+ #endif
+ 
+         if (arg.button == SDL_CONTROLLER_BUTTON_A)
+@@ -233,13 +262,21 @@ namespace MWGui
+         }
+         else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_UP)
+         {
++#ifdef __PSL1GHT__
++            moveControllerFocus(-1);
++#else
+             MyGUI::InputManager::getInstance().injectKeyPress(MyGUI::KeyCode::LeftShift);
+             MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Tab, 0, false);
+             MyGUI::InputManager::getInstance().injectKeyRelease(MyGUI::KeyCode::LeftShift);
++#endif
+         }
+         else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
+         {
++#ifdef __PSL1GHT__
++            moveControllerFocus(1);
++#else
+             MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Tab, 0, false);
++#endif
+         }
+         return true;
+     }

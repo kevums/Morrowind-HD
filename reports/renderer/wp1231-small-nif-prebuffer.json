@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1231-SMALL-NIF-PREBUFFER",
+  "decision": "accepted",
+  "scope": "PS3-only cold NIF input optimization for distant template loading",
+  "optimization": {
+    "prebuffer_limit_bytes": 262144,
+    "behavior": "For a seekable NIF stream with 1..262144 bytes remaining, read the archive payload once into an owned string stream, then run the unchanged Files::getHash and NIF parser over that memory stream.",
+    "hash_algorithm_changed": false,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false,
+    "non_ps3_behavior_changed": false
+  },
+  "measured_target_set": {
+    "samples_per_run": 42,
+    "prebuffered_samples_per_run": 42,
+    "prebuffer_total_bytes_per_run": 736620,
+    "maximum_prebuffer_bytes": 204380,
+    "maximum_model": "meshes/x/ex_longboat02.nif",
+    "maximum_model_path_fnv1a64": "d7454375ef9ea723"
+  },
+  "control_runs": [
+    {
+      "path": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0001",
+      "nif_us": 153750,
+      "hash_us": 21861,
+      "parse_body_us": 95253,
+      "hash_plus_body_us": 117114,
+      "osg_us": 164774,
+      "resource_chain_us": 318524,
+      "image_manager_us": 63157,
+      "image_decode_us": 27021,
+      "minimum_available_bytes": 18784256,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0002",
+      "nif_us": 134238,
+      "hash_us": 22240,
+      "parse_body_us": 82781,
+      "hash_plus_body_us": 105021,
+      "osg_us": 143057,
+      "resource_chain_us": 277295,
+      "image_manager_us": 53420,
+      "image_decode_us": 25114,
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1230-constrained-stream-bulk-read-rpcs3-0003",
+      "nif_us": 127455,
+      "hash_us": 16647,
+      "parse_body_us": 79270,
+      "hash_plus_body_us": 95917,
+      "osg_us": 138518,
+      "resource_chain_us": 265973,
+      "image_manager_us": 58477,
+      "image_decode_us": 26735,
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1231-small-nif-prebuffer-rpcs3-0001",
+      "nif_us": 121091,
+      "hash_us": 27179,
+      "parse_body_us": 64839,
+      "hash_plus_body_us": 92018,
+      "osg_us": 139440,
+      "resource_chain_us": 260531,
+      "image_manager_us": 57503,
+      "image_decode_us": 27034,
+      "minimum_available_bytes": 18128896,
+      "prebuffered_samples": 42,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1231-small-nif-prebuffer-rpcs3-0002",
+      "nif_us": 114969,
+      "hash_us": 21104,
+      "parse_body_us": 65965,
+      "hash_plus_body_us": 87069,
+      "osg_us": 134643,
+      "resource_chain_us": 249612,
+      "image_manager_us": 56779,
+      "image_decode_us": 29757,
+      "minimum_available_bytes": 18128896,
+      "prebuffered_samples": 42,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1231-small-nif-prebuffer-rpcs3-0003",
+      "nif_us": 114016,
+      "hash_us": 26928,
+      "parse_body_us": 60265,
+      "hash_plus_body_us": 87193,
+      "osg_us": 129097,
+      "resource_chain_us": 243113,
+      "image_manager_us": 52375,
+      "image_decode_us": 24275,
+      "minimum_available_bytes": 18128896,
+      "prebuffered_samples": 42,
+      "correctness_passed": true
+    }
+  ],
+  "medians_us": {
+    "control": {
+      "nif": 134238,
+      "hash": 21861,
+      "parse_body": 82781,
+      "hash_plus_body": 105021,
+      "osg": 143057,
+      "resource_chain": 277295,
+      "image_manager": 58477,
+      "image_decode": 26735
+    },
+    "candidate": {
+      "nif": 114969,
+      "hash": 26928,
+      "parse_body": 64839,
+      "hash_plus_body": 87193,
+      "osg": 134643,
+      "resource_chain": 249612,
+      "image_manager": 56779,
+      "image_decode": 27034
+    }
+  },
+  "median_reduction_percent": {
+    "nif": 14.35,
+    "hash": -23.18,
+    "parse_body": 21.67,
+    "hash_plus_body": 16.98,
+    "osg": 5.88,
+    "resource_chain": 9.98,
+    "image_manager": 2.90,
+    "image_decode": -1.12
+  },
+  "correctness": {
+    "candidate_runs_passed": 3,
+    "fatal_lines_total": 0,
+    "object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 18128896,
+    "prebuffer_coverage_stable": true
+  },
+  "identity": {
+    "diagnostic_raw_elf_sha256": "b58fb8a195169eb79b697d5ca1d630c3bc4590dc1c4f4fd434b52c0233d7a7e0",
+    "diagnostic_linked_elf_sha256": "5023ced2a26f749ba79c0548a14aed76c9cd601630dc367275d0d4494c01c01d",
+    "diagnostic_eboot_sha256": "df6343349770df8cd4861db645a01dbcae4bb330bdbe9f3971178176703f746b",
+    "diagnostic_stage_manifest_sha256": "2f0d69f0673ee0a064ebd5bfbc1cd7fc0dd87aaee49a13067968aa6bdae355a7",
+    "clean_production_raw_elf_sha256": "4db16a83667e574d67f2067f5888370922c93333ed18a70fab59288db419c4bd",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "evidence_note": "After the three runs, the derived hash-plus-body control was corrected from the sum of separate component medians (104642) to the median of paired per-run sums (105021). Raw TTY timing evidence is unchanged.",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility/motion/fusion before another frame-packed 3D test."
+}

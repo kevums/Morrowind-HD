@@ -1,0 +1,52 @@
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/files/hash.hpp>
++#include <components/files/utils.hpp>
+ 
+ #include <algorithm>
+ #include <array>
+@@ -25,6 +26,31 @@ namespace Nif
+ {
+     namespace
+     {
++#if defined(__PSL1GHT__)
++        constexpr std::streamsize sPs3NifPrebufferLimit = 256 * 1024;
++
++        std::size_t prebufferSmallPs3Nif(std::string_view fileName, Files::IStreamPtr& stream)
++        {
++            const std::streamsize bytesLeft = Files::getStreamSizeLeft(*stream);
++            if (bytesLeft <= 0 || bytesLeft > sPs3NifPrebufferLimit)
++                return 0;
++
++            std::string bytes(static_cast<std::size_t>(bytesLeft), '\0');
++            stream->read(bytes.data(), bytesLeft);
++            if (stream->gcount() != bytesLeft)
++            {
++                throw std::runtime_error(
++                    "Failed to prebuffer PS3 NIF stream: " + std::string(fileName));
++            }
++
++            stream = std::make_unique<std::istringstream>(
++                std::move(bytes), std::ios_base::in | std::ios_base::binary);
++            return static_cast<std::size_t>(bytesLeft);
++        }
++#endif
++
+ #if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+         struct Ps3NifParseMemoryInfo
+         {
+@@ -593,6 +619,10 @@ namespace Nif
+         if (writeDebug)
+             Log(Debug::Verbose) << "NIF Debug: Reading file: '" << mFilename << "'";
+ 
++#if defined(__PSL1GHT__)
++        const std::size_t ps3PrebufferedBytes = prebufferSmallPs3Nif(mFilename, stream);
++        static_cast<void>(ps3PrebufferedBytes);
++#endif
+         const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+         mHash.append(reinterpret_cast<const char*>(fileHash.data()), fileHash.size() * sizeof(std::uint64_t));
+ #if defined(__PSL1GHT__)

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-520",
+  "status": "strict_rpcs3_gate_did_not_observe_application_entry_physical_ps3_check_required",
+  "date": "2026-08-16",
+  "runner_contract": {
+    "path": "scripts/run-game-shell-rpcs3-wp470.ps1",
+    "sha256": "6b76579aba1c5bb5a88218e8e0859935dd7c3889a352bf2cab00e9e8a76b1ef4",
+    "strict_switch": "ContinuePastLoaderBoundary",
+    "explicit_work_package_label": true,
+    "records_requested_and_effective_ppu_decoder": true,
+    "loader_boundary_is_success_in_strict_mode": false,
+    "historical_loader_only_mode_preserved": true,
+    "global_config_hash_guarded": true
+  },
+  "rpcs3": {
+    "version": "0.0.30-16148-f64d6bc6 Alpha | master",
+    "global_config_sha256": "0805146859f6599ef91386bc27fd213939fd4a8f85cbd3b52d6344af4ab046f0",
+    "decoder_surface": {
+      "upstream_commit": "2f3c0f04d2b2cc5b47c97313623685220874f50f",
+      "source": "https://github.com/RPCS3/rpcs3/blob/2f3c0f04d2b2cc5b47c97313623685220874f50f/rpcs3/Emu/system_config_types.cpp",
+      "ppu_decoders": [
+        "Interpreter (static)",
+        "Recompiler (LLVM)"
+      ],
+      "dynamic_interpreter_is_spu_only": true
+    }
+  },
+  "exact_artifact": {
+    "package": {
+      "path": "artifacts/updates/wp510-v0.71-continuous-arcdash/openmw-ps3-wp510-v0.71-continuous-arcdash-update.gnpdrm.pkg",
+      "bytes": 20037680,
+      "sha256": "fda7095df5b4834785fb0cdc54ee509cc9b33b270b0e5b34946f1572056febcb"
+    },
+    "eboot": {
+      "path": "artifacts/updates/wp510-v0.71-continuous-arcdash/stage/USRDIR/EBOOT.BIN",
+      "bytes": 20036048,
+      "sha256": "21e4dac522990eb6138c26dfb16552e332bfcff364cded9d0a0c564cb9030821",
+      "ppu_executable_hash": "PPU-5ab7296e5dda4a3b8aad12ef69e811b459a3ef05"
+    }
+  },
+  "strict_static_run": {
+    "evidence_directory": "reports/runtime/wp520-game-shell-static-strict",
+    "ppu_decoder_requested": "Interpreter (static)",
+    "ppu_decoder_effective": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "continue_past_loader_boundary": true,
+    "loader_boundary_is_success": false,
+    "opd_read_seconds": 1.493407,
+    "loader_boundary_seconds": 9.558100,
+    "elapsed_seconds": 601.074,
+    "loader_boundary_observed": true,
+    "game_shell_marker_observed": false,
+    "timed_out": true,
+    "fatal_lines": 0,
+    "global_config_unchanged": true,
+    "evidence": {
+      "config_override_sha256": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "rpcs3_log_sha256": "bb84924965a2012dd7ad7a08941a4dda60239b4148e63b29d6d741d0d2bcfe64",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result_json_sha256": "c03bc3e5063868d2bbff64a24cfa41ba6cae538751940c123f03b96f091eba5f",
+      "result_txt_sha256": "df098f90bb0c76bb406a7f9d765d74f3aff0e82e09390d32fd3b318eb36f2e8b"
+    }
+  },
+  "invalid_dynamic_request_diagnostic": {
+    "evidence_directory": "reports/runtime/wp520-game-shell-dynamic-no-precompile",
+    "ppu_decoder_requested": "Interpreter (dynamic)",
+    "ppu_decoder_effective": "Recompiler (LLVM)",
+    "decoder_request_honored": false,
+    "llvm_precompilation_requested": false,
+    "jit_out_of_memory": true,
+    "jit_allocation_size": "0xd0c56",
+    "jit_allocation_alignment": "0x10",
+    "fatal_seconds": 17.565971,
+    "classification": "invalid PPU decoder value coerced to LLVM; not dynamic PPU execution",
+    "evidence": {
+      "config_override_sha256": "5fc54f310045b03e9bfc6898120472189819fc0e6faf3b00bee4bd63d0372d6e",
+      "rpcs3_log_sha256": "325cb28651fcdbadb6f640bebdecfa4ececa28368f97608fef6e3a4e2e9e8d1d",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "verification": {
+    "powershell_parser_passed": true,
+    "renderer_evidence_tests_passed": 107,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_import_policy_passed": true,
+    "staged_diff_check_passed": true
+  },
+  "evidence_boundary": {
+    "exact_production_self_accepted_by_rpcs3": true,
+    "loader_boundary_observed": true,
+    "strict_gate_implemented": true,
+    "strict_static_window_completed": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_marker_observed": false,
+    "live_game_shell_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false,
+    "physical_console_gameplay_proved": false
+  },
+  "next_actions": {
+    "physical_console_procedure": "docs/wp520-hardware-game-shell-entry-check.md",
+    "emulator_engineering_direction": "reduce executable and LLVM JIT footprint"
+  }
+}

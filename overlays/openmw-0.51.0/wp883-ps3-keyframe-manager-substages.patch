@@ -1,0 +1,111 @@
+diff --git a/components/resource/keyframemanager.cpp b/components/resource/keyframemanager.cpp
+index fdc4e05..de04921 100644
+--- a/components/resource/keyframemanager.cpp
++++ b/components/resource/keyframemanager.cpp
+@@ -1,6 +1,14 @@
+ #include "keyframemanager.hpp"
+ 
+ #include <array>
++#include <string_view>
++
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
+ 
+ #include <components/vfs/manager.hpp>
+ 
+@@ -25,6 +33,40 @@ namespace Resource
+ {
+     namespace
+     {
++#if defined(__PSL1GHT__)
++        struct Ps3KeyframeMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3KeyframeMemory(Ps3KeyframeMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        bool tracePs3Keyframe(VFS::Path::NormalizedView name)
++        {
++            return name.value().find("xbase_anim") != std::string_view::npos;
++        }
++
++        void reportPs3KeyframeMemory(bool active, const char* stage)
++        {
++            if (!active)
++                return;
++            Ps3KeyframeMemoryInfo info {};
++            const s32 result = queryPs3KeyframeMemory(&info);
++            std::printf(
++                "OPENMW_PS3_KEYFRAME_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
++                stage, static_cast<int>(result), info.total, info.available,
++                result == 0 && info.total >= info.available ? info.total - info.available : 0);
++        }
++#else
++        bool tracePs3Keyframe(VFS::Path::NormalizedView) { return false; }
++        void reportPs3KeyframeMemory(bool, const char*) {}
++#endif
++
+         std::string parseTextKey(const std::string& line)
+         {
+             const std::size_t spacePos = line.find_last_of(' ');
+@@ -209,19 +251,38 @@ namespace Resource
+ 
+     osg::ref_ptr<const SceneUtil::KeyframeHolder> KeyframeManager::get(VFS::Path::NormalizedView name)
+     {
++        const bool trace = tracePs3Keyframe(name);
++        reportPs3KeyframeMemory(trace, "get_begin");
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(name);
+ 
+         if (obj != nullptr)
++        {
++            reportPs3KeyframeMemory(trace, "cache_hit");
+             return osg::ref_ptr<const SceneUtil::KeyframeHolder>(static_cast<SceneUtil::KeyframeHolder*>(obj.get()));
++        }
++        reportPs3KeyframeMemory(trace, "cache_miss");
+ 
++        reportPs3KeyframeMemory(trace, "holder_alloc_before");
+         osg::ref_ptr<SceneUtil::KeyframeHolder> loaded(new SceneUtil::KeyframeHolder);
++        reportPs3KeyframeMemory(trace, "holder_alloc_ready");
+         constexpr VFS::Path::ExtensionView kf("kf");
+         if (name.extension() == kf)
+         {
++            reportPs3KeyframeMemory(trace, "nif_file_alloc_before");
+             auto file = std::make_shared<Nif::NIFFile>(name);
++            reportPs3KeyframeMemory(trace, "nif_file_alloc_ready");
++            reportPs3KeyframeMemory(trace, "reader_construct_before");
+             Nif::Reader reader(*file, mEncoder);
+-            reader.parse(mVFS->get(name));
++            reportPs3KeyframeMemory(trace, "reader_construct_ready");
++            reportPs3KeyframeMemory(trace, "vfs_stream_before");
++            auto stream = mVFS->get(name);
++            reportPs3KeyframeMemory(trace, "vfs_stream_ready");
++            reportPs3KeyframeMemory(trace, "reader_parse_before");
++            reader.parse(std::move(stream));
++            reportPs3KeyframeMemory(trace, "reader_parse_ready");
++            reportPs3KeyframeMemory(trace, "load_kf_before");
+             NifOsg::Loader::loadKf(*file, *loaded.get());
++            reportPs3KeyframeMemory(trace, "load_kf_ready");
+         }
+         else
+         {
+@@ -234,7 +295,10 @@ namespace Resource
+                 scene->accept(rav);
+             }
+         }
++        reportPs3KeyframeMemory(trace, "cache_add_before");
+         mCache->addEntryToObjectCache(name.value(), loaded);
++        reportPs3KeyframeMemory(trace, "cache_add_ready");
++        reportPs3KeyframeMemory(trace, "get_complete");
+         return loaded;
+     }
+ 

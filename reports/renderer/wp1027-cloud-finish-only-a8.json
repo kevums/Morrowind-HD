@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1027",
+  "date": "2026-08-26",
+  "title": "Ordinary A8 finish-only synchronization probe",
+  "status": "accepted_rpcs3_finish_only_suppresses_wp1025_high_chroma_signature_same_binary_control_pending",
+  "source_checkpoint": "fc617ed+WP1027",
+  "verification": "reports/runtime/wp1027-cloud-finish-only-a8-rpcs3-0001/cloud-finish-only-a8-verification.json",
+  "verification_sha256": "b57003437ed1a5ff55069b9b46c3055cc6df4cc8b4cfa87d72743a72438265b5",
+  "decision": "docs/adr/0206-require-a-same-binary-control-before-selecting-a8-finish.md",
+  "objective": "Issue one finish immediately before the ordinary A8 cloud draw without transfer, readback, clear, duplicate draw, or render-state change.",
+  "diagnostic_boundary": {
+    "ordinary_production_draw": true,
+    "finish_before_draw": true,
+    "finish_count": 1,
+    "transfer": false,
+    "readback": false,
+    "clear": false,
+    "duplicate_draw": false,
+    "render_state_changed": false,
+    "main_display_surface": "A8R8G8B8",
+    "fragment_program": "sky",
+    "blend": "source_alpha_one_minus_source_alpha",
+    "depth": "enabled_lequal_write_disabled",
+    "cull": "back",
+    "scissor": "source",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "13/13 passed",
+    "focused_python_tests": "368/368 passed (WP971-WP1027 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "rpcs3_gate": "passed",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1027-cloud-finish-only-a8-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "81c743e2caeede7c6a82bec6c022b924c532e9873cfd4c76f06349912948f4ad",
+    "eboot_bytes": 18741616,
+    "eboot_sha256": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1027-owned-goty-cloud-finish-only-a8-rpcs3-v1",
+    "result_sha256": "26d6a110879d2bd3f9aef1462881697c6efbb1b8aebc5df4bfdf1b8e9040446c",
+    "payload_manifest_sha256": "bead325279fab9031bb9001db4b7724607dbc26b7c92a38ad8d75ed2acf4f012",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "stage_files": 386,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1027-cloud-finish-only-a8-rpcs3-0001",
+    "elapsed_seconds": 365.329,
+    "result_sha256": "d0a8bec97bad14a739534ac0fb735913fa3225e750479e242114c2ecfdd69fdf",
+    "tty_sha256": "2de4f8d289237e206b33b70e2a772075753740c245771b05d8fc7a59e9369469",
+    "marker_sha256": "159333eb5d5577ba6e0d8e56242a449949706fd0c650c3d5b3793d25bba433c0",
+    "a8_marker_sha256": "674062c2ddc195a7351a98d902bf3560097e184e63a525ed56577ff8aeedd57e",
+    "frame_sha256": "220f8b5b8aff15dea4c796e72f3119207b178d9c268783765a5fc23d967d2032"
+  },
+  "pixel_results": {
+    "wp1025_a8_high_chroma_pixels": 22291,
+    "wp1025_a8_saturated_primary_pixels": 2255,
+    "wp1027_high_chroma_pixels": 0,
+    "wp1027_saturated_primary_pixels": 0,
+    "wp1025_a8_final_to_wp1027_final": {
+      "changed_pixels": 902541,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 719],
+      "maximum_channel_delta": 252,
+      "mean_absolute_channel_delta": 46.137057291666665
+    }
+  },
+  "finding": {
+    "wp1025_corruption_signature_reproduced": false,
+    "finish_only_sufficient_in_accepted_run": true,
+    "synchronization_sensitivity_strengthened": true,
+    "transfer_or_readback_required_for_suppression": false,
+    "same_binary_disabled_control_pending": true,
+    "causal_repair_certified": false,
+    "a8_production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1028",
+    "objective": "Run a same-EBOOT ordinary A8 control with the WP1027 finish sentinel disabled and compare it against the accepted finish-enabled frame.",
+    "decision_boundary": "Require the disabled control to reproduce the high-chroma signature before considering finish-before-cloud as a production candidate.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1027_hardware_package_created": false,
+    "wp1027_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

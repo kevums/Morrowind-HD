@@ -1,0 +1,120 @@
+diff --git a/apps/openmw/mwsound/soundmanagerimp.cpp b/apps/openmw/mwsound/soundmanagerimp.cpp
+--- a/apps/openmw/mwsound/soundmanagerimp.cpp
++++ b/apps/openmw/mwsound/soundmanagerimp.cpp
+@@ -66,5 +66,8 @@ namespace MWSound
+         constexpr std::uint32_t sPs3MusicStartReserveBytes
+             = 8u * 1024u * 1024u;
+         constexpr float sPs3MusicRetrySeconds = 2.0f;
++        constexpr std::uint32_t sPs3SpatialSoundReserveBytes
++            = 8u * 1024u * 1024u;
++        constexpr float sPs3SpatialSoundRetrySeconds = 2.0f;
+ #endif
+ 
+@@ -645,6 +648,10 @@ namespace MWSound
+     {
+         if (remove3DSoundAtDistance(mode, ptr))
+             return nullptr;
++#if defined(__PSL1GHT__)
++        if (!allowPs3SpatialSoundLoad())
++            return nullptr;
++#endif
+ 
+         // Look up the sound in the ESM data
+         SoundBuffer* sfx = mSoundBuffers.load(soundId);
+@@ -659,6 +666,10 @@ namespace MWSound
+     {
+         if (remove3DSoundAtDistance(mode, ptr))
+             return nullptr;
++#if defined(__PSL1GHT__)
++        if (!allowPs3SpatialSoundLoad())
++            return nullptr;
++#endif
+ 
+         // Look up the sound
+         if (!mVFS->exists(fileName))
+@@ -676,6 +687,10 @@ namespace MWSound
+     {
+         if (!mOutput->isInitialized())
+             return nullptr;
++#if defined(__PSL1GHT__)
++        if (!allowPs3SpatialSoundLoad())
++            return nullptr;
++#endif
+ 
+         // Look up the sound in the ESM data
+         SoundBuffer* sfx = mSoundBuffers.load(soundId);
+@@ -1214,10 +1229,49 @@ namespace MWSound
+             mOutput->updateStream(mMusic.get());
+         }
+     }
++
++#if defined(__PSL1GHT__)
++    bool SoundManager::allowPs3SpatialSoundLoad()
++    {
++        if (mPs3SpatialSoundRetrySeconds > 0.0f)
++            return mPs3SpatialSoundLoadAllowed;
++
++        mPs3SpatialSoundRetrySeconds = sPs3SpatialSoundRetrySeconds;
++        Ps3RegionSoundMemoryInfo memoryInfo {};
++        const s32 memoryResult = queryPs3RegionSoundMemory(&memoryInfo);
++        mPs3SpatialSoundLoadAllowed = memoryResult != 0
++            || memoryInfo.available >= sPs3SpatialSoundReserveBytes;
++        if (!mPs3SpatialSoundLoadAllowed && !mPs3SpatialSoundDeferReported)
++        {
++            std::printf(
++                "OPENMW_PS3_SPATIAL_SOUND_MEMORY_POLICY schema=1 result=suppress "
++                "available=%u reserve=%u retry_seconds=%.1f\n",
++                memoryInfo.available, sPs3SpatialSoundReserveBytes,
++                static_cast<double>(sPs3SpatialSoundRetrySeconds));
++            std::fflush(stdout);
++            mPs3SpatialSoundDeferReported = true;
++        }
++        else if (mPs3SpatialSoundLoadAllowed && mPs3SpatialSoundDeferReported)
++        {
++            std::printf(
++                "OPENMW_PS3_SPATIAL_SOUND_MEMORY_POLICY schema=1 result=resume "
++                "query_result=%d available=%u reserve=%u\n",
++                static_cast<int>(memoryResult), memoryInfo.available,
++                sPs3SpatialSoundReserveBytes);
++            std::fflush(stdout);
++            mPs3SpatialSoundDeferReported = false;
++        }
++        return mPs3SpatialSoundLoadAllowed;
++    }
++#endif
+ 
+     void SoundManager::update(float duration)
+     {
+         if (!mOutput->isInitialized() || mPlaybackPaused)
+             return;
++#if defined(__PSL1GHT__)
++        mPs3SpatialSoundRetrySeconds = std::max(
++            0.0f, mPs3SpatialSoundRetrySeconds - duration);
++#endif
+ 
+         MWBase::StateManager::State state = MWBase::Environment::get().getStateManager()->getState();
+diff --git a/apps/openmw/mwsound/soundmanagerimp.hpp b/apps/openmw/mwsound/soundmanagerimp.hpp
+--- a/apps/openmw/mwsound/soundmanagerimp.hpp
++++ b/apps/openmw/mwsound/soundmanagerimp.hpp
+@@ -106,6 +106,9 @@ namespace MWSound
+         bool mMusicStartDeferred = false;
+         float mPs3MusicRetrySeconds = 0.0f;
+         bool mPs3MusicDeferReported = false;
++        float mPs3SpatialSoundRetrySeconds = 0.0f;
++        bool mPs3SpatialSoundLoadAllowed = true;
++        bool mPs3SpatialSoundDeferReported = false;
+ #endif
+         bool mPlaybackPaused;
+ 
+@@ -143,8 +146,11 @@ namespace MWSound
+             PlayMode mode, float offset);
+ 
+         void updateSounds(float duration);
+         void updateRegionSound(float duration);
+         void updateWaterSound();
+         void updateMusic(float duration);
++#ifdef __PSL1GHT__
++        bool allowPs3SpatialSoundLoad();
++#endif
+ 
+         enum class WaterSoundAction

@@ -1,0 +1,215 @@
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -60,6 +60,7 @@
+ #include <platform/ps3/input/GameplayConfigurationBinding.hpp>
+ #include <platform/ps3/renderer/GameShellBootstrap.hpp>
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
++#include <platform/ps3/renderer/EngineFrameTiming.hpp>
+ #endif
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
+ #include <components/esm3/loadcell.hpp>
+@@ -221,6 +222,12 @@
+ 
+ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+ {
++#if defined(__PSL1GHT__)
++    OpenMWPS3::Renderer::EngineFrameTiming ps3FrameTiming;
++#define OPENMW_PS3_FRAME_PHASE(value) ps3FrameTiming.mark(OpenMWPS3::Renderer::EngineFrameTiming::value)
++#else
++#define OPENMW_PS3_FRAME_PHASE(value) (static_cast<void>(0))
++#endif
+     const osg::Timer_t frameStart = mViewer->getStartTick();
+     const osg::Timer* const timer = osg::Timer::instance();
+     osg::Stats* const stats = mViewer->getViewerStats();
+@@ -231,6 +238,7 @@
+     try
+     {
+         // update input
++        OPENMW_PS3_FRAME_PHASE(Input);
+         ps3FrameStage = "input";
+         {
+             ScopedProfile<UserStatsType::Input> profile(frameStart, frameNumber, *timer, *stats);
+@@ -241,6 +249,7 @@
+         // If we are not currently rendering, then RenderItems will not be reused resulting in a memory leak upon
+         // changing widget textures (fixed in MyGUI 3.3.2), and destroyed widgets will not be deleted (not fixed yet,
+         // https://github.com/MyGUI/mygui/issues/21)
++        OPENMW_PS3_FRAME_PHASE(Sound);
+         ps3FrameStage = "sound";
+         {
+             ScopedProfile<UserStatsType::Sound> profile(frameStart, frameNumber, *timer, *stats);
+@@ -258,6 +267,7 @@
+                 mSoundManager->update(frametime);
+         }
+ 
++        OPENMW_PS3_FRAME_PHASE(LuaSync);
+         ps3FrameStage = "lua_sync";
+         {
+             ScopedProfile<UserStatsType::LuaSyncUpdate> profile(frameStart, frameNumber, *timer, *stats);
+@@ -267,6 +277,7 @@
+         }
+ 
+         // update game state
++        OPENMW_PS3_FRAME_PHASE(State);
+         ps3FrameStage = "state";
+         {
+             ScopedProfile<UserStatsType::State> profile(frameStart, frameNumber, *timer, *stats);
+@@ -275,6 +286,7 @@
+ 
+         bool paused = mWorld->getTimeManager()->isPaused();
+ 
++        OPENMW_PS3_FRAME_PHASE(Scripts);
+         ps3FrameStage = "scripts";
+         {
+             ScopedProfile<UserStatsType::Script> profile(frameStart, frameNumber, *timer, *stats);
+@@ -305,6 +317,7 @@
+         }
+ 
+         // update mechanics
++        OPENMW_PS3_FRAME_PHASE(Mechanics);
+         ps3FrameStage = "mechanics";
+         {
+             ScopedProfile<UserStatsType::Mechanics> profile(frameStart, frameNumber, *timer, *stats);
+@@ -323,6 +336,7 @@
+         }
+ 
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        OPENMW_PS3_FRAME_PHASE(GameplayInput);
+         ps3FrameStage = "ps3_gameplay_input";
+         if (mStateManager->getState() == MWBase::StateManager::State_Running)
+         {
+@@ -337,6 +351,7 @@
+ #endif
+ 
+         // update physics
++        OPENMW_PS3_FRAME_PHASE(Physics);
+         ps3FrameStage = "physics";
+         {
+             ScopedProfile<UserStatsType::Physics> profile(frameStart, frameNumber, *timer, *stats);
+@@ -348,6 +363,7 @@
+         }
+ 
+         // update world
++        OPENMW_PS3_FRAME_PHASE(World);
+         ps3FrameStage = "world";
+         {
+             ScopedProfile<UserStatsType::World> profile(frameStart, frameNumber, *timer, *stats);
+@@ -359,6 +375,7 @@
+         }
+ 
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++        OPENMW_PS3_FRAME_PHASE(Tes3mp);
+         ps3FrameStage = "tes3mp";
+         if (mStateManager->getState() == MWBase::StateManager::State_Running)
+         {
+@@ -422,6 +439,7 @@
+ #endif
+ 
+         // update GUI
++        OPENMW_PS3_FRAME_PHASE(Gui);
+         ps3FrameStage = "gui";
+         {
+             ScopedProfile<UserStatsType::Gui> profile(frameStart, frameNumber, *timer, *stats);
+@@ -431,6 +449,9 @@
+     catch (const std::bad_alloc& e)
+     {
+ #if defined(__PSL1GHT__)
++        ps3FrameTiming.caughtException = true;
++#endif
++#if defined(__PSL1GHT__)
+         std::printf("OPENMW_PS3_FRAME_BAD_ALLOC schema=1 frame=%u stage=%s\n",
+             frameNumber, ps3FrameStage);
+ #endif
+@@ -438,9 +459,13 @@
+     }
+     catch (const std::exception& e)
+     {
++#if defined(__PSL1GHT__)
++        ps3FrameTiming.caughtException = true;
++#endif
+         Log(Debug::Error) << "Error in frame: " << e.what();
+     }
+ 
++    OPENMW_PS3_FRAME_PHASE(Resources);
+     const bool reportResource = stats->collectStats("resource");
+ 
+     if (reportResource)
+@@ -466,8 +491,11 @@
+ 
+     mStereoManager->updateSettings(Settings::camera().mNearClip, Settings::camera().mViewingDistance);
+ 
++    OPENMW_PS3_FRAME_PHASE(Events);
+     mViewer->eventTraversal();
++    OPENMW_PS3_FRAME_PHASE(Update);
+     mViewer->updateTraversal();
++    OPENMW_PS3_FRAME_PHASE(TrackedHands);
+ 
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+     if (mStateManager->getState() == MWBase::StateManager::State_Running)
+@@ -480,6 +508,7 @@
+     }
+ #endif
+ 
++    OPENMW_PS3_FRAME_PHASE(Focus);
+     // update focus object for GUI
+     {
+         ScopedProfile<UserStatsType::Focus> profile(frameStart, frameNumber, *timer, *stats);
+@@ -487,11 +516,18 @@
+     }
+ 
+     // if there is a separate Lua thread, it starts the update now
++    OPENMW_PS3_FRAME_PHASE(LuaStart);
+     mLuaWorker->allowUpdate(frameStart, frameNumber, *stats);
+ 
++    OPENMW_PS3_FRAME_PHASE(Rendering);
+     mViewer->renderingTraversals();
+ 
++    OPENMW_PS3_FRAME_PHASE(LuaFinish);
+     mLuaWorker->finishUpdate(frameStart, frameNumber, *stats);
++#if defined(__PSL1GHT__)
++    ps3FrameTiming.finish(frameNumber, mViewer->getFrameStamp()->getFrameNumber(), frametime);
++#endif
++#undef OPENMW_PS3_FRAME_PHASE
+ 
+     return true;
+ }
+@@ -1391,6 +1427,9 @@
+ #endif
+     while (!mViewer->done() && !mStateManager->hasQuitRequest())
+     {
++#if defined(__PSL1GHT__)
++        OpenMWPS3::Renderer::EngineLoopTiming ps3LoopTiming;
++#endif
+         const double dt = std::chrono::duration_cast<std::chrono::duration<double>>(
+                               std::min(frameRateLimiter.getLastFrameDuration(), maxSimulationInterval))
+                               .count()
+@@ -1400,12 +1439,16 @@
+ 
+         const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();
+ 
++#if defined(__PSL1GHT__)
++        ps3LoopTiming.mark(1);
++#endif
+         if (!frame(frameNumber, static_cast<float>(dt)))
+         {
+             std::this_thread::sleep_for(std::chrono::milliseconds(5));
+             continue;
+         }
+ #if defined(__PSL1GHT__)
++        ps3LoopTiming.mark(2);
+         if (wp960ExpansionSaveReloadPhase == Wp960ExpansionSaveReloadPhase::SavePending
+             && mStateManager->getState() == MWState::StateManager::State_Running)
+         {
+@@ -1516,7 +1559,13 @@
+             }
+         }
+ 
++#if defined(__PSL1GHT__)
++        ps3LoopTiming.mark(3);
++#endif
+         frameRateLimiter.limit();
++#if defined(__PSL1GHT__)
++        ps3LoopTiming.finish(frameNumber, mViewer->getFrameStamp()->getFrameNumber());
++#endif
+     }
+ 
+     mLuaWorker->join();

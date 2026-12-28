@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1245-LAZY-COMPOSITE-UPDATER",
+  "decision": "rejected",
+  "scope": "Avoid unconditional CompositeStateSetUpdater allocation on PS3 by creating it only when the first UV, material, alpha, or flip controller is attached.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "candidate_behavior": {
+    "active_ps3_guard": "__PSL1GHT__",
+    "ps3_allocation_policy": "lazy_on_first_controller",
+    "controller_paths_routed_through_helper": 4,
+    "non_ps3_allocation_policy": "eager_unchanged",
+    "controller_order_changed": false,
+    "callback_attachment_policy_changed": false,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false
+  },
+  "control_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1245-lazy-composite-updater-rpcs3-0001",
+      "nif_microseconds": 114721,
+      "osg_microseconds": 120685,
+      "image_manager_microseconds": 55770,
+      "graph_microseconds": 64915,
+      "resource_chain_microseconds": 235406,
+      "minimum_available_bytes": 18128896,
+      "updater_opportunities": 376,
+      "updater_allocations": 0,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1245-lazy-composite-updater-rpcs3-0002",
+      "nif_microseconds": 106064,
+      "osg_microseconds": 127075,
+      "image_manager_microseconds": 50809,
+      "graph_microseconds": 76266,
+      "resource_chain_microseconds": 233139,
+      "minimum_available_bytes": 18128896,
+      "updater_opportunities": 376,
+      "updater_allocations": 0,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1245-lazy-composite-updater-rpcs3-0003",
+      "nif_microseconds": 127095,
+      "osg_microseconds": 129996,
+      "image_manager_microseconds": 49595,
+      "graph_microseconds": 80401,
+      "resource_chain_microseconds": 257091,
+      "minimum_available_bytes": 18128896,
+      "updater_opportunities": 376,
+      "updater_allocations": 0,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 114721,
+    "osg": 127075,
+    "image_manager": 50809,
+    "graph": 76266,
+    "resource_chain": 235406
+  },
+  "median_change_percent": {
+    "nif_reduction": 0.66,
+    "osg_reduction": 9.62,
+    "image_manager_reduction": 22.95,
+    "graph_reduction": -2.16,
+    "resource_chain_reduction": 13.72
+  },
+  "allocation_result": {
+    "opportunities_per_run": 376,
+    "allocations_per_run": 0,
+    "allocations_avoided_per_run": 376,
+    "avoidance_percent": 100.0,
+    "longboat_opportunities_per_run": 89,
+    "longboat_allocations_per_run": 0,
+    "controllers_in_fixed_distant_corpus": 0
+  },
+  "decision_basis": [
+    "The candidate eliminated all 376 updater allocations in every run, proving that the intended PS3 branch was active.",
+    "The affected graph slice improved in only one of three runs and its 76266-microsecond median is 2.16 percent slower than the WP1239 control median of 74652 microseconds.",
+    "Whole OSG and resource-chain medians improved because image-manager time fell substantially outside the candidate path; those totals cannot promote a graph-only allocation change.",
+    "The fixed distant corpus contains no composite controllers. Controller-bearing runtime coverage was therefore not established, and is unnecessary once the candidate has already failed its performance gate."
+  ],
+  "correctness": {
+    "runs_passed": 3,
+    "fatal_lines_total": 0,
+    "prebuffered_samples_per_run": 42,
+    "distant_object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 18128896,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "diagnostic_raw_elf_sha256": "60693b34d5a897c9fed72038c5f867653455fd80ad3f957051b200d946621c08",
+    "diagnostic_linked_elf_sha256": "fced4cb090678b0eea79e221e960456462f8526a41f45e68e047a457f70ae26b",
+    "diagnostic_eboot_sha256": "ee3eb85a7ec9de995645ff205859d7a92795302391fce5d335bf419cda173e4e",
+    "diagnostic_stage_manifest_sha256": "a1459feba447a5488c3be01931c1fb56e91898016cb4c8e1d8346bd0a5c002e9",
+    "diagnostic_opd_size_hex": "280d10",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings support relative code-path selection, not physical-PS3 frame-rate claims.",
+  "candidate_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

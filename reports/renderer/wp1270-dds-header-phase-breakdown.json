@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1270-DDS-HEADER-PHASE-BREAKDOWN",
+  "decision": "diagnostic_complete",
+  "status": "diagnostic_complete",
+  "source_checkpoint": "3c34b158",
+  "scope": "Split the remaining PS3 DDS header interval into magic read, 124-byte surface-header read, endian conversion, osg::Image allocation, and residual time on the accepted WP1269 interaction stack.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "archive_request_shape_changed": false,
+  "dds_decoder_behavior_changed": false,
+  "control_work_package": "WP-1269-FUSED-DDS-UNBUFFERED-INTERACTION",
+  "physical_hardware_gate": "WP-1251-V2.28-HARDWARE-FREEZE-ISOLATION-SAVE-SAFE",
+  "runtime_evidence": "reports/runtime/wp1270-dds-header-phase-breakdown-rpcs3-0001",
+  "measurement_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "dds_images": 42,
+    "dds_payload_bytes": 928800,
+    "same_fully_captured_stream_prefix": 177,
+    "prefix_archive_calls": 199,
+    "prefix_archive_bytes": 1591136,
+    "distant_instances": 108,
+    "memory_floor_bytes": 12582912
+  },
+  "header_phase_us": {
+    "magic_read": 3538,
+    "surface_header_read": 1807,
+    "endian_conversion": 66,
+    "osg_image_allocation": 163,
+    "residual": 0,
+    "accounted": 5574,
+    "parent_header": 5574
+  },
+  "header_phase_share_percent": {
+    "magic_read": 63.47,
+    "surface_header_read": 32.42,
+    "endian_conversion": 1.18,
+    "osg_image_allocation": 2.92,
+    "residual": 0.0
+  },
+  "enclosing_phases_us": {
+    "dds_read_total": 13990,
+    "image_decode": 18797,
+    "header_share_of_dds_total_percent": 39.84
+  },
+  "correctness": {
+    "header_markers": 42,
+    "header_accounting_passed": true,
+    "fused_payload_markers": 42,
+    "fused_payload_complete": true,
+    "unbuffered_marker": 1,
+    "same_stream_identity": true,
+    "exact_archive_bytes": true,
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "nif_accounting": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true,
+    "fatal_lines": 0
+  },
+  "finding": "The first four-byte magic read dominates the DDS header interval because it triggers each constrained stream's initial exact archive fill. The following 124-byte surface-header read is already buffer-backed but still consumes 32.42 percent of the interval. Endian conversion and osg::Image allocation together account for only 4.10 percent, so optimizing them cannot materially improve distant texture startup.",
+  "next_candidate": {
+    "policy": "On PS3 only, read the four-byte DDS magic and 124-byte surface descriptor with one 128-byte logical stream request, then copy the descriptor into its aligned structure before endian conversion.",
+    "preserve_small_dds_16k_window": true,
+    "preserve_unbuffered_shared_bsa_handle": true,
+    "preserve_fused_payload_read": true,
+    "predicted_archive_call_change": 0,
+    "predicted_archive_byte_change": 0,
+    "predicted_logical_read_reduction_per_image": 1,
+    "predicted_total_logical_read_reduction": 42,
+    "required_gates": [
+      "exact 128-byte header request and complete return for all 42 sampled DDS images",
+      "same 177-stream identity and 1591136-byte archive prefix",
+      "same 199 archive calls in the compared prefix",
+      "replicated DDS-header and enclosing image-decode improvement",
+      "unchanged DDS payload, mipmap fallback, water, stereo, cursor, save, distant-object, fatal, and memory contracts"
+    ]
+  },
+  "native_artifacts": {
+    "raw_elf_sha256": "4270e2e5044ba2e710db23da2890423c033789f596105b51a9b39329592fbddf",
+    "linked_elf_sha256": "8015e4bc5fe264136e3a9e60831418e3c1db9fbd23fc1ca87e66db5d8d108b70",
+    "eboot_sha256": "3dfb4404cf7964da61d7d5ea20cd11ea94a577263d18ad5a90757b4f6b66e747",
+    "osg_archive_sha256": "06534860e749baea5315cd2444510eb2f14a61ab765e339130fc7eacd4404bdb",
+    "payload_manifest_sha256": "f608a131d4a7f29fbf95278fec803d0412286e8726d06f7df340d241ce51b97a",
+    "opd_size_hex": "280ff8",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true
+  },
+  "evidence_sha256": {
+    "tty": "bbe582ebf2ec35d81bd8ccf9005ddca4de402f2b8a9f42d288f7f6568bd9542b",
+    "result": "d105c0904472781d9773c89fa54f4aa17cee97d03f648bb05008804ea37ae903"
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+    "diagnostic_source_residue": false
+  },
+  "passed_correctness": true,
+  "passed": true,
+  "next_step": "Build WP1271 as a PS3-only fused 128-byte DDS magic-plus-surface-header read on top of WP1269, retain WP1270 telemetry for comparison, and require replicated improvement before any production candidate or hardware package."
+}

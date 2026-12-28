@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-610",
+  "status": "hardware_pregame_confirmed_contentless_start_return_ambiguous_osk_pending",
+  "date": "2026-08-20",
+  "implementation": {
+    "sdl_source_commit": "ff728706388b4cfa0bd666e3a8897987e1400681",
+    "toolchain": "ppu-g++ (GCC) 13.2.0",
+    "sdl_archive": {
+      "bytes": 2246274,
+      "sha256": "ce1328e2cfb836787cf1659cceb9a43c842b8709d280a151fab8eef516d729b1"
+    },
+    "overlay_sha256": "97b403cee8f33e4098d1d350f566ef84e38f110418ab971d2efc460994d008ed",
+    "physical_keyboard_query": "ioKbGetInfo keyboard port 0",
+    "container_bytes": 4194304,
+    "text_utf16_code_units": 256,
+    "max_committed_utf16_code_units": 255,
+    "surrogate_safe_utf8": true,
+    "sdl_text_event_delivery": true,
+    "async_unload_storage_retained_on_failure": true
+  },
+  "link": {
+    "debug_elf_bytes": 979122992,
+    "debug_elf_sha256": "56da51fd8c100d39b369db7de5556845d4cbec2a5f0a81fc5cec2a08d4daeb2f",
+    "got_bytes": 51512,
+    "single_toc_margin_bytes": 14024,
+    "osk_symbols_resolved": true
+  },
+  "diagnostic_v115": {
+    "label": "wp610-v1.15-xmb-osk",
+    "contains_proprietary_content": false,
+    "eboot": {
+      "bytes": 18313648,
+      "sha256": "cdf22c3cd8b259080d9342da69c6511c60d8e58f2531a0817214e6db7185d122"
+    },
+    "finalized_package": {
+      "bytes": 18315248,
+      "sha256": "bb1e586a1d3af7d8c59dd5082802c6f0155208e6ab08127831507c22a89e13a1"
+    }
+  },
+  "runtime_evidence": {
+    "directory": "reports/runtime/wp610-owned-goty-rpcs3-0042-interpreter-v4",
+    "rpcs3_version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "elapsed_seconds": 28.706,
+    "startup_stage_trace": "main_entered,game_shell_begin,pregame_enter,pregame_return,pregame_ready,renderer_handoff",
+    "surface": "1280x720",
+    "complete_game_shell_observed": true,
+    "runtime_files_observed": true,
+    "engine_running_observed": true,
+    "fatal_lines": 0,
+    "emulator_fault_observed": false,
+    "rsx_cell_enomem_observed": false,
+    "config_unchanged": true,
+    "osk_requested_during_normal_startup": false,
+    "production_eboot_restored_sha256": "e759b93b64881e27ff72fd64e122bc6ef64dfa824bba93fc84d702098010df4f"
+  },
+  "evidence_boundary": {
+    "usb_keyboard_driver_retained": true,
+    "usb_mouse_driver_retained": true,
+    "screen_keyboard_callbacks_linked": true,
+    "normal_startup_regression_free": true,
+    "physical_console_confirmed": false,
+    "physical_console_launch_confirmed": true,
+    "native_pregame_presented": true,
+    "game_start_returned_to_xmb": true,
+    "installed_bethesda_content": false,
+    "crash_confirmed": false,
+    "result_classification": "ambiguous_no_content_exit_not_renderer_failure_evidence",
+    "player_name_field_reached": false,
+    "physical_console_osk_path_confirmed": false,
+    "xmb_osk_presented": false,
+    "xmb_osk_text_commit_confirmed": false,
+    "xmb_osk_cancel_confirmed": false,
+    "physical_keyboard_suppression_confirmed": false,
+    "physical_keyboard_text_confirmed": false,
+    "physical_mouse_confirmed": false
+  }
+}

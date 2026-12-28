@@ -1,0 +1,127 @@
+{
+  "work_package": "WP-1406",
+  "baseline_sha256": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+  "native_audit_sha256": "3041f63db804ef59ce156f6a36d52d7decf211d2114301a8631c2228d6f1d9eb",
+  "derivations": [
+    {
+      "source": "tools/isolate_composition_order_wp1403.py",
+      "source_sha256": "a7a63a1669a0d1598e491949c6d37eb2b32264995fde414fb530c23a71b921b8",
+      "output": "tools/isolate_ui_reuse_current_wp1406.py",
+      "output_sha256": "6a0728d69df843ff35d92ad2a92c0deac471eff9df6b0500fab79435ee98131f",
+      "changes": [
+        {
+          "old": "prepare_composition_order_wp1403",
+          "new": "prepare_ui_reuse_current_wp1406",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order",
+          "new": "wp1406-ui-reuse-current",
+          "count": 2
+        },
+        {
+          "old": "openmw-wp1403",
+          "new": "openmw-wp1406",
+          "count": 2
+        },
+        {
+          "old": "WP-1403",
+          "new": "WP-1406",
+          "count": 2
+        },
+        {
+          "old": "WP1403_",
+          "new": "WP1406_",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1406",
+          "count": 1
+        },
+        {
+          "old": "'1369','1403'",
+          "new": "'1369','1406'",
+          "count": 1
+        },
+        {
+          "old": "composition-order candidate",
+          "new": "current UI reuse candidate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_composition_order_isolation_wp1403.py",
+      "source_sha256": "448328ed7c9bcb01d3a88e87eee5c53b9caa22088a447ee2e7625acf6ce31125",
+      "output": "tools/verify_ui_reuse_isolation_wp1406.py",
+      "output_sha256": "d9922dfb17fc00ed9cac5fdf2a2b902638481fc4adf2fded0608ae0bf4809448",
+      "changes": [
+        {
+          "old": "wp1403-composition-order",
+          "new": "wp1406-ui-reuse-current",
+          "count": 3
+        },
+        {
+          "old": "openmw-wp1403",
+          "new": "openmw-wp1406",
+          "count": 2
+        },
+        {
+          "old": "WP-1403",
+          "new": "WP-1406",
+          "count": 1
+        },
+        {
+          "old": "WP1403_",
+          "new": "WP1406_",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1406",
+          "count": 1
+        },
+        {
+          "old": "'1369', '1403'",
+          "new": "'1369', '1406'",
+          "count": 1
+        },
+        {
+          "old": "WP-1406-COMPOSITION-ORDER",
+          "new": "WP-1406-UI-REUSE",
+          "count": 1
+        },
+        {
+          "old": "WP1406_COMPOSITION_ORDER_",
+          "new": "WP1406_UI_REUSE_",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-composition-order-wp1403.sh",
+      "source_sha256": "a2c3f30e61dbbda6c43188816760f64f2fd0d954e0f003df8c9419bd9fad71e3",
+      "output": "scripts/isolate-ui-reuse-current-wp1406.sh",
+      "output_sha256": "7d087e6c1bea75d362960a9c80e72f9e305c493d3ea2ab1e1257d67361083af8",
+      "changes": [
+        {
+          "old": "wp1403-composition-order",
+          "new": "wp1406-ui-reuse-current",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1403",
+          "new": "openmw-wp1406",
+          "count": 1
+        },
+        {
+          "old": "isolate_composition_order_wp1403.py",
+          "new": "isolate_ui_reuse_current_wp1406.py",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "isolation_executed": false
+}

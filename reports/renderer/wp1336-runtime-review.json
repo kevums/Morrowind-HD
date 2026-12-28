@@ -1,0 +1,270 @@
+{
+  "work_package": "WP-1336",
+  "scope": "Bounded inclusive rendering observers and checked mono partition; no rendering-policy changes",
+  "source_sha256": {
+    "platform/ps3/renderer/EngineFrameTiming.hpp": "4e2369529393bb9f272f8568fdaaab70c48f82515fd7d74c9b4a3296f0d48120",
+    "platform/ps3/osg/OsgFiniteShaderSink.cpp": "a680c328b8c93b272d0723e6c5ef72e52b33d20e4ee05de71f3443004f150748",
+    "platform/ps3/osg/OsgMyGuiBridge.cpp": "ea128d1aed21f044742f7d91ad14f171c6f068f2b9b8fcab9ffce0272e9570bd",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "5b998a5994674fe057ed2f09b8bd1a6c968cd4ea489decee816daff3652df44e",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "8450c2d5a77a005ec1bbfb2e745587a2370e26b71ba19cdc5eebbbbc48b68687",
+    "platform/ps3/rsx/RsxRenderDevice.cpp": "c775604fb6ff0145c57e7d3554604559ba057d81b384716523105699022ac951",
+    "platform/ps3/renderer/RenderWorkTiming.hpp": "b2eba5fc84a0f60ceddde7ca4738976764abb987f68337ed595c1bb7cc43b44e",
+    "tests/renderer/render_work_probe_wp1336.cpp": "b737b0326079bbe4d2332db4258b1f866bf649e2dee93165e7a5de29366db33e",
+    "tools/build_render_work_wp1336.py": "0f20396a642b83a8037998a7806baf298fda528daa1cc475d46a993552db668e",
+    "tools/audit_render_work_wp1336.py": "bea9a2db1875d02f979a82738692d24ac51d90475a625e59c69467e800def017",
+    "tools/assess_render_work_wp1336.py": "7f9bab746ab19f218ff2e1afda3d2a0d772fba091fc435bfb0f8fbe252d090ca",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1336-render-work-source-v1.json": "5d8dbc38cd8a410857713da4ea37e84ac162362d6d8ba74ec04284cd67b022a2",
+    "reports/renderer/wp1336-render-work-host-check.json": "50cedd16f407e6a883e6c43c3d6ecff586e6a049a0ed2e5d2e4d218957a7d13d",
+    "reports/renderer/wp1336-native-candidate-verification.json": "14d72ef3a0c783dd29529a5f018a579235365a0e0d92ef3a6f2e8d368bc4073b",
+    "reports/renderer/wp1336-render-work-routing.json": "da49508fa7cc6a54d4ab54c529c7eacee1b4120cb54b9c07620b1df6e5778e4a",
+    "reports/renderer/wp1336-render-work-assessment.json": "cd1fc5f241cb6a902dccdf69bbf205f8acc0e92c0fbf047c0adc6d147429a191",
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\wp1310-runner-result.json": "bd7e3225aab91fa4ea80d64791e487ff412fd5c65f2b7d81ca222dd3c2373606",
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\result.json": "444a9a364e0189c16d92c9866a127e5bc6ea9c5f5f41a9012bd0dcbd7f1e9c87",
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\post-run-payload-audit.json": "d23062f26aa07cc34f9da05e302fc9f302b4c8815423842098deb40f96f3f5cb"
+  },
+  "captures_sha256": {
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "b67bf175445481536a0bad4bcd9c2ef1a87957246a403434a5e100f7e732d390",
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "c9a617614855997a5750ab8f8da5a76d8e2d7f5e2577fcb20d914fbaa21d6383",
+    "reports\\runtime\\wp1336-render-work-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "2bfb39e242a548b530376fb9d4db2504277254d35d228eed44e8226083392f94",
+    "artifacts/diagnostics/wp1336-render-work-review-v1/later-1.png": "cf7e07af5614dca7b6062042a079591b12fccb4c190667e18ac3790275747746",
+    "artifacts/diagnostics/wp1336-render-work-review-v1/later-2.png": "18610733f12cce6132eee0fb8a1fa35ba5eadad847ae0a21aaa26e95ae5ebac0",
+    "artifacts/diagnostics/wp1336-render-work-review-v1/later-3.png": "b2cc98baa520e18a570fdcc76959fb97a452c5d49e69a2e9e3f96fc334b3409f"
+  },
+  "timing_assessment_passed": true,
+  "measured_frames": 256,
+  "frame_span": [
+    205,
+    460
+  ],
+  "capture_frames": [
+    212,
+    252,
+    316,
+    412
+  ],
+  "ordinary_frames": 252,
+  "mono_partition_nonnegative": true,
+  "ordinary_partition_summary": {
+    "geometry_ensure": {
+      "total_us": 632399,
+      "share": 0.011620974090552596,
+      "median_us": 2344.0,
+      "min_us": 1222,
+      "max_us": 12396
+    },
+    "texture_ensure": {
+      "total_us": 142002,
+      "share": 0.00260943101239352,
+      "median_us": 480.5,
+      "min_us": 336,
+      "max_us": 15695
+    },
+    "hand_targets": {
+      "total_us": 7374,
+      "share": 0.00013550474137962717,
+      "median_us": 32.0,
+      "min_us": 5,
+      "max_us": 105
+    },
+    "ui_submit": {
+      "total_us": 1356798,
+      "share": 0.024932541645564875,
+      "median_us": 5294.0,
+      "min_us": 3190,
+      "max_us": 26519
+    },
+    "flip_wait": {
+      "total_us": 216899,
+      "share": 0.003985739476606964,
+      "median_us": 816.0,
+      "min_us": 606,
+      "max_us": 2066
+    },
+    "idle_wait": {
+      "total_us": 0,
+      "share": 0.0,
+      "median_us": 0.0,
+      "min_us": 0,
+      "max_us": 0
+    },
+    "cadence": {
+      "total_us": 994,
+      "share": 1.826575982253179e-05,
+      "median_us": 4.0,
+      "min_us": 2,
+      "max_us": 17
+    },
+    "world_extract_other": {
+      "total_us": 38060191,
+      "share": 0.6993946756596439,
+      "median_us": 150012.5,
+      "min_us": 88828,
+      "max_us": 208416
+    },
+    "shader_route": {
+      "total_us": 908426,
+      "share": 0.016693250636361432,
+      "median_us": 3558.5,
+      "min_us": 2114,
+      "max_us": 14150
+    },
+    "resource_other": {
+      "total_us": 5376279,
+      "share": 0.09879458848382433,
+      "median_us": 20940.0,
+      "min_us": 13866,
+      "max_us": 92803
+    },
+    "frame_begin_other": {
+      "total_us": 64276,
+      "share": 0.001181136799147941,
+      "median_us": 155.5,
+      "min_us": 71,
+      "max_us": 8092
+    },
+    "frame_present_other": {
+      "total_us": 140809,
+      "share": 0.0025875084254032986,
+      "median_us": 542.5,
+      "min_us": 385,
+      "max_us": 1035
+    },
+    "viewer_unattributed": {
+      "total_us": 7512313,
+      "share": 0.13804638326929905,
+      "median_us": 29788.5,
+      "min_us": 17532,
+      "max_us": 43451
+    }
+  },
+  "ordinary_scope_calls": {
+    "world_callback": 252,
+    "shader_dispatch": 54586,
+    "resource_emit": 54586,
+    "geometry_ensure": 6062,
+    "texture_ensure": 69454,
+    "ui_submit": 22452,
+    "frame_begin": 252,
+    "frame_present": 252,
+    "flip_wait": 252,
+    "idle_wait": 0,
+    "cadence": 252,
+    "hand_targets": 855
+  },
+  "sampled_resource_totals": {
+    "geometry_uploads": 570,
+    "geometry_invalidations": 436,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3774472,
+    "texture_uploads": 76,
+    "texture_evictions": 0,
+    "texture_staging_bytes": 2670400
+  },
+  "early_ranges": {
+    "leaves": [
+      151,
+      229
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      228
+    ],
+    "source_triangles": [
+      44663,
+      50016
+    ],
+    "callback_us": [
+      117403,
+      210810
+    ]
+  },
+  "late_submissions": [
+    200,
+    217,
+    217
+  ],
+  "final_residency": {
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "95",
+    "dormant": "1754",
+    "memory_blocked": "1",
+    "before_activation_available": "8167424",
+    "after_result": "0",
+    "after_available": "8167424",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.900",
+    "player_y": "-70951.305"
+  },
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered; two visible actors, buildings, terrain, smoke and HUD.",
+    "second": "Drawn dagger and blue-gray hand; two moving actors, buildings, terrain, smoke and HUD.",
+    "third": "Drawn dagger and hand; two actors, buildings, terrain, smoke and HUD.",
+    "full_visual_parity": false
+  },
+  "nonempty_hand_records": 32,
+  "matching_color_and_depth_leaves": 7,
+  "scene_and_hands_passed": true,
+  "native_consumers_rebuilt": 6,
+  "native_consumers_retained": 26,
+  "native_files_audited": 2074,
+  "native_source_restored": 40,
+  "native_imports": 585,
+  "elapsed_seconds": 334.462,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "shared_runner_pid": 6028,
+  "shared_runner_terminal_exit": 0,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_release_notification_sent": true,
+  "mag_has_next_slot": true,
+  "performance_gain_claimed": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false,
+  "frame_rate_targets_proven": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "limits": [
+    "CPU wall time includes synchronous waits, diagnostic work and OS scheduling.",
+    "Engine timing output is outside its own total and inside the outer loop engine bucket.",
+    "Loop timing output is outside the loop total; neither total is displayed FPS.",
+    "Rendering includes all viewer traversals, native drawing and waits within that call.",
+    "The simulation interval may be capped at 200 ms; it is not measured frame duration.",
+    "RPCS3 uses the static interpreter; no physical PS3 timings or speedup are established.",
+    "Renderer counters are inclusive; summing nested raw categories double-counts time.",
+    "The mono partition subtracts source-nested work; nonnegative arithmetic is required before interpreting it.",
+    "Viewer unattributed time includes work outside the named scopes and is not a pure cull-time measurement.",
+    "The native swap hook begins the next native frame before engine rendering returns; frame_begin includes that work.",
+    "Per-scope clocks and atomic accounting add diagnostic overhead; they do not add GPU waits."
+  ],
+  "next_work": "Investigate repeated work inside the world callback. OsgRenderLeafBridge::validatePrimitive scans every UShort index before each draw, including unchanged static meshes. Evaluate bounded validation reuse with primitive lifetime, modified count and vertex-count invalidation; retain the original rejection path and test changed/deleted/replaced inputs. This individual loop has not yet been timed separately. Preserve nearby coverage, animation, 8 MiB residency floor and all prior hand/texture fixes. Distant land follows nearby correctness/performance.",
+  "rendering_share_of_ordinary_engine_wall_time": 0.7523437729193924,
+  "rendering_median_us": 212999.0,
+  "limiter_median_us": 2.0,
+  "source_followup": {
+    "path": "platform/ps3/osg/OsgRenderLeafBridge.cpp",
+    "sha256": "cf8544a0147a255c07034816c216ec6d000f359ac66c6a61be6e0628a0dc03ad",
+    "call_line": 2145,
+    "loop_line": 2383,
+    "individual_cost_measured": false
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1063",
+  "status": "single_player_ppu_footprint_gate_passed_but_world_and_office_gates_remain_open",
+  "date": "2026-08-27",
+  "source_checkpoint": "d47bfb2+WP1063",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_static_image_and_emulator_memory_optimization_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "decision": {
+    "single_player_first_image": true,
+    "tes3mp_session_layer_compiled": false,
+    "tes3mp_server_stopped": false,
+    "legacy_wp974_wp977_wp999_program_caches": "one shared nothrow cache allocated only when a legacy sentinel is enabled",
+    "world_content_suppressed": false,
+    "world_geometry_suppressed": false,
+    "world_textures_suppressed": false,
+    "world_npcs_suppressed": false
+  },
+  "static_image": {
+    "baseline_profile": "WP1062 combined single-player/TES3MP image with three eager legacy diagnostic caches",
+    "baseline_loaded_bytes": 59072412,
+    "single_player_only_loaded_bytes": 58199944,
+    "single_player_only_recovered_bytes": 872468,
+    "optimized_loaded_bytes": 57762944,
+    "lazy_legacy_cache_recovered_bytes": 437000,
+    "combined_recovered_bytes": 1309468,
+    "combined_reduction_percent": 2.217,
+    "baseline_linked_imports": 640,
+    "optimized_linked_imports": 585,
+    "tes3mp_symbols_in_optimized_elf": 0,
+    "eager_legacy_diagnostic_cache_instances": 0
+  },
+  "cell_image": {
+    "native_pack": "artifacts/diagnostics/wp1063-single-player-footprint-nativepack-v1",
+    "raw_openmw_sha256": "65ee587e20c38b85356b4dae62b449821f6bdd4af98bc9d038dba64ca21da809",
+    "linked_elf_sha256": "e31e86be99e30d6807d650130016435db52d20ca3da1d08815f6e6a170008fa9",
+    "eboot_bytes": 18525312,
+    "eboot_sha256": "f258491ec95664e05af4cbc2e75dc3d5f21cc336fe185401d1cfa1e2f7cefd98",
+    "linked_imports": 585,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1063-owned-goty-single-player-footprint-rpcs3-v1",
+    "result_sha256": "ae0aa1a88fd9993804145d453cff56b706c54f67e851515221cb881fda367ea8",
+    "payload_manifest_sha256": "3425c28b97a64ba0e3e47014259ff4426359c107d3ad2601362f918da6faf74c",
+    "files": 377,
+    "only_change_from_wp1062": "USRDIR/EBOOT.BIN",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false,
+    "physical_hardware_target": false
+  },
+  "rejected_runtime": {
+    "evidence": "reports/runtime/wp1063-owned-goty-single-player-footprint-rpcs3-0001",
+    "result_sha256": "3f078b5bef3b9e812b6059a4365e619c01fcd087cee38a5594a9bd1048166978",
+    "tty_sha256": "86b07aa80e828ea57fccb0bebf708d3a87d85b2d49edd11dfc8d7a470e098f2b",
+    "classification": "cold LLVM compilation consumed most of the 900-second window",
+    "timed_out": true,
+    "office_available_bytes": 2334720,
+    "office_available_gain_vs_wp1062_bytes": 131072,
+    "std_bad_alloc_count": 2,
+    "accepted": false
+  },
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1063-owned-goty-single-player-footprint-rpcs3-0002",
+    "result_sha256": "917cba460d7be9ccb3f6d1cef419f8e852621acfd7dba50fa55f241fd17ac191",
+    "tty_sha256": "604915a3c0c5917d907e4d8fcdade07ca5f3a0be271ff810c493abd2c7523053",
+    "route_preserved": true,
+    "guard_followed": true,
+    "customs_door_activated": true,
+    "wp1062_baseline_office_available_bytes": 2203648,
+    "office_available_bytes": 2859008,
+    "office_available_gain_bytes": 655360,
+    "std_bad_alloc_count": 2,
+    "remaining_failed_assets": [
+      "meshes/f/furn_com_tapestry_04.nif",
+      "furn_com_pm_stool_02"
+    ],
+    "census_office_reached": false,
+    "class_choice_reached": false,
+    "exterior_residents": 20,
+    "exterior_dormant_references": 296,
+    "exterior_activation_memory_floor_bytes": 8388608,
+    "exterior_world_streaming_complete": false,
+    "exterior_world_blank_beyond_retained_corridor": true,
+    "instrumented_simulation_fps_average": 43.4968,
+    "wp1062_instrumented_simulation_fps_average": 43.5794,
+    "physical_fps_claimed": false,
+    "footprint_gate_passed": true,
+    "single_player_product_gate_passed": false
+  },
+  "implementation": {
+    "render_leaf_bridge_sha256": "e112b3890c66b2e0ec6d3f2b9829b7d8e09b3d08e38aeb6e73b1dd8cd7bbb8f2",
+    "configure_script_sha256": "612732040682ad9e5272b902ee0c4052745d6969844d6972a66e37e7f3ce210c",
+    "packager_sha256": "cc0826ee7254dc7f69cd688d3877a67341d145d4541dbfa4be7546595986e1b9",
+    "runner_sha256": "3178da519cd7ff226d1792455b38f1d64ba72783cafed76b5d578b497b991f0d",
+    "stage_tool_sha256": "54b01c04dd9d1ac08214cc83985d7174a8ae956c0f583bc21351576e9ca50eae"
+  },
+  "open_gates": {
+    "exterior_beyond_retained_corridor_populated": false,
+    "census_office_loaded": false,
+    "class_selected": false,
+    "character_creation_complete": false,
+    "ordinary_gameplay": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_boundary": "recover several additional MiB from the PPU image and long-lived CPU state before raising exterior residency"
+  },
+  "validation": {
+    "cell_build_and_link": "passed",
+    "cell_import_verifier": "585 imports passed",
+    "focused_python_tests": "9/9 passed before report creation",
+    "rpcs3_footprint_gate": "passed",
+    "rpcs3_office_gate": "failed",
+    "rpcs3_world_streaming_gate": "failed",
+    "tes3mp_server_preserved_pid": 5456,
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

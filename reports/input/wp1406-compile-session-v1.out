@@ -1,0 +1,13 @@
+SHARED_RPCS3_ACQUIRED project=OpenMW PS3 runner_pid=37344
+WP1406_COMPILE_TOOL_READY expected_consumers=4 baseline_objects=45
+Traceback (most recent call last):
+  File "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_reuse_current_wp1406.py", line 140, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_reuse_current_wp1406.py", line 91, in main
+    for p,source in controls.items(): shutil.copyfile(source,p)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/shutil.py", line 240, in copyfile
+    raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+shutil.SameFileError: PosixPath('/mnt/f/DEV/OpenMW PS3/openmw-ps3/platform/ps3/renderer/MainSceneClear.hpp') and '/mnt/f/DEV/OpenMW PS3/openmw-ps3/platform/ps3/renderer/MainSceneClear.hpp' are the same file
+SHARED_RPCS3_RELEASED project=OpenMW PS3 runner_pid=37344

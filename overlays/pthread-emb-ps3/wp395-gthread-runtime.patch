@@ -1,0 +1,94 @@
+diff --git a/src/pthread_join.c b/src/pthread_join.c
+--- a/src/pthread_join.c
++++ b/src/pthread_join.c
+@@ -145,7 +145,8 @@
+                * pthread_join() or pthread_detach() specifying the same
+                * target is undefined.
+                */
+-              result = pthread_detach (thread);
++              pte_threadDestroy (thread);
++              result = 0;
+             }
+	  else if (result == PTE_OS_INTERRUPTED)
+	    {
+diff --git a/src/pte_relmillisecs.c b/src/pte_relmillisecs.c
+--- a/src/pte_relmillisecs.c
++++ b/src/pte_relmillisecs.c
+@@ -53,7 +53,7 @@
+   const long long MILLISEC_PER_SEC = 1000;
+   unsigned int milliseconds;
+   long long tmpAbsMilliseconds;
+-  long  tmpCurrMilliseconds;
++  long long tmpCurrMilliseconds;
+   struct timeb currSysTime;
+ 
+   /*
+diff --git a/src/platform/psl1ght/psl1ght_osal.c b/src/platform/psl1ght/psl1ght_osal.c
+--- a/src/platform/psl1ght/psl1ght_osal.c
++++ b/src/platform/psl1ght/psl1ght_osal.c
+@@ -43,6 +43,8 @@
+ #include <sys/systime.h>
+ #include <sys/atomic.h>
+ 
++#define OPENMW_PS3_GTHREAD_RUNTIME 1
++
+ #define MAX_PSL1GHT_UID 2048 // SWAG
+ 
+ #define DEFAULT_STACK_SIZE_BYTES 0x10000
+@@ -253,7 +255,11 @@
+       snprintf(threadName, sizeof(threadName), "pthread%04d__%x", threadNum, (unsigned int) ((u64)pTls));
+ 
+       // FIXME: joinable or not ?
++#ifdef OPENMW_PS3_GTHREAD_RUNTIME
++      psl1ghtAttr = THREAD_JOINABLE;
++#else
+       psl1ghtAttr = 0;
++#endif
+       pThreadData->priority = initialPriority;
+ 
+       //  printf("%s %p %d %d %d\n",threadName, psl1ghtStubThreadEntry, initialPriority, stackSize, psl1ghtAttr);
+@@ -351,6 +357,12 @@
+  */
+ pte_osResult pte_osThreadWaitForEnd(pte_osThreadHandle threadHandle)
+ {
++#ifdef OPENMW_PS3_GTHREAD_RUNTIME
++  u64 result;
++  return sysThreadJoin (threadHandle, &result) == 0
++    ? PTE_OS_OK
++    : PTE_OS_GENERAL_FAILURE;
++#else
+   pte_osResult osResult;
+   psl1ghtThreadData *pThreadData;
+   u64 result;
+@@ -409,6 +421,7 @@
+ 
+ 
+   return osResult;
++#endif
+ }
+ 
+ pte_osThreadHandle pte_osThreadGetHandle(void)
+@@ -560,7 +573,9 @@
+ pte_osResult pte_osMutexTimedLock(pte_osMutexHandle handle, unsigned int timeoutMsecs)
+ {
+   pte_osResult result;
+-  u64 timeoutUsecs = timeoutMsecs*1000;
++  u64 timeoutUsecs = (u64) timeoutMsecs * 1000;
++  if (timeoutUsecs == 0)
++    timeoutUsecs = 1;
+ 
+   s32 status = sysMutexLock(handle, timeoutUsecs);
+ 
+@@ -636,7 +651,11 @@
+   if (pTimeoutMsecs == NULL)
+     timeoutUsecs = 0;
+   else
+-    timeoutUsecs = *pTimeoutMsecs * 1000;
++    {
++      timeoutUsecs = (u64) *pTimeoutMsecs * 1000;
++      if (timeoutUsecs == 0)
++        timeoutUsecs = 1;
++    }
+ 
+   result = sysSemWait(handle, timeoutUsecs);
+ 

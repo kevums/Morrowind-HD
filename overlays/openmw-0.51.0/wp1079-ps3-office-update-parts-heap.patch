@@ -1,0 +1,233 @@
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -59,6 +59,9 @@
+ 
+ #include "actorutil.hpp"
+ #include "postprocessor.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeupdatepartstrace.hpp"
++#endif
+ #include "renderbin.hpp"
+ #include "renderingmanager.hpp"
+ #include "rotatecontroller.hpp"
+@@ -792,6 +795,10 @@
+             return;
+         }
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "update_parts_total");
++#endif
++
+         static const struct
+         {
+             int mSlot;
+@@ -806,19 +813,50 @@
+             { MWWorld::InventoryStore::Slot_CarriedLeft, 0 }, { MWWorld::InventoryStore::Slot_CarriedRight, 0 }
+         };
+         static const size_t slotlistsize = sizeof(slotlist) / sizeof(slotlist[0]);
++#if defined(__PSL1GHT__)
++        static constexpr const char* ps3SlotTraceLayers[] = {
++            "slot_robe", "slot_skirt", "slot_helmet", "slot_cuirass", "slot_greaves",
++            "slot_left_pauldron", "slot_right_pauldron", "slot_boots", "slot_left_gauntlet",
++            "slot_right_gauntlet", "slot_shirt", "slot_pants", "slot_carried_left",
++            "slot_carried_right"
++        };
++        static_assert(sizeof(ps3SlotTraceLayers) / sizeof(ps3SlotTraceLayers[0]) == slotlistsize);
++        static constexpr const char* ps3BodyPartTraceLayers[] = {
++            "body_head", "body_hair", "body_neck", "body_cuirass", "body_groin", "body_skirt",
++            "body_right_hand", "body_left_hand", "body_right_wrist", "body_left_wrist", "body_shield",
++            "body_right_forearm", "body_left_forearm", "body_right_upperarm", "body_left_upperarm",
++            "body_right_foot", "body_left_foot", "body_right_ankle", "body_left_ankle",
++            "body_right_knee", "body_left_knee", "body_right_leg", "body_left_leg",
++            "body_right_pauldron", "body_left_pauldron", "body_weapon", "body_tail"
++        };
++        static_assert(sizeof(ps3BodyPartTraceLayers) / sizeof(ps3BodyPartTraceLayers[0]) == ESM::PRT_Count);
++
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "arrow_ammunition_reset");
++#endif
+ 
+         bool wasArrowAttached = isArrowAttached();
+         mAmmunition.reset();
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "arrow_ammunition_reset");
++#endif
+ 
+         const MWWorld::InventoryStore& inv = mPtr.getClass().getInventoryStore(mPtr);
+         for (size_t i = 0; i < slotlistsize && mViewMode != VM_HeadOnly; i++)
+         {
++#if defined(__PSL1GHT__)
++            Ps3OfficeUpdatePartsTrace::report(mPtr, "before", ps3SlotTraceLayers[i]);
++#endif
+             MWWorld::ConstContainerStoreIterator store = inv.getSlot(slotlist[i].mSlot);
+ 
+             removePartGroup(slotlist[i].mSlot);
+ 
+             if (store == inv.end())
++            {
++#if defined(__PSL1GHT__)
++                Ps3OfficeUpdatePartsTrace::report(mPtr, "after", ps3SlotTraceLayers[i]);
++#endif
+                 continue;
++            }
+ 
+             if (slotlist[i].mSlot == MWWorld::InventoryStore::Slot_Helmet)
+                 removeIndividualPart(ESM::PRT_Hair);
+@@ -854,8 +892,14 @@
+                 reserveIndividualPart(ESM::PRT_RLeg, slotlist[i].mSlot, prio);
+                 reserveIndividualPart(ESM::PRT_LLeg, slotlist[i].mSlot, prio);
+             }
++#if defined(__PSL1GHT__)
++            Ps3OfficeUpdatePartsTrace::report(mPtr, "after", ps3SlotTraceLayers[i]);
++#endif
+         }
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "head_hair");
++#endif
+         if (mViewMode != VM_FirstPerson)
+         {
+             if (mPartPriorities[ESM::PRT_Head] < 1 && !mHeadModel.empty())
+@@ -863,9 +907,15 @@
+             if (mPartPriorities[ESM::PRT_Hair] < 1 && mPartPriorities[ESM::PRT_Head] <= 1 && !mHairModel.empty())
+                 addOrReplaceIndividualPart(ESM::PRT_Hair, -1, 1, mHairModel);
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "head_hair");
++#endif
+         if (mViewMode == VM_HeadOnly)
+             return;
+ 
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "carried_light");
++#endif
+         if (mPartPriorities[ESM::PRT_Shield] < 1)
+         {
+             MWWorld::ConstContainerStoreIterator store = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+@@ -879,27 +929,53 @@
+                     addExtraLight(mObjectParts[ESM::PRT_Shield]->getNode()->asGroup(), SceneUtil::LightCommon(*light));
+             }
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "carried_light");
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "visible_equipment");
++#endif
+ 
+         showWeapons(mShowWeapons);
+         showCarriedLeft(mShowCarriedLeft);
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "visible_equipment");
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "body_parts_lookup");
++#endif
+ 
+         bool isWerewolf = (getNpcType() == Type_Werewolf);
+         ESM::RefId race = (isWerewolf ? ESM::RefId::stringRefId("werewolf") : mNpc->mRace);
+ 
+         const std::vector<const ESM::BodyPart*>& parts
+             = getBodyParts(race, !mNpc->isMale(), mViewMode == VM_FirstPerson, isWerewolf);
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "body_parts_lookup");
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "body_part_assembly");
++#endif
+         for (int part = ESM::PRT_Neck; part < ESM::PRT_Count; ++part)
+         {
++#if defined(__PSL1GHT__)
++            Ps3OfficeUpdatePartsTrace::report(mPtr, "before", ps3BodyPartTraceLayers[part]);
++#endif
+             if (mPartPriorities[part] < 1)
+             {
+                 if (const ESM::BodyPart* bodypart = parts[part])
+                     addOrReplaceIndividualPart(static_cast<ESM::PartReferenceType>(part), -1, 1,
+                         Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(bodypart->mModel)));
+             }
++#if defined(__PSL1GHT__)
++            Ps3OfficeUpdatePartsTrace::report(mPtr, "after", ps3BodyPartTraceLayers[part]);
++#endif
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "body_part_assembly");
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "before", "arrow_restore");
++#endif
+ 
+         if (wasArrowAttached)
+             attachArrow();
++#if defined(__PSL1GHT__)
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "arrow_restore");
++        Ps3OfficeUpdatePartsTrace::report(mPtr, "after", "update_parts_total");
++#endif
+     }
+ 
+     PartHolderPtr NpcAnimation::insertBoundedPart(VFS::Path::NormalizedView model, std::string_view bonename,
+--- /dev/null
++++ b/apps/openmw/mwrender/ps3officeupdatepartstrace.hpp
+@@ -0,0 +1,69 @@
++#ifndef OPENMW_MWRENDER_PS3OFFICEUPDATEPARTSTRACE_H
++#define OPENMW_MWRENDER_PS3OFFICEUPDATEPARTSTRACE_H
++
++#if defined(__PSL1GHT__)
++
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++
++#include "../mwworld/cellstore.hpp"
++#include "../mwworld/ptr.hpp"
++
++namespace MWRender::Ps3OfficeUpdatePartsTrace
++{
++    struct MemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    inline s32 queryMemory(MemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    inline const char* id(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& refId = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = refId.getIf<ESM::StringRefId>();
++        return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++    }
++
++    inline bool isTarget(const MWWorld::Ptr& ptr)
++    {
++        const MWWorld::CellStore* const cell = ptr.getCell();
++        if (cell == nullptr || cell->isExterior()
++            || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
++            return false;
++        const char* const refId = id(ptr);
++        return std::strcmp(refId, "chargen door guard") == 0
++            || std::strcmp(refId, "chargen captain") == 0
++            || std::strcmp(refId, "chargen class") == 0;
++    }
++
++    inline void report(const MWWorld::Ptr& ptr, const char* event, const char* layer)
++    {
++        if (!isTarget(ptr))
++            return;
++        MemoryInfo memory {};
++        const s32 result = queryMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1079_OFFICE_UPDATE_PARTS_HEAP schema=1 id=%s event=%s layer=%s "
++            "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++            "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            id(ptr), event, layer, static_cast<int>(result), memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++}
++
++#endif
++
++#endif
+bash: line 4: $'true\r': command not found
+

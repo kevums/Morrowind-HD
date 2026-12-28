@@ -1,0 +1,49 @@
+{
+  "work_package": "WP-1413",
+  "tools": [
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/control_startup_ref_cache_wp1413.py",
+      "sha256": "6646d2f98972d59329fd480cead92dfda7c6b927bc6d91b500457bd546ff0076",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/control_startup_scripts_wp1412.py",
+      "source_sha256": "b4f0693217baef39cf0d95656527982e31bc06a85153c32e81ba47e60c68eeb4"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_startup_ref_cache_wp1413.py",
+      "sha256": "9744bf06d893ab6eb411bd6eaa7bf0f160bbae5ba335398b855440828c564012",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_startup_scripts_wp1412.py",
+      "source_sha256": "492b6c870001c7b7943b51113a766a951eed4644a03410afa0f2b7307e1ee1f5"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_startup_ref_cache_wp1413.py",
+      "sha256": "50db0af5ec919c0def8d45ad183970449135a87760ce1dae1c0fdd2cfdbff836",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_startup_scripts_wp1412.py",
+      "source_sha256": "757a9d35698a4934ef79310f5817548949af53f997df90b0839e54b48d5dc6f4"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-startup-ref-cache-wp1413.sh",
+      "sha256": "b3f16cec2a67c61eae142f08bb187a061ac177610e7752aa59b694cff856bdf9",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-startup-scripts-wp1412.sh",
+      "source_sha256": "f90af5c061984ceaa7e6c14a7cf4f6a4862d23f26eb788a2666db021a95965a1"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/audit_startup_ref_cache_wp1413.py",
+      "sha256": "e1c9e3da059f11c12f8ea249bc26206ec18a71487f1917330c4f1ef2bb4dc818",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/audit_startup_scripts_wp1412.py",
+      "source_sha256": "54b5d25994075cfd0291ef3675d50386369ef4a2eb9b2a7547137cf5f11b4ae3"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/isolate_startup_ref_cache_wp1413.py",
+      "sha256": "9517b5326bcf89435f2e6f7977b1b1a22488497e7b414b24715bd7b7a0a422ee",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/isolate_startup_scripts_wp1412.py",
+      "source_sha256": "06726af03ba2bfb31f5ba85dc81dec3a8737cbb2ad03ab1f4dc34792e6117e64"
+    },
+    {
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/isolate-startup-ref-cache-wp1413.sh",
+      "sha256": "283e9bdee5c86e1eaa748a4d32ad5c3797ab860f0a08c21d8939c1776fab1078",
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/isolate-startup-scripts-wp1412.sh",
+      "source_sha256": "3270bf34d1966784fb58690b429620a2df0aeda9654b8916a088dd30eb5c0d53"
+    }
+  ],
+  "deriver_sha256": "990ebf50df1eea758a73fcad83d409edaf12da4a849d9d38d48f7e159f6dcbb0",
+  "archive_disambiguation": "ESM3 and ESM4 both have loadcell.cpp.obj members. Match the unique name+original hash; require ESM3 to be the first matching member and verify the entire ordered archive payload list after replacement."
+}

@@ -1,0 +1,300 @@
+diff --git a/apps/openmw/mwphysics/physicssystem.cpp b/apps/openmw/mwphysics/physicssystem.cpp
+index c79ef15..ac14f24 100644
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -1,6 +1,9 @@
+ #include "physicssystem.hpp"
+ 
+ #include <algorithm>
++#include <cmath>
++#include <cstdarg>
++#include <cstdio>
+ #include <memory>
+ #include <vector>
+ 
+@@ -12,6 +15,7 @@
+ #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
+ #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+ #include <BulletCollision/CollisionShapes/btConeShape.h>
++#include <BulletCollision/CollisionShapes/btCompoundShape.h>
+ #include <BulletCollision/CollisionShapes/btSphereShape.h>
+ #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
+ 
+@@ -153,6 +157,113 @@ namespace
+     private:
+         const btCollisionObject* mActor;
+     };
++
++#if defined(__PSL1GHT__)
++    constexpr const char* ps3CollisionQueryTracePath
++        = "/dev_hdd0/tmp/openmw_ps3_wp992_collision_query_trace.txt";
++
++    bool ps3CollisionQueryTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen("/app_home/openmw/wp992-collision-query-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3CollisionQuery(const char* format, ...)
++    {
++        if (!ps3CollisionQueryTraceEnabled())
++            return;
++        char line[2048] {};
++        va_list arguments;
++        va_start(arguments, format);
++        static_cast<void>(std::vsnprintf(line, sizeof(line), format, arguments));
++        va_end(arguments);
++        std::printf("%s", line);
++        std::fflush(stdout);
++        if (std::FILE* const trace = std::fopen(ps3CollisionQueryTracePath, "ab"))
++        {
++            static_cast<void>(std::fputs(line, trace));
++            static_cast<void>(std::fclose(trace));
++        }
++    }
++
++    const char* ps3CollisionQueryRefId(const btCollisionObject* object)
++    {
++        if (object == nullptr || object->getUserPointer() == nullptr)
++            return "none";
++        const auto* const holder = static_cast<const MWPhysics::PtrHolder*>(object->getUserPointer());
++        const MWWorld::Ptr ptr = holder->getPtr();
++        if (ptr.isEmpty())
++            return "none";
++        const ESM::StringRefId* const id = ptr.getCellRef().getRefId().getIf<ESM::StringRefId>();
++        return id == nullptr ? "non_string" : id->getValue().c_str();
++    }
++
++    int ps3CollisionQueryMask(const btCollisionObject* object)
++    {
++        const btBroadphaseProxy* const proxy
++            = object == nullptr ? nullptr : object->getBroadphaseHandle();
++        return proxy == nullptr ? 0 : proxy->m_collisionFilterMask;
++    }
++
++    void reportPs3CollisionRay(const char* mode, const btVector3& from, const btVector3& to,
++        const btCollisionWorld::ClosestRayResultCallback& callback)
++    {
++        const bool hit = callback.hasHit();
++        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3();
++        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3();
++        reportPs3CollisionQuery(
++            "OPENMW_PS3_WP992_COLLISION schema=1 event=ray mode=%s hit=%d hit_id=%s "
++            "hit_group=%d hit_mask=%d fraction=%.9f from_x=%.6f from_y=%.6f from_z=%.6f "
++            "to_x=%.6f to_y=%.6f to_z=%.6f hit_x=%.6f hit_y=%.6f hit_z=%.6f "
++            "normal_x=%.6f normal_y=%.6f normal_z=%.6f\n",
++            mode, hit ? 1 : 0, ps3CollisionQueryRefId(callback.m_collisionObject),
++            collisionGroup(callback.m_collisionObject), ps3CollisionQueryMask(callback.m_collisionObject),
++            static_cast<double>(callback.m_closestHitFraction), static_cast<double>(from.x()),
++            static_cast<double>(from.y()), static_cast<double>(from.z()), static_cast<double>(to.x()),
++            static_cast<double>(to.y()), static_cast<double>(to.z()), static_cast<double>(point.x()),
++            static_cast<double>(point.y()), static_cast<double>(point.z()), static_cast<double>(normal.x()),
++            static_cast<double>(normal.y()), static_cast<double>(normal.z()));
++    }
++
++    void reportPs3CollisionSweep(const char* mode, const btVector3& from, const btVector3& to,
++        const btCollisionWorld::ClosestConvexResultCallback& callback)
++    {
++        const bool hit = callback.hasHit();
++        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3();
++        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3();
++        reportPs3CollisionQuery(
++            "OPENMW_PS3_WP992_COLLISION schema=1 event=sweep mode=%s hit=%d hit_id=%s "
++            "hit_group=%d hit_mask=%d fraction=%.9f from_z=%.6f to_z=%.6f "
++            "hit_x=%.6f hit_y=%.6f hit_z=%.6f normal_x=%.6f normal_y=%.6f normal_z=%.6f\n",
++            mode, hit ? 1 : 0, ps3CollisionQueryRefId(callback.m_hitCollisionObject),
++            collisionGroup(callback.m_hitCollisionObject), ps3CollisionQueryMask(callback.m_hitCollisionObject),
++            static_cast<double>(callback.m_closestHitFraction), static_cast<double>(from.z()),
++            static_cast<double>(to.z()), static_cast<double>(point.x()), static_cast<double>(point.y()),
++            static_cast<double>(point.z()), static_cast<double>(normal.x()), static_cast<double>(normal.y()),
++            static_cast<double>(normal.z()));
++    }
++#endif
+ 
+ }
+ 
+@@ -527,10 +638,150 @@ namespace MWPhysics
+     osg::Vec3f PhysicsSystem::traceDown(const MWWorld::Ptr& ptr, const osg::Vec3f& position, float maxHeight)
+     {
+         ActorMap::iterator found = mActors.find(ptr.mRef);
+         if (found == mActors.end())
+             return ptr.getRefData().getPosition().asVec3();
+-        return MovementSolver::traceDown(ptr, position, found->second.get(), mCollisionWorld.get(), maxHeight);
++
++#if defined(__PSL1GHT__)
++        static unsigned int ps3ProbeGeneration = 0;
++        const bool exteriorTarget = ps3CollisionQueryTraceEnabled() && ps3ProbeGeneration == 0
++            && ptr.isInCell() && ptr.getCell()->isExterior()
++            && ptr.getCell()->getCell()->getGridX() == 16 && ptr.getCell()->getCell()->getGridY() == 4
++            && std::fabs(position.x() - 132578.84375F) < 0.1F
++            && std::fabs(position.y() - 37549.3828125F) < 0.1F
++            && std::fabs(position.z() - 423.3595275878906F) < 0.1F
++            && std::fabs(maxHeight - 8192.0F) < 0.1F;
++        if (exteriorTarget)
++        {
++            ps3ProbeGeneration += 1;
++            const Object* shipwreck = nullptr;
++            for (const auto& [unused, candidate] : mObjects)
++            {
++                static_cast<void>(unused);
++                const MWWorld::Ptr candidatePtr = candidate->getPtr();
++                if (candidatePtr.isEmpty())
++                    continue;
++                const ESM::StringRefId* const id
++                    = candidatePtr.getCellRef().getRefId().getIf<ESM::StringRefId>();
++                const osg::Vec3f refPosition = candidatePtr.getRefData().getPosition().asVec3();
++                if (id != nullptr && id->getValue() == "ex_de_shipwreck"
++                    && std::fabs(refPosition.x() - 132474.25F) < 0.1F
++                    && std::fabs(refPosition.y() - 37845.8203125F) < 0.1F
++                    && std::fabs(refPosition.z() + 8.01099967956543F) < 0.1F)
++                {
++                    shipwreck = candidate.get();
++                    break;
++                }
++            }
++
++            btCollisionObject* const targetObject
++                = shipwreck == nullptr ? nullptr : shipwreck->getCollisionObject();
++            const btCollisionShape* const targetShape
++                = targetObject == nullptr ? nullptr : targetObject->getCollisionShape();
++            const btBroadphaseProxy* const targetProxy
++                = targetObject == nullptr ? nullptr : targetObject->getBroadphaseHandle();
++            btVector3 shapeMin {};
++            btVector3 shapeMax {};
++            if (targetObject != nullptr && targetShape != nullptr)
++                targetShape->getAabb(targetObject->getWorldTransform(), shapeMin, shapeMax);
++            int collisionArrayIndex = -1;
++            if (targetObject != nullptr)
++            {
++                const btCollisionObjectArray& objects = mCollisionWorld->getCollisionObjectArray();
++                for (int index = 0; index < objects.size(); ++index)
++                    if (objects[index] == targetObject)
++                    {
++                        collisionArrayIndex = index;
++                        break;
++                    }
++            }
++            const int childCount = targetShape != nullptr && targetShape->isCompound()
++                ? static_cast<const btCompoundShape*>(targetShape)->getNumChildShapes()
++                : 0;
++            reportPs3CollisionQuery(
++                "OPENMW_PS3_WP992_COLLISION schema=1 event=proxy generation=%u target=%d "
++                "shape=%d proxy=%d world_index=%d world_objects=%d group=%d mask=%d "
++                "shape_type=%d compound=%d children=%d collision_flags=%d activation=%d "
++                "object_x=%.6f object_y=%.6f object_z=%.6f "
++                "shape_min_x=%.6f shape_min_y=%.6f shape_min_z=%.6f "
++                "shape_max_x=%.6f shape_max_y=%.6f shape_max_z=%.6f "
++                "proxy_min_x=%.6f proxy_min_y=%.6f proxy_min_z=%.6f "
++                "proxy_max_x=%.6f proxy_max_y=%.6f proxy_max_z=%.6f\n",
++                ps3ProbeGeneration, targetObject == nullptr ? 0 : 1, targetShape == nullptr ? 0 : 1,
++                targetProxy == nullptr ? 0 : 1, collisionArrayIndex,
++                mCollisionWorld->getNumCollisionObjects(), collisionGroup(targetObject),
++                ps3CollisionQueryMask(targetObject), targetShape == nullptr ? -1 : targetShape->getShapeType(),
++                targetShape != nullptr && targetShape->isCompound() ? 1 : 0, childCount,
++                targetObject == nullptr ? -1 : targetObject->getCollisionFlags(),
++                targetObject == nullptr ? -1 : targetObject->getActivationState(),
++                targetObject == nullptr ? 0.0 : static_cast<double>(targetObject->getWorldTransform().getOrigin().x()),
++                targetObject == nullptr ? 0.0 : static_cast<double>(targetObject->getWorldTransform().getOrigin().y()),
++                targetObject == nullptr ? 0.0 : static_cast<double>(targetObject->getWorldTransform().getOrigin().z()),
++                static_cast<double>(shapeMin.x()), static_cast<double>(shapeMin.y()),
++                static_cast<double>(shapeMin.z()), static_cast<double>(shapeMax.x()),
++                static_cast<double>(shapeMax.y()), static_cast<double>(shapeMax.z()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMin.x()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMin.y()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMin.z()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMax.x()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMax.y()),
++                targetProxy == nullptr ? 0.0 : static_cast<double>(targetProxy->m_aabbMax.z()));
++
++            const btVector3 rayFrom = Misc::Convert::toBullet(position);
++            const btVector3 rayToFull = rayFrom - btVector3(0.0, 0.0, maxHeight);
++            const btVector3 rayToShort(rayFrom.x(), rayFrom.y(), 250.0);
++            btCollisionWorld::ClosestRayResultCallback globalWorld(rayFrom, rayToShort);
++            globalWorld.m_collisionFilterGroup = CollisionType_AnyPhysical;
++            globalWorld.m_collisionFilterMask = CollisionType_World | CollisionType_HeightMap;
++            mTaskScheduler->rayTest(rayFrom, rayToShort, globalWorld);
++            reportPs3CollisionRay("global_world_short", rayFrom, rayToShort, globalWorld);
++
++            btCollisionWorld::ClosestRayResultCallback globalAll(rayFrom, rayToShort);
++            globalAll.m_collisionFilterGroup = 0xff;
++            globalAll.m_collisionFilterMask = 0xff;
++            mTaskScheduler->rayTest(rayFrom, rayToShort, globalAll);
++            reportPs3CollisionRay("global_all_short", rayFrom, rayToShort, globalAll);
++
++            if (targetObject != nullptr && targetShape != nullptr)
++            {
++                btTransform rayFromTransform = btTransform::getIdentity();
++                btTransform rayToTransform = btTransform::getIdentity();
++                rayFromTransform.setOrigin(rayFrom);
++                rayToTransform.setOrigin(rayToShort);
++                btCollisionWorld::ClosestRayResultCallback directDown(rayFrom, rayToShort);
++                btCollisionWorld::rayTestSingle(rayFromTransform, rayToTransform, targetObject, targetShape,
++                    targetObject->getWorldTransform(), directDown);
++                reportPs3CollisionRay("direct_target_down", rayFrom, rayToShort, directDown);
++
++                btCollisionWorld::ClosestRayResultCallback directUp(rayToShort, rayFrom);
++                btCollisionWorld::rayTestSingle(rayToTransform, rayFromTransform, targetObject, targetShape,
++                    targetObject->getWorldTransform(), directUp);
++                reportPs3CollisionRay("direct_target_up", rayToShort, rayFrom, directUp);
++            }
++
++            const Actor* const actor = found->second.get();
++            const btCollisionObject* const actorObject = actor->getCollisionObject();
++            const btConvexShape* const actorShape = actor->getConvexShape();
++            const osg::Vec3f offset
++                = actor->getCollisionObjectPosition() - ptr.getRefData().getPosition().asVec3();
++            const btVector3 sweepFrom = Misc::Convert::toBullet(position + offset);
++            const btVector3 sweepTo = sweepFrom - btVector3(0.0, 0.0, maxHeight);
++            btTransform sweepFromTransform = actorObject->getWorldTransform();
++            btTransform sweepToTransform = actorObject->getWorldTransform();
++            sweepFromTransform.setOrigin(sweepFrom);
++            sweepToTransform.setOrigin(sweepTo);
++            btCollisionWorld::ClosestConvexResultCallback globalSweep(sweepFrom, sweepTo);
++            const btBroadphaseProxy* const actorProxy = actorObject->getBroadphaseHandle();
++            globalSweep.m_collisionFilterGroup
++                = actorProxy == nullptr ? CollisionType_Actor : actorProxy->m_collisionFilterGroup;
++            globalSweep.m_collisionFilterMask = actorProxy == nullptr
++                ? CollisionType_World | CollisionType_HeightMap
++                : actorProxy->m_collisionFilterMask & ~CollisionType_Actor;
++            mTaskScheduler->convexSweepTest(
++                actorShape, sweepFromTransform, sweepToTransform, globalSweep);
++            reportPs3CollisionSweep("global_actor", sweepFrom, sweepTo, globalSweep);
++
++            if (targetObject != nullptr && targetShape != nullptr)
++            {
++                btCollisionWorld::ClosestConvexResultCallback directSweep(sweepFrom, sweepTo);
++                btCollisionWorld::objectQuerySingle(actorShape, sweepFromTransform, sweepToTransform,
++                    targetObject, targetShape, targetObject->getWorldTransform(), directSweep, btScalar(0.0));
++                reportPs3CollisionSweep("direct_target_actor", sweepFrom, sweepTo, directSweep);
++            }
++
++            btCollisionWorld::ClosestRayResultCallback globalFull(rayFrom, rayToFull);
++            globalFull.m_collisionFilterGroup = CollisionType_AnyPhysical;
++            globalFull.m_collisionFilterMask = CollisionType_World | CollisionType_HeightMap;
++            mTaskScheduler->rayTest(rayFrom, rayToFull, globalFull);
++            reportPs3CollisionRay("global_world_full", rayFrom, rayToFull, globalFull);
++        }
++#endif
++
++        const osg::Vec3f result
++            = MovementSolver::traceDown(ptr, position, found->second.get(), mCollisionWorld.get(), maxHeight);
++#if defined(__PSL1GHT__)
++        if (exteriorTarget)
++            reportPs3CollisionQuery(
++                "OPENMW_PS3_WP992_COLLISION schema=1 event=result generation=%u "
++                "input_x=%.6f input_y=%.6f input_z=%.6f result_x=%.6f result_y=%.6f result_z=%.6f\n",
++                ps3ProbeGeneration, static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), static_cast<double>(result.x()),
++                static_cast<double>(result.y()), static_cast<double>(result.z()));
++#endif
++        return result;
+     }
+ 
+     void PhysicsSystem::addHeightField(

@@ -1,0 +1,28 @@
+diff --git a/apps/openmw/mwinput/controllermanager.cpp b/apps/openmw/mwinput/controllermanager.cpp
+--- a/apps/openmw/mwinput/controllermanager.cpp
++++ b/apps/openmw/mwinput/controllermanager.cpp
+@@ -496,10 +496,24 @@ namespace MWInput
+ 
+     int ControllerManager::getControllerType()
+     {
++#if defined(__PSL1GHT__)
++        static bool reported = false;
++        if (!reported)
++        {
++            Log(Debug::Info) << "OPENMW_PS3_WP1190_CONTROLLER_GLYPHS schema=1 "
++                                "platform=ps3 presentation=playstation "
++                                "face=cross,circle,square,triangle dpad=psx "
++                                "shoulders=l1,r1 triggers=l2,r2 "
++                                "bindings_unchanged=1";
++            reported = true;
++        }
++        return SDL_CONTROLLER_TYPE_PS3;
++#else
+         SDL_GameController* cntrl = mBindingsManager->getControllerOrNull();
+         if (cntrl)
+             return SDL_GameControllerGetType(cntrl);
+         return 0;
++#endif
+     }
+ 
+     std::string ControllerManager::getControllerButtonIcon(int button)

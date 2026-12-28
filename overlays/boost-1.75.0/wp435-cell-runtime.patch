@@ -1,0 +1,42 @@
+diff --git a/boost/config/user.hpp b/boost/config/user.hpp
+index 4f0bc50..6cb8ac2 100644
+--- a/boost/config/user.hpp
++++ b/boost/config/user.hpp
+@@ -61,6 +61,12 @@
+ // when available:
+ // #define BOOST_DISABLE_THREADS
+ 
++#if defined(__lv2ppu__)
++# define BOOST_PLATFORM "PSL1GHT Cell PPU"
++# define BOOST_HAS_THREADS
++# define BOOST_HAS_PTHREADS
++#endif
++
+ // define when you want to disable Win32 specific features
+ // even when available:
+ // #define BOOST_DISABLE_WIN32
+diff --git a/libs/iostreams/build/Jamfile.v2 b/libs/iostreams/build/Jamfile.v2
+index 99e5199..469a2bf 100644
+--- a/libs/iostreams/build/Jamfile.v2
++++ b/libs/iostreams/build/Jamfile.v2
+@@ -30,6 +30,7 @@ for local v in NO_COMPRESSION
+                NO_BZIP2
+                NO_LZMA
+                NO_ZSTD
++               NO_MAPPED_FILE
+ {
+     $(v) = [ modules.peek : $(v) ] ;
+ }
+@@ -112,7 +113,11 @@ else
+     }
+ }
+ 
+-local sources = file_descriptor.cpp mapped_file.cpp ;
++local sources = file_descriptor.cpp ;
++if $(NO_MAPPED_FILE) != 1
++{
++    sources += mapped_file.cpp ;
++}
+ 
+ lib boost_iostreams 
+     : $(sources) 

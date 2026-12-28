@@ -1,0 +1,151 @@
+{
+  "work_package": "WP-1320",
+  "scope": "Host source/asset classification using closed WP1319 evidence",
+  "native_renderer_changed": false,
+  "new_native_build_or_runtime": false,
+  "closed_tty_sha256": "f1ba0c68656594a7c2961aeb4fabcbf498f25a965bbc22677f5869bc224fb477",
+  "activation_candidate_analysis": "artifacts/diagnostics/wp1320-activation-model-candidates-v1/result.json",
+  "activation_candidate_analysis_sha256": "4f608f7790104851b227f73f99d4d01636741027159300553a78314037d99fb0",
+  "host_inspector": {
+    "nifly_commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "pinned_checkout_clean": true,
+    "compiler": "GNU C++ 13.3.0",
+    "single_job_build": true,
+    "binary_sha256": "b516a7f3e39bea2495d20a1a6d71a0009f770d92b5441d5459ef53f1749afaa7",
+    "host_checks": "artifacts/diagnostics/wp1320-nif-render-state-v1/host-checks-final/result.json",
+    "host_checks_sha256": "fb38b85d30466469cf75b6be4ffa5c952ecbe85581e39978e23285f4c6af3c7c",
+    "all_checks_passed": true,
+    "positive_fixtures": [
+      "visible textured triangle",
+      "hidden textured triangle",
+      "triangle without UVs"
+    ],
+    "negative_checks": [
+      "invalid header produces no JSON",
+      "one-slot OpenMW fixture exposes pinned nifly decoder limitation"
+    ],
+    "initial_compile_failure": "Missing explicit Particles.hpp include; fixed before successful build",
+    "nifly_limitation": "The pinned decoder unconditionally reads five legacy texture slots. Its one-slot fixture rejection is recorded; equivalent five-slot controls pass. Owner files are unchanged.",
+    "decoded_count_caveat": "nifly PrepareData removes invalid triangles; decoded triangle counts are not an independent raw-index integrity audit.",
+    "source_sha256": {
+      "tools/nif_render_state_inspector/main.cpp": "99096254660b480fcddc299673ebbfd78fbe5f12ae635200c79e3b5b2aa85243",
+      "tools/nif_render_state_inspector/CMakeLists.txt": "e4e3b55c40d189de384160bb4f40d9010ce10e2ddcfc8e56fb316cb65f6442c1",
+      "scripts/build-nif-render-state-inspector-wp1320.sh": "269fe75b51a08837b362266257cd1e58657504ac8b10df2be7b470a9972aa88b",
+      "tools/check_nif_render_state_inspector_wp1320.py": "e8db6b0079c18c5ccfd723e354f3fa4176ea1338868141e36407e9c9a73681e8",
+      "tools/inspect_nearby_asset_candidates_wp1320.py": "45549cb0bebec9748d7b28b1a20110875b14004352326b55268816fe1a44b36f"
+    }
+  },
+  "asset_candidate_scan": {
+    "activated_models": 8,
+    "models_with_matching_shape": 1,
+    "model": "chimney_smoke02.NIF",
+    "nif_sha256": "bbd17fad304a43a25d53f8eb75e5cbedd23a98baefb7c7ccd73c6977c63886a9",
+    "metadata": "artifacts/diagnostics/wp1320-activation-model-candidates-v1/active_chimney_smoke02.json",
+    "metadata_sha256": "1633656eda4fedb8496608d2dd9f21ea7c2650d9bdab128e8789594007dca29a",
+    "direct_runtime_parent_identity_proven": false,
+    "association": "Strong bounded temporal/model-name/geometry-count evidence; a live parent/model identity has not been captured."
+  },
+  "untextured_shape": {
+    "name": "Tri Box02",
+    "vertices": 24,
+    "normals": 24,
+    "triangles": 12,
+    "uvs": 0,
+    "vertex_colors": 0,
+    "hidden_shape_or_ancestor": false,
+    "shape_or_ancestor_controller": false,
+    "material_alpha": 1,
+    "texturing_or_alpha_property_in_ancestor_chain": false,
+    "editor_marker_tag": false,
+    "ancestor_extra_tag": "sgoKeep",
+    "separate_hidden_collision_copy": true,
+    "source_loader_does_not_skip_this_shape_for_examined_flags_names_tags": true,
+    "safe_to_suppress_as_invisible": false,
+    "exact_runtime_shader_and_material_contract_still_required": true
+  },
+  "debug_draw": {
+    "closed_records": [
+      {
+        "tty_line": 571,
+        "frame": "180",
+        "reason": "6",
+        "drawable": "0x428ef4a0",
+        "positions": "0",
+        "primitives": "0"
+      },
+      {
+        "tty_line": 590,
+        "frame": "181",
+        "reason": "6",
+        "drawable": "0x43cb75b0",
+        "positions": "0",
+        "primitives": "0"
+      }
+    ],
+    "source_class": "Debug::DebugCustomDraw",
+    "source_role": "Alternating buffers for developer debug lines and primitive shapes",
+    "reported_geometry_counts_measure_internal_queues": false,
+    "why": "The diagnostic queries drawable.asGeometry(); DebugCustomDraw derives from osg::Drawable and stores its queues/line geometry separately.",
+    "actual_runtime_queue_emptiness_proven": false,
+    "source_implementation_uses_custom_GL_uniforms_and_draw_calls": true,
+    "native_adapter_implemented": false
+  },
+  "pinned_engine_sources": [
+    {
+      "source": "components/debug/debugdraw.hpp",
+      "sha256": "9db6f06e83672cefb2cd09ae19feeb8095996020d74122b6b026c382f2a731b0",
+      "relevant_lines": [
+        74,
+        92,
+        121
+      ]
+    },
+    {
+      "source": "components/debug/debugdraw.cpp",
+      "sha256": "83672dc597e5e373a5ec36666a5d64ccda384d4288cbde9687df36a1cbee23e5",
+      "relevant_lines": [
+        270,
+        297,
+        314,
+        373,
+        415,
+        420
+      ]
+    },
+    {
+      "source": "apps/openmw/mwrender/renderingmanager.cpp",
+      "sha256": "712898ff6a4e27970580c4c07fd3ec5c07c0cf153fc735fb512895ac17dd0487",
+      "relevant_lines": [
+        250
+      ]
+    },
+    {
+      "source": "components/nif/node.hpp",
+      "sha256": "b436c231b5ead163daac096e0f628727d21b1bff07dbcab683d3d9dbe348155e",
+      "relevant_lines": [
+        77,
+        98
+      ]
+    },
+    {
+      "source": "components/nifosg/nifloader.cpp",
+      "sha256": "a33ecee925ec0dad15c2ff6b8b7fbdf21719b20a0954166d6a36abcb0cc95b9d",
+      "relevant_lines": [
+        706,
+        755,
+        762,
+        804,
+        2760
+      ]
+    }
+  ],
+  "next_work": [
+    "Capture resolved untextured shader/material state and preserve valid material rendering instead of dropping missing-UV objects.",
+    "Obtain a settled street capture before assigning a cause to the isolated door.",
+    "Measure debug internal queues before treating an unsupported wrapper as an intentional empty draw.",
+    "Implement the separate first-person color/depth attachment contract."
+  ],
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

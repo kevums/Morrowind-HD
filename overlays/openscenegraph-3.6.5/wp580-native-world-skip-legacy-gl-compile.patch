@@ -1,0 +1,18 @@
+diff --git a/src/osgViewer/Renderer.cpp b/src/osgViewer/Renderer.cpp
+--- a/src/osgViewer/Renderer.cpp
++++ b/src/osgViewer/Renderer.cpp
+@@ -580,6 +580,14 @@ void Renderer::compile()
+ 
+     _compileOnNextDraw = false;
+ 
++#if defined(__PSL1GHT__)
++    // OpenMW's PS3 render-bin callback lowers OSG resources directly into
++    // native RSX allocations. Compiling legacy GL objects here would issue
++    // uploads that the PS3 boundary intentionally rejects before that
++    // callback gets its first draw.
++    return;
++#endif
++
+     osgUtil::SceneView* sceneView = _sceneView[0].get();
+     if (!sceneView || _done) return;
+ 

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1217-OBJECT-CHUNK-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "source_package": "WP-1216-RSX-SOFTWARE-CURSOR-CANDIDATE",
+  "physical_ps3_evidence": false,
+  "candidate_set_changed": false,
+  "trace_limit_chunks": 32,
+  "measured_chunks": 8,
+  "accepted_instances": 108,
+  "rpcs3_evidence": "reports/runtime/wp1217-object-chunk-timing-rpcs3-0001",
+  "timing_us": {
+    "total": 910753,
+    "collection": 90021,
+    "prepare": 1432,
+    "selection": 698278,
+    "assembly": 21077,
+    "optimize": 87059,
+    "compile": 13,
+    "finalize": 12873,
+    "resolve_model_nested": 12918,
+    "template_nested": 678606,
+    "bounds_nested": 227,
+    "analyze_nested": 2533,
+    "copy_nested": 16919,
+    "state_compile_nested": 603
+  },
+  "finding": "SceneManager::getTemplate consumed 97.18% of selection time and 74.51% of total initial chunk-build time.",
+  "native_raw_sha256": "54b52cb72ebf46a133a4201309902cc6d70fcba876059d11b855e6dadc72e737",
+  "native_linked_sha256": "c3ca14fa2ffaa532a10560a54ffcf6f26c95ddd53aea54bb0ca234fdfe51f3d7",
+  "eboot_sha256": "b4b94640659abd95bc619aab19a6147abfa990a4634207266638f15a5fc1b0ff",
+  "passed": true
+}

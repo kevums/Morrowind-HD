@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1136",
+  "checkpoint": "the current single-player image renders a populated town-facing world without the old horizontal slicing",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "same_eboot_camera_ab": true,
+    "town_target": [-10453.0, -71858.0],
+    "world_nonblack_pixels": 690315,
+    "terrain_base_submitted": 31,
+    "terrain_blend_submitted": 62,
+    "old_horizontal_discontinuities": 6,
+    "current_horizontal_discontinuities": 0,
+    "simulation_fps_average": 37.978
+  },
+  "visible_current_town_classes": [
+    "bridge and dock",
+    "buildings and walls",
+    "doors and platforms",
+    "NPC",
+    "rope, rocks, foliage, and terrain"
+  ],
+  "open_gates": {
+    "flat_atmosphere_cloud_texture": true,
+    "flat_blue_openings_behind_structures": true,
+    "full_exterior_directional_continuity": true,
+    "additional_cells": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1137",
+    "name": "current flat atmosphere and cloud continuity",
+    "method": "reconcile the current zero-leaf environment census with the previously accepted native sky lifecycle and isolate the missing cloud/fog-gradient contribution on the current town and marsh frames",
+    "acceptance": [
+      "preserve the populated current town and 62 accepted terrain-blend submissions",
+      "identify the current owner of the flat blue atmosphere",
+      "restore or explicitly classify the missing cloud texture and fog gradient",
+      "no fatal or allocation failure",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while the flat atmosphere is directly observable in RPCS3"
+  }
+}

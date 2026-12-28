@@ -1,0 +1,108 @@
+{
+  "work_package": "WP-1412",
+  "derivations": [
+    {
+      "source": "scripts/run-new-game-loader-rpcs3-wp1411.ps1",
+      "source_sha256": "8457371528d8234f28f2819115b4c31f280482f0319ba44fbb85213feabb36e2",
+      "path": "scripts/run-startup-scripts-rpcs3-wp1412.ps1",
+      "sha256": "5406661985c071d78fbf966efa03df92c961efb3c3fb73c100e2e4f1e8763496",
+      "changes": [
+        {
+          "old": "1411",
+          "new": "1412",
+          "count": 11
+        },
+        {
+          "old": "1408",
+          "new": "1412",
+          "count": 14
+        },
+        {
+          "old": "prepare_uniform_candidate_selection",
+          "new": "prepare_startup_selection",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1411-new-game-pad.py",
+      "source_sha256": "d2217dc7996abde062a2596c513085b662e37c87b0f66e2ee6a0d55eb5a41a69",
+      "path": "scripts/wp1412-new-game-pad.py",
+      "sha256": "bd56d3bee87a7fbc0072ae224a2f1cb86e2b206e949e4289bb7b4efd32e33837",
+      "changes": [
+        {
+          "old": "1411",
+          "new": "1412",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-new-game-loader-wp1411.ps1",
+      "source_sha256": "a739969e083c29623eda0e7b8aa556bf0c1fbfe5456e0aa9509042ec358fc028",
+      "path": "scripts/close-startup-scripts-wp1412.ps1",
+      "sha256": "52a480998eecfa053405d9c1cdce5c95943ea5857642f81dd1ca81d9ff8c62f5",
+      "changes": [
+        {
+          "old": "1411",
+          "new": "1412",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/wp1411-new-game-loader-sequence.json",
+      "source_sha256": "186f25c9c2db958f03110fd299ef6ddebd5abd3b8dcdff4ebe08b9fa3d97b8c7",
+      "path": "tests/fixtures/wp1412-new-game-loader-sequence.json",
+      "sha256": "186f25c9c2db958f03110fd299ef6ddebd5abd3b8dcdff4ebe08b9fa3d97b8c7",
+      "changes": []
+    },
+    {
+      "source": "tools/prepare_uniform_candidate_selection_wp1408.py",
+      "source_sha256": "03436cd62b73374cb0da44e1d0c678040f74c67786a2eca32117a107d5d0e18a",
+      "path": "tools/prepare_startup_selection_wp1412.py",
+      "sha256": "ee36ca42d61d962223e147d68cb83650a0d1912fd884cbef5eebf0cfa5342762",
+      "changes": [
+        {
+          "old": "1408",
+          "new": "1412",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "tools/review_new_game_loader_wp1411.py",
+      "source_sha256": "d15a9551f1923705e4737a3f52dee0f10c473ab283e2870651d3fd74d36ea1d1",
+      "path": "tools/review_new_game_loader_wp1412.py",
+      "sha256": "f0f471f1f38ff5a3fcf3bf838cc2973a7718ff65476d966ce5876337df8b88ab",
+      "changes": [
+        {
+          "old": "1411",
+          "new": "1412",
+          "count": 7
+        },
+        {
+          "old": "1408",
+          "new": "1412",
+          "count": 1
+        },
+        {
+          "old": "06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee",
+          "new": "0c85f25ecfd48ca470ec33f2604b107a26a3bc63fbefce66fe873716534f30bf",
+          "count": 1
+        },
+        {
+          "old": "scripts/run-new-game-loader-rpcs3-wp1412.ps1",
+          "new": "scripts/run-startup-scripts-rpcs3-wp1412.ps1",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "fixture": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1412-startup-scripts-fixture-v1",
+  "eboot_sha256": "0c85f25ecfd48ca470ec33f2604b107a26a3bc63fbefce66fe873716534f30bf",
+  "changed_payloads": [
+    "USRDIR/EBOOT.BIN"
+  ],
+  "hardware_package_created": false
+}

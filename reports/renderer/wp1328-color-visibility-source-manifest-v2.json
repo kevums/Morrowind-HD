@@ -1,0 +1,18 @@
+{
+  "work_package": "WP-1328",
+  "source_sha256": {
+    "platform/ps3/rsx/RsxRenderDevice.cpp": "27d1a39e3b7bb509688fd8701c843bdbc2eeb2aa4c5dc35220fb71b4531ad530",
+    "platform/ps3/rsx/RsxRenderDevice.hpp": "5807793516ef121bc03645f04ec53e50ee3787fc4b457e9f8f7c4ffe78c00a8b",
+    "platform/ps3/rsx/RsxNativeWorldBackend.cpp": "efa20ef3fd0a83f7679fb842c8ff53e2da76ed629438f5aa4341efc08c0674a5",
+    "platform/ps3/rsx/RsxNativeWorldBackend.hpp": "6e5f8cfed51c10371e38a77860b3a2209b84686630a37936e62df9c4148201e2",
+    "platform/ps3/rsx/first_person_probe_main.cpp": "5d3c5675437f4838c7a3a17a565889eafd72cba7e8cd471189c47922998727a9",
+    "platform/ps3/renderer/NativeFirstPersonTargets.hpp": "58ad4302a47af0fc36d0648c649b82118c9c852781acfbf7a6e449c668b9654f"
+  },
+  "auxiliary_sha256": {
+    "platform/ps3/rsx/CMakeLists.txt": "b7b1305c009a9db5f684eb44f52b999b13a5101e16294e9a58e53bde1a5900d7",
+    "tests/renderer/test_first_person_depth_budget_wp1326.cpp": "986d98add70ea3d27b46d41fba3eda086ec69eecd97abceee690122824b29f85",
+    "tools/build_first_person_probe_wp1326.py": "ada6e012697e1596504bf31d1c0f591d2d1507dfd9555fc6969be0190875c316"
+  },
+  "revision": 2,
+  "changes": "GPU color witness for ordinary and actual first-person passes, with restored-binding and depth-clear controls"
+}

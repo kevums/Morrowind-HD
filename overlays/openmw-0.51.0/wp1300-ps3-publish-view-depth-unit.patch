@@ -1,0 +1,16 @@
+diff --git a/components/sceneutil/stateupdater.cpp b/components/sceneutil/stateupdater.cpp
+--- a/components/sceneutil/stateupdater.cpp
++++ b/components/sceneutil/stateupdater.cpp
+@@ -23,6 +23,12 @@ namespace SceneUtil
+     void PerViewUniformStateUpdater::setDefaults(osg::StateSet* stateset)
+     {
+         stateset->addUniform(new osg::Uniform("projectionMatrix", osg::Matrixf{}));
++#if defined(__PSL1GHT__)
++        // Identify the inherited view texture separately from material samplers.
++        // Native terrain blends use diffuse/blend maps, not this depth texture.
++        if (mOpaqueTextureUnit > 1)
++            stateset->addUniform(new osg::Uniform("ps3OpaqueDepthTextureUnit", mOpaqueTextureUnit));
++#endif
+         if (mSkyRTT)
+             stateset->addUniform(new osg::Uniform("sky", mSkyTextureUnit));
+     }

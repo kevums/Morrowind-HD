@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1028",
+  "date": "2026-08-26",
+  "title": "Same-EBOOT ordinary A8 finish-disabled control",
+  "status": "accepted_rpcs3_disabled_control_reproduces_reduced_top_band_signature_finish_candidate_not_yet_instrumentation_matched",
+  "source_checkpoint": "77973e5+WP1028",
+  "verification": "reports/runtime/wp1028-cloud-finish-disabled-a8-rpcs3-0001/cloud-finish-disabled-a8-verification.json",
+  "verification_sha256": "f718d3e9f7ee30c267cac34688dbd082a85c1299feb27fecb333b96503191fb0",
+  "decision": "docs/adr/0207-treat-finish-as-a-candidate-until-cpu-instrumentation-is-matched.md",
+  "objective": "Run the WP1027 EBOOT on the same A8 owner-content route with the finish sentinel absent.",
+  "matched_boundary": {
+    "same_eboot": true,
+    "eboot_sha256": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "same_linked_elf": true,
+    "linked_elf_sha256": "81c743e2caeede7c6a82bec6c022b924c532e9873cfd4c76f06349912948f4ad",
+    "same_owner_content_tree": true,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "same_route_and_automation": true,
+    "same_main_display_surface": "A8R8G8B8",
+    "enabled_stage_only_sentinel": "wp1027-cloud-finish-only-a8.enabled",
+    "finish_enabled_run_finish_count": 1,
+    "finish_disabled_run_finish_count": 0,
+    "transfer_or_readback_in_cloud_boundary": false,
+    "production_behavior_changed": false
+  },
+  "remaining_instrumentation_confound": {
+    "finish_enabled_pre_draw_stdout_record": true,
+    "finish_enabled_post_draw_marker_write": true,
+    "finish_disabled_equivalent_stdout_record": false,
+    "finish_disabled_equivalent_marker_write": false,
+    "cpu_timing_is_exactly_matched": false,
+    "why_it_matters": "The corruption severity is timing-dependent, so CPU logging and marker I/O must be matched before attributing suppression solely to rsxFinish."
+  },
+  "validation": {
+    "formal_runtime_verifier": "13/13 passed",
+    "focused_python_tests": "376/376 passed (WP971-WP1028 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "finish_enabled_rpcs3_gate": "passed",
+    "finish_disabled_rpcs3_gate": "passed",
+    "fatal_lines_each": 0,
+    "cell_enomem_lines_each": 0,
+    "destination_grid_each": [16, 4],
+    "post_transition_world_draws_each": 11
+  },
+  "stages": {
+    "finish_enabled": {
+      "path": "artifacts/diagnostics/wp1027-owned-goty-cloud-finish-only-a8-rpcs3-v1",
+      "result_sha256": "26d6a110879d2bd3f9aef1462881697c6efbb1b8aebc5df4bfdf1b8e9040446c",
+      "payload_manifest_sha256": "bead325279fab9031bb9001db4b7724607dbc26b7c92a38ad8d75ed2acf4f012",
+      "stage_files": 386
+    },
+    "finish_disabled": {
+      "path": "artifacts/diagnostics/wp1028-owned-goty-cloud-finish-disabled-a8-rpcs3-v1",
+      "result_sha256": "8122a8c18961ed1e36070e6630f517048492a543195276e606cb52a87a4e36dc",
+      "payload_manifest_sha256": "87ef73981f6829197f88a407eebd2f5bf8d816440959489fef26d72ca02aef47",
+      "stage_files": 385
+    },
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "accepted_runs": {
+    "finish_enabled": {
+      "evidence": "reports/runtime/wp1027-cloud-finish-only-a8-rpcs3-0001",
+      "elapsed_seconds": 365.329,
+      "result_sha256": "d0a8bec97bad14a739534ac0fb735913fa3225e750479e242114c2ecfdd69fdf",
+      "tty_sha256": "2de4f8d289237e206b33b70e2a772075753740c245771b05d8fc7a59e9369469",
+      "frame_sha256": "220f8b5b8aff15dea4c796e72f3119207b178d9c268783765a5fc23d967d2032"
+    },
+    "finish_disabled": {
+      "evidence": "reports/runtime/wp1028-cloud-finish-disabled-a8-rpcs3-0001",
+      "elapsed_seconds": 368.167,
+      "result_sha256": "bb0975693361cfb0d758b73bbd9186206ec543d534ad26e5485bc1e3bf557e77",
+      "tty_sha256": "c6a0e6fadb9c4c93623ad46c420f0e56e13b66ac53020aa43e6981186f3e5db2",
+      "frame_sha256": "70a5582a382a306b16475a034f88398bf23c6e9c53525cde0d1357187cf4d310"
+    }
+  },
+  "pixel_results": {
+    "wp1025_high_chroma_pixels": 22291,
+    "wp1025_saturated_primary_pixels": 2255,
+    "finish_enabled_high_chroma_pixels": 0,
+    "finish_enabled_saturated_primary_pixels": 0,
+    "finish_disabled_high_chroma_pixels": 290,
+    "finish_disabled_high_chroma_bounds": [64, 107, 926, 126],
+    "finish_disabled_saturated_primary_pixels": 2,
+    "finish_disabled_saturated_primary_bounds": [85, 110, 750, 126],
+    "disabled_wp1025_high_chroma_location_overlap": 49,
+    "disabled_wp1025_saturated_location_overlap": 0,
+    "severity_is_timing_dependent": true,
+    "enabled_to_disabled_frame_delta": {
+      "changed_pixels": 905541,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 719],
+      "maximum_channel_delta": 235,
+      "mean_absolute_channel_delta": 48.449922236689815
+    }
+  },
+  "finding": {
+    "finish_disabled_reproduces_wp1025_failure_category": true,
+    "finish_disabled_reproduces_wp1025_full_severity": false,
+    "finish_enabled_suppresses_observed_signature": true,
+    "finish_before_first_a8_cloud_draw_is_causal_candidate": true,
+    "finish_is_sole_causal_operation_proved": false,
+    "equal_instrumentation_ab_pending": true,
+    "a8_production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1029",
+    "objective": "Run same-binary A8 finish/no-finish variants with identical stdout and marker instrumentation so the RSX finish call is the only branch difference.",
+    "decision_boundary": "Only promote the finish barrier toward production if the equal-instrumentation control reproduces high-chroma pixels and the finish variant suppresses them.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1028_hardware_package_created": false,
+    "wp1028_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

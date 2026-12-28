@@ -1,0 +1,136 @@
+{
+  "work_package": "WP-1335",
+  "scope": "Bounded real engine/main-loop CPU wall timing on the WP1334 renderer",
+  "source_sha256": {
+    "platform/ps3/renderer/EngineFrameTiming.hpp": "8b310a96fc7d6e30be19632a0b67c1ac3398c22888008133688d93e40e59e9a6",
+    "overlays/openmw-0.51.0/wp1335-ps3-engine-frame-timing.patch": "4a5830e54d7c633a319633604f4d55c59c6a17122ae9bcd707d77cd72f640b04",
+    "tests/renderer/frame_timing_probe_wp1335.cpp": "0b8458da0570131b2ab5d19402004228a3b5ed1c982ae552309bbcafb73de53f",
+    "tools/build_engine_timing_wp1335.py": "c112f69dc7c3b2d1d8688d7f8dfd7e2e325174dc784bd0691e40f1b51d950268",
+    "tools/audit_engine_timing_wp1335.py": "61e5280e50af7a14a574e207c57adfbdba8bdc9f1fc4bc8c5992a84f107bd9d5",
+    "tools/assess_engine_timing_wp1335.py": "d0127b53f64551e9eb8d1b77170dd2c73593f7242b083a56e36d46a9ddb250c2",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1335-native-candidate-verification.json": "6ebf8fb27e9685ab04c1b9abf4e0d338ece63de17e3fba511f19911d85a54ac4",
+    "reports/renderer/wp1335-engine-timing-source-v1.json": "c591a7e5fef4f39e07175e433833356b66662d0eb78d646ee92239b858fc2c3a",
+    "reports/renderer/wp1335-timing-host-check.json": "12cb42f6e1598d58bbbb9ee7120878e977f2c7fca4078bd780b9b18a8e995782",
+    "reports/renderer/wp1335-geometry-cause-baseline.json": "d47cd0208228f4a2ab30e66b67e8910b2ba3f301882288716a1cdef891411550",
+    "reports/renderer/wp1335-engine-timing-routing.json": "25708a6a7e9b54ebfc3986f8d62f3058053bde0a7239911765710f7275de134d",
+    "reports/renderer/wp1335-engine-timing-assessment.json": "d9bf53c884e4cd1a4e1b42def6a4cdc8e529d788e74d17306b639573d6e9e991",
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\wp1310-runner-result.json": "5bbec21dec73af931b248b9984b6196b7cdc7e5174c498a9b2a41ca00b89637b",
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\result.json": "a399e5ad559761e542833b77f3669d16a40e884804ab9a31d0c8be27892eacfd",
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\post-run-payload-audit.json": "8a38c4115f3b52d885679d57d2a9df5289b9b47fd8e6ee9b9b30c02db5b79a3c"
+  },
+  "captures_sha256": {
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "0c9311e14adce9aa59bf233c37d2bc7d384b219e4cd1adeeed8b9c2b76050e60",
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "22a4809db294a0862cf32b2cfa1e797d3f7a6cdcd94a5e72577f006f2880d0fe",
+    "reports\\runtime\\wp1335-engine-timing-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "affc504b671799f397d2cbc6a49a747e04280f3af5beaaf475c8c487d95cacf5",
+    "artifacts\\diagnostics\\wp1335-timing-review-v1\\later-1.png": "ca406429d95243e717af053c6942fa94745259f1f8eb3d4531ee8342556d1de6",
+    "artifacts\\diagnostics\\wp1335-timing-review-v1\\later-2.png": "3cfa32ab68c389f5e04efeca062a85b4c5994ff614d4ceb305fb26bf65ce2ab1",
+    "artifacts\\diagnostics\\wp1335-timing-review-v1\\later-3.png": "8bfe3acb8d946326bd3e47055992bb2295e725260931123e86141fa5ed83dfd8"
+  },
+  "timing_assessment_passed": true,
+  "measured_frames": 256,
+  "frame_span": [
+    180,
+    435
+  ],
+  "ordinary_frames": 252,
+  "rendering_share_of_ordinary_engine_wall_time": 0.7399525980963664,
+  "physics_share_of_ordinary_engine_wall_time": 0.11232611218396618,
+  "rendering_median_us": 185239.0,
+  "physics_median_us": 28836.0,
+  "limiter_median_us": 2.0,
+  "sample_scope": "256 engine/loop pairs, including four capture frames; ordinary summary uses the other 252, with no nested-viewer frames.",
+  "sampled_resource_totals": {
+    "geometry_uploads": 554,
+    "geometry_invalidations": 420,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3714932,
+    "texture_uploads": 77,
+    "texture_evictions": 0,
+    "texture_staging_bytes": 2686272
+  },
+  "early_ranges": {
+    "leaves": [
+      151,
+      228
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      227
+    ],
+    "source_triangles": [
+      44663,
+      49932
+    ],
+    "callback_us": [
+      97915,
+      170917
+    ]
+  },
+  "late_submissions": [
+    176,
+    190,
+    240
+  ],
+  "final_residency": {
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "103",
+    "dormant": "1746",
+    "memory_blocked": "1",
+    "before_activation_available": "8167424",
+    "after_result": "0",
+    "after_available": "8167424",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.910",
+    "player_y": "-70951.305"
+  },
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered with one moving actor, buildings, terrain, smoke and HUD.",
+    "second": "Drawn dagger and blue-gray hand, one actor and retained scene/HUD.",
+    "third": "Drawn dagger and hand, three visible actors and retained nearby buildings, terrain, smoke and HUD.",
+    "full_visual_parity": false
+  },
+  "nonempty_hand_records": 32,
+  "matching_color_and_depth_leaves": 7,
+  "scene_and_hands_passed": true,
+  "host_probe_pairs": 256,
+  "native_consumers_rebuilt": 1,
+  "native_consumers_retained": 31,
+  "native_files_audited": 1986,
+  "native_source_restored": 40,
+  "native_imports": 585,
+  "elapsed_seconds": 327.153,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "shared_runner_pid": 15300,
+  "shared_runner_terminal_exit": 0,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_release_notification_sent": true,
+  "mag_has_next_slot": true,
+  "performance_gain_claimed": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false,
+  "frame_rate_targets_proven": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "next_work": "Break renderingTraversals wall time into traversal, world/hand/UI draw submission and native present/waits. Preserve required animation and inspect geometry array/modified-count causes before optimizing uploads. Nearby residency and full scene coverage precede distant land."
+}

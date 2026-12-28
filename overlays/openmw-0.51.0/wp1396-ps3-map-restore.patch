@@ -1,0 +1,192 @@
+--- a/apps/openmw/mwgui/mapwindow.cpp
++++ b/apps/openmw/mwgui/mapwindow.cpp
+@@ -1,11 +1,4 @@
+ #include "mapwindow.hpp"
+-
+-#if defined(__PSL1GHT__)
+-#include <cstdint>
+-#include <cstdio>
+-
+-#include <ppu-lv2.h>
+-#endif
+ 
+ #include <osg/Texture2D>
+ 
+@@ -44,34 +37,7 @@
+ 
+ namespace
+ {
+-#if defined(__PSL1GHT__)
+-    struct Ps3GlobalMapMemoryInfo
+-    {
+-        std::uint32_t total;
+-        std::uint32_t available;
+-    };
+-
+-    s32 queryPs3GlobalMapMemory(Ps3GlobalMapMemoryInfo* info)
+-    {
+-        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
+-        return_to_user_prog(s32);
+-    }
+-
+-    bool shouldSkipPs3GlobalMapImageRestore(const ESM::GlobalMap& map)
+-    {
+-        constexpr std::uint32_t reserveBytes = 8u * 1024u * 1024u;
+-        Ps3GlobalMapMemoryInfo info {};
+-        const s32 result = queryPs3GlobalMapMemory(&info);
+-        const bool skip = result == 0 && info.available < reserveBytes;
+-        std::printf(
+-            "OPENMW_PS3_GLOBAL_MAP_RESTORE_POLICY schema=1 result=%d available=%u reserve=%u "
+-            "skip_image=%u compressed_bytes=%llu markers=%llu\n",
+-            static_cast<int>(result), info.available, reserveBytes, static_cast<unsigned>(skip),
+-            static_cast<unsigned long long>(map.mImageData.size()),
+-            static_cast<unsigned long long>(map.mMarkers.size()));
+-        return skip;
+-    }
+-#endif
++
+ 
+     constexpr int cellSize = Constants::CellSizeInUnits;
+     constexpr float speed = 1.08f; // the zoom speed, it should be greater than 1
+@@ -1420,12 +1386,9 @@
+             ESM::GlobalMap map;
+             map.load(reader);
+ 
+-#if defined(__PSL1GHT__)
+-            if (!shouldSkipPs3GlobalMapImageRestore(map))
+-                mGlobalMapRender->read(map);
+-#else
++            // A failed restore must abort the load, not silently erase the
++            // explored pixels when this game is next saved.
+             mGlobalMapRender->read(map);
+-#endif
+ 
+             for (const ESM::GlobalMap::CellId& cellId : map.mMarkers)
+             {
+--- a/apps/openmw/mwrender/globalmap.cpp
++++ b/apps/openmw/mwrender/globalmap.cpp
+@@ -9,6 +9,8 @@
+ #include <platform/ps3/osg/OsgRgbaImageCopy.hpp>
+ #include <platform/ps3/osg/OsgGlobalMapDeferred.hpp>
+ #include <platform/ps3/osg/OsgGlobalMapImageRevision.hpp>
++#include <platform/ps3/osg/OsgGlobalMapPng.hpp>
++#include <ppu-lv2.h>
+ #include <osg/NodeCallback>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <osg/Timer>
+@@ -42,6 +44,34 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    struct Ps3GlobalMapMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3GlobalMapMemory(Ps3GlobalMapMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    bool shouldRejectPs3GlobalMapDecode(const ESM::GlobalMap& map)
++    {
++        constexpr std::uint32_t reserveBytes = 8u * 1024u * 1024u;
++        Ps3GlobalMapMemoryInfo info {};
++        const s32 result = queryPs3GlobalMapMemory(&info);
++        const bool skip = result == 0 && info.available < reserveBytes;
++        std::printf(
++            "OPENMW_PS3_GLOBAL_MAP_RESTORE_POLICY schema=2 result=%d available=%u reserve=%u "
++            "reject_full_decode=%u compressed_bytes=%llu markers=%llu\n",
++            static_cast<int>(result), info.available, reserveBytes, static_cast<unsigned>(skip),
++            static_cast<unsigned long long>(map.mImageData.size()),
++            static_cast<unsigned long long>(map.mMarkers.size()));
++        return skip;
++    }
++#endif
+ 
+ #if defined(__PSL1GHT__)
+     class Ps3GlobalMapUpdate final : public osg::NodeCallback
+@@ -572,6 +602,13 @@
+ 
+         const ESM::GlobalMap::Bounds& bounds = map.mBounds;
+ 
++#if defined(__PSL1GHT__)
++        const auto cellsX = std::int64_t(bounds.mMaxX) - bounds.mMinX + 1;
++        const auto cellsY = std::int64_t(bounds.mMaxY) - bounds.mMinY + 1;
++        if (cellsX <= 0 || cellsY <= 0 || cellsX > std::numeric_limits<int>::max()
++            || cellsY > std::numeric_limits<int>::max())
++            throw std::runtime_error("invalid map bounds");
++#else
+         if (bounds.mMaxX - bounds.mMinX < 0)
+             return;
+         if (bounds.mMaxY - bounds.mMinY < 0)
+@@ -579,24 +616,66 @@
+ 
+         if (bounds.mMinX > bounds.mMaxX || bounds.mMinY > bounds.mMaxY)
+             throw std::runtime_error("invalid map bounds");
++#endif
+ 
+         if (map.mImageData.empty())
+             return;
++
++#if defined(__PSL1GHT__)
++        using OpenMWPS3::OSG::GlobalMapPngResult;
++        if (bounds.mMinX == mMinX && bounds.mMaxX == mMaxX
++            && bounds.mMinY == mMinY && bounds.mMaxY == mMaxY)
++        {
++            if (!mOverlayImage || !mOverlayTexture)
++                throw std::runtime_error("Saved map has no destination overlay");
++            OpenMWPS3::OSG::GlobalMapPngStats stats;
++            const auto decoded = OpenMWPS3::OSG::restoreGlobalMapPngInPlace(map.mImageData, *mOverlayImage, &stats);
++            std::printf("OPENMW_PS3_GLOBAL_MAP_RESTORE schema=2 mode=inplace result=%u "
++                "workspace_bytes=%llu arena_peak=%llu complete_decodes=%u interlace_passes=%u "
++                "width=%d height=%d compressed_bytes=%llu\n", static_cast<unsigned>(decoded),
++                static_cast<unsigned long long>(stats.workspaceBytes),
++                static_cast<unsigned long long>(stats.arenaHighWater), stats.completedDecodes, stats.interlacePasses,
++                mOverlayImage->s(), mOverlayImage->t(), static_cast<unsigned long long>(map.mImageData.size()));
++            if (decoded == GlobalMapPngResult::Restored)
++            {
++                mOverlayTexture->setUnRefImageDataAfterApply(false);
++                if (mOverlayTexture->getImage() != mOverlayImage.get())
++                    mOverlayTexture->setImage(mOverlayImage);
++                mOverlayTexture->setTextureSize(mOverlayImage->s(), mOverlayImage->t());
++                return;
++            }
++            if (decoded != GlobalMapPngResult::DifferentSize)
++                throw std::runtime_error("Could not restore saved map image");
++        }
++        // Changed content bounds/resolution retains the existing resampling
++        // path. Refuse the load if its full decoded image cannot be admitted;
++        // returning successfully here would replace explored pixels with blank.
++        if (shouldRejectPs3GlobalMapDecode(map))
++            throw std::runtime_error("Not enough memory to restore changed map bounds or resolution");
++#endif
+ 
+         Files::IMemStream istream(map.mImageData.data(), map.mImageData.size());
+ 
+         osgDB::ReaderWriter* readerwriter = osgDB::Registry::instance()->getReaderWriterForExtension("png");
+         if (!readerwriter)
+         {
++#if defined(__PSL1GHT__)
++            throw std::runtime_error("Can't read map overlay: no png readerwriter found");
++#else
+             Log(Debug::Error) << "Error: Can't read map overlay: no png readerwriter found";
+             return;
++#endif
+         }
+ 
+         osgDB::ReaderWriter::ReadResult result = readerwriter->readImage(istream);
+         if (!result.success())
+         {
++#if defined(__PSL1GHT__)
++            throw std::runtime_error("Can't read map overlay: " + result.message());
++#else
+             Log(Debug::Error) << "Error: Can't read map overlay: " << result.message() << " code " << result.status();
+             return;
++#endif
+         }
+ 
+         osg::ref_ptr<osg::Image> image = result.getImage();

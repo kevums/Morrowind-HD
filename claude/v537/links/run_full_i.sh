@@ -1,0 +1,6 @@
+# full537i = full537h, linked again after claude/v537/opd/compact.py learned the four-instruction form of a far jump: the plain twin
+# full537g has its table of far jumps more than 32 KB from the TOC pointer. The proof needs a link made with the same tool.
+cd "/mnt/h/OpenMW PS3" && L=claude/v536/logs
+U="animation:claude-anim-v536-b game:claude-functions-v537-b game:claude-helm-v536-a game:claude-wand-manager-v537-a game:claude-npcanim-v536-a game:claude-registry-v536-a game:claude-vfs-read-v536-b game:claude-openal-v536-a game:claude-hidden-list-v536-a game:claude-windows-v537-c renderer:claude-vector-fields-v536-a renderer:claude-lua-ui-v536-a renderer:claude-ui-buffers-v536-a renderer:claude-ui-bridge-v536-a scene:claude-scene-v537-b renderer:claude-pose-skin-v536-b renderer:claude-pose-sink-v537-a renderer:claude-nif-keys-v536-a renderer:claude-nif-reader-v536-a renderer:claude-shader-sink-v537-a game:claude-local-map-v537-c renderer:claude-file-index-v537-a backend:splitscreen-backend-537-queue-a move:claude-wand-runtime-v537-a"
+python3 -B claude/v537/opd/link_opd.py full537i full537g $U > $L/link-full537i.log 2>&1; b=$?
+tail -n 13 $L/link-full537i.log | cut -c1-400; echo "full537i rc=$b"; [ $b = 0 ] && touch $L/full537i.ok; exit $b

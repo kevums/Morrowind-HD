@@ -1,0 +1,84 @@
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -15,12 +15,15 @@ namespace Files
+ #if defined(__PSL1GHT__)
+     namespace
+     {
++        constexpr std::size_t sPs3DefaultStreamBufferBytes = 8192;
++        constexpr std::size_t sPs3SmallDdsStreamBufferBytes = 16384;
+         std::atomic<std::uint32_t> sPs3SharedReaderOpens{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderCalls{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderSeeks{ 0 };
+         std::atomic<std::uint64_t> sPs3SharedReaderBytes{ 0 };
+         std::atomic<std::uint32_t> sPs3DdsStreamIds{ 0 };
+         std::atomic<std::uint32_t> sPs3DdsLogicalOperations{ 0 };
++        std::atomic<bool> sPs3SmallDdsStreamBufferReported{ false };
+     }
+ 
+     SharedFileReader::SharedFileReader(std::filesystem::path path)
+@@ -139,12 +142,25 @@ namespace Files
+         if (mPs3Route == 1u)
+         {
+             mPs3StreamId = ++sPs3DdsStreamIds;
++            const std::size_t bufferBytes = mSize <= sPs3SmallDdsStreamBufferBytes
++                ? sPs3SmallDdsStreamBufferBytes
++                : sPs3DefaultStreamBufferBytes;
++            if (!sPs3SmallDdsStreamBufferReported.exchange(true))
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1266_SMALL_DDS_STREAM_BUFFER schema=1 limit_bytes=%u "
++                    "buffer_bytes=%u fallback_bytes=%u\n",
++                    static_cast<unsigned>(sPs3SmallDdsStreamBufferBytes),
++                    static_cast<unsigned>(sPs3SmallDdsStreamBufferBytes),
++                    static_cast<unsigned>(sPs3DefaultStreamBufferBytes));
++            }
+             if (mPs3StreamId <= 256u)
+             {
+                 std::printf(
+                     "OPENMW_PS3_WP1265_DDS_STREAM schema=1 stream=%u origin=%llu length=%u buffer_bytes=%u\n",
+                     mPs3StreamId, static_cast<unsigned long long>(mOrigin), static_cast<unsigned>(mSize),
+-                    static_cast<unsigned>(sizeof(mBuffer)));
++                    static_cast<unsigned>(bufferBytes));
+             }
+         }
+         setg(nullptr, nullptr, nullptr);
+@@ -158,7 +174,10 @@ namespace Files
+         {
+ #if defined(__PSL1GHT__)
+             const std::size_t end = mOrigin + mSize;
+-            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
++            const std::size_t bufferBytes = mPs3Route == 1u && mSize <= sPs3SmallDdsStreamBufferBytes
++                ? sPs3SmallDdsStreamBufferBytes
++                : sPs3DefaultStreamBufferBytes;
++            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, bufferBytes) : 0;
+             const std::size_t got = mSharedFile != nullptr
+                 ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u, mPs3StreamId)
+                 : File::read(mFile, mBuffer, toRead);
+@@ -205,7 +224,10 @@ namespace Files
+                 break;
+ 
+             const std::streamsize requested = count - copied;
+-            if (requested < static_cast<std::streamsize>(sizeof(mBuffer)))
++            const std::size_t bufferBytes = mPs3Route == 1u && mSize <= sPs3SmallDdsStreamBufferBytes
++                ? sPs3SmallDdsStreamBufferBytes
++                : sPs3DefaultStreamBufferBytes;
++            if (requested < static_cast<std::streamsize>(bufferBytes))
+             {
+                 if (traits_type::eq_int_type(underflow(), traits_type::eof()))
+                     break;
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -65,7 +65,11 @@ namespace Files
+         unsigned mPs3StreamOperation = 0;
+ #endif
+         Platform::File::ScopedHandle mFile;
++#if defined(__PSL1GHT__)
++        char mBuffer[16384]{ 0 };
++#else
+         char mBuffer[8192]{ 0 };
++#endif
+     };
+ }
+ 

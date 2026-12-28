@@ -1,0 +1,80 @@
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -74,7 +74,7 @@
+ 
+ namespace
+ {
+-#if defined(__PSL1GHT__)
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+     struct Ps3AnimSourceMemoryInfo
+     {
+         std::uint32_t total;
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -66,7 +66,7 @@
+ 
+ namespace
+ {
+-#if defined(__PSL1GHT__)
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+     struct Ps3NpcRebuildMemoryInfo
+     {
+         std::uint32_t total;
+@@ -103,7 +103,19 @@
+         Ps3NpcRebuildTelemetryScope(const Ps3NpcRebuildTelemetryScope&) = delete;
+         Ps3NpcRebuildTelemetryScope& operator=(const Ps3NpcRebuildTelemetryScope&) = delete;
+     };
+ #else
++    bool sPs3NpcRebuildTelemetryActive = false;
++
+     void reportPs3NpcRebuildMemory(const char*) {}
++
++    class Ps3NpcRebuildTelemetryScope
++    {
++    public:
++        Ps3NpcRebuildTelemetryScope() { sPs3NpcRebuildTelemetryActive = true; }
++        ~Ps3NpcRebuildTelemetryScope() { sPs3NpcRebuildTelemetryActive = false; }
++
++        Ps3NpcRebuildTelemetryScope(const Ps3NpcRebuildTelemetryScope&) = delete;
++        Ps3NpcRebuildTelemetryScope& operator=(const Ps3NpcRebuildTelemetryScope&) = delete;
++    };
+ #endif
+ 
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -33,7 +33,7 @@ namespace Nif
+ {
+     namespace
+     {
+-#if defined(__PSL1GHT__)
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+         struct Ps3NifParseMemoryInfo
+         {
+             std::uint32_t total;
+diff --git a/components/nif/nifkey.hpp b/components/nif/nifkey.hpp
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -78,7 +78,7 @@ namespace Nif
+         {
+             assert(nif);
+ 
+-#if defined(__PSL1GHT__)
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+             const auto reportPs3KeyMapMemory = [&](const char* stage, std::uint32_t count) {
+                 if (ps3TelemetryMap == nullptr)
+                     return;
+diff --git a/components/resource/keyframemanager.cpp b/components/resource/keyframemanager.cpp
+--- a/components/resource/keyframemanager.cpp
++++ b/components/resource/keyframemanager.cpp
+@@ -33,7 +33,7 @@ namespace Resource
+ {
+     namespace
+     {
+-#if defined(__PSL1GHT__)
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+         struct Ps3KeyframeMemoryInfo
+         {
+             std::uint32_t total;

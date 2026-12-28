@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1267-FUSED-DDS-PAYLOAD-READ",
+  "decision": "rejected",
+  "status": "performance_gate_failed_after_three_runs",
+  "source_checkpoint": "77dd7a9",
+  "scope": "Combine the PS3 DDS base-level and mip-chain reads into one exact constrained-stream request while preserving the original truncated-mipmap fallback and leaving non-PS3 behavior unchanged.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_candidate_created": false,
+  "candidate_accepted": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "archive_reader_behavior_changed": false,
+  "dds_decoder_read_schedule_changed": true,
+  "dds_decoder_output_contract_changed": false,
+  "control_work_package": "WP-1266-SMALL-DDS-16K-STREAM-BUFFER",
+  "runtime_evidence": [
+    "reports/runtime/wp1267-fused-dds-payload-read-rpcs3-0001",
+    "reports/runtime/wp1267-fused-dds-payload-read-rpcs3-0002",
+    "reports/runtime/wp1267-fused-dds-payload-read-rpcs3-0003"
+  ],
+  "implementation": {
+    "platform_scope": "__PSL1GHT__ only",
+    "payload_request": "one read of sizeWithMipmaps instead of separate base-level and mip-chain reads",
+    "base_failure_contract": "a short read below the complete base level rejects the image",
+    "mipmap_failure_contract": "a short read after the complete base level retains the base level and drops mip offsets",
+    "additional_payload_allocation": false,
+    "archive_bytes_changed": false,
+    "distance_or_object_budget_changed": false,
+    "water_or_stereo_policy_changed": false
+  },
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "stable_stream_prefix": 177,
+    "unstable_boundary_note": "Stream 178 selects one of two repeated 4224-byte DDS entries even among WP1266 control runs; the deterministic identity gate therefore ends at stream 177.",
+    "control_prefix_calls": 219,
+    "candidate_prefix_calls": 199,
+    "prefix_call_reduction": 20,
+    "prefix_call_reduction_percent": 9.13,
+    "control_prefix_bytes": 1591136,
+    "candidate_prefix_bytes": 1591136,
+    "prefix_byte_change": 0,
+    "fused_payload_markers_per_run": 42,
+    "fused_payload_bytes_per_run": 928800,
+    "distant_instances_per_run": 108,
+    "memory_floor_bytes": 12582912
+  },
+  "control_runs": [
+    {
+      "evidence_run": 1,
+      "prefix_read_us": 32360,
+      "prefix_total_us": 36660,
+      "dds_payload_us": 20253,
+      "dds_total_us": 34113,
+      "image_decode_us": 37301,
+      "minimum_available_bytes": 18128896
+    },
+    {
+      "evidence_run": 2,
+      "prefix_read_us": 32967,
+      "prefix_total_us": 37415,
+      "dds_payload_us": 17403,
+      "dds_total_us": 32342,
+      "image_decode_us": 35746,
+      "minimum_available_bytes": 18128896
+    },
+    {
+      "evidence_run": 3,
+      "prefix_read_us": 34585,
+      "prefix_total_us": 38795,
+      "dds_payload_us": 17609,
+      "dds_total_us": 31250,
+      "image_decode_us": 34488,
+      "minimum_available_bytes": 16687104
+    }
+  ],
+  "candidate_runs": [
+    {
+      "evidence_run": 1,
+      "prefix_calls": 199,
+      "prefix_bytes": 1591136,
+      "prefix_read_us": 33401,
+      "prefix_total_us": 37462,
+      "dds_payload_us": 17772,
+      "dds_total_us": 33202,
+      "image_decode_us": 36625,
+      "minimum_available_bytes": 17735680,
+      "fused_payload_markers": 42,
+      "fused_payload_bytes": 928800,
+      "correctness_passed": true
+    },
+    {
+      "evidence_run": 2,
+      "prefix_calls": 199,
+      "prefix_bytes": 1591136,
+      "prefix_read_us": 42969,
+      "prefix_total_us": 48339,
+      "dds_payload_us": 22693,
+      "dds_total_us": 40825,
+      "image_decode_us": 44340,
+      "minimum_available_bytes": 13410304,
+      "fused_payload_markers": 42,
+      "fused_payload_bytes": 928800,
+      "correctness_passed": true
+    },
+    {
+      "evidence_run": 3,
+      "prefix_calls": 199,
+      "prefix_bytes": 1591136,
+      "prefix_read_us": 41987,
+      "prefix_total_us": 47044,
+      "dds_payload_us": 25155,
+      "dds_total_us": 41478,
+      "image_decode_us": 45127,
+      "minimum_available_bytes": 17997824,
+      "fused_payload_markers": 42,
+      "fused_payload_bytes": 928800,
+      "correctness_passed": true
+    }
+  ],
+  "median_comparison": {
+    "prefix_read_us": { "control": 32967, "candidate": 41987, "candidate_increase_percent": 27.36 },
+    "prefix_total_us": { "control": 37415, "candidate": 47044, "candidate_increase_percent": 25.74 },
+    "dds_payload_us": { "control": 17609, "candidate": 22693, "candidate_increase_percent": 28.87 },
+    "dds_total_us": { "control": 32342, "candidate": 40825, "candidate_increase_percent": 26.23 },
+    "image_decode_us": { "control": 35746, "candidate": 44340, "candidate_increase_percent": 24.04 }
+  },
+  "size_bucket_finding": {
+    "small_entries": "Entries at or below 16 KiB are already fully buffered by WP1266, so fusing only removes a logical stream call and does not reduce archive I/O.",
+    "21824_byte_payload_median_us": { "control": 1743, "candidate": 2212 },
+    "43680_byte_payload_median_us": { "control": 7127, "candidate": 7204 },
+    "349504_byte_payload_median_us": { "control": 6171, "candidate": 7250 },
+    "interpretation": "Replacing two medium archive reads with one larger request reduces call count but lowers effective PS3 file-read throughput, especially for the largest DDS payload. Archive-call count is not a valid optimization proxy without preserving favorable request sizes."
+  },
+  "correctness": {
+    "runs_passed": 3,
+    "runs_required": 3,
+    "fatal_lines_each_run": 0,
+    "same_177_stream_identity_each_run": true,
+    "exact_archive_bytes_each_run": true,
+    "fused_payload_complete_each_run": true,
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "dds_formats": { "DXT1": 37, "DXT3": 5 },
+    "nif_accounting": true,
+    "memory_floor_passed": true
+  },
+  "decision_basis": [
+    "All three runs preserved exact DDS payload accounting, archive bytes, deterministic stream identities through stream 177, 108 distant instances, water, stereo, cursor, save-read, NIF, memory, and fatal-line gates.",
+    "The candidate removed 20 of 219 same-prefix archive reads, or 9.13 percent, without byte amplification.",
+    "Despite fewer calls, median same-prefix time increased 25.74 percent, median DDS payload time increased 28.87 percent, median DDS total time increased 26.23 percent, and median enclosing image-decode time increased 24.04 percent.",
+    "The per-size evidence shows that larger combined reads have worse effective throughput than the established split request pattern on this PS3 file path.",
+    "The candidate is rejected strictly for replicated performance regression. No stripped production candidate and no installable hardware package were created."
+  ],
+  "native_artifacts": {
+    "raw_elf_sha256": "855cb120abf496185a665ef61b08ff82a8238e4233a4e524fe26df5824e673b3",
+    "linked_elf_sha256": "5cd4ff97f8a83b38578989142dfe2660fcaff5c5108ff9310f2444dfe2337805",
+    "eboot_sha256": "ad57ecf0e2965606d5ed515202576656be14cbd44467fc0657c5edca9c11d321",
+    "osg_archive_sha256": "6d55251a540d6454f6f43e2bfeacb7e022e7e81f4f5e025db7fa72a880228a3d",
+    "payload_manifest_sha256": "25173837cc81fe1813e148852abc1a1e21840b41045cc4863b5a77e883841e4a",
+    "opd_size_hex": "280ff8",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "evidence_sha256": {
+    "run1_tty": "4cba4d63e5b491bb964c9b45cb527d2ebae887659b6eadfe1ac61619b085398f",
+    "run1_result": "90f4a6a93520c1e9651c99da7666454b3e70bad441df5902b1837f37f526e906",
+    "run2_tty": "c663528ee50ef1e77aff5a1134707240d8abc445aee1bff98fd211d0af75dba8",
+    "run2_result": "f9422b2c760eb1a5d04ef6a10ce2ad566c533ec1dd6c38b095c1966d5b15f204",
+    "run3_tty": "d8b6f4699b706874ef08bdf6417526016168ed9c3452c50b5153e0d67227db52",
+    "run3_result": "99476ad055a21c48297b862a9134dad861fffb45e63dc84b4440436c7c45731f"
+  },
+  "passed_correctness": true,
+  "passed_performance": false,
+  "next_step": "Retain WP1266's separate base-level and mip-chain reads. Use the existing shared-read evidence to characterize request-size and alignment throughput before testing any new large-DDS policy; do not optimize solely for fewer file calls."
+}

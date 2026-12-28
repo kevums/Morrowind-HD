@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1017",
+  "date": "2026-08-25",
+  "title": "Passive ordinary repaired cloud contribution",
+  "status": "accepted_rpcs3_ordinary_cloud_contribution_proved_visual_contrast_contract_open",
+  "source_checkpoint": "dee5e49+WP1017",
+  "verification": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001/cloud-passive-contribution-verification.json",
+  "verification_sha256": "48c3035a76936002eb022c00a8166b64422ee83909285c54baf25b34efe254b3",
+  "decision": "docs/adr/0196-prove-ordinary-repaired-cloud-framebuffer-contribution.md",
+  "objective": "Prove the isolated framebuffer contribution of one ordinary repaired cloud draw without changing render state or issuing a duplicate draw.",
+  "passive_boundary": {
+    "sentinel": "USRDIR/openmw/wp1017-cloud-passive-contribution.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1017_cloud_passive_contribution.txt",
+    "release_default": false,
+    "ordinary_production_draw": true,
+    "render_state_changed": false,
+    "duplicate_draw": false,
+    "captures": ["immediately before draw", "immediately after draw"],
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "14/14 passed",
+    "focused_python_tests": "90/90 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1017-cloud-passive-contribution-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "c7feb1ab69822f6fd143a390536c7cae7f1412543b8f802f1256f85282caa86f",
+    "eboot_bytes": 18736080,
+    "eboot_sha256": "8d47765a265b24b2101d4ce96dc6ae3bd7107330de26400fdbe21b47f6633519",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1017-owned-goty-cloud-passive-contribution-rpcs3-v1",
+    "result_sha256": "bb80668b6adc5334dbba0df455cce4ff560937925a1bf79eec7a0a37c0453a9d",
+    "payload_manifest_sha256": "43885f5c588668f8ba34b0045282a4d49c934293548a4df901f627af195ddb8c",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "state_changing_cloud_diagnostics_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1017-cloud-passive-contribution-rpcs3-0001",
+    "elapsed_seconds": 364.917,
+    "result_sha256": "c5643eb95414dd39a213c5cd921146434ff5ce3ea31919faa477d4287b28bbe3",
+    "tty_sha256": "165fdc830454729073b99629406ca948ba22dec0a87394eefffc6134b7c14fd4",
+    "door_frame_sha256": "31a71b39440190bbbd02381bca31fae31290ea16007edb998f2f51fc45fb17b4",
+    "marker_sha256": "4326cafb4aa035c7bc18a50b2834ea7bfa875e8d8b035b9b06ed90484bd5d40e",
+    "pre_ppm_sha256": "ad24d0f5b9563de4f82102bbd403337f0fc0e88d46dceacf0e5b5a5c15166b2b",
+    "post_ppm_sha256": "07298ca10ca190f894cabfee9ccb0a1d60842263102b18031368759e486503f9",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "ordinary_cloud_draw": {
+    "geometry_handle": 65656,
+    "texture_handle": 65630,
+    "vertices": 65,
+    "indices": 336,
+    "depth": "enabled LEQUAL, writes disabled",
+    "cull": "back",
+    "scissor": "source",
+    "fragment_program": "production sky",
+    "texture_binding": "source",
+    "blend": "source alpha, one minus source alpha"
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "changed_pixels": 5346,
+    "changed_fraction": 0.00580078125,
+    "difference_bounds": [0, 0, 1279, 46],
+    "maximum_channel_delta": 1,
+    "mean_absolute_channel_delta": 0.0038671875,
+    "unique_post_colors": 47,
+    "unique_deltas": 1,
+    "exact_delta": [0, -1, -1],
+    "exact_delta_pixels": 5346,
+    "matches_wp1015_repair_ab_exactly": true
+  },
+  "finding": {
+    "ordinary_cloud_framebuffer_contribution_proved": true,
+    "production_repair_effect_reproduced_without_state_diagnostic": true,
+    "visual_cloud_correctness_proved": false,
+    "remaining_boundary": "explain and validate the one-level cloud contrast from texture alpha, sky opacity, vertex alpha, and shader blend inputs"
+  },
+  "claims": {
+    "ordinary_cloud_framebuffer_contribution": true,
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1018",
+    "objective": "Audit the bound cloud texture alpha, sky opacity, vertex alpha, material emission, and shader blend equation against the observed one-level contribution.",
+    "behavior_change": "none; static and existing-evidence contract audit first",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1017_hardware_package_created": false,
+    "wp1017_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

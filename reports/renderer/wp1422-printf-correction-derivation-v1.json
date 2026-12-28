@@ -1,0 +1,215 @@
+{
+  "work_package": "WP-1422",
+  "reason": "PS3 printf rejects %zu; use supported %llu with matching casts",
+  "derivations": [
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_save_preview_budget_wp1422.py",
+      "source_sha256": "1255d738e919b08b3baff53c4ca97bbe45a7deace55cd1211809cd27459a1a9e",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_save_preview_budget_v3_wp1422.py",
+      "output_sha256": "93227c5a66de9c785729c15165fdc6271b1ba408e1e8e393e26e88993a4e8551",
+      "changes": [
+        {
+          "old": "wp1422-save-preview-budget-source-v2",
+          "new": "wp1422-save-preview-budget-source-v3",
+          "count": 1
+        },
+        {
+          "old": "workspace=%zu arena_peak=%zu ",
+          "new": "workspace=%llu arena_peak=%llu ",
+          "count": 1
+        },
+        {
+          "old": "decodeStats.workspaceBytes,\n            decodeStats.arenaHighWater,",
+          "new": "static_cast<unsigned long long>(decodeStats.workspaceBytes),\n            static_cast<unsigned long long>(decodeStats.arenaHighWater),",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_save_preview_budget_wp1422.py",
+      "source_sha256": "3dee3bb957e9008d86ca920e7a6256534d2e30475665851ff7baac0341494c2c",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_save_preview_budget_v3_wp1422.py",
+      "output_sha256": "d45c5a74869579506e18b5a4cfe8a48c8684e8ff586efb869b7af27af3b32375",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "default=1)",
+          "new": "default=3)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_save_preview_budget_edges_wp1422.py",
+      "source_sha256": "7f096fcc93722638ac6b4f1034e8dbe611ac1cf976a19a94485ca27a670d6b32",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_save_preview_budget_edges_v3_wp1422.py",
+      "output_sha256": "a62f88cdeed043cc157802789c3d5f9724e4b81e7f8e7480fdbd65bd1f6c0f00",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-host-v2",
+          "new": "wp1422-save-preview-budget-host-v3",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-edges-v2",
+          "new": "wp1422-save-preview-budget-edges-v3",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_save_preview_budget_wp1422.py",
+      "source_sha256": "bd4b6fa14c0ce913ea563d03a6ed071feca84785b4a06d717e7f215a6ed713c7",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_save_preview_budget_v2_wp1422.py",
+      "output_sha256": "2469698412152ae44c86b21343903abbdc26d4f95e1b97c9180d76709294bf0c",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-host-v2",
+          "new": "wp1422-save-preview-budget-host-v3",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-native-objects-v1",
+          "new": "wp1422-save-preview-budget-native-objects-v2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/audit_save_preview_budget_wp1422.py",
+      "source_sha256": "1ed2087f7ebf16048d9d388e241645ef66cd7fd030445c7d864d8e56150899d9",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/audit_save_preview_budget_v2_wp1422.py",
+      "output_sha256": "7dc96851b2255aab9244f7967b418dff88e41851b1db9fec76d9629d48db8b24",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "from compile_save_preview_budget_wp1422 import",
+          "new": "from compile_save_preview_budget_v2_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-edges-v2",
+          "new": "wp1422-save-preview-budget-edges-v3",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-object-audit-v1",
+          "new": "wp1422-save-preview-budget-object-audit-v2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_save_preview_budget_wp1422.py",
+      "source_sha256": "f53b5fc04ed885e41bed6424ae0e88fa2a370ab3c40af5c922152e2438967708",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_save_preview_budget_v2_wp1422.py",
+      "output_sha256": "e827037e803e7e2250c32b47a5bce2cf7883e57b48e368bfa7f87a21ce9b48ff",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-nativepack-v1",
+          "new": "wp1422-save-preview-budget-nativepack-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-link-v1",
+          "new": "wp1422-save-preview-budget-link-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-native-objects-v1",
+          "new": "wp1422-save-preview-budget-native-objects-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-object-audit-v1",
+          "new": "wp1422-save-preview-budget-object-audit-v2",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1422-v1-raw.elf",
+          "new": "openmw-wp1422-v2-raw.elf",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-save-preview-budget-wp1422.sh",
+      "source_sha256": "178aa50cab0cbb937ecd5554bc4bae58b8a95cceada1d86251da762641463eb7",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-save-preview-budget-v2-wp1422.sh",
+      "output_sha256": "4c8d725e893a80fececc556ecc62a2838c9b1ceeaac0c25c527fb856c572107d",
+      "changes": [
+        {
+          "old": "build_save_preview_budget_wp1422",
+          "new": "build_save_preview_budget_v2_wp1422",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-nativepack-v1",
+          "new": "wp1422-save-preview-budget-nativepack-v2",
+          "count": 3
+        },
+        {
+          "old": "openmw-wp1422-v1-raw.elf",
+          "new": "openmw-wp1422-v2-raw.elf",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_save_preview_budget_native_wp1422.py",
+      "source_sha256": "435582c47bd31a2560c3ab2f9f4cdf309e001ed417c2f606a83b7a55e624b183",
+      "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_save_preview_budget_native_v2_wp1422.py",
+      "output_sha256": "93adc92b82260c3875bd09bf9198eb4ec6ec63c16da4b861c14ae2a8ebad00cf",
+      "changes": [
+        {
+          "old": "from prepare_save_preview_budget_wp1422 import",
+          "new": "from prepare_save_preview_budget_v3_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "from build_save_preview_budget_wp1422 import",
+          "new": "from build_save_preview_budget_v2_wp1422 import",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1422-v1-",
+          "new": "openmw-wp1422-v2-",
+          "count": 2
+        },
+        {
+          "old": "wp1422-save-preview-budget-link-audit-v1",
+          "new": "wp1422-save-preview-budget-link-audit-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1422-save-preview-budget-isolated-nativepack-v1",
+          "new": "wp1422-save-preview-budget-isolated-nativepack-v2",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

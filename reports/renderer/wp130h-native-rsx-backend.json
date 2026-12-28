@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130H",
+  "status": "rpcs3_native_backend_complete",
+  "contract": {
+    "programs": ["world_lit"],
+    "geometry_slots": 512,
+    "texture_slots": 256,
+    "frame_texture_slots": 8,
+    "geometry_budget_bytes": 67108864,
+    "texture_budget_bytes": 67108864,
+    "retirement_epochs": 3,
+    "generation_checked_handles": true,
+    "out_of_range_indices_rejected": true
+  },
+  "probe": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "geometry_uploads": 1,
+    "texture_uploads": 1,
+    "frame_texture_registrations": 3,
+    "frame_texture_lookups": 4,
+    "frame_texture_hits": 3,
+    "frame_texture_misses": 1,
+    "draws_submitted": 1,
+    "draws_rejected": 2,
+    "valid_draw_submitted": true,
+    "unknown_program_rejected": true,
+    "stale_handles_rejected": true,
+    "image_verified": true,
+    "clear_pixel": "0x102040ff",
+    "center_pixel": "0x1020e040"
+  },
+  "retirement": {
+    "resources_queued": 2,
+    "fences": 2,
+    "resources_reclaimed": 2,
+    "forced_stalls": 0,
+    "geometry_bytes_before_reclaim": 162,
+    "texture_bytes_before_reclaim": 64,
+    "geometry_bytes_after_reclaim": 0,
+    "texture_bytes_after_reclaim": 0
+  },
+  "runtime": {
+    "emulator": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha",
+    "firmware": "4.93",
+    "probe_schema": 9,
+    "guest_failures": 0,
+    "evidence_directory": "reports/runtime/wp130h-rpcs3-20260814-003253",
+    "tty_sha256": "094f98fa1e2813e7eeecd98193a501e88b8a09d7c4783e13f5add055d2f66d00",
+    "rpcs3_log_sha256": "3d77cf73ac94446bc2f904665584e54d694d7fa1ad0a489aefd1d9d74120ffcf"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.11",
+    "raw_elf_sha256": "c3ea4d886069e199f2e2ae5e6a2e9260116283820e42fbfd866f4f662a0956ce",
+    "sprxlinked_elf_sha256": "11ceea6f22699f643d37e27385aa775b062958236abf5bf4724c8795431b4514",
+    "eboot_sha256": "dbc0d7319e64945bbad78a7c613e92caa3e67027617bed20b8312be41d75e506",
+    "package_sha256": "7eccd6434a46fecbc5a02a805f9cbae919216ed9bbdf3b29520b558c15447c44",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"]
+  },
+  "evidence_boundary": {
+    "synthetic_triangle_only": true,
+    "live_721_packet_replay": false,
+    "distinct_shadow_cascades": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  }
+}

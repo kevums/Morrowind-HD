@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "base_requirements": "OpenMW_PS3_Requirements_v0.2.json",
+  "updated_on": "2026-08-14",
+  "source": "user_goal_update",
+  "changes": [
+    {
+      "id": "REQ-STEREO-DEPTH-SCALER",
+      "operation": "add_required_control",
+      "target": "stereo.comfort_controls",
+      "value": "stereo_depth_scale",
+      "required_for_profile": "720p_framepacked_3d30",
+      "description": "Expose a user-adjustable stereo depth/intensity scaler for native 1280x720-per-eye frame-packed output.",
+      "acceptance": [
+        "control_is_available_in_the_video_settings_UI",
+        "control_updates_stereo_depth_without_changing_simulation_or_head_tracking",
+        "safe_range_default_and_parallax_clamp_are_fixed_by_WP_400_hardware_validation",
+        "maximum_dual_Move_plus_framepacked_profile_remains_at_or_above_30_stereo_pairs_per_second"
+      ]
+    },
+    {
+      "id": "REQ-OPTIONAL-VIDEO-FILTERS",
+      "operation": "add_optional_feature",
+      "target": "video.post_processing_filters",
+      "value": ["crt", "scanlines", "related_low_cost_filters"],
+      "required_for_profile": "all_display_profiles_when_enabled",
+      "description": "Provide optional CRT, scanline, and related presentation filters without changing the game simulation or stereo geometry.",
+      "acceptance": [
+        "filters_are_disabled_by_default_and_selectable_in_video_settings",
+        "off_path_submits_no_filter_draw_or_intermediate_copy",
+        "enabled_filters_preserve_fixed_UI_legibility_and_safe_area",
+        "framepacked_mode_filters_each_eye_without_sampling_the_30_row_gap",
+        "maximum_dual_Move_plus_framepacked_profile_remains_at_or_above_30_stereo_pairs_per_second",
+        "filter_cost_is_measured_per_supported_video_profile_before_release"
+      ]
+    }
+  ]
+}

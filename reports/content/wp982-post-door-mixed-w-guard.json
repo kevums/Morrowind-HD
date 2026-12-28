@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-982",
+  "date": "2026-08-25",
+  "title": "Causally test post-door mixed-W perspective WorldLit geometry",
+  "status": "accepted_rpcs3_causal_contributor_not_root_cause_release_guard_rejected",
+  "source_checkpoint": "8c2a774+WP982",
+  "accepted_evidence": "reports/runtime/wp982-post-door-mixed-w-guard-rpcs3-0005",
+  "baseline_evidence": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0002",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4)",
+    "diagnostic_sentinel": "wp982-post-door-mixed-w-guard.enabled",
+    "release_default": false,
+    "selection": "post-door perspective ordinary WorldLit identities whose first referenced clip-W census contains both positive and negative W",
+    "retained": [
+      "all seven initial-cabin perspective WorldLit identities",
+      "every first candidate observation",
+      "all same-side post-door perspective WorldLit identities",
+      "all terrain and environment routes"
+    ],
+    "suppression_point": "before native backend submission",
+    "hardware_target": false
+  },
+  "implementation": {
+    "unique_key": "phase_mesh_primitive",
+    "unique_record_limit": 256,
+    "phase_boundary": "first new mesh and primitive identity after seven cabin identities",
+    "arm_rule": "sixteenth unique post-door mixed-W candidate learned",
+    "readback_rule": "WP961 post-door readback waits for the WP982 armed marker, which is emitted only after at least one real suppression",
+    "diagnostic_submissions": 0,
+    "candidate_repeats_suppressed": true,
+    "unseen_identities_after_arm_retained": true,
+    "production_guard_adopted": false
+  },
+  "native_package": {
+    "version": 5,
+    "eboot_sha256": "339001704676bca56980fa4774ebe596f020ffd4a9a851603bd3b90aba4f81c3",
+    "linked_elf_sha256": "f6133d212cb6c100c4248f2ce1fddce5830cc8644b127342ebc4d3786da9c8d2",
+    "payload_manifest_sha256": "d6a22a730432f0f0e40f3f85d8ecef66988751d60596fa9290f12201e019c9e5",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "owner_content_linked_not_copied": true,
+    "distributable": false
+  },
+  "accepted_runtime": {
+    "unique_records": 61,
+    "initial_cabin_records": 7,
+    "post_door_exterior_records": 54,
+    "unique_candidates": 16,
+    "arm_unique_ordinal": 30,
+    "arm_exterior_ordinal": 23,
+    "suppressed_repeat_submissions_before_marker": 11,
+    "retained_perspective_worldlit_submissions_before_marker": 18633,
+    "terrain_base_submissions_before_marker": 2987,
+    "terrain_blend_submissions_before_marker": 66,
+    "post_transition_frame_world_draws": 18,
+    "candidate_shape_signature_matches_wp981": true,
+    "exact_candidate_w_count_signatures_matching_wp981": 15,
+    "w_count_timing_drift": {
+      "shape": "vertices=227 first=0 count=1206 indexed=1 projection_hash=11a107ac15cb05cb",
+      "wp981": "positive=734 negative=472 near_zero=0",
+      "wp982": "positive=722 negative=484 near_zero=0",
+      "classification_remains_mixed": true
+    },
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "door_readback_captured_after_arm": true
+  },
+  "frame_ab": {
+    "baseline_sha256": "b45b350b02bf3a6e9e89fe80c2c617ad0a299a0c140ad1d3aba977d9f73553a4",
+    "guard_sha256": "808022387378952404d7b8ef4b14d4f52528d4e0458d4d2058ccbd512e25e163",
+    "different_pixels": 327880,
+    "different_world_pixels": 286588,
+    "max_channel_delta": 245,
+    "baseline_dark_pixels": 659072,
+    "guard_dark_pixels": 596504,
+    "dark_mask_changed_pixels": 63612,
+    "manual_visual_finding": "The long detached wooden scaffold/shipwreck silhouettes are removed, proving that the selected mixed-W set contributes them. The large rock mass, black lower terrain, cream clear/fog region, and incoherent exterior remain.",
+    "mixed_w_set_is_causal_contributor": true,
+    "mixed_w_set_is_root_cause": false,
+    "correct_exterior_rendering": false
+  },
+  "wrapper_parser_note": {
+    "generic_wp961_result_passed": false,
+    "cause": "the captured runner revision required the readback config line to end after enabled=1 and did not accept the intentional wait_for_wp982=1 field",
+    "substantive_wp961_fields_passed": true,
+    "formal_wp982_verifier_passed": true,
+    "runner_parser_corrected": true,
+    "evidence_replayed_or_mutated": false
+  },
+  "rejected_iterations": [
+    {
+      "version": 1,
+      "evidence": "reports/runtime/wp982-post-door-mixed-w-guard-rpcs3-0001",
+      "reason": "suppression began during discovery, so only 11 of the stable 16 candidates could be learned",
+      "trace_records": 24,
+      "unique_candidates": 11
+    },
+    {
+      "version": 2,
+      "evidence": "reports/runtime/wp982-post-door-mixed-w-guard-rpcs3-0002",
+      "reason": "the guard armed after 60 unique identities, but the generic door readback captured before arming",
+      "unique_records": 61,
+      "unique_candidates": 16,
+      "suppressed_repeats": 12
+    },
+    {
+      "version": 3,
+      "evidence": "reports/runtime/wp982-post-door-mixed-w-guard-rpcs3-0003",
+      "reason": "the delayed-readback source change was not present in the separately cached RSX archive linked into the full image",
+      "unique_records": 62,
+      "unique_candidates": 16,
+      "suppressed_repeats": 10
+    },
+    {
+      "version": 4,
+      "evidence": "reports/runtime/wp982-post-door-mixed-w-guard-rpcs3-0004",
+      "reason": "the corrected RSX delay was active, but this traversal exposed 59 rather than 60 unique identities, so the old total-identity arm threshold never fired",
+      "unique_records": 59,
+      "unique_candidates": 16,
+      "suppressed_repeats": 0
+    }
+  ],
+  "validation": {
+    "formal_verifier": "tools/verify_owned_goty_post_door_mixed_w_guard_rpcs3_wp982.py",
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "343/343 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "accepted by WP982 formal verifier; generic WP961 wrapper had the documented extended-config parser mismatch"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-983",
+    "objective": "Observe the surviving malformed rock/terrain group without suppressing valid perspective WorldLit geometry.",
+    "first_gate": "On the same owner-only door route, retain every draw and record per-identity clip-side, NDC/screen coverage, depth, texture, and render-bin evidence for the post-WP982 surviving same-side/negative-side perspective WorldLit and terrain groups; select a new causal A/B only after a stable group maps to the remaining frame."
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp982_hardware_package_created": false,
+    "wp982_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

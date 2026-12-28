@@ -1,0 +1,38 @@
+diff --git a/components/terrain/material.cpp b/components/terrain/material.cpp
+--- a/components/terrain/material.cpp
++++ b/components/terrain/material.cpp
+@@ -232,6 +232,15 @@ namespace Terrain
+             std::fclose(sentinel);
+             return true;
+         }();
++        static const bool ps3TerrainBlendThirdLayerDiagnostic = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp978-terrain-blend-third-layer.enabled",
++                "rb");
++            if (sentinel == nullptr)
++                return false;
++            std::fclose(sentinel);
++            return true;
++        }();
+ #endif
+ 
+         unsigned int blendmapIndex = 0;
+@@ -269,5 +278,7 @@ namespace Terrain
+                             || (secondBlendLayer
+                                 && ps3TerrainBlendSecondLayerDiagnostic)
++                            || (thirdBlendLayer
++                                && ps3TerrainBlendThirdLayerDiagnostic)
+                             ? "OpenMWPS3TerrainBlendContractEnvironment"
+                             : (ps3TerrainBlendDeepCensusDiagnostic
+                                     && thirdBlendLayer
+@@ -329,5 +340,10 @@ namespace Terrain
+                         "expected_records=2 submissions_unchanged=1\n",
+                         ps3TerrainBlendDeepCensusDiagnostic ? 1U : 0U);
++                    std::printf(
++                        "OPENMW_PS3_WP978_TERRAIN_BLEND_THIRD_LAYER_CONFIG "
++                        "schema=1 enabled=%u selected_layer=3 "
++                        "ordinal_four_selected=0\n",
++                        ps3TerrainBlendThirdLayerDiagnostic ? 1U : 0U);
+                     std::fflush(stdout);
+                     reportedPs3TerrainBin = true;
+                 }

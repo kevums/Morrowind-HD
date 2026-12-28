@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1139",
+  "checkpoint": "a release-disabled manual pass-0 composition restores the desktop-required atmosphere-to-fog gradient",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "same_eboot_control_candidate": true,
+    "control_clean_sky_unique_colors": 2,
+    "candidate_clean_sky_unique_colors": 209,
+    "control_dominant_sky_fraction": 0.9974761904761905,
+    "candidate_dominant_sky_fraction": 0.010214285714285714,
+    "control_seam_absolute_rgb_delta": [128, 75, 9],
+    "candidate_seam_absolute_rgb_delta": [0, 0, 0],
+    "world_draws_each": 469,
+    "simulation_fps_minimum_average": 41.082,
+    "fatal_or_allocation_failure": false
+  },
+  "classification": {
+    "fog_colored_clear_is_normal_desktop_behavior": true,
+    "flat_ps3_atmosphere_is_correct": false,
+    "manual_atmosphere_fade_candidate": "accepted",
+    "release_behavior_promoted": false,
+    "missing_environment_geometry_owner": false
+  },
+  "open_gates": {
+    "release_default_atmosphere_fade": true,
+    "visible_cloud_texture": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1140",
+    "name": "promote exact pass-0 atmosphere composition",
+    "method": "make the exact OpenMW atmosphere alpha formula the ordinary PS3 pass-0 output and verify a no-sentinel single-player frame against WP1139",
+    "acceptance": [
+      "no diagnostic sentinel in the staged payload",
+      "same monotonic atmosphere-to-fog gradient and zero hard seam",
+      "current world geometry, depth occlusion, memory, and cadence preserved",
+      "no cloud-restoration or broad-world claim",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while release behavior is directly verifiable in RPCS3"
+  }
+}

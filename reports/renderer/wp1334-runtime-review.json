@@ -1,0 +1,166 @@
+{
+  "work_package": "WP-1334",
+  "scope": "Reduce nearby texture slot churn within unchanged byte budgets and UI reservation",
+  "source_sha256": {
+    "platform/ps3/rsx/RsxNativeWorldBackend.hpp": "6d9749c269a6f0c3961e2b2c0122f9268162cd7cb08904e8c61d3b6cf0febbf7",
+    "tests/renderer/test_wp1168_ui_resource_reservation.py": "8dc78f9312e9ac60864725b6725e1309979c7f37acf6d0beb8d89aeb2388a6f4",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e",
+    "tools/build_texture_slots_wp1334.py": "c89a418fb8a7f99c3ba71c26ef2113557b382981000dc7f081b293a19ba8a78a",
+    "tools/audit_texture_slots_wp1334.py": "2227aca0b9889f255163b99fc580d101d029da328f5ceb602b1580fa0c4361a7",
+    "tools/assess_texture_slots_wp1334.py": "b6e9e1da7e10d09d11a6523b57721288322ab5fc2de72a39df481166f597d793",
+    "tools/assess_first_person_game_wp1330.py": "009e6e36d035600364ec90e2729f410b7a5c426c009ca88f0d7846ec99f6ba5d"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1334-native-candidate-verification.json": "c855d117e0b481ec8966f799fbf501633f3bed16df2ba5605b525cbbb6dab02a",
+    "reports/renderer/wp1334-texture-slots-source-v1.json": "abbb06f7574f067aee1ed525138bef2c3a94791436de52008bbf9acc8fad7a36",
+    "reports/renderer/wp1334-native-footprint.json": "ecb8cbda248fff6356bccf24daba27d006a2623631f9e1e00721c77ccaddc974",
+    "reports/renderer/wp1334-source-policy-check.json": "fc30b0106a1d64e85bb2cba5e92d96d86a3ad97d7420fe9f691b4b0f148aade7",
+    "reports/renderer/wp1334-texture-routing.json": "8151cfd03f640b7d8fc6266fe31eb55ef58be20cbf056af267ebf598512e4330",
+    "reports/renderer/wp1334-texture-assessment.json": "f23ea720755b1c17954dcd6d7e795ecd7845280087f8826102abc620e7731379",
+    "reports/renderer/wp1333-resource-assessment.json": "e9d8b6fc2a2468e1681203ed17dfe9b2a4fdb78692326ea00ce8705904a52988",
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\wp1310-runner-result.json": "0ba15906cbc38166d78ea672d67d6483e7980388eb7bf1c8c7f7e046923e812d",
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\post-run-payload-audit.json": "a95f88a5739dd7dfd870b229a025e28602258e6b3d8f574a0a20dbe0a5f21b54",
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\result.json": "7f634b71ae7516109cb3d8f066d3c5866c7c6dc4147feefdd34c91dcaf20ee79"
+  },
+  "captures_sha256": {
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "87a68679a1afcd2c3aa445081f45aadd48961e3fea5a949ee71ddc2e045cd7c2",
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "77fa21082560cdca2e195ffab82a3e9d210fbad78d7a82b5bbf053447aa9a60f",
+    "reports\\runtime\\wp1334-texture-slots-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "cf0cd3d2e0655b97c872b51b95bc149e51a47e3614efb00f48d92c198bda77a9",
+    "artifacts\\diagnostics\\wp1334-texture-review-v1\\later-1.png": "562be5009c8a17c39de57f6a5a5e3689316666b911cbc48f33f0ea5ca5393e1e",
+    "artifacts\\diagnostics\\wp1334-texture-review-v1\\later-2.png": "87757bc3cbced3fa72d7c1b9584c757f2c20663f7c0f71aaadd6b2170b3b3fb2",
+    "artifacts\\diagnostics\\wp1334-texture-review-v1\\later-3.png": "6d022aa3ae89e56148a50ce1b9f314eed72845a0ab4b6061f0e0f05b9dfd4188"
+  },
+  "sampled_resource_totals": {
+    "geometry_uploads": 554,
+    "geometry_evictions": 0,
+    "texture_uploads": 75,
+    "texture_evictions": 0,
+    "texture_image_changes": 0,
+    "texture_staging_bytes": 2654528,
+    "vertex_staging_bytes": 3713372,
+    "texture_fallback_attempts": 0,
+    "texture_fallbacks": 0
+  },
+  "baseline_sampled_resource_totals": {
+    "geometry_uploads": 556,
+    "geometry_evictions": 0,
+    "texture_uploads": 838,
+    "texture_evictions": 838,
+    "texture_image_changes": 0,
+    "texture_staging_bytes": 19487800,
+    "vertex_staging_bytes": 3722472,
+    "texture_fallback_attempts": 0,
+    "texture_fallbacks": 0
+  },
+  "ratios_to_baseline": {
+    "texture_uploads": 0.08949880668257756,
+    "texture_evictions": 0.0,
+    "texture_staging_bytes": 0.13621486263200566
+  },
+  "texture_residents_range": [
+    184,
+    253
+  ],
+  "resident_texture_bytes_range": [
+    2952068,
+    4306564
+  ],
+  "early_ranges": {
+    "leaves": [
+      151,
+      228
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      227
+    ],
+    "source_triangles": [
+      44663,
+      49930
+    ],
+    "callback_us": [
+      79281,
+      176267
+    ]
+  },
+  "late_submissions": [
+    176,
+    190,
+    240
+  ],
+  "late_callback_us": [
+    114758,
+    135941,
+    161869
+  ],
+  "late_texture_uploads": [
+    0,
+    0,
+    0
+  ],
+  "final_residency": {
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "108",
+    "dormant": "1741",
+    "memory_blocked": "1",
+    "before_activation_available": "7249920",
+    "after_result": "0",
+    "after_available": "7249920",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.908",
+    "player_y": "-70951.281"
+  },
+  "upload_work_reduction_passed": true,
+  "scene_and_hands_passed": true,
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered; one visible actor, nearby buildings, terrain, chimney smoke and HUD.",
+    "second": "Drawn dagger and blue-gray hand; actor moving beside right building; scene and HUD retained.",
+    "third": "Drawn dagger and hand; actor closer to player and two actors on left steps; buildings, terrain, smoke and HUD retained.",
+    "full_visual_parity": false
+  },
+  "comparison_limits": [
+    "Totals cover 19 selected callbacks, not the full run.",
+    "Identical settings/save/input schedule do not freeze asynchronous residency or actor simulation.",
+    "Late actor activity and submissions differ; callback times are not a controlled whole-frame or hardware FPS comparison.",
+    "255 world slots suffice for these samples but remain a bounded cache; larger scenes can still evict.",
+    "The final scene still reaches the unchanged 8 MiB activation floor."
+  ],
+  "source_tests_passed": 5,
+  "native_consumers_rebuilt": 4,
+  "native_consumers_retained": 28,
+  "native_files_audited": 1985,
+  "native_source_restored": 40,
+  "native_imports": 585,
+  "native_static_metadata_delta_bytes": 17408,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "elapsed_seconds": 327.901,
+  "shared_runner_pid": 11084,
+  "shared_runner_terminal_exit": 0,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_release_notification_sent": true,
+  "performance_gain_claimed": false,
+  "hardware_package_promoted": false,
+  "physical_ps3_evidence": false,
+  "frame_rate_targets_proven": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "next_work": "Measure whole-frame CPU phases and remaining dynamic geometry uploads; address memory-limited nearby residency and missing content before distant land."
+}

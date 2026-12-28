@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1100",
+  "date": "2026-08-28",
+  "status": "forced_white_ambient_and_emission_leave_visible_land_black",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "terrain_lighting_excluded_fragment_or_raster_visibility_open",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "backend": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1100.sh",
+    "package_script_sha256": "6ca160c180c4fe54935d4fe01988b69e5846fecbf39e8fe0f8ffbbbd5149abb7",
+    "stager": "tools/stage_owned_base_morrowind_terrain_output_ab_wp1100.py",
+    "stager_sha256": "f270dcdea8c4e4e0cf00b4ebf46d814acfcd45b9301eae77aebedfd32f483d7d",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "0e923085ceec58115e901311b8ebddb01d3c3c0e4fb0b5e4c7b73d8b03dc4f23",
+    "raw_openmw_sha256": "c2cce7f7f4903d38a5d090361a0e1b617f85ea0d28c21250976a1bd5fa28b52d",
+    "linked_elf_sha256": "a45eb19f87ddbe63b16bbdef66daa7ad77c8f50dfbd5a207b57b12d5bf1db0f3",
+    "eboot_sha256": "dffc38496dca0a34426fada52bc7f2f15b1471672d938500f1c49a67774ad2ff",
+    "same_executable_for_both_variants": true,
+    "release_default": false,
+    "conflicting_sentinels_fail_closed": true
+  },
+  "stages": {
+    "ambient_white": {
+      "path": "artifacts/diagnostics/wp1100-owned-base-morrowind-terrain-ambient-white-rpcs3-v1",
+      "result_sha256": "03b6312a4331137f0485977edb37a530f22933b62c883c9799e11236214690b7",
+      "payload_manifest_sha256": "24fba874943295f5298dd461b221340573a20ab6c44420e6d4bf7f4eb2e1284b",
+      "sentinel": "USRDIR/openmw/wp1100-terrain-ambient-white.enabled"
+    },
+    "emission_white": {
+      "path": "artifacts/diagnostics/wp1100-owned-base-morrowind-terrain-emission-white-rpcs3-v1",
+      "result_sha256": "64d0d8ebd053ff8ef30bad28fb117131e2884ff10e2a65a020d23a08540fa3d0",
+      "payload_manifest_sha256": "7a239ca6c6dbc4ff6508f4307e603c2f9674edb4e395b1992a7d4786ca882c84",
+      "sentinel": "USRDIR/openmw/wp1100-terrain-emission-white.enabled"
+    },
+    "stage_files_each": 388,
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_runs": {
+    "ambient_white": {
+      "evidence": "reports/runtime/wp1100-base-morrowind-terrain-ambient-white-rpcs3-0001",
+      "result_sha256": "bd6d748f3d802d97caa06646bc6a15a14a0a77ac3aaf9178f9e24ab9a0059928",
+      "tty_sha256": "ad07562ca0c55708e6121eb755d203e5370e6669e753d29766584d53c28e591c",
+      "marker_mode": "ambient_white",
+      "source_ambient": [0.3, 0.3, 0.3, 1.0],
+      "uploaded_ambient": [1.0, 1.0, 1.0, 1.0],
+      "source_emission": [0.0, 0.0, 0.0, 1.0],
+      "uploaded_emission": [0.0, 0.0, 0.0, 1.0],
+      "result_gate_passed": true
+    },
+    "emission_white": {
+      "evidence": "reports/runtime/wp1100-base-morrowind-terrain-emission-white-rpcs3-0001",
+      "result_sha256": "d2991483554a04546b79a0375801f1085b2225504e853ac21d4903988f3a6ba6",
+      "tty_sha256": "3e18f60d596d1959f2048ba895b01bf349e76ab96097aa4bcd4890e416899b9f",
+      "marker_mode": "emission_white",
+      "source_ambient": [0.3, 0.3, 0.3, 1.0],
+      "uploaded_ambient": [0.3, 0.3, 0.3, 1.0],
+      "source_emission": [0.0, 0.0, 0.0, 1.0],
+      "uploaded_emission": [1.0, 1.0, 1.0, 1.0],
+      "result_gate_passed": true
+    },
+    "shared": {
+      "single_player_route_through_census_office": true,
+      "morrowind_loaded": true,
+      "tribunal_loaded": false,
+      "bloodmoon_loaded": false,
+      "world_draws": 469,
+      "geometry_uploads": 210,
+      "terrain_base_draws_minimum": 16,
+      "live_sun_present": true,
+      "std_bad_alloc_count": 0,
+      "cell_enomem_count": 0,
+      "fatal_count": 0,
+      "wrapper_timeout_only_because_diagnostic_gameplay_remained_alive": true
+    }
+  },
+  "frames": {
+    "ambient_white": {
+      "ppm": "reports/runtime/wp1100-base-morrowind-terrain-ambient-white-rpcs3-0001/guest-terrain-ambient-white-panorama-frame.ppm",
+      "ppm_sha256": "f2c6ea536791c174685fde40ce3033aca6a1d2da4de0b82c6583fe0a8aaa68ff",
+      "png": "reports/runtime/wp1100-base-morrowind-terrain-ambient-white-rpcs3-0001/guest-terrain-ambient-white-panorama-frame.png",
+      "png_sha256": "4055e75a675c26d7000af59a4af34c88d7c3cfb034193ef6cbfa4d040cd89e15",
+      "black_land_roi_y_average": 17.5683
+    },
+    "emission_white": {
+      "ppm": "reports/runtime/wp1100-base-morrowind-terrain-emission-white-rpcs3-0001/guest-terrain-emission-white-panorama-frame.ppm",
+      "ppm_sha256": "94332e5747927882034fe2b701fabdf40b5374b2e91169247c22039183587a20",
+      "png": "reports/runtime/wp1100-base-morrowind-terrain-emission-white-rpcs3-0001/guest-terrain-emission-white-panorama-frame.png",
+      "png_sha256": "498783c50777d30d8f36f1724fa4482e79dd50f4effea85bda940b74db76c58a",
+      "black_land_roi_y_average": 17.5427
+    },
+    "roi": {
+      "x": 1060,
+      "y": 400,
+      "width": 180,
+      "height": 120,
+      "limited_range_black_y": 16
+    },
+    "manual_visual_inspection": [
+      "both frames show the same coherent buildings, dock, guard, rocks, and limited foliage",
+      "the LAND-sized surface below and beyond the dock remains black in both variants",
+      "neither forced lighting input produces visible ground"
+    ],
+    "visible_ground_claimed": false,
+    "broad_environment_claimed": false
+  },
+  "decision": {
+    "global_ambient_upload_excluded": true,
+    "material_emission_upload_excluded": true,
+    "terrain_vertex_lighting_math_excluded_as_primary_cause": true,
+    "terrain_fragment_or_raster_visibility_open": true,
+    "next_test": "bind an input-free constant-magenta fragment program only for terrain base draws to separate fragment texture output from coverage, depth, culling, and placement",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

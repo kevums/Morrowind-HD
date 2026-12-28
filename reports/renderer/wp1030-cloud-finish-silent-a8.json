@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1030",
+  "date": "2026-08-26",
+  "title": "Silent ordinary A8 finish A/B",
+  "status": "accepted_rpcs3_both_silent_modes_clean_failure_intermittent_repeat_sampling_required",
+  "source_checkpoint": "2fe6884+WP1030",
+  "verification": "reports/runtime/wp1030-cloud-finish-silent-variant-a8-rpcs3-0001/cloud-finish-silent-verification.json",
+  "verification_sha256": "464d38450061c6bb23000d6b24cefb3c7d16bef2eedc59376c56e57cb3e4e6e6",
+  "decision": "docs/adr/0209-require-repeated-silent-controls-for-intermittent-a8-corruption.md",
+  "objective": "Compare silent no-finish and one-finish A8 routes with no cloud-boundary stdout or marker I/O.",
+  "matched_boundary": {
+    "same_eboot": true,
+    "eboot_sha256": "135225644eafda4f99720968759378d49d14a44fd7128b1e5d9e7c20edb1888b",
+    "same_linked_elf": true,
+    "linked_elf_sha256": "f041f16490a196f5ca3d44b6d3ffc3d6fdb7e77d269aa4cc26d95dbf85c142b7",
+    "same_owner_content_tree": true,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "same_route_and_automation": true,
+    "same_main_display_surface": "A8R8G8B8",
+    "cloud_boundary_stdout": false,
+    "cloud_boundary_marker_io": false,
+    "control_finish_count": 0,
+    "variant_finish_count": 1,
+    "only_dynamic_difference": "one rsxFinish in variant",
+    "transfer_or_readback_in_cloud_boundary": false,
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "13/13 passed",
+    "focused_python_tests": "392/392 passed (WP971-WP1030 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "control_rpcs3_gate": "passed",
+    "variant_rpcs3_gate": "passed",
+    "fatal_lines_each": 0,
+    "cell_enomem_lines_each": 0,
+    "destination_grid_each": [16, 4],
+    "post_transition_world_draws_each": 11
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1030-cloud-finish-silent-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "f041f16490a196f5ca3d44b6d3ffc3d6fdb7e77d269aa4cc26d95dbf85c142b7",
+    "eboot_bytes": 18742496,
+    "eboot_sha256": "135225644eafda4f99720968759378d49d14a44fd7128b1e5d9e7c20edb1888b",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stages": {
+    "control": {
+      "path": "artifacts/diagnostics/wp1030-owned-goty-cloud-finish-silent-control-a8-rpcs3-v1",
+      "result_sha256": "0d8d53524318a782ac929bebe08c84539b8738157c00cc32ae01dfa08113c766",
+      "payload_manifest_sha256": "76a4fbd98306d9dade08d0e2b19ad6afed908c93a6d2a854023be677c05fbde2",
+      "stage_files": 386,
+      "finish_count": 0
+    },
+    "variant": {
+      "path": "artifacts/diagnostics/wp1030-owned-goty-cloud-finish-silent-variant-a8-rpcs3-v1",
+      "result_sha256": "166ea14c13d7518ee85da5990df4742b8b9372adf3641bf86817b1037bbb629c",
+      "payload_manifest_sha256": "804b2de483938614b05c87c191a8bb31f7e22e83ccb224f2caccc7a3c5179bae",
+      "stage_files": 386,
+      "finish_count": 1
+    },
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "accepted_runs": {
+    "control": {
+      "evidence": "reports/runtime/wp1030-cloud-finish-silent-control-a8-rpcs3-0001",
+      "elapsed_seconds": 365.898,
+      "result_sha256": "a536d282784e04cb054257c9893c6a0ce45306221e298969e9f7566efa3dc8d9",
+      "tty_sha256": "b08f3098ca72242f54ee5609996adcd9654496b3c31212858b6ec87e233fd20b",
+      "frame_sha256": "4cf2501dd8d5af99253fe879422fe779d51b504d9de781277d93197832a6fceb"
+    },
+    "variant": {
+      "evidence": "reports/runtime/wp1030-cloud-finish-silent-variant-a8-rpcs3-0001",
+      "elapsed_seconds": 364.618,
+      "result_sha256": "9d2c4b6b93fc7976eece8dd6f3bc95f02cccdf6351cd30e5d1ac2850bc8634c6",
+      "tty_sha256": "08d01bda549bc02ab889343007e43d49ccd7845a34ed69169c62bc0a6a19c35a",
+      "frame_sha256": "42996036376d2181fd00d428898c3703d381b4b16cbd27d5765e1649354548f9"
+    }
+  },
+  "pixel_results": {
+    "wp1025_high_chroma_pixels": 22291,
+    "wp1028_high_chroma_pixels": 290,
+    "silent_control_high_chroma_pixels": 0,
+    "silent_control_saturated_primary_pixels": 0,
+    "silent_variant_high_chroma_pixels": 0,
+    "silent_variant_saturated_primary_pixels": 0,
+    "control_to_variant_frame_delta": {
+      "changed_pixels": 898208,
+      "total_pixels": 921600,
+      "difference_bounds": [0, 0, 1279, 719],
+      "maximum_channel_delta": 245,
+      "mean_absolute_channel_delta": 14.74787037037037
+    }
+  },
+  "finding": {
+    "silent_control_reproduces_prior_signature": false,
+    "silent_variant_reproduces_prior_signature": false,
+    "finish_effect_observable": false,
+    "finish_isolated_as_suppression_cause": false,
+    "ordinary_a8_failure_is_intermittent": true,
+    "repeated_control_sampling_required": true,
+    "a8_production_repair_selected": false
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1031",
+    "objective": "Repeat the same WP1030 silent no-finish control enough times to measure the intermittent high-chroma failure frequency before testing synchronization efficacy.",
+    "decision_boundary": "Do not credit any synchronization variant until a matched control sample set establishes a reproducible failure rate.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1030_hardware_package_created": false,
+    "wp1030_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

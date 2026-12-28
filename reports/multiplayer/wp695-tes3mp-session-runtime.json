@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-695",
+  "status": "reusable_tes3mp_session_passed_host_and_rpcs3",
+  "date": "2026-08-21",
+  "configuration": {
+    "keys": [
+      "tes3mp-host",
+      "tes3mp-port",
+      "tes3mp-player-name",
+      "tes3mp-password"
+    ],
+    "host_required": true,
+    "default_port": 25565,
+    "default_player_name": "OpenMW PS3",
+    "default_server_password": "blankpassword",
+    "maximum_file_bytes": 16384,
+    "duplicate_keys_rejected": true
+  },
+  "session": {
+    "owns_crabnet_peer": true,
+    "retains_peer_after_startup": true,
+    "failure_classification": true,
+    "packet_ids_observed": [16, 220, 139, 142],
+    "startup_flags": {
+      "connected": true,
+      "preinit": true,
+      "request": true,
+      "response": true,
+      "ack": true
+    }
+  },
+  "tests": {
+    "endpoint_host_test": {
+      "passed": true,
+      "label": "WP-695;multiplayer"
+    },
+    "linux_host_exchange": {
+      "compiler": "GCC 13.3.0",
+      "passed": true,
+      "client_failures": 0,
+      "server_failures": 0
+    },
+    "windows_host_exchange": {
+      "compiler": "Zig 0.16.0 Clang Windows target",
+      "passed": true,
+      "client_failures": 0,
+      "server_failures": 0
+    },
+    "cell_compile": {
+      "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+      "passed": true
+    },
+    "rpcs3": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "headless": true,
+      "internet_enabled": true,
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "server_preinit": true,
+      "server_handshake": true,
+      "server_ack": true,
+      "evidence": "reports/runtime/wp695-tes3mp-session-rpcs3-20260821-0200"
+    }
+  },
+  "artifacts": {
+    "raw_elf_sha256": "7b8857b26a3027caa8ecb63d05dd7aabb561b7ecfd36bd218395ae7bbde2911b",
+    "linked_elf_sha256": "d2671cf1c2c21949d28d46387b5a33be3e83314c2ec70eb5e00525e9df5aa5bb",
+    "eboot_sha256": "52af7f505633673a229085726c7a6da0fd17a8857c20a6b4b346143117e85529"
+  },
+  "claims_not_made": [
+    "pre-game TES3MP selection starts the session",
+    "full OpenMW game shell consumes endpoint configuration",
+    "physical PS3 networking passed",
+    "gameplay or world-state synchronization passed"
+  ]
+}

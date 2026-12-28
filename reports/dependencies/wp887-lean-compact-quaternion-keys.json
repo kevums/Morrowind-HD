@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-887",
+  "status": "lean_third_person_transition_certified_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": "bf9ed79a6392c9e25bdf3f05d355e154ab03ff28",
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp887-ps3-opt-in-deep-memory-telemetry.patch",
+    "overlay_bytes": 2764,
+    "overlay_sha256": "a8d4e7645fa35c5df977b6bea4bab854483e35aa089eb51dd4e478047d9c5d76",
+    "diagnostic_macro": "OPENMW_PS3_DEEP_MEMORY_TELEMETRY",
+    "diagnostic_macro_enabled": false,
+    "gated_helpers": [
+      "NPC rebuild memory",
+      "animation-source memory",
+      "KeyframeManager memory",
+      "per-NIF-record memory",
+      "per-key-map memory"
+    ],
+    "view_change_scope_retained": true,
+    "compact_quaternion_keys_retained": true,
+    "strict_transition_markers_retained": true
+  },
+  "package": {
+    "label": "wp887-v1.66-lean-compact-quaternion-keys-rpcs3",
+    "eboot_bytes": 18586352,
+    "eboot_sha256": "5ed9435b61adafc1e67785b9e49b1e3cced1ed2a4f872ca16f03c2dbca251686",
+    "package_bytes": 21007440,
+    "package_sha256": "b4309c9609bc3e47ef7983e0376261d11f1fc3af170d053b5b1b69233c4aa69e",
+    "payload_manifest_bytes": 44243,
+    "payload_manifest_sha256": "b24b243748ebb96ad19afbffb2a4f609698fbe52bfb9004a0325374d0f8770ac",
+    "eboot_bytes_removed_vs_v165": 3344,
+    "package_bytes_removed_vs_v165": 3392,
+    "rpcs3_only": true,
+    "distributable": true,
+    "contains_bethesda_content": false
+  },
+  "runtime": {
+    "path": "reports/runtime/wp887-lean-compact-quaternion-keys/full-goty-v166-third-person-interpreter-01-opengl",
+    "decoder": "Interpreter (static)",
+    "renderer": "OpenGL",
+    "elapsed_seconds": 330.677,
+    "base_gate_passed": true,
+    "native_world_present_gate_passed": true,
+    "native_world_readback_gate_passed": true,
+    "owned_goty_gate_passed": true,
+    "third_person_gate_passed": true,
+    "third_person_transition_ordered": true,
+    "third_person_bad_alloc_lines": 0,
+    "deep_telemetry_lines": 0,
+    "tty_bytes": 29381,
+    "tty_sha256": "f38b3e31414d7fa9e70d65b2577f55822f18e618b46b388d6aea1d9159130288",
+    "result_bytes": 5289,
+    "result_sha256": "67cbef24298fcb96f06c4dc82a76367c699b019c2e412f503c7ea52ed2c85fc8"
+  },
+  "diagnostic_comparison": {
+    "v165_tty_bytes": 1075367,
+    "v166_tty_bytes": 29381,
+    "tty_bytes_removed": 1045986,
+    "v165_deep_telemetry_enabled": true,
+    "v166_deep_telemetry_enabled": false,
+    "v165_third_person_gate_passed": true,
+    "v166_third_person_gate_passed": true
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp875-owned-goty-third-person-rpcs3",
+    "eboot_sha256": "5ed9435b61adafc1e67785b9e49b1e3cced1ed2a4f872ca16f03c2dbca251686",
+    "payload_manifest_bytes": 45829,
+    "payload_manifest_sha256": "c9c75885c4a0643a6fd033e847f83c6b7bb9229723cf3c7e800516131b6f14d2",
+    "stage_verification_bytes": 5370,
+    "stage_verification_sha256": "6d42ba80791ae59d260b9716c0a50737ba2137211f1bb7ee711019fd987c24fe",
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "host_test_control": {
+    "wsl_cache_reclaimed_before_run": true,
+    "windows_tes3mp_server_preserved": true,
+    "user_wsl_shell_preserved": true,
+    "rpcs3_renderer_restored_to": "Vulkan"
+  },
+  "verification": {
+    "targeted_tests_passed": 54,
+    "targeted_tests_failed": 0,
+    "cross_build_linked": true,
+    "package_completed": true,
+    "overlay_reverse_check_passed": true,
+    "json_parse_check_passed": true,
+    "powershell_parser_check_passed": true,
+    "hardware_test_needed": false
+  }
+}

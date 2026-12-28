@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="${OPENMW_PS3_REPO_ROOT_OVERRIDE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+export OPENMW_PS3_REPO_ROOT_OVERRIDE="$(realpath "${root}")"
+export OPENMW_PS3_PHYSICAL_WORK_PACKAGE="WP953"
+export OPENMW_PS3_PHYSICAL_LABEL="wp953-v1.83-single-player-tolerant-runtime-directories"
+export OPENMW_PS3_PHYSICAL_TESTED_ROOT="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/artifacts/diagnostics/wp953-single-player-parse-options-hardware"
+export OPENMW_PS3_PHYSICAL_MANIFEST_SHA256="fdcb4ca8f2249d61069b6676366f65873cc7bfbe00de5cfe92e76fd034a8370e"
+export OPENMW_PS3_PHYSICAL_SFO_SHA256="be1142fa033b6621f46854521afd0a76d237f1ea3a1b82d1e1ec6bea07d4ed69"
+export OPENMW_PS3_PHYSICAL_EBOOT_SHA256="b6159b8177d00c9c30c5a00d49838f516a01e6fe4961e234d09363dea6c93d07"
+export OPENMW_PS3_PHYSICAL_CONFIG_SHA256="98f63fc77af157a7ff41b91ed8cc2a64f8842072634a4735659c95c46197ff31"
+export OPENMW_PS3_PHYSICAL_EBOOT_BYTES="18628576"
+export OPENMW_PS3_PHYSICAL_CONFIG_BYTES="29581"
+export OPENMW_PS3_PHYSICAL_EXPECTED_FILES="374"
+export OPENMW_PS3_PHYSICAL_EXPECTED_DIRECTORIES="63"
+export OPENMW_PS3_PHYSICAL_EXPECTED_ITEMS="437"
+export OPENMW_PS3_PHYSICAL_VARIANT_SENTINEL="USRDIR/openmw/wp953-tolerant-runtime-directories.enabled"
+export OPENMW_PS3_PHYSICAL_STAGE_TOOL="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/tools/stage_physical_parse_options_batch_wp951_wp953.py"
+export OPENMW_PS3_PHYSICAL_PACKAGE_SCRIPT="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/scripts/package-physical-tolerant-runtime-directories-wp953.sh"
+
+exec "${OPENMW_PS3_REPO_ROOT_OVERRIDE}/scripts/package-physical-video-handoff-wp939.sh"

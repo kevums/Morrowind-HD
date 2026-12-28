@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-525",
+  "status": "complete_image_reduced_rpcs3_0030_llvm_oom_remains_rpcs3_0042_loader_only_physical_entry_required",
+  "date": "2026-08-16",
+  "overlay": {
+    "path": "overlays/openmw-0.51.0/wp525-size-optimized-ppu-image.patch",
+    "bytes": 2808,
+    "sha256": "89c29ce280456effeca256fccda29acdfc0afc87b5d3afb1e2e379a347c4a19e",
+    "option": "OPENMW_PS3_SIZE_OPTIMIZED_IMAGE",
+    "requires": "OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT",
+    "targets": ["components", "openmw-lib", "openmw"],
+    "compile_options": [
+      "-fno-align-functions",
+      "-fno-align-jumps",
+      "-fno-align-labels",
+      "-fno-align-loops",
+      "-fno-unroll-loops",
+      "-freorder-blocks-algorithm=simple",
+      "--param=inline-unit-growth=5",
+      "--param=large-function-growth=20",
+      "--param=max-inline-functions-called-once-insns=1000"
+    ],
+    "optimization_level": "O2",
+    "os_enabled": false,
+    "feature_pruning": false
+  },
+  "compiler_boundary": {
+    "compiler": "GCC 13.2.0 PPU",
+    "exploratory_option": "-Os",
+    "accepted_for_production": false,
+    "failure": "rs6000_savres_routine_name backend assertion on unsupported PS3 ABI out-of-line GPR save/restore path",
+    "production_fallback": "compact O2 with bounded inlining"
+  },
+  "baseline_v071": {
+    "debug_elf": {
+      "bytes": 1082355424,
+      "sha256": "522d931582740a31851b3752e947ad70d5793726a844774e54a6ccb426e7fa61"
+    },
+    "loadable_text_bytes": 58919935,
+    "elf_text_section_bytes": 44949392,
+    "linked_text": {
+      "openmw_lib_bytes": 21328476,
+      "components_bytes": 6307932
+    },
+    "finalized_package": {
+      "bytes": 20037680,
+      "sha256": "fda7095df5b4834785fb0cdc54ee509cc9b33b270b0e5b34946f1572056febcb"
+    }
+  },
+  "compact_o2_v072": {
+    "debug_elf": {
+      "bytes": 1065686424,
+      "sha256": "f86b77e90c9468cca2df6f2024c66a4f302035a0bd2ee4ac9dfeed6401767055"
+    },
+    "loadable_text_bytes": 57335871,
+    "elf_text_section_bytes": 43648976,
+    "runtime_elf": {
+      "bytes": 59712344,
+      "sha256": "2d54e1ea9aba6a047d89c47ec4bc5a0a66405985717c1d2c31906b194b25a010"
+    },
+    "eboot": {
+      "bytes": 19691248,
+      "sha256": "9503c4457deaae85a61352998c449dcda89b7bfb761a9d881cbe026e5bfd0471",
+      "ppu_executable_hash": "PPU-afda3c0255990e0dcb9b8af48e7811c72e25ce3a"
+    },
+    "finalized_package": {
+      "bytes": 19692848,
+      "sha256": "18fbc03ef58223ce8a51a8e8c8ccecd38904f4b4a8243693ee5267cc1540c3ed"
+    }
+  },
+  "compact_inline_v073": {
+    "build_steps": 838,
+    "debug_elf": {
+      "bytes": 979016488,
+      "sha256": "3fab56faaec1efa9558679039641556af4b055e631b654ff2c3d693971ba42e6",
+      "noop_rebuild_sha256": "3fab56faaec1efa9558679039641556af4b055e631b654ff2c3d693971ba42e6"
+    },
+    "loadable": {
+      "text_bytes": 53227999,
+      "data_bytes": 2353522,
+      "bss_bytes": 1623096
+    },
+    "elf_text_section_bytes": 39520256,
+    "archives": {
+      "openmw_lib": {
+        "members": 369,
+        "bytes": 1937412152,
+        "sha256": "8e08ab971a723a34b21fdc98772768fdb4d1609eed65d02e5268820bd1d5df26",
+        "linked_text_bytes": 17057808
+      },
+      "components": {
+        "members": 444,
+        "bytes": 678431962,
+        "sha256": "fb4c6f7d1c159c3f84ba9bc4dc3251b18499e897994c135cb13363cf3bd7aaaa",
+        "linked_text_bytes": 5269312
+      }
+    },
+    "rolling_package": {
+      "label": "wp525-v0.73-compact-inline-game-shell",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 55649112,
+        "sha256": "8cac00976d52bb5c97c36ba5cbdc9832d5e68756721a5933233709ee22e69287"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 18335536,
+        "sha256": "d83c4e0e4c79e6bca619fbf4d67a314da9e70aeeaf0d6454dc1fe03a362f98df",
+        "ppu_executable_hash": "PPU-43eb620323d3aec59503bfbd0e6df82715816d69"
+      },
+      "raw_package": {
+        "bytes": 18337136,
+        "sha256": "b380618b04a0b79e7f4c843b63bbad2e7af16171d593899d5b6e3536e8799891"
+      },
+      "finalized_package": {
+        "bytes": 18337136,
+        "sha256": "dd0e2a77cb26873cbee98f6c22ddc12ed5a85cda630a1ac604ff75a604656a44"
+      }
+    },
+    "linked_symbols": [
+      "OpenMWPS3::GameShell::begin()",
+      "OpenMWPS3::Input::Ps3MoveHardware::readFrame(OpenMWPS3::Input::HardwareTrackingFrame&)",
+      "OpenMWPS3::Input::updateOpenMwArcDash(float, bool)",
+      "OpenMWPS3::Input::openMwArcDashLocalVelocity(OpenMWPS3::Input::Vec3 const&, float, float, OpenMWPS3::Input::Vec3&)",
+      "MWPhysics::PhysicsSystem::castActorShape(MWWorld::ConstPtr const&, osg::Vec3f const&, osg::Vec3f const&, int) const",
+      "MWPhysics::PhysicsSystem::isActorShapeClear(MWWorld::ConstPtr const&, osg::Vec3f const&, int) const",
+      "MWWorld::World::queueMovement(MWWorld::Ptr const&, osg::Vec3f const&)"
+    ]
+  },
+  "reductions_from_v071": {
+    "debug_elf_bytes": 103338936,
+    "debug_elf_percent": 9.548,
+    "loadable_text_bytes": 5691936,
+    "loadable_text_percent": 9.660,
+    "elf_text_section_bytes": 5429136,
+    "elf_text_section_percent": 12.078,
+    "openmw_lib_linked_text_bytes": 4270668,
+    "openmw_lib_linked_text_percent": 20.023,
+    "components_linked_text_bytes": 1038620,
+    "components_linked_text_percent": 16.465,
+    "finalized_package_bytes": 1700544,
+    "finalized_package_percent": 8.487
+  },
+  "rpcs3_0030_controlled": {
+    "version": "0.0.30-16148-f64d6bc6 Alpha | master",
+    "global_config_sha256": "0805146859f6599ef91386bc27fd213939fd4a8f85cbd3b52d6344af4ab046f0",
+    "llvm_settings": {
+      "ppu_decoder": "Recompiler (LLVM)",
+      "max_compile_threads": 4,
+      "llvm_precompilation": false
+    },
+    "v072_warm_boundary": {
+      "evidence_directory": "reports/runtime/wp525-compact-o2-llvm-warm-strict",
+      "compiled_modules": 139,
+      "jit_out_of_memory": true,
+      "jit_allocation_size": "0xcaef1",
+      "fatal_log_seconds": 320.333961,
+      "runner_elapsed_seconds": 324.467
+    },
+    "v073_cold": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-rpcs3-0030-llvm-cold-strict",
+      "modules_started": 291,
+      "modules_compiled": 287,
+      "opd_read_seconds": 1.434547,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 601.17
+    },
+    "v073_warm": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-rpcs3-0030-llvm-warm-strict",
+      "modules_started": 88,
+      "modules_compiled": 88,
+      "jit_out_of_memory": true,
+      "jit_allocation_size": "0xd1ff0",
+      "fatal_log_seconds": 197.546635,
+      "runner_elapsed_seconds": 201.776
+    },
+    "v073_settled_cache": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-rpcs3-0030-llvm-settled-strict",
+      "modules_started": 0,
+      "modules_compiled": 0,
+      "cached_modules_loaded": 343,
+      "jit_out_of_memory": true,
+      "jit_allocation_size": "0xd1ff0",
+      "fatal_log_seconds": 16.013253,
+      "runner_elapsed_seconds": 20.262,
+      "loader_boundary_observed": false
+    },
+    "v073_static": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-rpcs3-0030-static-strict",
+      "ppu_decoder": "Interpreter (static)",
+      "opd_read_seconds": 1.462576,
+      "loader_boundary_seconds": 8.204629,
+      "loader_boundary_observed": true,
+      "marker_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 601.016
+    }
+  },
+  "rpcs3_0042_cross_version": {
+    "version": "0.0.42-19745-2dc6cf01 Alpha | master",
+    "classification": "forward-compatibility evidence; not a size-only comparison with RPCS3 0.0.30",
+    "v073_cold": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-llvm-cold-strict",
+      "modules_started": 313,
+      "modules_compiled": 309,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 601.027
+    },
+    "v073_warm": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-llvm-warm-strict",
+      "modules_started": 66,
+      "modules_compiled": 66,
+      "last_module_compiled_seconds": 131.478762,
+      "loader_boundary_seconds": 138.151890,
+      "loader_boundary_observed": true,
+      "jit_out_of_memory": false,
+      "marker_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 601.415
+    },
+    "v073_static": {
+      "evidence_directory": "reports/runtime/wp525-compact-inline-static-strict",
+      "loader_boundary_seconds": 7.712535,
+      "loader_boundary_observed": true,
+      "marker_observed": false,
+      "timed_out": true,
+      "fatal_lines": 0,
+      "elapsed_seconds": 601.067
+    }
+  },
+  "runtime_evidence_sha256": {
+    "wp525-compact-o2-llvm-no-precompile-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "18927da2deef4ace7ffe51f40c33fb53cd968eea7473f2bbdf85f34a069ac451",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "f00a1d93c97c7c9776fc30690dacf6366ad715acf3bb57c089b523ef2c226b28",
+      "result.txt": "3ae7ebcc847550118681a5f0bd696ce2c89f11c9143650585729873392c76ba1"
+    },
+    "wp525-compact-o2-llvm-warm-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "a5945871b96520d02d1923bee0078ba9381d17a2e39b2c28ccc16c13ae6cb9d9",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "9f6a9eb600a99658fa359578327623ee70e21b1699829219ce1483b13f438b35",
+      "result.txt": "6f2857fa33575c7886c6c675b69691957054040082972c8db3761ea79d7afb19"
+    },
+    "wp525-compact-inline-rpcs3-0030-llvm-cold-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "7ced6d20bd0db7d0f1d1d4b164010bdca7f5b783bb63b1df7263e4bf090b352f",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "ee3a7411a487e3232f8ecaf29f1217a70664159954246a4e491ddcda1e070c6a",
+      "result.txt": "77b9e66fabe09385318bea1a3a06193fcd3229fafdc07dad0dc25ec5f7119aab"
+    },
+    "wp525-compact-inline-rpcs3-0030-llvm-warm-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "432fcaad7f3fc7e84f20bdc82313b5b5f6e97e42a25ade3449a439d986c88e2b",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "db4c8afcdc31f5685f033846dcc6116a1f32cd7666bcd17f888ca509e2343e6a",
+      "result.txt": "2540e471f504c4fc34c1b79fa1a082b61812ce22338936ec6998e75aa6a5b60f"
+    },
+    "wp525-compact-inline-rpcs3-0030-llvm-settled-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "d577e424bbf8ff5813cf82d199909d46fca93b1e14e79a4166b4d08a15499ee4",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "645c8942503a5dc015b6931970925366e11267fbd5f7deeb636893027612efd0",
+      "result.txt": "1c5ee202853edf52efcbdb3bb4dc2fd251f6dcb02998f63c72ebfb263b2e3293"
+    },
+    "wp525-compact-inline-rpcs3-0030-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "RPCS3.log": "67f8353eec504696fe2966bb873bc642be7525457027444cbbe4243127a32110",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "be00cae0ef7f3e5427ff541ee99f2ddb1dd1f2b3f6dfd4c4b0369a439c4a627f",
+      "result.txt": "bdef02e8eb80d87b9b81275dad66e4416fd8c75a0a932b151366a0d09e370858"
+    },
+    "wp525-compact-inline-llvm-cold-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "36075cca432318159c45ea78848528a3c0a9c88d98f200cffedb32e6a2d4e2a1",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "c5dfb6e8b6c9c509509e5619212cdd613d99c4a0c401c223f22a244532f72279",
+      "result.txt": "dfd5a8f954acd185ff704abe444d9a6f819b8376c845a87eca9e14a5a74ca135"
+    },
+    "wp525-compact-inline-llvm-warm-strict": {
+      "config-override.yml": "499dc6bf1d10b5ded0125eb488eee33c45295def487be664b0fba69769a36a7a",
+      "RPCS3.log": "32a116cea3fdd23661ce8b1387bc1773c4eaee4db6cdaadcfdcb6337811a8ff9",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "2081f3645f5cf26ec3c91e865a5b868839192f3e30493618c8c335afbe5ddf4b",
+      "result.txt": "ff8f03adc44644f37e95c5ab3923b8de2a20d4e0107734c6c61682e16d0874b8"
+    },
+    "wp525-compact-inline-static-strict": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "RPCS3.log": "d2c249c33f265ba1e30fc22556f2edf4c1a2531ff95a55913b4825ed3cddd7f8",
+      "TTY.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "7ba1ce4a1763af08a9010b4db26ee01c57a5ccd01ae496a859216858b6eb05c3",
+      "result.txt": "4b71564250e8bdc4f256b089e92e13a39bd85b8669b443c1c2e29883954a9c08"
+    }
+  },
+  "verification": {
+    "patch_applies_to_accumulated_source": true,
+    "patch_reverse_check_passed": true,
+    "deterministic_noop_rebuild": true,
+    "required_symbols_present": true,
+    "renderer_evidence_tests_passed": 108,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_import_policy_passed": true,
+    "staged_diff_check_passed": true
+  },
+  "evidence_boundary": {
+    "complete_feature_graph_linked": true,
+    "exact_production_self_accepted_by_rpcs3": true,
+    "rpcs3_0030_static_loader_boundary_observed": true,
+    "rpcs3_0030_llvm_jit_limit_cleared": false,
+    "rpcs3_0042_llvm_loader_boundary_observed": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_marker_observed": false,
+    "live_game_shell_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false,
+    "physical_console_gameplay_proved": false
+  },
+  "next_actions": {
+    "physical_console_procedure": "docs/wp525-hardware-game-shell-entry-check.md",
+    "emulator_engineering_direction": "continue whole-program footprint or startup partition work only if physical entry remains unavailable"
+  }
+}

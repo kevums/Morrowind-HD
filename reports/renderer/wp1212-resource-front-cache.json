@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1212-RESOURCE-FRONT-CACHE",
+  "status": "rpcs3_validated_constant_time_resource_hits_physical_performance_pending",
+  "focus": "reduce world and stereo PPU lookup work without lowering terrain, distant-object, water, or stereo coverage",
+  "physical_baseline": {
+    "package": "WP1206 v2.19",
+    "frame_packed_mode_entered": true,
+    "fixed_ui_correct": true,
+    "default_depth_acceptable": true,
+    "land_and_distant_object_streaming_acceptable": false,
+    "overall_frame_rate_acceptable": false,
+    "numeric_frame_rate_measured": false
+  },
+  "wp1211_diagnosis": {
+    "evidence": "reports/runtime/wp1211-world-phase-timing-rpcs3-0001",
+    "timed_callbacks": 32,
+    "left_draws": 120,
+    "right_draws": 84,
+    "left_extract_submit_us": 186785,
+    "right_extract_submit_us": 56024,
+    "left_sync_us": 17,
+    "right_sync_us": 14,
+    "left_finish_us": 28,
+    "right_finish_us": 23,
+    "conclusion": "measured callback cost is concentrated in per-draw extraction and submission, while second-eye geometry and texture resources are already resident"
+  },
+  "optimization": {
+    "geometry_resident_capacity": 4096,
+    "texture_resident_capacity": 2048,
+    "geometry_front_slots": 8192,
+    "texture_front_slots": 4096,
+    "front_index_bytes": 24576,
+    "geometry_validation": [
+      "geometry pointer",
+      "primitive pointer",
+      "position pointer and modified count",
+      "normal pointer and modified count",
+      "texture-coordinate pointer and modified count",
+      "color-array pointer and modified count",
+      "primitive modified count"
+    ],
+    "texture_validation": [
+      "image pointer",
+      "image modified count"
+    ],
+    "collision_or_stale_slot_behavior": "fall through to the authoritative populated-prefix scan",
+    "cache_clear_behavior": "clear both front indices with their resident arrays",
+    "phase_timing_in_hardware_package": false,
+    "phase_timing_flush_overhead_in_hardware_package": false,
+    "visual_policy_changed": false,
+    "draw_coverage_changed": false
+  },
+  "rpcs3_proof": {
+    "evidence": "reports/runtime/wp1212-resource-front-cache-rpcs3-0001",
+    "timed_callbacks": 32,
+    "geometry_front_lookups": 182,
+    "geometry_front_hits": 175,
+    "geometry_front_hit_rate": 0.9615384615384616,
+    "texture_front_lookups": 182,
+    "texture_front_hits": 175,
+    "texture_front_hit_rate": 0.9615384615384616,
+    "left_world_draws": 90,
+    "right_world_draws": 90,
+    "distant_instances_accepted": 108,
+    "stereo_ui_submission_reduction_fraction": 0.5,
+    "minimum_available_bytes": 17080320,
+    "memory_floor_bytes": 12582912,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "passed": true
+  },
+  "performance_claim_boundary": {
+    "hardware_frame_rate_improvement_claimed": false,
+    "hardware_loading_time_improvement_claimed": false,
+    "reason": "RPCS3 static-interpreter phase time and scripted scene timing do not represent physical Cell or RSX cadence",
+    "deterministic_claim": "96.15% of sampled geometry and texture requests avoided the authoritative linear lookup as validated direct hits",
+    "expected_effect": "less PPU cache-search work leaves more frame time for world submission and asynchronous land and object streaming"
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1212-resource-front-cache-nativepack-v1/openmw-wp1212-v1-raw.elf",
+    "raw_elf_sha256": "a0e33b0a702d7b3eda52b1ae9ef9cf5c0f51206f6f3a1469917f31ce805e7239",
+    "raw_elf_bytes": 94583360,
+    "linked_elf_sha256": "553389828aa19ed3af0acd775970d0e60cda5921daf24a945663300246a652f8",
+    "linked_elf_bytes": 55977320,
+    "opd_size_hex": "280c08",
+    "eboot_sha256": "14713be247c6eafbef4759d3e6b93feaccbb95914d69bb52cbee39d59cbc9e01",
+    "eboot_bytes": 18518784,
+    "inline_savres_passed": true,
+    "linked_import_count": 585,
+    "linked_import_table_passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1212-v2.24-resource-front-cache-save-safe/openmw-ps3-wp1212-v2.24-resource-front-cache-save-safe-update.gnpdrm.pkg",
+    "sha256": "04fdee389504805d69314398b6ecd4b44a44d5d2ae55d0609a028571bff13d3f",
+    "bytes": 26512512,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.24",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true,
+    "display_settings_ui_retained": true,
+    "stereo_ui_mrt_retained": true
+  },
+  "physical_acceptance": {
+    "status": "pending_wp1212_frame_rate_and_loading_comparison",
+    "compare_against": "WP1210 v2.23 or known WP1206 v2.19 baseline",
+    "requested": [
+      "confirm frame-packed mode still enters and HUD remains fused in both eyes",
+      "confirm water, nearby land, and distant objects remain visible",
+      "compare settled exterior frame cadence",
+      "compare time until nearby land is stable",
+      "compare time until distant objects stop appearing in waves",
+      "report any new texture or geometry corruption while moving between cells"
+    ]
+  }
+}

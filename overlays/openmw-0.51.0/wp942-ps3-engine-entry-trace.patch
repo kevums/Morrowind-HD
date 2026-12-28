@@ -1,0 +1,109 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -215,7 +215,15 @@ namespace
+ 
+ int runApplication(int argc, char* argv[])
+ {
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::ApplicationEntered, 1));
++#endif
+     Platform::init();
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::PlatformInitComplete, 1));
++#endif
+ 
+ #ifdef __APPLE__
+     setenv("OSG_GL_TEXTURE_STORAGE", "OFF", 0);
+@@ -226,18 +234,70 @@ int runApplication(int argc, char* argv[])
+     // strings on every frame of the memory-constrained guest.
+     osg::setNotifyLevel(osg::FATAL);
+ #endif
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::OsgNotifyComplete, 1));
++#endif
+     Files::ConfigurationManager cfgMgr;
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::ConfigurationManagerComplete, 1));
++#endif
+     std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::EngineConstructComplete, 1));
++#endif
+ 
+     engine->setRecastMaxLogLevel(Debug::getRecastMaxLogLevel());
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::RecastConfigureComplete, 1));
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::ParseOptionsBegin, 0));
++#endif
+ 
+-    if (parseOptions(argc, argv, *engine, cfgMgr))
++    const bool optionsParsed = parseOptions(argc, argv, *engine, cfgMgr);
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::ParseOptionsComplete,
++        optionsParsed ? 1U : 0U));
++#endif
++    if (optionsParsed)
+     {
+-        if (!Misc::checkRequiredOSGPluginsArePresent())
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++            OpenMWPS3::GameShell::EngineStage::PluginCheckBegin, 0));
++#endif
++        const bool pluginsPresent = Misc::checkRequiredOSGPluginsArePresent();
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++            OpenMWPS3::GameShell::EngineStage::PluginCheckComplete,
++            pluginsPresent ? 1U : 0U));
++#endif
++        if (!pluginsPresent)
++        {
++#if defined(__PSL1GHT__)
++            static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++                OpenMWPS3::GameShell::EngineStage::ApplicationReturn, 1));
++#endif
+             return 1;
++        }
+ 
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++            OpenMWPS3::GameShell::EngineStage::EngineGoBegin, 0));
++#endif
+         engine->go();
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++            OpenMWPS3::GameShell::EngineStage::EngineGoComplete, 1));
++#endif
+     }
+ 
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::ApplicationReturn, 0));
++#endif
+     return 0;
+ }
+@@ -254,9 +314,16 @@ int main(int argc, char** argv)
+         OpenMWPS3::GameShell::StartupStage::MainEntered));
+     if (!OpenMWPS3::GameShell::begin())
+         return 70;
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::HandoffReturned, 1));
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::WrapBegin, 0));
+ #endif
+     const int result
+         = Debug::wrapApplication(&runApplication, argc, argv, "OpenMW");
+ #if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
++        OpenMWPS3::GameShell::EngineStage::WrapReturn,
++        static_cast<unsigned int>(result)));
+     OpenMWPS3::GameShell::end(result);
+ #endif

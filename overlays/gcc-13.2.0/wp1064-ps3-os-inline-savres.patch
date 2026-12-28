@@ -1,0 +1,20 @@
+diff --git a/gcc/config/rs6000/rs6000-logue.cc b/gcc/config/rs6000/rs6000-logue.cc
+--- a/gcc/config/rs6000/rs6000-logue.cc
++++ b/gcc/config/rs6000/rs6000-logue.cc
+@@ -389,6 +389,17 @@ rs6000_savres_strategy (rs6000_stack_t *info,
+       strategy |= SAVE_INLINE_VRS | REST_INLINE_VRS;
+     }
+ 
++  /* PS3 combines ELF objects with the AIX descriptor ABI.  Its bare-metal
++     save/restore helpers do not implement the ELF64 helpers that preserve
++     LR, so an out-of-line FPR save can silently discard the caller's return
++     address.  Keep every callee-saved register class inline for this hybrid
++     ABI; this also avoids references to the unavailable ELF GPR helpers.  */
++  if (TARGET_ELF && TARGET_AIX)
++    strategy |= (SAVE_INLINE_FPRS | REST_INLINE_FPRS
++		 | SAVE_INLINE_GPRS | REST_INLINE_GPRS
++		 | SAVE_INLINE_VRS | REST_INLINE_VRS);
++
+   /* Don't bother to try to save things out-of-line if r11 is occupied
+      by the static chain.  It would require too much fiddling and the
+      static chain is rarely used anyway.  FPRs are saved w.r.t the stack

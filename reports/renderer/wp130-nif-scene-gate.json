@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130A",
+  "status": "complete",
+  "evidence_level": "user_owned_content_host_export_and_rpcs3_verified",
+  "milestone": "first real Morrowind NIF rendered through direct records and the native RSX world shader",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "scope": {
+    "included": "one static textured Morrowind object, cache-only content conversion, direct-record extraction/replay, native RSX submission, and image comparison",
+    "excluded": "full OSG render-leaf extraction, cell/interior composition, animation, alpha-tested geometry, shadows, streaming, and physical-console performance"
+  },
+  "source": {
+    "archive": {
+      "name": "Morrowind.bsa",
+      "bytes": 310459500,
+      "sha256": "3dcd5e6bfa08245521a53374bf733ee5c920df49103898a15aa31144ad64cf48",
+      "tracked": false
+    },
+    "nif": {
+      "archive_path": "meshes/f/furn_de_chair_01.nif",
+      "name": "furn_de_chair_01.nif",
+      "bytes": 16269,
+      "sha256": "fb684a6b9f0e4e7dcf4cdc54eb8753e3582ad0f6ea4ff458be10c4653c0a7529",
+      "version": "NetImmerse File Format, Version 4.0.0.2; User Version 0; Stream Version 0",
+      "tracked": false
+    },
+    "openmw_niftest": {
+      "version": "0.51.0",
+      "archive_resource": "meshes/f/furn_de_chair_01.nif",
+      "quiet_exit_code": 0,
+      "accepted": true
+    }
+  },
+  "host_content_tool": {
+    "decoder": "nifly",
+    "repository": "https://github.com/ousnius/nifly.git",
+    "commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "license": "GPL-3.0-only",
+    "boundary": "host-only tool; not linked into the PS3 executable",
+    "source_shapes": 5,
+    "rendered_shapes": 4,
+    "excluded_shapes": 1,
+    "exclusion": "collision geometry",
+    "vertices": 247,
+    "triangles": 272,
+    "host_load_microseconds": 16853,
+    "host_extract_microseconds": 1245,
+    "export_sha256": "31ebfca713059c35d031ba44684453bba6fb3fbffe18cb0bcd6e42f071aa458e",
+    "post_atlas_geometry_sha256": "e0d4ca05764c12c089b3498ab4ab803e95c71c96a355350a129da0183cad931d",
+    "resolved_state": {
+      "all_rendered_shapes_depth_test": true,
+      "all_rendered_shapes_depth_write": true,
+      "nif_depth_function": 3,
+      "rsx_depth_function": "LEQUAL",
+      "texture_apply_mode": 2,
+      "alpha_tested_shapes": 0
+    }
+  },
+  "source_textures": [
+    {
+      "name": "textures/tx_wood_oldwood.dds",
+      "width": 128,
+      "height": 128,
+      "sha256": "1382c380e5c7f4a35a326a6041049408255c4cd65db4e78de16ded63a49c0c6e"
+    },
+    {
+      "name": "textures/tx_wood_oldwood_scarred.dds",
+      "width": 128,
+      "height": 128,
+      "sha256": "9183a167bd180933816c0f0196b1d34cb5dd81f8d78d691b91b6e99318c1d6b2"
+    },
+    {
+      "name": "textures/tx_wood_oldwood_strip.dds",
+      "width": 64,
+      "height": 16,
+      "sha256": "72b6b56cbe340ff45d4b2dde857b48d88686ed4de6ef37e1331fdce2afbcf30f"
+    },
+    {
+      "name": "textures/tx_wood_oldwood_rings.dds",
+      "width": 64,
+      "height": 64,
+      "sha256": "c6a0cc3c03bbc08c884c6745d4d92e119ee6b09d1ff365c1080ae47cfbe8a5cd"
+    }
+  ],
+  "cache_only_atlas": {
+    "purpose": "preserve repeat UVs while collapsing compatible logical records into one physical RSX batch",
+    "width": 912,
+    "height": 386,
+    "format": "linear A8R8G8B8",
+    "bytes": 1408128,
+    "rgba_sha256": "baeec36f0c71ca52b9c9a913222885e971fda0d4e9982fc3670f91e3ec101119",
+    "wrap_gutter_pixels": 1,
+    "regions": [
+      {
+        "texture": "textures/tx_wood_oldwood.dds",
+        "x": 0,
+        "width": 386,
+        "height": 386,
+        "tile_min": [-1, -1],
+        "tile_count": [3, 3]
+      },
+      {
+        "texture": "textures/tx_wood_oldwood_scarred.dds",
+        "x": 386,
+        "width": 130,
+        "height": 130,
+        "tile_min": [0, 0],
+        "tile_count": [1, 1]
+      },
+      {
+        "texture": "textures/tx_wood_oldwood_strip.dds",
+        "x": 516,
+        "width": 322,
+        "height": 18,
+        "tile_min": [-1, 0],
+        "tile_count": [5, 1]
+      },
+      {
+        "texture": "textures/tx_wood_oldwood_rings.dds",
+        "x": 838,
+        "width": 66,
+        "height": 66,
+        "tile_min": [0, 0],
+        "tile_count": [1, 1]
+      }
+    ]
+  },
+  "direct_record_route": {
+    "shader": "world_lit",
+    "shader_permutation_sha256": "54d78f7d2f94ef9463448ef53e954a06b51c2684552aa15188997cb0d8890f9f",
+    "logical_records": 4,
+    "physical_rsx_batches": 1,
+    "vertices": 247,
+    "indices": 816,
+    "triangles": 272,
+    "vertex_bytes": 12844,
+    "index_bytes": 1632,
+    "texture_bytes": 1408128,
+    "total_runtime_payload_bytes": 1422604,
+    "record_hash": "0x4554cebc5d32a853",
+    "replay_hash": "0x4554cebc5d32a853",
+    "extraction_iterations": 4096,
+    "extraction_microseconds": 1305,
+    "extraction_microseconds_per_scene": 0.318604,
+    "replay_iterations": 4096,
+    "replay_microseconds": 757,
+    "replay_microseconds_per_scene": 0.184814,
+    "timing_scope": "RPCS3-relative translated PPU time for four pre-resolved shape records; excludes host NIF conversion, OSG traversal, RSX execution, and physical-console performance"
+  },
+  "image_gate": {
+    "resolution": [1280, 720],
+    "dump_bytes": 2764816,
+    "ppm_sha256": "59c17a6212b6916c27d4b0168e6aec347efd322ff33d96eef90b2468dbb1a98c",
+    "reference_sha256": "46ff22655ddabd530749e374e055487fabc1b80536b091fbfe906bf8ca1c89d3",
+    "comparison_png_sha256": "b21df0005474c60c02afb60076a633e9d0f66eab578e9942047e622b2edbab6d",
+    "sample_hash": "0x894166134a03371b",
+    "image_hash": "0x543af1406695a4e7",
+    "non_clear_samples": 188,
+    "sampled_pixels": 2304,
+    "passed": true,
+    "metrics": {
+      "silhouette_iou": 0.923115189033827,
+      "bbox_max_delta_pixels": 1,
+      "centroid_distance_pixels": 0.8993068433574407,
+      "union_rgb_mae": 0.03458069792881409,
+      "luminance_correlation": 0.7541430509324732
+    },
+    "thresholds": {
+      "minimum_silhouette_iou": 0.9,
+      "maximum_bbox_delta_pixels": 2,
+      "maximum_centroid_distance_pixels": 2.0,
+      "maximum_union_rgb_mae": 0.06,
+      "minimum_luminance_correlation": 0.7
+    }
+  },
+  "diagnostic_observation": {
+    "environment": "pinned RPCS3 only",
+    "symptom": "in the original four-submission implementation the first shape rendered while later submissions appeared black",
+    "controls_checked": [
+      "LESS, LEQUAL, ALWAYS, and disabled depth testing",
+      "polygon offset",
+      "shared texture, material, alpha state, and vertex bindings",
+      "global indices and aligned subranges",
+      "idle waits and texture-cache invalidation"
+    ],
+    "resolution": "repeat-aware atlas conversion plus one compatible RSX index batch",
+    "interpretation": "an emulator observation that informed the target batching architecture, not proof of a PS3 hardware defect"
+  },
+  "build": {
+    "fixture_elf": {
+      "bytes": 3456048,
+      "sha256": "74823d47adb926131338283e16e2423f285a69b7b75d3cc5359636d8ba786a12"
+    },
+    "asset_free_clean_elf": {
+      "bytes": 1973128,
+      "sha256": "f034572fb0c5019b6efdcfee4f6b92cb8ce65c044df282b71c961c003b57e474",
+      "chair_name_texture_names_and_source_hash_absent": true
+    },
+    "tracked_game_assets": false,
+    "host_ctest": "5/5 passed",
+    "python_renderer_tests": "10/10 passed"
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "launch_mode": "--no-gui",
+    "guest_failures": 0,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp130-rpcs3-20260813-205033",
+      "tty_log": {
+        "bytes": 3750,
+        "sha256": "6f86964e37a03cb8224970c40b4d344671fcb0e005f5ced42801006493770c74"
+      },
+      "rpcs3_log": {
+        "bytes": 349588,
+        "sha256": "146edc272e0be94c9300410b77d557409a83437e31bfcad8aa6d89db778aa764"
+      }
+    }
+  },
+  "rolling_update": {
+    "label": "wp130-v0.9",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "redistributable": false,
+    "reason": "the tested fixture package embeds cache-generated data from a user-owned Morrowind installation",
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b"
+    },
+    "eboot": {
+      "bytes": 303376,
+      "sha256": "a86d910a2c6c1acd151b21997d28c57b115eb10a8c53c56789a1c02b5a549929"
+    },
+    "raw_package": {
+      "bytes": 305008,
+      "sha256": "772932991d6bd27c350eddda3e4e0d57d4ab37bb5aba502af0e84f15102755ce"
+    },
+    "final_package": {
+      "bytes": 305008,
+      "sha256": "fe76b747066b7c0e65718b5b0047e984fe3af9e37fa3b435fb0356f5faf5c3ca"
+    }
+  },
+  "decision": {
+    "status": "go_with_constraints",
+    "route": "continue direct render records with cache-only content preparation and compatible RSX batching",
+    "wp125_revisit_triggered": false,
+    "reason": "a real Morrowind object survives decoding, state extraction, record replay, native world shading, and quantitative image comparison without requiring a GL compatibility layer"
+  },
+  "limitations": [
+    "the runtime input is a cache-generated fixture, not a live OpenMW/OSG render-leaf extractor",
+    "one static object is not a lit interior or a complete cell",
+    "the current batch requires one shared opaque material and one atlas",
+    "alpha test, skinning, animation, multi-material batches, and shadow production are not in this gate",
+    "RPCS3 does not establish physical PS3 performance or HDMI behavior"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130B multi-object lit-interior composition with material-batch boundaries and scene-level direct records"
+}

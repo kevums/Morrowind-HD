@@ -1,0 +1,279 @@
+--- a/platform/ps3/rsx/RsxNativeWorldBackend.hpp
++++ b/platform/ps3/rsx/RsxNativeWorldBackend.hpp
+@@ -165,6 +165,8 @@
+             std::uint16_t logicalWidth, std::uint16_t logicalHeight);
+         void disableFramePackedRouting();
+         void invalidateDrawSurfaceBinding();
++        // A foreign program or vertex-constant writer ends UI program reuse.
++        void invalidateUiProgramBinding() { mUiProgramBinding = UiProgramBinding::Unknown; }
+         // A scoped hand pass may replace only the depth attachment of one view.
+         // All other view routes fail until the owner restores the scene target.
+         bool beginDepthSurfaceOverride(Renderer::NativeDrawTarget view,
+@@ -745,6 +747,8 @@
+         Renderer::NativeBackendRejectReason mLastRejectReason
+             = Renderer::NativeBackendRejectReason::None;
+         std::array<float, 4> mSkyAtmosphereBackground {};
++        enum class UiProgramBinding : std::uint8_t { Unknown, Mono, StereoMrt };
++        UiProgramBinding mUiProgramBinding = UiProgramBinding::Unknown;
+         bool mHaveConstantState = false;
+         bool mHaveSkyAtmosphereBackground = false;
+         bool mHaveSealedRetirementEpoch = false;
+--- a/platform/ps3/rsx/RsxNativeWorldBackend.cpp
++++ b/platform/ps3/rsx/RsxNativeWorldBackend.cpp
+@@ -1304,6 +1304,7 @@
+ 
+     bool RsxNativeWorldBackend::initialize(gcmContextData* context)
+     {
++        invalidateUiProgramBinding();
+         if (mInitialized)
+             return context == mContext;
+         if (context == nullptr)
+@@ -3421,6 +3422,7 @@
+     bool RsxNativeWorldBackend::beginWorldFrame(std::uint16_t width, std::uint16_t height,
+         const Renderer::NativeWorldFrameState& state, bool shadowSamplingEnabled)
+     {
++        invalidateUiProgramBinding();
+         if (!mInitialized || mFrameActive || mShadowCascadeActive
+             || width == 0 || height == 0
+             || (mStereoRoutingEnabled
+@@ -3473,6 +3475,7 @@
+         const std::array<RsxDrawSurface, 2>& eyeSurfaces,
+         std::uint16_t logicalWidth, std::uint16_t logicalHeight)
+     {
++        invalidateUiProgramBinding();
+         if (!mInitialized || mFrameActive || mShadowCascadeActive
+             || logicalWidth == 0 || logicalHeight == 0
+             || (logicalWidth & 1U) != 0
+@@ -3503,6 +3506,7 @@
+ 
+     void RsxNativeWorldBackend::disableFramePackedRouting()
+     {
++        invalidateUiProgramBinding();
+         if (mFrameActive || mShadowCascadeActive)
+             return;
+         mEyeSurfaces = {};
+@@ -3516,6 +3520,7 @@
+ 
+     void RsxNativeWorldBackend::invalidateDrawSurfaceBinding()
+     {
++        invalidateUiProgramBinding();
+         mDepthOverrideBound = false;
+         mBoundDrawTarget = Renderer::NativeDrawTarget::Current;
+     }
+@@ -3526,6 +3531,7 @@
+         const std::uint32_t depthOffset, const std::uint32_t depthPitch,
+         const std::uint16_t width, const std::uint16_t height)
+     {
++        invalidateUiProgramBinding();
+         mObservedSurfaceKind = kind;
+         mObservedSurfaceIndex = index;
+         mObservedSurfaceColorOffset = colorOffset;
+@@ -3540,6 +3546,7 @@
+     bool RsxNativeWorldBackend::beginShadowCascade(
+         std::uint8_t cascadeIndex, std::uint16_t width, std::uint16_t height)
+     {
++        invalidateUiProgramBinding();
+         if (!mInitialized || !mFrameActive || mShadowCascadeActive
+             || mLocalMapSurfaceActive
+             || cascadeIndex >= 3 || width == 0 || height == 0)
+@@ -3581,6 +3588,7 @@
+ 
+     void RsxNativeWorldBackend::endShadowCascade()
+     {
++        invalidateUiProgramBinding();
+         if (!mShadowCascadeActive)
+             return;
+         if (wp972CameraPassSurfaceEnabled())
+@@ -3614,6 +3622,7 @@
+ 
+     void RsxNativeWorldBackend::endWorldFrame()
+     {
++        invalidateUiProgramBinding();
+         if (!mFrameActive || mShadowCascadeActive || mLocalMapSurfaceActive)
+             return;
+         flushDeferredStereoUi();
+@@ -4312,6 +4321,7 @@
+ 
+     bool RsxNativeWorldBackend::beginLocalMapSurface(const RsxDrawSurface& surface)
+     {
++        invalidateUiProgramBinding();
+         if (!mInitialized || !mFrameActive || mShadowCascadeActive
+             || mDepthOverrideActive || mLocalMapSurfaceActive || !isValid(surface))
+             return false;
+@@ -4327,6 +4337,7 @@
+ 
+     void RsxNativeWorldBackend::endLocalMapSurface()
+     {
++        invalidateUiProgramBinding();
+         if (!mLocalMapSurfaceActive) return;
+         mWorldFrameState = mLocalMapSavedWorldState;
+         resetLocalMapShaderState();
+@@ -4339,6 +4350,7 @@
+     bool RsxNativeWorldBackend::beginDepthSurfaceOverride(
+         Renderer::NativeDrawTarget view, const RsxDrawSurface& surface, bool colorHasAlpha)
+     {
++        invalidateUiProgramBinding();
+         if (!mInitialized || !mFrameActive || mShadowCascadeActive || !isValid(surface)
+             || mLocalMapSurfaceActive
+             || (mDepthOverrideActive && view != mDepthOverrideView)
+@@ -4366,6 +4378,7 @@
+ 
+     void RsxNativeWorldBackend::endDepthSurfaceOverride()
+     {
++        invalidateUiProgramBinding();
+         mDepthOverrideActive = false;
+         mDepthOverrideBound = false;
+         mDepthOverrideSurface = {};
+@@ -4760,15 +4773,12 @@
+         rsxSetBlendFunc(mContext, source, destination, source, destination);
+         rsxSetBlendEnable(mContext, GCM_TRUE);
+ 
+-        rsxLoadVertexProgram(mContext, mUiVertexProgram, mUiVertexMicrocode);
+         rsxFragmentProgram* const uiFragmentProgram = stereoMrt
+             ? mUiStereoMrtFragmentProgram : mUiFragmentProgram;
+         const std::uint32_t uiFragmentMicrocodeOffset = stereoMrt
+             ? mUiStereoMrtFragmentMicrocodeOffset : mUiFragmentMicrocodeOffset;
+         rsxProgramAttrib* const uiDiffuseSampler = stereoMrt
+             ? mUiStereoMrtDiffuseSampler : mUiDiffuseSampler;
+-        rsxLoadFragmentProgramLocation(mContext, uiFragmentProgram,
+-            uiFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+         // UI and perspective draws can be interleaved between brute-force
+         // stereo eye traversals. Loading the UI programs invalidates both
+         // cached world bindings even though the CPU-side packet constants
+@@ -4782,8 +4792,20 @@
+             0.f, 0.f, 1.f, 0.f,
+             0.f, 0.f, 0.f, 1.f,
+         };
+-        rsxSetVertexProgramParameter(mContext, mUiVertexProgram,
+-            mUiTextureMatrix, Identity.data());
++        // Only these immutable shader bindings and their identity constant are
++        // reused. Packet viewport, clipping, blending, color masks, textures,
++        // vertex arrays, texture invalidation and draw order remain per draw.
++        const UiProgramBinding requested = stereoMrt
++            ? UiProgramBinding::StereoMrt : UiProgramBinding::Mono;
++        if (mUiProgramBinding != requested)
++        {
++            rsxLoadVertexProgram(mContext, mUiVertexProgram, mUiVertexMicrocode);
++            rsxLoadFragmentProgramLocation(mContext, uiFragmentProgram,
++                uiFragmentMicrocodeOffset, GCM_LOCATION_RSX);
++            rsxSetVertexProgramParameter(mContext, mUiVertexProgram,
++                mUiTextureMatrix, Identity.data());
++            mUiProgramBinding = requested;
++        }
+         rsxInvalidateTextureCache(mContext, GCM_INVALIDATE_TEXTURE);
+         if (!bindTexture(uiDiffuseSampler, *textureResource,
+                 packet.wrapS, packet.wrapT, packet.minFilter, packet.magFilter,
+@@ -4846,6 +4868,7 @@
+     bool RsxNativeWorldBackend::selectWorldFragmentVariant(
+         const Renderer::NativeDrawPacket& packet)
+     {
++        invalidateUiProgramBinding();
+         const auto key = Renderer::worldFragmentKey(packet);
+         auto* fragmentProgram = key.forceOpaque ? mOpaqueWorldFragmentProgram : mFragmentProgram;
+         const auto fragmentBytes = key.forceOpaque ? mOpaqueWorldFragmentBytes : mWorldFragmentMicrocodeBytes;
+@@ -5012,6 +5035,7 @@
+     bool RsxNativeWorldBackend::submitTerrainBase(
+         const Renderer::NativeDrawPacket& packet)
+     {
++        invalidateUiProgramBinding();
+         const Wp1100TerrainOutputMode wp1100Mode = wp1100TerrainOutputMode();
+         const bool wp1101ConstantMagenta
+             = wp1101TerrainConstantMagentaEnabled();
+@@ -5563,6 +5587,7 @@
+     bool RsxNativeWorldBackend::submitSky(
+         const Renderer::NativeDrawPacket& packet)
+     {
++        invalidateUiProgramBinding();
+         const GeometryResource* const geometryResource
+             = geometry(packet.geometry);
+         const TextureResource* const textureResource
+@@ -8009,6 +8034,7 @@
+ 
+     bool RsxNativeWorldBackend::submitWorld(const Renderer::NativeDrawPacket& packet)
+     {
++        invalidateUiProgramBinding();
+         const GeometryResource* geometryResource = geometry(packet.geometry);
+         const TextureResource* textureResource = texture(packet.texture);
+         const Renderer::NativeViewport viewport = packet.viewport.enabled
+@@ -9794,6 +9820,7 @@
+     bool RsxNativeWorldBackend::submitShadowCaster(
+         const Renderer::NativeDrawPacket& packet)
+     {
++        invalidateUiProgramBinding();
+         const GeometryResource* geometryResource = geometry(packet.geometry);
+         const TextureResource* textureResource = texture(packet.texture);
+         if (!mInitialized || !mFrameActive || !mShadowCascadeActive
+@@ -9960,6 +9987,7 @@
+ 
+     void RsxNativeWorldBackend::shutdown()
+     {
++        invalidateUiProgramBinding();
+         endDepthSurfaceOverride();
+         mShadowCascadeActive = false;
+         mFrameActive = false;
+--- a/platform/ps3/rsx/RsxRenderDevice.cpp
++++ b/platform/ps3/rsx/RsxRenderDevice.cpp
+@@ -4401,6 +4401,7 @@
+ 
+     void RsxRenderDevice::bindSolidPipeline(std::uint32_t vertexOffset)
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         rsxLoadVertexProgram(mContext, mVertexProgram, mVertexMicrocode);
+         rsxLoadFragmentProgramLocation(mContext, mFragmentProgram, mFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+         rsxBindVertexArrayAttrib(mContext, mPositionAttribute->index, 0, vertexOffset,
+@@ -4412,6 +4413,7 @@
+ 
+     void RsxRenderDevice::bindCompositionPipeline()
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         rsxLoadVertexProgram(mContext, mTexturedVertexProgram, mTexturedVertexMicrocode);
+         // Every composition target has one mip level. Queue its common LOD
+         // before binding fragment microcode; texture selection must not rewrite
+@@ -4434,6 +4436,7 @@
+ 
+     void RsxRenderDevice::bindUploadPipeline(std::uint32_t vertexOffset, const float* lod)
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         rsxLoadVertexProgram(mContext, mTexturedVertexProgram, mTexturedVertexMicrocode);
+         rsxLoadFragmentProgramLocation(mContext, mTexturedFragmentProgram,
+             mTexturedFragmentMicrocodeOffset, GCM_LOCATION_RSX);
+@@ -4536,6 +4539,7 @@
+ 
+     void RsxRenderDevice::drawTriangle()
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         setDrawState();
+         rsxSetClearColor(mContext, ClearColor);
+         rsxSetClearDepthStencil(mContext, 0xffffffffU);
+@@ -4553,6 +4557,7 @@
+ 
+     void RsxRenderDevice::drawTextureMipFrame()
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         setDrawState();
+         rsxSetClearColor(mContext, ClearColor);
+         rsxSetClearDepthStencil(mContext, 0xffffffffU);
+@@ -4621,6 +4626,7 @@
+     void RsxRenderDevice::drawCompressedTextureMipFrame(const std::uint32_t textureOffset,
+         const std::uint8_t textureFormat, const std::uint32_t texturePitch)
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         constexpr std::uint8_t MipLevels = 3;
+         constexpr std::uint16_t TextureWidth = 16;
+         constexpr std::uint16_t TextureHeight = 16;
+@@ -4693,6 +4699,7 @@
+ 
+     void RsxRenderDevice::drawStateMatrixFrame()
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         setDrawState();
+         rsxSetClearColor(mContext, ClearColor);
+         rsxSetClearDepthStencil(mContext, 0xffffffffU);
+@@ -7697,6 +7704,7 @@
+ #ifdef OPENMW_PS3_HAVE_NIF_SCENE_FIXTURE
+     bool RsxRenderDevice::runNifSceneProbe(NifSceneProbeResult& result)
+     {
++        mNativeWorld.invalidateUiProgramBinding();
+         using namespace Content;
+         using namespace Content::Generated;
+         if (!mInitialized || mWorldVertexProgram == nullptr || mWorldFragmentProgram == nullptr

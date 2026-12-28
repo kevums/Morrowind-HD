@@ -1,0 +1,74 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+index f807da2c1..e22e27d1b 100644
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -134,6 +134,25 @@ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+         APPEND PROPERTY COMPILE_OPTIONS -O2)
+ endif()
+
++# The Cell PPU image has a much tighter main-memory budget than desktop
++# targets.  Keep the renderer, world simulation, Lua scheduler, and other hot
++# paths at the Release optimization level, but optimize the template-heavy Lua
++# API registration translation units for size.  These files run primarily
++# while the scripting API is registered or when a script explicitly calls the
++# binding; they are not the per-frame Lua scheduler.
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
++        OPENMW_PS3_SELECTIVE_COLD_SIZE)
++    get_target_property(_openmw_ps3_sources openmw-lib SOURCES)
++    foreach(_source IN LISTS _openmw_ps3_sources)
++        if(_source MATCHES "mwlua/(.*bindings|stats|types/.*)\\.cpp$")
++            set_property(SOURCE "${_source}" APPEND PROPERTY
++                COMPILE_OPTIONS -Os)
++        endif()
++    endforeach()
++    unset(_source)
++    unset(_openmw_ps3_sources)
++endif()
++
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     set(_openmw_ps3_legacy_gl_state_header
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/legacy-gl-state-tokens.hpp")
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+index 4b1b7315e..ca77b2e28 100644
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -633,6 +633,23 @@ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+         APPEND PROPERTY COMPILE_OPTIONS -O2)
+ endif()
+
++# Match the OpenMW-side policy above for the largest cold/template-heavy Lua
++# package registration units.  Do not size-optimize Lua state execution,
++# script-container updates, rendering, resource loading, physics, or world
++# simulation.
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
++        OPENMW_PS3_SELECTIVE_COLD_SIZE)
++    get_target_property(_openmw_ps3_component_sources components SOURCES)
++    foreach(_source IN LISTS _openmw_ps3_component_sources)
++        if(_source MATCHES "/lua/(utilpackage|asyncpackage|storage)\\.cpp$")
++            set_property(SOURCE "${_source}" APPEND PROPERTY
++                COMPILE_OPTIONS -Os)
++        endif()
++    endforeach()
++    unset(_source)
++    unset(_openmw_ps3_component_sources)
++endif()
++
+ set(OPENMW_SQLITE_LINK_LIBRARIES
+     SQLite3::SQLite3
+     ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY})
+diff --git a/apps/openmw/mwstate/statemanagerimp.cpp b/apps/openmw/mwstate/statemanagerimp.cpp
+--- a/apps/openmw/mwstate/statemanagerimp.cpp
++++ b/apps/openmw/mwstate/statemanagerimp.cpp
+@@ -106,10 +106,11 @@ void reportPs3SaveLoadMemory(
+         if (!enabled)
+             return;
+ 
+         Ps3SaveMemoryInfo info {};
+         const s32 result = queryPs3SaveMemory(&info);
++        const char* recordText = record.empty() ? "" : record.data();
+         std::printf(
+             "OPENMW_PS3_SAVE_LOAD_MEMORY schema=1 stage=%s record=%.*s offset=%llu result=%d "
+             "available=%u\n",
+-            stage, static_cast<int>(record.size()), record.data(),
++            stage, static_cast<int>(record.size()), recordText,
+             static_cast<unsigned long long>(offset), static_cast<int>(result), info.available);

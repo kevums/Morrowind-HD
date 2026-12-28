@@ -1,0 +1,69 @@
+{
+  "changes": [
+    {
+      "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\prepare_save_preview_budget_runtime_wp1422.py",
+      "source_sha256": "311b17b590ef031e213ab51b1af0b675f871e422c1ac2315d2cd66c492b17a6a",
+      "destination": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\prepare_save_preview_budget_runtime_v2_wp1422.py",
+      "destination_sha256": "fccc3422792443be220a9c8c5dfe242b037b38f60d3bf3132a9d19a7dffd7189",
+      "edits": [
+        [
+          "    def derive(source, output, changes):\n        source = watch(ROOT/source); text = source.read_text(); edits = []\n        for old, new in changes:\n            count = text.count(old); assert count, (str(source), old)\n            text = text.replace(old, new); edits.append(dict(old=old, new=new, count=count))\n        output = ROOT/output; assert not output.exists()\n        if output.suffix == '.py': ast.parse(text)\n        output.write_bytes(text.encode()); watch(output)\n        derivations.append(dict(source=str(source), output=str(output), edits=edits))\n    derive('scripts/wp1399-vgamepad-ui.py', 'scripts/wp1422-vgamepad-ui.py', [('WP1399', 'WP1422')])\n    derive('tools/prepare_save_preview_selection_wp1399.py', 'tools/prepare_save_preview_selection_wp1422.py', [('1398', '1422')])\n    source_runner = ROOT/'scripts/run-save-preview-roundtrip-rpcs3-wp1399.ps1'\n    text = source_runner.read_text()\n    remove_checks = ['native_session_contract', 'two_ordinary_save_loads', 'two_save_headers_read',\n        'ordinary_save_menu', 'ordinary_save_completed', 'three_save_files', 'interior_loaded',\n        'two_inplace_map_restores', 'two_preview_captures', 'two_preview_images', 'two_encoding_admissions',\n        'capture_with_fresh_tile', 'populated_scene_cleanup', 'cleanup_final_snapshot']\n    edits = [('1399', '1422'), ('1398', '1422'), ('ROUNDTRIP', 'BUDGET'), ('roundtrip', 'budget'),\n        ('Day_2___17_Last_Seed_5_p_m_.omwsave', 'WP1419-original.omwsave'),\n        ('(1372|1374|1375|1422)', '(1372|1374|1375|1402|1412|1413|1422)'),\n        (\"$ErrorActionPreference = 'Stop'\", \"$ErrorActionPreference = 'Stop'\\nWrite-Output ('WP1422_RUNNER_PID=' + $PID)\")]\n    for name in remove_checks:\n        lines = [line for line in text.splitlines(True) if line.startswith('    '+name+' = ')]\n        assert len(lines) == 1\n        edits.append((lines[0].replace('1399', '1422').replace('1398', '1422'), ''))\n    edits.append(('    ordinary_load_menu = ', '''    one_ordinary_load = [regex]::Matches($tty, 'Reading save file [^\\\\r\\\\n]+\\\\.omwsave').Count -eq 1\n    original_preview_decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 bytes=55099'\n    bounded_decoder_used = $tty -match 'SAVE_PREVIEW_BUDGET schema=1 workspace=[0-9]+ arena_peak=[0-9]+ arena_exhausted=0 decoded=1'\n    bounded_admission_used = $tty -match 'SAVE_PREVIEW_MEMORY schema=1 phase=decode query=0 kernel_free=[0-9]+ reserve=8388608 additional=327680 admitted=1'\n    only_original_save = @(Get-ChildItem -LiteralPath (Split-Path -Parent $saveCopy) -Filter '*.omwsave').Count -eq 1\n    ordinary_load_menu = '''))\n    edits.append(('# Native session and two map restores are required; closed save-pixel comparison is a separate gate.',\n        '# Host-ended completion is reported separately from this scoped load/thumbnail check.'))\n    derive('scripts/run-save-preview-roundtrip-rpcs3-wp1399.ps1', 'scripts/run-save-preview-budget-rpcs3-wp1422.ps1', edits)\n",
+          "    for name in ('scripts/wp1422-vgamepad-ui.py', 'tools/prepare_save_preview_selection_wp1422.py', 'scripts/run-save-preview-budget-rpcs3-wp1422.ps1'):\n        watch(ROOT/name)\n"
+        ],
+        [
+          "isolated-nativepack-v1",
+          "isolated-nativepack-v2"
+        ],
+        [
+          "link-audit-v1.json",
+          "link-audit-v2.json"
+        ],
+        [
+          "runtime-fixture-v1",
+          "runtime-fixture-v2"
+        ],
+        [
+          "invoke-save-preview-budget-wp1422.ps1",
+          "invoke-save-preview-budget-v2-wp1422.ps1"
+        ],
+        [
+          "runtime-inputs-v1.json",
+          "runtime-inputs-v2.json"
+        ]
+      ]
+    },
+    {
+      "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-save-preview-budget-wp1422.ps1",
+      "source_sha256": "c13e9962a01f8aac909066690b3e96a49043df1394c9a092d1d5a7c7a10daa59",
+      "destination": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-save-preview-budget-v2-wp1422.ps1",
+      "destination_sha256": "3b4b034fafe49cdbc2805bcd6448aede174159735a05f571b02c8782ea990c66",
+      "edits": [
+        [
+          "runtime-session-v1.out",
+          "runtime-session-v2.out"
+        ],
+        [
+          "runtime-fixture-v1",
+          "runtime-fixture-v2"
+        ],
+        [
+          "isolated-nativepack-v1",
+          "isolated-nativepack-v2"
+        ],
+        [
+          "link-audit-v1.json",
+          "link-audit-v2.json"
+        ],
+        [
+          "save-preview-live-0001",
+          "save-preview-live-0002"
+        ],
+        [
+          "runtime/wp1422-save-preview-0001",
+          "runtime/wp1422-save-preview-0002"
+        ]
+      ]
+    }
+  ],
+  "generator_sha256": "5fac100b7b616d064096b9b9db72fd4ba1174642e8d49010ebd4b68611d819b4"
+}

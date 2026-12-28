@@ -1,0 +1,63 @@
+--- a/apps/openmw/mwrender/globalmap.cpp
++++ b/apps/openmw/mwrender/globalmap.cpp
+@@ -7,6 +7,7 @@
+ 
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/osg/OsgRgbaImageCopy.hpp>
++#include <platform/ps3/osg/OsgGlobalMapImage.hpp>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <osg/Timer>
+ #include <cstdio>
+@@ -219,6 +220,9 @@
+             mOverlayTexture->setResizeNonPowerOfTwoHint(false);
+             mOverlayTexture->setInternalFormat(GL_RGBA);
+             mOverlayTexture->setTextureSize(mWidth, mHeight);
++#if defined(__PSL1GHT__)
++            mOverlayTexture->setImage(mOverlayImage);
++#endif
+         }
+ 
+         int mWidth, mHeight;
+@@ -321,6 +325,20 @@
+         osg::ref_ptr<osg::Texture2D> texture, bool clear, bool cpuCopy, float srcLeft, float srcTop, float srcRight,
+         float srcBottom)
+     {
++#if defined(__PSL1GHT__)
++        // Publish the same pixels that saving serializes. MyGUI observes
++        // Image::dirty(), so unchanged menu frames retain their upload.
++        const osg::Image* sourceImage = texture ? texture->getImage() : nullptr;
++        if ((!texture || sourceImage) && OpenMWPS3::OSG::updateGlobalMapImage(
++                *mOverlayImage, x, y, width, height, sourceImage,
++                mAlphaTexture ? mAlphaTexture->getImage() : nullptr, clear,
++                srcLeft, srcTop, srcRight, srcBottom))
++        {
++            if (mOverlayTexture->getImage() != mOverlayImage.get())
++                mOverlayTexture->setImage(mOverlayImage);
++            return;
++        }
++#endif
+         osg::ref_ptr<osg::Camera> camera(new osg::Camera);
+         camera->setNodeMask(Mask_RenderToTexture);
+         camera->setReferenceFrame(osg::Camera::ABSOLUTE_RF);
+@@ -544,7 +562,9 @@
+ 
+         if (srcBox == destBox && imageWidth == mWidth && imageHeight == mHeight)
+         {
++#if !defined(__PSL1GHT__)
+             mOverlayImage = image;
++#endif
+ 
+             requestOverlayTextureUpdate(0, 0, mWidth, mHeight, std::move(texture), true, false);
+         }
+@@ -638,6 +658,11 @@
+                     mOverlayImage->getRowLength(), mOverlayImage->getRowStepInBytes(), elapsed);
+             }
+ #endif
++#if defined(__PSL1GHT__)
++            // Also invalidate UI uploads when a deferred native map
++            // producer supplies pixels through the existing copy path.
++            mOverlayImage->dirty();
++#endif
+             mPendingImageDest.erase(it);
+             return true;
+         }

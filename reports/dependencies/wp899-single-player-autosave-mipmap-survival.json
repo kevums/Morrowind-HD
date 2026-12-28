@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-899",
+  "status": "forced_single_player_autosave_survives_in_rpcs3_physical_and_ordinary_visible_world_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "5b62941",
+  "completion_claimed": false,
+  "decision": "docs/adr/0091-guard-optional-osg-mipmap-dispatch.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-CONTENT-GOTY"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "single-player and TES3MP start-to-visible-world remain separate explicit gates over shared infrastructure",
+      "single-player owner-GOTY startup reaches native-world presentation and readback with the TES3MP layer skipped",
+      "the real single-player quickSave Autosave path completes after the first presented world frame",
+      "the emulator-reproduced optional OSG mipmap dispatch no longer faults"
+    ],
+    "remaining_gaps": [
+      "ordinary textured WorldLit owner-world visibility in RPCS3",
+      "physical PS3 single-player visible scanout and autosave",
+      "physical PS3 TES3MP visible scanout",
+      "expansion gameplay and save compatibility",
+      "long-duration single-player and multiplayer behavior"
+    ],
+    "tes3mp_gate_changed": false,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "rejected_hypothesis": {
+    "description": "reverse OSG front winding before RSX submission because of the negative-Y viewport",
+    "implementation_retained": false,
+    "evidence": "reports/runtime/wp899-owned-goty-front-winding-single-player-rpcs3-0001",
+    "ordinary_framebuffer_before_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+    "ordinary_framebuffer_after_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+    "native_world_draws": 15,
+    "fatal_lines": 2,
+    "conclusion": "no visible framebuffer effect; the experiment was reverted before the accepted WP-899 build"
+  },
+  "fault_isolation": {
+    "evidence": "reports/runtime/wp899-owned-goty-front-winding-single-player-rpcs3-0001",
+    "guest_fault": "VM access violation reading 0x0 at PPU PC 0x01e3bc28",
+    "symbol": "osg::Texture::mipmapAfterTexImage(osg::State&, osg::Texture::GenerateMipmapMode) const",
+    "mapped_call_chain": [
+      "osg::Texture::mipmapAfterTexImage",
+      "osgUtil::SceneView::draw",
+      "osgViewer::Renderer::cull_draw",
+      "osg::GraphicsContext::runOperations",
+      "osgViewer::ViewerBase::renderingTraversals",
+      "MWGui::LoadingScreen::draw",
+      "MWWorld::WorldModel::write",
+      "MWWorld::World::write",
+      "MWState::StateManager::saveGame",
+      "MWState::StateManager::quickSave",
+      "MWGui::WaitDialog::startWaiting"
+    ],
+    "last_guest_messages": [
+      "Making a screenshot for saved game 'Autosave'",
+      "OPENMW_PS3_LEGACY_GL_REJECT op=glReadPixels reason=native_readback_path_required",
+      "Writing saved game 'Autosave' for character 'player'"
+    ],
+    "root_cause": "the pinned OSG callback unconditionally called the optional glGenerateMipmap member on a native configuration where it was not callable"
+  },
+  "implementation": {
+    "osg_overlay": {
+      "path": "overlays/openscenegraph-3.6.5/wp899-guard-null-mipmap-entrypoint.patch",
+      "bytes": 707,
+      "sha256": "417d58036a93c6756864477b38ce195bb8fd057414429478eecb0c849b21fb40",
+      "guard": "ext && ext->glGenerateMipmap",
+      "call_preserved_when_available": true,
+      "ordinary_desktop_path_changed_when_available": false
+    },
+    "diagnostic_overlay": {
+      "path": "overlays/openmw-0.51.0/wp899-diagnostic-autosave-mipmap-gate.patch",
+      "bytes": 1717,
+      "sha256": "26e469f7e68ddebd0f36153630b444a3ae79665ba325003916b7e62bbc4db7be",
+      "psl1ght_only": true,
+      "sentinel": "/app_home/openmw/wp899-autosave-mipmap.enabled",
+      "one_shot": true,
+      "trigger": "first successfully completed world frame while the state manager is running",
+      "save_call": "StateManager::quickSave(\"Autosave\")",
+      "ordinary_stage_behavior_changed": false
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_autosave_mipmap_rpcs3_wp899.py",
+      "bytes": 6271,
+      "sha256": "783e3b3f8ac66cc1a67f80a2df32a707948bc59e8aa8dc022a45c48976551d99"
+    },
+    "independent_verifier": {
+      "path": "tools/verify_wp899_autosave_mipmap_evidence.py",
+      "bytes": 4085,
+      "sha256": "3a0dcdc651cb4504839932f50955a280119d7b9e99c021418d9f794bb5928d65"
+    }
+  },
+  "build": {
+    "openscenegraph": "3.6.5 commit a827840baf0786d72e11ac16d5338a4ee25779db",
+    "libosg_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984885712,
+      "sha256": "3758dac13247558e49c7a3b55a1a73c3d7db40c11e73505a5714d7022912ceb8"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp899-forced-autosave-mipmap-runtime/openmw-wp899-linked.elf",
+      "bytes": 56568584,
+      "sha256": "91b637fc7dc1b407309be1e96235f3da8beaeb43a1da1a7da0ea87db8daba29a"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp899-forced-autosave-mipmap-runtime/EBOOT.BIN",
+      "bytes": 18594800,
+      "sha256": "302f3c80fe40915e709c6831ce0ae4ffd679d61d15d3c9eb90b3e2b61b1c5562"
+    },
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp899-owned-goty-autosave-mipmap-rpcs3",
+    "free_stage_files": 369,
+    "payload_manifest_sha256": "7088ec77b2040a6768fad4ad140505ad3cfb34579e7567ae156d68eef13fef55",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "session_mode": "SinglePlayer",
+    "tes3mp_network_layer_expected": "skipped",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "stability_only_attempt": {
+      "evidence": "reports/runtime/wp899-owned-goty-autosave-mipmap-rpcs3-0001",
+      "result": "passed 300-second single-player gate with zero fatal lines",
+      "accepted_for_autosave": false,
+      "reason": "the transcript did not reach the autosave sequence"
+    },
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp899-owned-goty-autosave-mipmap-rpcs3-0002",
+      "elapsed_seconds": 328.151,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "SinglePlayer",
+      "single_player_skipped_network": true,
+      "owned_goty_all_masters_loaded": true,
+      "cell_activation_observed": true,
+      "native_world_presented": true,
+      "native_world_readback_passed": true,
+      "native_world_draws": 15,
+      "autosave_requested_frame": 162,
+      "autosave_complete_frame": 162,
+      "autosave_elapsed_ms": 2876.58,
+      "autosave_file_bytes": 28043,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "passed": true,
+      "framebuffer": {
+        "ppm_sha256": "02682e86adc9d86381ea3735cbadf6ba0b8c8ecc4998b9e17cb35364c5e81233",
+        "image_hash": "3ca19f9a460292d6",
+        "nonblack_pixels": 13509,
+        "world_region_nonblack_pixels": 6889,
+        "ordinary_textured_world_geometry_claimed_visible": false
+      },
+      "evidence_sha256": {
+        "RPCS3.log": "87cf9a7c7927db625d4d2b862b8f662df31e190e59740318e2e8d6a72cf27a84",
+        "TTY.log": "cc661c6ad7052599a9eca727788fadb7e6fe0b04e4a9b48c301de8896cfb519a",
+        "result.json": "6ce6200c2b283a4dec4c3cf1d41c304a6035f431323297ffccff7c62f78e3b67",
+        "guest-native-world-frame.ppm": "02682e86adc9d86381ea3735cbadf6ba0b8c8ecc4998b9e17cb35364c5e81233",
+        "guest-native-world-present-trace.txt": "332f96dc500d3345c0b3673351cac327fcd7dee7b4311faec3287b5d1a778a41",
+        "guest-native-world-readback.txt": "95118444c77fdc3ac3d98467d02dafb9eb467beba4e5e31daf7c1195e1d613f3",
+        "wp899-verification.json": "86b599ef7eadac094b3777cdd2981d99f323bf2bed97198cff25eced697ab6a8"
+      }
+    }
+  },
+  "verification": {
+    "focused_python_tests_passed": 6,
+    "repository_python_tests_passed": 582,
+    "repository_python_import_errors": 2,
+    "repository_python_import_error_reason": "NumPy is not installed for the active Windows Python; only the two pre-existing NIF fixture modules were unavailable",
+    "compiled_host_tests_passed": 32,
+    "python_compile_passed": true,
+    "patch_contract_passed": true,
+    "osg_cell_archive_rebuilt": true,
+    "full_cell_image_relinked": true,
+    "independent_evidence_verifier_passed": true,
+    "forced_autosave_count": 1,
+    "forced_autosave_completed": true,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "single-player displays ordinary in-game geometry on physical PS3",
+    "TES3MP displays ordinary in-game geometry on physical PS3",
+    "ordinary textured WorldLit geometry is visible in RPCS3",
+    "single-player or TES3MP is playable on physical hardware",
+    "the WP-899 diagnostic stage is distributable",
+    "the WP-899 diagnostic should replace frozen WP-891 v1.71",
+    "the failed front-winding hypothesis fixed rendering"
+  ],
+  "next_work": {
+    "objective": "return to ordinary WorldLit visibility and isolate diagnostic-material state differences one at a time in RPCS3",
+    "first_gate": "separate depth culling alpha and material-texture contributions using bounded adjacent framebuffer controls",
+    "hardware_request": false
+  }
+}

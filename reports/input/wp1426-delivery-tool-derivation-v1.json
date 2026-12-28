@@ -1,0 +1,249 @@
+{
+  "work_package": "WP-1426",
+  "derivations": [
+    {
+      "source": "tools/prepare_player_placement_runtime_wp1425.py",
+      "source_sha256": "c221cec6b3247cc83159456a7fa56a117a4c6eb4352cc5233d02473b7fee595e",
+      "target": "tools/prepare_ground_query_runtime_wp1426.py",
+      "target_sha256": "0801fc0c0d95625ea626d0b615e27afc35b4e61fa7657a2d64c0fd3338070475",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 22
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 9
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 3
+        },
+        {
+          "old": "wp1423-save-preview-hardware-v1",
+          "new": "wp1425-player-placement-hardware-v1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_player_placement_runtime_wp1425.py",
+      "source_sha256": "24efa3418b639acd691d0300e958f44e8fd09eb33403c7e21c0d16467b03c818",
+      "target": "tools/review_ground_query_runtime_wp1426.py",
+      "target_sha256": "9c2643d3e95ece6eb9b9c723bfd0d54dd0851c22aac466be8294509a0c2e7c10",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 8
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 2
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        },
+        {
+          "old": "placement=[s for s in spans if s['script']=='ground_query']",
+          "new": "placement=[s for s in spans if s['script']=='player_placement']\n    ground=[s for s in spans if s['script']=='ground_query']\n    ground_phases={'physics_actor_lookup','physics_probe_flags','physics_movement_solver','solver_actor_offset','solver_find_ground','solver_ground_flag','solver_floor_ray','sweep_setup','bullet_convex_sweep','ground_sweep_helper'}",
+          "count": 1
+        },
+        {
+          "old": "checks.update(exact_ordered_new_game_stages=",
+          "new": "checks.update(all_ground_query_phases=ground_phases<={s['phase'] for s in ground},\n        all_ground_query_spans_successful=bool(ground) and all(s['result']==1 for s in ground),\n        exact_ordered_new_game_stages=",
+          "count": 1
+        },
+        {
+          "old": "placement_spans=placement,startup_records=",
+          "new": "placement_spans=placement,ground_query_spans=ground,startup_records=",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/package_player_placement_wp1425.py",
+      "source_sha256": "9bf3b5fd8d5bc1b982f2dee33839bd8cff5927a5f18fe7fb8863fc9fd4e36603",
+      "target": "tools/package_ground_query_wp1426.py",
+      "target_sha256": "5312f92c14287fbac9e5701d91dcc51f2ceca565adbff4ecff8baba0db6aabe8",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 17
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 7
+        },
+        {
+          "old": "02.56",
+          "new": "02.57",
+          "count": 1
+        },
+        {
+          "old": "v2.56",
+          "new": "v2.57",
+          "count": 1
+        },
+        {
+          "old": "wp1423-save-preview-hardware-v1",
+          "new": "wp1425-player-placement-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1423-hardware-package.json",
+          "new": "wp1425-hardware-package.json",
+          "count": 1
+        },
+        {
+          "old": "ed88eed6a4c9272dbd4ba16085be8434c9d2d4b2ee001090b0ff844d259623f6",
+          "new": "1bbf49e45b4bad1befb8eb91a1648c24d0e98a50305e58046b00a43fbef7a4ad",
+          "count": 1
+        },
+        {
+          "old": "WP1423",
+          "new": "WP1425",
+          "count": 1
+        },
+        {
+          "old": "==(1,51)",
+          "new": "==(3,51)",
+          "count": 1
+        },
+        {
+          "old": "controlled_game_objects=52,rebuilt_game_objects=1",
+          "new": "controlled_game_objects=54,rebuilt_game_objects=3",
+          "count": 1
+        },
+        {
+          "old": "New Game player placement diagnostic",
+          "new": "New Game ground query diagnostic",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_player_placement_package_wp1425.py",
+      "source_sha256": "7ae14e17cd285745655c7af9b087d670dd2216163d0a0bdb06cae85a80e6289b",
+      "target": "tools/audit_ground_query_package_wp1426.py",
+      "target_sha256": "d9b964f674235ac51c07457586b6752ecb52ced174f11e3da8b21979a5cacb50",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 7
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        },
+        {
+          "old": "02.56",
+          "new": "02.57",
+          "count": 3
+        },
+        {
+          "old": "wp1423-save-preview.enabled",
+          "new": "wp1425-player-placement.enabled",
+          "count": 1
+        },
+        {
+          "old": "wp1423",
+          "new": "wp1425",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "config/param-openmw-wp1425-player-placement.xml",
+      "source_sha256": "6e8bcd65d6d593c2e0a8505241741acad717aacef083c93ed2e06d1c3284c5da",
+      "target": "config/param-openmw-wp1426-ground-query.xml",
+      "target_sha256": "40697f5d988956c7c7099cdb0ff3d03f7e887dcaeb8c840ac56cd4598417b6ec",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 1
+        },
+        {
+          "old": "02.56",
+          "new": "02.57",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/package-player-placement-wp1425.sh",
+      "source_sha256": "88b7b5f559b72a2eefed67ec92df9dc5148b0abd9999e0ba48803d425cb86268",
+      "target": "scripts/package-ground-query-wp1426.sh",
+      "target_sha256": "923b9bbf79f5e67127db44b75cc1d5621b2bc9499563ede7c8cd50cf4a936bc6",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 4
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-player-placement-package-wp1425.ps1",
+      "source_sha256": "0c50d7f654eb92afb8007a66a8de1649133cb2ba4a54a9f55a793157a2309f49",
+      "target": "scripts/close-ground-query-package-wp1426.ps1",
+      "target_sha256": "e6b25698b48aafdb733da062322cd173bedeafa9df168438978b556f58da1046",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 7
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "tools/seal_player_placement_wp1425.py",
+      "source_sha256": "c1339fb11688d5c64019782a168247f670b4b6f8c8396765761df55a81cd4de4",
+      "target": "tools/seal_ground_query_wp1426.py",
+      "target_sha256": "2692b393992090992ffe50c6f177563239b37e0df706f947e1eaa298aab3be7c",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 11
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 2
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        },
+        {
+          "old": "02.56",
+          "new": "02.57",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

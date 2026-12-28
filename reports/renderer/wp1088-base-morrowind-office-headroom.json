@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1088",
+  "date": "2026-08-28",
+  "status": "base_only_registration_removes_office_allocation_failure_and_reaches_office_cell",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "expansion_record_residency_is_a_measured_memory_pressure_source_but_office_visibility_and_expansion_reintegration_remain_open",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp1088-owned-base-morrowind-office-headroom-rpcs3-v1",
+    "stager": "tools/stage_owned_base_morrowind_office_headroom_wp1088.py",
+    "stager_sha256": "6a3efad3d2a70ff717f019bc51aa37f5933a8cf38422bb0ef61ccd1cf2a6f518",
+    "result_sha256": "facfb0d0c3a497df6e3791de5c5c09aabe2db41a997865eef9b742c03398eb6f",
+    "payload_manifest_sha256": "fa9aefa1f0bd6ff94e588a2439470372011c9abebeb9aa251466cf6b581c9b84",
+    "source_stage_work_package": "WP-1086",
+    "same_eboot_as_wp1086": true,
+    "eboot_sha256": "ee87646bf2b798c469bf99364c03cd255df9cca48f555b769342dfa4aaf34266",
+    "only_payload_change_from_wp1086": "USRDIR/openmw/openmw.cfg",
+    "registered_content": ["Morrowind.esm"],
+    "registered_archives": ["Morrowind.bsa"],
+    "expansion_files_still_present_in_owner_storage": true,
+    "expansion_support_removed_from_product": false,
+    "final_expansion_support_claimed": false,
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1088-base-morrowind-office-headroom-rpcs3-0001",
+    "result_sha256": "54010bbea43d436e08c515e71b7cf81639c433d72427aee674dbdbae10b7a529",
+    "tty_sha256": "8eb4bbc6e2261718369c5aa97c7f36ae405801f55723d156101de8247532cf42",
+    "elapsed_seconds": 604.218,
+    "llvm_compilation_observed": false,
+    "morrowind_loaded": true,
+    "tribunal_loaded": false,
+    "bloodmoon_loaded": false,
+    "normal_new_game_observed": true,
+    "office_cell_reached_count": 1,
+    "terminal_cell": "Seyda Neen, Census and Excise Office",
+    "office_entry_position": [-48.239094, -134.789062, 193.0],
+    "native_world_draws": 469,
+    "total_draws": 1478,
+    "geometry_uploads": 213,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "class_npc_approach_timed_out": true,
+    "class_choice_reached": false,
+    "strict_inherited_goty_gate_passed": false,
+    "strict_gate_failure_expected_for_base_only_profile": true
+  },
+  "memory_comparison": {
+    "full_goty_evidence": "reports/runtime/wp1086-compact-linear-keyframes-rpcs3-0003",
+    "full_goty_result_sha256": "fab7a8fe8de8531fc7292c46f9d5dd2b3c1ec86bde2b4a9f918c5d30494f00b0",
+    "full_goty_tty_sha256": "4f80b8d868cf93a7af2ee673e3d704176bb35bf24df13f8e9e19d351ec5390d5",
+    "store_setup_available_bytes": {
+      "full_goty": 78356480,
+      "base_only": 93429760,
+      "base_only_gain": 15073280
+    },
+    "office_transition_available_bytes": {
+      "full_goty": 4628480,
+      "base_only": 20094976,
+      "base_only_gain": 15466496
+    },
+    "full_goty_office_static_geometry_bad_alloc_observed": true,
+    "base_only_office_static_geometry_bad_alloc_observed": false,
+    "causal_inference": "the unchanged executable crosses the office allocation boundary when Tribunal and Bloodmoon records are not registered"
+  },
+  "frame_evidence": {
+    "path": "reports/runtime/wp1088-base-morrowind-office-headroom-rpcs3-0001/guest-native-world-frame.ppm",
+    "sha256": "5f40f0603a493d1e4b553a5731676ac8ec468e115920a867f5a14cb04e184dc9",
+    "capture_is_office_specific": false,
+    "nonblack_pixels": 498,
+    "world_region_nonblack_pixels": 212,
+    "visible_office_claimed": false,
+    "interpretation": "the existing early native-world capture is nearly black and cannot prove the later office image"
+  },
+  "decision": {
+    "base_only_registration_retained_as_diagnostic": true,
+    "base_only_registration_accepted_as_final_product": false,
+    "expansions_must_be_reintegrated_after_base_route_is_stable": true,
+    "office_allocation_failure_localized": true,
+    "office_visibility_proven": false,
+    "route_around_office_obstruction_next": true,
+    "capture_office_specific_frame_next": true,
+    "ordinary_single_player_proven": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "open_gates": {
+    "single_player_exterior_beyond_retained_corridor_populated": false,
+    "census_office_visible": false,
+    "census_office_functionally_complete": false,
+    "character_creation_complete": false,
+    "expansion_records_fit_with_complete_base_route": false,
+    "load_from_native_menu_with_real_save": false,
+    "ordinary_single_player_gameplay": false,
+    "physical_ps3_single_player": false,
+    "tes3mp_start_to_visible_world": false,
+    "product_complete": false,
+    "next_boundary": "follow the owned office layout around the obstruction, reach the class dialogue using controller input, and capture a frame after office entry"
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "limited cabin or wooden-door geometry only",
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

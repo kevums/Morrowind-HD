@@ -1,0 +1,107 @@
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+index 70e60ef..e5ef23b 100644
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <cstdlib>
+ #include <limits>
++#include <new>
+ #include <stdexcept>
+ 
+ #include <osg/ClipControl>
+@@ -55,6 +56,8 @@
+ #include <components/detournavigator/navmeshcacheitem.hpp>
+ 
+ #if defined(__PSL1GHT__)
++#include <cstdio>
++
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
+ #endif
+ 
+@@ -673,46 +676,67 @@ namespace MWRender
+ 
+     void RenderingManager::update(float dt, bool paused)
+     {
++#if defined(__PSL1GHT__)
++        const char* ps3RenderingStage = "report_stats";
++#define OPENMW_PS3_RENDERING_STAGE(value) ps3RenderingStage = value
++        try
++        {
++#else
++#define OPENMW_PS3_RENDERING_STAGE(value) static_cast<void>(0)
++#endif
+         reportStats();
+ 
++        OPENMW_PS3_RENDERING_STAGE("shader_update");
+         mResourceSystem->getSceneManager()->getShaderManager().update(*mViewer);
+ 
++        OPENMW_PS3_RENDERING_STAGE("water_rain");
+         mWater->setRainIntensity(mSky->getRainRipplesEnabled() ? mSky->getPrecipitationAlpha() : 0.f);
+ 
++        OPENMW_PS3_RENDERING_STAGE("water_update");
+         mWater->update(dt, paused);
+         if (!paused)
+         {
++            OPENMW_PS3_RENDERING_STAGE("effects_update");
+             mEffectManager->update(dt);
++            OPENMW_PS3_RENDERING_STAGE("sky_update");
+             mSky->update(dt);
+ 
+             const MWWorld::Ptr& player = mPlayerAnimation->getPtr();
+             osg::Vec3f playerPos(player.getRefData().getPosition().asVec3());
+ 
++            OPENMW_PS3_RENDERING_STAGE("shared_uniforms");
+             float windSpeed = mSky->getBaseWindSpeed();
+             mSharedUniformStateUpdater->setWindSpeed(windSpeed);
+             mSharedUniformStateUpdater->setPlayerPos(playerPos);
+         }
+ 
++        OPENMW_PS3_RENDERING_STAGE("navmesh_update");
+         updateNavMesh();
++        OPENMW_PS3_RENDERING_STAGE("recast_update");
+         updateRecastMesh();
+ 
++        OPENMW_PS3_RENDERING_STAGE("projection_update");
+         if (mUpdateProjectionMatrix)
+         {
+             mUpdateProjectionMatrix = false;
+             updateProjectionMatrix();
+         }
++        OPENMW_PS3_RENDERING_STAGE("camera_update");
+         mCamera->update(dt, paused);
+ 
++        OPENMW_PS3_RENDERING_STAGE("fog_query");
+         bool isUnderwater = mWater->isUnderwater(mCamera->getPosition());
+ 
+         float fogStart = mFog->getFogStart(isUnderwater);
+         float fogEnd = mFog->getFogEnd(isUnderwater);
+         osg::Vec4f fogColor = mFog->getFogColor(isUnderwater);
+ 
++        OPENMW_PS3_RENDERING_STAGE("fog_state");
+         mStateUpdater->setFogStart(fogStart);
+         mStateUpdater->setFogEnd(fogEnd);
+         setFogColor(fogColor);
+ 
++        OPENMW_PS3_RENDERING_STAGE("postprocess_state");
+         auto world = MWBase::Environment::get().getWorld();
+         const auto& stateUpdater = mPostProcessor->getStateUpdater();
+ 
+@@ -727,6 +751,17 @@ namespace MWRender
+         stateUpdater->setWindSpeed(world->getWindSpeed());
+         stateUpdater->setSkyColor(mSky->getSkyColor());
+         mPostProcessor->setUnderwaterFlag(isUnderwater);
++#if defined(__PSL1GHT__)
++        }
++        catch (const std::bad_alloc&)
++        {
++            std::printf(
++                "OPENMW_PS3_RENDERING_BAD_ALLOC schema=1 stage=%s\n",
++                ps3RenderingStage);
++            throw;
++        }
++#endif
++#undef OPENMW_PS3_RENDERING_STAGE
+     }
+ 
+     void RenderingManager::updatePlayerPtr(const MWWorld::Ptr& ptr)

@@ -1,0 +1,142 @@
+diff --git a/apps/openmw/mwrender/objects.cpp b/apps/openmw/mwrender/objects.cpp
+--- a/apps/openmw/mwrender/objects.cpp
++++ b/apps/openmw/mwrender/objects.cpp
+@@ -1,5 +1,14 @@
+ #include "objects.hpp"
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <osg/Group>
+ #include <osg/UserDataContainer>
+ 
+@@ -9,6 +18,7 @@
+ #include <components/sceneutil/unrefqueue.hpp>
+ 
+ #include "../mwworld/class.hpp"
++#include "../mwworld/cellstore.hpp"
+ #include "../mwworld/ptr.hpp"
+ 
+ #include "animation.hpp"
+@@ -17,6 +27,66 @@
+ #include "npcanimation.hpp"
+ #include "vismask.hpp"
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    struct Ps3OfficeInsertNpcMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3OfficeInsertNpcMemory(Ps3OfficeInsertNpcMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    const char* ps3OfficeInsertNpcId(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++    }
++
++    bool isPs3OfficeInsertNpcTarget(const MWWorld::Ptr& ptr)
++    {
++        const MWWorld::CellStore* const cell = ptr.getCell();
++        if (cell == nullptr || cell->isExterior()
++            || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
++            return false;
++        const char* const id = ps3OfficeInsertNpcId(ptr);
++        return std::strcmp(id, "chargen door guard") == 0
++            || std::strcmp(id, "chargen captain") == 0
++            || std::strcmp(id, "chargen class") == 0;
++    }
++
++    void reportPs3OfficeInsertNpcHeap(
++        bool enabled, const char* event, const char* substage, const MWWorld::Ptr& ptr)
++    {
++        if (!enabled)
++            return;
++        Ps3OfficeInsertNpcMemoryInfo memory {};
++        const s32 result = queryPs3OfficeInsertNpcMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1076_OFFICE_INSERT_NPC_HEAP schema=1 id=%s event=%s substage=%s "
++            "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++            "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            ps3OfficeInsertNpcId(ptr), event, substage, static_cast<int>(result), memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++}
++#else
++namespace
++{
++    bool isPs3OfficeInsertNpcTarget(const MWWorld::Ptr&) { return false; }
++    void reportPs3OfficeInsertNpcHeap(bool, const char*, const char*, const MWWorld::Ptr&) {}
++}
++#endif
++
+ namespace MWRender
+ {
+ 
+@@ -116,8 +186,14 @@ namespace MWRender
+ 
+     void Objects::insertNPC(const MWWorld::Ptr& ptr)
+     {
++        const bool reportOfficeInsertNpcHeap = isPs3OfficeInsertNpcTarget(ptr);
++        reportPs3OfficeInsertNpcHeap(reportOfficeInsertNpcHeap, "before", "insert_begin", ptr);
+         insertBegin(ptr);
++        reportPs3OfficeInsertNpcHeap(reportOfficeInsertNpcHeap, "after", "insert_begin", ptr);
++
++        reportPs3OfficeInsertNpcHeap(reportOfficeInsertNpcHeap, "before", "actor_mask", ptr);
+         ptr.getRefData().getBaseNode()->setNodeMask(Mask_Actor);
++        reportPs3OfficeInsertNpcHeap(reportOfficeInsertNpcHeap, "after", "actor_mask", ptr);
+ 
+         if (ptr.getType() == ESM::REC_NPC_4)
+         {
+@@ -127,13 +203,31 @@ namespace MWRender
+         }
+         else
+         {
++            reportPs3OfficeInsertNpcHeap(
++                reportOfficeInsertNpcHeap, "before", "npc_animation_construction", ptr);
+             osg::ref_ptr<NpcAnimation> anim(
+                 new NpcAnimation(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
+-
+-            if (mObjects.emplace(ptr.mRef, anim).second)
++            reportPs3OfficeInsertNpcHeap(
++                reportOfficeInsertNpcHeap, "after", "npc_animation_construction", ptr);
++
++            reportPs3OfficeInsertNpcHeap(
++                reportOfficeInsertNpcHeap, "before", "object_map_insertion", ptr);
++            const bool inserted = mObjects.emplace(ptr.mRef, anim).second;
++            reportPs3OfficeInsertNpcHeap(
++                reportOfficeInsertNpcHeap, "after", "object_map_insertion", ptr);
++            if (inserted)
+             {
++                reportPs3OfficeInsertNpcHeap(
++                    reportOfficeInsertNpcHeap, "before", "inventory_listener", ptr);
+                 ptr.getClass().getInventoryStore(ptr).setInvListener(anim.get());
++                reportPs3OfficeInsertNpcHeap(
++                    reportOfficeInsertNpcHeap, "after", "inventory_listener", ptr);
++
++                reportPs3OfficeInsertNpcHeap(
++                    reportOfficeInsertNpcHeap, "before", "container_listener", ptr);
+                 ptr.getClass().getInventoryStore(ptr).setContListener(anim.get());
++                reportPs3OfficeInsertNpcHeap(
++                    reportOfficeInsertNpcHeap, "after", "container_listener", ptr);
+             }
+         }
+     }

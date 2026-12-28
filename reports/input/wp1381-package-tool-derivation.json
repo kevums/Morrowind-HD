@@ -1,0 +1,233 @@
+{
+  "tools/package_main_scene_hardware_wp1381.py": {
+    "source": "tools/package_new_game_hardware_wp1375.py",
+    "source_sha256": "d37a1a3937c94bbae7e3cb9c1882b4c3b51dbabceeda4057bbc3bbf80e560872",
+    "output_sha256": "cecc66cac30365b6f1116a1e6735fd671ce1605243a781df45b3d5b9ab60f0e7",
+    "replacements": [
+      {
+        "old": "wp1375-v2.45-new-game-gpu-diagnostic",
+        "new": "wp1381-v2.46-main-scene-clear",
+        "count": 1
+      },
+      {
+        "old": "wp1375-new-game-hardware-v1",
+        "new": "wp1381-main-scene-hardware-v1",
+        "count": 1
+      },
+      {
+        "old": "02.45",
+        "new": "02.46",
+        "count": 1
+      },
+      {
+        "old": "reports/renderer/wp1375-new-game-native-audit-v1.json",
+        "new": "reports/renderer/wp1379-main-scene-native-audit-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-isolation-recheck-v1.json",
+        "new": "reports/input/wp1379-main-scene-isolation-recheck-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-new-game-review-v1.json",
+        "new": "reports/input/wp1381-new-game-review-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-new-game-visual-v1.json",
+        "new": "reports/input/wp1381-new-game-visual-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/runtime/wp1375-new-game-rpcs3-0001",
+        "new": "reports/runtime/wp1381-new-game-rpcs3-0001",
+        "count": 1
+      },
+      {
+        "old": "wp1375-new-game-result.json",
+        "new": "wp1381-new-game-result.json",
+        "count": 1
+      },
+      {
+        "old": ".w1375of",
+        "new": ".w1379of",
+        "count": 1
+      },
+      {
+        "old": "tools/prepare_new_game_hardware_wp1375.py",
+        "new": "tools/prepare_main_scene_hardware_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "'WORK_PACKAGE':'WP1375'",
+        "new": "'WORK_PACKAGE':'WP1381'",
+        "count": 1
+      }
+    ],
+    "added_profile_gate": "    # All display observations used this unchanged executable; fixtures differed.\n    profile_reviews = (\n        ('reports/input/wp1379-main-scene-frame-packed-review-v1.json', 2),\n        ('reports/input/wp1379-main-scene-mono-review-v1.json', 0),\n        ('reports/input/wp1380-sequential-review-v1.json', 3),\n        ('reports/input/wp1380-sbs-review-v1.json', 4),\n    )\n    for relative, profile in profile_reviews:\n        evidence_review = json.loads((ROOT/relative).read_bytes())\n        assert evidence_review['closed_and_audited'] and evidence_review['original_runner_passed']\n        assert evidence_review['eboot_sha256'] == identity['eboot_sha256']\n        assert evidence_review['display_profile'] == profile and evidence_review['scoped_checks'] == 40\n        assert not evidence_review['original_failed_checks']\n",
+    "refinement": {
+      "old": "    for relative, profile in profile_reviews:\n        evidence_review = json.loads((ROOT/relative).read_bytes())",
+      "new": "    profile_seals = {'reports/input/wp1379-main-scene-frame-packed-review-v1.json': '40b38f05f94bb81330be9a852a329e2adecd6da4759d5855b00e0de873454978', 'reports/input/wp1379-main-scene-mono-review-v1.json': 'dfe8173b3d50f965ea82e4eee5ec207258382b8baf2821db8003e366165f25e6', 'reports/input/wp1380-sequential-review-v1.json': 'c1482a09603029fd9db47a24aa9a7896eb7d0fd0f97a05defad5a2ae1ac50353', 'reports/input/wp1380-sbs-review-v1.json': 'e06a96fe8ea4947b0ce1070edd0fdea3459fbf3105ae6420e53bd47b0fcd3737'}\n    for relative, profile in profile_reviews:\n        assert digest(ROOT/relative) == profile_seals[relative]\n        evidence_review = json.loads((ROOT/relative).read_bytes())",
+      "count": 1
+    }
+  },
+  "tools/audit_main_scene_hardware_wp1381.py": {
+    "source": "tools/audit_hardware_package_wp1375.py",
+    "source_sha256": "382d969c83e426190b3832c99c70128a50090a41abe73b1595d4e81e2808a0ec",
+    "output_sha256": "72c1f46a89fb99541d04c7e342af513604d294aa686c5b1d79f5b31654fc7686",
+    "replacements": [
+      {
+        "old": "wp1375-v2.45-new-game-gpu-diagnostic",
+        "new": "wp1381-v2.46-main-scene-clear",
+        "count": 1
+      },
+      {
+        "old": "wp1375-new-game-hardware-v1",
+        "new": "wp1381-main-scene-hardware-v1",
+        "count": 1
+      },
+      {
+        "old": "02.45",
+        "new": "02.46",
+        "count": 3
+      },
+      {
+        "old": "reports/renderer/wp1375-new-game-native-audit-v1.json",
+        "new": "reports/renderer/wp1379-main-scene-native-audit-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-isolation-recheck-v1.json",
+        "new": "reports/input/wp1379-main-scene-isolation-recheck-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-new-game-review-v1.json",
+        "new": "reports/input/wp1381-new-game-review-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-new-game-visual-v1.json",
+        "new": "reports/input/wp1381-new-game-visual-v1.json",
+        "count": 1
+      },
+      {
+        "old": "reports/runtime/wp1375-new-game-rpcs3-0001",
+        "new": "reports/runtime/wp1381-new-game-rpcs3-0001",
+        "count": 1
+      },
+      {
+        "old": "wp1375-new-game-result.json",
+        "new": "wp1381-new-game-result.json",
+        "count": 1
+      },
+      {
+        "old": ".w1375of",
+        "new": ".w1379of",
+        "count": 1
+      },
+      {
+        "old": "tools/prepare_new_game_hardware_wp1375.py",
+        "new": "tools/prepare_main_scene_hardware_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "tools/package_new_game_hardware_wp1375.py",
+        "new": "tools/package_main_scene_hardware_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "tools/audit_hardware_package_wp1375.py",
+        "new": "tools/audit_main_scene_hardware_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "config/param-openmw-wp1375-new-game.xml",
+        "new": "config/param-openmw-wp1381-main-scene.xml",
+        "count": 1
+      },
+      {
+        "old": "tools/assess_new_game_progress_wp1375.py",
+        "new": "tools/assess_main_scene_new_game_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "tools/verify_hardware_isolation_wp1375.py",
+        "new": "tools/verify_main_scene_isolation_wp1379.py",
+        "count": 1
+      },
+      {
+        "old": "tools/prepare_boot_selection_wp1375.py",
+        "new": "tools/prepare_boot_selection_wp1379.py",
+        "count": 1
+      },
+      {
+        "old": "scripts/stage-new-game-hardware-wp1375.sh",
+        "new": "tools/derive_main_scene_new_game_wp1381.py",
+        "count": 1
+      },
+      {
+        "old": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+        "new": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+        "count": 1
+      },
+      {
+        "old": "scripts/wp1375-vgamepad-new-game.py",
+        "new": "scripts/wp1373-vgamepad-ui.py",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-hardware-package.json",
+        "new": "reports/input/wp1381-hardware-package.json",
+        "count": 1
+      },
+      {
+        "old": "reports/input/wp1375-hardware-package-v1.log",
+        "new": "reports/input/wp1381-hardware-package-v1.log",
+        "count": 1
+      },
+      {
+        "old": "artifacts/diagnostics/wp1375-new-game-nativepack-v1",
+        "new": "artifacts/diagnostics/wp1379-main-scene-nativepack-v1",
+        "count": 1
+      },
+      {
+        "old": "work_package='WP-1375'",
+        "new": "work_package='WP-1381'",
+        "count": 1
+      },
+      {
+        "old": "OPENMWPS3-W1375",
+        "new": "OPENMWPS3-W1379",
+        "count": 1
+      },
+      {
+        "old": "native['rebuilt_game_objects'] == 4 and native['retained_game_objects'] == 37",
+        "new": "native['rebuilt_game_objects'] == 3 and native['retained_game_objects'] == 39",
+        "count": 1
+      },
+      {
+        "old": "controlled_game_objects=41,rebuilt_game_objects=4,retained_game_objects=37",
+        "new": "controlled_game_objects=42,rebuilt_game_objects=3,retained_game_objects=39",
+        "count": 1
+      },
+      {
+        "old": "stage_metadata_note='Frozen pre-run result inherits controlled_game_objects=39; native audit establishes 41. Its runtime_tested=false describes the pre-run stage.'",
+        "new": "stage_metadata_note='Frozen stage runtime_tested=false describes the pre-run payload. The same executable passed the previous four display observations.'",
+        "count": 1
+      },
+      {
+        "old": "stereo_retested_on_this_image=False",
+        "new": "stereo_retested_on_this_image=True",
+        "count": 1
+      }
+    ],
+    "added_profile_gate": "    # All display observations used this unchanged executable; fixtures differed.\n    profile_reviews = (\n        ('reports/input/wp1379-main-scene-frame-packed-review-v1.json', 2),\n        ('reports/input/wp1379-main-scene-mono-review-v1.json', 0),\n        ('reports/input/wp1380-sequential-review-v1.json', 3),\n        ('reports/input/wp1380-sbs-review-v1.json', 4),\n    )\n    for relative, profile in profile_reviews:\n        evidence_review = json.loads((ROOT/relative).read_bytes())\n        assert evidence_review['closed_and_audited'] and evidence_review['original_runner_passed']\n        assert evidence_review['eboot_sha256'] == identity['eboot_sha256']\n        assert evidence_review['display_profile'] == profile and evidence_review['scoped_checks'] == 40\n        assert not evidence_review['original_failed_checks']\n",
+    "refinement": {
+      "old": "    for relative, profile in profile_reviews:\n        evidence_review = json.loads((ROOT/relative).read_bytes())",
+      "new": "    profile_seals = {'reports/input/wp1379-main-scene-frame-packed-review-v1.json': '40b38f05f94bb81330be9a852a329e2adecd6da4759d5855b00e0de873454978', 'reports/input/wp1379-main-scene-mono-review-v1.json': 'dfe8173b3d50f965ea82e4eee5ec207258382b8baf2821db8003e366165f25e6', 'reports/input/wp1380-sequential-review-v1.json': 'c1482a09603029fd9db47a24aa9a7896eb7d0fd0f97a05defad5a2ae1ac50353', 'reports/input/wp1380-sbs-review-v1.json': 'e06a96fe8ea4947b0ce1070edd0fdea3459fbf3105ae6420e53bd47b0fcd3737'}\n    for relative, profile in profile_reviews:\n        assert digest(ROOT/relative) == profile_seals[relative]\n        evidence_review = json.loads((ROOT/relative).read_bytes())\n        check(ROOT/relative, profile_seals[relative])\n        for name, value in evidence_review['checked_files_sha256'].items():\n            check(name, value)",
+      "count": 1
+    }
+  }
+}

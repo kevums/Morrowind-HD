@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.verify_single_player_world_frames_wp903 import verify
+
+
+def write_ppm(path: Path, width: int, height: int, pixels: bytes) -> None:
+    path.write_bytes(f"P6\n{width} {height}\n255\n".encode() + pixels)
+
+
+class Wp903SinglePlayerWorldVerifierTest(unittest.TestCase):
+    def test_accepts_owner_world_difference(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            absent = bytearray(20 * 12 * 3)
+            present = bytearray(absent)
+            for y in range(2, 8):
+                for x in range(3, 15):
+                    offset = (y * 20 + x) * 3
+                    present[offset : offset + 3] = b"\x20\x40\x60"
+            write_ppm(root / "present.ppm", 20, 12, bytes(present))
+            write_ppm(root / "absent.ppm", 20, 12, bytes(absent))
+            result = verify(root / "present.ppm", root / "absent.ppm")
+            self.assertTrue(result["passed"])
+            self.assertTrue(result["owner_world_difference"])
+            self.assertEqual(
+                result["classification"],
+                "ordinary_single_player_owner_world_visible",
+            )
+
+    def test_accepts_exact_elimination_as_decisive(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pixels = bytes(20 * 12 * 3)
+            write_ppm(root / "present.ppm", 20, 12, pixels)
+            write_ppm(root / "absent.ppm", 20, 12, pixels)
+            result = verify(root / "present.ppm", root / "absent.ppm")
+            self.assertTrue(result["passed"])
+            self.assertEqual(
+                result["classification"],
+                "ordinary_single_player_owner_world_eliminated",
+            )
+
+    def test_rejects_broad_uncontrolled_change(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            absent = bytes(20 * 12 * 3)
+            present = bytes([255]) * (20 * 12 * 3)
+            write_ppm(root / "present.ppm", 20, 12, present)
+            write_ppm(root / "absent.ppm", 20, 12, absent)
+            result = verify(root / "present.ppm", root / "absent.ppm")
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["classification"], "inconclusive")
+
+
+if __name__ == "__main__":
+    unittest.main()

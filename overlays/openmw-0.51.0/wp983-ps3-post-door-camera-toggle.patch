@@ -1,0 +1,236 @@
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+index 8405e23..3fdfb44 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -121,6 +121,7 @@ namespace MWInput
+         void updatePs3GameplayInput(bool disableControls);
+         void updatePs3SdlGamepadDiagnostic(float dt);
+         void updatePs3DoorActivationDiagnostic(float dt);
++        void updatePs3Wp983CameraToggleDiagnostic(float dt);
+         void updatePs3ExteriorStreamingDiagnostic(float dt);
+         void updatePs3DynamicResidencyDiagnostic(float dt);
+         void updatePs3ReturnTraversalDiagnostic(float dt);
+@@ -151,6 +152,9 @@ namespace MWInput
+         bool mPs3DoorActivationDiagnosticEnabled = false;
+         int mPs3DoorActivationDiagnosticStage = 0;
+         float mPs3DoorActivationDiagnosticElapsed = 0.0F;
++        bool mPs3Wp983CameraToggleDiagnosticEnabled = false;
++        int mPs3Wp983CameraToggleDiagnosticStage = 0;
++        float mPs3Wp983CameraToggleDiagnosticElapsed = 0.0F;
+         bool mPs3ExteriorStreamingDiagnosticEnabled = false;
+         int mPs3ExteriorStreamingDiagnosticStage = 0;
+         float mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index 7e6f424..d67ab5e 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -58,6 +58,12 @@ namespace MWInput
+             = "/dev_hdd0/tmp/openmw_ps3_wp961_door_transition_ready.txt";
+         constexpr const char* Ps3DoorActivationReadbackMarkerPath
+             = "/dev_hdd0/tmp/openmw_ps3_wp961_door_transition_readback.txt";
++        constexpr const char* Ps3Wp983PostDoorAllNegativeWGuardSentinelPath
++            = "/app_home/openmw/wp983-post-door-all-negative-w-guard.enabled";
++        constexpr const char* Ps3Wp983PostDoorAllNegativeWControlSentinelPath
++            = "/app_home/openmw/wp983-post-door-all-negative-w-control.enabled";
++        constexpr const char* Ps3Wp983CameraToggleCompleteMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp983_camera_toggle_complete.txt";
+         constexpr const char* Ps3ExteriorStreamingDiagnosticSentinelPath
+             = "/app_home/openmw/wp962-exterior-streaming.enabled";
+         constexpr const char* Ps3ExteriorStreamingReadyMarkerPath
+@@ -89,6 +95,9 @@ namespace MWInput
+         constexpr float Ps3DoorActivationStartSeconds = 8.0F;
+         constexpr float Ps3DoorActivationReleaseSeconds = 0.2F;
+         constexpr float Ps3DoorActivationTimeoutSeconds = 12.0F;
++        constexpr float Ps3Wp983CameraToggleDelaySeconds = 1.0F;
++        constexpr float Ps3Wp983CameraToggleReleaseSeconds = 0.2F;
++        constexpr float Ps3Wp983CameraToggleRepeatDelaySeconds = 2.0F;
+         constexpr float Ps3ExteriorStreamingStartDelaySeconds = 1.0F;
+         constexpr float Ps3ExteriorStreamingProbeSeconds = 0.5F;
+         constexpr float Ps3ExteriorStreamingProbeSettleSeconds = 0.25F;
+@@ -160,6 +169,14 @@ namespace MWInput
+             return true;
+         }
+ 
++        bool ps3Wp983CameraToggleDiagnosticRequested()
++        {
++            return ps3DiagnosticFileExists(
++                       Ps3Wp983PostDoorAllNegativeWGuardSentinelPath)
++                || ps3DiagnosticFileExists(
++                    Ps3Wp983PostDoorAllNegativeWControlSentinelPath);
++        }
++
+         bool ps3ExteriorStreamingDiagnosticRequested()
+         {
+             std::FILE* const file
+@@ -233,9 +250,22 @@ namespace MWInput
+                 cell.isExterior() ? "exterior" : "interior",
+                 cell.getGridX(), cell.getGridY(), static_cast<int>(name.size()),
+                 name.data()) > 0;
+             return std::fclose(file) == 0 && written;
+         }
+ 
++        bool writePs3Wp983CameraToggleCompleteMarker(const MWWorld::Cell& cell)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3Wp983CameraToggleCompleteMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP983_CAMERA_TOGGLE_COMPLETE schema=1 cycles=2 "
++                "grid_x=%d grid_y=%d completed=1\n",
++                cell.getGridX(), cell.getGridY()) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
+         bool writePs3ExteriorStreamingReadyMarker(const MWWorld::Cell& cell,
+             const osg::Vec3f& position, int sourceGridX, int sourceGridY,
+             double displacement)
+@@ -386,6 +416,21 @@ namespace MWInput
+                 A_Activate);
+             std::fflush(stdout);
+         }
++        mPs3Wp983CameraToggleDiagnosticEnabled
++            = mPs3DoorActivationDiagnosticEnabled
++            && ps3Wp983CameraToggleDiagnosticRequested();
++        if (mPs3Wp983CameraToggleDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP983_CAMERA_TOGGLE_CONFIG schema=1 enabled=1 "
++                "device=1 button=rightstick action=%d cycles=2 "
++                "delay_seconds=%.1f repeat_delay_seconds=%.1f\n",
++                A_TogglePOV,
++                static_cast<double>(Ps3Wp983CameraToggleDelaySeconds),
++                static_cast<double>(
++                    Ps3Wp983CameraToggleRepeatDelaySeconds));
++            std::fflush(stdout);
++        }
+         mPs3ExteriorStreamingDiagnosticEnabled
+             = binding.configuration.profile
+                 == OpenMWPS3::Input::InputProfile::DualShock3
+@@ -837,6 +882,118 @@ namespace MWInput
+         }
+     }
+ 
++    void InputManager::updatePs3Wp983CameraToggleDiagnostic(float dt)
++    {
++        if (!mPs3Wp983CameraToggleDiagnosticEnabled
++            || mPs3Wp983CameraToggleDiagnosticStage >= 4
++            || mPs3DoorActivationDiagnosticStage != 3)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols") || !cell.isExterior())
++            return;
++
++        mPs3Wp983CameraToggleDiagnosticElapsed += dt;
++        if (mPs3Wp983CameraToggleDiagnosticStage == 0)
++        {
++            if (mPs3Wp983CameraToggleDiagnosticElapsed
++                < Ps3Wp983CameraToggleDelaySeconds)
++                return;
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONDOWN;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_RIGHTSTICK;
++            button.state = SDL_PRESSED;
++            mControllerManager->buttonPressed(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3Wp983CameraToggleDiagnosticStage = 1;
++            mPs3Wp983CameraToggleDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP983_CAMERA_TOGGLE schema=1 stage=press "
++                "route=sdl_controller_button device=1 button=rightstick "
++                "action=%d cycle=1 grid_x=%d grid_y=%d\n",
++                A_TogglePOV, cell.getGridX(), cell.getGridY());
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3Wp983CameraToggleDiagnosticStage == 1)
++        {
++            if (mPs3Wp983CameraToggleDiagnosticElapsed
++                < Ps3Wp983CameraToggleReleaseSeconds)
++                return;
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONUP;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_RIGHTSTICK;
++            button.state = SDL_RELEASED;
++            mControllerManager->buttonReleased(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3Wp983CameraToggleDiagnosticStage = 2;
++            mPs3Wp983CameraToggleDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP983_CAMERA_TOGGLE schema=1 stage=release "
++                "route=sdl_controller_button device=1 button=rightstick "
++                "action=%d cycle=1 grid_x=%d grid_y=%d\n",
++                A_TogglePOV, cell.getGridX(), cell.getGridY());
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3Wp983CameraToggleDiagnosticStage == 2)
++        {
++            if (mPs3Wp983CameraToggleDiagnosticElapsed
++                < Ps3Wp983CameraToggleRepeatDelaySeconds)
++                return;
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONDOWN;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_RIGHTSTICK;
++            button.state = SDL_PRESSED;
++            mControllerManager->buttonPressed(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3Wp983CameraToggleDiagnosticStage = 3;
++            mPs3Wp983CameraToggleDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP983_CAMERA_TOGGLE schema=1 stage=press "
++                "route=sdl_controller_button device=1 button=rightstick "
++                "action=%d cycle=2 grid_x=%d grid_y=%d\n",
++                A_TogglePOV, cell.getGridX(), cell.getGridY());
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3Wp983CameraToggleDiagnosticElapsed
++            < Ps3Wp983CameraToggleReleaseSeconds)
++            return;
++        SDL_ControllerButtonEvent button {};
++        button.type = SDL_CONTROLLERBUTTONUP;
++        button.which = Ps3SdlGamepadDiagnosticDeviceId;
++        button.button = SDL_CONTROLLER_BUTTON_RIGHTSTICK;
++        button.state = SDL_RELEASED;
++        mControllerManager->buttonReleased(
++            Ps3SdlGamepadDiagnosticDeviceId, button);
++        mPs3Wp983CameraToggleDiagnosticStage = 4;
++        const bool completeWritten
++            = writePs3Wp983CameraToggleCompleteMarker(cell);
++        std::printf(
++            "OPENMW_PS3_WP983_CAMERA_TOGGLE schema=1 stage=release "
++            "route=sdl_controller_button device=1 button=rightstick "
++            "action=%d cycle=2 grid_x=%d grid_y=%d complete_written=%u\n",
++            A_TogglePOV, cell.getGridX(), cell.getGridY(),
++            completeWritten ? 1U : 0U);
++        std::fflush(stdout);
++    }
++
+     void InputManager::updatePs3ExteriorStreamingDiagnostic(float dt)
+     {
+         if (!mPs3ExteriorStreamingDiagnosticEnabled
+@@ -1940,6 +2097,7 @@ namespace MWInput
+         updatePs3GameplayInput(false);
+         updatePs3SdlGamepadDiagnostic(dt);
+         updatePs3DoorActivationDiagnostic(dt);
++        updatePs3Wp983CameraToggleDiagnostic(dt);
+         updatePs3ExteriorStreamingDiagnostic(dt);
+         updatePs3DynamicResidencyDiagnostic(dt);
+         updatePs3ReturnTraversalDiagnostic(dt);

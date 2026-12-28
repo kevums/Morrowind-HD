@@ -1,0 +1,152 @@
+diff --git a/components/platform/file.hpp b/components/platform/file.hpp
+--- a/components/platform/file.hpp
++++ b/components/platform/file.hpp
+@@ -2,6 +2,7 @@
+ #define OPENMW_COMPONENTS_PLATFORM_FILE_HPP
+ 
+ #include <cstdlib>
++#include <cstdint>
+ #include <filesystem>
+ 
+ namespace Platform::File
+@@ -32,6 +33,16 @@ namespace Platform::File
+ 
+     size_t read(Handle handle, void* data, size_t size);
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3IoTimingSnapshot
++    {
++        std::uint64_t mOpenUs = 0;
++        std::uint64_t mSeekUs = 0;
++        std::uint32_t mOpenCount = 0;
++        std::uint32_t mSeekCount = 0;
++    };
++    Ps3IoTimingSnapshot getPs3IoTimingSnapshot();
++#endif
++
+     class ScopedHandle
+     {
+         Handle mHandle{ Handle::Invalid };
+diff --git a/components/platform/filestdio.cpp b/components/platform/filestdio.cpp
+--- a/components/platform/filestdio.cpp
++++ b/components/platform/filestdio.cpp
+@@ -1,6 +1,7 @@
+ #include "file.hpp"
+ 
+ #include <cassert>
++#include <chrono>
+ #include <errno.h>
+ #include <stdexcept>
+ #include <string.h>
+@@ -11,6 +12,23 @@
+ namespace Platform::File
+ {
+ 
++#if defined(__PSL1GHT__)
++    namespace
++    {
++        thread_local std::uint64_t sPs3OpenUs = 0;
++        thread_local std::uint64_t sPs3SeekUs = 0;
++        thread_local std::uint32_t sPs3OpenCount = 0;
++        thread_local std::uint32_t sPs3SeekCount = 0;
++    }
++
++    Ps3IoTimingSnapshot getPs3IoTimingSnapshot()
++    {
++        return { sPs3OpenUs, sPs3SeekUs, sPs3OpenCount, sPs3SeekCount };
++    }
++
++    using Ps3IoClock = std::chrono::steady_clock;
++#endif
++
+     static auto getNativeHandle(Handle handle)
+     {
+         assert(handle != Handle::Invalid);
+@@ -33,7 +51,17 @@ namespace Platform::File
+ 
+     Handle open(const std::filesystem::path& filename)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3IoClock::time_point ps3OpenStart = Ps3IoClock::now();
++#endif
+         FILE* handle = fopen(filename.c_str(), "rb");
++#if defined(__PSL1GHT__)
++        const Ps3IoClock::time_point ps3OpenEnd = Ps3IoClock::now();
++        sPs3OpenUs += static_cast<std::uint64_t>(
++            std::chrono::duration_cast<std::chrono::microseconds>(
++                ps3OpenEnd - ps3OpenStart).count());
++        ++sPs3OpenCount;
++#endif
+         if (handle == nullptr)
+         {
+             throw std::system_error(errno, std::generic_category(),
+@@ -52,7 +80,17 @@ namespace Platform::File
+     void seek(Handle handle, size_t position, SeekType type /*= SeekType::Begin*/)
+     {
+         const auto nativeHandle = getNativeHandle(handle);
+         const auto nativeSeekType = getNativeSeekType(type);
++#if defined(__PSL1GHT__)
++        const Ps3IoClock::time_point ps3SeekStart = Ps3IoClock::now();
++#endif
+         if (fseek(nativeHandle, position, nativeSeekType) != 0)
+         {
+             throw std::system_error(errno, std::generic_category(), std::string("An fseek() call failed"));
+         }
++#if defined(__PSL1GHT__)
++        const Ps3IoClock::time_point ps3SeekEnd = Ps3IoClock::now();
++        sPs3SeekUs += static_cast<std::uint64_t>(
++            std::chrono::duration_cast<std::chrono::microseconds>(
++                ps3SeekEnd - ps3SeekStart).count());
++        ++sPs3SeekCount;
++#endif
+     }
+diff --git a/components/resource/imagemanager.cpp b/components/resource/imagemanager.cpp
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <cassert>
+ #include <chrono>
++#include <cstdio>
+ #include <osgDB/Registry>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -9,6 +10,7 @@
+ #include <components/sceneutil/glextensions.hpp>
+ #include <components/vfs/manager.hpp>
+ #include <components/vfs/pathutil.hpp>
++#include <components/platform/file.hpp>
+ 
+ #include "objectcache.hpp"
+@@ -112,6 +114,9 @@ namespace Resource
+         }
+         else
+         {
++#if defined(__PSL1GHT__)
++            const Platform::File::Ps3IoTimingSnapshot ps3IoBefore = Platform::File::getPs3IoTimingSnapshot();
++#endif
+             Files::IStreamPtr stream;
+             try
+             {
+@@ -134,6 +139,24 @@ namespace Resource
+             const Ps3ImageManagerClock::time_point ps3AfterVfsOpen
+                 = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++            if (timing != nullptr)
++            {
++                const Platform::File::Ps3IoTimingSnapshot ps3IoAfter
++                    = Platform::File::getPs3IoTimingSnapshot();
++                const std::uint64_t ps3VfsUs = static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        ps3AfterVfsOpen - ps3AfterCacheLookup).count());
++                std::printf(
++                    "OPENMW_PS3_WP1250_VFS_OPEN_BREAKDOWN schema=1 "
++                    "vfs_us=%llu file_open_us=%llu file_seek_us=%llu counts=%u/%u\n",
++                    static_cast<unsigned long long>(ps3VfsUs),
++                    static_cast<unsigned long long>(ps3IoAfter.mOpenUs - ps3IoBefore.mOpenUs),
++                    static_cast<unsigned long long>(ps3IoAfter.mSeekUs - ps3IoBefore.mSeekUs),
++                    ps3IoAfter.mOpenCount - ps3IoBefore.mOpenCount,
++                    ps3IoAfter.mSeekCount - ps3IoBefore.mSeekCount);
++            }
+ #endif
+ 
+             const std::string ext(Misc::getFileExtension(path.value()));

@@ -1,0 +1,161 @@
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -1,3 +1,18 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
++#endif
++#if defined(__PSL1GHT__)
++#include <optional>
++#define PS3_FLOOR_SPAN(variable, phase, enabled) \
++    std::optional<OpenMWPS3::Diagnostic::StartupScriptTrace::Span> variable; \
++    if (OpenMWPS3::Diagnostic::startupScriptTrace().active() && (enabled)) \
++        variable.emplace(OpenMWPS3::Diagnostic::startupScriptTrace(), phase, "ground_query");
++#define PS3_FLOOR_DONE(variable) if (variable) variable->finish();
++#else
++#define PS3_FLOOR_SPAN(variable, phase, enabled)
++#define PS3_FLOOR_DONE(variable)
++#endif
++
+ #include "physicssystem.hpp"
+ 
+ #if defined(__PSL1GHT__)
+@@ -787,11 +802,14 @@
+ 
+     osg::Vec3f PhysicsSystem::traceDown(const MWWorld::Ptr& ptr, const osg::Vec3f& position, float maxHeight)
+     {
++        PS3_FLOOR_SPAN(ps3Lookup, "physics_actor_lookup", true)
+         ActorMap::iterator found = mActors.find(ptr.mRef);
++        PS3_FLOOR_DONE(ps3Lookup)
+         if (found == mActors.end())
+             return ptr.getRefData().getPosition().asVec3();
+ 
+ #if defined(__PSL1GHT__)
++        PS3_FLOOR_SPAN(ps3ProbeFlags, "physics_probe_flags", true)
+         static unsigned int ps3ProbeGeneration = 0;
+         const bool exteriorTarget = (ps3CollisionQueryTraceEnabled() || ps3CompoundChildTraceEnabled())
+             && ps3ProbeGeneration == 0
+@@ -801,6 +819,7 @@
+             && std::fabs(position.y() - 37549.3828125F) < 0.1F
+             && std::fabs(position.z() - 423.3595275878906F) < 0.1F
+             && std::fabs(maxHeight - 8192.0F) < 0.1F;
++        PS3_FLOOR_DONE(ps3ProbeFlags)
+         if (exteriorTarget)
+         {
+             ps3ProbeGeneration += 1;
+@@ -1070,8 +1089,10 @@
+         }
+ #endif
+ 
++        PS3_FLOOR_SPAN(ps3Solver, "physics_movement_solver", true)
+         const osg::Vec3f result
+             = MovementSolver::traceDown(ptr, position, found->second.get(), mCollisionWorld.get(), maxHeight);
++        PS3_FLOOR_DONE(ps3Solver)
+ #if defined(__PSL1GHT__)
+         if (exteriorTarget)
+             reportPs3CollisionQuery(
+--- a/apps/openmw/mwphysics/movementsolver.cpp
++++ b/apps/openmw/mwphysics/movementsolver.cpp
+@@ -1,3 +1,18 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
++#endif
++#if defined(__PSL1GHT__)
++#include <optional>
++#define PS3_FLOOR_SPAN(variable, phase, enabled) \
++    std::optional<OpenMWPS3::Diagnostic::StartupScriptTrace::Span> variable; \
++    if (OpenMWPS3::Diagnostic::startupScriptTrace().active() && (enabled)) \
++        variable.emplace(OpenMWPS3::Diagnostic::startupScriptTrace(), phase, "ground_query");
++#define PS3_FLOOR_DONE(variable) if (variable) variable->finish();
++#else
++#define PS3_FLOOR_SPAN(variable, phase, enabled)
++#define PS3_FLOOR_DONE(variable)
++#endif
++
+ #include "movementsolver.hpp"
+ 
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+@@ -88,17 +103,23 @@
+     osg::Vec3f MovementSolver::traceDown(const MWWorld::Ptr& ptr, const osg::Vec3f& position, Actor* actor,
+         btCollisionWorld* collisionWorld, float maxHeight)
+     {
++        PS3_FLOOR_SPAN(ps3Offset, "solver_actor_offset", true)
+         osg::Vec3f offset = actor->getCollisionObjectPosition() - ptr.getRefData().getPosition().asVec3();
++        PS3_FLOOR_DONE(ps3Offset)
+ 
+         ActorTracer tracer;
++        PS3_FLOOR_SPAN(ps3Ground, "solver_find_ground", true)
+         tracer.findGround(actor, position + offset, position + offset - osg::Vec3f(0, 0, maxHeight), collisionWorld);
++        PS3_FLOOR_DONE(ps3Ground)
+         if (tracer.mFraction >= 1.0f)
+         {
+             actor->setOnGround(false);
+             return position;
+         }
+ 
++        PS3_FLOOR_SPAN(ps3GroundFlag, "solver_ground_flag", true)
+         actor->setOnGround(true);
++        PS3_FLOOR_DONE(ps3GroundFlag)
+ 
+         // Check if we actually found a valid spawn point (use an infinitely thin ray this time).
+         // Required for some broken door destinations in Morrowind.esm, where the spawn point
+@@ -110,7 +131,9 @@
+         resultCallback1.m_collisionFilterGroup = CollisionType_AnyPhysical;
+         resultCallback1.m_collisionFilterMask = CollisionType_World | CollisionType_HeightMap;
+ 
++        PS3_FLOOR_SPAN(ps3Ray, "solver_floor_ray", true)
+         collisionWorld->rayTest(from, to, resultCallback1);
++        PS3_FLOOR_DONE(ps3Ray)
+ 
+         if (resultCallback1.hasHit()
+             && ((Misc::Convert::toOsg(resultCallback1.m_hitPointWorld) - tracer.mEndPos + offset).length2() > 35 * 35
+--- a/apps/openmw/mwphysics/trace.cpp
++++ b/apps/openmw/mwphysics/trace.cpp
+@@ -1,3 +1,18 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
++#endif
++#if defined(__PSL1GHT__)
++#include <optional>
++#define PS3_FLOOR_SPAN(variable, phase, enabled) \
++    std::optional<OpenMWPS3::Diagnostic::StartupScriptTrace::Span> variable; \
++    if (OpenMWPS3::Diagnostic::startupScriptTrace().active() && (enabled)) \
++        variable.emplace(OpenMWPS3::Diagnostic::startupScriptTrace(), phase, "ground_query");
++#define PS3_FLOOR_DONE(variable) if (variable) variable->finish();
++#else
++#define PS3_FLOOR_SPAN(variable, phase, enabled)
++#define PS3_FLOOR_DONE(variable)
++#endif
++
+ #include "trace.h"
+ 
+ #include <components/misc/convert.hpp>
+@@ -15,6 +30,7 @@
+     ActorConvexCallback sweepHelper(const btCollisionObject* actor, const btVector3& from, const btVector3& to,
+         const btCollisionWorld* world, bool actorFilter)
+     {
++        PS3_FLOOR_SPAN(ps3Setup, "sweep_setup", true)
+         const btTransform& trans = actor->getWorldTransform();
+         btTransform transFrom(trans);
+         btTransform transTo(trans);
+@@ -33,7 +49,10 @@
+         if (actorFilter)
+             traceCallback.m_collisionFilterMask &= ~CollisionType_Actor;
+ 
++        PS3_FLOOR_DONE(ps3Setup)
++        PS3_FLOOR_SPAN(ps3Sweep, "bullet_convex_sweep", true)
+         world->convexSweepTest(static_cast<const btConvexShape*>(shape), transFrom, transTo, traceCallback);
++        PS3_FLOOR_DONE(ps3Sweep)
+         return traceCallback;
+     }
+ 
+@@ -105,8 +124,10 @@
+     void ActorTracer::findGround(
+         const Actor* actor, const osg::Vec3f& start, const osg::Vec3f& end, const btCollisionWorld* world)
+     {
++        PS3_FLOOR_SPAN(ps3Helper, "ground_sweep_helper", true)
+         const auto traceCallback = sweepHelper(
+             actor->getCollisionObject(), Misc::Convert::toBullet(start), Misc::Convert::toBullet(end), world, true);
++        PS3_FLOOR_DONE(ps3Helper)
+         if (traceCallback.hasHit())
+         {
+             mFraction = static_cast<float>(traceCallback.m_closestHitFraction);

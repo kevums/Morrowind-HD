@@ -1,0 +1,138 @@
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -40,7 +40,7 @@
+ 
+ #define PSL1GHT_OSK_TEXT_CAPACITY 256
+ #define PSL1GHT_OSK_UTF8_CAPACITY ((PSL1GHT_OSK_TEXT_CAPACITY * 4) + 1)
+-#define PSL1GHT_OSK_CONTAINER_BYTES (4 * 1024 * 1024)
++#define PSL1GHT_OSK_CONTAINER_BYTES (2 * 1024 * 1024)
+ 
+ typedef struct PSL1GHT_OskState
+ {
+@@ -65,6 +65,43 @@ PSL1GHT_SetOskPrompt(void)
+     SDL_memcpy(oskState.prompt, prompt, sizeof(prompt));
+ }
+ 
++static int
++PSL1GHT_ReserveOskContainer(void)
++{
++    s32 result;
++
++    if (oskState.containerValid) {
++        return 0;
++    }
++    result = sysMemContainerCreate(&oskState.container,
++        PSL1GHT_OSK_CONTAINER_BYTES);
++    if (result != 0) {
++        return SDL_SetError("PSL1GHT OSK memory container failed: %08x",
++            (unsigned int)result);
++    }
++    oskState.containerValid = SDL_TRUE;
++    deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
++        "stage=reserved bytes=%u\n",
++        (unsigned int)PSL1GHT_OSK_CONTAINER_BYTES);
++    return 0;
++}
++
++static void
++PSL1GHT_DestroyOskContainer(void)
++{
++    s32 result;
++
++    if (!oskState.containerValid || oskState.active) {
++        return;
++    }
++    result = sysMemContainerDestroy(oskState.container);
++    deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
++        "stage=destroyed rc=%08x\n", (unsigned int)result);
++    if (result == 0) {
++        oskState.containerValid = SDL_FALSE;
++    }
++}
++
+ static size_t
+ PSL1GHT_OskTextToUtf8(char *destination, size_t capacity)
+ {
+@@ -118,10 +155,8 @@ PSL1GHT_ReleaseOsk(void)
+         deprintf(1, "WP610_OSK_TEXT bytes=%u\n",
+             (unsigned int)SDL_strlen(text));
+     }
+-    if (oskState.containerValid) {
+-        sysMemContainerDestroy(oskState.container);
+-        oskState.containerValid = SDL_FALSE;
+-    }
++    deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
++        "stage=reusable\n");
+     oskState.unloadRequested = SDL_FALSE;
+     oskState.commit = SDL_FALSE;
+ }
+@@ -150,5 +185,7 @@ PSL1GHT_BeginOsk(_THIS)
+ {
+     s32 result;
++    const sys_mem_container_t reservedContainer = oskState.container;
++    const SDL_bool reservedContainerValid = oskState.containerValid;
+ 
+     if (oskState.active) {
+         return 0;
+@@ -161,6 +198,11 @@ PSL1GHT_BeginOsk(_THIS)
+     }
+ 
+     SDL_zero(oskState);
++    oskState.container = reservedContainer;
++    oskState.containerValid = reservedContainerValid;
++    if (PSL1GHT_ReserveOskContainer() < 0) {
++        return -1;
++    }
+     PSL1GHT_SetOskPrompt();
+     oskState.inputField.message = oskState.prompt;
+     oskState.inputField.startText = oskState.initialText;
+@@ -174,14 +216,6 @@ PSL1GHT_BeginOsk(_THIS)
+     oskState.output.len = PSL1GHT_OSK_TEXT_CAPACITY - 1;
+     oskState.output.str = oskState.outputText;
+ 
+-    result = sysMemContainerCreate(&oskState.container,
+-        PSL1GHT_OSK_CONTAINER_BYTES);
+-    if (result != 0) {
+-        return SDL_SetError("PSL1GHT OSK memory container failed: %08x",
+-            (unsigned int)result);
+-    }
+-    oskState.containerValid = SDL_TRUE;
+-
+     (void)oskSetInitialInputDevice(OSK_DEVICE_PAD);
+     (void)oskSetKeyLayoutOption(OSK_FULLKEY_PANEL);
+     (void)oskSetInitialKeyLayout(OSK_INITIAL_FULLKEY_PANEL);
+@@ -191,8 +225,6 @@ PSL1GHT_BeginOsk(_THIS)
+     result = oskLoadAsync(oskState.container, &oskState.parameters,
+         &oskState.inputField);
+     if (result != 0) {
+-        sysMemContainerDestroy(oskState.container);
+-        oskState.containerValid = SDL_FALSE;
+         return SDL_SetError("PSL1GHT OSK load failed: %08x",
+             (unsigned int)result);
+     }
+@@ -284,6 +316,16 @@ PSL1GHT_InitSysEvent(_THIS)
+     PSL1GHT_InitKeyboard(_this);
+     OpenMWPS3_RecordSdlVideoStage(15, 1);
+     PSL1GHT_InitMouse(_this);
++    if (!PSL1GHT_HasPhysicalKeyboard(_this)) {
++        if (PSL1GHT_ReserveOskContainer() < 0) {
++            deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
++                "stage=reserve_failed error=%s\n", SDL_GetError());
++            SDL_ClearError();
++        }
++    } else {
++        deprintf(1, "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 "
++            "stage=physical_keyboard_skip\n");
++    }
+ }
+ 
+ void
+@@ -291,6 +333,7 @@ PSL1GHT_QuitSysEvent(_THIS)
+ {
+     PSL1GHT_EndOsk(_this);
+     sysUtilCheckCallback();
++    PSL1GHT_DestroyOskContainer();
+     sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+     PSL1GHT_QuitKeyboard(_this);
+     PSL1GHT_QuitMouse(_this);

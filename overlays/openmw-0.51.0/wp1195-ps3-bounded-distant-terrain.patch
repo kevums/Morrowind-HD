@@ -1,0 +1,127 @@
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -626,6 +626,11 @@ endif()
+ 
+ add_library(components STATIC ${COMPONENT_FILES})
+ 
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    set_property(SOURCE terrain/quadtreeworld.cpp APPEND PROPERTY
++        COMPILE_DEFINITIONS OPENMW_PS3_BOUNDED_DISTANT_TERRAIN=1)
++endif()
++
+ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+     target_compile_options(components PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
+     set_property(SOURCE files/multidircollection.cpp files/collections.cpp
+diff --git a/components/terrain/quadtreeworld.cpp b/components/terrain/quadtreeworld.cpp
+--- a/components/terrain/quadtreeworld.cpp
++++ b/components/terrain/quadtreeworld.cpp
+@@ -5,6 +5,7 @@
+ #include <osg/ShapeDrawable>
+ #include <osgUtil/CullVisitor>
+ 
++#include <cstdio>
+ #include <limits>
+ 
+ #include <components/esm/util.hpp>
+@@ -31,6 +32,15 @@ namespace
+         return targetlevel;
+     }
+ 
++    float minimumTerrainChunkSize(ESM::RefId worldspace)
++    {
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++        (void)worldspace;
++        return 1.f;
++#else
++        return ESM::isEsm4Ext(worldspace) ? 1 / 2.f : 1 / 8.f;
++#endif
++    }
+ }
+ 
+ namespace Terrain
+@@ -290,9 +300,18 @@ namespace Terrain
+         , mLodFactor(lodFactor)
+         , mVertexLodMod(vertexLodMod)
+         , mViewDistance(std::numeric_limits<float>::max())
+-        , mMinSize(ESM::isEsm4Ext(worldspace) ? 1 / 2.f : 1 / 8.f)
++        , mMinSize(minimumTerrainChunkSize(worldspace))
+         , mDebugTerrainChunks(debugChunks)
+     {
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++        std::printf(
++            "OPENMW_PS3_WP1195_BOUNDED_DISTANT_TERRAIN schema=1 "
++            "minimum_chunk_cells=%.3f stock_tes3_minimum=0.125 "
++            "composite_map_resolution=%d composite_map_level=%.3f\n",
++            static_cast<double>(mMinSize), compMapResolution,
++            static_cast<double>(compMapLevel));
++        std::fflush(stdout);
++#endif
+         mChunkManager->setCompositeMapSize(compMapResolution);
+         mChunkManager->setCompositeMapLevel(
+             ESM::isEsm4Ext(worldspace) ? compMapLevel * 2 /*because cells are twice smaller*/ : compMapLevel);
+@@ -491,11 +510,50 @@ namespace Terrain
+ 
+         const float cellWorldSize = static_cast<float>(ESM::getCellSize(mWorldspace));
+ 
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++        unsigned int renderingGroups = 0;
++        unsigned int renderingChildren = 0;
++#endif
++
+         for (unsigned int i = 0; i < vd->getNumEntries(); ++i)
+         {
+             ViewDataEntry& entry = vd->getEntry(i);
+             loadRenderingNode(entry, vd, cellWorldSize, mActiveGrid, false);
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++            osg::Group* renderingGroup = entry.mRenderingNode.valid() ? entry.mRenderingNode->asGroup() : nullptr;
++            if (renderingGroup)
++            {
++                ++renderingGroups;
++                renderingChildren += renderingGroup->getNumChildren();
++            }
++#endif
+             entry.mRenderingNode->accept(nv);
+         }
+ 
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++        static unsigned int sViewTraceCount = 0;
++        if (needsUpdate && sViewTraceCount < 16)
++        {
++            ++sViewTraceCount;
++            std::printf(
++                "OPENMW_PS3_WP1195_DISTANT_TERRAIN_VIEW schema=1 sample=%u "
++                "entries=%u rendering_groups=%u rendering_children=%u "
++                "view_x=%.3f view_y=%.3f view_z=%.3f "
++                "grid_min_x=%d grid_min_y=%d grid_max_x=%d grid_max_y=%d "
++                "view_distance=%.3f lod_factor=%.3f minimum_chunk_cells=%.3f\n",
++                sViewTraceCount, vd->getNumEntries(), renderingGroups, renderingChildren,
++                static_cast<double>(viewPoint.x()), static_cast<double>(viewPoint.y()),
++                static_cast<double>(viewPoint.z()), mActiveGrid.x(), mActiveGrid.y(),
++                mActiveGrid.z(), mActiveGrid.w(), static_cast<double>(mViewDistance),
++                static_cast<double>(mLodFactor), static_cast<double>(mMinSize));
++            std::fflush(stdout);
++        }
++#endif
++
+         if (mHeightCullCallback && isCullVisitor)
+             updateWaterCullingView(mHeightCullCallback, vd, static_cast<osgUtil::CullVisitor*>(&nv),
+                 mStorage->getCellWorldSize(mWorldspace), !isGridEmpty());
+@@ -520,9 +578,19 @@ namespace Terrain
+         QuadTreeBuilder builder(mStorage, mMinSize, mWorldspace);
+         builder.build();
+ 
+         mRootNode = builder.getRootNode();
+         mRootNode->setWorld(this);
++#if defined(OPENMW_PS3_BOUNDED_DISTANT_TERRAIN)
++        std::printf(
++            "OPENMW_PS3_WP1195_DISTANT_TERRAIN_TREE schema=1 "
++            "root_size_cells=%.3f root_center_x=%.3f root_center_y=%.3f "
++            "minimum_chunk_cells=%.3f\n",
++            static_cast<double>(mRootNode->getSize()),
++            static_cast<double>(mRootNode->getCenter().x()),
++            static_cast<double>(mRootNode->getCenter().y()), static_cast<double>(mMinSize));
++        std::fflush(stdout);
++#endif
+         mQuadTreeBuilt = true;
+     }

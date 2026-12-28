@@ -1,0 +1,100 @@
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -117,6 +117,7 @@ namespace MWWorld
+         osg::Vec3f mPs3ExteriorResidencyLastPosition;
+         float mPs3ExteriorResidencyElapsed = 0.0F;
+         bool mPs3ChargenWorldSuspended = false;
++        bool mPs3ChargenScriptsPrecompiled = false;
+         bool mPs3ExteriorResidencyPositionInitialized = false;
+ #else
+         int mHalfGridSize = Constants::CellGridRadius;
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -29,6 +29,7 @@
+ #include <components/loadinglistener/loadinglistener.hpp>
+ #include <components/misc/convert.hpp>
+ #include <components/misc/resourcehelpers.hpp>
++#include <components/misc/strings/algorithm.hpp>
+ #include <components/resource/resourcesystem.hpp>
+ #include <components/resource/scenemanager.hpp>
+ #include <components/sceneutil/positionattitudetransform.hpp>
+@@ -39,6 +40,7 @@
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/luamanager.hpp"
+ #include "../mwbase/mechanicsmanager.hpp"
++#include "../mwbase/scriptmanager.hpp"
+ #include "../mwbase/soundmanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ #include "../mwbase/world.hpp"
+@@ -1687,7 +1689,69 @@ namespace MWWorld
+ 
+         Log(Debug::Info) << "Changing to interior";
+ 
+ #if defined(__PSL1GHT__)
++        if (!mPs3ChargenScriptsPrecompiled && mCurrentCell == nullptr
++            && Misc::StringUtils::ciEqual(cellName, "Imperial Prison Ship"))
++        {
++            // Compile the ordinary character-generation scripts while the
++            // initial ship still has ample headroom. The compiled programs
++            // remain in ScriptManager's normal cache, so later execution uses
++            // identical bytecode without paying the scanner/parser peak at
++            // the memory-starved Census Office transition.
++            mPs3ChargenScriptsPrecompiled = true;
++            Ps3SceneInsertMemoryInfo memoryBeforeChargenPrecompile {};
++            Ps3SceneInsertMemoryInfo memoryAfterChargenPrecompile {};
++            const s32 beforeChargenPrecompileResult
++                = queryPs3SceneInsertMemory(&memoryBeforeChargenPrecompile);
++            const struct mallinfo heapBeforeChargenPrecompile = mallinfo();
++            std::size_t chargenScriptsMatched = 0;
++            std::size_t chargenScriptsSucceeded = 0;
++            std::size_t chargenScriptsFailed = 0;
++            MWBase::ScriptManager* const scriptManager
++                = MWBase::Environment::get().getScriptManager();
++            for (const ESM::Script& script : mWorld.getStore().get<ESM::Script>())
++            {
++                if (!Misc::StringUtils::ciStartsWith(
++                        script.mId.getRefIdString(), "chargen"))
++                    continue;
++                ++chargenScriptsMatched;
++                if (scriptManager->compile(script.mId))
++                    ++chargenScriptsSucceeded;
++                else
++                    ++chargenScriptsFailed;
++            }
++            const struct mallinfo heapAfterChargenPrecompile = mallinfo();
++            const s32 afterChargenPrecompileResult
++                = queryPs3SceneInsertMemory(&memoryAfterChargenPrecompile);
++            std::printf(
++                "OPENMW_PS3_CHARGEN_PRECOMPILE schema=1 cell=%.*s "
++                "matched=%llu succeeded=%llu failed=%llu "
++                "before_used=%d after_used=%d retained_used=%d "
++                "before_result=%d before_available=%u after_result=%d "
++                "after_available=%u available_consumed=%u\n",
++                static_cast<int>(cellName.size()), cellName.data(),
++                static_cast<unsigned long long>(chargenScriptsMatched),
++                static_cast<unsigned long long>(chargenScriptsSucceeded),
++                static_cast<unsigned long long>(chargenScriptsFailed),
++                heapBeforeChargenPrecompile.uordblks,
++                heapAfterChargenPrecompile.uordblks,
++                heapAfterChargenPrecompile.uordblks
++                        >= heapBeforeChargenPrecompile.uordblks
++                    ? heapAfterChargenPrecompile.uordblks
++                        - heapBeforeChargenPrecompile.uordblks
++                    : 0,
++                static_cast<int>(beforeChargenPrecompileResult),
++                memoryBeforeChargenPrecompile.available,
++                static_cast<int>(afterChargenPrecompileResult),
++                memoryAfterChargenPrecompile.available,
++                memoryBeforeChargenPrecompile.available
++                        >= memoryAfterChargenPrecompile.available
++                    ? memoryBeforeChargenPrecompile.available
++                        - memoryAfterChargenPrecompile.available
++                    : 0U);
++            std::fflush(stdout);
++        }
++
+         Ps3SceneInsertMemoryInfo memoryBeforeInteriorTransition {};
+         Ps3SceneInsertMemoryInfo memoryAfterInteriorTransition {};
+         const s32 beforeInteriorTransitionResult

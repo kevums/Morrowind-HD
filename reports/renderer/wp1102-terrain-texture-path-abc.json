@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1102",
+  "date": "2026-08-29",
+  "status": "texture_path_valid_production_fragment_composition_black",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "terrain_vertex_lighting_output_or_production_fragment_composition",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "backend": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+    "resource_sink": "platform/ps3/osg/OsgNativeResourceSink.cpp",
+    "fixed_uv_shader": "platform/ps3/shader_pack/sources/diagnostic_terrain_fixed_uv.fcg",
+    "interpolated_uv_shader": "platform/ps3/shader_pack/sources/diagnostic_terrain_interpolated_uv.fcg",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1102.sh",
+    "package_script_sha256": "b49eb1c6405115494a659eb51b946715cfc21df6c0026b3e6a7173ad008e95e5",
+    "stager": "tools/stage_owned_base_morrowind_terrain_texture_path_wp1102.py",
+    "stager_sha256": "e739f23396b2091d1a665a11278aecf0cf5d81d088054b4a6680001f6be5a905",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "2815d549623fe214911e9197abcbb605ebf3edaf47472b1e4a3a1e41a82c8f6a",
+    "raw_openmw_sha256": "c6cc8c793073a31612848f338905f7d06608122d882cf39c5d60c982ee578576",
+    "linked_elf_sha256": "bc8e8ef9933fe9fa27be071756a1997c3c217c5ee1d4acaa164a5a50991750cf",
+    "eboot_sha256": "cf81649b2179bb8a882fe68c827d71c15c6aea5e321344fabfa35f79e89437d8",
+    "same_executable_for_all_variants": true,
+    "release_default": false,
+    "conflicting_mode_sentinels_fail_closed": true
+  },
+  "stages": {
+    "fixed_uv": {
+      "path": "artifacts/diagnostics/wp1102-owned-base-morrowind-terrain-fixed-uv-rpcs3-v1",
+      "result_sha256": "392993ab3a456adc94fe57b7a6c804ed381b3467fbc7f5fe5be41f3ad02644e5",
+      "payload_manifest_sha256": "d7ed54f890465fcaba2514c4ab77ef9159297d38f6ca7bf3aaa6af07ec142030"
+    },
+    "interpolated_uv": {
+      "path": "artifacts/diagnostics/wp1102-owned-base-morrowind-terrain-interpolated-uv-rpcs3-v1",
+      "result_sha256": "3bc842d5da133a8a1a678d7b0a2ee1a1b67c8694cd568677cc43f94c811e205c",
+      "payload_manifest_sha256": "ef1691725e937e5debeb148db94f9faaee5c1d554e253a4aa963b4671b80f5b0"
+    },
+    "white_texture": {
+      "path": "artifacts/diagnostics/wp1102-owned-base-morrowind-terrain-white-texture-rpcs3-v1",
+      "result_sha256": "d0de6967577c203ee3251d2fc0d3a22af0a75927b3fac914748444b90dd9a6ee",
+      "payload_manifest_sha256": "973791b8c03fe2de827f078e4034769bfae144c844a9fd025a2d3c5e84c9e461"
+    },
+    "stage_files_each": 389,
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_runs": {
+    "fixed_uv": {
+      "evidence": "reports/runtime/wp1102-base-morrowind-terrain-fixed-uv-rpcs3-0001",
+      "result_sha256": "8a66ce569f799cda3a82fd0c64f9b0ebafc027217e19f47833d0b8a1cf3ea10c",
+      "decoded_texture_count": 9,
+      "decoded_textures_all_nonblack": true,
+      "visible_result": "flat olive and brown LAND from five fixed texture coordinates",
+      "result_gate_passed": true
+    },
+    "interpolated_uv": {
+      "evidence": "reports/runtime/wp1102-base-morrowind-terrain-interpolated-uv-rpcs3-0001",
+      "result_sha256": "e529e3ec8e8db23d386fcda79dcb2bb71ef85c55d14069b451e425a2f2c56860",
+      "decoded_texture_count": 9,
+      "decoded_textures_all_nonblack": true,
+      "visible_result": "correct grass and soil textures follow the LAND surface",
+      "result_gate_passed": true
+    },
+    "white_texture": {
+      "evidence": "reports/runtime/wp1102-base-morrowind-terrain-white-texture-rpcs3-0001",
+      "result_sha256": "a9e93e67110cbb0e991ea713a116313d6bbe59368fd8007919c3fed9f88c65ef",
+      "decoded_texture_count": 9,
+      "decoded_textures_all_nonblack": true,
+      "white_texture_replacement_count": 1,
+      "visible_result": "production terrain fragment remains black with known opaque white texture",
+      "result_gate_passed": true
+    },
+    "shared": {
+      "single_player_route_through_census_office": true,
+      "morrowind_loaded": true,
+      "world_draws": 469,
+      "geometry_uploads_minimum": 210,
+      "std_bad_alloc_count": 0,
+      "cell_enomem_count": 0,
+      "fatal_count": 0,
+      "wrapper_timeout_only_because_diagnostic_gameplay_remained_alive": true
+    }
+  },
+  "frames": {
+    "fixed_uv_png_sha256": "71c2b24684960870b0dd0e1ee4401e879cfef036699a6d5c604e46eebff7d1cf",
+    "interpolated_uv_png_sha256": "9e42a7a6cd3a42921bafd151b4a213c63ada82135e38172c6fdce57c839d98b3",
+    "white_texture_png_sha256": "84780e4b4796242f6062caade728083b1695668a590fde10c53214e4f240b493",
+    "normal_textured_land_claimed_for_production_shader": false,
+    "broad_environment_claimed": false
+  },
+  "decision": {
+    "cpu_bc1_decode_excluded": true,
+    "native_texture_upload_excluded": true,
+    "rsx_texture_format_and_sampler_excluded": true,
+    "terrain_uv_transform_and_interpolation_excluded": true,
+    "production_terrain_fragment_composition_failed": true,
+    "static_root_cause_candidate": "terrain_base.vcg retained a dynamic light loop known to compile to unsupported PS3 BRA/ARL control flow while the working world vertex shader uses literal branch-free slots",
+    "next_test": "replace the terrain dynamic light loop with the established branch-free primary-light structure and run the unmodified production terrain fragment",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

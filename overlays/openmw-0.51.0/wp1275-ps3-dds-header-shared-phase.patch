@@ -1,0 +1,136 @@
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -8,12 +8,27 @@
+ #include <components/platform/file.hpp>
+ 
+ #if defined(__PSL1GHT__)
++#include <cstdint>
+ #include <mutex>
+ #endif
+ 
+ namespace Files
+ {
+ #if defined(__PSL1GHT__)
++    struct Ps3SharedReadBreakdown
++    {
++        std::uint64_t lockUs = 0;
++        std::uint64_t openUs = 0;
++        std::uint64_t seekUs = 0;
++        std::uint64_t readUs = 0;
++        std::uint64_t residualUs = 0;
++        std::uint64_t totalUs = 0;
++        unsigned calls = 0;
++        unsigned requestedBytes = 0;
++        unsigned returnedBytes = 0;
++        unsigned repositionedCalls = 0;
++    };
++
+     class SharedFileReader final
+     {
+     public:
+@@ -22,7 +37,7 @@ namespace Files
+         std::size_t size();
+         std::size_t readAt(
+             std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind,
+-            unsigned stream, unsigned* traceUs);
++            unsigned stream, unsigned* traceUs, Ps3SharedReadBreakdown* breakdown);
+ 
+     private:
+         void ensureOpen();
+@@ -72,6 +87,8 @@ namespace Files
+         bool mPs3HeaderTraceCaptured = false;
+         unsigned mPs3CurrentSharedTraceUs = 0;
+         unsigned mPs3HeaderSharedTraceUs = 0;
++        Ps3SharedReadBreakdown mPs3CurrentSharedBreakdown;
++        Ps3SharedReadBreakdown mPs3HeaderSharedBreakdown;
+         unsigned mPs3PayloadCoreUs = 0;
+         unsigned mPs3PayloadSharedTraceUs = 0;
+         unsigned mPs3PayloadTraceUs = 0;
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -58,7 +58,8 @@ namespace Files
+     }
+ 
+     std::size_t SharedFileReader::readAt(
+-        std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind, unsigned stream, unsigned* traceUs)
++        std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind,
++        unsigned stream, unsigned* traceUs, Ps3SharedReadBreakdown* breakdown)
+     {
+         using Ps3SharedReadClock = std::chrono::steady_clock;
+         const Ps3SharedReadClock::time_point start = Ps3SharedReadClock::now();
+@@ -94,6 +95,19 @@ namespace Files
+         const std::uint64_t totalUs = elapsedUs(start, end);
+         const std::uint64_t accountedUs = lockUs + openUs + seekUs + readUs;
+         const std::uint64_t residualUs = totalUs > accountedUs ? totalUs - accountedUs : 0;
++        if (breakdown != nullptr)
++        {
++            breakdown->lockUs += lockUs;
++            breakdown->openUs += openUs;
++            breakdown->seekUs += seekUs;
++            breakdown->readUs += readUs;
++            breakdown->residualUs += residualUs;
++            breakdown->totalUs += totalUs;
++            ++breakdown->calls;
++            breakdown->requestedBytes += static_cast<unsigned>(count);
++            breakdown->returnedBytes += static_cast<unsigned>(result);
++            breakdown->repositionedCalls += repositioned ? 1u : 0u;
++        }
+         if (calls == 84)
+         {
+             std::printf(
+@@ -194,6 +208,17 @@ namespace Files
+                 std::printf("OPENMW_PS3_WP1273_DDS_NESTED_TRACE_COST schema=1 stream=%u operation=2 requested=%u returned=%u core_us=%u shared_trace_us=%u logical_trace_us=%u\n",
+                     mPs3StreamId, mPs3PayloadRequested, mPs3PayloadReturned, mPs3PayloadCoreUs,
+                     mPs3PayloadSharedTraceUs, mPs3PayloadTraceUs);
++            if (mPs3HeaderTraceCaptured)
++                std::printf("OPENMW_PS3_WP1275_DDS_HEADER_SHARED_PHASE schema=1 stream=%u calls=%u requested=%u returned=%u repositioned=%u lock_us=%llu open_us=%llu seek_us=%llu read_us=%llu residual_us=%llu total_us=%llu\n",
++                    mPs3StreamId, mPs3HeaderSharedBreakdown.calls,
++                    mPs3HeaderSharedBreakdown.requestedBytes, mPs3HeaderSharedBreakdown.returnedBytes,
++                    mPs3HeaderSharedBreakdown.repositionedCalls,
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.lockUs),
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.openUs),
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.seekUs),
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.readUs),
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.residualUs),
++                    static_cast<unsigned long long>(mPs3HeaderSharedBreakdown.totalUs));
+         }
+     }
+ #endif
+@@ -209,7 +234,8 @@ namespace Files
+                 : sPs3DefaultStreamBufferBytes;
+             const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, bufferBytes) : 0;
+             const std::size_t got = mSharedFile != nullptr
+-                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u, mPs3StreamId, &mPs3CurrentSharedTraceUs)
++                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u, mPs3StreamId,
++                    &mPs3CurrentSharedTraceUs, &mPs3CurrentSharedBreakdown)
+                 : File::read(mFile, mBuffer, toRead);
+             mFilePosition += got;
+ #else
+@@ -233,6 +259,7 @@ namespace Files
+             return 0;
+ 
+         mPs3CurrentSharedTraceUs = 0;
++        mPs3CurrentSharedBreakdown = {};
+         using Ps3LogicalTraceClock = std::chrono::steady_clock;
+         const Ps3LogicalTraceClock::time_point traceStart = Ps3LogicalTraceClock::now();
+         const std::size_t initialBuffered
+@@ -271,7 +298,8 @@ namespace Files
+                 = std::min(rangeRemaining, static_cast<std::size_t>(requested));
+             const std::size_t got = mSharedFile != nullptr
+                 ? mSharedFile->readAt(
+-                    mFilePosition, destination + copied, directRequest, mPs3Route, 2u, mPs3StreamId, &mPs3CurrentSharedTraceUs)
++                    mFilePosition, destination + copied, directRequest, mPs3Route, 2u, mPs3StreamId,
++                    &mPs3CurrentSharedTraceUs, &mPs3CurrentSharedBreakdown)
+                 : File::read(mFile, destination + copied, directRequest);
+             mFilePosition += got;
+             copied += static_cast<std::streamsize>(got);
+@@ -302,6 +330,7 @@ namespace Files
+                     mPs3HeaderCoreUs = elapsedUs(traceStart, beforeTrace);
+                     mPs3HeaderTraceUs = elapsedUs(beforeTrace, afterTrace);
+                     mPs3HeaderSharedTraceUs = mPs3CurrentSharedTraceUs;
++                    mPs3HeaderSharedBreakdown = mPs3CurrentSharedBreakdown;
+                     mPs3HeaderRequested = static_cast<unsigned>(count);
+                     mPs3HeaderReturned = static_cast<unsigned>(copied);
+                     mPs3HeaderTraceCaptured = true;

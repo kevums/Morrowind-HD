@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-405",
+  "tested_on": "2026-08-14",
+  "status": "host_ppu_and_rpcs3_icu_localization_contract_passed_engine_integration_and_footprint_open",
+  "icu": {
+    "version": "70.1",
+    "source": "release-70-1",
+    "archive_bytes": 70539707,
+    "archive_md5": "49d5e2e5bab93ae1a4b56e916150544c",
+    "archive_sha256": "4013d7aff8a34bae410664bdb16554d7eda03654b22627b9284ab55a685492d4",
+    "archive_sha512": "89c072d13638fc344c9b6ae70093ca15eb3bf55c64986d3c92bb43f7432dc63d4796f6f43ee717b40d500859eee30d7b7b740bd68c9b36224ea7b2eea384c72a",
+    "license": "ICU 58+ Unicode copyright and permission notice with bundled third-party notices",
+    "filter": {
+      "path": "upstream/openmw/extern/icufilters.json",
+      "bytes": 575,
+      "sha256": "74cfe8f69cce419c5b83265f776d0ea03602b948dd28e8aa3604d8105f011e5f"
+    }
+  },
+  "target_build": {
+    "target": "powerpc64-ps3-elf",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "host_tools_version": "70.1",
+    "with_cross_build": true,
+    "data_packaging": "archive",
+    "static_i18n_uc_and_stubdata": true,
+    "explicit_common_and_i18n_header_roots": true,
+    "thread_runtime": "WP-395 bounded Cell gthread/libstdc++ supplement over pinned PTE",
+    "target_big_endian": true,
+    "runtime_data_path": "/app_home/icudt70b.dat",
+    "runtime_data_alignment_bytes": 16,
+    "runtime_file_access_after_registration": "UDATA_NO_FILES"
+  },
+  "data_conversion": {
+    "native_filtered": {
+      "name": "icudt70l.dat",
+      "bytes": 9868400,
+      "sha256": "038838b24b66dd3b8fe334da9584444464b1876f98be924aa67161de25442170"
+    },
+    "tool": "matching host ICU 70.1 icupkg -tb",
+    "target_filtered": {
+      "name": "icudt70b.dat",
+      "bytes": 9868400,
+      "sha256": "c187b1558fbad38c4c8bb94fa90bbe66012e138669518edb60b10f79574d4786",
+      "header_endian_byte": 1
+    },
+    "rejected_prototype": {
+      "reason": "target-generated b-named archive retained little-endian header",
+      "header_endian_byte": 0,
+      "ppu_status": "U_INVALID_FORMAT_ERROR"
+    }
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/IcuContract.cpp",
+      "bytes": 12796,
+      "sha256": "6cf2e390839567fa57bd52c3485b4ced6caacfa167d026833fe5d3ef5b796a56"
+    },
+    "header": {
+      "path": "platform/ps3/deps/IcuContract.hpp",
+      "bytes": 765,
+      "sha256": "0b114c9d0f6b6002e894d7ce5e9fd5543b5d565781d0da1e97b8c5d8dc186027"
+    },
+    "openmw_surface_audited": [
+      "icu::MessageFormat",
+      "icu::UnicodeString",
+      "icu::Locale",
+      "icu::Formattable"
+    ],
+    "additional_checks": [
+      "UTF-8/UTF-16 round trip",
+      "NFC normalization",
+      "Turkish locale casing",
+      "concurrent normalization casing and named plural formatting"
+    ]
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "code_version": "70.1",
+    "data_loaded": true,
+    "data_bytes_ppu": 9868400,
+    "utf_round_trip_passed": true,
+    "normalization_passed": true,
+    "locale_case_passed": true,
+    "message_format_passed": true,
+    "message_format_status": "U_USING_DEFAULT_WARNING",
+    "message_format_status_is_failure": false,
+    "workers_created": 4,
+    "workers_joined": 4,
+    "concurrent_passes": 256,
+    "expected_concurrent_passes": 256,
+    "api_errors": 0,
+    "semantic_hash_host": "1683019bc849d934",
+    "semantic_hash_ppu": "1683019bc849d934"
+  },
+  "observed_clean_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_libicui18n": {
+      "bytes": 10428966,
+      "sha256": "7918445cdde596b6862445ba4ace947ee1a3f6f000f738f2e9122e1215ea0460"
+    },
+    "host_libicuuc": {
+      "bytes": 5082842,
+      "sha256": "17206c971b7014fc2e8df19ac73c46e4760d5cacbce9b55388221fdfe5ceebe4"
+    },
+    "host_stub_libicudata": {
+      "bytes": 1260,
+      "sha256": "78c3192853d6b1b4d4334f74f158aa660ff5ad3530e5aaecf0a42aa3ba1b96b8"
+    },
+    "host_contract": {
+      "bytes": 4338216,
+      "sha256": "4ed2aca7b0cbc3dc5938564c8545fdb6d4a3d27cc25120e4670f67a1b140318d"
+    },
+    "ppu_libicui18n": {
+      "bytes": 10892670,
+      "sha256": "d2bafaad5727bb1a8d1452c9251cfc85cf861a5556dc9d6de8e08a6e26585037"
+    },
+    "ppu_libicuuc": {
+      "bytes": 5574314,
+      "sha256": "a279fc10c908fb6e9e19f84a46ff6e062dea8f9c6842d217987f101fb2801eed"
+    },
+    "ppu_stub_libicudata": {
+      "bytes": 1164,
+      "sha256": "e631590e9fcd3a2d72b9eff9c92c39c480ff330e053dd7dbf27ee3abc84c6494"
+    },
+    "ppu_elf": {
+      "bytes": 14173768,
+      "sha256": "2d625923103a4236e1145ef2294e292dba89a84e6bf865e2786aafbf4518b341",
+      "text_bytes": 3799173,
+      "data_bytes": 89770,
+      "bss_bytes": 279936,
+      "total_size_bytes": 4168879
+    },
+    "packaged_linked_elf": {
+      "bytes": 4004576,
+      "sha256": "c37710e11ba5ea345d7159ab297c9f3cdedd9d12fc5c0d7087b773fb49cb76b5"
+    },
+    "eboot": {
+      "bytes": 1604864,
+      "sha256": "5e9779b4351adcdfff09ca7267cfcb94edc3f75c6d8066aaf5d16e26c374925c"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "timeout_seconds": 120,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory_ignored": "reports/runtime/wp405-rpcs3-final-clean",
+    "tty_sha256": "f4133fe4a0dfe1a59f22ea8dc6105b63394e9182f356f07f4e7efa00ef6ca791",
+    "log_sha256": "6d82759fdd8244d021cdd3f3c0ad008e8572cc9a81c32bd64ebdffac2ffe9f20",
+    "result_sha256": "5ae192cfc4708ca1a23c045344cd87408b6f456929d178334b2a63f21f30cf81",
+    "guest_result_sha256": "124c50ace2cadb716c643b46e16d3b0b392440d82a7fd5e8509fcda66022cde0",
+    "syscall_counts": {
+      "sys_fs_read": 9639,
+      "sys_semaphore_post": 215,
+      "sys_semaphore_wait": 178,
+      "sys_ppu_thread_create": 4,
+      "sys_ppu_thread_start": 4,
+      "sys_ppu_thread_exit": 4,
+      "sys_ppu_thread_join": 4,
+      "sys_ppu_thread_set_priority": 4,
+      "sys_semaphore_trywait": 0,
+      "sys_ppu_thread_yield": 0,
+      "sys_ppu_thread_get_priority": 0,
+      "sys_semaphore_get_value": 0
+    },
+    "thread_join_errors": 0,
+    "post_success_or_unrelated_runtime_noise": [
+      "_sys_process_get_paramsfo CELL_ENOENT at startup",
+      "sys_fs_fstat and standard-descriptor CELL_EBADF",
+      "shared-memory cleanup CELL_EINVAL and CELL_ESRCH after success"
+    ]
+  },
+  "regression": {
+    "host_release_ctest": "14/14 passed",
+    "host_asan_ubsan_ctest": "14/14 passed",
+    "ppu_cxx20_probe_built": true,
+    "ppu_move_probe_built": true,
+    "ppu_pregame_probe_built": true
+  },
+  "decision": {
+    "openmw_icu_localization_prerequisite_passed": true,
+    "full_engine_integration_passed": false,
+    "final_footprint_passed": false,
+    "next_direction": "continue dependency integration toward MyGUI and OSG while measuring representative linked footprint"
+  },
+  "reproduction": [
+    "scripts/test-icu-wp405.sh",
+    "scripts/package-icu-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind icu"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "complete OpenMW target configuration or link",
+    "OSG runtime support",
+    "MyGUI runtime support",
+    "exhaustive locale and game-content validation",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

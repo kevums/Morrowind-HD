@@ -1,0 +1,18 @@
+# Fixed synthetic WP-020 fixture. All numeric fields are little-endian.
+# u8, i8, u16, i16
+AB FE 34 12 2E FB
+# u32, i32
+EF CD AB 89 B2 9E 43 FF
+# u64, i64
+EF CD AB 89 67 45 23 01 11 32 54 76 98 BA DC FE
+# f32, f64, IEEE-754 binary16 bits
+00 00 C0 3F 00 00 00 00 00 00 02 C0 00 3C
+# index16, index32, RGBA8 byte channels
+01 02 04 03 02 01 11 22 33 44
+# Cache header: magic, schema, writer endian, reserved
+4F 4D 57 33 02 01 02 00
+# SHA-256-sized content identity payload
+00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F
+# converter version 0x00010002
+02 00 01 00

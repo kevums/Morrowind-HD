@@ -1,0 +1,29 @@
+{
+  "work_package": "WP-1442",
+  "tested_eboot": "WP1441",
+  "baseline_return_route_completed": false,
+  "hardware_tested": false,
+  "user_hardware_version": "WP1440 v2.67",
+  "observed_new_scenery": true,
+  "inherited_result_passed": false,
+  "state_restored": {
+    "owner_files_preserved": true,
+    "hardware_manifest_preserved": true,
+    "main_config_restored": true,
+    "existing_pregame_input_preserved": true,
+    "temporary_input_profile_removed": true,
+    "installed_title_junction_removed": true,
+    "input_profiles_restored": true,
+    "owner_save_preserved": true,
+    "selection_profile_removed": true,
+    "legacy_files_preserved": true,
+    "capture_key_preserved": true,
+    "capture_files_restored": true,
+    "diagnostic_markers_restored": true
+  },
+  "native_eboot_sha256": "ea62b63655bcc4831be7d536fd4fa92938a6f4bbb05d4622db1c4393414363c6",
+  "save_sha256": "9787f84259cafcec781881feec15c1b45485bfff0b411ad7c8c636c458ef3485",
+  "note": "WP1441 new-area evidence only; process exited through window close before return walk. No hardware acceptance.",
+  "legacy_trace_scope_note": "The retained W1436 exterior trace was outside the WP1441 runner marker set. It was collected after shutdown and left in place; prior bytes cannot be established. Other restoration checks remain scoped to the captured marker set.",
+  "legacy_trace_sha256": "dedd26047a2fcf71e70d613eead21dd6b56a24b1ea7dbb51a39220fabb342556"
+}

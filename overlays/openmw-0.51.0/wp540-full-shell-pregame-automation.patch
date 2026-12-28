@@ -1,0 +1,18 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -271,6 +271,14 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3OpenMwInputRuntime.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/TrackingSpace.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
++        if(OPENMW_PS3_PREGAME_AUTOMATION)
++            set_property(SOURCE
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
++                APPEND PROPERTY COMPILE_DEFINITIONS
++                    OPENMW_PS3_PREGAME_AUTOMATION=1)
++            message(WARNING
++                "Cell OpenMW pre-game automation is diagnostic-only")
++        endif()
+         set_property(SOURCE engine.cpp APPEND PROPERTY
+             INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
+         set_property(SOURCE

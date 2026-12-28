@@ -1,0 +1,150 @@
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -27,6 +27,14 @@ namespace Nif
+         std::uint32_t mRecordCount = 0;
+         std::uint32_t mPrebufferedBytes = 0;
+         bool mDirectPrebufferHash = false;
++        std::uint64_t mHeaderUs = 0;
++        std::uint64_t mRecordsUs = 0;
++        std::uint64_t mRecordRouteUs = 0;
++        std::uint64_t mRecordConstructUs = 0;
++        std::uint64_t mRecordReadUs = 0;
++        std::uint64_t mRecordCommitUs = 0;
++        std::uint64_t mRootsUs = 0;
++        std::uint64_t mPostUs = 0;
+     };
+ 
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -764,8 +764,17 @@ namespace Nif
+             nif.readVector(groups, nif.get<std::uint32_t>());
+         }
+ 
++#if defined(__PSL1GHT__)
++        const auto ps3ElapsedUs = [](Ps3ReaderClock::time_point begin, Ps3ReaderClock::time_point end) {
++            return static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++        };
++        const Ps3ReaderClock::time_point ps3BeforeRecords
++            = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+         for (std::size_t i = 0; i < recordsCount; i++)
+         {
++#if defined(__PSL1GHT__)
++            const Ps3ReaderClock::time_point ps3RecordStart
++                = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+             reportPs3NifParseMemory(ps3Trace, "record_begin", i, recordsCount, "-");
+             std::unique_ptr<Record> r;
+ 
+@@ -783,8 +792,16 @@ namespace Nif
+             if (entry == factories.end())
+                 throw Nif::Exception("Unknown record type " + rec, mFilename);
+ 
++#if defined(__PSL1GHT__)
++            const Ps3ReaderClock::time_point ps3AfterRoute
++                = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+             r = entry->second();
+             reportPs3NifParseMemory(ps3Trace, "record_alloc_ready", i, recordsCount, rec.c_str());
+ 
+@@ -797,14 +814,35 @@ namespace Nif
+             assert(r->mRecordType != RC_MISSING);
+             r->mRecordName = std::move(rec);
+             r->mRecordIndex = static_cast<unsigned>(i);
++#if defined(__PSL1GHT__)
++            const Ps3ReaderClock::time_point ps3AfterConstruct
++                = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+             reportPs3NifParseMemory(
+                 ps3Trace, "record_read_before", i, recordsCount, r->mRecordName.c_str());
+             r->read(&nif);
++#if defined(__PSL1GHT__)
++            const Ps3ReaderClock::time_point ps3AfterRead
++                = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+             reportPs3NifParseMemory(ps3Trace, "record_read_ready", i, recordsCount, r->mRecordName.c_str());
+             mRecords.push_back(std::move(r));
++#if defined(__PSL1GHT__)
++            if (timing != nullptr)
++            {
++                const Ps3ReaderClock::time_point ps3AfterCommit = Ps3ReaderClock::now();
++                timing->mRecordRouteUs += ps3ElapsedUs(ps3RecordStart, ps3AfterRoute);
++                timing->mRecordConstructUs += ps3ElapsedUs(ps3AfterRoute, ps3AfterConstruct);
++                timing->mRecordReadUs += ps3ElapsedUs(ps3AfterConstruct, ps3AfterRead);
++                timing->mRecordCommitUs += ps3ElapsedUs(ps3AfterRead, ps3AfterCommit);
++            }
++#endif
+         }
++#if defined(__PSL1GHT__)
++        const Ps3ReaderClock::time_point ps3AfterRecords
++            = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+         reportPs3NifParseMemory(ps3Trace, "records_ready", recordsCount, recordsCount, "-");
+ 
+         // Determine which records are roots
+@@ -835,11 +873,19 @@ namespace Nif
+                                 << " more roots did not point to a record. File: " << mFilename;
+ 
+         reportPs3NifParseMemory(ps3Trace, "roots_ready", rootsCount, recordsCount, "-");
++#if defined(__PSL1GHT__)
++        const Ps3ReaderClock::time_point ps3AfterRoots
++            = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+         // Once parsing is done, do post-processing.
+         reportPs3NifParseMemory(ps3Trace, "post_before", 0, recordsCount, "-");
+         for (const auto& record : mRecords)
+             record->post(*this);
+         reportPs3NifParseMemory(ps3Trace, "post_ready", 0, recordsCount, "-");
+         reportPs3NifParseMemory(ps3Trace, "parse_complete", 0, recordsCount, "-");
+ #if defined(__PSL1GHT__)
+         if (timing != nullptr)
+         {
+             const Ps3ReaderClock::time_point ps3ReaderEnd = Ps3ReaderClock::now();
++            timing->mHeaderUs = ps3ElapsedUs(ps3AfterHash, ps3BeforeRecords);
++            timing->mRecordsUs = ps3ElapsedUs(ps3BeforeRecords, ps3AfterRecords);
++            timing->mRootsUs = ps3ElapsedUs(ps3AfterRecords, ps3AfterRoots);
++            timing->mPostUs = ps3ElapsedUs(ps3AfterRoots, ps3ReaderEnd);
+             timing->mHashUs = static_cast<std::uint64_t>(
+                 std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterHash - ps3ReaderStart).count());
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -882,6 +882,31 @@ namespace Resource
+                     static_cast<unsigned long long>(ps3OsgGraphUs),
+                     ps3NifTiming.mReader.mPrebufferedBytes,
+                     ps3NifTiming.mReader.mDirectPrebufferHash ? 1u : 0u);
++                const std::uint64_t ps3ParseAccountedUs = ps3NifTiming.mReader.mHeaderUs
++                    + ps3NifTiming.mReader.mRecordsUs + ps3NifTiming.mReader.mRootsUs
++                    + ps3NifTiming.mReader.mPostUs;
++                const std::uint64_t ps3ParseResidualUs
++                    = ps3NifTiming.mReader.mBodyUs > ps3ParseAccountedUs
++                    ? ps3NifTiming.mReader.mBodyUs - ps3ParseAccountedUs : 0;
++                const std::uint64_t ps3RecordAccountedUs = ps3NifTiming.mReader.mRecordRouteUs
++                    + ps3NifTiming.mReader.mRecordConstructUs + ps3NifTiming.mReader.mRecordReadUs
++                    + ps3NifTiming.mReader.mRecordCommitUs;
++                const std::uint64_t ps3RecordResidualUs
++                    = ps3NifTiming.mReader.mRecordsUs > ps3RecordAccountedUs
++                    ? ps3NifTiming.mReader.mRecordsUs - ps3RecordAccountedUs : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1256_NIF_PARSE_PHASE schema=1 sample=%u records=%u body_us=%llu "
++                    "header_us=%llu records_us=%llu route_us=%llu construct_us=%llu read_us=%llu "
++                    "commit_us=%llu record_residual_us=%llu roots_us=%llu post_us=%llu residual_us=%llu\n",
++                    ps3DistantSample, ps3NifTiming.mReader.mRecordCount,
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mBodyUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mHeaderUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRecordsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRecordRouteUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRecordConstructUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRecordReadUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRecordCommitUs),
++                    static_cast<unsigned long long>(ps3RecordResidualUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mRootsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mPostUs),
++                    static_cast<unsigned long long>(ps3ParseResidualUs));
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs
+                     + ps3OsgTiming.mImageCacheInsertUs;

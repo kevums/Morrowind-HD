@@ -1,0 +1,101 @@
+float4x4 modelViewProjection;
+float4x4 modelView;
+float4x4 textureMatrix;
+float4x4 shadowMatrix0;
+float4x4 shadowMatrix1;
+float4x4 shadowMatrix2;
+float4 lightPosition[8];
+float4 lightAmbient[8];
+float4 lightDiffuse[8];
+float4 lightAttenuation[8];
+float pointLightCount;
+float3 globalAmbient;
+float4 materialAmbient;
+float4 materialDiffuse;
+float4 materialEmission;
+float emissiveMult;
+
+float attenuation(float4 coefficients, float distanceToLight)
+{
+    float denominator = coefficients.x + coefficients.y * distanceToLight
+        + coefficients.z * distanceToLight * distanceToLight;
+    float radialFade = saturate(2.0 - distanceToLight / max(coefficients.w, 0.0001));
+    radialFade = radialFade * radialFade * (3.0 - 2.0 * radialFade);
+    return radialFade / max(denominator, 0.0001);
+}
+
+void accumulatePointLight(
+    float3 viewPosition,
+    float3 viewNormal,
+    float4 pointPosition,
+    float4 pointAmbient,
+    float4 pointDiffuse,
+    float4 pointAttenuation,
+    float active,
+    inout float3 diffuseLighting,
+    inout float3 ambientLighting)
+{
+    float3 delta = pointPosition.xyz - viewPosition;
+    float distanceToLight = length(delta);
+    float3 direction = delta / max(distanceToLight, 0.0001);
+    float influence = attenuation(pointAttenuation, distanceToLight) * active;
+    diffuseLighting += pointDiffuse.xyz
+        * saturate(dot(viewNormal, direction)) * influence;
+    ambientLighting += pointAmbient.xyz * influence;
+}
+
+void main(
+    float4 position : POSITION,
+    float3 normal : NORMAL,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float3 viewPositionOut : TEXCOORD1,
+    out float4 shadowCoord0 : TEXCOORD2,
+    out float4 shadowCoord1 : TEXCOORD3,
+    out float4 shadowCoord2 : TEXCOORD4,
+    out float4 lightingOut : COLOR0,
+    out float4 specularOut : COLOR1)
+{
+    float4 viewPosition = mul(modelView, position);
+    float3 viewNormal = normalize(mul((float3x3)modelView, normal));
+    clipPosition = mul(modelViewProjection, position);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    viewPositionOut = viewPosition.xyz;
+    shadowCoord0 = mul(shadowMatrix0, viewPosition);
+    shadowCoord1 = mul(shadowMatrix1, viewPosition);
+    shadowCoord2 = mul(shadowMatrix2, viewPosition);
+
+    float3 sunDirection = normalize(lightPosition[0].xyz);
+    float3 diffuseLighting = lightDiffuse[0].xyz
+        * saturate(dot(viewNormal, sunDirection));
+    float3 ambientLighting = globalAmbient;
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[1],
+        lightAmbient[1], lightDiffuse[1], lightAttenuation[1],
+        saturate(pointLightCount - 1.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[2],
+        lightAmbient[2], lightDiffuse[2], lightAttenuation[2],
+        saturate(pointLightCount - 2.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[3],
+        lightAmbient[3], lightDiffuse[3], lightAttenuation[3],
+        saturate(pointLightCount - 3.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[4],
+        lightAmbient[4], lightDiffuse[4], lightAttenuation[4],
+        saturate(pointLightCount - 4.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[5],
+        lightAmbient[5], lightDiffuse[5], lightAttenuation[5],
+        saturate(pointLightCount - 5.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[6],
+        lightAmbient[6], lightDiffuse[6], lightAttenuation[6],
+        saturate(pointLightCount - 6.0), diffuseLighting, ambientLighting);
+    accumulatePointLight(viewPosition.xyz, viewNormal, lightPosition[7],
+        lightAmbient[7], lightDiffuse[7], lightAttenuation[7],
+        saturate(pointLightCount - 7.0), diffuseLighting, ambientLighting);
+    float3 materialLighting = materialDiffuse.xyz * diffuseLighting
+        + materialAmbient.xyz * ambientLighting
+        + materialEmission.xyz * emissiveMult;
+    lightingOut = float4(saturate(materialLighting) * vertexColor.xyz,
+        materialDiffuse.a * vertexColor.a);
+    specularOut = float4(viewNormal, 0.0);
+}

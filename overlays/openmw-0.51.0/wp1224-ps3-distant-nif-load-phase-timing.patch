@@ -1,0 +1,100 @@
+diff --git a/components/resource/niffilemanager.cpp b/components/resource/niffilemanager.cpp
+--- a/components/resource/niffilemanager.cpp
++++ b/components/resource/niffilemanager.cpp
+@@ -40,11 +40,18 @@ namespace Resource
+ 
+     NifFileManager::~NifFileManager() = default;
+ 
+-    Nif::NIFFilePtr NifFileManager::get(VFS::Path::NormalizedView name)
++    Nif::NIFFilePtr NifFileManager::get(VFS::Path::NormalizedView name, bool* cacheHit)
+     {
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(name);
+         if (obj != nullptr)
++        {
++            if (cacheHit != nullptr)
++                *cacheHit = true;
+             return static_cast<NifFileHolder*>(obj.get())->mNifFile;
++        }
++
++        if (cacheHit != nullptr)
++            *cacheHit = false;
+ 
+         auto file = std::make_shared<Nif::NIFFile>(name);
+         Nif::Reader reader(*file, mEncoder);
+diff --git a/components/resource/niffilemanager.hpp b/components/resource/niffilemanager.hpp
+--- a/components/resource/niffilemanager.hpp
++++ b/components/resource/niffilemanager.hpp
+@@ -26,7 +26,7 @@ namespace Resource
+         /// Retrieve a NIF file from the cache, or load it from the VFS if not cached yet.
+         /// @note For performance reasons the NifFileManager does not handle case folding, needs
+         /// to be done in advance by other managers accessing the NifFileManager.
+-        Nif::NIFFilePtr get(VFS::Path::NormalizedView name);
++        Nif::NIFFilePtr get(VFS::Path::NormalizedView name, bool* cacheHit = nullptr);
+ 
+         void reportStats(unsigned int frameNumber, osg::Stats* stats) const override;
+     };
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -802,12 +802,51 @@ namespace Resource
+ 
+     osg::ref_ptr<osg::Node> load(VFS::Path::NormalizedView normalizedFilename, const VFS::Manager* vfs,
+         Resource::ImageManager* imageManager, Resource::NifFileManager* nifFileManager,
+-        Resource::BgsmFileManager* materialMgr)
++        Resource::BgsmFileManager* materialMgr, unsigned int ps3DistantSample = 0)
+     {
+         const std::string_view ext = Misc::getFileExtension(normalizedFilename.value());
+         if (ext == "nif")
++        {
++#if defined(__PSL1GHT__)
++            using Ps3NifLoadClock = std::chrono::steady_clock;
++            const Ps3NifLoadClock::time_point ps3NifStart
++                = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
++            bool ps3NifCacheHit = false;
++            Nif::NIFFilePtr nifFile = nifFileManager->get(
++                normalizedFilename, ps3DistantSample != 0 ? &ps3NifCacheHit : nullptr);
++            const Ps3NifLoadClock::time_point ps3AfterNifGet
++                = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
++            const Nif::FileView nifView(*nifFile);
++            osg::ref_ptr<osg::Node> loaded = NifOsg::Loader::load(nifView, imageManager, materialMgr);
++            const Ps3NifLoadClock::time_point ps3AfterNifConvert
++                = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
++            if (ps3DistantSample != 0)
++            {
++                const auto ps3NifElapsedUs = [](Ps3NifLoadClock::time_point begin,
++                                                  Ps3NifLoadClock::time_point end) {
++                    return static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                std::printf(
++                    "OPENMW_PS3_WP1224_DISTANT_NIF_LOAD_PHASE schema=1 sample=%u "
++                    "total_us=%llu nif_get_us=%llu osg_convert_us=%llu "
++                    "nif_cache_hit=%d roots=%u skinning=%d\n",
++                    ps3DistantSample, ps3NifElapsedUs(ps3NifStart, ps3AfterNifConvert),
++                    ps3NifElapsedUs(ps3NifStart, ps3AfterNifGet),
++                    ps3NifElapsedUs(ps3AfterNifGet, ps3AfterNifConvert),
++                    ps3NifCacheHit ? 1 : 0, static_cast<unsigned int>(nifView.numRoots()),
++                    nifView.getUseSkinning() ? 1 : 0);
++            }
++            return loaded;
++#else
++            static_cast<void>(ps3DistantSample);
+             return NifOsg::Loader::load(*nifFileManager->get(normalizedFilename), imageManager, materialMgr);
++#endif
++        }
+         else if (ext == "spt")
+         {
+             Log(Debug::Warning) << "Ignoring SpeedTree data file " << normalizedFilename;
+@@ -991,7 +1030,12 @@ namespace Resource
+             osg::ref_ptr<osg::Node> loaded;
+             try
+             {
++#if defined(__PSL1GHT__)
++                loaded = load(path, mVFS, mImageManager, mNifFileManager, mBgsmFileManager,
++                    ps3TraceColdLoad ? ps3ColdIndex + 1 : 0);
++#else
+                 loaded = load(path, mVFS, mImageManager, mNifFileManager, mBgsmFileManager);
++#endif
+             }
+             catch (const std::exception& e)
+             {

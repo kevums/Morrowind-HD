@@ -1,0 +1,15 @@
+diff --git a/src/osg/Texture.cpp b/src/osg/Texture.cpp
+--- a/src/osg/Texture.cpp
++++ b/src/osg/Texture.cpp
+@@ -2770,7 +2770,10 @@ void Texture::mipmapAfterTexImage(State& state, GenerateMipmapMode beforeResult)
+             if (textureObject)
+             {
+                 osg::GLExtensions* ext = state.get<GLExtensions>();
+-                ext->glGenerateMipmap(textureObject->target());
++                // GLES configurations can select GENERATE_MIPMAP even when
++                // the optional extension entry point is not callable.
++                if (ext && ext->glGenerateMipmap)
++                    ext->glGenerateMipmap(textureObject->target());
+             }
+             break;
+         }

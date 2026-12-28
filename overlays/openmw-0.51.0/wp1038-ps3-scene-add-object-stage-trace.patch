@@ -1,0 +1,94 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -110,6 +110,39 @@
+         return enabled;
+     }
+ 
++    bool ps3SceneAddObjectTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen("/app_home/openmw/wp1038-scene-add-object-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    bool isPs3SceneAddObjectTraceTarget(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        return stringId != nullptr && stringId->getValue() == "player";
++    }
++
++    void reportPs3SceneAddObjectTrace(
++        const char* event, const char* stage, const char* exception = "none")
++    {
++        Ps3SceneInsertMemoryInfo memory {};
++        const s32 result = queryPs3SceneInsertMemory(&memory);
++        std::printf(
++            "OPENMW_PS3_WP1038_SCENE_ADD_OBJECT_STAGE schema=1 ref=player "
++            "event=%s stage=%s memory_result=%d total=%u available=%u exception=%s\n",
++            event, stage, static_cast<int>(result), memory.total, memory.available,
++            exception);
++        std::fflush(stdout);
++    }
++
+     void reportPs3ShipwreckCollision(const MWWorld::Ptr& ptr, const MWPhysics::PhysicsSystem& physics)
+     {
+         if (!ps3VerticalPlacementTraceEnabled())
+@@ -1643,15 +1676,51 @@
+     {
+         const bool isInterior = mCurrentCell && !mCurrentCell->isExterior();
+         bool inserted = false;
++#if defined(__PSL1GHT__)
++        const bool trace = ps3SceneAddObjectTraceEnabled()
++            && isPs3SceneAddObjectTraceTarget(ptr);
++        const char* stage = "rendering";
++#endif
+         try
+         {
++#if defined(__PSL1GHT__)
++            if (trace)
++                reportPs3SceneAddObjectTrace("before", stage);
++#endif
+             addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
++#if defined(__PSL1GHT__)
++            stage = "physics_navigation";
++            if (trace)
++            {
++                reportPs3SceneAddObjectTrace("after", "rendering");
++                reportPs3SceneAddObjectTrace("before", stage);
++            }
++#endif
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator);
++#if defined(__PSL1GHT__)
++            stage = "scale";
++            if (trace)
++            {
++                reportPs3SceneAddObjectTrace("after", "physics_navigation");
++                reportPs3SceneAddObjectTrace("before", stage);
++            }
++#endif
+             mWorld.scaleObject(ptr, ptr.getCellRef().getScale());
+             inserted = true;
++#if defined(__PSL1GHT__)
++            if (trace)
++            {
++                reportPs3SceneAddObjectTrace("after", stage);
++                reportPs3SceneAddObjectTrace("complete", "complete");
++            }
++#endif
+         }
+         catch (std::exception& e)
+         {
++#if defined(__PSL1GHT__)
++            if (trace)
++                reportPs3SceneAddObjectTrace("exception", stage, e.what());
++#endif
+             Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+         }
+ #if defined(__PSL1GHT__)

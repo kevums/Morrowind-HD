@@ -1,0 +1,236 @@
+diff --git a/components/resource/imagemanager.hpp b/components/resource/imagemanager.hpp
+--- a/components/resource/imagemanager.hpp
++++ b/components/resource/imagemanager.hpp
+@@ -1,6 +1,8 @@
+ #ifndef OPENMW_COMPONENTS_RESOURCE_IMAGEMANAGER_H
+ #define OPENMW_COMPONENTS_RESOURCE_IMAGEMANAGER_H
+ 
++#include <cstdint>
++
+ #include <osg/Image>
+ #include <osg/Texture2D>
+@@ -15,6 +17,17 @@ namespace osgDB
+ 
+ namespace Resource
+ {
++    struct ImageLoadTiming
++    {
++        bool mCacheHit = false;
++        std::uint64_t mCacheLookupUs = 0;
++        std::uint64_t mVfsOpenUs = 0;
++        std::uint64_t mReaderSetupUs = 0;
++        std::uint64_t mDecodeUs = 0;
++        std::uint64_t mPostProcessUs = 0;
++        std::uint64_t mCacheInsertUs = 0;
++    };
++
+ 
+     /// @brief Handles loading/caching of Images.
+@@ -27,8 +40,8 @@ namespace Resource
+ 
+         /// Create or retrieve an Image
+         /// Returns the dummy image if the given image is not found.
+         osg::ref_ptr<osg::Image> getImage(
+-            VFS::Path::NormalizedView path, bool disableFlip = false, bool* cacheHit = nullptr);
++            VFS::Path::NormalizedView path, bool disableFlip = false, ImageLoadTiming* timing = nullptr);
+ 
+         osg::Image* getWarningImage();
+diff --git a/components/resource/imagemanager.cpp b/components/resource/imagemanager.cpp
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -1,6 +1,7 @@
+ #include "imagemanager.hpp"
+ 
+ #include <cassert>
++#include <chrono>
+ #include <osgDB/Registry>
+@@ -83,18 +84,37 @@ namespace Resource
+     ImageManager::~ImageManager() {}
+ 
+     osg::ref_ptr<osg::Image> ImageManager::getImage(
+-        VFS::Path::NormalizedView path, bool disableFlip, bool* cacheHit)
++        VFS::Path::NormalizedView path, bool disableFlip, ImageLoadTiming* timing)
+     {
+-        if (cacheHit != nullptr)
+-            *cacheHit = false;
++#if defined(__PSL1GHT__)
++        using Ps3ImageManagerClock = std::chrono::steady_clock;
++        if (timing != nullptr)
++            *timing = {};
++        const Ps3ImageManagerClock::time_point ps3ImageManagerStart
++            = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#else
++        static_cast<void>(timing);
++#endif
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(path);
++#if defined(__PSL1GHT__)
++        const Ps3ImageManagerClock::time_point ps3AfterCacheLookup
++            = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#endif
+         if (obj)
+         {
+-            if (cacheHit != nullptr)
+-                *cacheHit = true;
++#if defined(__PSL1GHT__)
++            if (timing != nullptr)
++            {
++                timing->mCacheHit = true;
++                timing->mCacheLookupUs = static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        ps3AfterCacheLookup - ps3ImageManagerStart).count());
++            }
++#endif
+             return osg::ref_ptr<osg::Image>(static_cast<osg::Image*>(obj.get()));
+         }
+         else
+@@ -111,6 +131,10 @@ namespace Resource
+                 mCache->addEntryToObjectCache(path.value(), mWarningImage);
+                 return mWarningImage;
+             }
++#if defined(__PSL1GHT__)
++            const Ps3ImageManagerClock::time_point ps3AfterVfsOpen
++                = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#endif
+ 
+             const std::string ext(Misc::getFileExtension(path.value()));
+@@ -146,7 +170,15 @@ namespace Resource
+                 stream->seekg(0);
+             }
+ 
++#if defined(__PSL1GHT__)
++            const Ps3ImageManagerClock::time_point ps3BeforeDecode
++                = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#endif
+             osgDB::ReaderWriter::ReadResult result = reader->readImage(*stream, mOptions);
++#if defined(__PSL1GHT__)
++            const Ps3ImageManagerClock::time_point ps3AfterDecode
++                = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#endif
+             if (!result.success())
+             {
+@@ -210,7 +242,31 @@ namespace Resource
+                 image->setOrigin(osg::Image::TOP_LEFT);
+             }
+ 
++#if defined(__PSL1GHT__)
++            const Ps3ImageManagerClock::time_point ps3AfterPostProcess
++                = timing != nullptr ? Ps3ImageManagerClock::now() : Ps3ImageManagerClock::time_point{};
++#endif
+             mCache->addEntryToObjectCache(path.value(), image);
++#if defined(__PSL1GHT__)
++            if (timing != nullptr)
++            {
++                const Ps3ImageManagerClock::time_point ps3AfterCacheInsert = Ps3ImageManagerClock::now();
++                const auto elapsedUs = [](Ps3ImageManagerClock::time_point begin,
++                                           Ps3ImageManagerClock::time_point end) {
++                    return static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                timing->mCacheLookupUs = elapsedUs(ps3ImageManagerStart, ps3AfterCacheLookup);
++                timing->mVfsOpenUs = elapsedUs(ps3AfterCacheLookup, ps3AfterVfsOpen);
++                timing->mReaderSetupUs = elapsedUs(ps3AfterVfsOpen, ps3BeforeDecode);
++                timing->mDecodeUs = elapsedUs(ps3BeforeDecode, ps3AfterDecode);
++                timing->mPostProcessUs = elapsedUs(ps3AfterDecode, ps3AfterPostProcess);
++                timing->mCacheInsertUs = elapsedUs(ps3AfterPostProcess, ps3AfterCacheInsert);
++            }
++#endif
+             return image;
+         }
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -26,10 +26,17 @@ namespace NifOsg
+     struct LoadTiming
+     {
+         std::uint64_t mImageUs = 0;
++        std::uint64_t mTexturePathUs = 0;
++        std::uint64_t mImageCacheLookupUs = 0;
++        std::uint64_t mImageVfsOpenUs = 0;
++        std::uint64_t mImageReaderSetupUs = 0;
++        std::uint64_t mImageDecodeUs = 0;
++        std::uint64_t mImagePostProcessUs = 0;
++        std::uint64_t mImageCacheInsertUs = 0;
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
+     };
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1068,17 +1068,23 @@ namespace NifOsg
+             if (!mImageManager)
+                 return nullptr;
+ 
+-            const VFS::Path::Normalized corrected
+-                = Misc::ResourceHelpers::correctTexturePath(path, *mImageManager->getVFS());
+ #if defined(__PSL1GHT__)
+             using Ps3ImageClock = std::chrono::steady_clock;
+-            const Ps3ImageClock::time_point ps3ImageStart
++            const Ps3ImageClock::time_point ps3PathStart
+                 = mPs3Timing != nullptr ? Ps3ImageClock::now() : Ps3ImageClock::time_point{};
+-            bool cacheHit = false;
++            const VFS::Path::Normalized corrected
++                = Misc::ResourceHelpers::correctTexturePath(path, *mImageManager->getVFS());
++            const Ps3ImageClock::time_point ps3ImageStart
++                = mPs3Timing != nullptr ? Ps3ImageClock::now() : Ps3ImageClock::time_point{};
++            Resource::ImageLoadTiming ps3ImageTiming;
+             osg::ref_ptr<osg::Image> image
+-                = mImageManager->getImage(corrected, false, mPs3Timing != nullptr ? &cacheHit : nullptr);
++                = mImageManager->getImage(corrected, false, mPs3Timing != nullptr ? &ps3ImageTiming : nullptr);
+             if (mPs3Timing != nullptr)
+             {
+                 const Ps3ImageClock::time_point ps3ImageEnd = Ps3ImageClock::now();
++                mPs3Timing->mTexturePathUs += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(ps3ImageStart - ps3PathStart).count());
+                 mPs3Timing->mImageUs += static_cast<std::uint64_t>(
+                     std::chrono::duration_cast<std::chrono::microseconds>(ps3ImageEnd - ps3ImageStart).count());
++                mPs3Timing->mImageCacheLookupUs += ps3ImageTiming.mCacheLookupUs;
++                mPs3Timing->mImageVfsOpenUs += ps3ImageTiming.mVfsOpenUs;
++                mPs3Timing->mImageReaderSetupUs += ps3ImageTiming.mReaderSetupUs;
++                mPs3Timing->mImageDecodeUs += ps3ImageTiming.mDecodeUs;
++                mPs3Timing->mImagePostProcessUs += ps3ImageTiming.mPostProcessUs;
++                mPs3Timing->mImageCacheInsertUs += ps3ImageTiming.mCacheInsertUs;
+                 ++mPs3Timing->mImageRequests;
+-                if (cacheHit)
++                if (ps3ImageTiming.mCacheHit)
+                     ++mPs3Timing->mImageHits;
+                 else
+@@ -1089,6 +1095,8 @@ namespace NifOsg
+             }
+             return image;
+ #else
++            const VFS::Path::Normalized corrected
++                = Misc::ResourceHelpers::correctTexturePath(path, *mImageManager->getVFS());
+             return mImageManager->getImage(corrected);
+ #endif
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -873,6 +873,26 @@ namespace Resource
+                     ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs));
++                const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
++                    + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
++                    + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs
++                    + ps3OsgTiming.mImageCacheInsertUs;
++                const std::uint64_t ps3ImageResidualUs = ps3OsgTiming.mImageUs > ps3ImageAccountedUs
++                    ? ps3OsgTiming.mImageUs - ps3ImageAccountedUs : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1228_IMAGE_LOAD_PHASE schema=1 sample=%u "
++                    "requests=%u hits=%u misses=%u path_us=%llu manager_us=%llu "
++                    "cache_lookup_us=%llu vfs_open_us=%llu reader_setup_us=%llu "
++                    "decode_us=%llu post_us=%llu cache_insert_us=%llu residual_us=%llu\n",
++                    ps3DistantSample, ps3OsgTiming.mImageRequests, ps3OsgTiming.mImageHits,
++                    ps3OsgTiming.mImageMisses,
++                    static_cast<unsigned long long>(ps3OsgTiming.mTexturePathUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageCacheLookupUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageVfsOpenUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageReaderSetupUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageDecodeUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImagePostProcessUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageCacheInsertUs),
++                    static_cast<unsigned long long>(ps3ImageResidualUs));
+             }
+             return loaded;

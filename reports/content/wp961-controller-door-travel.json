@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-961",
+  "status": "ordinary_controller_door_travel_to_verified_exterior_frame_passed_in_rpcs3_physical_gates_unchanged",
+  "date": "2026-08-24",
+  "source_checkpoint": "b0789da+WP961",
+  "decision": "docs/adr/0140-bound-ps3-controller-door-travel.md",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-CONTENT-GOTY", "REQ-GAMEPAD"],
+  "completion_claimed": false,
+  "target": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "initial_master": "Morrowind.esm",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "initial_cell_flags": 1,
+    "initial_cell_record_bytes": 633,
+    "initial_cell_references": 7,
+    "focused_ref_id": "in_de_ship_cabindoor",
+    "destination": "Azura's Coast Region (16, 4)",
+    "destination_x": 132578.84375,
+    "destination_y": 37549.382812,
+    "destination_z": 403.359528
+  },
+  "input_route": {
+    "device": "DualShock3",
+    "device_id": 1,
+    "button": "SDL_CONTROLLER_BUTTON_A",
+    "openmw_action": "A_Activate",
+    "openmw_action_id": 9,
+    "route": "SDL controller A -> ControllerManager -> BindingsManager -> ActionManager -> focused OpenMW door",
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false,
+    "diagnostic_automation_release_default": false
+  },
+  "implemented_policies": {
+    "ps3_exterior_active_grid": {
+      "release_default": true,
+      "radius": 0,
+      "effect": "Keep only the player's current exterior cell active; the window follows ordinary cell-boundary transitions."
+    },
+    "departed_interior_resource_cache_trim": {
+      "release_default": true,
+      "effect": "Evict departed-interior cached templates at the clean exterior-transition boundary."
+    },
+    "low_memory_exterior_preload": {
+      "release_default": true,
+      "reserve_bytes": 25165824,
+      "effect": "Suppress optional neighboring exterior preloads below the reserve."
+    },
+    "low_memory_region_ambience": {
+      "release_default": true,
+      "reserve_bytes": 25165824,
+      "effect": "Suppress optional region ambience below the reserve while preserving exploration music and normal audio infrastructure."
+    },
+    "door_transition_readback": {
+      "release_default": false,
+      "retained_transfer_bytes": 1048576,
+      "effect": "Reuse the existing transfer page for the unique post-transition framebuffer, then release it."
+    }
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp961-door-activation-nativepack-v5",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18635392,
+    "eboot_sha256": "6b6fc1620f9044956aba95e91bc0ef8978bc02f82dc8f57d3c2287ed664d8c76",
+    "linked_elf_bytes": 56699656,
+    "linked_elf_sha256": "7ee812da12f8392f9cd6afeb1213c1a8fe4fb00c0b70c6c8972e2c9d740f071c",
+    "physical_hardware_target": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp961-owned-goty-door-activation-rpcs3",
+    "files": 373,
+    "result_sha256": "a1c23dfdf0ac164e351c71563bd0605562edef0419f9693a2ddd6e8469683711",
+    "payload_manifest_sha256": "6acd4819cefc061a900203c168492c5e226d68d271fbba4b6a7c0c7715ddcb28",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "source_overlay": {
+    "path": "overlays/openmw-0.51.0/wp961-ps3-controller-door-travel.patch",
+    "sha256": "553544bd9fa1725a95152fe669b8601d140bd8e662b0c621acab6c4277d0499d"
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "accepted_evidence": "reports/runtime/wp961-owned-door-activation-rpcs3-0005",
+    "post_session_grace_seconds": 300,
+    "elapsed_seconds": 368.38,
+    "action_sequence": ["press", "release", "complete"],
+    "action_sequence_ordered": true,
+    "destination_grid_x": 16,
+    "destination_grid_y": 4,
+    "initial_cell_loads": 1,
+    "target_exterior_cell_loads": 1,
+    "other_exterior_cell_loads": 0,
+    "transition_memory_before_cache_trim_bytes": 14721024,
+    "transition_memory_after_cache_trim_bytes": 14721024,
+    "region_sound_suppression_available_bytes": 3186688,
+    "region_sound_suppression_reserve_bytes": 25165824,
+    "exploration_music_stream_config_observed": true,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc_observed": false,
+    "fatal_lines": 0,
+    "post_transition_presented_frame": 360,
+    "post_transition_frame_world_draws": 22,
+    "post_transition_cumulative_world_draws": 2142,
+    "post_transition_cumulative_draws": 21320,
+    "post_transition_geometry_uploads": 15406,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 881194,
+    "readback_world_region_nonblack_pixels": 664269,
+    "readback_image_hash_fnv1a64": "9d65769450ea7464",
+    "readback_image_sha256": "bdd1246f849bbc681ff152e993e88e0efce3f3c2a39d7633cc79c1ac6ea333da",
+    "independent_readback_verification": true,
+    "result_sha256": "e5dad9e13f180232838acbcb8c158847cae6b387add11aa53eb8e9173884faa3",
+    "tty_sha256": "f8e0e3b79b7e6a5061e0eb501cfa3ee79b1c1555a8fdaf6597ce54f3ecedbf5d",
+    "rpcs3_log_sha256": "1e04138c51b1c52be755096a3917247d234b0987eefdcb95e32f3b203ede6ff1",
+    "gate_passed": true
+  },
+  "rejected_and_intermediate_evidence": [
+    {
+      "evidence": "reports/runtime/wp961-owned-door-activation-rpcs3-0001",
+      "finding": "The diagnostic tried to stringify an exterior-cell RefId as an interior name and threw before pressing A; the engine/cabin base gate passed."
+    },
+    {
+      "evidence": "reports/runtime/wp961-owned-door-activation-rpcs3-0002",
+      "finding": "The corrected route pressed A on in_de_ship_cabindoor, then the ordinary 3x3 exterior grid exhausted memory while loading Azura's Coast neighbors."
+    },
+    {
+      "evidence": "reports/runtime/wp961-owned-door-activation-rpcs3-0003",
+      "finding": "A one-cell active window completed exterior travel and later presented world draws, but the RSX archive had not incorporated the unique readback code and optional background consumers later exhausted memory."
+    },
+    {
+      "evidence": "reports/runtime/wp961-owned-door-activation-rpcs3-0004",
+      "finding": "The rebuilt RSX archive captured and independently verified the exterior frame; three optional region-ambience WAV loads still produced caught std::bad_alloc failures."
+    }
+  ],
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp960-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp961-product-requirements-audit.json",
+    "REQ-CORE-OPENMW": "remains_partial_but_ordinary_controller_door_travel_now_reaches_a_verified_exterior_frame_in_rpcs3",
+    "REQ-CONTENT-GOTY": "remains_partial_but_owner_linked_cabin_to_azuras_coast_travel_is_now_verified",
+    "REQ-GAMEPAD": "remains_partial_but_A_Activate_now_drives_a_real_door_transition_in_rpcs3",
+    "remaining_gaps": [
+      "physical single-player start-to-visible-world",
+      "ordinary quest progression",
+      "controller-driven exterior cell-boundary streaming",
+      "physical TES3MP start-to-visible-world",
+      "sustained representative and maximum-load performance"
+    ]
+  },
+  "verification": {
+    "focused_wp961_python_tests_passed": 8,
+    "affected_regression_tests_passed": 29,
+    "broad_content_python_tests_passed": 171,
+    "broad_renderer_python_tests_passed": 871,
+    "source_full_ps3_incremental_build_passed": true,
+    "rsx_runtime_archive_build_passed": true,
+    "overlay_reverse_check_passed": true,
+    "overlay_forward_check_passed": true,
+    "powershell_parse_errors": 0,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "historical_geometry_report": "wooden doors maybe; exact package and scene unconfirmed",
+    "physical_v181_v182_v183_single_player_result": "all returned to XMB after Start Game",
+    "physical_v181_v182_v183_tes3mp_result": "not tested after single-player failures",
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp961_hardware_package_created": false,
+    "wp961_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

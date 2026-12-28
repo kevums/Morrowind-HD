@@ -1,0 +1,26 @@
+{
+  "work_package": "WP-1413",
+  "strict_gate_retained": true,
+  "strict_comparison_passed": false,
+  "controlled_speedup_established": false,
+  "source_findings": [
+    "GlobalScripts iterates unordered_map<RefId,...> directly; addScript can insert into that map during execution.",
+    "StringRefId hashes the interned string pointer.",
+    "Owner Bloodmoon.esm BMStartUpScript starts bloodmoonScript; bloodmoonScript checks later quest journal thresholds."
+  ],
+  "inference": "The extra bloodmoonScript pass-1 execution and different ordering are consistent with existing unordered iteration and runtime script insertion. No claim of full quest-state equivalence or exact cause of this layout difference.",
+  "candidate_runs": 40,
+  "control_runs": 39,
+  "one_time_heavy_script_runs_unchanged": true,
+  "checked_files_sha256": {
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp410-configure-through-icu-v2\\source\\apps\\openmw\\mwscript\\globalscripts.cpp": "d29f03b90c7d7c80db2cfb60c13c67339ec2a1a780a570b7a9a0437652191d5d",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp410-configure-through-icu-v2\\source\\apps\\openmw\\mwscript\\globalscripts.hpp": "f4d4357c60aff50f40acb5bc55a766498fea27e57e3d75d0aa7654e330513bf2",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp410-configure-through-icu-v2\\source\\components\\esm\\stringrefid.hpp": "e28c8cf77c17960ee80551ccf2622947b5c3446540bcc69c245c8a6a30f3b419",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-startup-attribution-v1.json": "f8dcd94ec2c43900724be4cda19489738ef4ed0d804ab8a93a63885b79dfa262",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-cache-observation-v1.json": "028f12763104ff3194428c9e1ba14cbbf0642d69dac86934b7167a44ad9705ba",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-strict-comparison-rejected-v1.out": "178ad2e5802b5b59f1db5e7e3c0ee78cd9f97027ff6bc729fd0855471c70f06b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-observation-derivation-v1.json": "e0cc3069932884e13b6f6007173509c73f6bb45f67128ecd2b2e05ee884d8614",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compare_startup_ref_cache_wp1413.py": "9e92d26d385fdc343f0c69d143add936200222c46ca9a67f7b50caeec88c6708",
+    "F:\\DEV\\OpenMW PS3\\Morrowind\\Data Files\\Bloodmoon.esm": "bd27090d0e6ad4c1bf1abc83f1a2dac56fcc82cae7bfe8263c413fb301801357"
+  }
+}

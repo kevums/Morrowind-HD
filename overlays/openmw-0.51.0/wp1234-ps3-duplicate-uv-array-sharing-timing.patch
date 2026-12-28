@@ -1,0 +1,44 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -27,6 +27,8 @@ namespace NifOsg
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mTexCoordBindings = 0;
++        std::uint32_t mTexCoordArrays = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1597,9 +1597,15 @@ namespace NifOsg
+                 }
+ 
+ #if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ++mPs3Timing->mTexCoordBindings;
+                 osg::ref_ptr<osg::Vec2Array>& coordinates = ps3UvArrays[uvSet];
+                 if (!coordinates)
++                {
+                     coordinates = new osg::Vec2Array(
+                         static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data());
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mTexCoordArrays;
++                }
+                 geometry->setTexCoordArray(textureStage, coordinates.get(), osg::Array::BIND_PER_VERTEX);
+ #else
+                 geometry->setTexCoordArray(textureStage,
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -863 +863 @@ namespace Resource
+-                    "image_us=%llu osg_graph_us=%llu\n",
++                    "image_us=%llu osg_graph_us=%llu uv_bindings=%u uv_arrays=%u uv_reuses=%u\n",
+@@ -877 +877,4 @@ namespace Resource
+-                    static_cast<unsigned long long>(ps3OsgGraphUs));
++                    static_cast<unsigned long long>(ps3OsgGraphUs),
++                    ps3OsgTiming.mTexCoordBindings, ps3OsgTiming.mTexCoordArrays,
++                    ps3OsgTiming.mTexCoordBindings >= ps3OsgTiming.mTexCoordArrays
++                        ? ps3OsgTiming.mTexCoordBindings - ps3OsgTiming.mTexCoordArrays : 0);

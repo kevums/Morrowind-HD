@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morrowind HD for PS3: Mod and Feature Guide</title>
+<style>
+:root{--ink:#2a2118;--muted:#6b5d4d;--paper:#faf6ee;--card:#fffdf8;--rule:#e2d7c3;--accent:#8a5a1c;--accent2:#3d5a6c;--hl:#ffe08a}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+header.top{position:sticky;top:0;z-index:5;background:#2a2118;color:#f3e8d4;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header.top strong{font-size:15px;letter-spacing:.04em}
+#q{flex:1;min-width:220px;max-width:520px;padding:8px 12px;border-radius:6px;border:1px solid #6b5d4d;background:#fffdf8;font:15px system-ui,sans-serif}
+#count{font:13px system-ui,sans-serif;color:#d8c8ac}
+.wrap{display:grid;grid-template-columns:250px 1fr;max-width:1200px;margin:0 auto}
+nav.toc{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;padding:20px 12px 40px 20px;font:14px/1.5 system-ui,sans-serif}
+nav.toc a{color:var(--accent2);text-decoration:none;display:block;padding:2px 0}
+nav.toc a:hover{text-decoration:underline}
+nav.toc .sub{padding-left:14px;font-size:13px}
+main{padding:24px 32px 80px;min-width:0}
+h1{font-size:34px;margin:.2em 0 .1em;color:var(--accent)}
+h2{font-size:25px;margin:1.6em 0 .4em;border-bottom:2px solid var(--rule);padding-bottom:4px;color:var(--accent)}
+h3{font-size:19px;margin:0 0 .3em}
+.lede{color:var(--muted);font-size:17px}
+section.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:16px 20px;margin:14px 0}
+.tags{font:12px system-ui,sans-serif;margin:0 0 8px}
+.tag{display:inline-block;background:#efe5d2;color:#5a4630;border-radius:10px;padding:1px 9px;margin:0 4px 4px 0}
+.tag.on{background:#dcebd9;color:#2e5a2a}.tag.off{background:#f1dada;color:#7a2e2e}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:15px}
+th,td{border:1px solid var(--rule);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f1e9da}
+code,.path{font:13px Consolas,monospace;background:#f1e9da;padding:1px 5px;border-radius:3px;word-break:break-all}
+.note{border-left:4px solid var(--accent);background:#fbf1df;padding:8px 12px;margin:10px 0}
+.warn{border-left:4px solid #a33;background:#fbe9e6;padding:8px 12px;margin:10px 0}
+kbd{font:13px system-ui,sans-serif;border:1px solid #bba98c;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+mark{background:var(--hl);padding:0}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:13px;margin-top:40px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}}
+@media print{
+ header.top,nav.toc{display:none}
+ .wrap{display:block}
+ main{padding:0}
+ body{background:#fff;font-size:11pt}
+ section.card{break-inside:avoid;border-color:#ccc}
+ h2{break-after:avoid}
+ a{color:inherit;text-decoration:none}
+ @page{margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <strong>MORROWIND HD · PS3 GUIDE</strong>
+ <input id="q" type="search" placeholder="Search mods, settings, buttons… (e.g. torch, EPUB, 3D, microphone)" autocomplete="off">
+ <span id="count"></span>
+</header>
+<div class="wrap">
+<nav class="toc" id="toc">
+ <a href="#start">Start here</a>
+ <a href="#modconfig">Mod Config: how mods work</a>
+ <a href="#mods">The 15 built-in mods</a>
+ <a class="sub" href="#m-gamepad">Modern gamepad UI</a>
+ <a class="sub" href="#m-purists">Patch for Purists</a>
+ <a class="sub" href="#m-mop">Morrowind Optimization Patch</a>
+ <a class="sub" href="#m-atlas">Project Atlas</a>
+ <a class="sub" href="#m-loading">Loading Screens Diversified</a>
+ <a class="sub" href="#m-skies">Skies .iv</a>
+ <a class="sub" href="#m-bvs">Bigger Vanilla Skies</a>
+ <a class="sub" href="#m-water">Classic Water Shader</a>
+ <a class="sub" href="#m-kirel">Kirel's Interior Weather</a>
+ <a class="sub" href="#m-gitd">Glow in the Dahrk</a>
+ <a class="sub" href="#m-npc">Lua NPC Schedule</a>
+ <a class="sub" href="#m-official">Official Morrowind plugins</a>
+ <a class="sub" href="#m-chairs">Sitting on Chairs</a>
+ <a class="sub" href="#m-morrowread">MorrowRead</a>
+ <a class="sub" href="#m-hlb">Held Light Boost</a>
+ <a href="#psreal">PlayStation Real (PSReal)</a>
+ <a class="sub" href="#psr-setup">First conversation</a>
+ <a class="sub" href="#psr-disp">Disposition</a>
+ <a class="sub" href="#psr-actions">Asking NPCs to act</a>
+ <a class="sub" href="#psr-share">Sharing the server</a>
+ <a class="sub" href="#psr-trouble">Troubleshooting</a>
+ <a href="#mic">Microphone</a>
+ <a href="#move">PlayStation Move</a>
+ <a class="sub" href="#move-nav">Move + Navigation</a>
+ <a class="sub" href="#move-dual">Two Move</a>
+ <a href="#stereo">3D and video modes</a>
+ <a href="#tes3mp">TES3MP (multiplayer)</a>
+ <a href="#install">Installing and updating</a>
+ <a href="#files">File locations</a>
+ <a href="#quick">Quick reference</a>
+</nav>
+<main id="main">
+
+<section class="card" id="start">
+<h1>Morrowind HD for PlayStation 3</h1>
+<p class="lede">A player's guide to every built-in mod, PlayStation Real, the microphone, PlayStation Move and 3D in this build (title ID <code>OMWP00010</code>, current release v4.56).</p>
+<p>This build is OpenMW running natively on the PS3, with a set of well-known Morrowind mods <em>baked in</em>. You do not install mods yourself. Each one is already on the hard drive and you switch it on or off in <strong>Mod Config</strong>. Everything else in this guide (PSReal, Move, the microphone, 3D) lives in the <strong>Options</strong> menu.</p>
+<p>Use the search box at the top to filter this page. Every section that doesn't match is hidden and matches are highlighted. In the PDF, use your reader's Find (<kbd>Ctrl</kbd>+<kbd>F</kbd>).</p>
+<table>
+<tr><th>I want to…</th><th>Go to</th></tr>
+<tr><td>Turn a mod on or off</td><td>Options → Video → Mods → <strong>Mod Config</strong> (restart to apply)</td></tr>
+<tr><td>Adjust window glow, sunrays or interior weather volume</td><td>Options → Video → <strong>Mods</strong></td></tr>
+<tr><td>Change water quality or rain rings</td><td>Options → <strong>Water</strong></td></tr>
+<tr><td>Talk to NPCs in your own words</td><td>Options → <strong>PSReal</strong> (needs the PlayStation Real app on a computer)</td></tr>
+<tr><td>Set up a microphone</td><td>Options → Audio → <kbd>Triangle</kbd> → <strong>Microphone</strong></td></tr>
+<tr><td>Change 3D depth or effects</td><td>Options → Video → <strong>3D</strong></td></tr>
+<tr><td>Remap Move buttons</td><td>Options → <strong>Controls</strong> → Nav bindings / Dual bindings</td></tr>
+<tr><td>Switch controller type</td><td>Title screen → <strong>Input</strong></td></tr>
+<tr><td>Read your own e-books</td><td><a href="#m-morrowread">MorrowRead</a></td></tr>
+</table>
+</section>
+
+<h2 id="modconfig">Mod Config: how mods work</h2>
+<section class="card">
+<h3>Where it is</h3>
+<p>Open <strong>Options → Video → Mods</strong> and choose <strong>Mod Config</strong>. The list is alphabetical. It holds the 15 built-in mods, a <strong>TES3MP</strong> page, and the settings pages of any Lua mods that register one (for example Lua NPC Schedule).</p>
+<h3>Rules that apply to every mod</h3>
+<ul>
+<li><strong>Changes apply at the next start.</strong> The page says "Restart OpenMW to apply this change" while your choice differs from what is running, and "The saved choice is active" once it matches.</li>
+<li><strong>Everything starts enabled.</strong> A mod added by an update starts on. Your existing on/off choices carry forward through updates.</li>
+<li>If the mod's files are missing the page says "The packaged files for this mod are not installed."</li>
+<li>If saving fails, your previous choice is kept. If the saved record is damaged, defaults (all on) are used for that start.</li>
+<li>Mod choices are saved separately from your Move calibration and display settings.</li>
+</ul>
+<div class="warn"><strong>Saves and plugins:</strong> mods that add a plugin to your save (Patch for Purists, Kirel's Interior Weather, the Official plugins, Sitting on Chairs) can make the game warn before loading a save made with them once they are turned off. Before disabling <strong>Held Light Boost</strong>, unequip your torch. Before disabling <strong>Lua NPC Schedule</strong>, wait for morning or use its Hard reset.</div>
+</section>
+
+<h2 id="mods">The 15 built-in mods</h2>
+
+<section class="card" id="m-gamepad">
+<h3>Modern gamepad UI</h3>
+<p class="tags"><span class="tag">Interface</span><span class="tag on">Default: on</span></p>
+<p>Controls the gamepad menu layout and button hints. With it off you get the older layout. Mod Config stays reachable with either layout.</p>
+</section>
+
+<section class="card" id="m-purists">
+<h3>Patch for Purists</h3>
+<p class="tags"><span class="tag">Bug fixes</span><span class="tag">Adds a plugin</span><span class="tag on">Default: on</span></p>
+<p>The community's big unofficial bug-fix patch for Morrowind, Tribunal and Bloodmoon (version 5.0.7). It fixes dialogue, quest, item, NPC and world errors without changing the game's design. This entry controls the Purists master file and its asset overrides.</p>
+<p class="note">Existing saves may need the mod selection they were made with. If you turn this off, older saves made with it may warn on load.</p>
+</section>
+
+<section class="card" id="m-mop">
+<h3>Morrowind Optimization Patch (MOP)</h3>
+<p class="tags"><span class="tag">Meshes / performance</span><span class="tag on">Default: on</span></p>
+<p>Version 1.18.0 Core and Better Vanilla Textures modules. It replaces the game's meshes with cleaned-up, faster versions and fixes many small mesh errors (seams, wrong normals, missing collision). On the PS3 this matters for frame rate.</p>
+<ul><li>MOP meshes stay selectable on their own when Project Atlas is off.</li>
+<li>When both are on, Atlas overrides MOP where they overlap.</li></ul>
+</section>
+
+<section class="card" id="m-atlas">
+<h3>Project Atlas</h3>
+<p class="tags"><span class="tag">Textures / performance</span><span class="tag on">Default: on</span></p>
+<p>Combines many small textures into shared texture atlases and swaps in matching meshes, so the game draws large structures (for example Vivec, Ald'ruhn, Sadrith Mora, Redoran and Telvanni architecture) in fewer draw calls. Atlas meshes and textures override MOP when both are on.</p>
+</section>
+
+<section class="card" id="m-loading">
+<h3>Loading Screens Diversified</h3>
+<p class="tags"><span class="tag">Artwork</span><span class="tag on">Default: on</span></p>
+<p>Seventeen extra loading screens in the random rotation: eleven PS3 artwork overrides plus six restored cut screens (Bonewalker, Cliff Racer, Dremora, Dreugh, Dusty Alit and Steam Centurion), from Ragox's originals. Disabling it brings back the original loading artwork. Other PS3 asset optimizations stay on.</p>
+</section>
+
+<section class="card" id="m-skies">
+<h3>Skies .iv</h3>
+<p class="tags"><span class="tag">Sky &amp; weather</span><span class="tag on">Default: on</span></p>
+<p>Replaces clouds, stars, moon textures, sky meshes and weather particles with higher-quality versions. On the PS3, rain uses the original raindrop streak so drops stay visible.</p>
+</section>
+
+<section class="card" id="m-bvs">
+<h3>Bigger Vanilla Skies</h3>
+<p class="tags"><span class="tag">Sky</span><span class="tag on">Default: on</span></p>
+<p>Higher-resolution versions of the original sky textures. It overrides matching sky textures. Keep <a href="#m-skies">Skies .iv</a> enabled for the intended cloud and night meshes.</p>
+</section>
+
+<section class="card" id="m-water">
+<h3>Classic Water Shader</h3>
+<p class="tags"><span class="tag">Water</span><span class="tag on">Default: on</span><span class="tag">Settings: Options → Water</span></p>
+<p>Recreates Morrowind's original water: its wave normal map, colours and transparency. The water reflects the sky, clouds and sun. Disabling it restores the animated simple water.</p>
+<table>
+<tr><th>Setting (Options → Water)</th><th>Effect</th></tr>
+<tr><td>Reflection detail</td><td>0 = low-cost reflection. Higher values add detail.</td></tr>
+<tr><td>Rain ripple detail</td><td>Sets the style of rain rings on the water. Only drawn while it's raining. The densest setting costs the most.</td></tr>
+</table>
+</section>
+
+<section class="card" id="m-kirel">
+<h3>Kirel's Interior Weather</h3>
+<p class="tags"><span class="tag">Sound</span><span class="tag">Adds k_weather.esp</span><span class="tag on">Default: on</span><span class="tag">Settings: Options → Video → Mods</span></p>
+<p>Inside houses, shops and temples you hear the weather outside: rain, thunder, wind and ash or blight storms. It's silent in caves, mines and ruins.</p>
+<table><tr><th>Option</th><th>Values</th></tr>
+<tr><td>Interior weather sounds</td><td>Quiet · Normal · Loud</td></tr></table>
+<p class="note">Saves made with it on will ask before loading once it is disabled.</p>
+</section>
+
+<section class="card" id="m-gitd">
+<h3>Glow in the Dahrk</h3>
+<p class="tags"><span class="tag">Lighting</span><span class="tag on">Default: on</span><span class="tag">Settings: Options → Video → Mods</span></p>
+<p>Windows glow warmly at night and let daylight into interiors on clear days, switching at dusk and dawn (version 2.11.2).</p>
+<table><tr><th>Option</th><th>Values</th></tr>
+<tr><td>Window glow at night</td><td>On · Off</td></tr>
+<tr><td>Window glow timing</td><td>Staggered (windows light up one by one) · All at once</td></tr>
+<tr><td>Interior sunrays</td><td>On · Off (shipped Off). Takes effect at the next start.</td></tr></table>
+</section>
+
+<section class="card" id="m-npc">
+<h3>Lua NPC Schedule</h3>
+<p class="tags"><span class="tag">NPC behaviour</span><span class="tag on">Default: on</span><span class="tag">Own settings page in Mod Config</span></p>
+<p>Townsfolk who stand outdoors go home at night (23:00), or to the nearest inn or temple, and return to their spots in the morning (6:00). Version 1.7.0.6.</p>
+<p>Optional behaviours, all <strong>off</strong> by default, on the mod's own page in Mod Config (also under Options → Scripts):</p>
+<ul><li>Sheltering from bad weather</li><li>Unlocking home doors</li><li>Daytime shop and temple visits</li><li><strong>Hard reset</strong>: sends everyone back to their spots</li></ul>
+<p>If you use Options' <em>use PS3 clock for game time</em>, the schedule follows the console clock too.</p>
+<div class="warn">Before disabling, wait for morning or use Hard reset, so no NPC is left indoors.</div>
+</section>
+
+<section class="card" id="m-official">
+<h3>Official Morrowind plugins</h3>
+<p class="tags"><span class="tag">Content</span><span class="tag">Adds plugins</span><span class="tag on">Default: on</span></p>
+<p>Bethesda's eight official add-ons, with their meshes, icons, sounds and textures:</p>
+<table><tr><th>Plugin</th><th>What it adds</th></tr>
+<tr><td>Adamantium Armor</td><td>A new set of adamantium armor.</td></tr>
+<tr><td>Area Effect Arrows</td><td>Enchanted arrows with area effects, sold in a new shop.</td></tr>
+<tr><td>Bitter Coast Sounds</td><td>Ambient sounds for the Bitter Coast region.</td></tr>
+<tr><td>Entertainers</td><td>Performers you can hire and entertain with in the Grand Council Chambers area of Vivec.</td></tr>
+<tr><td>Siege at Firemoth</td><td>A quest to retake Fort Firemoth from an undead army.</td></tr>
+<tr><td>Helm of Tohan</td><td>A short quest for a unique helm.</td></tr>
+<tr><td>Master Index</td><td>A quest to collect propylon indices for fast travel between Dunmer strongholds.</td></tr>
+<tr><td>LeFemm Armor</td><td>Glass armor pieces made for women.</td></tr></table>
+</section>
+
+<section class="card" id="m-chairs">
+<h3>Sitting on Chairs</h3>
+<p class="tags"><span class="tag">Interaction</span><span class="tag">Adds a plugin + Lua script</span><span class="tag on">Default: on</span></p>
+<p>Face a chair, bench, stool, throne or cushion and press <strong>Activate</strong> to sit. Press Activate again to stand. The furniture stays in place.</p>
+<ul><li>Sitting shows the sitting animation in third person.</li>
+<li>In first person, the view and your hands drop 60 units while seated (from v4.54), so the torch and hands stay in view.</li>
+<li>Sit at a table, then use MorrowRead from your inventory to read there.</li></ul>
+</section>
+
+<section class="card" id="m-morrowread">
+<h3>MorrowRead</h3>
+<p class="tags"><span class="tag">E-book reader</span><span class="tag on">Default: on</span></p>
+<p>Read your own EPUB books inside the game on a 3D book held in your character's hands. The world keeps running while you read.</p>
+<h4>Adding books</h4>
+<p>Copy EPUB files to this folder on the PS3 (FTP or a file manager), then start or restart the game:</p>
+<p class="path">/dev_hdd0/game/OMWP00010/USRDIR/userdata/openmw/morrowread/content/morrowread/books/</p>
+<p>The sample book <em>The Window Seat</em> is included so you can try it right away.</p>
+<h4>Using it</h4>
+<ul><li>A <strong>MorrowRead</strong> book is added to your inventory. Use it to open the library and pick an EPUB.</li>
+<li><kbd>Cross</kbd> on a page opens the reading options. <kbd>Circle</kbd> goes back or puts the book away.</li></ul>
+<table><tr><th>Controller</th><th>Next page</th><th>Previous page</th><th>Select</th></tr>
+<tr><td>DualShock 3</td><td>Right, R1 or R2</td><td>Left, L1 or L2</td><td>Cross</td></tr>
+<tr><td>Move + Navigation</td><td>Move T trigger</td><td>Navigation L2</td><td>Cross or Move button</td></tr>
+<tr><td>Two Move</td><td>Main wand T trigger</td><td>Off-hand T trigger</td><td>Cross or Move button</td></tr></table>
+<p>Trigger page turns need <strong>Trigger page turns</strong> on in the reading options (on by default). Release a trigger before it turns another page.</p>
+<h4>Reading options</h4>
+<ul><li>Single page or two-page spread</li><li>Hold the book with one or two hands</li><li>Position: In hand · Over shoulder · Close</li><li>Font size and paper brightness: five levels each</li><li>Set bookmark / Go to bookmark (separate from the automatic last-read position)</li><li>Trigger page turns</li></ul>
+<p class="note"><strong>Supported books:</strong> DRM-free, reflowable UTF-8 EPUBs. Each text file inside can be up to 2 MiB uncompressed. Fixed-layout books, images, publisher styling and ZIP64 archives are not supported.</p>
+</section>
+
+<section class="card" id="m-hlb">
+<h3>Held Light Boost</h3>
+<p class="tags"><span class="tag">Lighting</span><span class="tag on">Default: on</span><span class="tag">Own options page</span></p>
+<p>Torches, lanterns and candles you carry light a wider area: 3× their radius by default. The light you hold is swapped for a brighter copy of the same item, and unequipping gives the original back. Version 1.2.0 (MIT license).</p>
+<table><tr><th>Held Light Boost options</th><th>Range</th><th>Default</th></tr>
+<tr><td>Exterior multiplier</td><td>1.5× to 8×</td><td>3×</td></tr>
+<tr><td>Interior multiplier</td><td>1.5× to 8×</td><td>3×</td></tr></table>
+<p>A new multiplier applies after you restart. (To save memory the PS3 builds bright copies only for the two ranges you chose.)</p>
+<div class="warn">Unequip your light before you turn this mod off.</div>
+</section>
+
+<h2 id="psreal">PlayStation Real (PSReal)</h2>
+<section class="card">
+<p><strong>PlayStation™ Real</strong> is a desktop companion app (Windows and Mac) that lets you talk to any NPC in your own words, by microphone or typing. When you speak in a dialogue window, the PS3 sends your words and the NPC's game context to a language model running locally on your computer. The NPC answers in text, in a synthesized voice based on their original voice recordings, or both. All original topics, services and quest dialogue still work as normal. In the game the feature is labelled <strong>PSReal</strong>.</p>
+<p>Nothing is sent to the internet. The models run on your own computer after a one-time download.</p>
+</section>
+
+<section class="card" id="psr-setup">
+<h3>First conversation</h3>
+<ol>
+<li>Keep the computer and PS3 on the same home network.</li>
+<li>Open <strong>PlayStation Real</strong> (Windows <code>PlayStation Real.exe</code>, or the Mac Apple Silicon / Intel build).</li>
+<li>On a new computer, open <strong>Models &amp; voice</strong>. Choose <strong>Install starter model &amp; speech recognition</strong>, then <strong>Install Morrowind voice synthesis</strong>, and select your desktop Morrowind <strong>Data Files</strong> folder (it must contain <code>Morrowind.esm</code> and the <code>Sound/Vo</code> recordings).</li>
+<li>On <strong>Connection</strong>, choose <strong>Morrowind HD</strong>, select or create a player profile, and click <strong>Start companion</strong>. Wait for <strong>Listening</strong>. Note the IPv4 address and pairing code shown. Allow private-network access if your firewall asks.</li>
+<li>On the PS3, open <strong>Options → PSReal</strong>. <kbd>Square</kbd> enters the desktop address, <kbd>Triangle</kbd> the numeric code, <kbd>Cross</kbd> connects. The default port is TCP <code>4765</code>.</li>
+<li>Choose how replies appear with <strong>Replies</strong> (or D-pad Left/Right): <strong>Text + voice</strong> (default), <strong>Text only</strong>, or <strong>Voice only</strong>.</li>
+<li>Set up the <a href="#mic">microphone</a>. Then open a conversation with any NPC, hold your talk button, speak, and release. Or choose the topic <strong>PSReal - Type a message</strong>.</li>
+</ol>
+<p><strong>Typing:</strong> the text field opens below the dialogue history. On the PS3 keyboard press <kbd>Start</kbd> to accept, then <kbd>Cross</kbd> on the typing topic to send. <kbd>Select</kbd> on the PSReal tab disables companion conversations.</p>
+</section>
+
+<section class="card" id="psr-disp">
+<h3>Disposition and memory</h3>
+<ul>
+<li>With PSReal on, the disposition bar shows how this NPC feels about <em>you</em>. It starts from the NPC's normal disposition. A warm or cold exchange moves it 2 points (0–100). A neutral one leaves it.</li>
+<li>Turning PSReal off shows the game's own disposition again. Persuasion, services and quest checks always use the game's own value.</li>
+<li>Each NPC remembers your conversations separately for each character. They can ask your name, remember an alias, and recall what you told them.</li>
+<li>NPCs know their profession, faction, location and the rumours and topics they would know in the original game. They can say they've never heard of something unfamiliar. Improvised lines can still contain mistakes.</li>
+<li>When an NPC dies, after 24 real-world hours PSReal clears their memory of you, their disposition and any deals.</li>
+</ul>
+</section>
+
+<section class="card" id="psr-actions">
+<h3>Asking NPCs to act</h3>
+<p>Turn on <strong>NPC actions</strong> in Options → PSReal (D-pad Up/Down). It starts off. Make an offer by voice or typing. The NPC can accept, refuse or counter-offer. A counter-offer needs your agreement before any gold changes hands. The game re-checks funds and eligibility before anything happens.</p>
+<table><tr><th>Want</th><th>Try saying</th><th>What happens</th></tr>
+<tr><td>Bodyguard</td><td>"Will you be my bodyguard for 100 gold?"</td><td>They follow and fight with you. "You're dismissed" ends it.</td></tr>
+<tr><td>Dice</td><td>"Play a round of dice for 5 gold."</td><td>One die each. Higher roll wins the stake, a tie returns both.</td></tr>
+<tr><td>Outfit change</td><td>"Take your clothes off for 100 gold."</td><td>The NPC decides. Clothing stays in their inventory.</td></tr>
+<tr><td>Scout</td><td>"Scout the area for 50 gold."</td><td>They patrol a local route and return. Ask "How did the patrol go?"</td></tr>
+<tr><td>Gatherer</td><td>"Gather two comberries for 30 gold."</td><td>Up to five of one loose, unowned ingredient in the cell. Talk to them when they return.</td></tr>
+<tr><td>Field medic</td><td>"Can you treat my wounds for 20 gold?"</td><td>A trained NPC with a healing potion gives you a dose.</td></tr>
+<tr><td>Armor repair</td><td>"Can you mend my armor for 50 gold?"</td><td>A qualified NPC repairs your most damaged worn armor piece.</td></tr></table>
+<p class="note">Good first tries: <strong>Meldor</strong>, the armorer in Balmora, for repair (wear damaged armor), and <strong>Scelian Plebo</strong> at the Imperial Shrine in Wolverine Hall for treatment (be wounded). Scout and gather fees are paid when the NPC sets out. Patrols advance only while you play, not in menus or while waiting.</p>
+</section>
+
+<section class="card" id="psr-share">
+<h3>Sharing the server</h3>
+<p>One computer can serve several PS3s. On the app's <strong>Clients</strong> tab create one client per guest and give them the host address and <strong>their own pairing code</strong>. Each guest gets separate histories, even with identical character names. Rotating a code keeps history. Revoking it cuts off access. Other households need a VPN route to your network. Simultaneous turns queue on the single model.</p>
+<p>If the connection drops mid-conversation, the PS3 retries for up to 30 seconds. Developers can also connect their own clients over HTTP (<code>/v1/status</code>, <code>/v1/turn</code>, <code>/v1/transcribe</code>, <code>/v1/audio/&lt;turn_id&gt;</code>). See <code>openmw-ps3/docs/playstation-real.md</code> for that API.</p>
+</section>
+
+<section class="card" id="psr-trouble">
+<h3>Troubleshooting PSReal</h3>
+<ul>
+<li><strong>Won't pair:</strong> check the app shows <strong>Listening</strong>, the code matches, and the firewall allows TCP 4765 on the private network. If the port is taken, change <code>port</code> in the app's <code>settings.json</code>, restart, and enter <code>address:port</code> on the PS3.</li>
+<li><strong>Subtitle but no voice:</strong> check the message at the bottom of the app, the Data Files folder you selected, and the NPC voice map.</li>
+<li><strong>Not sure if it's the mic:</strong> send a typed message. If that works, the problem is the microphone.</li>
+<li>App data: <code>%LOCALAPPDATA%\PlayStation Real</code> (Windows) or <code>~/Library/Application Support/PlayStation Real</code> (Mac). Back up <code>players.sqlite3</code>, <code>clients.sqlite3</code> and settings together to keep memories.</li>
+<li>The starter model is Qwen2.5-1.5B-Instruct (Q4_K_M). You can pick another instruction-tuned GGUF under Models &amp; voice.</li>
+</ul>
+</section>
+
+<h2 id="mic">Microphone</h2>
+<section class="card">
+<p>Open <strong>Options → Audio</strong> and press <kbd>Triangle</kbd> to switch to the <strong>Microphone</strong> page. The game uses the input device selected in the XMB under <em>Settings → Accessory Settings → Audio Device Settings</em> (USB, Bluetooth headset or PlayStation Eye).</p>
+<table><tr><th>Row</th><th>What it does</th></tr>
+<tr><td>Input line</td><td>Shows the selected device and its rate.</td></tr>
+<tr><td>Microphone</td><td>Off · Push to talk (hold) · Toggle (press on, press off) · Voice activated.</td></tr>
+<tr><td>NPC talk &amp; test / Talk button</td><td>Highlight, press <kbd>Cross</kbd>, then press the button you want. <kbd>Circle</kbd> cancels. Left/Right cycles Auto, Unassigned and the supported buttons.</td></tr>
+<tr><td>Microphone test</td><td>Live level meter. It turns green while you're "talking".</td></tr>
+<tr><td>Input volume</td><td>0–200 % gain.</td></tr>
+<tr><td>Voice activation level</td><td>Threshold for Voice activated mode.</td></tr>
+<tr><td>Hear myself</td><td>Off · TV speakers · Headset.</td></tr>
+<tr><td>Hear myself volume</td><td>0–100 %.</td></tr></table>
+<table><tr><th>Controller</th><th>Talk button choices</th></tr>
+<tr><td>DualShock 3</td><td>L3 or R3</td></tr>
+<tr><td>Move + Navigation</td><td>Navigation L3, or Move Square / Triangle</td></tr>
+<tr><td>Two Move</td><td>Square or Triangle on either wand</td></tr></table>
+<p>The same button runs the mic test and NPC dialogue (PSReal). In menus a DualShock button keeps its menu role.</p>
+</section>
+
+<h2 id="move">PlayStation Move</h2>
+<section class="card">
+<p>Choose your controller at the title screen under <strong>Input</strong>: DualShock 3, <strong>Move + Navigation</strong>, or <strong>Two Move</strong>, and complete Move setup. To change the active controller profile later, return to the title screen.</p>
+<p>Remap buttons in <strong>Options → Controls</strong>: <strong>Nav bindings</strong> (Move + Nav) or <strong>Dual bindings</strong> (Two Move). With a wand, point at a row and press T, choose a value and select <strong>Apply selection</strong>. With a gamepad, Triangle changes profile, Up/Down selects a row, Left/Right picks a value, Square applies. You can remap with a game loaded. Each profile saves its own bindings. Labels follow your chosen primary hand (default right).</p>
+<table><tr><th>Primary wand</th><th>Move + Nav</th><th>Two Move</th></tr>
+<tr><td>Turn the wand</td><td colspan="2">Look around</td></tr>
+<tr><td>T trigger</td><td colspan="2">Attack or cast</td></tr>
+<tr><td>Move button</td><td colspan="2">Interact, talk or open</td></tr>
+<tr><td>Square</td><td colspan="2">Ready or sheathe weapon</td></tr>
+<tr><td>Triangle</td><td colspan="2">Ready or cancel magic</td></tr>
+<tr><td>Circle</td><td colspan="2">Inventory</td></tr>
+<tr><td>Cross</td><td>Journal</td><td>Hold to suspend gyro aiming</td></tr>
+<tr><td>Select</td><td colspan="2">Rest or wait</td></tr>
+<tr><td>Start</td><td colspan="2">Pause</td></tr></table>
+<p><strong>Menus and inventory:</strong> point and press <kbd>Cross</kbd> to use or equip an item. T keeps pointer selection and drag-and-drop. Point at a tab or the &lt;T / T&gt; arrows and press T to change pages.</p>
+</section>
+
+<section class="card" id="move-nav">
+<h3>Move + Navigation</h3>
+<table><tr><th>Navigation controller</th><th>Action</th></tr>
+<tr><td>Analog stick</td><td>Tilt slightly to walk, fully to run, sideways to strafe</td></tr>
+<tr><td>L3</td><td>Toggle sneak</td></tr>
+<tr><td>L2</td><td>Jump (previous page in MorrowRead)</td></tr>
+<tr><td>L1</td><td>Tap to level the camera. Hold 0.3 s to suspend gyro aiming.</td></tr>
+<tr><td>D-pad up / down</td><td>Previous / next spell</td></tr>
+<tr><td>D-pad left / right</td><td>Previous / next weapon</td></tr>
+<tr><td>Cross</td><td>Recenter motion reference</td></tr>
+<tr><td>Circle</td><td>First / third-person view</td></tr></table>
+</section>
+
+<section class="card" id="move-dual">
+<h3>Two Move</h3>
+<p>Your primary hand aims and fights. The other wand moves you. Choose <strong>Movement mode</strong> in Dual bindings:</p>
+<table><tr><th>Mode</th><th>Tracking</th><th>How it works</th></tr>
+<tr><td><strong>Locomotion</strong> (default)</td><td>Gyro or PlayStation Eye</td><td>Hold buttons to move (below). Optional <strong>Wrist twist strafing</strong>: tap Square to set neutral, roll the wrist to strafe.</td></tr>
+<tr><td><strong>Virtual Stick</strong></td><td>Gyro or Eye</td><td>Hold the wand like a joystick, tap T to set rest, tip it to move. Sensitivity 1–5 (default: full speed at 30° tilt, 6° dead zone).</td></tr>
+<tr><td><strong>Perspective</strong></td><td>PlayStation Eye</td><td>Tap T with the sphere in view, then push toward the screen, pull back or shift sideways. Sensitivity 1–5 (default: full speed at 18 cm, 2 cm dead zone).</td></tr></table>
+<table><tr><th>Off-hand button</th><th>Locomotion</th><th>Virtual Stick / Perspective</th></tr>
+<tr><td>T trigger</td><td>Forward</td><td>Zero the wand</td></tr>
+<tr><td>Move</td><td>Backward</td><td>Shield</td></tr>
+<tr><td>Cross</td><td>Left</td><td>Journal</td></tr>
+<tr><td>Circle</td><td>Right</td><td>First / third-person view</td></tr>
+<tr><td>Square</td><td>Zero the wrist angle</td><td>Sneak</td></tr>
+<tr><td>Triangle</td><td>Jump</td><td>Jump</td></tr></table>
+<p class="note">Re-zero after a tracking interruption, changing modes, or returning from a menu. <strong>Drift Calibration</strong> is a separate setting for a wand whose aim creeps while it rests.</p>
+</section>
+
+<h2 id="stereo">3D and video modes</h2>
+<section class="card">
+<p>The display mode follows your PS3 and TV: 720p or 1080p 2D, or a 3D mode (side-by-side, over-under, frame-packed 720p, frame-sequential 720p). All the performance work applies to every mode.</p>
+<p><strong>Options → Video → 3D</strong> holds every stereo setting. The 3D options apply in side-by-side, over-under and frame-packed modes.</p>
+<table><tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
+<tr><td>Depth</td><td>Overall 3D depth. Applies at once. OK saves it for the next start.</td><td>—</td></tr>
+<tr><td>World resolution</td><td>World resolution of side-by-side and over-under frames (adaptive option).</td><td>—</td></tr>
+<tr><td>720p frame target</td><td>Frame target for 720p side-by-side and over-under.</td><td>—</td></tr>
+<tr><td>Dynamic stereoscopic depth</td><td>More depth when the view is shallow or far away, less when scenery is close.</td><td>Off</td></tr>
+<tr><td>Pop-out particles and spells</td><td>Spells, flames and glows come out of the screen, most when close.</td><td>Off</td></tr>
+<tr><td>Adaptive convergence</td><td>What the crosshair rests on moves to the screen plane.</td><td>Off</td></tr>
+<tr><td>Adaptive eye separation</td><td>Lowers the depth when something close would come too far out of the screen.</td><td>Off</td></tr>
+<tr><td>Smooth depth transition</td><td>Eases depth changes and fades depth in after doors and loading.</td><td>Normal</td></tr>
+<tr><td>Independent weapon depth</td><td>Weapon and hands keep their own depth, whatever the world does.</td><td>Off</td></tr>
+<tr><td>World-space crosshair</td><td>The crosshair sits at the depth of what it points at.</td><td>On</td></tr></table>
+<p>3D settings are saved in <code>USRDIR/config/stereo-3d.cfg</code>.</p>
+</section>
+
+<h2 id="tes3mp">TES3MP (multiplayer)</h2>
+<section class="card">
+<p>Mod Config has a <strong>TES3MP</strong> page. Multiplayer integration is still in development: this build does not start a multiplayer session.</p>
+</section>
+
+<h2 id="install">Installing and updating</h2>
+<section class="card">
+<table><tr><th>Option</th><th>Use</th></tr>
+<tr><td><code>Morrowind-HD-PS3-v4.36-Full-Install.pkg</code></td><td>Complete hard-drive install (about 1.4 GB). Needs no earlier package.</td></tr>
+<tr><td><code>Morrowind-HD-PS3-v4.36-Disc.iso</code></td><td>Bootable disc for custom firmware (mount with webMAN, multiMAN or IRISMAN). First boot copies the game to the hard drive, then starts it.</td></tr>
+<tr><td>Update packages (v4.37 … v4.56)</td><td>Install over the existing title, in order or just the newest. Your saves, settings and mod choices carry forward. New mods start enabled.</td></tr></table>
+<p>The title shows in the XMB as <strong>Morrowind HD</strong> with the PlayStation Move, PlayStation Real and 3D badges.</p>
+</section>
+
+<h2 id="files">File locations</h2>
+<section class="card">
+<p>All paths are under <code>/dev_hdd0/game/OMWP00010/USRDIR/</code>.</p>
+<table><tr><th>What</th><th>Path</th></tr>
+<tr><td>MorrowRead books</td><td><code>userdata/openmw/morrowread/content/morrowread/books/</code></td></tr>
+<tr><td>Microphone settings</td><td><code>config/microphone.cfg</code></td></tr>
+<tr><td>3D settings</td><td><code>config/stereo-3d.cfg</code></td></tr>
+<tr><td>Interior sunrays switch</td><td><code>config/interior-sunrays-off</code> (present = off)</td></tr>
+<tr><td>Mod content folders</td><td><code>userdata/openmw/&lt;mod&gt;/content</code> (for example <code>purists-v1</code>, <code>skies-iv-v1</code>, <code>held-light-boost</code>)</td></tr></table>
+</section>
+
+<h2 id="quick">Quick reference: all mods</h2>
+<section class="card">
+<table><tr><th>Mod</th><th>Type</th><th>Extra settings</th><th>Before disabling</th></tr>
+<tr><td>Modern gamepad UI</td><td>Interface</td><td>—</td><td>—</td></tr>
+<tr><td>Patch for Purists</td><td>Bug fixes</td><td>—</td><td>Saves may warn</td></tr>
+<tr><td>Morrowind Optimization Patch</td><td>Meshes</td><td>—</td><td>—</td></tr>
+<tr><td>Project Atlas</td><td>Textures</td><td>—</td><td>—</td></tr>
+<tr><td>Loading Screens Diversified</td><td>Artwork</td><td>—</td><td>—</td></tr>
+<tr><td>Skies .iv</td><td>Sky, weather</td><td>—</td><td>—</td></tr>
+<tr><td>Bigger Vanilla Skies</td><td>Sky</td><td>—</td><td>—</td></tr>
+<tr><td>Classic Water Shader</td><td>Water</td><td>Options → Water</td><td>—</td></tr>
+<tr><td>Kirel's Interior Weather</td><td>Sound</td><td>Video → Mods</td><td>Saves may warn</td></tr>
+<tr><td>Glow in the Dahrk</td><td>Lighting</td><td>Video → Mods</td><td>—</td></tr>
+<tr><td>Lua NPC Schedule</td><td>NPC AI</td><td>Its Mod Config page</td><td>Wait for morning or Hard reset</td></tr>
+<tr><td>Official Morrowind plugins</td><td>Content</td><td>—</td><td>Saves may warn</td></tr>
+<tr><td>Sitting on Chairs</td><td>Interaction</td><td>—</td><td>Stand up first</td></tr>
+<tr><td>MorrowRead</td><td>E-book reader</td><td>In-book options</td><td>—</td></tr>
+<tr><td>Held Light Boost</td><td>Lighting</td><td>Held Light Boost options</td><td>Unequip your light</td></tr></table>
+</section>
+
+<footer>Morrowind HD for PS3 · Mod and Feature Guide · compiled December 2026 for v4.56. Morrowind © Bethesda Softworks. Mods belong to their authors. OpenMW is an open-source engine project.</footer>
+</main>
+</div>
+<script>
+(function(){
+ const q=document.getElementById('q'),count=document.getElementById('count'),main=document.getElementById('main');
+ const blocks=[...main.querySelectorAll('section.card')];
+ const heads=[...main.querySelectorAll('h2')];
+ const orig=new Map(blocks.map(b=>[b,b.innerHTML]));
+ function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+ function highlight(el,re){
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;
+  while(n=w.nextNode())if(re.test(n.nodeValue))nodes.push(n);
+  nodes.forEach(t=>{const span=document.createElement('span');span.innerHTML=t.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(re,m=>'<mark>'+m+'</mark>');t.replaceWith(span)});
+ }
+ function run(){
+  const v=q.value.trim();
+  blocks.forEach(b=>{b.innerHTML=orig.get(b)});
+  if(!v){blocks.forEach(b=>b.classList.remove('hidden'));heads.forEach(h=>h.classList.remove('hidden'));count.textContent='';return}
+  const terms=v.toLowerCase().split(/\s+/);
+  let hits=0;
+  blocks.forEach(b=>{const t=b.textContent.toLowerCase();const ok=terms.every(x=>t.includes(x));b.classList.toggle('hidden',!ok);if(ok){hits++;highlight(b,new RegExp(terms.map(esc).join('|'),'gi'))}});
+  heads.forEach(h=>{let s=h.nextElementSibling,any=false;while(s&&s.tagName!=='H2'){if(s.matches('section')&&!s.classList.contains('hidden'))any=true;s=s.nextElementSibling}h.classList.toggle('hidden',!any)});
+  count.textContent=hits+' section'+(hits===1?'':'s');
+ }
+ q.addEventListener('input',run);
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+})();
+</script>
+</body>
+</html>

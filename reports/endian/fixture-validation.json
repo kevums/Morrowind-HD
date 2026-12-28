@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-020",
+  "validated_on": "2026-08-13",
+  "status": "host_native_and_forced_big_passed_ppu_compile_only",
+  "ps3_hardware_status": "not_tested",
+  "toolchain": {
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "host": "Ubuntu 24.04 under WSL2"
+  },
+  "inputs": {
+    "implementation": {
+      "path": "platform/common/endian/little_endian_io.hpp",
+      "sha256": "4562c83cf2340ec99b85781d748fab13967bc8562c8d999183ee693b46e23733"
+    },
+    "wire_fixture": {
+      "path": "tests/fixtures/synthetic/endian/scalars.hex",
+      "bytes": 98,
+      "file_bytes": 609,
+      "sha256": "41d1bfe1ad7e643f9a9f81572d5384a44035fd06f6b1be56e2b4e8e6eb968440"
+    },
+    "expected_semantics": {
+      "path": "tests/fixtures/synthetic/endian/scalars.semantic.json",
+      "sha256": "164d39755dec2414b5bf8e1bbf632e541b8ee051d82a598d68da773ba1a133f1",
+      "canonical_semantic_sha256": "7cda9da9462cfaba8704a39c46d7595f8fff7d4ce7734990e772e00e45e07655"
+    }
+  },
+  "tests": [
+    {
+      "name": "openmw_ps3_endian_native",
+      "policy": "std::endian::native",
+      "result": "passed",
+      "bytes_consumed_and_reproduced": 98,
+      "semantic_file_sha256": "164d39755dec2414b5bf8e1bbf632e541b8ee051d82a598d68da773ba1a133f1"
+    },
+    {
+      "name": "openmw_ps3_endian_forced_big",
+      "policy": "simulated_big_endian",
+      "result": "passed",
+      "bytes_consumed_and_reproduced": 98,
+      "semantic_file_sha256": "164d39755dec2414b5bf8e1bbf632e541b8ee051d82a598d68da773ba1a133f1"
+    },
+    {
+      "name": "openmw_ps3_endian_semantic_compare",
+      "result": "passed",
+      "float_tolerance": 1e-06,
+      "canonical_semantic_sha256": "7cda9da9462cfaba8704a39c46d7595f8fff7d4ce7734990e772e00e45e07655"
+    },
+    {
+      "name": "ppu_endian_fixture_compile",
+      "result": "passed",
+      "status": "compile_only",
+      "compiler": "ppu-g++ (GCC) 13.2.0",
+      "object_sha256": "70888c7b9088b34a792f670561241b0c291a8d642b749858fe682dc725bdd403"
+    }
+  ],
+  "coverage": [
+    "signed_and_unsigned_8_16_32_64_bit_integers",
+    "IEEE_754_float_and_double",
+    "binary16_payload_bits",
+    "16_and_32_bit_indices",
+    "explicit_RGBA8_channels",
+    "versioned_cache_header",
+    "bounds_failures",
+    "invalid_endian_marker_rejection"
+  ],
+  "limitations": [
+    "This is a synthetic host fixture, not a Morrowind/OpenMW format fixture.",
+    "No real PS3 hardware claim is made.",
+    "Format-level ESM, BSA, NIF, save, cache, RSX, and SPU boundaries remain individually gated."
+  ]
+}

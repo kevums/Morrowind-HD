@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-030",
+  "tested_on": "2026-08-13",
+  "status": "blocked_expected_missing_dependency",
+  "configure_complete": false,
+  "source_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "inputs": {
+    "toolchain": "cmake/ps3/PS3Toolchain.cmake",
+    "initial_cache": "config/cmake/openmw-ps3-minimal-runtime.cmake",
+    "generator": "Ninja",
+    "build_type": "Release"
+  },
+  "detected": {
+    "c_compiler": "GNU 13.2.0 Cell PPU",
+    "cxx_compiler": "GNU 13.2.0 Cell PPU",
+    "compiler_abi_checks": "passed",
+    "compiler_feature_checks": "passed",
+    "initial_cache_loaded": true
+  },
+  "sample_applied_values": {
+    "BUILD_OPENMW": "ON",
+    "BUILD_LAUNCHER": "OFF",
+    "BUILD_WIZARD": "OFF",
+    "BUILD_OPENCS": "OFF",
+    "BUILD_NAVMESHTOOL": "OFF",
+    "BUILD_BULLETOBJECTTOOL": "OFF",
+    "BUILD_OPENMW_TESTS": "OFF",
+    "USE_LUAJIT": "OFF",
+    "OPENMW_USE_SYSTEM_RECASTNAVIGATION": "ON",
+    "BUILD_SHARED_LIBS": "OFF",
+    "OSG_STATIC": "ON"
+  },
+  "first_blocker": {
+    "dependency": "RecastNavigation",
+    "missing": [
+      "RecastNavigationConfig.cmake",
+      "recastnavigation-config.cmake"
+    ],
+    "stage": "CMake configure",
+    "classification": "source_port_required",
+    "expected_resolution": "Provide a pinned static Cell PPU Recast/Detour package and its CMake config in the curated dependency prefix."
+  },
+  "claims_not_made": [
+    "OpenMW configures completely for PS3",
+    "Any dependency candidate is ABI-compatible",
+    "The full engine compiles or links",
+    "Any runtime behavior is hardware-tested"
+  ]
+}

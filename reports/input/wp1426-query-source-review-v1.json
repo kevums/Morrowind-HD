@@ -1,0 +1,23 @@
+{
+  "work_package": "WP-1426",
+  "review_type": "read-only retained-source review",
+  "findings": [
+    "Packaged async num threads is zero; query behavior was not changed.",
+    "Sweep helper calls Bullet convexSweepTest with the actor body and inherited filter group/mask, removing actor collisions for ground search.",
+    "MovementSolver first performs the body sweep, then a thin validation ray when the sweep finds ground.",
+    "Bullet DBVT ray traversal obtains a thread index in its threadsafe build and uses a local dynamically sized traversal stack.",
+    "Continuous convex collision has an explicit 64-iteration outer bound; this does not bound every nested operation or prove why hardware stops.",
+    "The WP1425 hardware trace does not distinguish legacy probe initialization from Bullet query execution; no speculative collision bypass was applied."
+  ],
+  "root_cause_confirmed": false,
+  "hardware_freeze_resolved": false,
+  "checked_files_sha256": {
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp415-bullet-3.17\\source\\bullet3-3.17\\src\\BulletCollision\\CollisionDispatch\\btCollisionWorld.cpp": "f8f164970c5c1369967ef54e90933414b02d0087a5fc52c4249a8e1eaa72bbb6",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp415-bullet-3.17\\source\\bullet3-3.17\\src\\BulletCollision\\BroadphaseCollision\\btDbvtBroadphase.cpp": "1bd9a019c6ba58331edba6acc14b7479be663c1f054db7003379855f815ebbaf",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp415-bullet-3.17\\source\\bullet3-3.17\\src\\BulletCollision\\BroadphaseCollision\\btDbvt.h": "c176623d18d48e6dc37a89b0d9328a34586200fa2cb6c5a539f4b6513e0238c2",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp415-bullet-3.17\\source\\bullet3-3.17\\src\\LinearMath\\btThreads.cpp": "6a62cbf40f49ce6dc267ff39a19abba439bd1fc6eef3cae8a20074e5a7fafba0",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp415-bullet-3.17\\source\\bullet3-3.17\\src\\BulletCollision\\NarrowPhaseCollision\\btContinuousConvexCollision.cpp": "70beb6d929bf07987cc6eac30501235850dbd76ce8bd1a748fe9ef6212ba3117",
+    "\\\\wsl.localhost\\Ubuntu-24.04\\home\\kevums\\.cache\\openmw-ps3\\wp410-configure-through-icu-v2\\source\\apps\\openmw\\mwphysics\\actorconvexcallback.cpp": "4f7c4c84c23662eed261e45f26159a4f26aed5d5c699466dcf473a8cc59e1236",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1425-player-placement-hardware-v1\\stage\\USRDIR\\config\\openmw\\settings.cfg": "193a5b014960418598532c7af5b8ec312a12dada09e4c9ea1ac58afa8569be92"
+  }
+}

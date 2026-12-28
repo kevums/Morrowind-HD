@@ -1,0 +1,201 @@
+diff --git a/apps/openmw/mwrender/water.cpp b/apps/openmw/mwrender/water.cpp
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -20,6 +20,7 @@
+ #include <components/resource/scenemanager.hpp>
+ 
+ #include <components/sceneutil/depth.hpp>
++#include <components/sceneutil/controller.hpp>
+ #include <components/sceneutil/rtt.hpp>
+ #include <components/sceneutil/shadow.hpp>
+ #include <components/sceneutil/waterutil.hpp>
+@@ -214,6 +215,91 @@ namespace MWRender
+     }
+ #endif
+ 
++#if defined(__PSL1GHT__)
++    class Ps3SimpleWaterTextureController : public SceneUtil::StateSetUpdater, public SceneUtil::Controller
++    {
++    public:
++        Ps3SimpleWaterTextureController() = default;
++
++        Ps3SimpleWaterTextureController(int texSlot, float delta,
++            const std::vector<osg::ref_ptr<osg::Texture2D>>& textures, bool worldSurface)
++            : mTexSlot(texSlot)
++            , mDelta(delta)
++            , mTextures(textures)
++            , mWorldSurface(worldSurface)
++        {
++        }
++
++        Ps3SimpleWaterTextureController(
++            const Ps3SimpleWaterTextureController& copy, const osg::CopyOp& copyop)
++            : StateSetUpdater(copy, copyop)
++            , Controller(copy)
++            , mTexSlot(copy.mTexSlot)
++            , mDelta(copy.mDelta)
++            , mTextures(copy.mTextures)
++            , mUpdateDivisor(copy.mUpdateDivisor)
++            , mWorldSurface(copy.mWorldSurface)
++        {
++        }
++
++        META_Object(MWRender, Ps3SimpleWaterTextureController)
++
++        void setUpdateDivisor(std::uint8_t divisor)
++        {
++            const std::uint8_t bounded = divisor < 1 ? 1 : divisor > 4 ? 4 : divisor;
++            if (bounded == mUpdateDivisor)
++                return;
++            mUpdateDivisor = bounded;
++            mFramesUntilSample = 0;
++            mSelectedTexture = 0;
++            mTraversalCount = 0;
++            mSampleCount = 0;
++            mHasSample = false;
++            mReported = false;
++        }
++
++        void apply(osg::StateSet* stateset, osg::NodeVisitor* nv) override
++        {
++            if (!hasInput() || mTextures.empty())
++                return;
++
++            if (!mHasSample || mFramesUntilSample == 0)
++            {
++                if (mDelta != 0.f)
++                    mSelectedTexture = static_cast<unsigned int>(getInputValue(nv) / mDelta) % mTextures.size();
++                else
++                    mSelectedTexture = 0;
++                mFramesUntilSample = mUpdateDivisor - 1;
++                mHasSample = true;
++                ++mSampleCount;
++            }
++            else
++                --mFramesUntilSample;
++
++            // StateSetUpdater alternates two StateSets. The chosen frame must be
++            // applied on every traversal even when its selection is sampled less often.
++            stateset->setTextureAttribute(mTexSlot, mTextures[mSelectedTexture]);
++            ++mTraversalCount;
++
++            if (mWorldSurface && !mReported && mTraversalCount >= 32)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1198_VISIBLE_WATER_CADENCE schema=1 "
++                    "surface=world divisor=%u traversals=%u samples=%u "
++                    "texture_applies=%u frames=%u absolute_time=1\n",
++                    static_cast<unsigned int>(mUpdateDivisor), mTraversalCount,
++                    mSampleCount, mTraversalCount,
++                    static_cast<unsigned int>(mTextures.size()));
++                std::fflush(stdout);
++                mReported = true;
++            }
++        }
++
++    private:
++        int mTexSlot = 0;
++        float mDelta = 0.f;
++        std::vector<osg::ref_ptr<osg::Texture2D>> mTextures;
++        std::uint8_t mUpdateDivisor = 1;
++        std::uint8_t mFramesUntilSample = 0;
++        unsigned int mSelectedTexture = 0;
++        unsigned int mTraversalCount = 0;
++        unsigned int mSampleCount = 0;
++        bool mWorldSurface = false;
++        bool mHasSample = false;
++        bool mReported = false;
++    };
++#endif
++
+     // --------------------------------------------------------------------------------------------------------------------------------
+ 
+     /// @brief Allows to cull and clip meshes that are below a plane. Useful for reflection & refraction camera effects.
+@@ -742,6 +828,11 @@ namespace MWRender
+         // Add animated textures
+         std::vector<osg::ref_ptr<osg::Texture2D>> uncachedTextures;
+ #if defined(__PSL1GHT__)
++        const bool worldSurface = node == mWaterGeom;
++        if (worldSurface)
++            mPs3WorldSimpleWaterController = nullptr;
++        else
++            mPs3LocalMapSimpleWaterController = nullptr;
+         auto& textures = mPs3SimpleWaterTextures;
+         const bool loadTextures = !mPs3SimpleWaterTexturesInitialized;
+ #else
+@@ -790,7 +881,18 @@ namespace MWRender
+ 
+         float fps = Fallback::Map::getFloat("Water_SurfaceFPS");
+ 
++#if defined(__PSL1GHT__)
++        osg::ref_ptr<Ps3SimpleWaterTextureController> controller(
++            new Ps3SimpleWaterTextureController(0, 1.f / fps, textures, worldSurface));
++        controller->setUpdateDivisor(mPs3RippleUpdateDivisor);
++        if (worldSurface)
++            mPs3WorldSimpleWaterController = controller;
++        else
++            mPs3LocalMapSimpleWaterController = controller;
++#else
+         osg::ref_ptr<NifOsg::FlipController> controller(new NifOsg::FlipController(0, 1.f / fps, textures));
++#endif
+         controller->setSource(std::make_shared<SceneUtil::FrameTimeSource>());
+         node->setUpdateCallback(controller);
+ 
+@@ -1001,11 +1103,29 @@ namespace MWRender
+     {
+         const std::uint8_t bounded = divisor < 1 ? 1
+             : divisor > 4 ? 4 : divisor;
+-        if (bounded == mPs3RippleUpdateDivisor)
+-            return;
+-        mPs3RippleUpdateDivisor = bounded;
+-        mPs3RippleUpdatePhase = 0;
+-        mPs3RippleAccumulatedDt = 0.f;
++        if (bounded != mPs3RippleUpdateDivisor)
++        {
++            mPs3RippleUpdateDivisor = bounded;
++            mPs3RippleUpdatePhase = 0;
++            mPs3RippleAccumulatedDt = 0.f;
++        }
++        if (mPs3WorldSimpleWaterController)
++            mPs3WorldSimpleWaterController->setUpdateDivisor(bounded);
++        if (mPs3LocalMapSimpleWaterController)
++            mPs3LocalMapSimpleWaterController->setUpdateDivisor(bounded);
++        if (!mPs3VisibleWaterCadenceAppliedLogged
++            && mPs3WorldSimpleWaterController && mPs3LocalMapSimpleWaterController)
++        {
++            mPs3VisibleWaterCadenceAppliedLogged = true;
++            std::printf(
++                "OPENMW_PS3_WP1198_VISIBLE_WATER_CADENCE_APPLIED schema=1 "
++                "divisor=%u world=1 local_map=1 absolute_time=1 "
++                "double_buffer_apply=every_traversal\n",
++                static_cast<unsigned int>(bounded));
++            std::fflush(stdout);
++        }
+     }
+ #endif
+ 
+diff --git a/apps/openmw/mwrender/water.hpp b/apps/openmw/mwrender/water.hpp
+--- a/apps/openmw/mwrender/water.hpp
++++ b/apps/openmw/mwrender/water.hpp
+@@ -48,6 +48,9 @@ namespace MWRender
+     class RippleSimulation;
+     class RainSettingsUpdater;
+     class Ripples;
++#if defined(__PSL1GHT__)
++    class Ps3SimpleWaterTextureController;
++#endif
+ 
+     /// Water rendering
+     class Water
+@@ -76,8 +79,11 @@ namespace MWRender
+         std::uint8_t mPs3RippleUpdatePhase = 0;
+         float mPs3RippleAccumulatedDt = 0.f;
+         std::vector<osg::ref_ptr<osg::Texture2D>> mPs3SimpleWaterTextures;
++        osg::ref_ptr<Ps3SimpleWaterTextureController> mPs3WorldSimpleWaterController;
++        osg::ref_ptr<Ps3SimpleWaterTextureController> mPs3LocalMapSimpleWaterController;
+         bool mPs3SimpleWaterTexturesInitialized = false;
+         bool mPs3SimpleWaterTexturesReuseLogged = false;
++        bool mPs3VisibleWaterCadenceAppliedLogged = false;
+ #endif
+ 
+         osg::Callback* mCullCallback;

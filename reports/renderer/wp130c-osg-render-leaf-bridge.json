@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130C",
+  "status": "bounded_slice_complete",
+  "evidence_level": "pinned_osg_host_object_verified",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "openscenegraph": {
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db",
+    "source_tracked": false,
+    "build_tracked": false,
+    "libraries": {
+      "osg": {
+        "bytes": 10419162,
+        "sha256": "f4211bc4f8e46bd8a41cf38ea95acca9b2f1991db2a07573838dabda5e974e"
+      },
+      "osgUtil": {
+        "bytes": 5277670,
+        "sha256": "758d3ff643f9544e7c052ac8113596d0137dd84492e58dac8caa640973e2d4dd"
+      },
+      "OpenThreads": {
+        "bytes": 59712,
+        "sha256": "10ad08dda3e900ea8e2de3f49b03952355d3f2ba83d7e356c66373987220ad42"
+      }
+    }
+  },
+  "implementation": {
+    "route_name": "OpenMWPS3WorldBin",
+    "route_bin_number": 0,
+    "route_mode": "USE_RENDERBIN_DETAILS",
+    "render_stage_replaced": false,
+    "open_gl_calls_issued": false,
+    "order": [
+      "negative child bins",
+      "ordered render leaves",
+      "state-graph leaves",
+      "remaining child bins"
+    ],
+    "resolved_fields": [
+      "projection and model-view matrices",
+      "positions, normals, texture coordinates, optional colors",
+      "primitive set, first, count, and indexed flag",
+      "material, base texture, and shader program identities",
+      "depth-test, depth-write, and cull-face state",
+      "bin number and traversal order"
+    ],
+    "resource_view_lifetime": "synchronous sink call; deferred users must retain OSG resources",
+    "accepted_subset": [
+      "static osg::Geometry without a drawable callback",
+      "one image-backed Texture2D on unit zero",
+      "one resolved osg::Program",
+      "opaque non-alpha-tested depth-writing state",
+      "triangle DrawArrays",
+      "triangle DrawElementsUShort"
+    ],
+    "fail_closed_examples": [
+      "dynamic or custom drawable",
+      "custom child RenderBin callback",
+      "missing or incompatible vertex arrays",
+      "extra texture unit",
+      "missing shader program",
+      "blend or alpha-test state",
+      "disabled depth writes or unsupported depth function",
+      "unsupported primitive mode/type, bad range, or out-of-range index",
+      "sink refusal"
+    ]
+  },
+  "verification": {
+    "compiler": "g++ 13.3.0",
+    "build_type": "Release",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror",
+    "ctest": {
+      "passed": 6,
+      "failed": 0
+    },
+    "python_renderer_tests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "no_assets_policy": "passed",
+    "donor_import_policy": "passed",
+    "donor_policy_verification": {
+      "status": "verified",
+      "known_local_drift_files": 3
+    },
+    "test_executable": {
+      "tracked": false,
+      "bytes": 2769760,
+      "sha256": "b4b8c7b03e73b78bf9be5bd402598b9b2f2fe8d92d642571257577f45d57e438"
+    },
+    "semantic_cases": [
+      "exact RenderBin standard order",
+      "previous leaf and state-stack continuation",
+      "resolved texture, material, program, depth, and matrices",
+      "OVERRIDE and PROTECTED inheritance",
+      "out-of-range index rejection before emission",
+      "dynamic completion accounting",
+      "sink abort cleanup",
+      "named-bin prototype clone and scene-root routing"
+    ]
+  },
+  "microbenchmark": {
+    "host_only": true,
+    "leaves_per_iteration": 38,
+    "draws_per_iteration": 38,
+    "iterations_per_run": 4096,
+    "runs_microseconds_per_iteration": [13.657, 12.604, 12.423],
+    "median_microseconds_per_iteration": 12.604,
+    "includes": [
+      "OSG state transitions",
+      "full leaf and primitive validation",
+      "record construction",
+      "hashing sink"
+    ],
+    "excludes": [
+      "complete OpenMW cull/update",
+      "PPU translation or physical hardware",
+      "RSX resource upload and execution"
+    ]
+  },
+  "rolling_baseline": {
+    "runtime_package_changed": false,
+    "current_runtime_update": "wp130b-v0.10",
+    "reason": "host-side OSG extraction boundary only"
+  },
+  "limitations": [
+    "synthetic OSG graph rather than a complete OpenMW application cull",
+    "no PS3 OSG cross-build",
+    "no trace-compatible osg::Program permutation SHA lookup yet",
+    "no RSX resource-cache sink yet",
+    "no strips, alpha testing, multiple textures, dynamic actors, or custom bins yet"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130D shader-permutation mapping and live RSX sink integration"
+}

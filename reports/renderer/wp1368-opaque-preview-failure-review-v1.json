@@ -1,0 +1,30 @@
+{
+  "work_package": "WP-1368",
+  "closed_and_audited": true,
+  "elapsed_seconds": 143.891,
+  "runtime_accepted": false,
+  "native_preview_rendering_accepted": false,
+  "hardware_package_promoted": false,
+  "previews_published_on_first_attempt": 2,
+  "preview_shader_rejections": 0,
+  "failure": "MyGUI native UI draw status 13 / ResourceMissing (8): submitUi rejects borrowed preview because owned=false",
+  "actual_failure_gate_reproduced_by_host": true,
+  "correction": "Require a live matching Preview frame registration for a borrowed non-depth FixedUi texture",
+  "framebuffer_inspected": true,
+  "visually_inspected_ordinals": [
+    1
+  ],
+  "png_conversion_lossless": true,
+  "observation": "Pre-menu native capture retains textured buildings, terrain, two NPCs, smoke and HUD/minimap; no inventory image was captured before failure.",
+  "all_411_payloads_and_6_owner_files_unchanged": true,
+  "input_and_config_restored": true,
+  "full_chargen_complete": false,
+  "physical_ps3_evidence": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1368-opaque-preview-assessment-v1.json": "875f931d9475320263249298d6f0a6f5fead79892a8de4e29bf8f9033cc72302",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1368-opaque-preview-log-review-v1.json": "b5d17e5fb1fd21c374c93ebb36e3de80381bb15a65567c69f01a28f45a9d2f15",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1368-frame-conversion-v1.json": "eb449ffbf60fbf39ec7c3db0122e5001416d01f8e1dafddcf209affecdd8430f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1368-preview-ui-gate-host-v1\\result.json": "7ad76a128dcb53308d8901a67cceb5e8bf4d7d0be31b600979e1494cac3d9f38",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1368-opaque-preview-rpcs3-0001\\openmw_ps3_wp1324_later_1.png": "24463f80ed3926beeb53add6cc6e175c75193226af87fdac6f5a2362bdc85412"
+  }
+}

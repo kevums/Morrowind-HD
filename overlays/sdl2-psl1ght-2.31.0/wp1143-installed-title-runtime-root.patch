@@ -1,0 +1,12 @@
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -113,7 +113,8 @@ static SDL_bool PSL1GHT_IsCanonicalNameCommitEnabled(void)
+ {
+     FILE *sentinel = fopen(
+-        "/app_home/openmw/wp1054-canonical-name-commit.enabled", "rb");
++        "/dev_hdd0/game/OMWP00010/USRDIR/openmw/"
++        "wp1054-canonical-name-commit.enabled", "rb");
+     if (sentinel == NULL) {
+         return SDL_FALSE;
+     }

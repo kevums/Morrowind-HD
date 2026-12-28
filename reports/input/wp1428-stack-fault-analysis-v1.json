@@ -1,0 +1,28 @@
+{
+  "work_package": "WP-1428",
+  "closed_control_session": 34788,
+  "log": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1428-main-stack-control-0001/RPCS3.log",
+  "log_sha256": "f63fb835dd7329d273936a2f6aa9f21fbd07342e0f0665aa73d9bd526db6d3d3",
+  "native_raw": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1428-main-stack-nativepack-v3/openmw-wp1428-v3-raw.elf",
+  "native_raw_sha256": "b0dc22f4c29ae5bab3ffd876ca989d38e21e21f4466c08cdc8079bb002c1f41d",
+  "emulator_reported_code_address": "0x241e770",
+  "function": {
+    "name": "_ZN15btGjkEpaSolver211PenetrationEPK13btConvexShapeRK11btTransformS2_S5_RK9btVector3RNS_8sResultsEb",
+    "symbol_address": 52585840,
+    "code_address": 37873520,
+    "size": 13192
+  },
+  "prologue_instruction_words": {
+    "0x14": "0x3c00ffff",
+    "0x20": "0x60006710",
+    "0xac": "0x7c21016a"
+  },
+  "main_stack_base": "0xd0001000",
+  "main_stack_bytes": 65536,
+  "fault_write_address": "0xcfffef10",
+  "fault_bytes_below_stack": 8432,
+  "penetration_stack_frame_bytes": 39152,
+  "fault_is_outside_allocated_main_stack": true,
+  "interpretation": "The matching function begins by reserving 39,152 bytes with stdux; the emulator reports an unmapped write 8,432 bytes below the main stack. This reproduces the physical trace boundary before intro playback.",
+  "limit": "RPCS3 reports the function/block entry address; the log does not independently identify the exact executing instruction. Physical success of the larger-stack build is pending."
+}

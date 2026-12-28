@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1199",
+  "focus": "reduce distant-object paging allocation and sorting overhead without reducing visible coverage, while preserving visible water cadence and PS3 button UI",
+  "controller_ui_baseline": {
+    "work_package": "WP-1193",
+    "playstation_face_glyphs": true,
+    "playstation_binding_names": true,
+    "bindings_unchanged": true,
+    "observed_in_all_wp1199_rpc_tests": true
+  },
+  "selection_change": {
+    "previous_method": "allocate and sort every collected reference",
+    "new_method": "bounded max heap retaining the exact nearest K references",
+    "previous_complexity": "n_log_n",
+    "new_complexity": "n_log_k",
+    "workspace_bound": "per-chunk candidate budget",
+    "candidate_budgets": [8, 32, 48],
+    "distance_then_refnum_tie_break_preserved": true,
+    "nearest_set_exact": true,
+    "visible_coverage_reduced": false,
+    "desktop_behavior_unchanged": true
+  },
+  "renderer_baseline": {
+    "visible_water_cadence_preserved": true,
+    "compact_water_grid": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "adaptive_object_paging_budgets_unchanged": true,
+    "terrain_base_resources_submitted_per_preset": 9,
+    "memory_floor_bytes": 12582912
+  },
+  "rpcs3": {
+    "eboot_sha256": "8e14ce5179e638bf0d2b54e4cb01e4d229e0248a10d81ef9f43f6f22f3f44357",
+    "eboot_bytes": 18494160,
+    "ppu_decoder": "Interpreter (static)",
+    "all_presets_passed": true,
+    "all_pregame_records_restored": true,
+    "all_cell_enomem_lines": 0,
+    "all_fatal_lines": 0,
+    "performance_claimed": false,
+    "physical_ps3_proof": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1199-performance-nearest-selection-rpcs3-0001",
+        "selection_markers": 0,
+        "selector_dormant_as_expected": true,
+        "effective_viewing_distance": 9459.307,
+        "paged_instances": 0,
+        "visible_water_divisor": 4,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 22126592,
+        "passed": true
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1199-balanced-nearest-selection-rpcs3-0001",
+        "selection_markers": 8,
+        "maximum_collected_refs": 420,
+        "maximum_workspace_capacity": 48,
+        "aggregate_full_sort_workspace_bytes_avoided": 13992,
+        "effective_viewing_distance": 14188.96,
+        "paged_instances": 108,
+        "wp1198_paged_instances": 108,
+        "visible_water_divisor": 2,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 20029440,
+        "passed": true
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1199-quality-nearest-selection-rpcs3-0001",
+        "selection_markers": 13,
+        "maximum_collected_refs": 1821,
+        "maximum_workspace_capacity": 48,
+        "aggregate_full_sort_workspace_bytes_avoided": 58536,
+        "effective_viewing_distance": 18918.613,
+        "paged_instances": 140,
+        "wp1198_paged_instances": 140,
+        "visible_water_divisor": 1,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 13082624,
+        "memory_headroom_over_floor_bytes": 499712,
+        "observed_gain_vs_wp1198_bytes": 393216,
+        "observed_gain_is_not_a_deterministic_allocator_guarantee": true,
+        "passed": true
+      }
+    },
+    "visual_baseline": {
+      "evidence": "reports/runtime/wp1196-ps3-distant-objects-rpcs3-0002",
+      "land_present": true,
+      "water_present": true,
+      "distant_objects_present": true,
+      "water_land_order_correct": true,
+      "wp1199_change_scope": "candidate ranking workspace and complexity only"
+    }
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1199-v2.12-bounded-nearest-selection-save-safe/openmw-ps3-wp1199-v2.12-bounded-nearest-selection-save-safe-update.gnpdrm.pkg",
+    "bytes": 26484416,
+    "sha256": "f9a35b14832ea9a6922039dac38e2c2306c5aba131c081c1a5618e6bcb33d2c0",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.12",
+    "files": 401,
+    "directories": 63,
+    "items": 464,
+    "package_inventory_verified": true,
+    "existing_save_files_preserved": true,
+    "save_fixture_included": false,
+    "bethesda_game_data_included": false,
+    "physical_ps3_evidence": false,
+    "hardware_test_requested": true
+  },
+  "next_renderer_work": [
+    "validate 02.12 on physical PS3 at 720p across all three graphics presets",
+    "measure exterior traversal and frame time to confirm the n_log_k selector benefit on Cell hardware",
+    "visually inspect water animation, shoreline order, terrain, and distant silhouettes in several exterior cells",
+    "continue reducing persistent renderer memory rather than narrowing the accepted view-distance or instance budgets"
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-455",
+  "status": "host_and_native_ppu_rpcs3_sqlite_runtime_contract_and_openmw_configure_passed",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "SQLite",
+    "version": "3.41.1",
+    "amalgamation_number": 3410100,
+    "url": "https://www.sqlite.org/2023/sqlite-amalgamation-3410100.zip",
+    "archive_bytes": 2622725,
+    "archive_sha256": "df0d54bf246521360c8148f64e7e5ad07a4665b4f902339e844f4c493d535ff5",
+    "archive_sha512": "7de291709e88fffc693cf24ac675950cfc35c1bf7631cfea95167105720a05cf37fb943c57c5c985db2eeaa57b31894b3c0df98a7bd2939b5746fc5a24b5ae87",
+    "license": "Public Domain",
+    "license_evidence": "copyright disclaimer and blessing at the start of sqlite3.h",
+    "sqlite3_header_bytes": 620239,
+    "sqlite3_header_sha256": "2b119eb6d2819d2b9e7d8fb36df27f56e0f2931e51681b31fcfed0ff18673a0c",
+    "vendored_in_repository": false,
+    "upstream_source_modified": true,
+    "modification": "bounded pthread mutex selection patch"
+  },
+  "cell_build": {
+    "link": "static",
+    "library": "libsqlite3.a",
+    "thread_mode": "serialized pthread mutex backend",
+    "os_layer": "SQLITE_OS_OTHER with tracked native LV2 VFS",
+    "journal_mode": "DELETE",
+    "temp_store": "memory",
+    "compile_definitions": [
+      "SQLITE_OS_OTHER=1",
+      "OPENMW_PS3_SQLITE_PTHREAD_MUTEX=1",
+      "SQLITE_THREADSAFE=1",
+      "SQLITE_OMIT_WAL=1",
+      "SQLITE_MAX_MMAP_SIZE=0",
+      "SQLITE_TEMP_STORE=2",
+      "SQLITE_OMIT_LOAD_EXTENSION=1"
+    ],
+    "excluded": ["WAL", "memory mapping", "loadable extensions"],
+    "warning_exception": "unused parameters in upstream compile-time WAL and mmap stubs"
+  },
+  "vfs": {
+    "default_registered": true,
+    "host_backend": "POSIX",
+    "cell_backend": "LV2 sysFs plus PS3 time, sleep, and random services",
+    "locking": "bounded in-process shared/reserved/pending/exclusive path registry",
+    "cross_process_locking": false,
+    "intended_owner": "single PS3 title process"
+  },
+  "tracked_overlays": {
+    "pthread_selection_patch": {
+      "path": "overlays/sqlite-3.41.1/wp455-pthread-mutex-selection.patch",
+      "bytes": 505,
+      "sha256": "4513d2d2aa8377b4eb3a4dd215c763e52a368ce184e72b0721ea7a2781754e0c"
+    },
+    "native_vfs": {
+      "implementation_path": "overlays/sqlite-3.41.1/openmw-ps3-vfs.cpp",
+      "implementation_bytes": 22563,
+      "implementation_sha256": "6b63a88a39da701c0374e9280fcd256e17e474dda1f709133a56bc98294c4864",
+      "header_path": "overlays/sqlite-3.41.1/openmw-ps3-vfs.hpp",
+      "header_bytes": 61,
+      "header_sha256": "5e3e9be86bb4183a74d738913831d38df1b4b495260ad6b69533a4e48932df24"
+    },
+    "openmw_integration_patch": {
+      "path": "overlays/openmw-0.51.0/wp455-cell-sqlite-runtime-contract.patch",
+      "bytes": 3618,
+      "sha256": "8dc6df1c55708c9c97ed3801de27f41262d254e764d23340efb94ba788020ba9"
+    }
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/SqliteContract.cpp",
+      "bytes": 16055,
+      "sha256": "cb3316d5cd5616577623f270d43fb373d990aacdaf4eb4a095cf27de01c888bd"
+    },
+    "header": {
+      "path": "platform/ps3/deps/SqliteContract.hpp",
+      "bytes": 700,
+      "sha256": "adbfeaaa51b57a3a6b2b74597297a868a90e0d05dcd158f6a82f75add35ea555"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "static_policy_passed": true,
+    "version_passed": true,
+    "version_api_number": 3041001,
+    "thread_passed": true,
+    "default_vfs_passed": true,
+    "memory_sql_passed": true,
+    "persistent_file_passed": true,
+    "transaction_passed": true,
+    "locking_passed": true,
+    "integrity_passed": true,
+    "error_path_passed": true,
+    "cleanup_passed": true,
+    "page_size": 4096,
+    "committed_rows": 1,
+    "partial_startup_levels_rejected": [0, 1, 2, 3, 4, 5],
+    "semantic_hash_host": "dc49b6d33fa9ce49",
+    "semantic_hash_ppu": "dc49b6d33fa9ce49"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_sqlite": {
+      "bytes": 1690268,
+      "sha256": "cdaa7386e4d34ba298563028aad4fbea450144a2272f6ee8fb7a480abbf4f81e"
+    },
+    "ppu_sqlite": {
+      "bytes": 1920866,
+      "sha256": "cb68fed9c0ca0f3becd1bd418017e92275f290d279f89ee8b3ff877982be8608"
+    },
+    "host_contract": {
+      "bytes": 1027160,
+      "sha256": "67208bd1de7b64bda4d2b70a3705e410a14a4bb5e1972e90aa613fb87241f59a"
+    },
+    "ppu_contract_elf": {
+      "bytes": 2059520,
+      "sha256": "16888706f6f25778af3344d597f0d82c1d98ce3d1510628439150ae6cc87e467",
+      "text_bytes": 1181854,
+      "data_bytes": 25152,
+      "bss_bytes": 289472,
+      "total_size_bytes": 1496478,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 2097152
+    },
+    "packaged_linked_elf": {
+      "bytes": 1261192,
+      "sha256": "63d4a7c9bfcd0d87ce86bad93e5587549d220362afce21a536228b71666c3cfd"
+    },
+    "eboot": {
+      "bytes": 605056,
+      "sha256": "78e4e8831bb8b54e391d38e72759e9c73c8b0ce12d74d6edda7d61d07a76d95a",
+      "self_pack_identity_reproducibility_claimed": false
+    },
+    "openmw_native_vfs_archive": {
+      "bytes": 109088,
+      "sha256": "0a4aac82e705bd94785158e45338164f9f69ba75ce819077e4cab640ab616ec3"
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "configure_complete": true,
+    "generate_complete": true,
+    "sqlite_version": "3.41.1",
+    "sqlite_static_library_found": true,
+    "external_runtime_contract_required": true,
+    "external_runtime_contract_passed": true,
+    "native_vfs_target_wired": true,
+    "native_vfs_target_compiled": true,
+    "pinned_pthread_wired": true,
+    "ps3_usrdir_staging_paths": true,
+    "next_boundary": "compile and link the generated OpenMW target graph",
+    "configure_log": {
+      "bytes": 5643,
+      "sha256": "2e1d31c7b88d7bfe57fa4132da11870e3b54117a71f42e5249d216ccf909c0dc"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 60,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp455-final-rpcs3-1",
+      "reports/runtime/wp455-final-rpcs3-2",
+      "reports/runtime/wp455-final-rpcs3-3",
+      "reports/runtime/wp455-final-rpcs3-4"
+    ],
+    "accepted_result": {
+      "bytes": 341,
+      "sha256": "289e61b2d0732f367d1d7ac5c7443af0ab8edbfa89f9cbf1e577647b927a292d"
+    },
+    "accepted_guest_result": {
+      "bytes": 230,
+      "sha256": "4753d3d816a940aec37ada8e2da12e0e62e705b229ae3c4c47120348e90c4f10"
+    },
+    "all_four_results_byte_identical": true
+  },
+  "regression": {
+    "host_release_ctest": "17/17 passed",
+    "host_asan_ubsan_ctest": "17/17 passed",
+    "ordinary_repository_tests_before_dependency_contract": 14,
+    "goty_asset_audit_test_included": true,
+    "wp450_lua_contract_included": true,
+    "sqlite_contract_included": true
+  },
+  "decision": {
+    "sqlite_runtime_passed": true,
+    "openmw_sqlite_configure_boundary_passed": true,
+    "openmw_native_vfs_target_compile_passed": true,
+    "complete_engine_graph_generated": true,
+    "full_engine_compile_passed": false,
+    "full_engine_link_passed": false,
+    "next_direction": "compile and link the generated OpenMW Cell target graph, resolving source-level platform gaps in bounded rolling updates"
+  },
+  "reproduction": [
+    "scripts/test-sqlite-wp455.sh",
+    "scripts/probe-openmw-sqlite-wp455.sh",
+    "scripts/package-sqlite-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind sqlite"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "power-loss durability",
+    "cross-process database locking",
+    "physical-storage performance",
+    "complete components and sol3 compilation",
+    "full OpenMW link",
+    "final engine memory",
+    "gameplay save behavior",
+    "physical-console timing",
+    "720p60 performance",
+    "1080p30 performance",
+    "Move camera tracking",
+    "frame-packed stereo performance"
+  ]
+}

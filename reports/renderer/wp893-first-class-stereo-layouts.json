@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-893",
+  "status": "first_class_stereo_profiles_implemented_rpcs3_compositors_pass_physical_pending",
+  "date": "2026-08-22",
+  "source_checkpoint": "6e488b5",
+  "completion_claimed": false,
+  "decision": "docs/adr/0085-first-class-720p-stereo-layouts.md",
+  "profiles": {
+    "frame_packed": {
+      "display_profile": 2,
+      "surface": [1280, 1470],
+      "logical_eye": [1280, 720],
+      "blanking": {"y": 720, "height": 30},
+      "stereo_pairs_per_second": 30,
+      "presentations_per_pair": 1,
+      "verification": "cell_compile_only_physical_hdmi_pending"
+    },
+    "frame_sequential": {
+      "display_profile": 3,
+      "surface": [1280, 720],
+      "logical_eye": [1280, 720],
+      "stereo_pairs_per_second": 30,
+      "presentations_per_pair": 2,
+      "presentations_per_second": 60,
+      "verification": "emulator_tested"
+    },
+    "side_by_side": {
+      "display_profile": 4,
+      "surface": [1280, 720],
+      "logical_eye": [1280, 720],
+      "composed_eye": [640, 720],
+      "stereo_pairs_per_second": 30,
+      "presentations_per_pair": 1,
+      "verification": "emulator_tested"
+    }
+  },
+  "saved_selection": {
+    "current_record_version": 4,
+    "legacy_versions_decoded": [1, 2, 3],
+    "display_profile_bits": 3,
+    "stereo_depth_profiles": [2, 3, 4]
+  },
+  "renderer": {
+    "shared_eye_routing": true,
+    "fixed_ui_duplicated_at_zero_disparity": true,
+    "side_by_side_compositor": true,
+    "frame_sequential_alternating_compositor": true,
+    "filter_regions_follow_stereo_layout": true,
+    "combined_load_schema": 2,
+    "maximum_load_accepts_all_stereo_modes": true
+  },
+  "build": {
+    "cell_combined_probe": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp615-ppu/platform/ps3/rsx/openmw_ps3_combined_load_probe.elf",
+      "bytes": 1634392,
+      "sha256": "65173aa673b70f50e84c6a383697f6099b3d8e7c1f52fba474143a9411d53090",
+      "linked": true
+    },
+    "full_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984695472,
+      "sha256": "2b023dbec8f5c45aa69a6f2c861a6016c21c82808e943ab41fd6f48da34eabb4",
+      "linked": true
+    }
+  },
+  "host_verification": {
+    "compiled_ctest_passes": 29,
+    "focused_python_passes": 63,
+    "failures": 0
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "side_by_side": {
+      "evidence": "reports/runtime/wp893-stereo-layouts-rpcs3-0002",
+      "tty_lf_sha256": "731d26a515db489d686cfaf9e38799b04c20e55d28c9b00e56c4c90d281552bd",
+      "pairs": 4,
+      "presentations": 4,
+      "target_presentations_per_second": 30,
+      "required_measurements": 3,
+      "cadence_rejected": 0,
+      "lifecycle_rejected": 0,
+      "passed": true
+    },
+    "frame_sequential": {
+      "evidence": "reports/runtime/wp893-stereo-layouts-rpcs3-0003",
+      "tty_lf_sha256": "63d2d547f31fe33372e5e37c09de23f783f0096c57410c92c2e389b9d94f6d06",
+      "pairs": 4,
+      "presentations": 8,
+      "target_presentations_per_second": 60,
+      "required_measurements": 3,
+      "cadence_rejected": 0,
+      "lifecycle_rejected": 0,
+      "passed": true
+    },
+    "mono_regression": {
+      "evidence": "reports/runtime/wp893-stereo-layouts-rpcs3-0004",
+      "tty_lf_sha256": "9cb3675d9ec398263e04324f9e6b359e28752633431b7709f3b9103225dbe193",
+      "frames": 4,
+      "presentations": 4,
+      "passed": true
+    },
+    "rejected_harness_attempt": {
+      "evidence": "reports/runtime/wp893-stereo-layouts-rpcs3-0001",
+      "reason": "multiple process-lifetime RSX initializations exhausted the context; modes were rerun in isolated processes",
+      "accepted": false
+    }
+  },
+  "hardware_boundary": {
+    "package_created": false,
+    "hardware_test_requested": false,
+    "physical_in_game_geometry_observed": false,
+    "single_player_working_claimed": false,
+    "tes3mp_working_claimed": false,
+    "active_hardware_target": "WP-891 v1.71"
+  },
+  "next_gate": "Obtain the pending WP-891 physical launch result, then isolate single-player and TES3MP start-to-visible-world behavior without treating RPCS3 pixels as physical proof."
+}

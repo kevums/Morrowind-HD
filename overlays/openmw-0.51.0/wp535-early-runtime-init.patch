@@ -1,0 +1,26 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -181,6 +181,22 @@ if(BUILD_OPENMW)
+     endif()
+ 
+     if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++        if(NOT OPENMW_PS3_EARLY_RUNTIME_PREFIX
++            OR NOT EXISTS "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/lv2-crt0.o"
++            OR IS_DIRECTORY "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/lv2-crt0.o"
++            OR NOT EXISTS "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/libc.a"
++            OR IS_DIRECTORY "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/libc.a"
++            OR NOT EXISTS "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/librt.a"
++            OR IS_DIRECTORY "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/librt.a")
++            message(FATAL_ERROR
++                "OPENMW_PS3_EARLY_RUNTIME_PREFIX must contain the WP-535 CRT, libc, and librt")
++        endif()
++        target_link_options(openmw PRIVATE
++            "-B${OPENMW_PS3_EARLY_RUNTIME_PREFIX}/")
++        target_link_directories(openmw BEFORE PRIVATE
++            "${OPENMW_PS3_EARLY_RUNTIME_PREFIX}")
++        message(STATUS
++            "Cell startup uses the WP-535 early-runtime prefix")
+         target_compile_options(openmw PRIVATE -mminimal-toc)
+         target_include_directories(openmw PRIVATE "${OPENMW_PS3_OVERLAY_ROOT}")
+         if(NOT OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-380",
+  "tested_on": "2026-08-14",
+  "status": "host_tools_passed_ppu_configured_thread_runtime_blocked",
+  "openmw_source_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "openmw_vr_source_commit": "0f520f65c3e085369e66d6a90ce871e817d4533f",
+  "source": {
+    "repository": "https://github.com/unicode-org/icu",
+    "revision": "release-70-1",
+    "version": "70.1",
+    "archive_url": "https://github.com/unicode-org/icu/archive/refs/tags/release-70-1.zip",
+    "archive_bytes": 70539707,
+    "archive_md5_upstream_pin": "49d5e2e5bab93ae1a4b56e916150544c",
+    "archive_sha256": "4013d7aff8a34bae410664bdb16554d7eda03654b22627b9284ab55a685492d4",
+    "archive_sha512": "89c072d13638fc344c9b6ae70093ca15eb3bf55c64986d3c92bb43f7432dc63d4796f6f43ee717b40d500859eee30d7b7b740bd68c9b36224ea7b2eea384c72a",
+    "license": "ICU 58+ Unicode copyright and permission notice; bundled third-party notices retained"
+  },
+  "data_filter": {
+    "path": "upstream/openmw/extern/icufilters.json",
+    "bytes": 575,
+    "sha256": "74cfe8f69cce419c5b83265f776d0ea03602b948dd28e8aa3604d8105f011e5f"
+  },
+  "host_build": {
+    "status": "passed",
+    "compiler": "GNU 13.3.0",
+    "static": true,
+    "shared": false,
+    "tests": false,
+    "samples": false,
+    "icuio": false,
+    "extras": false,
+    "observed_archives": [
+      {"name": "libicuuc.a", "bytes": 5082586, "sha256": "ae1438d6da8f7e7dfe917ab00dd8bdd26f989a7d8d365e18a8e9904b41f7fe84"},
+      {"name": "libicui18n.a", "bytes": 10428966, "sha256": "7918445cdde596b6862445ba4ace947ee1a3f6f000f738f2e9122e1215ea0460"},
+      {"name": "libicudata.a", "bytes": 9869436, "sha256": "1a5f44015ca3ce21cedc4fe624d8b456b3b1f9a0abd205f9b7a33c7062ec55ef"}
+    ],
+    "archive_hash_reproducibility_claimed": false
+  },
+  "ppu_configure": {
+    "status": "passed",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "host": "powerpc64-ps3-elf",
+    "bits": 64,
+    "big_endian": true,
+    "static": true,
+    "shared": false,
+    "target_tools": false,
+    "cross_build_uses_matching_host_icu": true,
+    "host_fragment": "mh-linux",
+    "host_fragment_reason": "ICU has no PS3 fragment; documented generic starting point with configure feature checks",
+    "portlibs_pthread_detected": true,
+    "unavailable_features": ["dlopen", "mmap", "popen", "timezone"]
+  },
+  "thread_runtime_gate": {
+    "ppu_compiler_thread_model": "single",
+    "glibcxx_has_gthreads": false,
+    "selected_gthread_backend": "single_noop",
+    "pthread_archive": {
+      "path_under_ps3dev": "portlibs/ppu/lib/libpthread.a",
+      "bytes": 1096980,
+      "sha256": "537f75428edb777fe12f80ea569932f0b6917064c091a5fbc8b3781bc3b94327",
+      "c_link_probe": "pthread_attr_init found by ICU configure"
+    },
+    "first_compile_boundary": "icu4c/source/common/umutex.h:243",
+    "first_diagnostic": "std::mutex is not a member of std",
+    "target_icu_build_passed": false,
+    "rejected_workarounds": [
+      "define _GLIBCXX_HAS_GTHREADS over the no-op single backend",
+      "disable or replace ICU locking only",
+      "claim portlibs pthread C linkage supplies C++ standard-library concurrency"
+    ]
+  },
+  "engine_concurrency_surface": {
+    "pattern": "std::(thread|mutex|condition_variable|shared_mutex|recursive_mutex|async|future|promise)",
+    "openmw": {"roots": ["apps", "components"], "files": 61, "matches": 196},
+    "openmw_vr": {"roots": ["apps", "components"], "files": 67, "matches": 207}
+  },
+  "path_handling": {
+    "workspace_contains_spaces": true,
+    "icu_generated_configure_requires_no_space_alias": true,
+    "strategy": "stable temporary symlink alias; no source copy"
+  },
+  "rolling_baseline": {
+    "archive_cached_ignored": true,
+    "archive_mib": 67.27,
+    "expanded_and_build_trees_tracked": false,
+    "expanded_and_build_trees_removed_after_certificate": true
+  },
+  "next_gate": "validate portlibs pthread behavior with a bounded Cell PPU contract under RPCS3",
+  "reproduction": ["scripts/audit-icu-wp380.sh"],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "ICU target archives build successfully",
+    "OpenMW configures or links completely for PS3",
+    "OSG has working PS3 thread support",
+    "target localization behavior is certified",
+    "the dependency meets final memory or performance budgets",
+    "the probe was executed on physical PS3 hardware",
+    "a production C++ thread-runtime fix exists"
+  ]
+}

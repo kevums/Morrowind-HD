@@ -1,0 +1,31 @@
+{
+  "work_package": "WP-1420",
+  "replacements": [
+    [
+      "wp1420-map-sun-nativepack-v1",
+      "wp1420-map-sun-nativepack-v2"
+    ],
+    [
+      "wp1420-map-sun-link-v1",
+      "wp1420-map-sun-link-v2"
+    ],
+    [
+      "openmw-wp1420-v1-raw.elf",
+      "openmw-wp1420-v2-raw.elf"
+    ],
+    [
+      "assert [h for n, h in members if n == name] == [row['original_sha256']]",
+      "assert members.count((name, row['original_sha256'])) == 1\n                assert next(h for n, h in members if n == name) == row['original_sha256']"
+    ],
+    [
+      "replacements = {Path(u['candidate_object']).name: u['candidate_sha256'] for u in selected}\n            assert archive_members(archive) == [(n, replacements.get(n, h)) for n, h in archive_members(Path(row['original']))]",
+      "replacements = {Path(u['candidate_object']).name: u for u in selected}\n            assert archive_members(archive) == [(n, replacements[n]['candidate_sha256']\n                if n in replacements and h == replacements[n]['original_sha256'] else h)\n                for n, h in archive_members(Path(row['original']))]"
+    ]
+  ],
+  "source_sha256": "8f73e1550dc1e69d90d3a035ffae7bf6e73705ad01d26a5a61b51c9d2f02a72c",
+  "output_sha256": "a84e845f18fc17ca23f3ebce0ff8660c50f4ea71d724000cf3f82e6560cddf4a",
+  "wrapper_source_sha256": "eed70471fd99baddd55a3e39e8d611bb9aae62dc0aa3330152d07dc90065b2ab",
+  "wrapper_output_sha256": "f0b14c5027ac6ea70601926192a90c8e69f9458907e2521d61c3a67c0c261277",
+  "first_link_not_started": true,
+  "originals_unchanged": true
+}

@@ -1,0 +1,109 @@
+{
+  "work_package": "WP-1422",
+  "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_map_sun_native_wp1420.py",
+  "source_sha256": "398626fb4cc053805fe71173c6bf9eaf3e790e9ba7a66511675fd415a71118e9",
+  "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/prepare_save_preview_budget_native_wp1422.py",
+  "output_sha256": "435582c47bd31a2560c3ab2f9f4cdf309e001ed417c2f606a83b7a55e624b183",
+  "changes": [
+    {
+      "old": "Verify the map-sun link",
+      "new": "Verify the bounded-preview link",
+      "count": 1
+    },
+    {
+      "old": "from prepare_map_sun_wp1420 import",
+      "new": "from prepare_save_preview_budget_wp1422 import",
+      "count": 1
+    },
+    {
+      "old": "from build_map_sun_v2_wp1420 import",
+      "new": "from build_save_preview_budget_wp1422 import",
+      "count": 1
+    },
+    {
+      "old": "('engine_applied_copies', 'sdl_archive'",
+      "new": "('sdl_archive'",
+      "count": 1
+    },
+    {
+      "old": "    controls = copy.deepcopy(base['retained_root_controls'])",
+      "new": "    controls = copy.deepcopy(base['retained_root_controls'])\n    engine = copy.deepcopy(base['engine_applied_copies'])",
+      "count": 1
+    },
+    {
+      "old": "        controls[str(ROOT/row['relative'])] = dict(path=row['candidate'], sha256=row['candidate_sha256'])",
+      "new": "        group = engine if row['relative'].startswith('apps/') else controls\n        group[row['destination']] = dict(path=row['candidate'], sha256=row['candidate_sha256'])",
+      "count": 1
+    },
+    {
+      "old": "    assert native['retained_root_controls'] == controls",
+      "new": "    assert native['retained_root_controls'] == controls and native['engine_applied_copies'] == engine",
+      "count": 1
+    },
+    {
+      "old": "['OsgRenderLeafBridge.cpp.obj']",
+      "new": "['savegamedialog.cpp.obj']",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1420-v2-raw.elf",
+      "new": "openmw-wp1422-v1-raw.elf",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1420-v2-linked.elf",
+      "new": "openmw-wp1422-v1-linked.elf",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1417-v2-raw.elf",
+      "new": "openmw-wp1420-v2-raw.elf",
+      "count": 1
+    },
+    {
+      "old": "sizes[0][1:] == sizes[1][1:]",
+      "new": "sizes[0][2] == sizes[1][2]",
+      "count": 1
+    },
+    {
+      "old": "WP-1420",
+      "new": "WP-1422",
+      "count": 2
+    },
+    {
+      "old": "WP1420_NATIVE_",
+      "new": "WP1422_NATIVE_",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-link-audit-v1",
+      "new": "wp1422-save-preview-budget-link-audit-v1",
+      "count": 1
+    },
+    {
+      "old": "replace('1369', '1420')",
+      "new": "replace('1369', '1422')",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-isolated-nativepack-v1",
+      "new": "wp1422-save-preview-budget-isolated-nativepack-v1",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1420-runtime-linked.elf",
+      "new": "openmw-wp1422-runtime-linked.elf",
+      "count": 1
+    },
+    {
+      "old": "OPENMWPS3-W1420",
+      "new": "OPENMWPS3-W1422",
+      "count": 1
+    },
+    {
+      "old": "map_visual_fix_verified=False",
+      "new": "preview_visual_fix_verified=False",
+      "count": 1
+    }
+  ]
+}

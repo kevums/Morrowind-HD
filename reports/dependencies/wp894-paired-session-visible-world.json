@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-894",
+  "status": "paired_generated_world_session_paths_passed_rpcs3_physical_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "08d851b9c95b89198e91950fafb0a3537c49ad73",
+  "completion_claimed": false,
+  "decision": "docs/adr/0086-paired-session-visible-world-diagnostics.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "wp893_delta": {
+      "REQ-STEREO-FRAMESEQUENTIAL": "not_implemented_to_partial",
+      "REQ-STEREO-SBS": "not_implemented_to_partial",
+      "derived_summary_after_wp893": {
+        "requirements_total": 25,
+        "verified": 1,
+        "partial": 22,
+        "external_sources_missing": 1,
+        "not_implemented": 1
+      }
+    },
+    "wp894_strengthened_without_reclassification": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW engine",
+      "RSX renderer and presentation",
+      "input and pre-game handoff",
+      "display profile and filter",
+      "generated content and native-world bridge"
+    ],
+    "tes3mp_role": "additional selected session and network layer",
+    "diagnostic_selector": "/app_home/openmw/wp894-single-player.enabled",
+    "selector_read_at_startup_only": true,
+    "selector_compiled_only_with_pregame_automation": true,
+    "absent_selector_defaults_to": "TES3MP",
+    "wp891_behavior_preserved": true
+  },
+  "build": {
+    "full_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984695888,
+      "sha256": "039e694f37b137a92066b23103bcb8f3da1d2bc2bb5aa1fd6cb1eec651cf5788",
+      "linked": true
+    },
+    "sprxlinked_elf": {
+      "bytes": 56568584,
+      "sha256": "40fa5ea2e1b279be29785789a58b504d7e5c7d29954f5d4287b3a69dc9778c0e"
+    },
+    "shared_eboot": {
+      "bytes": 18591440,
+      "sha256": "3346f256bdb80fba3cf4f63a781e58c6ecfa0d18558c13e3fc41cebbe69a35ec",
+      "same_in_both_modes": true
+    }
+  },
+  "staging": {
+    "source": "exact WP-891 signed 361-file payload manifest",
+    "generated_content_only": true,
+    "bethesda_or_third_party_content": false,
+    "only_game_or_mod_file": "USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+    "single_player": {
+      "files": 362,
+      "manifest_sha256": "5be9f9628843e54fcc7d81f65aea431af898c1e3e2ba6afb4d01bfee5742059c",
+      "selector_present": true
+    },
+    "tes3mp": {
+      "files": 361,
+      "manifest_sha256": "1c0f605c6d7a6e783e8542779694398dc2a60385bce18bc1a10ea1040092a359",
+      "selector_present": false
+    },
+    "only_stage_difference": "USRDIR/openmw/wp894-single-player.enabled"
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "renderer_claim": "headless implementation evidence; no physical or performance claim",
+    "single_player": {
+      "evidence": "reports/runtime/wp894-session-visible-world-rpcs3-0001-single-player",
+      "elapsed_seconds": 92.972,
+      "session_mode": 0,
+      "session_ready": true,
+      "tes3mp_selected": false,
+      "tes3mp_config_or_packets_observed": false,
+      "cell_activation_observed": true,
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "presentation_stages": [1, 2, 3, 4],
+      "fatal_lines": 0,
+      "tty_lf_bytes": 31277,
+      "tty_lf_sha256": "334c6929d6d1dd14f9c7a302e95370a1006f42131e9d040dff045ec53b4c2157",
+      "result_lf_bytes": 2106,
+      "result_lf_sha256": "6863f14462a9441c1224a2a7ec26fd19cbe664873eaf5f5403b92c96704df306",
+      "passed": true
+    },
+    "tes3mp": {
+      "evidence": "reports/runtime/wp894-session-visible-world-rpcs3-0002-tes3mp",
+      "elapsed_seconds": 100.701,
+      "session_mode": 1,
+      "session_ready": true,
+      "stock_server_startup_response": true,
+      "cell_activation_observed": true,
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "presentation_stages": [1, 2, 3, 4],
+      "fatal_lines": 0,
+      "tty_lf_bytes": 31491,
+      "tty_lf_sha256": "4daa7f4f29bb04ab353de0a93fedae27ad44d8e4741b54d0f07e334f5eb8dfb4",
+      "result_lf_bytes": 2094,
+      "result_lf_sha256": "bb5d7c02e8c1cb35cf33fe62f248ff6e337ebaeefc1a9f1f91707d44787157e0",
+      "passed": true
+    },
+    "shared_gate": {
+      "required_content": "OpenMWPS3Smoke.omwgame",
+      "renderer_handoff": true,
+      "engine_loop_alive_after_grace": true,
+      "new_game_and_interior_activation": true,
+      "native_world_active": true,
+      "ordered_presentation_statuses": [
+        "requested",
+        "world_frame_ended",
+        "filter_ready",
+        "presented"
+      ]
+    }
+  },
+  "host_control": {
+    "tes3mp_server_endpoint_after_tests": "0.0.0.0:25565/udp",
+    "tes3mp_server_pid_after_tests": 10988,
+    "tes3mp_server_preserved": true,
+    "rpcs3_processes_after_tests": 0,
+    "rpcs3_config_sha256_before_and_after": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24"
+  },
+  "host_verification": {
+    "status": "passed",
+    "fresh_host_toolchain": "GCC 13.3.0",
+    "compiled_ctest_passes": 29,
+    "python_unittest_passes": 535,
+    "failures": 0,
+    "cell_translation_unit_compiled": true,
+    "full_cell_image_linked": true,
+    "accepted_rpcs3_runs": 2
+  },
+  "explicit_gates": {
+    "single_player_start_to_visible_world": {
+      "rpcs3_generated_world": "passed",
+      "rpcs3_owner_goty_normal_play": "open",
+      "physical_ps3": "open"
+    },
+    "tes3mp_start_to_visible_world": {
+      "rpcs3_generated_world": "passed",
+      "rpcs3_stock_session_layer": "passed",
+      "rpcs3_visible_remote_actor": "open",
+      "physical_ps3": "open"
+    }
+  },
+  "hardware_boundary": {
+    "wp894_package_created": false,
+    "hardware_test_requested": false,
+    "physical_in_game_geometry_observed": false,
+    "single_player_working_on_hardware_claimed": false,
+    "tes3mp_working_on_hardware_claimed": false,
+    "active_hardware_target": {
+      "label": "WP-891 v1.71",
+      "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+      "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+      "physical_result": "pending"
+    }
+  },
+  "next_independently_testable_gap": "repeat the paired single-player and TES3MP visible-world gate with the owner-supplied GOTY stage before any physical claim or CECHA/B work"
+}

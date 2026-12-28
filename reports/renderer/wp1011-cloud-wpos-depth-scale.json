@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1011",
+  "date": "2026-08-25",
+  "title": "Live cloud fragment WPOS depth-scale encoding",
+  "status": "accepted_rpcs3_wpos_depth_normalized_near_one_raw_fixed_point_ruled_out",
+  "source_checkpoint": "b201acc+WP1011",
+  "verification": "reports/runtime/wp1011-cloud-wpos-depth-rpcs3-0001/cloud-wpos-depth-verification.json",
+  "verification_sha256": "7ace88c956c5d571937a513357add09598e852c50ca5bfe1917ab4516ab7444b",
+  "decision": "docs/adr/0190-localize-cloud-fragment-depth-to-normalized-near-one.md",
+  "objective": "Determine whether the live RSX cloud fragment depth is normalized or expressed on a raw/fixed-point scale before selecting a depth repair.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1011-cloud-wpos-depth.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1011_cloud_wpos_depth.txt",
+    "release_default": false,
+    "same_submit": true,
+    "source_draw": "exact pass 2 sky vertex program, geometry, indices, MVP, viewport, and scissor",
+    "diagnostic_fragment": "WPOS.z encoded as R=clamp(z), G=clamp(z/256), B=clamp(z/16777215)",
+    "diagnostic_state": "depth disabled, culling disabled, blending disabled",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "12/12 passed",
+    "focused_python_tests": "60/60 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1011-cloud-wpos-depth-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "aa6034f1a001af0be5d04df15a188163347f0736e5547f13a59cfb8d3c821aa2",
+    "eboot_bytes": 18728352,
+    "eboot_sha256": "24039805195cbd8096ace7866121aa2dab8cd5a813f7ba4bc66515d5acd175e6",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1011-owned-goty-cloud-wpos-depth-rpcs3-v1",
+    "result_sha256": "7a04eb1d43f9ef408ae8f4cf1bc2d37bb027a158b350e938dc70aa42beb0cc7f",
+    "payload_manifest_sha256": "ed280dbc017874b3c05772e7fc26e3f842cdce732fc8ccc42f64736a57d15cc5",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "wp1008_and_wp1010_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1011-cloud-wpos-depth-rpcs3-0001",
+    "elapsed_seconds": 367.147,
+    "result_sha256": "b80a784d142f3cb5a2cfc5f72314fc1a655fbc9f23be69adbeee559549e30ef8",
+    "tty_sha256": "fb797bbf19c9414c5c61251994df636eefcba842ac78fb5e9e5ee219b81a59c5",
+    "frame_sha256": "f7121ffb96405f92e241738cd7e60576d40334c15216b4ca8e6ce15b73439110",
+    "marker_sha256": "9060892101d65b843a108a2af5b43f7dd8e0a443780d6bad9c11091998cdca6f",
+    "control_ppm_sha256": "026198d637e9500b54fb322c9bfe19760c319641f499b98325454d57bfab2f8c",
+    "encoded_ppm_sha256": "8c5d6b048c54320b5cd9dca3792e0b73f524a8fc02ded978c699b9fe5008d676",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "changed_pixels": 386272,
+    "changed_fraction": 0.41913194444444446,
+    "difference_bounds": [0, 0, 1279, 397],
+    "maximum_channel_delta": 255,
+    "control_fnv1a64": "0920dd2d6dde4a33",
+    "encoded_fnv1a64": "661a68a4fe35d2ae"
+  },
+  "encoded_changed_palette": [
+    {"rgb": [254, 1, 0], "pixels": 3421},
+    {"rgb": [255, 1, 0], "pixels": 382851}
+  ],
+  "finding": {
+    "wpos_depth_is_normalized_near_one": true,
+    "wpos_depth_is_raw_d24_or_large_fixed_point": false,
+    "all_changed_red_values": [254, 255],
+    "all_changed_green_values": [1],
+    "all_changed_blue_values": [0],
+    "exactly_one_vs_small_overshoot_resolved": false,
+    "unconditional_depth_disable_is_source_correct": false,
+    "remaining_boundary": "resolve sub-8-bit WPOS.z around 1.0 and then distinguish equality/overshoot from compare-state mismatch"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1012",
+    "objective": "Encode WPOS.z with high gain centered around 1.0 to distinguish equality from a small overshoot that 8-bit normalized encoding saturates.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1011_hardware_package_created": false,
+    "wp1011_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

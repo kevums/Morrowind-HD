@@ -1,0 +1,111 @@
+diff --git a/platform/ps3/osg/OsgMyGuiBridge.cpp b/platform/ps3/osg/OsgMyGuiBridge.cpp
+index 53348180..44e1e33e 100644
+--- a/platform/ps3/osg/OsgMyGuiBridge.cpp
++++ b/platform/ps3/osg/OsgMyGuiBridge.cpp
+@@ -22,6 +22,7 @@
+ 
+ #include "OsgResourceLowering.hpp"
+ #include "../renderer/NativeUiCursorState.hpp"
++#include "../renderer/NativeUiCursorImage.hpp"
+ 
+ namespace OpenMWPS3::OSG
+ {
+@@ -499,19 +500,21 @@ namespace OpenMWPS3::OSG
+     bool OsgMyGuiBridge::ensureSoftwareCursorGeometry(
+         int x, int y, int viewWidth, int viewHeight)
+     {
++        const auto* image = Renderer::nativeUiCursorImageStorage();
+         if (mCursorGeometry != Renderer::InvalidNativeResource
++            && image == mCursorGeometryImage
+             && x == mCursorX && y == mCursorY
+             && viewWidth == mCursorViewWidth && viewHeight == mCursorViewHeight)
+             return true;
+ 
+         const float scale = std::max(1.f, static_cast<float>(viewHeight) / 720.f);
+-        const float left = -1.f + 2.f * static_cast<float>(x)
++        const float left = -1.f + 2.f * static_cast<float>(x - (image ? image->hotspotX * scale : 0.f))
+             / static_cast<float>(viewWidth);
+-        const float top = 1.f - 2.f * static_cast<float>(y)
++        const float top = 1.f - 2.f * static_cast<float>(y - (image ? image->hotspotY * scale : 0.f))
+             / static_cast<float>(viewHeight);
+-        const float right = left + 2.f * CursorWidthAt720p * scale
++        const float right = left + 2.f * (image ? image->width : CursorWidthAt720p) * scale
+             / static_cast<float>(viewWidth);
+-        const float bottom = top - 2.f * CursorHeightAt720p * scale
++        const float bottom = top - 2.f * (image ? image->height : CursorHeightAt720p) * scale
+             / static_cast<float>(viewHeight);
+         std::array<Renderer::NativeWorldVertex, 6> vertices {};
+         writeCursorVertex(vertices[0], left, top, 0.f, 0.f);
+@@ -543,6 +546,7 @@ namespace OpenMWPS3::OSG
+         if (mCursorGeometry != Renderer::InvalidNativeResource)
+             mBackend->releaseGeometry(mCursorGeometry);
+         mCursorGeometry = replacement;
++        mCursorGeometryImage = image;
+         mCursorX = x;
+         mCursorY = y;
+         mCursorViewWidth = viewWidth;
+@@ -553,9 +557,13 @@ namespace OpenMWPS3::OSG
+ 
+     bool OsgMyGuiBridge::ensureSoftwareCursorTexture()
+     {
+-        if (mCursorTexture != Renderer::InvalidNativeResource)
++        const auto* image = Renderer::nativeUiCursorImageStorage();
++        if (mCursorTexture != Renderer::InvalidNativeResource && image == mCursorTextureImage)
+             return true;
+-        const auto pixels = makeCursorPixels();
++        const auto fallback = makeCursorPixels();
++        const std::span<const std::uint32_t> pixels = image
++            ? std::span<const std::uint32_t>(image->pixels)
++            : std::span<const std::uint32_t>(fallback);
+         Renderer::TextureLoweringPlan plan;
+         plan.imageIdentity = static_cast<std::uint64_t>(
+             reinterpret_cast<std::uintptr_t>(this)) ^ 0x435552534f525458ULL;
+@@ -566,20 +574,28 @@ namespace OpenMWPS3::OSG
+         plan.wrapT = Renderer::NativeWrapMode::ClampToEdge;
+         plan.minFilter = Renderer::NativeFilterMode::Nearest;
+         plan.magFilter = Renderer::NativeFilterMode::Nearest;
+-        plan.width = CursorTextureWidth;
+-        plan.height = CursorTextureHeight;
+-        plan.pitch = CursorTextureWidth * sizeof(std::uint32_t);
++        plan.width = image ? image->width : CursorTextureWidth;
++        plan.height = image ? image->height : CursorTextureHeight;
++        plan.pitch = plan.width * sizeof(std::uint32_t);
+         plan.sourceMipLevels = 1;
+         plan.nativeMipLevels = 1;
+-        plan.sourceBaseBytes = sizeof(pixels);
+-        plan.nativeBytes = sizeof(pixels);
++        plan.sourceBaseBytes = pixels.size_bytes();
++        plan.nativeBytes = pixels.size_bytes();
+         plan.resourceClass = Renderer::NativeResourceClass::FixedUi;
+-        if (!mBackend->uploadTexture(plan, pixels, mCursorTexture)
+-            || mCursorTexture == Renderer::InvalidNativeResource)
++        // Distinct image identity prevents a cache hit on the previous pointer.
++        if (image)
++            plan.textureIdentity = plan.imageIdentity = reinterpret_cast<std::uintptr_t>(image);
++        Renderer::NativeResourceHandle replacement = Renderer::InvalidNativeResource;
++        if (!mBackend->uploadTexture(plan, pixels, replacement)
++            || replacement == Renderer::InvalidNativeResource)
+         {
+             reject(NativeUiSubmitStatus::TextureUploadRejected);
+             return false;
+         }
++        if (mCursorTexture != Renderer::InvalidNativeResource)
++            mBackend->releaseTexture(mCursorTexture);
++        mCursorTexture = replacement;
++        mCursorTextureImage = image;
+         ++mStats.cursorTextureUploads;
+         return true;
+     }
+diff --git a/platform/ps3/osg/OsgMyGuiBridge.hpp b/platform/ps3/osg/OsgMyGuiBridge.hpp
+index a27192eb..89c3b5d0 100644
+--- a/platform/ps3/osg/OsgMyGuiBridge.hpp
++++ b/platform/ps3/osg/OsgMyGuiBridge.hpp
+@@ -132,6 +132,8 @@ namespace OpenMWPS3::OSG
+         Renderer::NativeResourceHandle mDummyTexture = Renderer::InvalidNativeResource;
+         Renderer::NativeResourceHandle mCursorGeometry = Renderer::InvalidNativeResource;
+         Renderer::NativeResourceHandle mCursorTexture = Renderer::InvalidNativeResource;
++        const void* mCursorGeometryImage = nullptr;
++        const void* mCursorTextureImage = nullptr;
+         int mCursorX = -1;
+         int mCursorY = -1;
+         int mCursorViewWidth = 0;

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1006",
+  "date": "2026-08-25",
+  "title": "Same-submit frozen cloud front-face pixel A/B",
+  "status": "accepted_rpcs3_front_face_only_repair_rejected_zero_full_frame_delta",
+  "source_checkpoint": "1da0c1c+WP1006",
+  "verification": "reports/runtime/wp1006-cloud-frozen-pixel-ab-rpcs3-0002/cloud-frozen-pixel-ab-verification.json",
+  "verification_sha256": "86d4d2174f48ada4a6844061dfc18e0ff4e9ce6ca67560e8a32d39ba12241b4a",
+  "decision": "docs/adr/0185-reject-front-face-only-cloud-repair.md",
+  "objective": "Remove every cross-launch dynamic-sky confound and test whether front-face inversion alone changes cloud pixels.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1006-cloud-frozen-pixel-ab.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1006_cloud_frozen_ab.txt",
+    "control_image": "/dev_hdd0/tmp/openmw_ps3_wp1006_cloud_frozen_control.ppm",
+    "compensated_image": "/dev_hdd0/tmp/openmw_ps3_wp1006_cloud_frozen_compensated.ppm",
+    "release_default": false,
+    "same_submit": true,
+    "mapped_memory_bytes": 1048576,
+    "readback": "1280x720 streamed in 199-row bands",
+    "scope": "draw unchanged pass 2 cloud control, read back, invert only RSX front face, redraw the exact same packet, read back again",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "formal_runtime_verifier": "11/11 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1006-cloud-frozen-pixel-ab-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "6aaf3829f56191463f9ee0f03fa89b7dbd612d000c0e30a850b2a3e3d3981b16",
+    "eboot_bytes": 18729008,
+    "eboot_sha256": "8c9cf4413e2edaf945aea9fc3d037565d0ca68ff29a05dbc4056dd1f144e81df",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1006-owned-goty-cloud-frozen-pixel-ab-rpcs3-v1",
+    "result_sha256": "6e0c1f052383c7f5b3b5dd767a02ce43095426e8365b5b6a02ac8215f083b275",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "wp1005_pre_backend_compensation_enabled": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "iterations": {
+    "initial_roi_miss": {
+      "evidence": "reports/runtime/wp1006-cloud-frozen-pixel-ab-rpcs3-0001",
+      "eboot_sha256": "7f2c87a8837c6eaca6c0cb9735afba61bb2f3c79b5775eedd45d644cc465deff",
+      "elapsed_seconds": 363.548,
+      "readback": "300x100 top-left ROI",
+      "changed_pixels": 0,
+      "classification": "inconclusive_fixed_roi_miss"
+    },
+    "accepted_full_frame": {
+      "evidence": "reports/runtime/wp1006-cloud-frozen-pixel-ab-rpcs3-0002",
+      "elapsed_seconds": 360.41,
+      "destination_grid": [16, 4],
+      "post_transition_world_draws": 11,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "same_packet": true,
+      "geometry_handle": 65656,
+      "texture_handle": 65630,
+      "source_front_winding": "counter_clockwise",
+      "compensated_front_winding": "clockwise",
+      "cull_mode": "back",
+      "control_captured": true,
+      "compensated_captured": true
+    }
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "total_pixels": 921600,
+    "changed_pixels": 0,
+    "changed_fraction": 0.0,
+    "mean_absolute_channel_delta": 0.0,
+    "maximum_channel_delta": 0,
+    "difference_bounds": null,
+    "control_fnv1a64": "597f2949b08a260f",
+    "compensated_fnv1a64": "597f2949b08a260f",
+    "control_sha256": "549debc5e351665bd2b65a13ec506d3c5a90026d1fc2f99c383c18c5aa13839f",
+    "compensated_sha256": "549debc5e351665bd2b65a13ec506d3c5a90026d1fc2f99c383c18c5aa13839f"
+  },
+  "finding": {
+    "wp1005_cpu_raster_candidate_repair_retained": true,
+    "front_face_inversion_changes_full_frame_pixels": false,
+    "front_face_only_production_repair_rejected": true,
+    "cloud_framebuffer_contribution_proved": false,
+    "interpretation": "The CPU window-winding classifier is not sufficient proof of RSX fragment generation; cull state or a later depth/fragment gate remains open."
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1007",
+    "objective": "Compare back-culling with culling disabled on the exact same cloud packet, frame, and full-display readback.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1006_hardware_package_created": false,
+    "wp1006_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,64 @@
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1109,8 +1109,7 @@ namespace NifOsg
+             if (stateset)
+             {
+                 stateset->setTextureAttributeAndModes(texUnit, texture2d, osg::StateAttribute::ON);
+-                osg::ref_ptr<SceneUtil::TextureType> textureType = new SceneUtil::TextureType(name);
+-                textureType = shareAttribute(textureType);
++                osg::ref_ptr<SceneUtil::TextureType> textureType = shareTextureType(name);
+                 stateset->setTextureAttributeAndModes(texUnit, textureType, osg::StateAttribute::ON);
+             }
+             boundTextures.emplace_back(uvSet);
+@@ -2675,6 +2674,50 @@ namespace NifOsg
+             return *found;
+         }
+ 
++        static SceneUtil::TextureType* shareTextureType(const std::string& name)
++        {
++#if defined(__PSL1GHT__)
++            struct Ps3SemanticTextureTypes
++            {
++                osg::ref_ptr<SceneUtil::TextureType> mDiffuse = new SceneUtil::TextureType("diffuseMap");
++                osg::ref_ptr<SceneUtil::TextureType> mNormal = new SceneUtil::TextureType("normalMap");
++                osg::ref_ptr<SceneUtil::TextureType> mEmissive = new SceneUtil::TextureType("emissiveMap");
++                osg::ref_ptr<SceneUtil::TextureType> mDark = new SceneUtil::TextureType("darkMap");
++                osg::ref_ptr<SceneUtil::TextureType> mBump = new SceneUtil::TextureType("bumpMap");
++                osg::ref_ptr<SceneUtil::TextureType> mDetail = new SceneUtil::TextureType("detailMap");
++                osg::ref_ptr<SceneUtil::TextureType> mDecal = new SceneUtil::TextureType("decalMap");
++                osg::ref_ptr<SceneUtil::TextureType> mGloss = new SceneUtil::TextureType("glossMap");
++                osg::ref_ptr<SceneUtil::TextureType> mEnvironment = new SceneUtil::TextureType("envMap");
++
++                Ps3SemanticTextureTypes()
++                {
++                    std::printf("OPENMW_PS3_WP1239_TEXTURE_TYPE_CACHE schema=1 entries=9\n");
++                }
++            };
++            static const Ps3SemanticTextureTypes sPs3Types;
++            if (name == "diffuseMap")
++                return sPs3Types.mDiffuse.get();
++            if (name == "normalMap")
++                return sPs3Types.mNormal.get();
++            if (name == "emissiveMap")
++                return sPs3Types.mEmissive.get();
++            if (name == "darkMap")
++                return sPs3Types.mDark.get();
++            if (name == "bumpMap")
++                return sPs3Types.mBump.get();
++            if (name == "detailMap")
++                return sPs3Types.mDetail.get();
++            if (name == "decalMap")
++                return sPs3Types.mDecal.get();
++            if (name == "glossMap")
++                return sPs3Types.mGloss.get();
++            if (name == "envMap")
++                return sPs3Types.mEnvironment.get();
++#endif
++            osg::ref_ptr<SceneUtil::TextureType> textureType = new SceneUtil::TextureType(name);
++            return shareAttribute(textureType);
++        }
++
+         void applyDrawableProperties(osg::Node* node, const std::vector<const Nif::NiProperty*>& properties,
+             SceneUtil::CompositeStateSetUpdater* composite, bool hasVertexColors, int animflags)
+         {

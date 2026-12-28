@@ -1,0 +1,285 @@
+diff --git a/src/osg/Geometry.cpp b/src/osg/Geometry.cpp
+--- a/src/osg/Geometry.cpp
++++ b/src/osg/Geometry.cpp
+@@ -12,10 +12,84 @@
+ */
+ #include <stdlib.h>
+ 
++#if defined(__PSL1GHT__)
++#include <chrono>
++#include <stdint.h>
++#endif
++
+ #include <osg/Geometry>
+ #include <osg/Notify>
+ 
+ using namespace osg;
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    enum Ps3Wp1289SetterPhase
++    {
++        PS3_WP1289_BINDING_REFERENCE = 0,
++        PS3_WP1289_TEXCOORD_GROWTH = 1,
++        PS3_WP1289_DIRTY_GL = 2,
++        PS3_WP1289_DIRTY_BOUND = 3,
++        PS3_WP1289_DISPATCHER = 4,
++        PS3_WP1289_VBO = 5,
++        PS3_WP1289_CLOCK_PROBE = 6,
++        PS3_WP1289_PHASE_COUNT = 7
++    };
++
++    struct Ps3Wp1289SetterProfile
++    {
++        Ps3Wp1289SetterProfile()
++            : mActive(false)
++        {
++            for (unsigned int i = 0; i < PS3_WP1289_PHASE_COUNT; ++i)
++            {
++                mUs[i] = 0;
++                mCount[i] = 0;
++            }
++        }
++
++        bool mActive;
++        uint64_t mUs[PS3_WP1289_PHASE_COUNT];
++        uint32_t mCount[PS3_WP1289_PHASE_COUNT];
++    };
++
++    Ps3Wp1289SetterProfile sPs3Wp1289SetterProfile;
++
++    struct Ps3Wp1289PhaseTimer
++    {
++        typedef std::chrono::steady_clock Clock;
++
++        explicit Ps3Wp1289PhaseTimer(unsigned int phase)
++            : mPhase(phase)
++            , mEnabled(sPs3Wp1289SetterProfile.mActive)
++            , mStart(mEnabled ? Clock::now() : Clock::time_point())
++        {
++        }
++
++        ~Ps3Wp1289PhaseTimer()
++        {
++            if (!mEnabled)
++                return;
++            const uint64_t elapsedUs = static_cast<uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - mStart).count());
++            ++sPs3Wp1289SetterProfile.mCount[mPhase];
++            sPs3Wp1289SetterProfile.mUs[mPhase] += elapsedUs;
++            const Clock::time_point probeStart = Clock::now();
++            const uint64_t probeUs = static_cast<uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probeStart).count());
++            ++sPs3Wp1289SetterProfile.mCount[PS3_WP1289_CLOCK_PROBE];
++            sPs3Wp1289SetterProfile.mUs[PS3_WP1289_CLOCK_PROBE] += probeUs;
++        }
++
++        unsigned int mPhase;
++        bool mEnabled;
++        Clock::time_point mStart;
++    };
++}
++
++extern "C" void openmw_ps3_wp1289_osg_setter_profile_begin()
++{
++    sPs3Wp1289SetterProfile = Ps3Wp1289SetterProfile();
++    sPs3Wp1289SetterProfile.mActive = true;
++}
++
++extern "C" void openmw_ps3_wp1289_osg_setter_profile_end(uint64_t* phaseUs, uint32_t* phaseCounts)
++{
++    sPs3Wp1289SetterProfile.mActive = false;
++    for (unsigned int i = 0; i < PS3_WP1289_PHASE_COUNT; ++i)
++    {
++        phaseUs[i] = sPs3Wp1289SetterProfile.mUs[i];
++        phaseCounts[i] = sPs3Wp1289SetterProfile.mCount[i];
++    }
++}
++#endif
++
+ 
+ Geometry::Geometry():
+     _containsDeprecatedData(false)
+@@ -162,16 +236,31 @@ void Geometry::configureBufferObjects()
+ 
+ void Geometry::setVertexArray(Array* array)
+ {
++#if defined(__PSL1GHT__)
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_BINDING_REFERENCE);
++#endif
+     if (array && array->getBinding()==osg::Array::BIND_UNDEFINED) array->setBinding(osg::Array::BIND_PER_VERTEX);
+ 
+     _vertexArray = array;
++#if defined(__PSL1GHT__)
++    }
+ 
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_DIRTY_GL);
++#endif
+     dirtyGLObjects();
++#if defined(__PSL1GHT__)
++    }
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_DIRTY_BOUND);
++#endif
+     dirtyBound();
++#if defined(__PSL1GHT__)
++    }
++#endif
+ 
+     if (/*_useVertexBufferObjects && */array)
+     {
++#if defined(__PSL1GHT__)
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_DISPATCHER);
++#endif
+         _vertexArrayStateList.assignVertexArrayDispatcher();
++#if defined(__PSL1GHT__)
++        }
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_VBO);
++#endif
+ 
+         addVertexBufferObjectIfRequired(array);
++#if defined(__PSL1GHT__)
++        }
++#endif
+     }
+ }
+@@ -179,15 +268,30 @@ void Geometry::setVertexArray(Array* array)
+ 
+ void Geometry::setNormalArray(Array* array, osg::Array::Binding binding)
+ {
++#if defined(__PSL1GHT__)
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_BINDING_REFERENCE);
++#endif
+     if (array && binding!=osg::Array::BIND_UNDEFINED) array->setBinding(binding);
+ 
+     _normalArray = array;
++#if defined(__PSL1GHT__)
++    }
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_DIRTY_GL);
++#endif
+ 
+     dirtyGLObjects();
++#if defined(__PSL1GHT__)
++    }
++#endif
+ 
+     if (/*_useVertexBufferObjects && */array)
+     {
++#if defined(__PSL1GHT__)
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_DISPATCHER);
++#endif
+         _vertexArrayStateList.assignNormalArrayDispatcher();
++#if defined(__PSL1GHT__)
++        }
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_VBO);
++#endif
+ 
+         addVertexBufferObjectIfRequired(array);
++#if defined(__PSL1GHT__)
++        }
++#endif
+     }
+ }
+@@ -195,15 +299,30 @@ void Geometry::setNormalArray(Array* array, osg::Array::Binding binding)
+ 
+ void Geometry::setColorArray(Array* array, osg::Array::Binding binding)
+ {
++#if defined(__PSL1GHT__)
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_BINDING_REFERENCE);
++#endif
+     if (array && binding!=osg::Array::BIND_UNDEFINED) array->setBinding(binding);
+ 
+     _colorArray = array;
++#if defined(__PSL1GHT__)
++    }
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_DIRTY_GL);
++#endif
+ 
+     dirtyGLObjects();
++#if defined(__PSL1GHT__)
++    }
++#endif
+ 
+     if (/*_useVertexBufferObjects && */array)
+     {
++#if defined(__PSL1GHT__)
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_DISPATCHER);
++#endif
+         _vertexArrayStateList.assignColorArrayDispatcher();
++#if defined(__PSL1GHT__)
++        }
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_VBO);
++#endif
+ 
+         addVertexBufferObjectIfRequired(array);
++#if defined(__PSL1GHT__)
++        }
++#endif
+     }
+ }
+@@ -245,22 +364,45 @@ void Geometry::setFogCoordArray(Array* array, osg::Array::Binding binding)
+ 
+ void Geometry::setTexCoordArray(unsigned int index,Array* array, osg::Array::Binding binding)
+ {
+     if (_texCoordList.size()<=index)
++    {
++#if defined(__PSL1GHT__)
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_TEXCOORD_GROWTH);
++#endif
+         _texCoordList.resize(index+1);
++    }
+ 
++#if defined(__PSL1GHT__)
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_BINDING_REFERENCE);
++#endif
+     if (array)
+     {
+         if (binding!=osg::Array::BIND_UNDEFINED) array->setBinding(binding);
+         else array->setBinding(osg::Array::BIND_PER_VERTEX);
+     }
+ 
+     _texCoordList[index] = array;
++#if defined(__PSL1GHT__)
++    }
++    {
++        Ps3Wp1289PhaseTimer timer(PS3_WP1289_DIRTY_GL);
++#endif
+ 
+     dirtyGLObjects();
++#if defined(__PSL1GHT__)
++    }
++#endif
+ 
+     if (/*_useVertexBufferObjects && */array)
+     {
++#if defined(__PSL1GHT__)
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_DISPATCHER);
++#endif
+         _vertexArrayStateList.assignTexCoordArrayDispatcher(_texCoordList.size());
++#if defined(__PSL1GHT__)
++        }
++        {
++            Ps3Wp1289PhaseTimer timer(PS3_WP1289_VBO);
++#endif
+ 
+         addVertexBufferObjectIfRequired(array);
++#if defined(__PSL1GHT__)
++        }
++#endif
+     }
+ }

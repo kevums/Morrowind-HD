@@ -1,0 +1,372 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -704,9 +704,25 @@ namespace MWRender
+             reportPs3NpcRebuildMemory("base_anim_source_ready");
+         }
+ 
+-        if (defaultSkeleton != base)
++        bool ps3BoundSecondaryAnimations = false;
++#if defined(__PSL1GHT__)
++        if (!is1stPerson && isBeast)
++        {
++            constexpr std::uint32_t reserveBytes = 24u * 1024u * 1024u;
++            Ps3NpcMemoryInfo info {};
++            const s32 result = queryPs3NpcMemory(&info);
++            ps3BoundSecondaryAnimations = result == 0 && info.available < reserveBytes;
++            std::printf(
++                "OPENMW_PS3_NPC_SECONDARY_ANIMATION_POLICY schema=1 result=%d available=%u "
++                "reserve=%u bounded=%u name=%s\n",
++                static_cast<int>(result), info.available, reserveBytes,
++                static_cast<unsigned>(ps3BoundSecondaryAnimations), mNpc->mName.c_str());
++        }
++#endif
++
++        if (defaultSkeleton != base && !ps3BoundSecondaryAnimations)
+         {
+             reportPs3NpcRebuildMemory("default_anim_source_before");
+             addAnimSource(defaultSkeleton, smodel);
+             reportPs3NpcRebuildMemory("default_anim_source_ready");
+         }
+@@ -720,7 +736,7 @@ namespace MWRender
+         }
+ 
+         const bool customArgonianSwim = !is1stPerson && !isWerewolf && isBeast && mNpc->mRace.contains("argonian");
+-        if (customArgonianSwim)
++        if (customArgonianSwim && !ps3BoundSecondaryAnimations)
+         {
+             reportPs3NpcRebuildMemory("argonian_anim_source_before");
+             addAnimSource(Settings::models().mXargonianswimkna.get().value(), smodel);
+diff --git a/apps/openmw/mwclass/door.cpp b/apps/openmw/mwclass/door.cpp
+--- a/apps/openmw/mwclass/door.cpp
++++ b/apps/openmw/mwclass/door.cpp
+@@ -298,8 +298,17 @@ namespace MWClass
+ 
+     std::string Door::getDestination(const MWWorld::LiveCellRef<ESM::Door>& door)
+     {
++#if defined(__PSL1GHT__)
++        // Door labels only need destination-cell metadata. Materializing every
++        // destination's references here exhausts PS3 main memory when the local
++        // map builds markers for a portal-heavy interior.
++        constexpr bool forceLoadDestination = false;
++#else
++        constexpr bool forceLoadDestination = true;
++#endif
+         std::string_view dest = MWBase::Environment::get().getWorld()->getCellName(
+-            &MWBase::Environment::get().getWorldModel()->getCell(door.mRef.getDestCell()));
++            &MWBase::Environment::get().getWorldModel()->getCell(
++                door.mRef.getDestCell(), forceLoadDestination));
+ 
+         return "#{sCell=" + std::string{ dest } + "}";
+     }
+diff --git a/apps/openmw/mwworld/cellstore.cpp b/apps/openmw/mwworld/cellstore.cpp
+--- a/apps/openmw/mwworld/cellstore.cpp
++++ b/apps/openmw/mwworld/cellstore.cpp
+@@ -6,6 +6,10 @@
+ #include <algorithm>
+ #include <fstream>
+ 
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_CELL_LOAD_CALLER_TELEMETRY)
++#include <cstdio>
++#endif
++
+ #include <components/debug/debuglog.hpp>
+ 
+ #include <components/esm/format.hpp>
+@@ -751,6 +755,12 @@ namespace MWWorld
+     {
+         if (mState != State_Loaded)
+         {
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_CELL_LOAD_CALLER_TELEMETRY)
++            const std::string_view description = getCell()->getDescription();
++            std::printf("OPENMW_PS3_CELL_LOAD_CALLER schema=1 state=%u caller=%p cell=%.*s\n",
++                static_cast<unsigned>(mState), __builtin_return_address(0),
++                static_cast<int>(description.size()), description.data());
++#endif
+             if (mState == State_Preloaded)
+                 mIds.clear();
+ 
+@@ -1493,4 +1503,24 @@ namespace MWWorld
+ 
+         return Ptr();
+     }
++
++#if defined(__PSL1GHT__)
++    std::vector<Ptr> CellStore::getAllFromPs3StreamingLookup(ESM::RefId id)
++    {
++        const Ps3StreamingGlobalLookupScope streamingLookupScope;
++        static_cast<void>(getPtr(id));
++
++        if (mMergedRefsNeedsUpdate)
++            updateMergedRefs();
++
++        std::vector<Ptr> result;
++        for (LiveCellRefBase* ref : mMergedRefs)
++        {
++            if (ref->mRef.getRefId() != id || !isAccessible(ref->mData, ref->mRef))
++                continue;
++            result.emplace_back(ref, this);
++        }
++        return result;
++    }
++#endif
+ }
+diff --git a/apps/openmw/mwworld/cellstore.hpp b/apps/openmw/mwworld/cellstore.hpp
+--- a/apps/openmw/mwworld/cellstore.hpp
++++ b/apps/openmw/mwworld/cellstore.hpp
+@@ -336,6 +336,9 @@ namespace MWWorld
+         CellStore* getOriginCell(const Ptr& object) const;
+ 
+         Ptr getPtr(ESM::RefId id);
++#if defined(__PSL1GHT__)
++        std::vector<Ptr> getAllFromPs3StreamingLookup(ESM::RefId id);
++#endif
+ 
+     private:
+         friend struct CellStoreImp;
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -4,6 +4,15 @@
+ #include <chrono>
+ #include <limits>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++#include <cstdio>
++#endif
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -56,6 +65,41 @@ namespace
+ {
+     using MWWorld::RotationOrder;
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3SceneInsertMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3SceneInsertMemory(Ps3SceneInsertMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    constexpr std::uint32_t ps3DoorPreloadReserveBytes = 24u * 1024u * 1024u;
++#endif
++
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++    void reportPs3SceneInsertMemory(
++        const char* pass, unsigned int sequence, const char* event, const MWWorld::Ptr& ptr)
++    {
++        Ps3SceneInsertMemoryInfo info {};
++        const s32 result = queryPs3SceneInsertMemory(&info);
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        const char* const idText = stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++        std::printf(
++            "OPENMW_PS3_SCENE_INSERT_MEMORY schema=1 pass=%s sequence=%u event=%s id=%s "
++            "result=%d total=%u available=%u used=%u\n",
++            pass, sequence, event, idText, static_cast<int>(result), info.total, info.available,
++            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++    }
++#else
++    void reportPs3SceneInsertMemory(const char*, unsigned int, const char*, const MWWorld::Ptr&) {}
++#endif
++
+     osg::Quat makeActorOsgQuat(const ESM::Position& position)
+     {
+         return osg::Quat(position.rot[2], osg::Vec3(0, 0, -1));
+@@ -223,7 +267,7 @@ namespace
+         bool operator()(const MWWorld::Ptr& ptr);
+ 
+         template <class AddObject>
+-        void insert(AddObject&& addObject);
++        void insert(const char* pass, AddObject&& addObject);
+     };
+ 
+     InsertVisitor::InsertVisitor(MWWorld::CellStore& cell, Loading::Listener* loadingListener)
+@@ -241,21 +285,28 @@ namespace
+     }
+ 
+     template <class AddObject>
+-    void InsertVisitor::insert(AddObject&& addObject)
++    void InsertVisitor::insert(const char* pass, AddObject&& addObject)
+     {
++        unsigned int sequence = 0;
+         for (MWWorld::Ptr& ptr : mToInsert)
+         {
++            ++sequence;
++            reportPs3SceneInsertMemory(pass, sequence, "begin", ptr);
++            const char* event = "skipped";
+             if (!ptr.mRef->isDeleted() && ptr.getRefData().isEnabled())
+             {
+                 try
+                 {
+                     addObject(ptr);
++                    event = "complete";
+                 }
+                 catch (const std::exception& e)
+                 {
++                    event = "exception";
+                     Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+                 }
+             }
++            reportPs3SceneInsertMemory(pass, sequence, event, ptr);
+ 
+             if (mLoadingListener != nullptr)
+                 mLoadingListener->increaseProgress(1);
+@@ -962,6 +1013,16 @@ namespace MWWorld
+         }
+         assert(mActiveCells.empty());
+ 
++#if defined(__PSL1GHT__)
++        // Live scene nodes own the resources they still use. At this clean
++        // transition boundary, evict cached templates from the departed cell
++        // before the new interior competes for the PS3's bounded main memory.
++        mRendering.getResourceSystem()->clearCache();
++#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++        std::printf("OPENMW_PS3_INTERIOR_CACHE_TRIM schema=1 event=complete\n");
++#endif
++#endif
++
+         loadingListener->setProgressRange(cell.count());
+ 
+         mNavigator.updateBounds(
+@@ -1031,9 +1092,9 @@ namespace MWWorld
+         const bool isInterior = !cell.isExterior();
+         InsertVisitor insertVisitor(cell, loadingListener);
+         cell.forEach(insertVisitor);
+-        insertVisitor.insert(
++        insertVisitor.insert("rendering",
+             [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });
+-        insertVisitor.insert([&](const MWWorld::Ptr& ptr) {
++        insertVisitor.insert("physics", [&](const MWWorld::Ptr& ptr) {
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator, navigatorUpdateGuard);
+         });
+     }
+@@ -1165,6 +1226,25 @@ namespace MWWorld
+ 
+     void Scene::preloadTeleportDoorDestinations(const osg::Vec3f& playerPos, const osg::Vec3f& predictedPos)
+     {
++#if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryInfo {};
++        const s32 memoryResult = queryPs3SceneInsertMemory(&memoryInfo);
++        if (memoryResult == 0 && memoryInfo.available < ps3DoorPreloadReserveBytes)
++        {
++#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++            static bool reportedSuppression = false;
++            if (!reportedSuppression)
++            {
++                std::printf(
++                    "OPENMW_PS3_DOOR_PRELOAD_MEMORY_POLICY schema=1 result=suppress available=%u reserve=%u\n",
++                    memoryInfo.available, ps3DoorPreloadReserveBytes);
++                reportedSuppression = true;
++            }
++#endif
++            return;
++        }
++#endif
++
+         std::vector<MWWorld::ConstPtr> teleportDoors;
+         for (const MWWorld::CellStore* cellStore : mActiveCells)
+         {
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -131,6 +131,8 @@ namespace MWWorld
+             return_to_user_prog(s32);
+         }
+ 
++        constexpr std::uint32_t ps3InteriorWorldSpaceSearchReserveBytes = 24u * 1024u * 1024u;
++
+         bool ps3ContentMemoryTelemetryEnabled()
+         {
+             static const bool enabled = [] {
+@@ -3204,7 +3206,25 @@ namespace MWWorld
+             nextCells.clear();
+             for (const auto& currentCell : currentCells)
+             {
++#if defined(__PSL1GHT__)
++                MWWorld::CellStore* const nextStore = mWorldModel.findCell(currentCell, false);
++                if (nextStore == nullptr)
++                    return false;
++                if (nextStore->getState() != MWWorld::CellStore::State_Loaded)
++                {
++                    Ps3UserMemoryInfo memoryInfo {};
++                    const s32 memoryResult = queryPs3UserMemory(&memoryInfo);
++                    std::printf(
++                        "OPENMW_PS3_INTERIOR_WORLDSPACE_SEARCH_POLICY schema=1 result=fallback "
++                        "available=%u reserve=%u checked=%u\n",
++                        memoryResult == 0 ? memoryInfo.available : 0,
++                        ps3InteriorWorldSpaceSearchReserveBytes, static_cast<unsigned>(checkedCells.size()));
++                    return false;
++                }
++                MWWorld::CellStore& next = *nextStore;
++#else
+                 MWWorld::CellStore& next = mWorldModel.getCell(currentCell);
++#endif
+ 
+                 // Check if any door in the cell leads to an exterior directly
+                 for (const MWWorld::LiveCellRef<ESM::Door>& ref : next.getReadOnlyDoors().mList)
+diff --git a/apps/openmw/mwworld/worldmodel.cpp b/apps/openmw/mwworld/worldmodel.cpp
+--- a/apps/openmw/mwworld/worldmodel.cpp
++++ b/apps/openmw/mwworld/worldmodel.cpp
+@@ -336,6 +336,13 @@ namespace MWWorld
+ 
+     CellStore* WorldModel::findCell(ESM::RefId id, bool forceLoad) const
+     {
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_CELL_LOOKUP_CALLER_TELEMETRY)
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        std::printf(
++            "OPENMW_PS3_CELL_LOOKUP_CALLER schema=1 function=find_cell caller=%p force_load=%u id=%s\n",
++            __builtin_return_address(0), static_cast<unsigned>(forceLoad),
++            stringId == nullptr ? "non_string" : stringId->getValue().c_str());
++#endif
+         auto it = mCells.find(id);
+         if (it != mCells.end())
+         {
+@@ -385,6 +392,13 @@ namespace MWWorld
+ 
+     CellStore& WorldModel::getCell(ESM::RefId id, bool forceLoad) const
+     {
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_CELL_LOOKUP_CALLER_TELEMETRY)
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        std::printf(
++            "OPENMW_PS3_CELL_LOOKUP_CALLER schema=1 function=get_cell caller=%p force_load=%u id=%s\n",
++            __builtin_return_address(0), static_cast<unsigned>(forceLoad),
++            stringId == nullptr ? "non_string" : stringId->getValue().c_str());
++#endif
+         CellStore* const result = findCell(id, forceLoad);
+         if (result == nullptr)
+             throw std::runtime_error("Cell does not exist: " + id.toDebugString());
+@@ -576,5 +590,14 @@ std::vector<MWWorld::Ptr> MWWorld::WorldModel::getAll(const ESM::RefId& id)
+ {
+     std::vector<Ptr> result;
++#if defined(__PSL1GHT__)
++    reportPs3StreamingLookup("get_all_begin", id, mCells.size());
++    for (auto& [cellId, cellStore] : mCells)
++    {
++        std::vector<Ptr> matches = cellStore.getAllFromPs3StreamingLookup(id);
++        result.insert(result.end(), matches.begin(), matches.end());
++    }
++    reportPs3StreamingLookup("get_all_complete", id, mCells.size());
++#else
+     for (auto& [cellId, cellStore] : mCells)
+     {
+         if (cellStore.getState() == CellStore::State_Unloaded)
+@@ -592,5 +615,6 @@ std::vector<MWWorld::Ptr> MWWorld::WorldModel::getAll(const ESM::RefId& id)
+             return true;
+         });
+     }
++#endif
+     return result;
+ }

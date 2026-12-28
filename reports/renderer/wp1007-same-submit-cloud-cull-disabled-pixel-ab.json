@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1007",
+  "date": "2026-08-25",
+  "title": "Same-submit cloud back-cull versus cull-disabled pixel A/B",
+  "status": "accepted_rpcs3_cull_disable_only_repair_rejected_zero_full_frame_delta",
+  "source_checkpoint": "db6720c+WP1007",
+  "verification": "reports/runtime/wp1007-cloud-cull-disabled-ab-rpcs3-0001/cloud-cull-disabled-ab-verification.json",
+  "verification_sha256": "597e5f2f423b5a7cf13186e1f7efdc8d1cf659554c28ebd42ad588b04d0e1044",
+  "decision": "docs/adr/0186-reject-cull-disable-only-cloud-repair.md",
+  "objective": "Test whether effective RSX cull enable, rather than front-face selection, prevents cloud framebuffer fragments.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1007-cloud-cull-disabled-ab.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1007_cloud_cull_disabled_ab.txt",
+    "release_default": false,
+    "same_submit": true,
+    "mapped_memory_bytes": 1048576,
+    "readback": "two 1280x720 images streamed in 199-row bands",
+    "only_variant": "rsxSetCullFaceEnable true to false",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "formal_runtime_verifier": "11/11 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1007-cloud-cull-disabled-ab-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "b99cf3a3356a0ee7b0fd0171fbbd90b13aaaa47d7fe54eed37d156a899b34f0a",
+    "eboot_bytes": 18729600,
+    "eboot_sha256": "7dd6547445bc9121e453ea2aba2eda6f86d7cfa48a5b91c543012f8474d63766",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1007-owned-goty-cloud-cull-disabled-ab-rpcs3-v1",
+    "result_sha256": "f2517b5f15ea7143fba86056502270af7300af019971e964d2c843998939d5e7",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "prior_causal_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1007-cloud-cull-disabled-ab-rpcs3-0001",
+    "elapsed_seconds": 362.579,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "same_packet": true,
+    "geometry_handle": 65656,
+    "texture_handle": 65631,
+    "front_winding": "counter_clockwise",
+    "control_cull": "back",
+    "variant_cull": "disabled"
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "total_pixels": 921600,
+    "changed_pixels": 0,
+    "changed_fraction": 0.0,
+    "mean_absolute_channel_delta": 0.0,
+    "maximum_channel_delta": 0,
+    "difference_bounds": null,
+    "control_fnv1a64": "247b14b0b1fade39",
+    "variant_fnv1a64": "247b14b0b1fade39",
+    "control_sha256": "07298ca10ca190f894cabfee9ccb0a1d60842263102b18031368759e486503f9",
+    "variant_sha256": "07298ca10ca190f894cabfee9ccb0a1d60842263102b18031368759e486503f9"
+  },
+  "finding": {
+    "wp1005_cpu_raster_candidate_repair_retained": true,
+    "wp1006_front_face_zero_delta_retained": true,
+    "cull_disable_changes_full_frame_pixels": false,
+    "cull_disable_only_production_repair_rejected": true,
+    "cloud_framebuffer_contribution_proved": false,
+    "remaining_gate": "depth rejection or later vertex/fragment/texture/blend execution"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1008",
+    "objective": "Keep culling disabled and compare depth-test enabled versus disabled on the exact same cloud packet and frame.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1007_hardware_package_created": false,
+    "wp1007_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-675",
+  "status": "source_integrated_cell_linked_rpcs3_spu_passed_physical_coexistence_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_spu_and_full_link_rpcs3_functional",
+  "workload": {
+    "operation": "raw_lz4_decompression",
+    "openmw_callsite": "components/misc/compression.cpp",
+    "engine_consumer": "components/detournavigator/navmeshdb.cpp",
+    "compression_offloaded": false,
+    "decompression_offloaded": true,
+    "persistent_worker": true,
+    "worker_spus": 1,
+    "gem_requested_spus": 5,
+    "usable_spus": 6,
+    "physical_concurrent_coexistence_tested": false
+  },
+  "bounds": {
+    "maximum_input_bytes": 49152,
+    "maximum_output_bytes": 98304,
+    "ppu_input_scratch_bytes": 49152,
+    "ppu_output_scratch_bytes": 98304,
+    "control_block_bytes": 128,
+    "alignment_bytes": 128,
+    "dma_tag": 3,
+    "event_port": 11,
+    "event_timeout_microseconds": 2000000,
+    "spu_size_section_total_bytes": 152573,
+    "spu_local_store_bytes": 262144
+  },
+  "fallback": {
+    "implementation": "LZ4_decompress_safe",
+    "unchanged_openmw_size_check": true,
+    "reasons": [
+      "unavailable",
+      "oversize_or_empty",
+      "worker_decode_failure",
+      "event_timeout",
+      "protocol_failure"
+    ],
+    "fault_disables_worker_for_process_lifetime": true
+  },
+  "source_snapshot": {
+    "commit": "7a5a5c5c4780e481fb4fa9a5c3a83775dd31d91e",
+    "files": {
+      "decoder": {"path": "platform/ps3/spu/SpuLz4Block.h", "bytes": 2879, "sha256": "6ab869eb8abd798fd975f749d3d9a4c862e0a34ae9f83db705bcc70c5bd7fb0f"},
+      "runtime": {"path": "platform/ps3/spu/SpuLz4Runtime.cpp", "bytes": 12268, "sha256": "c5690d37c767e9cf0a714b5048fcbee8b4974ded2811bcc5f51d7e4cdfb2a2d3"},
+      "shared_abi": {"path": "platform/ps3/spu/SpuLz4Shared.h", "bytes": 1030, "sha256": "3868b7bfc9f0b10cf05af8a9349cf892a42e7ef4826385ab025bee7dc8e6374a"},
+      "worker": {"path": "platform/ps3/spu/SpuLz4Worker.c", "bytes": 3583, "sha256": "7751d9c738f29a816ad0fff292602f5f8bb91045b4edba5a880613224e61abcb"},
+      "probe": {"path": "platform/ps3/spu/spu_lz4_probe_main.cpp", "bytes": 4123, "sha256": "3005182407b848439b8bbc5146e6729a9df08ff0fc1049d47a888fdbdcd9994e"},
+      "openmw_overlay": {"path": "overlays/openmw-0.51.0/wp675-spu-lz4-navmesh.patch", "bytes": 1829, "sha256": "bd33b826f44bf48e41bcf24308b8b099157d1ae2c43c87c821a3458f5e4cfb9d"},
+      "shutdown_telemetry": {"path": "platform/ps3/renderer/GameShellBootstrap.cpp", "bytes": 27622, "sha256": "08bfa8e27c768137ca6a57b6136f9dfc420bff36848cd67e957a23f8daeb3859"},
+      "cell_build": {"path": "platform/ps3/rsx/CMakeLists.txt", "bytes": 16258, "sha256": "83b4e4cac07e1d4463f69e59cfe90aa2ffd77db45ef1661df5c8c2862dda9dbf"}
+    }
+  },
+  "verification": {
+    "host_release_full": {"passed": 25, "failed": 0},
+    "host_asan_ubsan_full": {"passed": 25, "failed": 0},
+    "renderer_evidence_python_full": {"passed": 227, "failed": 0},
+    "content_python_full": {"passed": 22, "failed": 0},
+    "openmw_overlay_reverse_check": true,
+    "powershell_runner_parse": true,
+    "cell_gcc13": {
+      "spu_worker_linked": true,
+      "spu_worker_elf_bytes": 7714,
+      "spu_worker_elf_sha256": "857dacccf945699d2c86b55fd1606a910dd2d0a064eae7740bc5225c80bd1fce",
+      "ppu_probe_linked": true,
+      "ppu_probe_raw_elf_bytes": 2415464,
+      "ppu_probe_raw_elf_sha256": "0fa36a3e910faa54de56d9d6fe8c225d67a93991b53648b52eb6b58b198236ab",
+      "ppu_probe_sprxlinker_elf_bytes": 2415464,
+      "ppu_probe_sprxlinker_elf_sha256": "13b2a78e1f6504190bc79c19138d40c6309db04920fda5a371223e8476b30a31",
+      "combined_load_probe_relinked": true,
+      "full_openmw_linked": true,
+      "full_openmw_debug_elf_bytes": 979602848,
+      "full_openmw_debug_elf_sha256": "746f5e66178b6b1182476a9d84bbea9816ac882e8e330c294f266c4f23098766",
+      "full_openmw_got_bytes": 51544,
+      "full_openmw_single_toc_margin_bytes": 13992,
+      "worker_symbol_embedded": true,
+      "runtime_symbols_present": true
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "spu_decoder": "Recompiler (LLVM)",
+    "accepted_evidence_directory_ignored": "reports/runtime/wp675-spu-lz4-rpcs3-0042-v4",
+    "runner_result": {"timed_out": false, "probe_completed": true, "guest_failures": 0, "exit_code": null},
+    "runtime_result": {
+      "passed": true,
+      "worker_starts": 1,
+      "worker_stops": 1,
+      "requests": 66,
+      "completed": 64,
+      "decode_failures": 1,
+      "rejected": 1,
+      "input_bytes": 9024,
+      "output_bytes": 2097152,
+      "worker_microseconds": 17025,
+      "timeouts": 0,
+      "protocol_failures": 0
+    },
+    "evidence_hashes": {
+      "result.txt": "3ac25e9894ee1d364dfa2dc6bfa000fc3ac9bb4ff8354d3cb122f7315a90de74",
+      "TTY.log": "3470836b5aaa70d859fbc4f6ca7e7ad6f9eb78d1e0ab4102cede9928d82eb83e",
+      "RPCS3.log": "ed406ab5ea22cd5c1be719df7ec3a14edb5b735998de256c9a155039beae18b7"
+    },
+    "limitations": [
+      "deterministic NAVM-pattern block rather than owner GOTY navmesh data",
+      "no concurrent five-SPU GEM workload",
+      "no physical PS3 performance measurement"
+    ]
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp660-v1.18-self-identifying-dual-trace/openmw-ps3-wp660-v1.18-self-identifying-dual-trace-update.gnpdrm.pkg",
+    "bytes": 20746384,
+    "sha256": "af68273f28a9bf9cd7f4a0c1d5ab9a27c3c451095e255d1904c01af2fc42b597",
+    "xmb_title": "OpenMW PS3 WP660 Handoff Trace",
+    "required_handoff_trace": "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt",
+    "optional_handoff_trace": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "wp675_game_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical GEM and LZ4 worker coexistence passed",
+    "physical navmesh-cache performance improved",
+    "owner GOTY navmesh cache exercised in RPCS3"
+  ]
+}

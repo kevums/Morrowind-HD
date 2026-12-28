@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1142",
+  "checkpoint": "base-Morrowind authentic title-menu Load is accepted against the current renderer in RPCS3",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "the authentic OpenMW title menu is authoritative",
+      "Load reads one real OpenMW save and reconstructs its interior cell",
+      "the loaded session continues into a populated exterior without a fatal"
+    ],
+    "REQ-CONTENT-GOTY": [
+      "owned base Morrowind.esm content is used without the TES3MP session layer",
+      "the fixture and menu phases pin the same promoted renderer EBOOT"
+    ]
+  },
+  "native_menu_gates": {
+    "boot": "accepted previously by WP1065",
+    "new_game": "accepted previously by WP1066",
+    "load": "accepted by WP1142",
+    "multiplayer": "parked until base single-player is functional first",
+    "options_integration": "open"
+  },
+  "open_gates": {
+    "ordinary_controller_driven_save": true,
+    "dialogue_inventory_combat_and_quest_progression": true,
+    "broad_world_complete": true,
+    "cloud_texture_visible": true,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1143",
+    "name": "ordinary in-game Save and title-menu reload",
+    "method": "use controller input in a settled base-Morrowind world to create a save through the ordinary pause/menu UI, return to the title menu, and reload that exact save",
+    "acceptance": [
+      "no forced autosave sentinel and no character-creation bypass used as save evidence",
+      "current promoted renderer and owned base-Morrowind content",
+      "save file is created by the ordinary UI and read exactly once from the authentic title menu",
+      "the same cell and native world submission resume without a nonrecoverable fatal",
+      "no physical-hardware or broad-world claim from RPCS3 alone"
+    ],
+    "hardware_test_policy": "do not request hardware while this interaction gate is directly answerable in RPCS3"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "work_package": "WP-1408",
+  "checkpoint_sha256": "7b14d2b8d924b09a851c33026eb2efa03de7e05e189755e6e42a6d3a68beb197",
+  "native_review_sha256": "3daebb3f57979720f49bf5d1b209f1593158d9213c42b7d0e82a7505712b8284",
+  "derivations": [
+    {
+      "source": "tools/build_ui_reuse_current_wp1406.py",
+      "source_sha256": "59b6fb4c68f1605861fcd702dacc84f17f5b8b238ff7e3defdbe28a4a79c6982",
+      "output": "tools/build_leaf_uniform_batch_wp1408.py",
+      "output_sha256": "8613f3149f9f153a663b59350950b31f4d07f0dcf462336cb8dac0a98ffc34b6",
+      "changes": [
+        {
+          "old": "Link four UI reuse consumers while retaining current stereo, save and loading code.",
+          "new": "Link the per-leaf uniform object while retaining current UI, stereo, save and loading code.",
+          "count": 1
+        },
+        {
+          "old": "prepare_ui_reuse_current_wp1406",
+          "new": "compile_leaf_uniform_batch_v2_wp1408",
+          "count": 1
+        },
+        {
+          "old": "wp1406-ui-reuse-current-review-v1.json",
+          "new": "wp1408-uniform-batch-native-review-v1.json",
+          "count": 1
+        },
+        {
+          "old": "0814e7183d6212c0d9451ab744290ca83340fa29e809492cdd8830bffb060aed",
+          "new": "3daebb3f57979720f49bf5d1b209f1593158d9213c42b7d0e82a7505712b8284",
+          "count": 1
+        },
+        {
+          "old": "review['verification_passed'] and review['baseline_sha256']==BASE_SHA",
+          "new": "review['verification_passed'] and review['exact_control_reproduced']",
+          "count": 1
+        },
+        {
+          "old": "'WP-1406'",
+          "new": "'WP-1408'",
+          "count": 1
+        },
+        {
+          "old": "len(targets) == 4",
+          "new": "len(targets) == 1",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=4, retained_game_objects=41",
+          "new": "rebuilt_game_objects=1, retained_game_objects=44",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 1
+        },
+        {
+          "old": "WP1406_",
+          "new": "WP1408_",
+          "count": 2
+        },
+        {
+          "old": "rebuilt=4 retained=41",
+          "new": "rebuilt=1 retained=44",
+          "count": 1
+        },
+        {
+          "old": "    compiled = read(args.compiler_result)",
+          "new": "    compiled = read(args.compiler_result, review['compiler_result_sha256'])",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-ui-reuse-current-wp1406.sh",
+      "source_sha256": "177f704bd8e38195a84d5419aa3b0567800d046f35449831bf0c992821b7f19c",
+      "output": "scripts/link-leaf-uniform-batch-wp1408.sh",
+      "output_sha256": "522fa8ba59d710c4616606ee0ef628ee05f744b6e1f307172c39c2680e4ecf2a",
+      "changes": [
+        {
+          "old": "build_ui_reuse_current_wp1406.py",
+          "new": "build_leaf_uniform_batch_wp1408.py",
+          "count": 1
+        },
+        {
+          "old": "wp1406-ui-reuse-current",
+          "new": "wp1408-leaf-uniform-batch",
+          "count": 6
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_ui_reuse_current_wp1406.py",
+      "source_sha256": "13cc93bb03123fb8ab7ff769a6b036b9d8189dc2ac6fa297e365acf052c18efc",
+      "output": "tools/audit_leaf_uniform_batch_wp1408.py",
+      "output_sha256": "40cb09fc0a46d1d1bf9b40a293c14fd5a0805532235b50088e2a5a052795800f",
+      "changes": [
+        {
+          "old": "Independently verify the UI reuse native build, dependency closure and retained code.",
+          "new": "Independently verify the leaf uniform native build, dependency closure and retained code.",
+          "count": 1
+        },
+        {
+          "old": "prepare_ui_reuse_current_wp1406",
+          "new": "compile_leaf_uniform_batch_v2_wp1408",
+          "count": 1
+        },
+        {
+          "old": "wp1406-ui-reuse-current-review-v1.json",
+          "new": "wp1408-uniform-batch-native-review-v1.json",
+          "count": 1
+        },
+        {
+          "old": "0814e7183d6212c0d9451ab744290ca83340fa29e809492cdd8830bffb060aed",
+          "new": "3daebb3f57979720f49bf5d1b209f1593158d9213c42b7d0e82a7505712b8284",
+          "count": 1
+        },
+        {
+          "old": "review['verification_passed'] and review['baseline_sha256']==BASE_SHA",
+          "new": "review['verification_passed'] and review['exact_control_reproduced']",
+          "count": 1
+        },
+        {
+          "old": "'WP-1406'",
+          "new": "'WP-1408'",
+          "count": 2
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 2
+        },
+        {
+          "old": "WP1406_",
+          "new": "WP1408_",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=4 retained=41",
+          "new": "rebuilt=1 retained=44",
+          "count": 1
+        },
+        {
+          "old": "native['rebuilt_game_objects']==4 and native['retained_game_objects']==41",
+          "new": "native['rebuilt_game_objects']==1 and native['retained_game_objects']==44",
+          "count": 1
+        },
+        {
+          "old": "len(targets)==4",
+          "new": "len(targets)==1",
+          "count": 1
+        },
+        {
+          "old": "len(changed)==3",
+          "new": "len(changed)==1",
+          "count": 1
+        },
+        {
+          "old": "('asan_ubsan_passed','actual_submit_ui','actual_surface_invalidation',\n        'all_non_program_commands_identical','program_state_at_every_draw_identical')",
+          "new": "('asan_ubsan_passed','actual_resolver_and_batch','exhaustive_semantics_passed',\n        'allocation_free','source_scope_verified')",
+          "count": 1
+        },
+        {
+          "old": "scripts/link-ui-reuse-current-wp1406.sh",
+          "new": "scripts/link-leaf-uniform-batch-wp1408.sh",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=4,retained_game_objects=41",
+          "new": "rebuilt_game_objects=1,retained_game_objects=44",
+          "count": 1
+        },
+        {
+          "old": "control_objects_reproduced=4",
+          "new": "control_objects_reproduced=1",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "linked": false,
+  "preparation_retry": "First derivation stopped on an absent whitespace-specific audit token; two identical generated files retained and checked on retry. No build started."
+}

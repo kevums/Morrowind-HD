@@ -1,0 +1,196 @@
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -19,6 +19,8 @@ namespace Files
+         std::atomic<std::uint32_t> sPs3SharedReaderCalls{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderSeeks{ 0 };
+         std::atomic<std::uint64_t> sPs3SharedReaderBytes{ 0 };
++        std::atomic<std::uint32_t> sPs3DdsStreamIds{ 0 };
++        std::atomic<std::uint32_t> sPs3DdsLogicalOperations{ 0 };
+     }
+ 
+     SharedFileReader::SharedFileReader(std::filesystem::path path)
+@@ -39,7 +41,7 @@ namespace Files
+     }
+ 
+     std::size_t SharedFileReader::readAt(
+-        std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind)
++        std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind, unsigned stream)
+     {
+         using Ps3SharedReadClock = std::chrono::steady_clock;
+         const Ps3SharedReadClock::time_point start = Ps3SharedReadClock::now();
+@@ -86,12 +88,12 @@ namespace Files
+                 "OPENMW_PS3_WP1263_SHARED_READ_PHASE schema=1 sequence=%u route=%u kind=%u "
+                 "position=%llu requested=%u bytes=%u repositioned=%u lock_us=%llu open_us=%llu "
+-                "seek_us=%llu read_us=%llu residual_us=%llu total_us=%llu\n",
++                "seek_us=%llu read_us=%llu residual_us=%llu total_us=%llu stream=%u\n",
+                 calls, route, kind, static_cast<unsigned long long>(position), static_cast<unsigned>(count),
+                 static_cast<unsigned>(result), repositioned ? 1u : 0u,
+                 static_cast<unsigned long long>(lockUs), static_cast<unsigned long long>(openUs),
+                 static_cast<unsigned long long>(seekUs), static_cast<unsigned long long>(readUs),
+-                static_cast<unsigned long long>(residualUs), static_cast<unsigned long long>(totalUs));
++                static_cast<unsigned long long>(residualUs), static_cast<unsigned long long>(totalUs), stream);
+         }
+         return result;
+     }
+@@ -129,6 +131,17 @@ namespace Files
+     {
+         if (length == std::numeric_limits<std::size_t>::max())
+             mSize = mSharedFile->size() - start;
++        if (mPs3Route == 1u)
++        {
++            mPs3StreamId = ++sPs3DdsStreamIds;
++            if (mPs3StreamId <= 256u)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1265_DDS_STREAM schema=1 stream=%u origin=%llu length=%u buffer_bytes=%u\n",
++                    mPs3StreamId, static_cast<unsigned long long>(mOrigin), static_cast<unsigned>(mSize),
++                    static_cast<unsigned>(sizeof(mBuffer)));
++            }
++        }
+         setg(nullptr, nullptr, nullptr);
+     }
+ #endif
+@@ -142,7 +155,7 @@ namespace Files
+             const std::size_t end = mOrigin + mSize;
+             const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
+             const std::size_t got = mSharedFile != nullptr
+-                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u)
++                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u, mPs3StreamId)
+                 : File::read(mFile, mBuffer, toRead);
+             mFilePosition += got;
+ #else
+@@ -167,6 +180,9 @@ namespace Files
+         if (count <= 0)
+             return 0;
+ 
++        const std::size_t initialBuffered
++            = gptr() != nullptr ? static_cast<std::size_t>(egptr() - gptr()) : 0;
++        const std::size_t initialPosition = mFilePosition - mOrigin - initialBuffered;
+         std::streamsize copied = 0;
+         while (copied < count)
+         {
+@@ -195,13 +211,29 @@ namespace Files
+             const std::size_t directRequest
+                 = std::min(rangeRemaining, static_cast<std::size_t>(requested));
+             const std::size_t got = mSharedFile != nullptr
+-                ? mSharedFile->readAt(mFilePosition, destination + copied, directRequest, mPs3Route, 2u)
++                ? mSharedFile->readAt(
++                    mFilePosition, destination + copied, directRequest, mPs3Route, 2u, mPs3StreamId)
+                 : File::read(mFile, destination + copied, directRequest);
+             mFilePosition += got;
+             copied += static_cast<std::streamsize>(got);
+             if (got == 0)
+                 break;
+         }
++        if (mPs3Route == 1u)
++        {
++            const std::uint32_t sequence = ++sPs3DdsLogicalOperations;
++            const unsigned operation = ++mPs3StreamOperation;
++            if (sequence <= 1024u)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1265_DDS_LOGICAL_READ schema=1 sequence=%u stream=%u operation=%u "
++                    "position=%llu requested=%u buffered=%u returned=%u\n",
++                    sequence, mPs3StreamId, operation, static_cast<unsigned long long>(initialPosition),
++                    static_cast<unsigned>(count), static_cast<unsigned>(initialBuffered),
++                    static_cast<unsigned>(copied));
++            }
++        }
+         return copied;
+     }
+ #endif
+@@ -213,6 +245,12 @@ namespace Files
+         if ((mode & std::ios_base::out) || !(mode & std::ios_base::in))
+             return traits_type::eof();
+ 
++#if defined(__PSL1GHT__)
++        const std::size_t initialBuffered
++            = gptr() != nullptr ? static_cast<std::size_t>(egptr() - gptr()) : 0;
++        const std::size_t initialPosition = mFilePosition - mOrigin - initialBuffered;
++#endif
++
+         // new file position, relative to mOrigin
+         size_t newPos;
+         switch (whence)
+@@ -250,6 +288,24 @@ namespace Files
+         // Clear read pointers so underflow() gets called on the next read attempt.
+         setg(nullptr, nullptr, nullptr);
+ 
++#if defined(__PSL1GHT__)
++        if (mPs3Route == 1u)
++        {
++            const std::uint32_t sequence = ++sPs3DdsLogicalOperations;
++            const unsigned operation = ++mPs3StreamOperation;
++            const unsigned whenceTag = whence == std::ios_base::beg ? 1u : whence == std::ios_base::cur ? 2u : 3u;
++            if (sequence <= 1024u)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1265_DDS_LOGICAL_SEEK schema=1 sequence=%u stream=%u operation=%u kind=1 "
++                    "position=%llu buffered=%u whence=%u offset=%lld target=%llu\n",
++                    sequence, mPs3StreamId, operation, static_cast<unsigned long long>(initialPosition),
++                    static_cast<unsigned>(initialBuffered), whenceTag, static_cast<long long>(offset),
++                    static_cast<unsigned long long>(newPos));
++            }
++        }
++#endif
++
+         return newPos;
+     }
+ 
+@@ -259,6 +315,12 @@ namespace Files
+         if ((mode & std::ios_base::out) || !(mode & std::ios_base::in))
+             return traits_type::eof();
+ 
++#if defined(__PSL1GHT__)
++        const std::size_t initialBuffered
++            = gptr() != nullptr ? static_cast<std::size_t>(egptr() - gptr()) : 0;
++        const std::size_t initialPosition = mFilePosition - mOrigin - initialBuffered;
++#endif
++
+         if (static_cast<std::size_t>(pos) > mSize)
+             return traits_type::eof();
+ 
+@@ -274,6 +336,21 @@ namespace Files
+ 
+         // Clear read pointers so underflow() gets called on the next read attempt.
+         setg(nullptr, nullptr, nullptr);
++#if defined(__PSL1GHT__)
++        if (mPs3Route == 1u)
++        {
++            const std::uint32_t sequence = ++sPs3DdsLogicalOperations;
++            const unsigned operation = ++mPs3StreamOperation;
++            if (sequence <= 1024u)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1265_DDS_LOGICAL_SEEK schema=1 sequence=%u stream=%u operation=%u kind=2 "
++                    "position=%llu buffered=%u whence=1 offset=0 target=%llu\n",
++                    sequence, mPs3StreamId, operation, static_cast<unsigned long long>(initialPosition),
++                    static_cast<unsigned>(initialBuffered), static_cast<unsigned long long>(pos));
++            }
++        }
++#endif
+         return pos;
+     }
+ }
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -22,7 +22,7 @@ namespace Files
+ 
+         std::size_t size();
+         std::size_t readAt(
+-            std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind);
++            std::size_t position, void* destination, std::size_t count, unsigned route, unsigned kind, unsigned stream);
+ 
+     private:
+         void ensureOpen();
+@@ -61,6 +61,8 @@ namespace Files
+         std::size_t mFilePosition;
+         std::shared_ptr<SharedFileReader> mSharedFile;
+         unsigned mPs3Route = 0;
++        unsigned mPs3StreamId = 0;
++        unsigned mPs3StreamOperation = 0;
+ #endif
+         Platform::File::ScopedHandle mFile;
+         char mBuffer[8192]{ 0 };

@@ -1,0 +1,112 @@
+{
+  "work_package": "WP-1318",
+  "source_comparison": "reports/renderer/wp1318-particle-shader-source-comparison.json",
+  "source_comparison_sha256": "d9655bba91c7940067197777762f93a9f0f72ccc5ca068a9baeb3e68d5139893",
+  "runtime_session": 20741,
+  "runtime_collection_exit_code": 0,
+  "elapsed_seconds": 317.51,
+  "source_integrity_passed": true,
+  "programs": {
+    "fire": {
+      "program_sha256": "f12d9124144400869208e8e94f51552e2220f873221b8a94da9eab1575e571dd",
+      "records": 11,
+      "frames": [
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200
+      ],
+      "mapping_statuses": [
+        8
+      ],
+      "submitted": 0,
+      "blend_modes": [
+        3
+      ]
+    },
+    "smoke": {
+      "program_sha256": "99b24394b9a2c70a688fe202f4397baaf37743c25c493a53acc7d4c0941d52f2",
+      "records": 3,
+      "frames": [
+        198,
+        199,
+        200
+      ],
+      "mapping_statuses": [
+        0
+      ],
+      "submitted": 3,
+      "blend_modes": [
+        1
+      ]
+    }
+  },
+  "shader_count_each": 4,
+  "all_effective_osg_define_strings_empty": true,
+  "only_difference": {
+    "attached_index": 1,
+    "stage": "GL_FRAGMENT_SHADER",
+    "source_line": 103,
+    "smoke": "#if 0",
+    "fire": "#if 1",
+    "controlled_define": "ADDITIVE_BLENDING"
+  },
+  "fog": {
+    "radial": false,
+    "exponential": false,
+    "sky_blending": false,
+    "distance": "abs(view-space z)",
+    "factor": "clamp((distance - fogStart) * fogScale, 0, 1)",
+    "fire_rgb": "rgb * (1 - factor)",
+    "smoke_rgb": "mix(rgb, weatherFogRgb, factor)",
+    "alpha_unchanged_by_fog": true,
+    "native_equivalent": "Existing WorldLit linear fog with RGB fog color set to zero for additive blending"
+  },
+  "required_native_changes": [
+    "Register only the exact verified additive program hash",
+    "Include additive fog in WorldLit fragment variant cache identity",
+    "Patch RGB fog color to black only for additive variant; retain normal weather fog",
+    "Preserve per-epoch GPU lifetime and rebuild every affected linked consumer"
+  ],
+  "comparison_checks": {
+    "closed_and_restored": true,
+    "expected_executables": true,
+    "same_known_street_fixture": true,
+    "same_initial_references": true,
+    "same_shared_activation_order": true,
+    "same_camera_and_fog": true,
+    "same_loading_policy": true,
+    "no_fatal_or_enomem": true
+  },
+  "render_checks": {
+    "sixteen_distinct_main_frames_each": true,
+    "single_traversal_bin_once_per_main": true,
+    "consecutive_samples_submit_transparent_leaves": true,
+    "terrain_water_sky_retained": true,
+    "original_other_draw_floor_retained": true,
+    "no_lowering_skips": false,
+    "only_original_rejections_after_callback_removal": true,
+    "eighth_main_frame_captured": true
+  },
+  "particle_assessment_checks": {
+    "original_street_comparison_passed": false,
+    "particle_census_present_in_every_main_sample": true,
+    "consecutive_main_samples_submit_particles": true,
+    "every_reached_system_empty_or_submitted": false,
+    "captured_main_frame_contains_particle_submission": false,
+    "no_unsupported_particle_system_rejections": true,
+    "main_config_restored": true,
+    "post_run_payload_and_owner_audit_passed": true
+  },
+  "shader_mapping_implemented": false,
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

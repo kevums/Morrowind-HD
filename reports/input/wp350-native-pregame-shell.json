@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-350",
+  "status": "native_frontend_savedata_handoff_shell_complete_openmw_boot_pending",
+  "frontend": {
+    "fixed_page": true,
+    "gamepad_first": true,
+    "profiles": ["dualshock3", "move_navigation", "dual_move"],
+    "dynamic_profile_rows": true,
+    "shared_readiness_gate": true,
+    "direct_pixel_renderer": true,
+    "font_or_game_assets": false,
+    "host_resolutions_tested": ["1280x720", "1920x1080"],
+    "minimum_surface": "640x360",
+    "ordinary_pad_navigation": ["dpad", "cross", "circle_exit"],
+    "navigation_controller_excluded_from_ds3_gate": true
+  },
+  "move_preview": {
+    "native_eye_gem_pipeline": true,
+    "profile_or_hand_change_restarts": true,
+    "hardware_retry_interval_us": 2000000,
+    "stale_frame_cleared_on_failure": true,
+    "automatic_profile_fallback": false
+  },
+  "persistence": {
+    "api": ["sysSaveAutoLoad2", "sysSaveAutoSave2"],
+    "directory": "OPENMWPS3-INPUT",
+    "filename": "INPUTCFG",
+    "record_bytes": 16,
+    "maximum_files": 1,
+    "memory_container_bytes": 5242880,
+    "exact_transfer_required": true,
+    "first_boot_default": "dualshock3",
+    "failed_save_aborts_unpublished_commit": true,
+    "failed_save_retains_selection_for_retry": true,
+    "handoff_published_only_after_save": true
+  },
+  "verification": {
+    "release_ctest": "14/14",
+    "asan_ubsan_ctest": "14/14",
+    "ps3_gcc": "13.2.0",
+    "ps3_warnings_as_errors": true,
+    "general_ppu_linked_section_bytes": 1653779,
+    "move_ppu_linked_section_bytes": 562299,
+    "pregame_ppu_linked_section_bytes": 599259,
+    "rpcs3": {
+      "version": "0.0.42-19745-2dc6cf01",
+      "launch_mode": "--no-gui",
+      "automation_compile_time_only": true,
+      "exit_code": 0,
+      "frames": 181,
+      "render_hash": "f80679e5cb95faab",
+      "load_status": "ready",
+      "load_bytes": 16,
+      "save_status": "ready",
+      "save_bytes": 16,
+      "handoff_ready": true,
+      "handoff_configuration_valid": true,
+      "handoff_profile": "dualshock3",
+      "display_presented": true,
+      "rpcs3_log_sha256": "520358caa21787318f54289a953f3b1927a5ede5c8b661f17e92be8207e95231",
+      "guest_result_sha256": "ce204bbad8ed818ef83285e104f6be010fe80b09a9b26e14d9100f4f0aa41c67",
+      "saved_record_sha256": "f238b24c2eae28a362d9bac609603e93323adab56383daec0157e604bd4d6ec0",
+      "tty_sha256": "9caf9fe78340494b4ff9866b2bff68facdedaf48178a8e0e016bc8aa631cb0a6"
+    },
+    "reproducible_scripts": [
+      "scripts/test-input-wp320.sh",
+      "scripts/build-pregame-probe.sh",
+      "scripts/package-pregame-probe.sh",
+      "scripts/run-probe-rpcs3.ps1"
+    ]
+  },
+  "rolling_package": {
+    "label": "wp350-v0.55-pregame-shell",
+    "title_id": "OMWP00001",
+    "payload": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "bytes": 135792,
+    "sha256": "9932ef0311cb8f7d35662b20fdc820f12dc9eda01681847b1ab3d11f785c4158",
+    "automation_enabled": false
+  },
+  "evidence_boundary": {
+    "native_shell": true,
+    "native_savedata": true,
+    "rpcs3_savedata_round_trip": true,
+    "physical_pad_verified": false,
+    "physical_eye_move_nav_verified": false,
+    "physical_calibration_verified": false,
+    "physical_camera_depth_and_inversion_verified": false,
+    "openmw_runtime_bound": false,
+    "dual_move_plus_framepacked_30fps": false
+  },
+  "provenance": {
+    "implementation": "original",
+    "local_quake_move_code_reused": false,
+    "tumble_code_or_assets_reused": false
+  }
+}

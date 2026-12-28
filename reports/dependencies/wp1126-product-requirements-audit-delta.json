@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1126",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1125-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1126-final-residency-audit.json",
+        "reports/runtime/wp1125-base-morrowind-near-mixed-detail-priority-v1-rpcs3-0002"
+      ],
+      "progress": "Exact ESM-instance reconstruction accounts for all 168 capture-time residents; 119 of 121 owned references within 2048 units are resident.",
+      "gap": "Two near references and fifteen of 39 eligible camera-visible references from 2048 to 4096 units remain absent at capture, so exterior world density is incomplete."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1126-final-residency-audit.json"
+      ],
+      "progress": "The remaining view gap is localized to a mid-distance visible-scenery band containing rocks, foliage, and a platform section; the capture occurs after exceeding the stationary target but before a camera-yaw refresh.",
+      "gap": "Camera-visible mid-distance coverage and the cloudy sky remain incomplete."
+    },
+    {
+      "id": "REQ-PERFORMANCE",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1126-final-residency-audit.json"
+      ],
+      "progress": "Capture-time memory remains 16,293,888 bytes and is not blocked. Later route movement reaches the preserved 8 MiB floor at 8,167,424 bytes, 221,184 bytes below the activation threshold.",
+      "gap": "Streaming must refresh for camera direction before the later memory floor without weakening the physical-PS3 boundary."
+    }
+  ],
+  "next_independently_testable_gap": "Prioritize camera-visible mid-distance scenery within the existing bounded tier and compare the exact final resident set and panorama in RPCS3.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

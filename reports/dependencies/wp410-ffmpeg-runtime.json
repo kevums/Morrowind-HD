@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-410",
+  "tested_on": "2026-08-14",
+  "status": "host_ppu_and_rpcs3_bounded_media_runtime_validated_engine_integration_and_performance_gate_open",
+  "ffmpeg": {
+    "version": "6.1.6",
+    "archive_bytes": 10497884,
+    "archive_sha256": "d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a",
+    "archive_sha512": "3fdc98fb582d8ffc537848277e603917920d300a91b095a87190f89d8a6ba6f0d3e6a76172393662a38a26a58b42da0bd4843c2bd3d990ebf136b7b7084d5864",
+    "detached_signature_verified": true,
+    "release_key_fingerprint": "FCF986EA15E6E293A5644F10B4322F04D67658D8",
+    "reported_license": "LGPL version 2.1 or later",
+    "gpl_enabled": false,
+    "nonfree_enabled": false
+  },
+  "media_inventory": {
+    "root_tracked": false,
+    "bink": {
+      "files": 10,
+      "bytes": 104052336,
+      "video_codec": "binkvideo",
+      "video_width": 640,
+      "video_height": 480,
+      "video_fps": 30,
+      "audio_codec": "binkaudio_dct",
+      "audio_rate_hz": 44100,
+      "audio_channels": 2,
+      "all_files_probed": true
+    },
+    "mp3": {
+      "files": 6465,
+      "bytes": 175398243,
+      "music_files": 18,
+      "music_bytes": 40764404,
+      "sound_files": 6447,
+      "sound_bytes": 134633839
+    },
+    "wav": {
+      "files": 709,
+      "bytes": 63937570,
+      "all_fmt_chunks_probed": true,
+      "format": "PCM signed 16-bit little-endian",
+      "distributions": [
+        {"files": 640, "channels": 1, "rate_hz": 22050},
+        {"files": 65, "channels": 1, "rate_hz": 44100},
+        {"files": 3, "channels": 1, "rate_hz": 11025},
+        {"files": 1, "channels": 2, "rate_hz": 22050}
+      ]
+    }
+  },
+  "external_owned_fixtures": {
+    "tracked": false,
+    "bink": {
+      "relative_path": "Video/bm_werewolf2.bik",
+      "bytes": 2727204,
+      "sha256": "ec22a3a97fda2ede6411b6b45f0e08673ff8845bc9f2d70dcd8ab3822ac0483b"
+    },
+    "mp3": {
+      "relative_path": "Sound/Vo/a/f/Atk_AF001.mp3",
+      "bytes": 17137,
+      "sha256": "bbdc5ada7d978b76b460f3c844abf35b8482ec3dceabbce01d16e5936ad31503"
+    },
+    "wav": {
+      "relative_path": "Sound/Fx/bm_pipe00.wav",
+      "bytes": 31844,
+      "sha256": "972ac443d8160b5c1794d1b67372ac70381b32658a8e4b8df60766ad593c42f8"
+    }
+  },
+  "target_build": {
+    "target": "powerpc64-ps3-elf",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "static": true,
+    "big_endian": true,
+    "optimization": "-O2",
+    "function_and_data_sections": true,
+    "link_gc_sections": true,
+    "config_small": true,
+    "libraries": ["avcodec", "avformat", "avutil", "swscale", "swresample"],
+    "decoders": ["bink", "binkaudio_dct", "mp3", "pcm_s16le"],
+    "demuxers": ["bink", "mp3", "wav"],
+    "parsers": ["mpegaudio"],
+    "disabled": [
+      "programs",
+      "documentation",
+      "debug",
+      "network",
+      "protocols",
+      "autodetect",
+      "avdevice",
+      "avfilter",
+      "postproc",
+      "assembly",
+      "threads",
+      "runtime CPU detection",
+      "symbol versioning",
+      "iconv"
+    ],
+    "io_policy": "custom callback-backed AVIO compatible with OpenMW VFS",
+    "link_order_requirement": "rt before lv2"
+  },
+  "bounded_transform_overlay": {
+    "path": "overlays/ffmpeg-6.1.6/wp410-bounded-tx-tables.patch",
+    "bytes": 2609,
+    "sha256": "20c26bf8e940e3bdeca0c8ff056d3a1808fc02c392e0c657cb4b863ee1f30983",
+    "zero_fuzz_required": true,
+    "maximum_transform_points": 2048,
+    "oversize_error": "EINVAL",
+    "reason": "Bink 1024-point inverse DCT internally requires a 2048-point RDFT",
+    "unbounded_ppu_bss_bytes": 17330936,
+    "bounded_ppu_bss_bytes": 569168,
+    "bss_reduction_bytes": 16761768,
+    "bss_reduction_percent": 96.716,
+    "contract_bss_limit_bytes": 1048576
+  },
+  "rejected_prototypes": [
+    {
+      "description": "1024-point transform ceiling",
+      "result": "representative Bink audio avcodec_open2 failed because the inverse DCT requires a 2048-point internal RDFT"
+    },
+    {
+      "description": "Cell -Os optimization",
+      "result": "GCC 13.2.0 internal compiler error in rs6000_savres_routine_name"
+    },
+    {
+      "description": "PPU link without explicit rt before lv2",
+      "result": "pre-main CELL_ESRCH abort during lazy lock acquisition"
+    }
+  ],
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/FfmpegContract.cpp",
+      "bytes": 22803,
+      "sha256": "1811a2577941f1d5a33cdde56e4b2c458c2a69f806f72d5d3969f3b48d5b01e0"
+    },
+    "header": {
+      "path": "platform/ps3/deps/FfmpegContract.hpp",
+      "bytes": 1002,
+      "sha256": "0b3b47107e6cfa6c46584332ac79eb4d4ae05eb401c6f9b35725ca3628219987"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "version_passed": true,
+    "bounded_transform_rejection_passed": true,
+    "custom_avio_passed": true,
+    "bink_passed": true,
+    "mp3_passed": true,
+    "wav_passed": true,
+    "video_frames": 30,
+    "video_width": 640,
+    "video_height": 480,
+    "bink_audio_samples": 491520,
+    "mp3_samples": 94464,
+    "wav_samples": 15872,
+    "bytes_read": 2246169,
+    "api_errors": 0,
+    "semantic_hash_host": "04ec2db3328675a9",
+    "semantic_hash_ppu": "04ec2db3328675a9",
+    "video_hash_host": "039eb85b12c4f215",
+    "video_hash_ppu": "039eb85b12c4f215",
+    "bink_audio_hash_host": "2b8b3e75767665f5",
+    "bink_audio_hash_ppu": "500dbef8144a40b7",
+    "bink_audio_nonzero_host": 491372,
+    "bink_audio_nonzero_ppu": 491372,
+    "bink_audio_abs_sum_host": 2905978865,
+    "bink_audio_abs_sum_ppu": 2905978818,
+    "bink_audio_abs_sum_delta": 47,
+    "bink_float_hash_exact_match_required": false,
+    "mp3_hash_host": "d46a2d885366594c",
+    "mp3_hash_ppu": "d46a2d885366594c",
+    "mp3_nonzero": 93629,
+    "mp3_abs_sum": 235015222,
+    "wav_hash_host": "1217ac29bcbf2452",
+    "wav_hash_ppu": "1217ac29bcbf2452",
+    "wav_nonzero": 15592,
+    "wav_abs_sum": 91633870,
+    "minimum_nonzero_audio_ratio": 0.01
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_libavformat": {"bytes": 480432, "sha256": "e94942eae9170387c9ee500cc6d4ff86c55d546852eafb783da169e1a4513ecc"},
+    "host_libavcodec": {"bytes": 623658, "sha256": "3b0781db2032d5201e8f6b88ee39e06febe5734a89a9672ab6f158b7c21d0e03"},
+    "host_libavutil": {"bytes": 1076070, "sha256": "a49ed80ebfdd3f1c051af87d97caffe2d0681ec8530f91acc49a5f2151261c6c"},
+    "host_libswscale": {"bytes": 622616, "sha256": "53bb35665ff5e46adbd98e89c8001f7eceb11de60441ac709b93b22c3a0c3a7e"},
+    "host_libswresample": {"bytes": 157214, "sha256": "909862fcad1cb2c0e9f3429a6aaa32d51630172c41ad0a797adeda585efebf59"},
+    "host_contract": {"bytes": 1438624, "sha256": "184b7744f3dfea1c723d3d4b87934b8829d26066b874dfa5ece9490d26c6368c"},
+    "ppu_libavformat": {"bytes": 561864, "sha256": "5cfc58a4ad29537c46db55d45beedfdf1ed58038c14975f0058955852cf6e318"},
+    "ppu_libavcodec": {"bytes": 692778, "sha256": "8418de4b6dd6a887b6f8b855b6ea9eb2ad9b9e33e10172704bb2729f72602409"},
+    "ppu_libavutil": {"bytes": 1206526, "sha256": "f6d71ccb39aa63ac4e6d2c2b3995a3109d70f63d345f0e732dcb2a96090249af"},
+    "ppu_libswscale": {"bytes": 725368, "sha256": "b362546ad2551808b43e4064beefe63f121150945f4d366bac7d449526167dca"},
+    "ppu_libswresample": {"bytes": 187102, "sha256": "c9a3d0e935d5b92043aece7ee337b88b3db50e0b991314fbdcedec07b5255769"},
+    "ppu_contract_elf": {
+      "bytes": 4044696,
+      "sha256": "6634d16d9d4c6a8fc9fab1805bfefbbe3949bf4dc969b3ccd94a5eefdf903194",
+      "text_bytes": 1564621,
+      "data_bytes": 31600,
+      "bss_bytes": 569168,
+      "total_size_bytes": 2165389
+    },
+    "packaged_linked_elf": {"bytes": 1710336, "sha256": "e01cdec43d3f01716bb2489d3f947074f77fe8760738360e2d925604e64f6a15"},
+    "eboot": {"bytes": 679616, "sha256": "b257d7efb4df1c3fd6d665e288e727eaf7ffacd919a6db789bae8f81c9d42098"}
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "timeout_seconds": 120,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory_ignored": "reports/runtime/wp410-rpcs3-20260814-175348",
+    "tty": {"bytes": 1569, "sha256": "0869663cae719e216119d8fc967607bfba04f3373548745c63a65a4aaabb30ab"},
+    "log": {"bytes": 331910, "sha256": "d7296d41c959efe2e4390e8ee377ab0733abc105f9135a781bf7dfeb55936bc2"},
+    "result": {"bytes": 344, "sha256": "c1aa92532cb21ffe2b67c9d1cf20d545ac1025da57a86d64f229fa9a10b814eb"},
+    "guest_result": {"bytes": 461, "sha256": "a70b0427380820686a4e6cdb2000ce876b30cc1f6a9010b340e275ba934e5911"},
+    "post_success_or_unrelated_runtime_noise": [
+      "_sys_process_get_paramsfo CELL_ENOENT at startup",
+      "standard-descriptor CELL_EBADF",
+      "shared-memory cleanup CELL_EINVAL and CELL_ESRCH after success"
+    ]
+  },
+  "openmw_configure_audit": {
+    "native_rsx_overlay": true,
+    "icu_found": true,
+    "ffmpeg_components": {
+      "AVCODEC": "60.31.102",
+      "AVFORMAT": "60.16.100",
+      "AVUTIL": "58.29.100",
+      "SWSCALE": "7.5.100",
+      "SWRESAMPLE": "4.12.100"
+    },
+    "ffmpeg_prerequisite_passed": true,
+    "next_blocker": "Bullet dynamics, collision, math, soft-body libraries and include directory; minimum version 2.86"
+  },
+  "regression": {
+    "host_release_ctest": "14/14 passed",
+    "host_asan_ubsan_ctest": "14/14 passed",
+    "ppu_cxx20_probe_built": true,
+    "ppu_move_probe_built": true,
+    "ppu_pregame_probe_built": true
+  },
+  "decision": {
+    "bounded_media_runtime_correctness_passed": true,
+    "openmw_ffmpeg_discovery_passed": true,
+    "engine_playback_integration_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "WP-415 cross-build and validate Bullet 2.86+ in double precision, then continue the real OpenMW configure"
+  },
+  "reproduction": [
+    "scripts/test-ffmpeg-wp410.sh",
+    "scripts/package-ffmpeg-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind ffmpeg"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "OpenMW movie or audio backend integration",
+    "full-duration or arbitrary mod-media playback",
+    "audio/video synchronization",
+    "native PS3 audio output",
+    "threaded PPU or SPU decode scheduling",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

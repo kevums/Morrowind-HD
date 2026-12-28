@@ -1,0 +1,6 @@
+# DIAGNOSTIC, never for a package: full537g with eight raw pictures of every small map, the last five 25 frames apart.
+cd "/mnt/h/OpenMW PS3" && L=claude/v536/logs
+[ -d openmw-ps3/artifacts/diagnostics/claude-local-map-v537-shots-b ] || python3 -B claude/v537/map/build_map.py claude-local-map-v537-shots-b --shots-slow > $L/build-map-slow.log 2>&1 || { tail -5 $L/build-map-slow.log; exit 1; }
+U="animation:claude-anim-v536-b game:claude-functions-v537-b game:claude-helm-v536-a game:claude-wand-manager-v537-a game:claude-npcanim-v536-a game:claude-registry-v536-a game:claude-vfs-read-v536-b game:claude-openal-v536-a game:claude-hidden-list-v536-a game:claude-windows-v537-c renderer:claude-vector-fields-v536-a renderer:claude-lua-ui-v536-a renderer:claude-ui-buffers-v536-a renderer:claude-ui-bridge-v536-a scene:claude-scene-v537-b renderer:claude-pose-skin-v536-b renderer:claude-pose-sink-v537-a renderer:claude-nif-keys-v536-a renderer:claude-nif-reader-v536-a renderer:claude-shader-sink-v537-a game:claude-local-map-v537-shots-b renderer:claude-file-index-v537-a backend:splitscreen-backend-537-queue-a move:claude-wand-runtime-v537-a"
+python3 -B claude/v537/links/link537.py mapslow537a $U > $L/link-mapslow537a.log 2>&1; b=$?
+tail -n 1 $L/link-mapslow537a.log | cut -c1-200; echo "mapslow537a rc=$b"; [ $b = 0 ] && touch $L/mapslow537a.ok; exit $b

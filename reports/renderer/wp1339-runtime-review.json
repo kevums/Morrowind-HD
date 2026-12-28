@@ -1,0 +1,731 @@
+{
+  "work_package": "WP-1339",
+  "scope": "Reuse each uniform string query throughout its inherited StateSet lookup",
+  "previous_goal_turn_classification": "progress: WP1338 committed native phase evidence identifies the lookup stages",
+  "source_sha256": {
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "22cf38b5a13fcd8c497aab534cd46a76688179c5fcc399894d1c3bdc79b4e0f5",
+    "tests/renderer/test_uniform_query_wp1339.cpp": "19aa10f570da850815dc63db716f91e5cb04a8c7864055e8a67a5dd6209ef19e",
+    "scripts/check-uniform-query-wp1339.sh": "dd9e9a95e596153f38bb39355417f65b3c2365f037be8a721c8a20588e060fea",
+    "tools/build_uniform_query_wp1339.py": "888181e350853f7cf1d528beba17349e792ec382bb20d6486f2f265155979b70",
+    "tools/audit_uniform_query_wp1339.py": "5026bf22b4764988ef0c300c22b329e9836823e500a0cf7d7dfd9b678fd4a332",
+    "tools/assess_uniform_query_wp1339.py": "51380ef64ddd53f4d2a93c7d6bcb62f372c4b12fd2888f03b2db4c395f7bc17b",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1339-uniform-query-source-v1.json": "53fd7d6b89e7b4539b32b038cd50489d61e302a6c82666af4b1d24324b8cef9b",
+    "reports/renderer/wp1339-uniform-query-host-check.json": "efa0fc360e32e635d5de0ca4e7732d9192282f0c26cf87f56fe278b490becf91",
+    "reports/renderer/wp1339-native-candidate-verification.json": "9cc1aa8d23d719f2d02bd54667b3ca630f4032eb8f2748de7dac69236a0d0eff",
+    "reports/renderer/wp1339-uniform-query-routing.json": "c3c4afc3958cb5bba3ac85eddde942204a893c8d1894a730c4755ec00cca1df6",
+    "reports/renderer/wp1339-uniform-query-assessment.json": "96a94904e23d3e59e2a87cbe20d17d0cd3b286322f56d06881eb863d643c8e8c",
+    "reports/renderer/wp1339-memory-timeline-comparison.json": "e51ffe08d4d8c9bc4d025c0e8bb34ac5e178cf3c271f6aa869161d759c3cf172",
+    "reports/renderer/wp1339-native-build-v1.log": "2cfd9c323501cb9830d99eaf08927dea7850dbe8c4f90f2b72c5014c12bee38f",
+    "reports/renderer/wp1339-finalize-v1.log": "cef08361c3e323582dbc96a04267016d87948bd05621fe2b03c4e20e667abfa6",
+    "reports/renderer/wp1339-native-audit-v1.log": "9957ffcef0490eb07b44eaffb1fe0f414276e47155c2046514457fe3f4b77a77",
+    "artifacts/diagnostics/wp1339-uniform-query-nativepack-v1/candidate-identity.json": "0b9eec6b109db4a8cf815f68cd31ca9681e306e345721a2a273142623b89357a",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/wp1310-runner-result.json": "169416dd54384a7dd222791b1336fa73d13c013320566fa17d9033a3c933e060",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/result.json": "6d9b34db4a2c3af695b16504a9be10a2c29535dff9bc0d837f0e678a7c1a8a06",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/post-run-payload-audit.json": "f04d0aae1874e45dee05f8a8a877c64c49a5e14f2ad51f3c6de65315eeebde5b",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/TTY.log": "baf4369c1f19c741e55253441ab6d1579b1a95135b70ab446cdfc65cc0426e83"
+  },
+  "captures_sha256": {
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/openmw_ps3_wp1324_later_1.ppm": "f81006e6831deb24e59b33ec48f5ae2d99e1d58449c8449a1f2da64cb0ce9811",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/openmw_ps3_wp1324_later_2.ppm": "e17787c3ca89f28da9152a8b66e72c554bc390d5c9f1d7012056c4c567ac574a",
+    "reports/runtime/wp1339-uniform-query-rpcs3-0001/openmw_ps3_wp1324_later_3.ppm": "325407f3e8a0a41f745d23a70232c0e3a728309c5a2d2eed2eb14a67d44150f3",
+    "artifacts/diagnostics/wp1339-uniform-query-review-v1/later-1.png": "abe69b52554ac42a65985d2d5e1bd8f96912f2d74c9ac830233f8fceeb04681d",
+    "artifacts/diagnostics/wp1339-uniform-query-review-v1/later-2.png": "81b0df804e6daeb5e9fcc986811dfa426867052d3e1ac00dc9513172ca712e75",
+    "artifacts/diagnostics/wp1339-uniform-query-review-v1/later-3.png": "66614589aa56b592b69c934da72b8653d6a2b252e6af8b3160d08e6051b15712"
+  },
+  "host_semantics_combinations": 4096,
+  "host_allocation_rows": [
+    {
+      "depth": 1,
+      "found": 1,
+      "before": 1,
+      "after": 1,
+      "prepared": 0
+    },
+    {
+      "depth": 1,
+      "found": 0,
+      "before": 1,
+      "after": 1,
+      "prepared": 0
+    },
+    {
+      "depth": 8,
+      "found": 1,
+      "before": 8,
+      "after": 1,
+      "prepared": 0
+    },
+    {
+      "depth": 8,
+      "found": 0,
+      "before": 8,
+      "after": 1,
+      "prepared": 0
+    },
+    {
+      "depth": 32,
+      "found": 1,
+      "before": 32,
+      "after": 1,
+      "prepared": 0
+    },
+    {
+      "depth": 32,
+      "found": 0,
+      "before": 32,
+      "after": 1,
+      "prepared": 0
+    }
+  ],
+  "host_evidence_files": 53,
+  "host_allocation_work_reduced": true,
+  "uniform_value_cache_added": false,
+  "timing_assessment_passed": true,
+  "leaf_phase_accounting_passed": true,
+  "measured_frames": 256,
+  "frame_span": [
+    188,
+    443
+  ],
+  "capture_frames": [
+    195,
+    235,
+    299,
+    395
+  ],
+  "ordinary_frames": 252,
+  "per_entry_comparison": {
+    "entry": {
+      "before_entries": 50594,
+      "after_entries": 47657,
+      "before_us_per_entry": 0.9113531248764676,
+      "after_us_per_entry": 0.9306712550097572,
+      "ratio": 1.0211971952539343
+    },
+    "state_enter": {
+      "before_entries": 50594,
+      "after_entries": 47657,
+      "before_us_per_entry": 18.868521959125587,
+      "after_us_per_entry": 20.002790775751727,
+      "ratio": 1.060114343830602
+    },
+    "route": {
+      "before_entries": 50594,
+      "after_entries": 47657,
+      "before_us_per_entry": 12.49818160256157,
+      "after_us_per_entry": 12.836959942925489,
+      "ratio": 1.0271062104182007
+    },
+    "geometry": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 6.668725914743157,
+      "after_us_per_entry": 7.013838202721232,
+      "ratio": 1.0517508580184864
+    },
+    "bindings": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 234.81999125978308,
+      "after_us_per_entry": 98.13116759835461,
+      "ratio": 0.4178995454002525
+    },
+    "raster": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 6.85973938262286,
+      "after_us_per_entry": 6.704060753085118,
+      "ratio": 0.977305460039472
+    },
+    "lighting": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 162.89944777720393,
+      "after_us_per_entry": 93.52112646345323,
+      "ratio": 0.5741033977681815
+    },
+    "view": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 61.980076278256725,
+      "after_us_per_entry": 23.87674295960342,
+      "ratio": 0.3852325520286531
+    },
+    "indices": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 11.66916292558897,
+      "after_us_per_entry": 11.165805294800126,
+      "ratio": 0.9568642897525198
+    },
+    "draw_prepare": {
+      "before_entries": 100684,
+      "after_entries": 94810,
+      "before_us_per_entry": 12.119343689166104,
+      "after_us_per_entry": 12.034669338677356,
+      "ratio": 0.9930132891136306
+    },
+    "sink_emit": {
+      "before_entries": 50342,
+      "after_entries": 47405,
+      "before_us_per_entry": 112.96132454014541,
+      "after_us_per_entry": 116.20647611011496,
+      "ratio": 1.0287279879479128
+    },
+    "state_exit": {
+      "before_entries": 50594,
+      "after_entries": 47657,
+      "before_us_per_entry": 13.891350753053722,
+      "after_us_per_entry": 14.014163711521917,
+      "ratio": 1.0088409659111945
+    }
+  },
+  "detailed_phase_comparison": {
+    "geometry_ensure": {
+      "before_median_us": 1738.0,
+      "after_median_us": 1287.0,
+      "before_share": 0.011228826974187296,
+      "after_share": 0.014427994154429595,
+      "median_ratio": 0.740506329113924
+    },
+    "texture_ensure": {
+      "before_median_us": 386.0,
+      "after_median_us": 372.0,
+      "before_share": 0.002860825433922816,
+      "after_share": 0.00578507633588595,
+      "median_ratio": 0.9637305699481865
+    },
+    "hand_targets": {
+      "before_median_us": 28.0,
+      "after_median_us": 28.0,
+      "before_share": 0.00015588397170871848,
+      "after_share": 0.0002308168295415595,
+      "median_ratio": 1.0
+    },
+    "ui_submit": {
+      "before_median_us": 4053.0,
+      "after_median_us": 4171.5,
+      "before_share": 0.02611322739367252,
+      "after_share": 0.04039103817638318,
+      "median_ratio": 1.029237601776462
+    },
+    "flip_wait": {
+      "before_median_us": 810.0,
+      "after_median_us": 810.0,
+      "before_share": 0.005074478109821965,
+      "after_share": 0.006827248223370797,
+      "median_ratio": 1.0
+    },
+    "idle_wait": {
+      "before_median_us": 0.0,
+      "after_median_us": 0.0,
+      "before_share": 0.0,
+      "after_share": 0.0,
+      "median_ratio": null
+    },
+    "cadence": {
+      "before_median_us": 3.0,
+      "after_median_us": 3.0,
+      "before_share": 2.155969159947508e-05,
+      "after_share": 3.143007623806425e-05,
+      "median_ratio": 1.0
+    },
+    "shader_route": {
+      "before_median_us": 2720.5,
+      "after_median_us": 2477.0,
+      "before_share": 0.016723898137405,
+      "after_share": 0.02324045781119678,
+      "median_ratio": 0.9104943944127918
+    },
+    "resource_other": {
+      "before_median_us": 16510.0,
+      "after_median_us": 15767.5,
+      "before_share": 0.09991508394336357,
+      "after_share": 0.1439804729527243,
+      "median_ratio": 0.9550272562083586
+    },
+    "frame_begin_other": {
+      "before_median_us": 119.0,
+      "after_median_us": 141.0,
+      "before_share": 0.0008373421307698677,
+      "after_share": 0.002007322430840236,
+      "median_ratio": 1.184873949579832
+    },
+    "frame_present_other": {
+      "before_median_us": 509.0,
+      "after_median_us": 450.0,
+      "before_share": 0.003321529541457114,
+      "after_share": 0.004282400859474858,
+      "median_ratio": 0.8840864440078585
+    },
+    "viewer_unattributed": {
+      "before_median_us": 22085.5,
+      "after_median_us": 21864.5,
+      "before_share": 0.14089351575204073,
+      "after_share": 0.20018285241432074,
+      "median_ratio": 0.989993434606416
+    },
+    "entry": {
+      "before_median_us": 179.5,
+      "after_median_us": 171.0,
+      "before_share": 0.001100881306711181,
+      "after_share": 0.0015663125521200717,
+      "median_ratio": 0.9526462395543176
+    },
+    "state_enter": {
+      "before_median_us": 3723.5,
+      "after_median_us": 3772.0,
+      "before_share": 0.022792485747921698,
+      "after_share": 0.03366454277043621,
+      "median_ratio": 1.0130253793473882
+    },
+    "route": {
+      "before_median_us": 2485.5,
+      "after_median_us": 2369.5,
+      "before_share": 0.015097347140831534,
+      "after_share": 0.02160450468565933,
+      "median_ratio": 0.9533293099979884
+    },
+    "geometry": {
+      "before_median_us": 1305.5,
+      "after_median_us": 1294.0,
+      "before_share": 0.008015454025139509,
+      "after_share": 0.011741817391539575,
+      "median_ratio": 0.9911911145155113
+    },
+    "bindings": {
+      "before_median_us": 46814.5,
+      "after_median_us": 18029.5,
+      "before_share": 0.28224114593843586,
+      "after_share": 0.16428070010388876,
+      "median_ratio": 0.38512640314432495
+    },
+    "raster": {
+      "before_median_us": 1355.0,
+      "after_median_us": 1250.0,
+      "before_share": 0.008245042058827827,
+      "after_share": 0.011223221133611514,
+      "median_ratio": 0.922509225092251
+    },
+    "lighting": {
+      "before_median_us": 32583.5,
+      "after_median_us": 17257.5,
+      "before_share": 0.1957964761292909,
+      "after_share": 0.1565630625409783,
+      "median_ratio": 0.5296392345819203
+    },
+    "view": {
+      "before_median_us": 12273.0,
+      "after_median_us": 4378.0,
+      "before_share": 0.07449675668701411,
+      "after_share": 0.03997188809226006,
+      "median_ratio": 0.3567179988592846
+    },
+    "indices": {
+      "before_median_us": 2285.5,
+      "after_median_us": 2026.5,
+      "before_share": 0.014025713477763052,
+      "after_share": 0.018692596408933684,
+      "median_ratio": 0.886676875957121
+    },
+    "draw_prepare": {
+      "before_median_us": 4773.5,
+      "after_median_us": 4431.0,
+      "before_share": 0.02913361364593342,
+      "after_share": 0.04029431123389323,
+      "median_ratio": 0.9282497119513984
+    },
+    "state_exit": {
+      "before_median_us": 2767.5,
+      "after_median_us": 2613.5,
+      "before_share": 0.016780244618218688,
+      "after_share": 0.023585729558814255,
+      "median_ratio": 0.9443541102077687
+    },
+    "sink_wrapper": {
+      "before_median_us": 723.5,
+      "after_median_us": 667.0,
+      "before_share": 0.005044872331767315,
+      "after_share": 0.007106446181503534,
+      "median_ratio": 0.921907394609537
+    },
+    "world_outside_leaves": {
+      "before_median_us": 3173.0,
+      "after_median_us": 3087.5,
+      "before_share": 0.020083795812195843,
+      "after_share": 0.02831775708195544,
+      "median_ratio": 0.9730538922155688
+    }
+  },
+  "ordinary_detailed_render_summary": {
+    "geometry_ensure": {
+      "total_us": 408555,
+      "share": 0.014427994154429595,
+      "median_us": 1287.0,
+      "min_us": 621,
+      "max_us": 11981
+    },
+    "texture_ensure": {
+      "total_us": 163815,
+      "share": 0.00578507633588595,
+      "median_us": 372.0,
+      "min_us": 240,
+      "max_us": 35510
+    },
+    "hand_targets": {
+      "total_us": 6536,
+      "share": 0.0002308168295415595,
+      "median_us": 28.0,
+      "min_us": 5,
+      "max_us": 100
+    },
+    "ui_submit": {
+      "total_us": 1143746,
+      "share": 0.04039103817638318,
+      "median_us": 4171.5,
+      "min_us": 3078,
+      "max_us": 26794
+    },
+    "flip_wait": {
+      "total_us": 193326,
+      "share": 0.006827248223370797,
+      "median_us": 810.0,
+      "min_us": 406,
+      "max_us": 1791
+    },
+    "idle_wait": {
+      "total_us": 0,
+      "share": 0.0,
+      "median_us": 0.0,
+      "min_us": 0,
+      "max_us": 0
+    },
+    "cadence": {
+      "total_us": 890,
+      "share": 3.143007623806425e-05,
+      "median_us": 3.0,
+      "min_us": 2,
+      "max_us": 10
+    },
+    "shader_route": {
+      "total_us": 658096,
+      "share": 0.02324045781119678,
+      "median_us": 2477.0,
+      "min_us": 1757,
+      "max_us": 10222
+    },
+    "resource_other": {
+      "total_us": 4077070,
+      "share": 0.1439804729527243,
+      "median_us": 15767.5,
+      "min_us": 11233,
+      "max_us": 29549
+    },
+    "frame_begin_other": {
+      "total_us": 56841,
+      "share": 0.002007322430840236,
+      "median_us": 141.0,
+      "min_us": 60,
+      "max_us": 4689
+    },
+    "frame_present_other": {
+      "total_us": 121264,
+      "share": 0.004282400859474858,
+      "median_us": 450.0,
+      "min_us": 366,
+      "max_us": 1065
+    },
+    "viewer_unattributed": {
+      "total_us": 5668543,
+      "share": 0.20018285241432074,
+      "median_us": 21864.5,
+      "min_us": 13906,
+      "max_us": 37019
+    },
+    "entry": {
+      "total_us": 44353,
+      "share": 0.0015663125521200717,
+      "median_us": 171.0,
+      "min_us": 109,
+      "max_us": 437
+    },
+    "state_enter": {
+      "total_us": 953273,
+      "share": 0.03366454277043621,
+      "median_us": 3772.0,
+      "min_us": 2601,
+      "max_us": 8142
+    },
+    "route": {
+      "total_us": 611771,
+      "share": 0.02160450468565933,
+      "median_us": 2369.5,
+      "min_us": 1647,
+      "max_us": 3664
+    },
+    "geometry": {
+      "total_us": 332491,
+      "share": 0.011741817391539575,
+      "median_us": 1294.0,
+      "min_us": 848,
+      "max_us": 2420
+    },
+    "bindings": {
+      "total_us": 4651908,
+      "share": 0.16428070010388876,
+      "median_us": 18029.5,
+      "min_us": 11909,
+      "max_us": 27967
+    },
+    "raster": {
+      "total_us": 317806,
+      "share": 0.011223221133611514,
+      "median_us": 1250.0,
+      "min_us": 871,
+      "max_us": 1891
+    },
+    "lighting": {
+      "total_us": 4433369,
+      "share": 0.1565630625409783,
+      "median_us": 17257.5,
+      "min_us": 11319,
+      "max_us": 27467
+    },
+    "view": {
+      "total_us": 1131877,
+      "share": 0.03997188809226006,
+      "median_us": 4378.0,
+      "min_us": 2957,
+      "max_us": 7131
+    },
+    "indices": {
+      "total_us": 529315,
+      "share": 0.018692596408933684,
+      "median_us": 2026.5,
+      "min_us": 1462,
+      "max_us": 3979
+    },
+    "draw_prepare": {
+      "total_us": 1141007,
+      "share": 0.04029431123389323,
+      "median_us": 4431.0,
+      "min_us": 3090,
+      "max_us": 6955
+    },
+    "state_exit": {
+      "total_us": 667873,
+      "share": 0.023585729558814255,
+      "median_us": 2613.5,
+      "min_us": 1786,
+      "max_us": 4226
+    },
+    "sink_wrapper": {
+      "total_us": 201232,
+      "share": 0.007106446181503534,
+      "median_us": 667.0,
+      "min_us": 453,
+      "max_us": 4668
+    },
+    "world_outside_leaves": {
+      "total_us": 801869,
+      "share": 0.02831775708195544,
+      "median_us": 3087.5,
+      "min_us": 1555,
+      "max_us": 6589
+    }
+  },
+  "observed_native_phase_reduction": {
+    "bindings": 0.5821004545997475,
+    "lighting": 0.42589660223181847,
+    "view": 0.614767447971347
+  },
+  "rendering_median_before_us": 164778.0,
+  "rendering_median_us": 109901.0,
+  "rendering_share_of_ordinary_engine_wall_time": 0.6571675660180478,
+  "limiter_median_us": 2.0,
+  "sampled_resource_totals": {
+    "geometry_uploads": 549,
+    "geometry_invalidations": 415,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3671876,
+    "texture_uploads": 76,
+    "texture_evictions": 0,
+    "texture_staging_bytes": 2670400
+  },
+  "index_validation_totals": {
+    "requests": 3599,
+    "hits": 3350,
+    "scans": 249,
+    "requested_indices": 2680368,
+    "scanned_indices": 88491,
+    "rejected": 0,
+    "replacements": 155
+  },
+  "index_scan_reduction": 0.9669855034831039,
+  "validation_cache_bytes": 12408,
+  "early_ranges": {
+    "leaves": [
+      151,
+      228
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      227
+    ],
+    "source_triangles": [
+      44663,
+      49930
+    ],
+    "callback_us": [
+      63725,
+      129625
+    ]
+  },
+  "late_scene_joins": [
+    {
+      "scene_sample": 1,
+      "frame": 235,
+      "engine_sample": 48,
+      "rendering_us": 371477,
+      "scene_callback_us": 75055
+    },
+    {
+      "scene_sample": 2,
+      "frame": 299,
+      "engine_sample": 112,
+      "rendering_us": 420665,
+      "scene_callback_us": 88519
+    },
+    {
+      "scene_sample": 3,
+      "frame": 395,
+      "engine_sample": 208,
+      "rendering_us": 391987,
+      "scene_callback_us": 90867
+    }
+  ],
+  "final_residency": {
+    "log_line": 2525,
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "72",
+    "dormant": "1777",
+    "memory_blocked": "1",
+    "before_activation_available": "7380992",
+    "after_result": "0",
+    "after_available": "7380992",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.897",
+    "player_y": "-70951.336"
+  },
+  "timed_resident_ranges": {
+    "wp1338-leaf-phases": [
+      24,
+      72
+    ],
+    "wp1339-uniform-query": [
+      24,
+      72
+    ]
+  },
+  "residents_at_timing_end": {
+    "wp1338-leaf-phases": 72,
+    "wp1339-uniform-query": 72
+  },
+  "later_wp1338_reclamation": {
+    "retired": 1,
+    "native_geometry_cleared": 271,
+    "native_textures_cleared": 255,
+    "unrefs_flushed": 1,
+    "allocator_trim_result": 1,
+    "after_timing_window": true
+  },
+  "late_memory_difference_cause_proven": false,
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered; one visible actor, buildings, terrain, chimney smoke and HUD.",
+    "second": "Drawn dagger and blue-gray hand; one visible actor, buildings, terrain, smoke and HUD.",
+    "third": "Drawn dagger and hand; two visible actors, buildings, terrain, smoke and HUD.",
+    "full_visual_parity": false
+  },
+  "scene_and_hand_routing_passed": true,
+  "nonempty_hand_records": 32,
+  "matching_color_and_depth_leaves": 7,
+  "opaque_snapshots": 40,
+  "native_consumers_rebuilt": 1,
+  "native_consumers_retained": 31,
+  "native_files_audited": 2065,
+  "native_source_restored": 40,
+  "native_imports": 585,
+  "native_build_session": 6059,
+  "native_build_exit_code": 0,
+  "finalize_audit_session": 62731,
+  "finalize_audit_exit_code": 0,
+  "elapsed_seconds": 328.394,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "shared_runner_pid": 2200,
+  "shared_runner_session": 34378,
+  "shared_runner_terminal_exit": 0,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_release_notification_sent": true,
+  "performance_optimization": true,
+  "causal_whole_frame_speedup_established": false,
+  "physical_ps3_evidence": false,
+  "native_allocation_counts_measured": false,
+  "hardware_package_promoted": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "frame_rate_targets_proven": false,
+  "limits": [
+    "CPU wall time includes synchronous waits, diagnostic work and OS scheduling.",
+    "Engine timing output is outside its own total and inside the outer loop engine bucket.",
+    "Loop timing output is outside the loop total; neither total is displayed FPS.",
+    "Rendering includes all viewer traversals, native drawing and waits within that call.",
+    "The simulation interval may be capped at 200 ms; it is not measured frame duration.",
+    "RPCS3 uses the static interpreter; no physical PS3 timings or speedup are established.",
+    "Renderer counters are inclusive; summing nested raw categories double-counts time.",
+    "The mono partition subtracts source-nested work; nonnegative arithmetic is required before interpreting it.",
+    "Viewer unattributed time includes work outside the named scopes and is not a pure cull-time measurement.",
+    "The native swap hook begins the next native frame before engine rendering returns; frame_begin includes that work.",
+    "Per-scope clocks and atomic accounting add diagnostic overhead; they do not add GPU waits.",
+    "Leaf phases are mutually exclusive CPU wall intervals including per-mark clock overhead.",
+    "Sink emission includes census and nested shader/resource work; detailed partitions subtract that work.",
+    "World time outside leaves includes bin traversal, callback setup/finish and diagnostic reporting.",
+    "Cache counters compare actual scanned indices to indices requested by the same candidate draw calls.",
+    "Before/after wall times have different actor activity and loading and do not establish whole-frame speedup.",
+    "Per-entry means normalize phase visit counts but do not equate material mix, stack depth or host scheduling."
+  ],
+  "next_work": "Investigate nearby memory-floor reclamation. Both runs end the measured window with 72 residents and 8036352 available bytes; WP1338 later retires an object, clears 271 geometry and 255 texture records, flushes unrefs and trims the allocator, then activates more objects. WP1339 has no later retirement/reclamation event and ends at 72 with 7380992 available bytes. Inspect resource ownership and reclamation triggers before changing them; preserve active geometry, textures, animation and GPU retirement safety. The lookup optimization is validated independently by host allocations and targeted native stage reductions. Keep distant land behind nearby completeness/performance.",
+  "production_reclamation_source": {
+    "path": "artifacts/diagnostics/wp1330-engine-source-v1/production/apps/openmw/mwworld/scene.cpp",
+    "sha256": "56eca6d8f0ff2b9460145c29685eecfd4f3db8f2805563ef2cc8861f21f26207",
+    "guard_line": 1034,
+    "guard": "retired != 0",
+    "actions": [
+      "clearNativeWorldResourceCache",
+      "flushUnrefQueueAndWait",
+      "resourceSystem.clearCache",
+      "malloc_trim(0)"
+    ],
+    "memory_blocked_without_retirement_does_not_run_this_branch": true
+  }
+}

@@ -1,0 +1,150 @@
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+index ee56abc..24326fe 100644
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -9,6 +9,14 @@
+ #include <map>
+ #include <sstream>
+ #include <stdexcept>
++#include <string_view>
++
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
+ 
+ #include "controller.hpp"
+ #include "data.hpp"
+@@ -23,6 +31,39 @@
+ 
+ namespace Nif
+ {
++    namespace
++    {
++#if defined(__PSL1GHT__)
++        struct Ps3NifParseMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3NifParseMemory(Ps3NifParseMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        void reportPs3NifParseMemory(
++            bool active, const char* stage, std::size_t index, std::uint32_t count, const char* type)
++        {
++            if (!active)
++                return;
++            Ps3NifParseMemoryInfo info {};
++            const s32 result = queryPs3NifParseMemory(&info);
++            std::printf(
++                "OPENMW_PS3_NIF_PARSE_MEMORY schema=1 stage=%s index=%u count=%u type=%s "
++                "result=%d total=%u available=%u used=%u\n",
++                stage, static_cast<unsigned>(index), static_cast<unsigned>(count), type,
++                static_cast<int>(result), info.total, info.available,
++                result == 0 && info.total >= info.available ? info.total - info.available : 0);
++        }
++#else
++        void reportPs3NifParseMemory(bool, const char*, std::size_t, std::uint32_t, const char*) {}
++#endif
++    }
+ 
+     Reader::Reader(NIFFile& file, const ToUTF8::StatelessUtf8Encoder* encoder)
+         : mVersion(file.mVersion)
+@@ -538,14 +579,18 @@ namespace Nif
+ 
+     void Reader::parse(Files::IStreamPtr&& stream)
+     {
++        const bool ps3Trace = mFilename.find("xbase_anim") != std::string_view::npos;
++        reportPs3NifParseMemory(ps3Trace, "parse_begin", 0, 0, "-");
+         const bool writeDebug = sWriteNifDebugLog;
+         if (writeDebug)
+             Log(Debug::Verbose) << "NIF Debug: Reading file: '" << mFilename << "'";
+ 
+         const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+         mHash.append(reinterpret_cast<const char*>(fileHash.data()), fileHash.size() * sizeof(std::uint64_t));
++        reportPs3NifParseMemory(ps3Trace, "hash_ready", 0, 0, "-");
+ 
+         NIFStream nif(*this, std::move(stream), mEncoder);
++        reportPs3NifParseMemory(ps3Trace, "nif_stream_ready", 0, 0, "-");
+ 
+         // Check the header string
+         std::string head = nif.getVersionString();
+@@ -557,6 +602,7 @@ namespace Nif
+             [&](const std::string& verString) { return head.starts_with(verString); });
+         if (!supportedHeader)
+             throw Nif::Exception("Invalid NIF header: " + head, mFilename);
++        reportPs3NifParseMemory(ps3Trace, "header_ready", 0, 0, "-");
+ 
+         // Get BCD version
+         nif.read(mVersion);
+@@ -601,8 +647,11 @@ namespace Nif
+             nif.read(mUserVersion);
+ 
+         const std::uint32_t recordsCount = nif.get<std::uint32_t>();
++        reportPs3NifParseMemory(ps3Trace, "record_count_ready", 0, recordsCount, "-");
+ 
++        reportPs3NifParseMemory(ps3Trace, "records_reserve_before", 0, recordsCount, "-");
+         mRecords.reserve(recordsCount);
++        reportPs3NifParseMemory(ps3Trace, "records_reserve_ready", 0, recordsCount, "-");
+ 
+         // Bethesda stream header
+         {
+@@ -674,6 +723,7 @@ namespace Nif
+ 
+         for (std::size_t i = 0; i < recordsCount; i++)
+         {
++            reportPs3NifParseMemory(ps3Trace, "record_begin", i, recordsCount, "-");
+             std::unique_ptr<Record> r;
+ 
+             std::string rec = hasRecTypeListings ? recTypes.at(recTypeIndices[i]) : nif.get<std::string>();
+@@ -683,6 +733,7 @@ namespace Nif
+                 error << "Record type is blank (index " << i << ")";
+                 throw Nif::Exception(error.str(), mFilename);
+             }
++            reportPs3NifParseMemory(ps3Trace, "record_type_ready", i, recordsCount, rec.c_str());
+ 
+             // Record separator. Some Havok records in Oblivion do not have it.
+             if (hasRecordSeparators && !rec.starts_with("bhk") && nif.get<int32_t>())
+@@ -694,6 +745,7 @@ namespace Nif
+                 throw Nif::Exception("Unknown record type " + rec, mFilename);
+ 
+             r = entry->second();
++            reportPs3NifParseMemory(ps3Trace, "record_alloc_ready", i, recordsCount, rec.c_str());
+ 
+             if (writeDebug)
+                 Log(Debug::Verbose) << "NIF Debug: Reading record of type " << rec << ", index " << i;
+@@ -702,9 +754,13 @@ namespace Nif
+             assert(r->mRecordType != RC_MISSING);
+             r->mRecordName = std::move(rec);
+             r->mRecordIndex = static_cast<unsigned>(i);
++            reportPs3NifParseMemory(
++                ps3Trace, "record_read_before", i, recordsCount, r->mRecordName.c_str());
+             r->read(&nif);
++            reportPs3NifParseMemory(ps3Trace, "record_read_ready", i, recordsCount, r->mRecordName.c_str());
+             mRecords.push_back(std::move(r));
+         }
++        reportPs3NifParseMemory(ps3Trace, "records_ready", recordsCount, recordsCount, "-");
+ 
+         // Determine which records are roots
+         const std::uint32_t rootsCount = nif.get<uint32_t>();
+@@ -734,9 +790,13 @@ namespace Nif
+             Log(Debug::Warning) << "NIFFile Warning: " << doesNotPointWarnings - maxDoesNotPointWarnings
+                                 << " more roots did not point to a record. File: " << mFilename;
+ 
++        reportPs3NifParseMemory(ps3Trace, "roots_ready", rootsCount, recordsCount, "-");
+         // Once parsing is done, do post-processing.
++        reportPs3NifParseMemory(ps3Trace, "post_before", 0, recordsCount, "-");
+         for (const auto& record : mRecords)
+             record->post(*this);
++        reportPs3NifParseMemory(ps3Trace, "post_ready", 0, recordsCount, "-");
++        reportPs3NifParseMemory(ps3Trace, "parse_complete", 0, recordsCount, "-");
+     }
+ 
+     void Reader::setUseSkinning(bool skinning)

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-995",
+  "date": "2026-08-25",
+  "title": "Force sky child render-bin inheritance at the supported shipwreck camera",
+  "status": "accepted_negative_rpcs3_sky_bin_override_zero_leaves",
+  "source_checkpoint": "537e2a2+WP995",
+  "verification": "reports/runtime/wp995-sky-bin-rpcs3-0001/sky-bin-verification.json",
+  "verification_sha256": "7955427c1c4df40c1545dd103a8560ceec8efe9db6bcbaf563de1d3adeb49425",
+  "decision": "docs/adr/0174-reject-sky-child-render-bin-override-as-zero-leaf-cause.md",
+  "objective": "Determine whether child sky material render-bin selection prevents the native PS3 sky bin from receiving leaves after supported shipwreck placement.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to exterior grid (16,4)",
+    "supported_placement_baseline": "WP-994",
+    "sentinel": "wp995-sky-bin-override.enabled",
+    "release_default": false,
+    "owner_content_changed": false,
+    "camera_changed": false,
+    "collision_changed_from_wp994": false,
+    "production_rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp995-ps3-sky-bin-override-census.patch",
+    "source": "apps/openmw/mwrender/sky.cpp",
+    "native_sky_bin": -1,
+    "native_sky_render_bin": "OpenMWPS3WorldBin",
+    "diagnostic_render_bin_mode": "OVERRIDE_RENDERBIN_DETAILS",
+    "release_render_bin_mode": "USE_RENDERBIN_DETAILS",
+    "existing_environment_census_reused": true,
+    "sky_asset_or_material_changed": false,
+    "blend_or_depth_changed": false,
+    "cull_or_node_mask_changed": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp995-sky-bin-override-nativepack-v1",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "f318749ec913af76752f44ce7797a12502148a466fa47bd5fe7e7d904be92d98",
+    "eboot_bytes": 18715968,
+    "eboot_sha256": "b532a8a5bf99c5c201035a29cf520186540c72a4f8a33e6286f279ab0d50b65e",
+    "import_count_total": 640,
+    "all_import_counts_nonzero": true,
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp995-owned-goty-sky-bin-rpcs3-v1",
+    "stage_files": 381,
+    "payload_manifest_sha256": "f30ea460e831f5efa259d525f9b0a5a664363d273f8747ffb9c17ea5615f0aa6",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "enabled_diagnostic_sentinels": [
+      "wp967-environment-census.enabled",
+      "wp967-route-sky.enabled",
+      "wp967-route-terrain.enabled",
+      "wp995-sky-bin-override.enabled"
+    ],
+    "prior_causal_diagnostics_enabled": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp995-sky-bin-rpcs3-0001",
+    "elapsed_seconds": 363.905,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 11,
+    "readback_world_region_nonblack_pixels": 683526,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "tty_sha256": "286fec0f9070015db95a43489f6533abb59b259193043150207a75c2b5bd43ab",
+    "frame_sha256": "2cff9c740785dc8dc4929282d287ebf35280f66a31fa058de56ffb8021e1b959",
+    "formal_verifier_passed": true,
+    "formal_checks": "10/10",
+    "physical_ps3_evidence": false
+  },
+  "runtime_observation": {
+    "native_sky_route_requested": true,
+    "override_enabled": true,
+    "render_bin_mode": 2,
+    "sky": {
+      "leaves": 0,
+      "rejected": 0,
+      "emitted": 0,
+      "resource_visited": 0,
+      "submitted": 0,
+      "last_rejection": 0
+    },
+    "terrain_base": {"leaves": 16, "rejected": 0, "emitted": 16, "submitted": 16},
+    "terrain_blend": {"leaves": 33, "rejected": 0, "emitted": 33, "submitted": 33}
+  },
+  "finding": {
+    "classification": "override_renderbin_details_does_not_reach_sky_leaves",
+    "child_render_bin_replacement_supported_as_zero_leaf_cause": false,
+    "sky_bridge_blend_or_depth_rejection_observed": false,
+    "sky_subtree_created_enabled_populated_proved": false,
+    "camera_cull_mask_includes_sky_proved": false,
+    "diagnostic_override_adopted": false,
+    "correct_sky_rendering_claimed": false,
+    "correct_exterior_rendering_claimed": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-996",
+    "objective": "Trace sky creation, enablement, subtree population/node masks, and camera cull masks across the ordinary interior-to-exterior route.",
+    "behavior_change": false,
+    "first_gate": "distinguish an uncreated, disabled, empty, or cull-excluded sky subtree before changing material/blend lowering",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp995_hardware_package_created": false,
+    "wp995_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

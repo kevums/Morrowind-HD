@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1192-SHARED-WATER-FRAMES",
+  "decision": "promoted_as_cpu_texture_wrapper_sharing_cleanup",
+  "implementation": {
+    "surface_frames": 32,
+    "world_local_texture_objects_shared": true,
+    "world_local_states_separate": true,
+    "world_local_controllers_separate": true,
+    "desktop_behavior_changed": false,
+    "water_geometry_changed": false,
+    "water_images_changed": false
+  },
+  "native_resource_interpretation": {
+    "cache_key": "osg::Image identity",
+    "world_local_images_were_already_deduplicated": true,
+    "duplicate_rsx_image_savings_claimed": false,
+    "correction": "Sharing the Texture2D wrappers reduces duplicate CPU-side wrapper objects and lifetime bookkeeping; it does not by itself reduce native RSX image residency because the native sink already caches by shared osg::Image identity."
+  },
+  "current_rpcs3": {
+    "evidence": "reports/runtime/wp1192-shared-water-frames-rpcs3-0003",
+    "direct_owner_save_read": true,
+    "native_world_active": true,
+    "shared_frame_marker": true,
+    "shared_frame_count": 32,
+    "compact_water_grid": true,
+    "balanced_distant_object_quality": true,
+    "fatal_or_enomem_lines": 0,
+    "exterior_transition_observed": false,
+    "passed": true
+  },
+  "exterior_continuity": {
+    "evidence": "reports/runtime/wp1191-distant-object-quality-rpcs3-0007",
+    "cell": [16, 4],
+    "reason": "WP1192 changes Texture2D ownership only; water geometry, images, alpha states, controllers, and distant-object policy are unchanged"
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1192-v2.06-shared-water-frames-save-safe/openmw-ps3-wp1192-v2.06-shared-water-frames-save-safe-update.gnpdrm.pkg",
+    "sha256": "a2c5c126bfdf98ae3743456507065ed12442d005adef5d9edde2c529014b438a",
+    "bytes": 26476352,
+    "title_id": "OMWP00010",
+    "version": "02.06",
+    "files": 395,
+    "directories": 63,
+    "items": 458,
+    "existing_save_files_preserved": true,
+    "bethesda_game_data_included": false,
+    "physical_ps3_result": "pending"
+  },
+  "broad_water_rendering_complete": false,
+  "physical_ps3_confirmation_pending": true
+}

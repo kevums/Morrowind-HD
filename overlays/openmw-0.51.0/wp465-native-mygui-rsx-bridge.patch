@@ -1,0 +1,190 @@
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -680,6 +680,17 @@ endif()
+ target_link_libraries(components ${BULLET_LIBRARIES})
+ target_link_libraries(components ${OPENMW_PS3_ENGINE_RUNTIME_LIBRARIES})
+ 
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    target_sources(components PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgMyGuiBridge.cpp"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgResourceLowering.cpp")
++    target_include_directories(components PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg"
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer")
++    message(STATUS "Native MyGUI/RSX bridge wired; WP-465 validation active")
++endif()
++
+ if (USE_QT)
+     add_library(components_qt STATIC ${COMPONENT_QT_FILES})
+     target_link_libraries(components_qt components Qt::Widgets Qt::Core)
+diff --git a/components/myguiplatform/myguirendermanager.cpp b/components/myguiplatform/myguirendermanager.cpp
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -4,8 +4,14 @@
+ 
+ #include <osg/Drawable>
++#include <osg/State>
+ #include <osg/TexMat>
+ #include <osg/Texture2D>
++#include <osg/Viewport>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgMyGuiBridge.hpp>
++#endif
++
+ #include <osgViewer/Viewer>
+ 
+ #include <osgGA/GUIEventHandler>
+@@ -87,6 +92,27 @@ namespace MyGUIPlatform
+         // of the next frame.
+         void drawImplementation(osg::RenderInfo& renderInfo) const override
+         {
++#if defined(__PSL1GHT__)
++            osg::State* state = renderInfo.getState();
++            MYGUI_PLATFORM_ASSERT(state != nullptr, "Native UI draw has no OSG state");
++            const osg::Viewport* viewport = state->getCurrentViewport();
++            MYGUI_PLATFORM_ASSERT(viewport != nullptr, "Native UI draw has no viewport");
++
++            mReadFrom = (mReadFrom + 1) % sNumBuffers;
++            const std::vector<Batch>& vec = mBatchVector[mReadFrom];
++            for (const Batch& batch : vec)
++            {
++                MYGUI_PLATFORM_ASSERT(batch.mArray.valid(), "Native UI batch has no vertex array");
++                const auto* vertices = reinterpret_cast<const MyGUI::Vertex*>(
++                    batch.mArray->getDataPointer());
++                const bool submitted = mNativeUiBridge.submit(vertices,
++                    batch.mVertexCount, batch.mArray.get(), batch.mTexture.get(),
++                    batch.mStateSet.get(), viewport);
++                MYGUI_PLATFORM_ASSERT(submitted,
++                    "Native UI packet rejected with status "
++                        << static_cast<unsigned int>(mNativeUiBridge.lastStatus()));
++            }
++#else
+             osg::State* state = renderInfo.getState();
+ 
+             state->pushStateSet(mStateSet);
+@@ -160,3 +186,4 @@ namespace MyGUIPlatform
+             state->dirtyAllVertexArrays();
+             state->disableAllVertexArrays();
++#endif
+         }
+@@ -240,5 +267,8 @@ namespace MyGUIPlatform
+ 
+         osg::ref_ptr<osg::Texture2D> mDummyTexture;
++#if defined(__PSL1GHT__)
++        mutable OpenMWPS3::OSG::OsgMyGuiBridge mNativeUiBridge;
++#endif
+     };
+ 
+     class OSGVertexBuffer : public MyGUI::IVertexBuffer
+diff --git a/components/widgets/imagebutton.cpp b/components/widgets/imagebutton.cpp
+--- a/components/widgets/imagebutton.cpp
++++ b/components/widgets/imagebutton.cpp
+@@ -8,6 +8,17 @@
+ 
+ namespace Gui
+ {
++    namespace
++    {
++        int roundToInt(float value)
++        {
++#if defined(__PSL1GHT__)
++            return static_cast<int>(__builtin_roundf(value));
++#else
++            return static_cast<int>(std::round(value));
++#endif
++        }
++    }
+ 
+     bool ImageButton::sDefaultNeedKeyFocus = true;
+ 
+@@ -96,11 +107,11 @@ namespace Gui
+             if (texture && getHeight() != 0)
+                 scale = static_cast<float>(texture->getHeight()) / getHeight();
+ 
+-            const int width = static_cast<int>(std::round(mTextureRect.width * scale));
+-            const int height = static_cast<int>(std::round(mTextureRect.height * scale));
++            const int width = roundToInt(mTextureRect.width * scale);
++            const int height = roundToInt(mTextureRect.height * scale);
+             setImageTile(MyGUI::IntSize(width, height));
+-            MyGUI::IntCoord scaledSize(static_cast<int>(std::round(mTextureRect.left * scale)),
+-                static_cast<int>(std::round(mTextureRect.top * scale)), width, height);
++            MyGUI::IntCoord scaledSize(roundToInt(mTextureRect.left * scale),
++                roundToInt(mTextureRect.top * scale), width, height);
+             setImageCoord(scaledSize);
+         }
+ 
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -400,7 +400,7 @@ if(WIN32)
+         windowscrashmonitor
+         windowscrashshm
+     )
+-elseif(NOT ANDROID)
++elseif(NOT ANDROID AND NOT OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     add_component_dir (crashcatcher
+         crashcatcher
+     )
+diff --git a/components/crashcatcher/crashcatcher.hpp b/components/crashcatcher/crashcatcher.hpp
+--- a/components/crashcatcher/crashcatcher.hpp
++++ b/components/crashcatcher/crashcatcher.hpp
+@@ -3,7 +3,8 @@
+ 
+ #include <filesystem>
+ 
+-#if (defined(__APPLE__) || (defined(__linux) && !defined(ANDROID)) || (defined(__unix) && !defined(ANDROID))           \
+-    || defined(__posix))
++#if !defined(__PSL1GHT__)                                                                                             \
++    && ((defined(__APPLE__) || (defined(__linux) && !defined(ANDROID)) || (defined(__unix) && !defined(ANDROID))      \
++        || defined(__posix)))
+ void crashCatcherInstall(int argc, char** argv, const std::filesystem::path& crashLogPath);
+ #else
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -304,6 +304,8 @@ if (OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/bullet-memory/include")
+     set(_openmw_ps3_lua_cxx_limits_header
+         "${OPENMW_PS3_OVERLAY_ROOT}/overlays/lua-5.4.8/lua-ps3-cxx-limits.hpp")
++    set(_openmw_ps3_newlib_cxx_math_header
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/newlib-cxx-math.hpp")
+     foreach(_required_dir IN ITEMS
+         "${_openmw_ps3_gthread_include_dir}"
+         "${_openmw_ps3_bullet_memory_include_dir}"
+@@ -321,6 +323,7 @@ if (OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         "${_openmw_ps3_gthread_include_dir}/bits/gthr-default.h"
+         "${_openmw_ps3_bullet_memory_include_dir}/memory.h"
+         "${_openmw_ps3_lua_cxx_limits_header}"
++        "${_openmw_ps3_newlib_cxx_math_header}"
+         "${OPENMW_PS3_GTHREAD_LIBRARY}"
+         "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}")
+         if(NOT EXISTS "${_required_file}")
+@@ -343,7 +346,8 @@ if (OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         "${OPENMW_PS3_ICU_I18N_INCLUDE_DIR}"
+         "${OPENMW_PS3_KHRONOS_INCLUDE_DIR}")
+     add_compile_options(
+-        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_lua_cxx_limits_header}>")
++        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_lua_cxx_limits_header}>"
++        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_newlib_cxx_math_header}>")
+     set(OPENMW_PS3_ENGINE_RUNTIME_LIBRARIES
+         "${OPENMW_PS3_GTHREAD_LIBRARY}"
+         "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}"
+diff --git a/components/detournavigator/makenavmesh.cpp b/components/detournavigator/makenavmesh.cpp
+--- a/components/detournavigator/makenavmesh.cpp
++++ b/components/detournavigator/makenavmesh.cpp
+@@ -137,7 +137,12 @@ namespace DetourNavigator
+             result.mWalkableClimb = static_cast<int>(std::floor(getMaxClimb(settings) / settings.mCellHeight));
+             result.mWalkableRadius = getWalkableRadius(settings, agentBounds);
+             result.mMaxEdgeLen
++#if defined(__PSL1GHT__)
++                = static_cast<int>(
++                    __builtin_roundf(static_cast<float>(settings.mMaxEdgeLen) / settings.mCellSize));
++#else
+                 = static_cast<int>(std::round(static_cast<float>(settings.mMaxEdgeLen) / settings.mCellSize));
++#endif
+             result.mSampleDist
+                 = settings.mDetailSampleDist < 0.9f ? 0 : settings.mCellSize * settings.mDetailSampleDist;
+             result.mSampleMaxError = settings.mCellHeight * settings.mDetailSampleMaxError;

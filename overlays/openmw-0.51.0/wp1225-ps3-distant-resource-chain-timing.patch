@@ -1,0 +1,318 @@
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -20,1 +20,1 @@
+ namespace Nif
+ {
++    struct ReaderTiming
++    {
++        std::uint64_t mHashUs = 0;
++        std::uint64_t mBodyUs = 0;
++        std::uint32_t mRecordCount = 0;
++    };
++
+ 
+     struct NIFFile
+@@ -135,1 +144,1 @@
+-        void parse(Files::IStreamPtr&& stream);
++        void parse(Files::IStreamPtr&& stream, ReaderTiming* timing = nullptr);
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -6,1 +6,1 @@
+ #include <algorithm>
+ #include <array>
++#include <chrono>
+ #include <limits>
+@@ -580,1 +581,1 @@
+-    void Reader::parse(Files::IStreamPtr&& stream)
++    void Reader::parse(Files::IStreamPtr&& stream, ReaderTiming* timing)
+     {
++#if defined(__PSL1GHT__)
++        using Ps3ReaderClock = std::chrono::steady_clock;
++        const Ps3ReaderClock::time_point ps3ReaderStart
++            = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#else
++        static_cast<void>(timing);
++#endif
+         const bool ps3Trace = mFilename.find("xbase_anim") != std::string_view::npos;
+@@ -588,1 +597,1 @@
+         const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+         mHash.append(reinterpret_cast<const char*>(fileHash.data()), fileHash.size() * sizeof(std::uint64_t));
++#if defined(__PSL1GHT__)
++        const Ps3ReaderClock::time_point ps3AfterHash
++            = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+         reportPs3NifParseMemory(ps3Trace, "hash_ready", 0, 0, "-");
+@@ -649,1 +662,1 @@
+         const std::uint32_t recordsCount = nif.get<std::uint32_t>();
++#if defined(__PSL1GHT__)
++        if (timing != nullptr)
++            timing->mRecordCount = recordsCount;
++#endif
+         reportPs3NifParseMemory(ps3Trace, "record_count_ready", 0, recordsCount, "-");
+@@ -798,1 +815,1 @@
+         reportPs3NifParseMemory(ps3Trace, "post_ready", 0, recordsCount, "-");
+         reportPs3NifParseMemory(ps3Trace, "parse_complete", 0, recordsCount, "-");
++#if defined(__PSL1GHT__)
++        if (timing != nullptr)
++        {
++            const Ps3ReaderClock::time_point ps3ReaderEnd = Ps3ReaderClock::now();
++            timing->mHashUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterHash - ps3ReaderStart).count());
++            timing->mBodyUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(ps3ReaderEnd - ps3AfterHash).count());
++        }
++#endif
+     }
+diff --git a/components/resource/niffilemanager.hpp b/components/resource/niffilemanager.hpp
+--- a/components/resource/niffilemanager.hpp
++++ b/components/resource/niffilemanager.hpp
+@@ -13,1 +13,1 @@
+ namespace Resource
+ {
++    struct NifFileLoadTiming
++    {
++        bool mCacheHit = false;
++        std::uint64_t mCacheLookupUs = 0;
++        std::uint64_t mVfsOpenUs = 0;
++        std::uint64_t mCacheInsertUs = 0;
++        Nif::ReaderTiming mReader;
++    };
++
+ 
+     /// @brief Handles caching of NIFFiles.
+@@ -29,1 +39,1 @@
+-        Nif::NIFFilePtr get(VFS::Path::NormalizedView name, bool* cacheHit = nullptr);
++        Nif::NIFFilePtr get(VFS::Path::NormalizedView name, NifFileLoadTiming* timing = nullptr);
+diff --git a/components/resource/niffilemanager.cpp b/components/resource/niffilemanager.cpp
+--- a/components/resource/niffilemanager.cpp
++++ b/components/resource/niffilemanager.cpp
+@@ -1,1 +1,1 @@
+ #include "niffilemanager.hpp"
+ 
++#include <chrono>
+ #include <iostream>
+@@ -43,1 +44,1 @@
+-    Nif::NIFFilePtr NifFileManager::get(VFS::Path::NormalizedView name, bool* cacheHit)
++    Nif::NIFFilePtr NifFileManager::get(VFS::Path::NormalizedView name, NifFileLoadTiming* timing)
+     {
++#if defined(__PSL1GHT__)
++        using Ps3NifManagerClock = std::chrono::steady_clock;
++        if (timing != nullptr)
++            *timing = {};
++        const Ps3NifManagerClock::time_point ps3ManagerStart
++            = timing != nullptr ? Ps3NifManagerClock::now() : Ps3NifManagerClock::time_point{};
++#else
++        static_cast<void>(timing);
++#endif
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(name);
++#if defined(__PSL1GHT__)
++        const Ps3NifManagerClock::time_point ps3AfterLookup
++            = timing != nullptr ? Ps3NifManagerClock::now() : Ps3NifManagerClock::time_point{};
++#endif
+         if (obj != nullptr)
+         {
+-            if (cacheHit != nullptr)
+-                *cacheHit = true;
++#if defined(__PSL1GHT__)
++            if (timing != nullptr)
++            {
++                timing->mCacheHit = true;
++                timing->mCacheLookupUs = static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterLookup - ps3ManagerStart).count());
++            }
++#endif
+             return static_cast<NifFileHolder*>(obj.get())->mNifFile;
+         }
+ 
+-        if (cacheHit != nullptr)
+-            *cacheHit = false;
+-
+         auto file = std::make_shared<Nif::NIFFile>(name);
+         Nif::Reader reader(*file, mEncoder);
+-        reader.parse(mVFS->get(name));
++#if defined(__PSL1GHT__)
++        const Ps3NifManagerClock::time_point ps3BeforeVfs
++            = timing != nullptr ? Ps3NifManagerClock::now() : Ps3NifManagerClock::time_point{};
++        Files::IStreamPtr stream = mVFS->get(name);
++        const Ps3NifManagerClock::time_point ps3AfterVfs
++            = timing != nullptr ? Ps3NifManagerClock::now() : Ps3NifManagerClock::time_point{};
++        reader.parse(std::move(stream), timing != nullptr ? &timing->mReader : nullptr);
++        const Ps3NifManagerClock::time_point ps3AfterParse
++            = timing != nullptr ? Ps3NifManagerClock::now() : Ps3NifManagerClock::time_point{};
++#else
++        reader.parse(mVFS->get(name));
++#endif
+         obj = new NifFileHolder(file);
+         mCache->addEntryToObjectCache(name.value(), obj);
++#if defined(__PSL1GHT__)
++        if (timing != nullptr)
++        {
++            const Ps3NifManagerClock::time_point ps3AfterInsert = Ps3NifManagerClock::now();
++            timing->mCacheLookupUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterLookup - ps3ManagerStart).count());
++            timing->mVfsOpenUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterVfs - ps3BeforeVfs).count());
++            timing->mCacheInsertUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterInsert - ps3AfterParse).count());
++        }
++#endif
+         return file;
+     }
+diff --git a/components/resource/imagemanager.hpp b/components/resource/imagemanager.hpp
+--- a/components/resource/imagemanager.hpp
++++ b/components/resource/imagemanager.hpp
+@@ -30,1 +30,1 @@
+-        osg::ref_ptr<osg::Image> getImage(VFS::Path::NormalizedView path, bool disableFlip = false);
++        osg::ref_ptr<osg::Image> getImage(
++            VFS::Path::NormalizedView path, bool disableFlip = false, bool* cacheHit = nullptr);
+diff --git a/components/resource/imagemanager.cpp b/components/resource/imagemanager.cpp
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -85,1 +85,1 @@
+-    osg::ref_ptr<osg::Image> ImageManager::getImage(VFS::Path::NormalizedView path, bool disableFlip)
++    osg::ref_ptr<osg::Image> ImageManager::getImage(
++        VFS::Path::NormalizedView path, bool disableFlip, bool* cacheHit)
+     {
++        if (cacheHit != nullptr)
++            *cacheHit = false;
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(path);
+         if (obj)
++        {
++            if (cacheHit != nullptr)
++                *cacheHit = true;
+             return osg::ref_ptr<osg::Image>(static_cast<osg::Image*>(obj.get()));
++        }
+         else
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -24,1 +24,1 @@
+ namespace NifOsg
+ {
++    struct LoadTiming
++    {
++        std::uint64_t mImageUs = 0;
++        std::uint32_t mImageRequests = 0;
++        std::uint32_t mImageHits = 0;
++        std::uint32_t mImageMisses = 0;
++    };
++
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+@@ -34,1 +42,1 @@
+         static osg::ref_ptr<osg::Node> load(
+-            Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager);
++            Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager,
++            LoadTiming* timing = nullptr);
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1,1 +1,1 @@
+ #include "nifloader.hpp"
+ 
++#include <chrono>
+ #include <mutex>
+@@ -291,1 +292,1 @@
+         Resource::BgsmFileManager* mMaterialManager{ nullptr };
+         Resource::ImageManager* mImageManager{ nullptr };
++        LoadTiming* mPs3Timing{ nullptr };
+@@ -1066,1 +1068,1 @@
+         osg::ref_ptr<osg::Image> getTextureImage(VFS::Path::NormalizedView path) const
+         {
+             if (!mImageManager)
+                 return nullptr;
+ 
+-            return mImageManager->getImage(Misc::ResourceHelpers::correctTexturePath(path, *mImageManager->getVFS()));
++            const VFS::Path::Normalized corrected
++                = Misc::ResourceHelpers::correctTexturePath(path, *mImageManager->getVFS());
++#if defined(__PSL1GHT__)
++            using Ps3ImageClock = std::chrono::steady_clock;
++            const Ps3ImageClock::time_point ps3ImageStart
++                = mPs3Timing != nullptr ? Ps3ImageClock::now() : Ps3ImageClock::time_point{};
++            bool cacheHit = false;
++            osg::ref_ptr<osg::Image> image
++                = mImageManager->getImage(corrected, false, mPs3Timing != nullptr ? &cacheHit : nullptr);
++            if (mPs3Timing != nullptr)
++            {
++                const Ps3ImageClock::time_point ps3ImageEnd = Ps3ImageClock::now();
++                mPs3Timing->mImageUs += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(ps3ImageEnd - ps3ImageStart).count());
++                ++mPs3Timing->mImageRequests;
++                if (cacheHit)
++                    ++mPs3Timing->mImageHits;
++                else
++                    ++mPs3Timing->mImageMisses;
++            }
++            return image;
++#else
++            return mImageManager->getImage(corrected);
++#endif
+         }
+@@ -2926,1 +2956,1 @@
+     osg::ref_ptr<osg::Node> Loader::load(
+-        Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager)
++        Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager,
++        LoadTiming* timing)
+     {
+         LoaderImpl impl(file.getFilename(), file.getVersion(), file.getUserVersion(), file.getBethVersion());
+         impl.mMaterialManager = materialManager;
+         impl.mImageManager = imageManager;
++        impl.mPs3Timing = timing;
+         return impl.load(file);
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -816,1 +816,1 @@
+-            bool ps3NifCacheHit = false;
++            Resource::NifFileLoadTiming ps3NifTiming;
+             Nif::NIFFilePtr nifFile = nifFileManager->get(
+-                normalizedFilename, ps3DistantSample != 0 ? &ps3NifCacheHit : nullptr);
++                normalizedFilename, ps3DistantSample != 0 ? &ps3NifTiming : nullptr);
+             const Ps3NifLoadClock::time_point ps3AfterNifGet
+                 = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
+             const Nif::FileView nifView(*nifFile);
+-            osg::ref_ptr<osg::Node> loaded = NifOsg::Loader::load(nifView, imageManager, materialMgr);
++            NifOsg::LoadTiming ps3OsgTiming;
++            osg::ref_ptr<osg::Node> loaded = NifOsg::Loader::load(
++                nifView, imageManager, materialMgr, ps3DistantSample != 0 ? &ps3OsgTiming : nullptr);
+             const Ps3NifLoadClock::time_point ps3AfterNifConvert
+@@ -839,1 +841,1 @@
+-                    ps3NifCacheHit ? 1 : 0, static_cast<unsigned int>(nifView.numRoots()),
++                    ps3NifTiming.mCacheHit ? 1 : 0, static_cast<unsigned int>(nifView.numRoots()),
+                     nifView.getUseSkinning() ? 1 : 0);
++                std::uint64_t ps3PathHash = UINT64_C(14695981039346656037);
++                for (const unsigned char value : normalizedFilename.value())
++                {
++                    ps3PathHash ^= value;
++                    ps3PathHash *= UINT64_C(1099511628211);
++                }
++                const std::uint64_t ps3NifTotalUs = ps3NifElapsedUs(ps3NifStart, ps3AfterNifGet);
++                const std::uint64_t ps3NifAccountedUs = ps3NifTiming.mCacheLookupUs + ps3NifTiming.mVfsOpenUs
++                    + ps3NifTiming.mReader.mHashUs + ps3NifTiming.mReader.mBodyUs + ps3NifTiming.mCacheInsertUs;
++                const std::uint64_t ps3NifResidualUs
++                    = ps3NifTotalUs > ps3NifAccountedUs ? ps3NifTotalUs - ps3NifAccountedUs : 0;
++                const std::uint64_t ps3OsgTotalUs = ps3NifElapsedUs(ps3AfterNifGet, ps3AfterNifConvert);
++                const std::uint64_t ps3OsgGraphUs
++                    = ps3OsgTotalUs > ps3OsgTiming.mImageUs ? ps3OsgTotalUs - ps3OsgTiming.mImageUs : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1225_DISTANT_RESOURCE_CHAIN schema=1 sample=%u "
++                    "path_fnv1a64=%016llx path_bytes=%u nif_total_us=%llu "
++                    "nif_cache_lookup_us=%llu nif_vfs_open_us=%llu nif_hash_us=%llu "
++                    "nif_parse_body_us=%llu nif_cache_insert_us=%llu nif_residual_us=%llu records=%u "
++                    "osg_convert_us=%llu image_requests=%u image_hits=%u image_misses=%u "
++                    "image_us=%llu osg_graph_us=%llu\n",
++                    ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
++                    static_cast<unsigned int>(normalizedFilename.value().size()),
++                    static_cast<unsigned long long>(ps3NifTotalUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mCacheLookupUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mVfsOpenUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mHashUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mBodyUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mCacheInsertUs),
++                    static_cast<unsigned long long>(ps3NifResidualUs), ps3NifTiming.mReader.mRecordCount,
++                    static_cast<unsigned long long>(ps3OsgTotalUs), ps3OsgTiming.mImageRequests,
++                    ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
++                    static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
++                    static_cast<unsigned long long>(ps3OsgGraphUs));
+             }

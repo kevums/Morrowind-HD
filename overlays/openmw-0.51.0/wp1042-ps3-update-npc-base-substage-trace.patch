@@ -1,0 +1,156 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -10,6 +10,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <exception>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -83,20 +84,90 @@
+     }
+ #endif
+ 
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+-    bool sPs3NpcRebuildTelemetryActive = false;
+-
+-    void reportPs3NpcRebuildMemory(const char* stage)
+-    {
+-        if (!sPs3NpcRebuildTelemetryActive)
++#if defined(__PSL1GHT__)
++    bool sPs3Wp1042UpdateNpcBaseTraceActive = false;
++    const char* sPs3Wp1042UpdateNpcBaseCurrentStage = "none";
++
++    bool ps3Wp1042UpdateNpcBaseTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp1042-update-npc-base-substage-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3Wp1042UpdateNpcBase(
++        const char* event, const char* stage, const char* exception)
++    {
++        if (!sPs3Wp1042UpdateNpcBaseTraceActive)
+             return;
+ 
+         Ps3NpcMemoryInfo info {};
+         const s32 result = queryPs3NpcMemory(&info);
+         std::printf(
+-            "OPENMW_PS3_NPC_REBUILD_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
+-            stage, static_cast<int>(result), info.total, info.available,
+-            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++            "OPENMW_PS3_WP1042_UPDATE_NPC_BASE_SUBSTAGE schema=1 ref=player "
++            "event=%s substage=%s memory_result=%d total=%u available=%u "
++            "exception=%s\n",
++            event, stage, static_cast<int>(result), info.total, info.available,
++            exception);
++        std::fflush(stdout);
++    }
++
++    void reportPs3Wp1042UpdateNpcBaseCheckpoint(const char* stage)
++    {
++        sPs3Wp1042UpdateNpcBaseCurrentStage = stage;
++        reportPs3Wp1042UpdateNpcBase("checkpoint", stage, "none");
++    }
++
++    void reportPs3Wp1042UpdateNpcBaseException(const char* exception)
++    {
++        reportPs3Wp1042UpdateNpcBase(
++            "exception", sPs3Wp1042UpdateNpcBaseCurrentStage, exception);
++    }
++
++    class Ps3Wp1042UpdateNpcBaseTraceScope
++    {
++    public:
++        Ps3Wp1042UpdateNpcBaseTraceScope()
++        {
++            sPs3Wp1042UpdateNpcBaseTraceActive = true;
++        }
++        ~Ps3Wp1042UpdateNpcBaseTraceScope()
++        {
++            sPs3Wp1042UpdateNpcBaseTraceActive = false;
++        }
++
++        Ps3Wp1042UpdateNpcBaseTraceScope(
++            const Ps3Wp1042UpdateNpcBaseTraceScope&) = delete;
++        Ps3Wp1042UpdateNpcBaseTraceScope& operator=(
++            const Ps3Wp1042UpdateNpcBaseTraceScope&) = delete;
++    };
++#else
++    bool ps3Wp1042UpdateNpcBaseTraceEnabled() { return false; }
++    void reportPs3Wp1042UpdateNpcBaseCheckpoint(const char*) {}
++    void reportPs3Wp1042UpdateNpcBaseException(const char*) {}
++#endif
++
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
++    bool sPs3NpcRebuildTelemetryActive = false;
++
++    void reportPs3NpcRebuildMemory(const char* stage)
++    {
++        if (sPs3NpcRebuildTelemetryActive)
++        {
++            Ps3NpcMemoryInfo info {};
++            const s32 result = queryPs3NpcMemory(&info);
++            std::printf(
++                "OPENMW_PS3_NPC_REBUILD_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
++                stage, static_cast<int>(result), info.total, info.available,
++                result == 0 && info.total >= info.available ? info.total - info.available : 0);
++        }
++        reportPs3Wp1042UpdateNpcBaseCheckpoint(stage);
+     }
+ 
+     class Ps3NpcRebuildTelemetryScope
+@@ -111,7 +182,10 @@
+ #else
+     bool sPs3NpcRebuildTelemetryActive = false;
+ 
+-    void reportPs3NpcRebuildMemory(const char*) {}
++    void reportPs3NpcRebuildMemory(const char* stage)
++    {
++        reportPs3Wp1042UpdateNpcBaseCheckpoint(stage);
++    }
+ 
+     class Ps3NpcRebuildTelemetryScope
+     {
+@@ -402,7 +476,31 @@
+ #if defined(__PSL1GHT__)
+         Ps3ConstructionTrace::before(mPtr, "update_npc_base");
+ #endif
+-        updateNpcBase();
++#if defined(__PSL1GHT__)
++        if (ps3Wp1042UpdateNpcBaseTraceEnabled()
++            && Ps3ConstructionTrace::isTarget(mPtr))
++        {
++            Ps3Wp1042UpdateNpcBaseTraceScope traceScope;
++            try
++            {
++                updateNpcBase();
++            }
++            catch (const std::exception& error)
++            {
++                reportPs3Wp1042UpdateNpcBaseException(error.what());
++                throw;
++            }
++            catch (...)
++            {
++                reportPs3Wp1042UpdateNpcBaseException("unknown");
++                throw;
++            }
++        }
++        else
++#endif
++        {
++            updateNpcBase();
++        }
+ #if defined(__PSL1GHT__)
+         Ps3ConstructionTrace::complete(mPtr, "npc_animation");
+ #endif

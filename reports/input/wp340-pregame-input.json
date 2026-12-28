@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-340",
+  "status": "portable_pregame_controller_complete_frontend_savedata_adapter_pending",
+  "selection_policy": {
+    "first_boot_default": "dualshock3",
+    "profile_order": ["dualshock3", "move_navigation", "dual_move"],
+    "persisted_explicit_choice_honored": true,
+    "corrupt_or_unknown_record_fallback": "dualshock3_editing",
+    "automatic_gameplay_profile_fallback": false,
+    "commit_immutable": true
+  },
+  "visible_fields": {
+    "dualshock3": ["profile", "start"],
+    "move_navigation": ["profile", "single_tracked_hand", "look_mode", "device_status", "start"],
+    "dual_move": ["profile", "dominant_attack_hand", "look_mode", "device_status", "start"]
+  },
+  "readiness": {
+    "shared_with_input_router": true,
+    "invalid_frame_fails_closed": true,
+    "dualshock3_requires": ["dualshock3"],
+    "move_navigation_requires": ["playstation_eye", "primary_move", "primary_move_calibration", "navigation_controller"],
+    "dual_move_requires": ["playstation_eye", "primary_move", "secondary_move", "primary_move_calibration", "secondary_move_calibration"]
+  },
+  "tracking_preview": {
+    "profile_change_requests_restart": true,
+    "hand_assignment_change_requests_restart": true,
+    "look_mode_change_requests_restart": false,
+    "connected_uncalibrated_slots_exposed": true
+  },
+  "persistence": {
+    "magic": "OMPI",
+    "schema": 1,
+    "record_bytes": 16,
+    "byte_order": "little_endian_explicit",
+    "crc32": true,
+    "binding_tables_persisted": false,
+    "tuning_defaults_persisted": false,
+    "transactional_ps3_savedata_adapter": false
+  },
+  "move_behavioral_acceptance": {
+    "reference": "tumble_black_box_behavior_only",
+    "full_xyz_depth_preserved_tested": true,
+    "inverted_quaternion_preserved_tested": true,
+    "code_or_assets_reused": false,
+    "physical_comparison_complete": false,
+    "checklist": "docs/move-tracking-behavioral-acceptance.md"
+  },
+  "verification": {
+    "release_ctest": "13/13",
+    "asan_ubsan_ctest": "13/13",
+    "ps3_gcc": "13.2.0",
+    "ps3_warnings_as_errors": true,
+    "general_ppu_probe_compile_and_link": true,
+    "native_move_probe_compile_and_link": true,
+    "general_ppu_linked_section_bytes": 1653779,
+    "native_move_linked_section_bytes": 562299,
+    "reproducible_script": "scripts/test-input-wp320.sh"
+  },
+  "evidence_boundary": {
+    "portable_menu_controller": true,
+    "shared_readiness_gate": true,
+    "persistent_record_codec": true,
+    "ps3_compile_and_link": true,
+    "rendered_openmw_pregame_page": false,
+    "ps3_savedata_binding": false,
+    "live_pregame_hardware_pump": false,
+    "physical_calibration_flow": false,
+    "openmw_boot_handoff": false,
+    "dual_move_plus_framepacked_30fps": false
+  },
+  "provenance": {
+    "implementation": "original",
+    "local_quake_move_code_reused": false,
+    "tumble_code_or_assets_reused": false
+  }
+}

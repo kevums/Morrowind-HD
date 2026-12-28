@@ -1,0 +1,114 @@
+{
+  "work_package": "WP-1333",
+  "scope": "Closed nearby resource counters and shared emulator ownership",
+  "source_sha256": {
+    "platform/ps3/osg/OsgNearbyRenderCensus.hpp": "1982e769945560978e13bd4df78d6fd4e3e16016044a1ef94dc62853ebb339bd",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e",
+    "tools/build_resource_census_wp1333.py": "b00080fb4dfc95bf1a88b6c6ec97376641998b41f880192f6b16ba87125d734b",
+    "tools/audit_resource_census_wp1333.py": "12086929866600e996362f6af910bca34ef84965ea028342a7177af98f09af32",
+    "tools/assess_resource_census_wp1333.py": "a945407754c53ac2ec1e9d815c3d21ff6e2c12c10df52bcec05e97ebab5bcac4"
+  },
+  "report_sha256": {
+    "reports\\renderer\\wp1333-native-candidate-verification.json": "0db5f73e402b6427c115f4f04c05c03007af11b5192becf83fe5b213e45b6cff",
+    "reports\\renderer\\wp1333-resource-census-source-v1.json": "dba49b3949306662478f01f806fbe0efacc6d1a54159859119ee41249bdcdbf9",
+    "reports\\renderer\\wp1333-resource-routing.json": "b71454ee7eb88c9f42f6f080e3dc3199b1978ec7b33c43b122927c7904f31677",
+    "reports\\renderer\\wp1333-resource-assessment.json": "e9d8b6fc2a2468e1681203ed17dfe9b2a4fdb78692326ea00ce8705904a52988",
+    "reports\\renderer\\wp1333-shared-lock-check.json": "a4a9281c5f9eeae675417b9e10baf0d7489f4e6794526b1721f2719f3ecffa80"
+  },
+  "captures_sha256": {
+    "reports\\runtime\\wp1333-resource-census-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "c2a25cabcd9a5bbd5276e6691d069fe35899d4eaa0336668ab0e14051f1e2e2a",
+    "reports\\runtime\\wp1333-resource-census-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "ee4e0d5107df0037f04c4f4ba66259a0b591f62c53f0d190111e2b6ded03f2e6",
+    "reports\\runtime\\wp1333-resource-census-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "1eb06419df4d06c073104a10dfa375d50bf3c58567a75485c1857f21e4427f33"
+  },
+  "sampled_resource_totals": {
+    "geometry_uploads": 556,
+    "geometry_evictions": 0,
+    "texture_uploads": 838,
+    "texture_evictions": 838,
+    "texture_image_changes": 0,
+    "texture_staging_bytes": 19487800,
+    "vertex_staging_bytes": 3722472,
+    "texture_fallback_attempts": 0,
+    "texture_fallbacks": 0
+  },
+  "texture_residents_range": [
+    127,
+    127
+  ],
+  "resident_texture_bytes_range": [
+    1859764,
+    3055920
+  ],
+  "early_ranges": {
+    "leaves": [
+      151,
+      229
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      228
+    ],
+    "source_triangles": [
+      44663,
+      50014
+    ],
+    "callback_us": [
+      98038,
+      222668
+    ]
+  },
+  "late_submissions": [
+    190,
+    180,
+    180
+  ],
+  "final_residency": {
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "103",
+    "dormant": "1746",
+    "memory_blocked": "1",
+    "before_activation_available": "7774208",
+    "after_result": "0",
+    "after_available": "7774208",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.900",
+    "player_y": "-70951.305"
+  },
+  "resource_census_passed": true,
+  "scene_and_hands_passed": true,
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered with two visible actors, buildings, terrain, chimney smoke and HUD.",
+    "second_third": "Drawn dagger and blue-gray hand, moving actor, buildings, terrain, smoke and HUD retained.",
+    "full_visual_parity": false
+  },
+  "native_source_restored": 40,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_handoff_sent": true,
+  "mag_has_next_slot": true,
+  "performance_gain_claimed": false,
+  "hardware_package_promoted": false,
+  "physical_ps3_evidence": false,
+  "frame_rate_targets_proven": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "next_work": "Evaluate more world texture slots within unchanged byte budgets and UI reservation; compare identical resource/scene gates after MAG releases its emulator slot."
+}

@@ -1,0 +1,334 @@
+{
+  "work_package": "WP-1427",
+  "derivations": [
+    {
+      "source": "tools/compile_ground_query_trace_wp1426.py",
+      "source_sha256": "9862ae0f51e4e0b8061008e4f328d1eed186a4cda13c96199e98ef2dca6c526b",
+      "target": "tools/compile_bullet_sweep_trace_wp1427.py",
+      "target_sha256": "66b5139a83afe960becd81a1874f4fed3287906890bf1edc1b7691d800306c9d",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 6
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 2
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 1
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-host-v1",
+          "new": "bullet-sweep-host-v2",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-native-objects-v1",
+          "new": "bullet-sweep-native-objects-v2",
+          "count": 1
+        },
+        {
+          "old": "BASE_SHA, AUDIT, AUDIT_SHA, OUT as SOURCE, digest",
+          "new": "BASE_SHA, AUDIT, OUT as SOURCE, BULLET, HEADER, digest\nAUDIT_SHA=digest(AUDIT)",
+          "count": 1
+        },
+        {
+          "old": "'actual_retained_writer', 'original_operations_retained', 'desktop_macro_calls_erased'",
+          "new": "'real_bullet_comparison', 'original_operations_retained', 'collision_results_identical'",
+          "count": 1
+        },
+        {
+          "old": "    recorded = recorded_dependencies(ENGINE)",
+          "new": "    recorded = recorded_dependencies(ENGINE)",
+          "count": 1
+        },
+        {
+          "old": "target=row['target']; obj=ENGINE/target; data=recorded[target]",
+          "new": "target=row['target']; build=Path(row['build']); obj=build/target; data=recorded_dependencies(build)[target]",
+          "count": 1
+        },
+        {
+          "old": "build=str(ENGINE),target=target,archive=str(ENGINE/'apps/openmw/libopenmw-lib.a')",
+          "new": "build=str(build),target=target,archive=row['archive']",
+          "count": 1
+        },
+        {
+          "old": "compile_command=rule(ENGINE,target)",
+          "new": "compile_command=rule(build,target)",
+          "count": 1
+        },
+        {
+          "old": "for build in (ENGINE, RSX):",
+          "new": "for build in (ENGINE, RSX, BULLET/'build-ppu'):",
+          "count": 1
+        },
+        {
+          "old": "len(selected) == 3 and len(units) == 54",
+          "new": "len(selected) == 7 and len(units) == 60",
+          "count": 1
+        },
+        {
+          "old": "str(ENGINE/row['target'])",
+          "new": "str(Path(row['build'])/row['target'])",
+          "count": 1
+        },
+        {
+          "old": "                        command = isolated_compile(previous['compile_command'], obj)",
+          "new": "                        command = isolated_compile(previous['compile_command'], obj)\n                        if role == 'candidate' and unit['build']==str(BULLET/'build-ppu'):\n                            command[1:1]=['-I'+str(ROOT),'-D_GLIBCXX11_USE_C99_STDIO=1']",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=3 retained=51",
+          "new": "rebuilt=7 retained=53",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_ground_query_trace_wp1426.py",
+      "source_sha256": "c206126d35bd231e69b732091f4defb61790bccb22233b3db3f3565fd68f7a0e",
+      "target": "tools/audit_bullet_sweep_trace_wp1427.py",
+      "target_sha256": "c5e116c85f768f5b73a36248ae6653d7ce4a982194d00bfcf794f40a7eff09be",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 6
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 3
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 1
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-host-v1",
+          "new": "bullet-sweep-host-v2",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-native-objects-v1",
+          "new": "bullet-sweep-native-objects-v2",
+          "count": 1
+        },
+        {
+          "old": "len(targets)==3 and len(after)==54",
+          "new": "len(targets)==7 and len(after)==60",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_objects=3,retained_objects=51",
+          "new": "rebuilt_objects=7,retained_objects=53",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=3 retained=51",
+          "new": "rebuilt=7 retained=53",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/build_ground_query_trace_wp1426.py",
+      "source_sha256": "116ed1cafa33bf49faeac75195484a37378bcd67bc010da698a3ce96c23c553c",
+      "target": "tools/build_bullet_sweep_trace_wp1427.py",
+      "target_sha256": "bbead384b3a4f665c7c74da5a2d01bbaa20c8f10baf34e677949b795b2322e33",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 9
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 4
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 1
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "bullet-sweep-native-objects-v1",
+          "new": "bullet-sweep-native-objects-v2",
+          "count": 1
+        },
+        {
+          "old": "BASE_SHA, digest",
+          "new": "BASE_SHA, BULLET, HEADER, OUT as SOURCE, digest",
+          "count": 1
+        },
+        {
+          "old": "len(targets) == 3 and len(current) == 54",
+          "new": "len(targets) == 7 and len(current) == 60",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=3, retained_game_objects=51",
+          "new": "rebuilt_game_objects=7, retained_game_objects=53",
+          "count": 1
+        },
+        {
+          "old": "group = 'engine_applied_copies' if row['relative'].startswith('apps/') else 'retained_root_controls'",
+          "new": "group = 'engine_applied_copies'",
+          "count": 1
+        },
+        {
+          "old": "    OUT.mkdir(parents=True); SCRATCH.mkdir(parents=True)",
+          "new": "    helper=watch(manifest['helper'],manifest['helper_sha256'])\n    assert digest(ROOT/HEADER)==digest(helper)\n    report['retained_root_controls'][str(ROOT/HEADER)]=dict(path=str(helper),sha256=digest(helper))\n    bullet_archive=BULLET/'build-ppu/src/BulletCollision/libBulletCollision.a'\n    original_archives=list(base['archives'])+[dict(original=str(bullet_archive),path=str(bullet_archive),sha256=digest(bullet_archive))]\n    OUT.mkdir(parents=True); SCRATCH.mkdir(parents=True)",
+          "count": 1
+        },
+        {
+          "old": "for old in base['archives']:",
+          "new": "for old in original_archives:",
+          "count": 1
+        },
+        {
+          "old": "            subprocess.run([str(ar), 'rD', str(archive)]+[row['candidate_object'] for row in prior], check=True)",
+          "new": "            if prior: subprocess.run([str(ar), 'rD', str(archive)]+[row['candidate_object'] for row in prior], check=True)",
+          "count": 1
+        },
+        {
+          "old": "parent_units=52 candidate_units=54",
+          "new": "parent_units=54 candidate_units=60",
+          "count": 1
+        },
+        {
+          "old": "archives_exact=4",
+          "new": "archives_exact=5",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=3 retained=51",
+          "new": "rebuilt=7 retained=53",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_ground_query_native_wp1426.py",
+      "source_sha256": "c845c8f80cc5dbbc05ac173a8ef7a6a3b916a565e31aa833dd337010a91d8650",
+      "target": "tools/prepare_bullet_sweep_native_wp1427.py",
+      "target_sha256": "e2553301634e26961180a073d3f49a8d10c437fb9ef0c75f476951d0ad894893",
+      "changes": [
+        {
+          "old": "1426",
+          "new": "1427",
+          "count": 12
+        },
+        {
+          "old": "ground-query",
+          "new": "bullet-sweep",
+          "count": 2
+        },
+        {
+          "old": "ground_query",
+          "new": "bullet_sweep",
+          "count": 2
+        },
+        {
+          "old": "prepare_bullet_sweep_trace_wp1427",
+          "new": "prepare_bullet_sweep_wp1427",
+          "count": 1
+        },
+        {
+          "old": "BASE_SHA, digest",
+          "new": "BASE_SHA, BULLET, HEADER, digest",
+          "count": 1
+        },
+        {
+          "old": "== (3, 51)",
+          "new": "== (7, 53)",
+          "count": 1
+        },
+        {
+          "old": "len(native['units']) == 54",
+          "new": "len(native['units']) == 60",
+          "count": 1
+        },
+        {
+          "old": "len(targets)==3",
+          "new": "len(targets)==7",
+          "count": 1
+        },
+        {
+          "old": "group = engine if row['relative'].startswith('apps/') else controls",
+          "new": "group = engine",
+          "count": 1
+        },
+        {
+          "old": "    assert native['retained_root_controls'] == controls",
+          "new": "    controls[str(ROOT/HEADER)]=dict(path=source['helper'],sha256=source['helper_sha256'])\n    assert native['retained_root_controls'] == controls",
+          "count": 1
+        },
+        {
+          "old": "    assert len(native['archives']) == len(base['archives']) == 4",
+          "new": "    bullet_archive=BULLET/'build-ppu/src/BulletCollision/libBulletCollision.a'\n    original_archives=list(base['archives'])+[dict(original=str(bullet_archive),path=str(bullet_archive),sha256=digest(bullet_archive),replaced_members=[])]\n    assert len(native['archives']) == len(original_archives) == 5",
+          "count": 1
+        },
+        {
+          "old": "zip(base['archives'], native['archives'])",
+          "new": "zip(original_archives, native['archives'])",
+          "count": 1
+        },
+        {
+          "old": "BASE.parent/'openmw-wp1425-v1-raw.elf'",
+          "new": "BASE.parent/'openmw-wp1426-v1-raw.elf'",
+          "count": 1
+        },
+        {
+          "old": "len(sizes) == 2 and sizes[0][2] == sizes[1][2]",
+          "new": "len(sizes) == 2 and 0 <= sizes[1][2]-sizes[0][2] <= 256",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=3, retained_game_objects=51",
+          "new": "rebuilt_game_objects=7, retained_game_objects=53",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=3 retained=51",
+          "new": "rebuilt=7 retained=53",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-ground-query-wp1426.sh",
+      "source_sha256": "c85b5b1ebb2fc2f2cd51a02d1f67d0242863fe1040c5fa7f5e29c07ad9e3f450",
+      "target": "scripts/link-bullet-sweep-wp1427.sh",
+      "target_sha256": "7a34ec4446fce91d64f145e60b16663383841256ab9a1662d7366bb4c75d9f95"
+    },
+    {
+      "source": "scripts/finish-ground-query-native-wp1426.sh",
+      "source_sha256": "6f00406f128e918caa6e5ad3c55c302f2c9ba7ce7477ddd410646aa37d6ea133",
+      "target": "scripts/finish-bullet-sweep-native-wp1427.sh",
+      "target_sha256": "2f680d89174303972a20a0928c1464d49fba8e3d8e181d8b49595c145925e480"
+    }
+  ]
+}

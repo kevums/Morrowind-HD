@@ -1,0 +1,139 @@
+{
+  "checks": {
+    "background_drift_is_reported_not_hidden": true,
+    "both_actor_pixel_contributions_are_localized_and_coherent": true,
+    "both_clean_runs_avoid_bad_alloc_deep_traces_and_fatals": true,
+    "both_exterior_actor_lifecycles_pass": true,
+    "both_runs_use_ordinary_texture_material_lighting_and_raster": true,
+    "both_static_decoder_visible_world_gates_pass": true,
+    "compact_keys_remain_and_deep_observers_remain_absent": true,
+    "independent_frame_verifier_reproduces_both_results": true,
+    "physical_and_sustained_session_claims_remain_open": true,
+    "stage_and_clean_eboot_are_hash_pinned": true,
+    "stage_is_wp1049_plus_exactly_four_control_sentinels": true,
+    "stage_retains_ordinary_actor_render_state": true,
+    "stock_tes3mp_server_is_preserved": true,
+    "two_runtime_transcripts_are_hash_pinned": true
+  },
+  "checks_passed": 14,
+  "checks_total": 14,
+  "claims": {
+    "background_drift_absent": false,
+    "clean_single_player_rpcs3_start_to_visible_world": true,
+    "clean_tes3mp_exterior_actor_native_submission": true,
+    "clean_tes3mp_ordinary_exterior_actor_pixel_repeatable": true,
+    "clean_tes3mp_ordinary_exterior_actor_pixel_visible": true,
+    "clean_tes3mp_rpcs3_start_to_visible_world": true,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false,
+    "tes3mp_sustained_session": false
+  },
+  "classification": "clean_ordinary_exterior_tes3mp_actor_pixels_repeatably_visible_in_rpcs3",
+  "next_test": "run_sustained_clean_tes3mp_exterior_session_with_repeated_actor_updates_and_periodic_readbacks",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "runtime": [
+    {
+      "actor_draws_submitted": 21,
+      "actor_interpolated_frames": 58,
+      "actor_stats_updates": 2,
+      "actor_updated_draws_submitted": 21,
+      "background_drift_observed": true,
+      "elapsed_seconds": 368.871,
+      "evidence": "reports/runtime/wp1050-owned-goty-tes3mp-clean-exterior-actor-ab-rpcs3-0001",
+      "geometry_uploads": 338,
+      "hashes": {
+        "absent": "df036474e4aa87d5ab47a62d377d951cb3aca2be1070e208b5eca2e47608801b",
+        "anchor": "de6e45d449e87a6d70093fe16f0414a9a9aa47ced069eccde64661bc9c98d157",
+        "present": "7ee096b5fc73312a3078090988962154c0ea4fbcb62085b89822198eca10ba45",
+        "result": "77bef8cab22bcf5749da3b06e926c9b3596e16086801fdfcd4ba8284a5a799bb",
+        "rpcs3": "a1f832c0944ff1d988d3c7ef9a03d6f23a618242d9bd78fa9625159831ad35d4",
+        "tty": "75cd0a694ff20473eda25fd6f1c363eb71862f3cde55214fc156028248a6b855",
+        "updated": "db78d1207f30adaff40fa016a6d5db7d62d1f74607c624c733926b39ec6c6e7d",
+        "verification": "abd36e90221e280dccdb706874c9a779ec3473f367f8aafd63f565cd1243de64"
+      },
+      "largest_component": {
+        "bounding_box": {
+          "height": 414,
+          "width": 244,
+          "x": 778,
+          "y": 306
+        },
+        "fraction_of_substantial": 0.8566978819179294,
+        "pixels": 42631
+      },
+      "substantial_bounding_box": {
+        "height": 442,
+        "width": 244,
+        "x": 778,
+        "y": 278
+      },
+      "substantial_differing_pixels": 49762,
+      "substantial_rgb_absolute_delta_fraction": 0.9503499410552438,
+      "world_draws": 15
+    },
+    {
+      "actor_draws_submitted": 21,
+      "actor_interpolated_frames": 57,
+      "actor_stats_updates": 1,
+      "actor_updated_draws_submitted": 21,
+      "background_drift_observed": true,
+      "elapsed_seconds": 372.165,
+      "evidence": "reports/runtime/wp1050-owned-goty-tes3mp-clean-exterior-actor-ab-rpcs3-0002",
+      "geometry_uploads": 341,
+      "hashes": {
+        "absent": "e4f3583d81452db9cce138ff2fabb1d9da8e10a071e42d10eb97b7531b8c847a",
+        "anchor": "af3a513d1c4c8004effc2429d91d1c3dc8d1240b56bb5b82f464e09516e0aa68",
+        "present": "32e9a82b661a6ff7a11ce95d2a62e27fabe94a0728b24cab6fa3e8f617973796",
+        "result": "0969581340c73c79b85862cd59fc906a92dc8d99c2c454e2bb4a834637ac1fdf",
+        "rpcs3": "a221290ba79d99c5462c8e2169ef9c427465e2c3c2c1922a42b36cee7e69841b",
+        "tty": "86e0f6893b6245bdd8215bf0b1706281da22bf3433db60dc27c245747382a872",
+        "updated": "cbc421d9c3f0b6adc305a7a3db6c8ae2c86dfa42aac195c7178bdb7a0d6e4958",
+        "verification": "35ad68f66594ebbd49951145eff1609114eaef1bc91967fc8ef4b4eb9a718569"
+      },
+      "largest_component": {
+        "bounding_box": {
+          "height": 414,
+          "width": 241,
+          "x": 787,
+          "y": 306
+        },
+        "fraction_of_substantial": 0.8627120006430351,
+        "pixels": 42932
+      },
+      "substantial_bounding_box": {
+        "height": 444,
+        "width": 241,
+        "x": 787,
+        "y": 276
+      },
+      "substantial_differing_pixels": 49764,
+      "substantial_rgb_absolute_delta_fraction": 0.9448916517592995,
+      "world_draws": 15
+    }
+  ],
+  "schema_version": 1,
+  "stage": {
+    "eboot_sha256": "6b78e5c84385c3a808338cab5995792b4bc33f2477cf1615a1610fefb5a27d1e",
+    "manifest_sha256": "82521a0a5012b7d1130e2ee7be3f636c9c38d08643c90c336ede08eba5286ec6",
+    "only_changes_from_wp1049": [
+      "USRDIR/openmw/wp898-remote-actor-ab.enabled",
+      "USRDIR/openmw/wp900-remote-actor-preserve-raster.enabled",
+      "USRDIR/openmw/wp901-remote-actor-preserve-source-texture.enabled",
+      "USRDIR/openmw/wp902-remote-actor-preserve-material.enabled"
+    ],
+    "result_sha256": "557951d5e4c2dc06b39b97328845850df811274f14d628ea8457ddd9f2f330bc"
+  },
+  "validation": {
+    "affected_python_tests": "25/25 passed",
+    "all_history_python_sweep": "1693/1696 passed; two old NIF fixtures lack NumPy in the selected Python and one stale WP970 assertion expects the pre-sky eight-entry shader catalog",
+    "compiled_host_tests": "33/33 passed after current-source refresh",
+    "focused_python_tests": "559/559 passed (WP971-WP1050)",
+    "formal_verifier": "14/14 passed",
+    "hardware_run": false,
+    "powershell_runner_parse": "3/3 passed",
+    "python_tool_compile": "3/3 passed",
+    "rpcs3_actor_pixel_gates": "2/2 passed"
+  },
+  "work_package": "WP-1050"
+}

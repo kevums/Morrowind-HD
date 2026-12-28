@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1303",
+  "decision": "Retain the blend-lighting correction as scoped RPCS3 progress: diffuse terrain textures return. Do not promote the full renderer; the strict initial-frame submission audit and remaining nearby categories are unresolved.",
+  "build": {
+    "raw_sha256": "52fd5dee6683a69a1fdac1e48a6b02092cf8e0b4bfdca558b0fa980a4e00c45d",
+    "linked_sha256": "8e81054c3fbea3ed9437fe36a8a23910a7fd86e87807113b3a22cbb2a9990c18",
+    "eboot_sha256": "965a928fbc311e0fdc09dc9aab74fe8caffba90380752ce27e7131b70e73508a",
+    "opd_size_hex": "281040",
+    "full_build_steps": 228,
+    "restoration_checks_passed": 15,
+    "inline_savres_branches": 0,
+    "linked_imports": 585,
+    "checked_shader_bytes_embedded_once": 5840,
+    "compiler_check_report_sha256": "64a369e7f527781a6f3601a1886a8aeaad02ea77c8571169156ff09a4e62ca61",
+    "compiler_checks_passed": 8,
+    "ppu_backend_syntax_passed": true,
+    "python_audit_tests_passed": 14
+  },
+  "fixture": {
+    "verified_payloads_after_runtime": 409,
+    "comparison_report_sha256": "4c61d1687bd3588876e4c655d91bd7650e659fa024e47a8a00aec7a53f8e40dc",
+    "only_changed_payload_from_wp1301": "USRDIR/EBOOT.BIN",
+    "full_goty": true,
+    "display": "mono 720p standard X8",
+    "quality": "Balanced",
+    "far_plane": 4096,
+    "distant_terrain": false,
+    "object_paging": false,
+    "weather_comparison_controlled": false
+  },
+  "runtime": {
+    "path": "reports/runtime/wp1303-terrain-blend-lighting-rpcs3-0001",
+    "elapsed_seconds": 321.223,
+    "base_runner_passed": true,
+    "session_finished": false,
+    "session_ready": false,
+    "nearby_checks": {
+      "emulator_log_present": true,
+      "no_runtime_faults": true,
+      "memory_floor_12mib": true,
+      "all_master_loads_in_order": true,
+      "all_archives_opened_in_order": true,
+      "mono_720p_boot": true,
+      "mono_viewport": true,
+      "no_object_paging_activity": true,
+      "exterior_updates_continue": true,
+      "nearby_fixture_identity": true,
+      "exact_image": true,
+      "settings_identity": true,
+      "short_view_distance": true,
+      "distant_terrain_disabled": true,
+      "object_paging_disabled": true,
+      "groundcover_disabled": true,
+      "standard_linear_fog_configured": true,
+      "full_goty_config_identity": true,
+      "pregame_record_restored": true,
+      "requested_record_written": true,
+      "inherited_nearby_runtime_passed": true,
+      "world_ready_before_input": true,
+      "native_world_submitted": true,
+      "water_resources_prepared": true,
+      "controller_ui_prepared": true,
+      "frame_readback_present": true,
+      "render_pass_census_present_and_bounded": true,
+      "census_sample_sequence_complete": true,
+      "submission_categories_reconcile": true,
+      "census_finish_succeeded": true,
+      "exterior_capture_after_main_terrain": true,
+      "main_camera_far_plane_matches_short_distance": true,
+      "late_frame_pixels_complete_720p": true,
+      "late_frame_capture_marker_succeeded": true
+    },
+    "minimum_available_bytes": 20488192,
+    "exterior_update_samples": 97,
+    "exterior_observed_span_seconds": 195.07781400000002,
+    "faults": [],
+    "pregame_record_restored": true,
+    "terrain_checks": {
+      "sixteen_distinct_main_frames": true,
+      "all_twenty_one_blend_draws_submitted": false,
+      "other_nearby_draw_categories_retained": false,
+      "no_lowering_skips": false,
+      "no_new_rejection_count": true,
+      "no_extra_texture_unit_rejections": true,
+      "bounded_valid_depth_routes": true,
+      "rejection_details_after_terrain_readiness": true,
+      "census_submission_accounting_valid": true,
+      "ten_weighted_base_draws_replace_unweighted_base": false,
+      "weighted_base_source_contract": true,
+      "branch_free_blend_submission_contract": true,
+      "nearby_capture_audit_revalidated": true
+    }
+  },
+  "census": {
+    "main_frame_range": [
+      267,
+      282
+    ],
+    "first_main_pass": {
+      "terrain_base": "6",
+      "terrain_weighted_base": "6",
+      "terrain_blend": "0",
+      "skipped": "1",
+      "rejected": "2"
+    },
+    "later_main_samples": 15,
+    "later_samples_all_expected_layers": true,
+    "later_submitted_range": [
+      45,
+      48
+    ],
+    "later_water_sky_other": {
+      "water": [
+        1
+      ],
+      "sky": [
+        3
+      ],
+      "other": [
+        10,
+        11,
+        13
+      ]
+    },
+    "captures": [
+      {
+        "schema": "1",
+        "frame": "274",
+        "main_terrain_frames": "8",
+        "buffer": "1",
+        "captured": "1"
+      }
+    ],
+    "median_instrumented_callback_us": 29550.5,
+    "callback_timing_is_hardware_fps": false
+  },
+  "visual_review": {
+    "path": "artifacts/diagnostics/wp1303-nearby-readback.png",
+    "diffuse_terrain_textures_restored": true,
+    "observations": "The previously dark left/central ground now has distinct rocky and soil/grass textures. Rock, water, platform/rails, sky and HUD remain visible. No obvious scanline corruption in this capture.",
+    "desktop_reference_composition_validated": false,
+    "all_nearby_categories_validated": false,
+    "scope": "Direct inspection of one coast capture; weather differs from the previous run. No actor/effect/hand or controlled performance acceptance."
+  },
+  "evidence_sha256": {
+    "wp1303-nearby-result.json": "3dbe00a72a067ea4af9f1d23c1bbf5faaf2f05ea7900603ebeb2451316000501",
+    "wp1303-terrain-routing-result.json": "7a2e04d3443829307a699cf1559311168fb6beb2dbc651456d95edc641826d61",
+    "result.json": "6d586ecdcff4a89fd82efc040a0ef9d22f2f6d7e6b9748e8bbc97a9b6c4b234c",
+    "TTY.log": "31ec4bc2847bfbf6730c46c9807d753cd565babd5c2b3d7d927d09c8fce476b8",
+    "RPCS3.log": "d51ff15edb1891f43593b9080a4dbdc7a3cb4cb4b45c609c175d2bab96177f28",
+    "wp1297-record-audit.json": "a530d0ab3d92e38901d0d8feecad1f63f590dbff809e3c8ac99a4c5528fcb43b",
+    "openmw_ps3_wp1298_nearby_frame.ppm": "6ba304f47e984831ba9792fa8c767d6a6f957f8b3ae440b68883aa681c3cf46c",
+    "openmw_ps3_wp1298_nearby_readback.txt": "9f8f00c2eacc778ea17b81dceeec9fcfd10a71e14f0a1752af8c73e69492c758"
+  },
+  "physical_ps3_evidence": false,
+  "frame_cost_validated": false,
+  "production_baseline_promoted": false,
+  "next": "Investigate the initial SinkRejected/incomplete terrain frame without weakening its gate; then validate populated nearby buildings/actors/effects and known callback/dynamic-draw exclusions before distant land."
+}

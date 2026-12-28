@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1241-NODE-METADATA-PHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "scope": "Split the dominant PS3 NIF node-metadata setup slice without changing rendering policy.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "runtime_evidence": {
+    "path": "reports/runtime/wp1241-node-metadata-phase-timing-rpcs3-0001",
+    "nif_microseconds": 113940,
+    "osg_microseconds": 137054,
+    "image_manager_microseconds": 56977,
+    "graph_microseconds": 80077,
+    "resource_chain_microseconds": 250994,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0,
+    "correctness_passed": true
+  },
+  "node_metadata_microseconds": {
+    "billboard": 0,
+    "name": 899,
+    "parent_link": 5169,
+    "root_assignment": 24,
+    "record_index": 4766,
+    "unclassified_and_measurement_overhead": 1045,
+    "total": 11903
+  },
+  "population": {
+    "models": 42,
+    "nodes": 376,
+    "billboards": 0,
+    "named_nodes": 376,
+    "parent_links": 334,
+    "root_assignments": 42,
+    "record_indexes": 376
+  },
+  "finding": "Parent linking and generic record-index user values dominate metadata at 5169 and 4766 microseconds. Parent linking is required scene-graph construction; record-index representation is the bounded optimization candidate.",
+  "next_step": "Test a PS3-only direct record-index field for MatrixTransform nodes while retaining generic user values for plain root Groups and all non-PS3 builds.",
+  "identity": {
+    "raw_elf_sha256": "05a85e954f1cb414c1cdd89812dd5561e91fdaed1ce84b7ddddf83d2ff2280cf",
+    "linked_elf_sha256": "ae8fc350cb0e84d8b3b32ca72d41eaa7fba78bd0bbff9f760cc29c15c8793a29",
+    "eboot_sha256": "bc4d85007a01e979c728f247c58b2c3233e92274d0f855b3ab0c8d542e29f202",
+    "stage_manifest_sha256": "4065016383373376ccb314465d3f7446e161993307b6d12a2fbb3e69d9f9cb5c",
+    "opd_size_hex": "280d28"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings rank code paths; they do not establish physical-PS3 frame time or frame-packed performance.",
+  "timing_overlays_retained_in_active_source": false,
+  "production_baseline_changed": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

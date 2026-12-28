@@ -1,0 +1,871 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-030",
+  "generated_at": "2026-08-13T21:49:36.297559+00:00",
+  "upstream": {
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "tree_state": "clean"
+  },
+  "runtime_cache": {
+    "path": "config/cmake/openmw-ps3-minimal-runtime.cmake",
+    "status": "validated_contract_not_yet_configure_ready",
+    "values": {
+      "BUILD_BENCHMARKS": "OFF",
+      "BUILD_BSATOOL": "OFF",
+      "BUILD_BULLETOBJECTTOOL": "OFF",
+      "BUILD_COMPONENTS_TESTS": "OFF",
+      "BUILD_DOCS": "OFF",
+      "BUILD_ESMTOOL": "OFF",
+      "BUILD_ESSIMPORTER": "OFF",
+      "BUILD_LAUNCHER": "OFF",
+      "BUILD_MWINIIMPORTER": "OFF",
+      "BUILD_NAVMESHTOOL": "OFF",
+      "BUILD_NIFTEST": "OFF",
+      "BUILD_OPENCS": "OFF",
+      "BUILD_OPENCS_TESTS": "OFF",
+      "BUILD_OPENMW": "ON",
+      "BUILD_OPENMW_TESTS": "OFF",
+      "BUILD_SHARED_LIBS": "OFF",
+      "BUILD_WITH_CODE_COVERAGE": "OFF",
+      "BUILD_WIZARD": "OFF",
+      "BULLET_STATIC": "ON",
+      "DEPLOY_QT_TRANSLATIONS": "OFF",
+      "MYGUI_STATIC": "ON",
+      "OPENMW_GL4ES_MANUAL_INIT": "OFF",
+      "OPENMW_LTO_BUILD": "OFF",
+      "OPENMW_UNITY_BUILD": "OFF",
+      "OPENMW_USE_SYSTEM_BULLET": "ON",
+      "OPENMW_USE_SYSTEM_ICU": "ON",
+      "OPENMW_USE_SYSTEM_MYGUI": "ON",
+      "OPENMW_USE_SYSTEM_OSG": "ON",
+      "OPENMW_USE_SYSTEM_RECASTNAVIGATION": "ON",
+      "OPENMW_USE_SYSTEM_SQLITE3": "ON",
+      "OPENMW_USE_SYSTEM_YAML_CPP": "ON",
+      "OSG_STATIC": "ON",
+      "PRECOMPILE_HEADERS_WITH_MSVC": "OFF",
+      "QT_STATIC": "OFF",
+      "RECASTNAVIGATION_STATIC": "ON",
+      "USE_LUAJIT": "OFF",
+      "USE_QT": "OFF",
+      "USE_SYSTEM_TINYXML": "OFF",
+      "YAML_CPP_STATIC": "ON"
+    }
+  },
+  "summary": {
+    "dependency_count": 19,
+    "by_port_status": {
+      "bundled_compile_validation_required": 2,
+      "bundled_low_risk": 1,
+      "mixed_ps3_candidates_and_renderer_gate": 1,
+      "native_backend_required": 1,
+      "ps3_portlib_candidate": 3,
+      "renderer_gate": 2,
+      "source_port_or_native_adapter_required": 1,
+      "source_port_required": 7,
+      "source_port_required_high_memory_risk": 1
+    },
+    "measured_ps3_candidate_archives": 19
+  },
+  "size_estimate_policy": "Rough linked PPU text+rodata ranges are planning estimates only. Candidate archive bytes are measured but are not linked-size estimates. Replace ranges with PPU link-map measurements as ports land.",
+  "source_footprint": [
+    {
+      "path": "apps/openmw",
+      "files": 800,
+      "lines": 177987,
+      "bytes": 6783622
+    },
+    {
+      "path": "components",
+      "files": 1130,
+      "lines": 152119,
+      "bytes": 5264303
+    },
+    {
+      "path": "extern/Base64",
+      "files": 1,
+      "lines": 130,
+      "bytes": 5099
+    },
+    {
+      "path": "extern/oics",
+      "files": 19,
+      "lines": 8874,
+      "bytes": 262278
+    },
+    {
+      "path": "extern/osg-ffmpeg-videoplayer",
+      "files": 10,
+      "lines": 2003,
+      "bytes": 56090
+    },
+    {
+      "path": "extern/smhasher",
+      "files": 2,
+      "lines": 185,
+      "bytes": 4962
+    },
+    {
+      "path": "extern/sol3",
+      "files": 117,
+      "lines": 32836,
+      "bytes": 1177655
+    },
+    {
+      "path": "extern/sol_config",
+      "files": 1,
+      "lines": 18,
+      "bytes": 419
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "opengl",
+      "name": "OpenGL renderer API",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "OpenGL required; shader-capable GL/OSG path",
+      "evidence": [
+        "CMakeLists.txt:270",
+        "components/CMakeLists.txt:620"
+      ],
+      "target_policy": "replace_with_RsxRenderDevice",
+      "port_status": "renderer_gate",
+      "rough_linked_footprint_mib": [
+        0.5,
+        2.0
+      ],
+      "estimate_confidence": "low",
+      "license": "implementation-dependent",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:270",
+          "text": "find_package(OpenGL REQUIRED)"
+        },
+        {
+          "reference": "components/CMakeLists.txt:620",
+          "text": "${OPENGL_gl_LIBRARY}"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "ppu/lib/librsx.a",
+          "status": "present",
+          "bytes": 193490,
+          "sha256": "fcfd78d050012252633c6aee4752bede5a8cca4d776ed1e22c7e56909cb252ea"
+        },
+        {
+          "path": "ppu/lib/libgcm_sys.a",
+          "status": "present",
+          "bytes": 51068,
+          "sha256": "3c15cb80507d8b4869900011ff1eaa3343173277708ab011c61ff0243375dc95"
+        }
+      ]
+    },
+    {
+      "id": "osg",
+      "name": "OpenSceneGraph and OpenThreads",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "OpenSceneGraph 3.6.5 components plus selected database plugins",
+      "evidence": [
+        "CMakeLists.txt:285",
+        "CMakeLists.txt:468",
+        "extern/CMakeLists.txt:132"
+      ],
+      "target_policy": "port_minimal_front_end_pending_WP_125_WP_130",
+      "port_status": "renderer_gate",
+      "rough_linked_footprint_mib": [
+        3.0,
+        10.0
+      ],
+      "estimate_confidence": "low",
+      "license": "OSGPL/LGPL-derived with exception; verify exact fork notices",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:285",
+          "text": "set(USED_OSG_COMPONENTS"
+        },
+        {
+          "reference": "CMakeLists.txt:468",
+          "text": "find_package(OpenSceneGraph 3.6.5 REQUIRED ${USED_OSG_COMPONENTS})  # Bump to 3.6.6 when released"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:132",
+          "text": "FetchContent_Declare(osg"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "mygui",
+      "name": "MyGUI",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "MyGUI 3.4.3",
+      "evidence": [
+        "CMakeLists.txt:491",
+        "extern/CMakeLists.txt:66",
+        "reports/dependencies/wp440-mygui-runtime.json"
+      ],
+      "target_policy": "static_port_with_fixed_panes_focus_safe_area_and_OSK_adapters",
+      "port_status": "host_ppu_and_rpcs3_runtime_validated_openmw_configure_accepted_live_osg_gui_and_engine_link_open",
+      "rough_linked_footprint_mib": [
+        0.75,
+        2.5
+      ],
+      "estimate_confidence": "medium",
+      "license": "MIT",
+      "validated_revision": "MyGUI 3.4.3 OpenMW-pinned archive without source overlay",
+      "validation_report": "reports/dependencies/wp440-mygui-runtime.json",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:491",
+          "text": "find_package(MyGUI 3.4.3 REQUIRED)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:66",
+          "text": "FetchContent_Declare(mygui"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "lib/libMyGUIEngineStatic.a",
+          "status": "cross_built_and_rpcs3_runtime_validated",
+          "bytes": 7569330,
+          "sha256": "7e89f7213e366b7d1e5df77dc7d82d37553bcefec8f4909c8b2cf8927f9d832e"
+        }
+      ]
+    },
+    {
+      "id": "sdl2",
+      "name": "SDL2",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "SDL2 2.0.20 or newer",
+      "evidence": [
+        "CMakeLists.txt:493"
+      ],
+      "target_policy": "reuse_for_non_RSX_platform_services_only_where_it_reduces_work",
+      "port_status": "pinned_ps3_portlib_config_package_accepted_runtime_contract_pending",
+      "rough_linked_footprint_mib": [
+        0.3,
+        1.2
+      ],
+      "estimate_confidence": "medium_low",
+      "license": "Zlib",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:493",
+          "text": "find_package(SDL2 2.0.20 REQUIRED)"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "portlibs/ppu/lib/libSDL2.a",
+          "status": "present",
+          "bytes": 2346386,
+          "sha256": "d53d65b925e515910f21932049111290dd7791f6b9d3ba23b091fb8d26076030"
+        },
+        {
+          "path": "portlibs/ppu/lib/libSDL2main.a",
+          "status": "present",
+          "bytes": 1708,
+          "sha256": "8f8e7153ab6a29063ffe17155412caad72bd7c3e2f7aa41a293512af0cc20a46"
+        }
+      ]
+    },
+    {
+      "id": "openal",
+      "name": "OpenAL",
+      "required_by": [
+        "openmw-lib"
+      ],
+      "upstream_requirement": "OpenAL",
+      "evidence": [
+        "CMakeLists.txt:494"
+      ],
+      "target_policy": "implement_OpenMW_audio_backend_over_PS3_audio_APIs_unless_a_compatible_port_is_proven",
+      "port_status": "native_backend_required",
+      "rough_linked_footprint_mib": [
+        0.1,
+        0.6
+      ],
+      "estimate_confidence": "low",
+      "license": "backend-dependent",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:494",
+          "text": "find_package(OpenAL REQUIRED)"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "ppu/lib/libaudio.a",
+          "status": "present",
+          "bytes": 9842,
+          "sha256": "df1e6427d5317db27ee7cb967a41f236844efa5b3e745169d6724c897857c86e"
+        },
+        {
+          "path": "portlibs/ppu/lib/libspu_sound.a",
+          "status": "present",
+          "bytes": 16080,
+          "sha256": "65281d6a4ed3cb2ffc203c6c38c7bbf21d3e2ee69cf13f06597ef5e58abce3d2"
+        }
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "required_by": [
+        "openmw-lib",
+        "osg-ffmpeg-videoplayer"
+      ],
+      "upstream_requirement": "avcodec, avformat, avutil, swscale, swresample; FFmpeg 3.2 minimum",
+      "evidence": [
+        "CMakeLists.txt:346",
+        "apps/openmw/CMakeLists.txt:185"
+      ],
+      "target_policy": "asset_inventory_driven_minimal_static_build_or_native_decoder_adapter",
+      "port_status": "source_port_or_native_adapter_required",
+      "rough_linked_footprint_mib": [
+        1.5,
+        5.0
+      ],
+      "estimate_confidence": "low",
+      "license": "LGPL/GPL configuration-sensitive",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:346",
+          "text": "find_package(FFmpeg REQUIRED COMPONENTS AVCODEC AVFORMAT AVUTIL SWSCALE SWRESAMPLE)"
+        },
+        {
+          "reference": "apps/openmw/CMakeLists.txt:185",
+          "text": "${FFmpeg_LIBRARIES}"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "ppu/lib/libvdec.a",
+          "status": "present",
+          "bytes": 5720,
+          "sha256": "fc594cd2d9de6a2f999c8a9356186a9ae1c880d83cb73d2593dcaad8c9ee722e"
+        },
+        {
+          "path": "portlibs/ppu/lib/libogg.a",
+          "status": "present",
+          "bytes": 3782246,
+          "sha256": "4c8b9e940493a024bcd4ca6f651c519291e56e449333815cc02d20d9b04b331d"
+        },
+        {
+          "path": "portlibs/ppu/lib/libvorbisfile.a",
+          "status": "present",
+          "bytes": 65772,
+          "sha256": "718131b5fcb3cb9922eb49281b106b7cb3652b120b8796e6fd06708eddb8a0f3"
+        },
+        {
+          "path": "portlibs/ppu/lib/libFLAC.a",
+          "status": "present",
+          "bytes": 621198,
+          "sha256": "84841cc899d817058b367e06466ec6c5add695d8cfeb04e58162605cedf95860"
+        },
+        {
+          "path": "portlibs/ppu/lib/libmad.a",
+          "status": "present",
+          "bytes": 212636,
+          "sha256": "0b04cff91d71d90bff829de6b7c0afe735473be8598265f33a633c4ebea09609"
+        },
+        {
+          "path": "portlibs/ppu/lib/libfaad.a",
+          "status": "present",
+          "bytes": 751534,
+          "sha256": "4f19209f46f133052b9a6f70a18f1c6c17ded32d1f73d98bfc656e36bd899641"
+        }
+      ]
+    },
+    {
+      "id": "bullet",
+      "name": "Bullet Collision and LinearMath",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "Bullet 2.86+ in double precision; bundled fallback 3.17",
+      "evidence": [
+        "CMakeLists.txt:417",
+        "extern/CMakeLists.txt:36"
+      ],
+      "target_policy": "cross_build_static_double_precision_then_profile",
+      "port_status": "source_port_required",
+      "rough_linked_footprint_mib": [
+        1.0,
+        3.0
+      ],
+      "estimate_confidence": "low",
+      "license": "Zlib",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:417",
+          "text": "set(REQUIRED_BULLET_VERSION 286) # Bullet 286 required due to runtime bugfixes for btCapsuleShape"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:36",
+          "text": "FetchContent_Declare(bullet"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "boost",
+      "name": "Boost iostreams and program_options",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "Boost 1.70+",
+      "evidence": [
+        "CMakeLists.txt:486",
+        "CMakeLists.txt:488",
+        "reports/dependencies/wp435-boost-runtime.json"
+      ],
+      "target_policy": "pinned_Boost_1_75_0_static_iostreams_and_program_options_with_Cell_gthread_and_gnu_cxx20_ABI",
+      "port_status": "host_ppu_and_rpcs3_runtime_validated_openmw_configure_accepted_engine_link_and_footprint_gate_open",
+      "rough_linked_footprint_mib": [
+        0.5,
+        2.5
+      ],
+      "estimate_confidence": "medium",
+      "license": "Boost Software License 1.0",
+      "validated_revision": "Boost 1.75.0 OpenMW-pinned archive with bounded Cell config and Iostreams source selection overlay",
+      "validation_report": "reports/dependencies/wp435-boost-runtime.json",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:486",
+          "text": "set(BOOST_COMPONENTS iostreams program_options)"
+        },
+        {
+          "reference": "CMakeLists.txt:488",
+          "text": "find_package(Boost 1.70.0 CONFIG REQUIRED COMPONENTS ${BOOST_COMPONENTS} OPTIONAL_COMPONENTS ${BOOST_OPTIONAL_COMPONENTS})"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "icu",
+      "name": "ICU uc, i18n, and data",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "ICU uc, i18n, data; bundled fallback 70.1",
+      "evidence": [
+        "CMakeLists.txt:318",
+        "extern/CMakeLists.txt:259"
+      ],
+      "target_policy": "cross_build_with_explicit_locale_data_filter_and_host_tools",
+      "port_status": "source_port_required_high_memory_risk",
+      "rough_linked_footprint_mib": [
+        2.0,
+        12.0
+      ],
+      "estimate_confidence": "low",
+      "license": "Unicode/ICU",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:318",
+          "text": "option(OPENMW_USE_SYSTEM_ICU \"Use system ICU library instead of internal. If disabled, requires autotools\" ON)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:259",
+          "text": "URL https://github.com/unicode-org/icu/archive/refs/tags/release-70-1.zip"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "yaml_cpp",
+      "name": "yaml-cpp",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "yaml-cpp; bundled fallback commit c2680200",
+      "evidence": [
+        "CMakeLists.txt:323",
+        "extern/CMakeLists.txt:216"
+      ],
+      "target_policy": "validate_existing_static_port_then_pin_source_and_flags",
+      "port_status": "ps3_portlib_candidate",
+      "rough_linked_footprint_mib": [
+        0.4,
+        1.5
+      ],
+      "estimate_confidence": "medium_low",
+      "license": "MIT",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:323",
+          "text": "option(OPENMW_USE_SYSTEM_YAML_CPP \"Use system yaml-cpp library instead of internal.\" ON)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:216",
+          "text": "FetchContent_Declare(yaml-cpp"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "portlibs/ppu/lib/libyaml-cpp.a",
+          "status": "present",
+          "bytes": 4260024,
+          "sha256": "bab9e185d86e34939cf80f760b338c8809cf0214387d2c9f93dd3669acffae59"
+        }
+      ]
+    },
+    {
+      "id": "lua",
+      "name": "Lua interpreter",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "Lua or LuaJIT",
+      "evidence": [
+        "CMakeLists.txt:497",
+        "CMakeLists.txt:503"
+      ],
+      "target_policy": "standard_Lua_first_no_LuaJIT",
+      "port_status": "source_port_required",
+      "rough_linked_footprint_mib": [
+        0.2,
+        0.8
+      ],
+      "estimate_confidence": "medium_low",
+      "license": "MIT",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:497",
+          "text": "option(USE_LUAJIT \"Switch Lua/LuaJit (TRUE is highly recommended)\" TRUE)"
+        },
+        {
+          "reference": "CMakeLists.txt:503",
+          "text": "find_package(Lua REQUIRED)"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "sol3",
+      "name": "sol3 and OpenMW sol configuration",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "bundled header-only C++ Lua binding",
+      "evidence": [
+        "CMakeLists.txt:511"
+      ],
+      "target_policy": "retain_bundled_headers_and_measure_template_code_size",
+      "port_status": "bundled_compile_validation_required",
+      "rough_linked_footprint_mib": [
+        0.5,
+        2.0
+      ],
+      "estimate_confidence": "low",
+      "license": "MIT",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:511",
+          "text": "set(SOL_INCLUDE_DIR ${OpenMW_SOURCE_DIR}/extern/sol3)"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "lz4",
+      "name": "LZ4",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "LZ4",
+      "evidence": [
+        "CMakeLists.txt:277"
+      ],
+      "target_policy": "small_static_port_then_optional_SPU_job_after_correctness",
+      "port_status": "source_port_required",
+      "rough_linked_footprint_mib": [
+        0.05,
+        0.2
+      ],
+      "estimate_confidence": "medium",
+      "license": "BSD-2-Clause",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:277",
+          "text": "find_package(LZ4 REQUIRED)"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "zlib",
+      "name": "zlib",
+      "required_by": [
+        "components",
+        "BSA",
+        "image_plugins"
+      ],
+      "upstream_requirement": "zlib",
+      "evidence": [
+        "CMakeLists.txt:495"
+      ],
+      "target_policy": "validate_existing_static_port_then_optional_SPU_job",
+      "port_status": "ps3_portlib_candidate",
+      "rough_linked_footprint_mib": [
+        0.1,
+        0.3
+      ],
+      "estimate_confidence": "medium",
+      "license": "Zlib",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:495",
+          "text": "find_package(ZLIB REQUIRED)"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "portlibs/ppu/lib/libz.a",
+          "status": "present",
+          "bytes": 202186,
+          "sha256": "a2265cf7f02a75ebc9ff1a9237694090b2b43fcef97ec8031de51881c210b967"
+        }
+      ]
+    },
+    {
+      "id": "recast",
+      "name": "RecastNavigation and Detour",
+      "required_by": [
+        "openmw-lib",
+        "components"
+      ],
+      "upstream_requirement": "OpenMW fork commit 03259f32",
+      "evidence": [
+        "CMakeLists.txt:153",
+        "extern/CMakeLists.txt:163"
+      ],
+      "target_policy": "static_source_port_preserve_for_navigation_and_ArcDash_validation",
+      "port_status": "source_port_required",
+      "rough_linked_footprint_mib": [
+        0.5,
+        2.0
+      ],
+      "estimate_confidence": "low",
+      "license": "Zlib",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:153",
+          "text": "option(OPENMW_USE_SYSTEM_RECASTNAVIGATION \"Use system provided recastnavigation library\" OFF)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:163",
+          "text": "FetchContent_Declare(recastnavigation"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "sqlite3",
+      "name": "SQLite3",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "SQLite3; bundled fallback 3.41.1 amalgamation",
+      "evidence": [
+        "components/CMakeLists.txt:581",
+        "extern/CMakeLists.txt:173"
+      ],
+      "target_policy": "cross_build_amalgamation_static_with_minimal_features",
+      "port_status": "source_port_required",
+      "rough_linked_footprint_mib": [
+        0.4,
+        1.2
+      ],
+      "estimate_confidence": "medium_low",
+      "license": "Public Domain",
+      "evidence_details": [
+        {
+          "reference": "components/CMakeLists.txt:581",
+          "text": "find_package(SQLite3 REQUIRED)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:173",
+          "text": "FetchContent_Declare(sqlite3"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "image_codecs",
+      "name": "Freetype, JPEG, PNG, DDS/TGA/BMP loaders",
+      "required_by": [
+        "osg"
+      ],
+      "upstream_requirement": "static OSG plugin dependencies and required game image formats",
+      "evidence": [
+        "CMakeLists.txt:297",
+        "components/CMakeLists.txt:710"
+      ],
+      "target_policy": "retain_only_asset_inventory_proven_plugins_and_evaluate_native_JPEG_PNG_decoders",
+      "port_status": "mixed_ps3_candidates_and_renderer_gate",
+      "rough_linked_footprint_mib": [
+        0.5,
+        2.0
+      ],
+      "estimate_confidence": "low",
+      "license": "per-codec; verify notices",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:297",
+          "text": "set(USED_OSG_PLUGINS"
+        },
+        {
+          "reference": "components/CMakeLists.txt:710",
+          "text": "find_package(Freetype REQUIRED)"
+        }
+      ],
+      "ps3_candidates": [
+        {
+          "path": "portlibs/ppu/lib/libfreetype.a",
+          "status": "present",
+          "bytes": 1518228,
+          "sha256": "30e4f6463a189087c1f27b5652cd9cd110fd9d0e84143f806f41a1320198f803"
+        },
+        {
+          "path": "portlibs/ppu/lib/libjpeg.a",
+          "status": "present",
+          "bytes": 603250,
+          "sha256": "38fb5758f07463b12bb4e80e638aac0fd27028962a3164e07df37d05ef94099d"
+        },
+        {
+          "path": "portlibs/ppu/lib/libpng14.a",
+          "status": "present",
+          "bytes": 423254,
+          "sha256": "4765a39fd3914a3f9e9f42291f57b56f6c2c0c2de4670cfa5b329795c80e252a"
+        },
+        {
+          "path": "ppu/lib/libjpgdec.a",
+          "status": "present",
+          "bytes": 12218,
+          "sha256": "b143295aa3901bb9f670da274048ff109950409011a5375ff56ab0bb404a2125"
+        },
+        {
+          "path": "ppu/lib/libpngdec.a",
+          "status": "present",
+          "bytes": 20374,
+          "sha256": "a7397573f1f20c35cc00e1c2b5013378d7a44e90e11ff51a6763729699ea3b5f"
+        }
+      ]
+    },
+    {
+      "id": "tinyxml_oics",
+      "name": "TinyXML and OICS",
+      "required_by": [
+        "openmw-lib"
+      ],
+      "upstream_requirement": "bundled local TinyXML through OICS by default",
+      "evidence": [
+        "CMakeLists.txt:625",
+        "apps/openmw/CMakeLists.txt:225"
+      ],
+      "target_policy": "retain_bundled_source_and_validate_endian_file_paths",
+      "port_status": "bundled_compile_validation_required",
+      "rough_linked_footprint_mib": [
+        0.1,
+        0.6
+      ],
+      "estimate_confidence": "medium_low",
+      "license": "Zlib-compatible components; verify bundled notices",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:625",
+          "text": "add_subdirectory (extern/oics)"
+        },
+        {
+          "reference": "apps/openmw/CMakeLists.txt:225",
+          "text": "target_link_libraries(openmw-lib ${TinyXML_LIBRARIES})"
+        }
+      ],
+      "ps3_candidates": []
+    },
+    {
+      "id": "small_bundled",
+      "name": "Base64 and smhasher",
+      "required_by": [
+        "components"
+      ],
+      "upstream_requirement": "bundled source",
+      "evidence": [
+        "CMakeLists.txt:626",
+        "extern/CMakeLists.txt:189"
+      ],
+      "target_policy": "retain_and_compile_test",
+      "port_status": "bundled_low_risk",
+      "rough_linked_footprint_mib": [
+        0.02,
+        0.2
+      ],
+      "estimate_confidence": "medium",
+      "license": "verify bundled notices",
+      "evidence_details": [
+        {
+          "reference": "CMakeLists.txt:626",
+          "text": "add_subdirectory (extern/Base64)"
+        },
+        {
+          "reference": "extern/CMakeLists.txt:189",
+          "text": "add_subdirectory(smhasher)"
+        }
+      ],
+      "ps3_candidates": []
+    }
+  ],
+  "eliminated_target_dependencies": [
+    {
+      "name": "Qt6",
+      "reason": "launcher, wizard, OpenCS, and their tests are disabled"
+    },
+    {
+      "name": "libunshield",
+      "reason": "installation wizard is disabled"
+    },
+    {
+      "name": "GoogleTest/GMock",
+      "reason": "target tests are disabled and host tests remain host-side"
+    },
+    {
+      "name": "Google Benchmark",
+      "reason": "benchmarks are disabled"
+    },
+    {
+      "name": "Sphinx/Doxygen",
+      "reason": "documentation build is disabled"
+    },
+    {
+      "name": "X11/Fontconfig",
+      "reason": "desktop Linux windowing is not part of the Generic Cell target"
+    },
+    {
+      "name": "collada-dom/DAE plugin",
+      "reason": "not required by the legal GOTY content baseline; keep disabled unless asset inventory proves a need"
+    }
+  ],
+  "next_gates": [
+    "WP-090 donor classification promotion",
+    "WP-100 and WP-105 native RSX substrate",
+    "WP-110/WP-120/WP-125 renderer trace and shader work",
+    "WP-130 written renderer go/pivot decision",
+    "format-specific endian fixtures before corresponding runtime paths"
+  ]
+}

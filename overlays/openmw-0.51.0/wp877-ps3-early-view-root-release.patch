@@ -1,0 +1,95 @@
+diff --git a/apps/openmw/mwrender/animation.hpp b/apps/openmw/mwrender/animation.hpp
+--- a/apps/openmw/mwrender/animation.hpp
++++ b/apps/openmw/mwrender/animation.hpp
+@@ -24,5 +24,10 @@
+ #include <vector>
+ 
++namespace osg
++{
++    class StateSet;
++}
++
+ namespace ESM
+ {
+     struct Light;
+@@ -188,6 +193,9 @@ namespace MWRender
+         osg::ref_ptr<osg::Group> mInsert;
+ 
+         osg::ref_ptr<osg::Group> mObjectRoot;
++#if defined(__PSL1GHT__)
++        osg::ref_ptr<osg::StateSet> mPs3PendingObjectRootStateSet;
++#endif
+         SceneUtil::Skeleton* mSkeleton;
+ 
+         // The node expected to accumulate movement during movement animations.
+@@ -284,6 +292,9 @@ namespace MWRender
+          * assembled from separate files).
+          */
+         void setObjectRoot(const std::string& model, bool forceskeleton, bool baseonly, bool isCreature);
++#if defined(__PSL1GHT__)
++        void releaseObjectRootForViewChange();
++#endif
+ 
+         void loadAdditionalAnimations(VFS::Path::NormalizedView model, const std::string& baseModel);
+ 
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -1554,9 +1554,38 @@ namespace MWRender
+         }
+     }
+ 
++#if defined(__PSL1GHT__)
++    void Animation::releaseObjectRootForViewChange()
++    {
++        if (!mObjectRoot)
++            return;
++        if (mLightListCallback)
++            mObjectRoot->removeCullCallback(mLightListCallback);
++        if (mTransparencyUpdater)
++            mObjectRoot->removeCullCallback(mTransparencyUpdater);
++        mPs3PendingObjectRootStateSet = mObjectRoot->getStateSet();
++        if (mObjectRoot->getNumParents() != 0)
++            mObjectRoot->getParent(0)->removeChild(mObjectRoot);
++        mObjectRoot = nullptr;
++        mSkeleton = nullptr;
++        mNodeMap.clear();
++        mNodeMapCreated = false;
++        mActiveControllers.clear();
++        mAccumRoot = nullptr;
++        mAccumCtrl = nullptr;
++    }
++#endif
++
+     void Animation::setObjectRoot(const std::string& model, bool forceskeleton, bool baseonly, bool isCreature)
+     {
+         osg::ref_ptr<osg::StateSet> previousStateset;
++#if defined(__PSL1GHT__)
++        if (mPs3PendingObjectRootStateSet)
++        {
++            previousStateset = mPs3PendingObjectRootStateSet;
++            mPs3PendingObjectRootStateSet = nullptr;
++        }
++#endif
+         if (mObjectRoot)
+         {
+             if (mLightListCallback)
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -330,6 +330,15 @@ namespace MWRender
+         MWBase::Environment::get().getWorld()->scaleObject(
+             mPtr, mPtr.getCellRef().getScale(), true); // apply race height after view change
+ 
++#if defined(__PSL1GHT__)
++        clearAnimSources();
++        for (size_t i = 0; i < ESM::PRT_Count; ++i)
++            removeIndividualPart(static_cast<ESM::PartReferenceType>(i));
++        releaseObjectRootForViewChange();
++        std::printf(
++            "OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=old_root_released\n");
++#endif
++
+         mAmmunition.reset();
+ #if defined(__PSL1GHT__)
+         std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=old_parts_releasing\n");

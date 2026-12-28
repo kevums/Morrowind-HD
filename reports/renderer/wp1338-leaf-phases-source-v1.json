@@ -1,0 +1,22 @@
+{
+  "work_package": "WP-1338",
+  "source_sha256": {
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "e2217d1f71d03354e1557c041a98d18a40b773a2ae9c7e416c9210e8ca968b92",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "83cf69f6a800ac1ffc449e09cca3af0d4f5e1dcc8895258d29481300235bc9a0",
+    "platform/ps3/osg/OsgPrimitiveValidationCache.hpp": "356fd54d35410888b3acb7dcb89fe2a4bf8c6089993ebb16d9a377810526872b",
+    "platform/ps3/osg/OsgLeafPhaseTiming.hpp": "4068f18884f0089a9f8f0789361012c416d0f7c9ea70b406f80db22be663831a"
+  },
+  "before_source_sha256": {
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "25a4f224a66ba99fac74be5bd328b992e2268ed88030aaa27fd744b37bee1025",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "92ca897865520ef619fd915779ee6a128c038ebf4121751c55d2e9accd6e4787",
+    "platform/ps3/osg/OsgPrimitiveValidationCache.hpp": "dca3a57aafc941eee41a6c6d9c5c83e8c6c9c51710281e6c1d643dd803991ad3"
+  },
+  "before_snapshot_root": "artifacts/diagnostics/wp1338-leaf-phases-source-v1",
+  "candidate_snapshot_root": "artifacts/diagnostics/wp1338-leaf-phases-source-v1/candidate",
+  "phase_count": 12,
+  "diagnostic_window": "Existing WP1335/WP1336 256 engine frames after first terrain",
+  "scope_owner": "Callback-local totals under existing native world mutex",
+  "resource_cache_policy_changed": false,
+  "primitive_validation_algorithm_changed": false,
+  "new_gpu_waits": false
+}

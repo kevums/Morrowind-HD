@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-860",
+  "status": "full_goty_cached_camera_path_gate_passed_three_times_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": {
+    "commit": "b044bcc0f8055eb612275962c48018bf68610967",
+    "work_package": "WP-805",
+    "prior_boundary": "owned base-Morrowind native-world readback passed twice, while resident expansion indexes exhausted the full-GOTY memory margin"
+  },
+  "scope": {
+    "certified_content": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "certified_cell": "Lost Shipwreck, Cabin",
+    "certified_cell_reference_count": 6,
+    "owned_content_used": true,
+    "synthetic_fixture_used": false,
+    "full_goty_runtime_gate_passed": true,
+    "tes3mp_endpoint": "192.168.7.5:25565/udp",
+    "hardware_test_requested": false
+  },
+  "memory_corrections": {
+    "bounded_reference_validation": {
+      "finding": "validating only IDs referenced by scripts, dialogue, and the player record avoids retaining the full global reference graph",
+      "store_setup_available_bytes": 74620928,
+      "store_validation_available_bytes": 74358784,
+      "overlay": "overlays/openmw-0.51.0/wp820-ps3-bounded-cell-ref-validation.patch"
+    },
+    "streaming_global_reference_lookup": {
+      "finding": "PS3 resolves rare global references by streaming ESM3 cell references instead of materializing every cell during setup",
+      "late_runtime_available_bytes": 1941504,
+      "overlay": "overlays/openmw-0.51.0/wp815-ps3-streaming-global-ref-lookup.patch"
+    },
+    "compact_indexes": {
+      "static_id_overlay": "overlays/openmw-0.51.0/wp835-ps3-compact-static-id-index.patch",
+      "reference_count_overlay": "overlays/openmw-0.51.0/wp840-ps3-compact-ref-count-index.patch",
+      "finding": "sorted compact vectors replace two long-lived PS3 hash tables after setup and validation"
+    },
+    "tiled_readback": {
+      "finding": "one early 1 MiB page is reused for tiled framebuffer capture and returned immediately after the capture",
+      "release_marker": "OPENMW_PS3_NATIVE_WORLD_READBACK_RELEASE schema=1 bytes=1048576 released=1"
+    }
+  },
+  "bad_allocation_diagnosis": {
+    "repeatable_boundary": {
+      "frame": "1850-1853",
+      "seconds_after_interior_entry": "39.7-39.9",
+      "failure": "std::bad_alloc"
+    },
+    "stages": [
+      {
+        "work_package": "WP-845",
+        "marker": "OPENMW_PS3_FRAME_BAD_ALLOC schema=1 frame=1852 stage=world",
+        "tty_path": "reports/runtime/wp845-frame-stage/full-goty-v145-frame-stage-tile-01/TTY.log",
+        "tty_bytes": 15743200,
+        "tty_sha256": "945b5f89586364d0ed8ac097d2e556329d20f3ebea3e69ae00a70523fa5c7b95"
+      },
+      {
+        "work_package": "WP-850",
+        "marker": "OPENMW_PS3_WORLD_BAD_ALLOC schema=1 stage=rendering",
+        "tty_path": "reports/runtime/wp850-quiet-osg/full-goty-v146-quiet-osg-world-stage-01/TTY.log",
+        "tty_bytes": 24193,
+        "tty_sha256": "7ee273e5f99ee86737becee554a5361c59742c7bb3293f1d4b2345b23737cd8a"
+      },
+      {
+        "work_package": "WP-855",
+        "marker": "OPENMW_PS3_RENDERING_BAD_ALLOC schema=1 stage=camera_update",
+        "tty_path": "reports/runtime/wp855-rendering-stage/full-goty-v147-rendering-stage-01/TTY.log",
+        "tty_bytes": 24249,
+        "tty_sha256": "c56ec4d356a929f7bae5798e1819bd81627e05b028d70297ca1c4ee7699e0d26"
+      }
+    ],
+    "osg_warning_suppression": {
+      "finding": "disabling expected fixed-function warnings and legacy GL polling reduced the diagnostic TTY from 15.7 MB to about 24 KB but did not move the failure frame",
+      "disposition": "retained because the rejected legacy calls cannot change native RSX submission and the warning allocations are redundant",
+      "overlay": "overlays/openmw-0.51.0/wp850-ps3-osg-diagnostic-allocation-suppression.patch"
+    },
+    "root_cause": {
+      "finding": "Camera::calculateTrackedPosition rebuilt an osg::NodePathList, including nested vectors, both in Camera::update and the render-camera callback every frame",
+      "correction": "cache the same first-parent NodePath when processViewChange selects a new tracking node, then reuse it for local-to-world calculation",
+      "semantic_contract": "the cached path follows parent index zero and is reversed to the same root-to-leaf order selected by the prior first parental path",
+      "overlay": {
+        "path": "overlays/openmw-0.51.0/wp860-camera-tracking-path-cache.patch",
+        "bytes": 4382,
+        "sha256": "5718d242df3442a673c93a3632e858504d61b1d475a0168ca707811b12b6a64b"
+      }
+    }
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp860-owned-goty-camera-path-cache-rpcs3",
+    "source_manifest_files": 353,
+    "free_stage_files": 367,
+    "owned_files_linked_not_copied": 7212,
+    "owned_bytes": 967009633,
+    "owned_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "content_order": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "payload_manifest_bytes": 45829,
+    "payload_manifest_sha256": "255f87c99668ba1134f55d01c1729a3adfce127931cb75126c23d1f692d4e90e",
+    "stage_verification_bytes": 3704,
+    "stage_verification_sha256": "acaf2c52b2026bf3123c1fbaa74b0729af90c62b89394ca2f2c62811c192cce1",
+    "owner_only": true,
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "build": {
+    "debug_elf_bytes": 984623504,
+    "debug_elf_sha256": "1322011c83a6ad521723ff7c36140a583e264f75e4bccde2652726e6a6da6c9a",
+    "rsx_runtime_archive_bytes": 891648,
+    "rsx_runtime_archive_sha256": "c964cded0a57f35df67d381dc8b2f440e486922d323d7617f3a0fd4c23bc532e",
+    "eboot_bytes": 18582016,
+    "eboot_sha256": "536e2c03fc6095ae0c18e5e77382c3890a452eab9780a07342255df29a7b34e0",
+    "package": {
+      "path": "artifacts/updates/wp860-v1.48-camera-path-cache-rpcs3/openmw-ps3-wp860-v1.48-camera-path-cache-rpcs3-update.gnpdrm.pkg",
+      "bytes": 21003152,
+      "sha256": "ab68ee5e2df70b555fc97423ee39b756c386ebf01ac2e9e80210538d04f2b3f6",
+      "raw_sha256": "b8efa0e4d2a0c970f85330be758d2733fda4e2c6f208432056c8af2c37ca5b91",
+      "payload_manifest_bytes": 44243,
+      "payload_manifest_sha256": "5e452ee2fb8080a05acedd4543c712ebcf852ffb4a0fedfa37ce30779f6376b5",
+      "contains_bethesda_content": false,
+      "rpcs3_only": true,
+      "hardware_test_target": false
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "post_session_grace_seconds": 180,
+    "runs": [
+      {
+        "path": "reports/runtime/wp860-camera-path-cache/full-goty-v148-camera-path-cache-01",
+        "result_bytes": 4681,
+        "result_sha256": "54ea47c9ebb501c7cbf024a6e030317a7f96868365fa930fbf96931970431a05",
+        "tty_bytes": 24096,
+        "tty_sha256": "2361440e5f497ed04f8d83fa124932b038dcdf914c3c7a283342870551e96151",
+        "elapsed_seconds": 900.871,
+        "llvm_compilation_observed": true,
+        "world_draws": 14,
+        "geometry_uploads": 222,
+        "fatal_lines": 0,
+        "allocation_markers": 0,
+        "gate_passed": true
+      },
+      {
+        "path": "reports/runtime/wp860-camera-path-cache/full-goty-v148-camera-path-cache-02",
+        "result_bytes": 4683,
+        "result_sha256": "7685d55f038f236273477df1eebb54e3f00675a0db5b7006dab79849fd6385af",
+        "tty_bytes": 24103,
+        "tty_sha256": "170026a0c947c3ad85cfa9225ecf7e932e7bbce28de1b4846b61682db3dd5f97",
+        "elapsed_seconds": 213.876,
+        "llvm_compilation_observed": false,
+        "world_draws": 14,
+        "geometry_uploads": 223,
+        "fatal_lines": 0,
+        "allocation_markers": 0,
+        "gate_passed": true
+      },
+      {
+        "path": "reports/runtime/wp860-camera-path-cache/full-goty-v148-camera-path-cache-03",
+        "result_bytes": 4681,
+        "result_sha256": "4d01d41920caeed6d9749538762fa9d0790d8ae99434648f6285b5717b79e7f3",
+        "tty_bytes": 24097,
+        "tty_sha256": "1b19bd767f800ff71aed54a74b5a2760a931c368770653ae78bbf8aff261eb94",
+        "elapsed_seconds": 212.138,
+        "llvm_compilation_observed": false,
+        "world_draws": 14,
+        "geometry_uploads": 220,
+        "fatal_lines": 0,
+        "allocation_markers": 0,
+        "gate_passed": true
+      }
+    ],
+    "repeatable_frame": {
+      "width": 1280,
+      "height": 720,
+      "image_bytes": 2764816,
+      "fnv1a64": "9b9677352c51502d",
+      "sha256": "30d0d2730cfb25d21c2644c74a7376157da25a98d563cd618a813f636e001c8e",
+      "rgba_different_pixels": 131605,
+      "rgb_different_pixels": 121157,
+      "nonblack_pixels": 6539,
+      "world_region_nonblack_pixels": 106,
+      "identical_across_runs": true,
+      "independent_verifier_matches_marker_contract": true
+    },
+    "all_runs": {
+      "session_ready": true,
+      "engine_loop_observed": true,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "all_three_masters_loaded": true,
+      "native_world_readback_passed": true,
+      "fatal_lines": 0,
+      "allocation_markers": 0
+    }
+  },
+  "verification": {
+    "focused_python_tests_passed": 43,
+    "cell_cross_build_passed": true,
+    "full_openmw_cell_link_passed": true,
+    "overlay_reverse_apply_checks_passed": true,
+    "camera_header_consumers_rebuilt": true
+  },
+  "remaining_boundary": {
+    "sound": "disabled only in this memory diagnostic and remains required in the final port",
+    "visual_completeness": "the authentic frame is stable but still sparse; native shader, texture, UI, and scene coverage remain incomplete",
+    "gameplay": "one six-reference interior and the current TES3MP startup/session path are certified, not broad quest, combat, save, expansion, or remote-player gameplay",
+    "hardware": "no physical package is requested yet; the v1.48 package remains RPCS3-only"
+  }
+}

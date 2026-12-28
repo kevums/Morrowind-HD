@@ -1,0 +1,348 @@
+diff --git a/components/nif/data.hpp b/components/nif/data.hpp
+--- a/components/nif/data.hpp
++++ b/components/nif/data.hpp
+@@ -7,6 +7,29 @@
+ namespace Nif
+ {
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3NiTriShapeDataTiming
++    {
++        std::uint32_t mCount = 0;
++        std::uint64_t mTotalUs = 0;
++        std::uint64_t mBaseUs = 0;
++        std::uint64_t mPrefixUs = 0;
++        std::uint64_t mVerticesUs = 0;
++        std::uint64_t mPreNormalsUs = 0;
++        std::uint64_t mNormalsUs = 0;
++        std::uint64_t mBoundsUs = 0;
++        std::uint64_t mColorsUs = 0;
++        std::uint64_t mUvSetupUs = 0;
++        std::uint64_t mUvUs = 0;
++        std::uint64_t mGeometryTailUs = 0;
++        std::uint64_t mTriangleHeaderUs = 0;
++        std::uint64_t mTriangleIndicesUs = 0;
++        std::uint64_t mMatchGroupsUs = 0;
++    };
++
++    void resetPs3NiTriShapeDataTiming(bool active);
++    bool isPs3NiTriShapeDataTimingActive();
++    Ps3NiTriShapeDataTiming getPs3NiTriShapeDataTiming();
++#endif
++
+     // Common ancestor for several data classes
+     struct NiGeometryData : public Record
+diff --git a/components/nif/data.cpp b/components/nif/data.cpp
+--- a/components/nif/data.cpp
++++ b/components/nif/data.cpp
+@@ -1,6 +1,10 @@
+ #include "data.hpp"
+ 
+ #include <components/debug/debuglog.hpp>
++#if defined(__PSL1GHT__)
++#include <chrono>
++#endif
+ 
+ #include "exception.hpp"
+@@ -8,9 +12,24 @@
+ 
+ namespace Nif
+ {
++#if defined(__PSL1GHT__)
++    namespace
++    {
++        using Ps3NiTriShapeClock = std::chrono::steady_clock;
++        thread_local bool sPs3NiTriShapeDataTimingActive = false;
++        thread_local Ps3NiTriShapeDataTiming sPs3NiTriShapeDataTiming;
++
++        std::uint64_t ps3NiTriShapeElapsedUs(
++            Ps3NiTriShapeClock::time_point begin, Ps3NiTriShapeClock::time_point end)
++        {
++            return static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++        }
++    }
++#endif
++
+     namespace
+     {
+         void readNiSkinDataVertWeight(NIFStream& stream, NiSkinData::VertWeight& value)
+@@ -84,8 +103,31 @@ namespace Nif
+         };
+     }
+ 
++#if defined(__PSL1GHT__)
++    void resetPs3NiTriShapeDataTiming(bool active)
++    {
++        sPs3NiTriShapeDataTiming = {};
++        sPs3NiTriShapeDataTimingActive = active;
++    }
++
++    bool isPs3NiTriShapeDataTimingActive()
++    {
++        return sPs3NiTriShapeDataTimingActive;
++    }
++
++    Ps3NiTriShapeDataTiming getPs3NiTriShapeDataTiming()
++    {
++        return sPs3NiTriShapeDataTiming;
++    }
++#endif
++
+     void NiGeometryData::read(NIFStream* nif)
+     {
++#if defined(__PSL1GHT__)
++        const bool ps3Trace
++            = sPs3NiTriShapeDataTimingActive && mRecordType == RC_NiTriShapeData;
++        const Ps3NiTriShapeClock::time_point ps3Start
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         if (nif->getVersion() >= NIFStream::generateVersion(10, 1, 0, 114))
+             nif->read(mGroupId);
+@@ -110,8 +152,19 @@ namespace Nif
+             nif->read(mCompressFlags);
+         }
+ 
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3BeforeVertices
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         if (nif->get<bool>() && hasData)
+             nif->readVector(mVertices, mNumVertices);
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterVertices
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         if (nif->getVersion() >= NIFStream::generateVersion(10, 0, 1, 0))
+@@ -122,6 +175,10 @@ namespace Nif
+                 nif->read(mMaterialHash);
+         }
+ 
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3BeforeNormals
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         if (nif->get<bool>() && hasData)
+         {
+@@ -132,11 +189,23 @@ namespace Nif
+                 nif->readVector(mBitangents, mNumVertices);
+             }
+         }
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterNormals
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         nif->read(mBoundingSphere);
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterBounds
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         if (nif->get<bool>() && hasData)
+             nif->readVector(mColors, mNumVertices);
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterColors
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         if (nif->getVersion() <= NIFStream::generateVersion(4, 2, 2, 0))
+@@ -152,11 +221,35 @@ namespace Nif
+         else if (!nif->get<bool>())
+             numUVs = 0;
+ 
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3BeforeUv
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         if (hasData)
+         {
+             const ReadNiGeometryDataUVSet readUVSet{ .mNumVertices = mNumVertices };
+             nif->readVectorOfRecords(numUVs, readUVSet, mUVList);
+         }
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterUv
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         if (nif->getVersion() >= NIFStream::generateVersion(10, 0, 1, 0))
+@@ -164,6 +257,22 @@ namespace Nif
+             if (nif->getVersion() >= NIFStream::generateVersion(20, 0, 0, 4))
+                 nif->skip(4); // Additional data
+         }
++#if defined(__PSL1GHT__)
++        if (ps3Trace)
++        {
++            const Ps3NiTriShapeClock::time_point ps3End = Ps3NiTriShapeClock::now();
++            sPs3NiTriShapeDataTiming.mPrefixUs += ps3NiTriShapeElapsedUs(ps3Start, ps3BeforeVertices);
++            sPs3NiTriShapeDataTiming.mVerticesUs += ps3NiTriShapeElapsedUs(ps3BeforeVertices, ps3AfterVertices);
++            sPs3NiTriShapeDataTiming.mPreNormalsUs += ps3NiTriShapeElapsedUs(ps3AfterVertices, ps3BeforeNormals);
++            sPs3NiTriShapeDataTiming.mNormalsUs += ps3NiTriShapeElapsedUs(ps3BeforeNormals, ps3AfterNormals);
++            sPs3NiTriShapeDataTiming.mBoundsUs += ps3NiTriShapeElapsedUs(ps3AfterNormals, ps3AfterBounds);
++            sPs3NiTriShapeDataTiming.mColorsUs += ps3NiTriShapeElapsedUs(ps3AfterBounds, ps3AfterColors);
++            sPs3NiTriShapeDataTiming.mUvSetupUs += ps3NiTriShapeElapsedUs(ps3AfterColors, ps3BeforeUv);
++            sPs3NiTriShapeDataTiming.mUvUs += ps3NiTriShapeElapsedUs(ps3BeforeUv, ps3AfterUv);
++            sPs3NiTriShapeDataTiming.mGeometryTailUs += ps3NiTriShapeElapsedUs(ps3AfterUv, ps3End);
++        }
++#endif
+     }
+ 
+     void NiTriBasedGeomData::read(NIFStream* nif)
+@@ -175,13 +284,40 @@ namespace Nif
+ 
+     void NiTriShapeData::read(NIFStream* nif)
+     {
++#if defined(__PSL1GHT__)
++        const bool ps3Trace = sPs3NiTriShapeDataTimingActive;
++        const Ps3NiTriShapeClock::time_point ps3Start
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         NiTriBasedGeomData::read(nif);
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterBase
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+ 
+         uint32_t numIndices;
+         nif->read(numIndices);
+         if (nif->getVersion() > NIFFile::NIFVersion::VER_OB_OLD && !nif->get<bool>())
+             numIndices = 0;
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterTriangleHeader
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         nif->readVector(mTriangles, numIndices);
++#if defined(__PSL1GHT__)
++        const Ps3NiTriShapeClock::time_point ps3AfterTriangleIndices
++            = ps3Trace ? Ps3NiTriShapeClock::now() : Ps3NiTriShapeClock::time_point{};
++#endif
+         nif->readVectorOfRecords<uint16_t>(readNiTriShapeDataMatchGroup, mMatchGroups);
++#if defined(__PSL1GHT__)
++        if (ps3Trace)
++        {
++            const Ps3NiTriShapeClock::time_point ps3End = Ps3NiTriShapeClock::now();
++            ++sPs3NiTriShapeDataTiming.mCount;
++            sPs3NiTriShapeDataTiming.mTotalUs += ps3NiTriShapeElapsedUs(ps3Start, ps3End);
++            sPs3NiTriShapeDataTiming.mBaseUs += ps3NiTriShapeElapsedUs(ps3Start, ps3AfterBase);
++            sPs3NiTriShapeDataTiming.mTriangleHeaderUs
++                += ps3NiTriShapeElapsedUs(ps3AfterBase, ps3AfterTriangleHeader);
++            sPs3NiTriShapeDataTiming.mTriangleIndicesUs
++                += ps3NiTriShapeElapsedUs(ps3AfterTriangleHeader, ps3AfterTriangleIndices);
++            sPs3NiTriShapeDataTiming.mMatchGroupsUs
++                += ps3NiTriShapeElapsedUs(ps3AfterTriangleIndices, ps3End);
++        }
++#endif
+     }
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -41,6 +41,21 @@ namespace Nif
+         std::array<std::uint64_t, sRecordTypeTimingCount> mReadByTypeUs{};
+         std::array<std::uint32_t, sRecordTypeTimingCount> mReadByTypeCount{};
++        std::uint32_t mTriShapeDataCount = 0;
++        std::uint64_t mTriShapeDataTotalUs = 0;
++        std::uint64_t mTriShapeDataBaseUs = 0;
++        std::uint64_t mTriShapeDataPrefixUs = 0;
++        std::uint64_t mTriShapeDataVerticesUs = 0;
++        std::uint64_t mTriShapeDataPreNormalsUs = 0;
++        std::uint64_t mTriShapeDataNormalsUs = 0;
++        std::uint64_t mTriShapeDataBoundsUs = 0;
++        std::uint64_t mTriShapeDataColorsUs = 0;
++        std::uint64_t mTriShapeDataUvSetupUs = 0;
++        std::uint64_t mTriShapeDataUvUs = 0;
++        std::uint64_t mTriShapeDataGeometryTailUs = 0;
++        std::uint64_t mTriShapeDataTriangleHeaderUs = 0;
++        std::uint64_t mTriShapeDataTriangleIndicesUs = 0;
++        std::uint64_t mTriShapeDataMatchGroupsUs = 0;
+ #endif
+     };
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -643,6 +643,9 @@ namespace Nif
+ #endif
+         reportPs3NifParseMemory(ps3Trace, "hash_ready", 0, 0, "-");
+ 
++#if defined(__PSL1GHT__)
++        resetPs3NiTriShapeDataTiming(timing != nullptr);
++#endif
+         NIFStream nif(*this, std::move(stream), mEncoder);
+         reportPs3NifParseMemory(ps3Trace, "nif_stream_ready", 0, 0, "-");
+@@ -894,6 +897,23 @@ namespace Nif
+             timing->mRootsUs = ps3ElapsedUs(ps3AfterRecords, ps3AfterRoots);
+             timing->mPostUs = ps3ElapsedUs(ps3AfterRoots, ps3ReaderEnd);
++            const Ps3NiTriShapeDataTiming ps3TriShape = getPs3NiTriShapeDataTiming();
++            timing->mTriShapeDataCount = ps3TriShape.mCount;
++            timing->mTriShapeDataTotalUs = ps3TriShape.mTotalUs;
++            timing->mTriShapeDataBaseUs = ps3TriShape.mBaseUs;
++            timing->mTriShapeDataPrefixUs = ps3TriShape.mPrefixUs;
++            timing->mTriShapeDataVerticesUs = ps3TriShape.mVerticesUs;
++            timing->mTriShapeDataPreNormalsUs = ps3TriShape.mPreNormalsUs;
++            timing->mTriShapeDataNormalsUs = ps3TriShape.mNormalsUs;
++            timing->mTriShapeDataBoundsUs = ps3TriShape.mBoundsUs;
++            timing->mTriShapeDataColorsUs = ps3TriShape.mColorsUs;
++            timing->mTriShapeDataUvSetupUs = ps3TriShape.mUvSetupUs;
++            timing->mTriShapeDataUvUs = ps3TriShape.mUvUs;
++            timing->mTriShapeDataGeometryTailUs = ps3TriShape.mGeometryTailUs;
++            timing->mTriShapeDataTriangleHeaderUs = ps3TriShape.mTriangleHeaderUs;
++            timing->mTriShapeDataTriangleIndicesUs = ps3TriShape.mTriangleIndicesUs;
++            timing->mTriShapeDataMatchGroupsUs = ps3TriShape.mMatchGroupsUs;
+             timing->mHashUs = static_cast<std::uint64_t>(
+                 std::chrono::duration_cast<std::chrono::microseconds>(ps3AfterHash - ps3ReaderStart).count());
+@@ -901,6 +921,7 @@ namespace Nif
+                 std::chrono::duration_cast<std::chrono::microseconds>(ps3ReaderEnd - ps3AfterHash).count());
+         }
++        resetPs3NiTriShapeDataTiming(false);
+ #endif
+     }
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -922,6 +922,39 @@ namespace Resource
+                             ps3NifTiming.mReader.mReadByTypeUs[ps3RecordType]));
+                 }
++                const std::uint64_t ps3TriGeometryUs = ps3NifTiming.mReader.mTriShapeDataPrefixUs
++                    + ps3NifTiming.mReader.mTriShapeDataVerticesUs
++                    + ps3NifTiming.mReader.mTriShapeDataPreNormalsUs
++                    + ps3NifTiming.mReader.mTriShapeDataNormalsUs
++                    + ps3NifTiming.mReader.mTriShapeDataBoundsUs
++                    + ps3NifTiming.mReader.mTriShapeDataColorsUs
++                    + ps3NifTiming.mReader.mTriShapeDataUvSetupUs
++                    + ps3NifTiming.mReader.mTriShapeDataUvUs
++                    + ps3NifTiming.mReader.mTriShapeDataGeometryTailUs;
++                const std::uint64_t ps3TriBaseResidualUs
++                    = ps3NifTiming.mReader.mTriShapeDataBaseUs > ps3TriGeometryUs
++                    ? ps3NifTiming.mReader.mTriShapeDataBaseUs - ps3TriGeometryUs : 0;
++                const std::size_t ps3TriType = static_cast<std::size_t>(Nif::RC_NiTriShapeData);
++                const std::uint64_t ps3TriOuterUs
++                    = ps3NifTiming.mReader.mReadByTypeUs[ps3TriType];
++                const std::uint64_t ps3TriOuterResidualUs
++                    = ps3TriOuterUs > ps3NifTiming.mReader.mTriShapeDataTotalUs
++                    ? ps3TriOuterUs - ps3NifTiming.mReader.mTriShapeDataTotalUs : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1258_NITRISHAPEDATA_PHASE schema=1 sample=%u count=%u "
++                    "outer_us=%llu total_us=%llu base_us=%llu prefix_us=%llu vertices_us=%llu "
++                    "pre_normals_us=%llu normals_us=%llu bounds_us=%llu colors_us=%llu "
++                    "uv_setup_us=%llu uv_us=%llu geometry_tail_us=%llu base_residual_us=%llu "
++                    "triangle_header_us=%llu triangle_indices_us=%llu match_groups_us=%llu outer_residual_us=%llu\n",
++                    ps3DistantSample, ps3NifTiming.mReader.mTriShapeDataCount,
++                    static_cast<unsigned long long>(ps3TriOuterUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataTotalUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataBaseUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataPrefixUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataVerticesUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataPreNormalsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataNormalsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataBoundsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataColorsUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataUvSetupUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataUvUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataGeometryTailUs),
++                    static_cast<unsigned long long>(ps3TriBaseResidualUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataTriangleHeaderUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataTriangleIndicesUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mTriShapeDataMatchGroupsUs),
++                    static_cast<unsigned long long>(ps3TriOuterResidualUs));
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs

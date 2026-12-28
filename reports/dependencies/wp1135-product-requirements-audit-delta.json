@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1135",
+  "checkpoint": "the larger independently safe third-layer terrain program subset is isolated",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "program_class": "write-normals",
+    "terrain_blend_submitted": 62,
+    "terrain_blend_total": 77,
+    "third_layer_increment": 8,
+    "saturated_sky_streak_pixels": 0,
+    "same_executable_ab": true
+  },
+  "held_fail_closed": {
+    "third_layer_exact_program_increment": 6,
+    "fourth_or_deeper_leaves": 9,
+    "reason": "the exact and write-normals third-layer classes are safe alone but create 128 streak pixels when combined"
+  },
+  "reset_integrity": {
+    "source_corruption_observed": false,
+    "previous_raw_executable_sha256": "8dd6fad9e2a581a30dd1c7d6af0cfdffee713378ecf1795ba6425e670a6ee2e2",
+    "new_raw_executable_sha256": "f979ee619a3df9f323bd74ea3195a5029f698b29d6e8c0c205f0eaaeae55008f",
+    "conclusion": "the Codex restart did not cause the grey horizon"
+  },
+  "open_gates": {
+    "third_layer_program_interaction": true,
+    "native_sky_leaves": 0,
+    "pale_far_horizon": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1136",
+    "name": "pale far-horizon surface ownership",
+    "method": "use the late exterior readback plus environment census to separate missing distant terrain/water from the zero-leaf native sky route before changing more blend layers",
+    "acceptance": [
+      "identify whether the pale horizon pixels are owned by missing surface geometry, clear/fog color, or the absent native sky route",
+      "preserve the 62 accepted terrain-blend submissions",
+      "do not re-enable the interacting exact third-layer subset",
+      "no fatal or allocation failure",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while the pale horizon is directly observable in RPCS3"
+  }
+}

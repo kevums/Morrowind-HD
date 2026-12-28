@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="${OPENMW_PS3_REPO_ROOT_OVERRIDE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+root="$(realpath "${root}")"
+tested_root="${root}/artifacts/diagnostics/wp1206-frame-packed-stereo-fixed-ui-hardware-save-safe"
+settings="${tested_root}/stage/USRDIR/config/openmw/settings.cfg"
+expected_settings_sha256="c523e77ace28e6efc06da3dda85680e79fb95570449c14e43f1b9ea65132dc84"
+[[ "$(sha256sum "${settings}" | cut -d' ' -f1)" == "${expected_settings_sha256}" ]]
+grep -Fxq 'viewing distance = 16384' "${settings}"
+grep -Fxq 'distant terrain = true' "${settings}"
+grep -Fxq 'object paging = true' "${settings}"
+grep -Fxq 'object paging active grid = false' "${settings}"
+grep -Fxq 'water culling = true' "${settings}"
+[[ ! -e "${tested_root}/stage/USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled" ]]
+
+export OPENMW_PS3_REPO_ROOT_OVERRIDE="${root}"
+export OPENMW_PS3_PHYSICAL_WORK_PACKAGE="WP1206"
+export OPENMW_PS3_PHYSICAL_LABEL="wp1206-v2.19-frame-packed-stereo-fixed-ui-save-safe"
+export OPENMW_PS3_PHYSICAL_TESTED_ROOT="${tested_root}"
+export OPENMW_PS3_PHYSICAL_MANIFEST_SHA256="a969d65e84fe88330b330072dcf70b8f76442010717c2c8243cc14f75fb21c85"
+export OPENMW_PS3_PHYSICAL_SFO_SHA256="70fb67bd7dba5e0ce5a2a2fed72e42bbc8571820cac0fb6cf90adf627bc806d3"
+export OPENMW_PS3_PHYSICAL_EBOOT_SHA256="a13b9ff9f3d458cb26198c46a3dcc3de172910f783913469a7071393b8daef13"
+export OPENMW_PS3_PHYSICAL_CONFIG_SHA256="1448259e98321df59f7ef0695db174ef8fd2567815d79d41b10fdded74bf0231"
+export OPENMW_PS3_PHYSICAL_EBOOT_BYTES="18512064"
+export OPENMW_PS3_PHYSICAL_CONFIG_BYTES="29837"
+export OPENMW_PS3_PHYSICAL_EXPECTED_FILES="406"
+export OPENMW_PS3_PHYSICAL_EXPECTED_DIRECTORIES="63"
+export OPENMW_PS3_PHYSICAL_EXPECTED_ITEMS="469"
+export OPENMW_PS3_PHYSICAL_NATIVE_MENU_MODE="1"
+export OPENMW_PS3_PHYSICAL_EXPECTED_CONFIG_LINE="skip-menu=false"
+export OPENMW_PS3_PHYSICAL_RUNTIME_ROOT="/dev_hdd0/game/OMWP00010/USRDIR"
+export OPENMW_PS3_PHYSICAL_VARIANT_SENTINEL="USRDIR/openmw/wp1204-frame-packed-hardware-request.enabled"
+export OPENMW_PS3_PHYSICAL_STAGE_TOOL="${root}/tools/stage_ps3_frame_packed_stereo_fixed_ui_wp1206.py"
+export OPENMW_PS3_PHYSICAL_PACKAGE_SCRIPT="${root}/scripts/package-ps3-frame-packed-stereo-fixed-ui-wp1206.sh"
+exec "${root}/scripts/package-physical-video-handoff-wp939.sh"

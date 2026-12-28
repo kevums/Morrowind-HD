@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1013",
+  "date": "2026-08-25",
+  "title": "Same-submit cloud depth-compare atlas",
+  "status": "accepted_rpcs3_depth_compare_correct_production_fragment_blend_boundary_open",
+  "source_checkpoint": "bfb998f+WP1013",
+  "verification": "reports/runtime/wp1013-cloud-depth-compare-atlas-rpcs3-0001/cloud-depth-compare-atlas-verification.json",
+  "verification_sha256": "c49a9155824deb8c9c61e15b719a1385e25a584d5c338e246b4d6a60694a3a50",
+  "decision": "docs/adr/0192-rule-out-rsx-depth-compare-as-cloud-visibility-blocker.md",
+  "objective": "Classify the live RSX depth comparison functions against the same clear surface and exact pass-2 cloud geometry in one submit.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1013-cloud-depth-compare-atlas.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1013_cloud_depth_compare_atlas.txt",
+    "release_default": false,
+    "same_submit": true,
+    "source_draw": "exact pass 2 geometry, indices, vertex program, MVP, viewport, texture binding, and scissor",
+    "fragment_program": "constant opaque magenta",
+    "state": "depth enabled, depth write disabled, culling disabled, blending disabled",
+    "bands": [
+      {"function": "never", "x": 0, "width": 183},
+      {"function": "less", "x": 183, "width": 183},
+      {"function": "equal", "x": 366, "width": 183},
+      {"function": "lequal", "x": 549, "width": 183},
+      {"function": "greater", "x": 732, "width": 183},
+      {"function": "gequal", "x": 915, "width": 183},
+      {"function": "always", "x": 1098, "width": 182}
+    ],
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "14/14 passed",
+    "focused_python_tests": "70/70 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1013-cloud-depth-compare-atlas-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "460ad3fd2ba9865665a39f2835307129d1d5a0d4114392008a5f45644f475a1b",
+    "eboot_bytes": 18734592,
+    "eboot_sha256": "8dcaccb6909d90d485388fcefa9693eadbdf5016be28607577a35b04c3825d2a",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1013-owned-goty-cloud-depth-compare-atlas-rpcs3-v1",
+    "result_sha256": "099a2d36558ad61a1a29d26c99d121d2053d096fb6ead6fc2496a041a76c5d3e",
+    "payload_manifest_sha256": "758714dd313a720749b6ed9b371cac0af573a58b7ba606698c73ed93bad59dbb",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "wp1008_wp1010_wp1011_wp1012_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1013-cloud-depth-compare-atlas-rpcs3-0001",
+    "elapsed_seconds": 363.756,
+    "result_sha256": "bf9c168b4d9137b41b9c19904e136c99005d560f65031aa762eb61b5c3efac71",
+    "tty_sha256": "a400fff481981903127c69bb467194fef8a043e60b3b0ac1745cd56b9d25f008",
+    "frame_sha256": "4951ed43484d2f67590694bebc6b7c0075c4348c85a1cc2045e48691bb26fc20",
+    "marker_sha256": "d21212e2a1ec9a938bffa50eb6573b781fe8da168983036bf3794703d6365aef",
+    "control_ppm_sha256": "9e968154698914938f7eee162bca7f5742f377b04d0403cb77ec704656f17715",
+    "atlas_ppm_sha256": "05b1cc72b0da6354b05402b161b38fe9ac9d60f219edcddf746ec895e947a5cb",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "changed_pixels": 164991,
+    "changed_fraction": 0.17902669270833332,
+    "difference_bounds": [183, 0, 1279, 306],
+    "maximum_channel_delta": 146
+  },
+  "compare_results": {
+    "never": {"changed_pixels": 0, "difference_bounds": null},
+    "less": {"changed_pixels": 55160, "difference_bounds": [183, 0, 365, 302]},
+    "equal": {"changed_pixels": 0, "difference_bounds": null},
+    "lequal": {"changed_pixels": 56052, "difference_bounds": [549, 0, 731, 306]},
+    "greater": {"changed_pixels": 0, "difference_bounds": null},
+    "gequal": {"changed_pixels": 0, "difference_bounds": null},
+    "always": {"changed_pixels": 53779, "difference_bounds": [1098, 0, 1279, 297]},
+    "all_changed_pixels_exact_magenta": true,
+    "control_exact_magenta_pixels": 0
+  },
+  "finding": {
+    "less_passes": true,
+    "lequal_passes": true,
+    "equal_passes": false,
+    "greater_passes": false,
+    "gequal_passes": false,
+    "never_passes": false,
+    "always_passes": true,
+    "rsx_depth_compare_behavior_correct": true,
+    "depth_is_cloud_visibility_blocker": false,
+    "geometry_culling_raster_depth_ruled_out": true,
+    "remaining_boundary": "production cloud fragment program, bound texture sampling, alpha output, and blend interaction"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1014",
+    "objective": "Measure a release-disabled same-submit production-fragment depth/blend atlas with LEQUAL versus disabled depth and enabled versus disabled blending.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1013_hardware_package_created": false,
+    "wp1013_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1103",
+  "date": "2026-08-29",
+  "status": "production_textured_land_visible_in_rpcs3",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "ps3_cg_dynamic_vertex_lighting_control_flow",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "root_cause": {
+    "shader": "platform/ps3/shader_pack/sources/terrain_base.vcg",
+    "failure": "The terrain vertex shader retained a bounded dynamic point-light loop that the pinned PS3 Cg compiler lowers to unsupported BRA/ARL control flow.",
+    "evidence_alignment": "Position and texture-coordinate outputs precede the failed lighting loop, matching WP1101 coverage and WP1102 texture/UV success while production lighting stayed black.",
+    "repair": "Replace the dynamic loop with seven literal branch-free primary-light accumulations, matching the established world vertex-shader policy.",
+    "directional_specular_preserved": true,
+    "point_light_specular_omitted": true,
+    "dynamic_lighting_branch_count": 0,
+    "literal_point_light_slots": 7
+  },
+  "implementation": {
+    "backend": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+    "shader": "platform/ps3/shader_pack/sources/terrain_base.vcg",
+    "compiled_terrain_vpo_sha256": "18c56eb3bc3b21f5b695c01cc21c67051826a194fde2496e1a9c92115dc46c2f",
+    "runtime_marker": "OPENMW_PS3_WP1103_TERRAIN_BRANCH_FREE_LIGHTING",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1103.sh",
+    "package_script_sha256": "4a182611e0162cbb0324e049c7d333d0334cf540cbf8ede28c8178bfeb74e4ff",
+    "stager": "tools/stage_owned_base_morrowind_terrain_branch_free_lighting_wp1103.py",
+    "stager_sha256": "c6578d2e135f8f70ae4f22babc19f98c5bb941e057034135e6d52d3c320af2ab",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "68968afe977a72d01c82769cffc0a94f0ca56fed7a19c7d82beefe659c6e9b5f",
+    "raw_openmw_sha256": "4a7d7649b185ce1a8831471b20f77cc1e3e8e6af19ce1b8bd215641cfa8d2c57",
+    "linked_elf_sha256": "2c7b6102f3bd53bbd6bc414ce58569a840f2f51347e33f7b576cfabec2184873",
+    "eboot_sha256": "31bd39d9b9991022229933fa2723e2590b0ca0ab50605c19bd01686efe13faa1",
+    "release_default": true,
+    "diagnostic_fragment_active": false,
+    "diagnostic_texture_replacement_active": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1103-owned-base-morrowind-terrain-branch-free-lighting-rpcs3-v2",
+    "result_sha256": "0bb1b3b8f79c86c6d65195d10ca89de4a97fe38bccee46abc48fb2a50b313837",
+    "payload_manifest_sha256": "4b2004ddc89f44c2de06aa93a85d8b64649d3a62db7db219e8e8f6467bf0cd7f",
+    "stage_files": 387,
+    "only_payload_change_from_wp1099": "USRDIR/EBOOT.BIN",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "rejected_runs": {
+    "v1_cold": {
+      "evidence": "reports/runtime/wp1103-base-morrowind-terrain-branch-free-lighting-rpcs3-0001",
+      "result_sha256": "934ed20f56480829e64670ac23a8e487c3f5750bf51dcc8262ff4f9d95a209ea",
+      "reason": "cold LLVM cache pass; native-world reflection rejected optimized-away point-specular entries"
+    },
+    "v1_warm": {
+      "evidence": "reports/runtime/wp1103-base-morrowind-terrain-branch-free-lighting-rpcs3-0002",
+      "result_sha256": "a134eca2c0d36255a314955ccc6bd2a5682fb0fa02142749fadf173c6e238d68",
+      "reason": "reflection contract still required all eight legacy terrain specular constants"
+    },
+    "corrective_action": "Require only directional specular reflection and guard uploads for optimized-away point-specular constants."
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1103-base-morrowind-terrain-branch-free-lighting-rpcs3-0004",
+    "result_sha256": "4d69c79d5ad3d3ac874c34279093d22b10a0723e8ea1987cf7ce2cd1419255b2",
+    "tty_sha256": "e39eca487f2d7d8694a7d5059d24e7a820b8faa00c5d2d44124d91cf82db5d1a",
+    "gate_passed": true,
+    "runtime_marker_count": 1,
+    "single_player_route_through_census_office": true,
+    "morrowind_loaded": true,
+    "world_draws": 469,
+    "geometry_uploads": 210,
+    "simulation_fps_average": 38.382882352941174,
+    "simulation_fps_min": 18.989,
+    "simulation_fps_max": 59.992,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "wrapper_timeout_only_because_diagnostic_gameplay_remained_alive": true
+  },
+  "frame": {
+    "ppm": "reports/runtime/wp1103-base-morrowind-terrain-branch-free-lighting-rpcs3-0004/guest-terrain-branch-free-lighting-panorama-frame.ppm",
+    "ppm_sha256": "d875808e0e2b98069754c546629980218c3c085a17d623908fdf52edb5a6b63f",
+    "png": "reports/runtime/wp1103-base-morrowind-terrain-branch-free-lighting-rpcs3-0004/guest-terrain-branch-free-lighting-panorama-frame.png",
+    "png_sha256": "96c4cabecb8550b6a4a9b3809659c42530952a5809a27ca388e4103c7616814f",
+    "production_textured_land_visible": true,
+    "buildings_visible": true,
+    "npc_visible": true,
+    "sky_complete": false,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "black_land_failure_resolved_in_rpcs3": true,
+    "base_morrowind_single_player_rpcs3_visible_exterior_gate": "passed_for_canonical_seyda_neen_capture",
+    "next_gap": "Restore the blank sky/background and establish exterior foliage/broad-world coverage using the same canonical RPCS3 panorama.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to-visible-world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

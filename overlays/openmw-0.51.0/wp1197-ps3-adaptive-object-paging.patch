@@ -1,0 +1,105 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -60,6 +60,22 @@ namespace MWRender
+         constexpr std::size_t sPs3MaximumTemplatesPerChunk = 32;
+         constexpr unsigned long long sPs3MaximumVertexInstancesPerChunk = 131072;
+ 
++        struct Ps3ObjectChunkBudget
++        {
++            std::size_t mCandidateRefs;
++            std::size_t mInstances;
++            std::size_t mTemplates;
++            unsigned long long mVertexInstances;
++        };
++
++        constexpr Ps3ObjectChunkBudget ps3ObjectChunkBudget(float size)
++        {
++            if (size <= 1.f)
++                return { 48, 16, 10, 32768 };
++            if (size <= 2.f)
++                return { 32, 8, 8, 16384 };
++            return { 8, 2, 4, 8192 };
++        }
+ #endif
+ 
+         bool typeFilter(int type, bool far)
+@@ -533,6 +549,12 @@ namespace MWRender
+             static_cast<unsigned int>(sPs3MaximumTemplatesPerChunk),
+             sPs3MaximumVertexInstancesPerChunk);
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1197_ADAPTIVE_OBJECT_PAGING schema=1 "
++            "cell1_candidates=48 cell1_instances=16 cell1_templates=10 cell1_vertices=32768 "
++            "cell2_candidates=32 cell2_instances=8 cell2_templates=8 cell2_vertices=16384 "
++            "coarse_candidates=8 coarse_instances=2 coarse_templates=4 coarse_vertices=8192\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -697,9 +719,10 @@ namespace MWRender
+         }
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ObjectChunkBudget ps3Budget = ps3ObjectChunkBudget(size);
+         const std::size_t ps3CollectedRefs = refs.size();
+         std::size_t ps3CandidateRefsDropped = 0;
+-        if (!activeGrid && refs.size() > sPs3MaximumCandidateRefsPerChunk)
++        if (!activeGrid && refs.size() > ps3Budget.mCandidateRefs)
+         {
+             std::vector<std::pair<float, ESM::RefNum>> byDistance;
+             byDistance.reserve(refs.size());
+@@ -710,7 +733,7 @@ namespace MWRender
+                     return left.first < right.first;
+                 return left.second < right.second;
+             });
+-            for (std::size_t i = sPs3MaximumCandidateRefsPerChunk; i < byDistance.size(); ++i)
++            for (std::size_t i = ps3Budget.mCandidateRefs; i < byDistance.size(); ++i)
+                 refs.erase(byDistance[i].second);
+             ps3CandidateRefsDropped = ps3CollectedRefs - refs.size();
+         }
+@@ -854,13 +877,13 @@ namespace MWRender
+             }
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-            if (!activeGrid && ps3AcceptedInstances >= sPs3MaximumInstancesPerChunk)
++            if (!activeGrid && ps3AcceptedInstances >= ps3Budget.mInstances)
+             {
+                 ++ps3InstanceBudgetDrops;
+                 continue;
+             }
+             const bool ps3NewTemplate = nodes.find(cnode) == nodes.end();
+-            if (!activeGrid && ps3NewTemplate && nodes.size() >= sPs3MaximumTemplatesPerChunk)
++            if (!activeGrid && ps3NewTemplate && nodes.size() >= ps3Budget.mTemplates)
+             {
+                 ++ps3TemplateBudgetDrops;
+                 continue;
+@@ -881,9 +904,9 @@ namespace MWRender
+             const unsigned long long ps3SourceVertices
+                 = emplaced.first->second.mAnalyzeResult.mNumVerts;
+             if (!activeGrid
+-                && (ps3SourceVertices > sPs3MaximumVertexInstancesPerChunk
++                && (ps3SourceVertices > ps3Budget.mVertexInstances
+                     || ps3AcceptedVertexInstances
+-                            > sPs3MaximumVertexInstancesPerChunk - ps3SourceVertices))
++                            > ps3Budget.mVertexInstances - ps3SourceVertices))
+             {
+                 if (emplaced.second)
+                     nodes.erase(emplaced.first);
+@@ -1067,12 +1090,16 @@ namespace MWRender
+             std::printf(
+                 "OPENMW_PS3_WP1196_OBJECT_CHUNK schema=1 sample=%u "
+                 "size_cells=%.3f center_x=%.3f center_y=%.3f active_grid=%d "
++                "candidate_budget=%u instance_budget=%u template_budget=%u vertex_budget=%llu "
+                 "refs_collected=%u refs_after_cap=%u candidate_ref_drops=%u "
+                 "accepted_instances=%u accepted_templates=%u accepted_vertex_instances=%llu "
+                 "instance_budget_drops=%u template_budget_drops=%u vertex_budget_drops=%u "
+                 "output_children=%u merged_children=%u compile=%d\n",
+                 traceIndex + 1, static_cast<double>(size), static_cast<double>(center.x()),
+                 static_cast<double>(center.y()), activeGrid ? 1 : 0,
++                static_cast<unsigned int>(ps3Budget.mCandidateRefs),
++                static_cast<unsigned int>(ps3Budget.mInstances),
++                static_cast<unsigned int>(ps3Budget.mTemplates), ps3Budget.mVertexInstances,
+                 static_cast<unsigned int>(ps3CollectedRefs), static_cast<unsigned int>(ps3CandidateRefs),
+                 static_cast<unsigned int>(ps3CandidateRefsDropped),
+                 static_cast<unsigned int>(ps3AcceptedInstances), static_cast<unsigned int>(nodes.size()),

@@ -1,0 +1,128 @@
+{
+  "causal_result": {
+    "cloud_draw_present_in_controls": true,
+    "cloud_draw_removed_in_suppressed_variant": true,
+    "flat_atmosphere_owner": "pass 0 atmosphere plus fog-colored clear",
+    "missing_environment_geometry_owner": false,
+    "next_boundary": "replace the ineffective X8 source-alpha cloud composite with a release-disabled manual fog-background composite and validate it on the same current marsh frame",
+    "visible_cloud_texture_restored": false
+  },
+  "checks": {
+    "cadence_remains_usable": true,
+    "claim_boundary_preserved": true,
+    "cloud_output_is_only_two_lsb_levels": true,
+    "control_tint_reproduces": true,
+    "flat_atmosphere_expands_when_clouds_suppressed": true,
+    "frame_hashes_pinned": true,
+    "frames_are_complete_720p": true,
+    "no_fatal_or_allocation_failure": true,
+    "ordinary_single_player_route_repeated": true,
+    "same_current_executable": true,
+    "stage_adds_only_cloud_suppression_sentinel": true,
+    "stage_manifest_pinned": true,
+    "suppression_marker_is_exclusive": true,
+    "suppression_removes_exact_tint": true,
+    "tint_is_confined_to_top_cloud_strip": true,
+    "world_draw_accounting_preserved": true
+  },
+  "checks_passed": 16,
+  "checks_total": 16,
+  "classification": "current cloud pass 2 is present but produces only a reproducible one-to-two-LSB tint in the top 52 rows",
+  "completion_claimed": false,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "remaining_gaps": [
+    "cloud texture remains effectively invisible",
+    "fog gradient and full sky fidelity remain open",
+    "flat-blue openings behind scenery remain separately open",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "runs": [
+    {
+      "evidence": "reports\\runtime\\wp1137-current-cloud-control-rpcs3-0001",
+      "frame": {
+        "base_atmosphere_pixels": 354680,
+        "cloud_tint_bounds": [
+          0,
+          0,
+          1180,
+          51
+        ],
+        "cloud_tint_counts": {
+          "(117, 158, 213)": 16206,
+          "(117, 159, 213)": 550,
+          "(117, 160, 213)": 1421
+        },
+        "cloud_tint_pixels": 18177,
+        "first_pixel": [
+          117,
+          160,
+          213
+        ],
+        "height": 720,
+        "sha256": "923624accc34a96234bb22a940b606203105605e9fc5192c1d1bbfe704c0eb68",
+        "width": 1280
+      },
+      "geometry_uploads": 209,
+      "simulation_fps_average": 40.786152542372875,
+      "world_draws": 469
+    },
+    {
+      "evidence": "reports\\runtime\\wp1137-current-cloud-suppressed-rpcs3-0001",
+      "frame": {
+        "base_atmosphere_pixels": 373002,
+        "cloud_tint_bounds": null,
+        "cloud_tint_counts": {
+          "(117, 158, 213)": 0,
+          "(117, 159, 213)": 0,
+          "(117, 160, 213)": 0
+        },
+        "cloud_tint_pixels": 0,
+        "first_pixel": [
+          117,
+          160,
+          215
+        ],
+        "height": 720,
+        "sha256": "6efe2e98aab8e67f9b4154c25cc0a1646aa8faf7d2fa071a6c69b323a241afcf",
+        "width": 1280
+      },
+      "geometry_uploads": 208,
+      "simulation_fps_average": 40.654086206896565,
+      "world_draws": 469
+    },
+    {
+      "evidence": "reports\\runtime\\wp1137-current-cloud-control-rpcs3-0002",
+      "frame": {
+        "base_atmosphere_pixels": 354373,
+        "cloud_tint_bounds": [
+          0,
+          0,
+          1184,
+          51
+        ],
+        "cloud_tint_counts": {
+          "(117, 158, 213)": 16195,
+          "(117, 159, 213)": 547,
+          "(117, 160, 213)": 1416
+        },
+        "cloud_tint_pixels": 18158,
+        "first_pixel": [
+          117,
+          160,
+          213
+        ],
+        "height": 720,
+        "sha256": "1b159dc49f5060a532a5182064a666ac3b09fdc3d5ed221585a61ef53c186c41",
+        "width": 1280
+      },
+      "geometry_uploads": 214,
+      "simulation_fps_average": 41.12681034482759,
+      "world_draws": 469
+    }
+  ],
+  "same_executable_control_suppressed_control": true,
+  "schema_version": 1,
+  "work_package": "WP-1137"
+}

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-920",
+  "status": "worldlit_view_space_shadow_generation_cleared_in_rpcs3",
+  "date": "2026-08-23",
+  "source_checkpoint": "05ccf8c",
+  "completion_claimed": false,
+  "decision": "docs/adr/0112-clear-worldlit-view-space-shadow-generation.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_worldlit_exact_inputs_minimal_outputs": "passed_visible_magenta_byte_identical_to_wp912",
+    "single_player_rpcs3_worldlit_complete_output_interface": "passed_incrementally_no_side_effect",
+    "single_player_rpcs3_worldlit_view_space_shadow_coordinate_generation": "passed_no_side_effect",
+    "single_player_rpcs3_worldlit_normal_factor": "open",
+    "single_player_rpcs3_worldlit_lighting": "open",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "audit_progress": {
+    "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "exact WorldLit inputs remain at reflected indices 0 1 2 3",
+      "the complete WorldLit output interface remains reflected",
+      "view position is shared by TEXCOORD1 and all three shadow-coordinate expressions",
+      "the complete WP920 present frame is byte-identical to WP919",
+      "production view-space shadow generation reproduces none of WP913's 160 pixels"
+    ],
+    "remaining_gaps": [
+      "remove the numerically-one saturate normal factor as the exact remaining WP913 source delta",
+      "verify UI-to-world program and constant cache invalidation independently",
+      "repair WorldLit lighting and recover a nonblack production primary color",
+      "recover ordinary single-player owner-world contribution in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "diagnostic": {
+    "known_geometry": "one_indexed_triangle",
+    "known_vertices": 3,
+    "known_elements": 3,
+    "known_normal": [0.0, 0.0, 1.0],
+    "known_vertex_color": "white_at_reflected_index_3",
+    "vertex_program": "diagnostic_world_view_shadows_vertex_color",
+    "fragment_program": "ui_textured",
+    "input_indices": {"POSITION": 0, "NORMAL": 1, "TEXCOORD0": 2, "COLOR0": 3},
+    "outputs": ["POSITION", "TEXCOORD0", "TEXCOORD1", "TEXCOORD2", "TEXCOORD3", "TEXCOORD4", "COLOR0", "COLOR1"],
+    "view_position_expression": "mul(modelView, position)",
+    "shadow_coordinate_expression": "mul(shadowMatrixN, viewPosition)",
+    "production_shadow_value_generation_retained": true,
+    "secondary_color_expression": "float4(normal, 0.0)",
+    "primary_color_expression": "vertexColor * magenta * saturate(normal.z)",
+    "wp913_remaining_source_delta": "saturate(normal.z)",
+    "known_normal_factor": 1.0,
+    "worldlit_lighting_used": false,
+    "sampled_texture": "one_pixel_white",
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "architecture": {
+    "single_player_only": true,
+    "network_layer_used": false,
+    "sentinel": "/app_home/openmw/wp920-single-player-world-diagnostic-view-shadows-color.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp920_single_player_world_diagnostic_view_shadows_color.txt",
+    "marker_schema": 1,
+    "inherited_sentinel_precedence": "WP920_before_WP919_before_WP918"
+  },
+  "implementation": {
+    "world_bridge": {"path": "platform/ps3/osg/OsgNativeWorldBridge.cpp", "bytes": 115686, "sha256": "56d91e8fb7d90b07fe9e1cee14259808fb3ed7d693d0b04bd93abac768f4e312"},
+    "resource_sink": {"path": "platform/ps3/osg/OsgNativeResourceSink.cpp", "bytes": 38377, "sha256": "dae98f33a78be7d058abef96e1eabb633e8b2e63671d6399fd9870c5af6ca080"},
+    "rsx_backend": {"path": "platform/ps3/rsx/RsxNativeWorldBackend.cpp", "bytes": 174894, "sha256": "2c8f7d90eff77aac7016fb958099f5bf7d9410f227bfdd5d3749c084905b19aa"},
+    "rsx_cmake": {"path": "platform/ps3/rsx/CMakeLists.txt", "bytes": 18129, "sha256": "19f475fd33c11822eee970eba84b610c399e808c00f69b05770e78c51261f9f8"},
+    "diagnostic_vertex_source": {"path": "platform/ps3/rsx/shaders/diagnostic_world_view_shadows_vertex_color.vcg", "bytes": 1114, "sha256": "63913c89716cff06979ad4e544b860792a4851ec4f279dbc1a641955bbc4c9a2"},
+    "runner": {"path": "scripts/run-owned-goty-single-player-world-diagnostic-view-shadows-color-rpcs3-wp920.ps1", "bytes": 8792, "sha256": "189cfee201a1d20dc4fadcb7914961c89bb824221c743a7340e5ce7fe170315b"},
+    "stage_builder": {"path": "tools/stage_owned_goty_single_player_world_diagnostic_view_shadows_color_rpcs3_wp920.py", "bytes": 9152, "sha256": "f564687a54ed356db10172844a4ec0c05b93325e204ab4d53c3f9f8292221cf1"},
+    "frame_verifier": {"path": "tools/verify_single_player_world_diagnostic_view_shadows_color_frames_wp920.py", "bytes": 2433, "sha256": "f53eb31d68ece33cbf23639c90296fa6abbcd33331b6b65435ffe69c7dc8def4"},
+    "cross_frame_comparator": {"path": "tools/compare_secondary_view_shadows_signature_color_frames_wp920.py", "bytes": 4139, "sha256": "f887c07107c3687dffdd719528fc0ced040d4b2a2b57e6c18357f55b22066821"}
+  },
+  "compiled_shader": {
+    "compiler": "pinned cgcomp cgc 3.1.0013",
+    "binary_bytes": 1408,
+    "binary_sha256": "171dde73426455c1eb1539c909b297f72b1fc148b46052b5f3ecf92c7381d3c5",
+    "dump_bytes": 2734,
+    "dump_sha256": "e0ce1499bde031b55e42af267517785cd120d67598440cb74f404c2e87bad643",
+    "instructions": 31,
+    "temporary_registers": 3,
+    "reflected_inputs": ["POSITION", "NORMAL", "TEXCOORD0", "COLOR0"],
+    "reflected_input_indices": {"POSITION": 0, "NORMAL": 1, "TEXCOORD0": 2, "COLOR0": 3},
+    "reflected_outputs": ["POSITION", "TEXCOORD0", "TEXCOORD1", "TEXCOORD2", "TEXCOORD3", "TEXCOORD4", "COLOR0", "COLOR1"],
+    "reflected_output_indices": {"POSITION": 4, "TEXCOORD0": 5, "TEXCOORD1": 6, "TEXCOORD2": 7, "TEXCOORD3": 8, "TEXCOORD4": 9, "COLOR0": 10, "COLOR1": 11},
+    "production_worldlit_input_indices_match": true
+  },
+  "build": {
+    "sprxlinker_elf": {"path": "artifacts/diagnostics/wp920-single-player-world-diagnostic-view-shadows-color-runtime/openmw-wp920-linked.elf", "bytes": 56634120, "sha256": "5dccaa818bccb2285c1d610121aa51aa13bf148883b821c2ee2e9b0369a281c7"},
+    "eboot": {"path": "artifacts/diagnostics/wp920-single-player-world-diagnostic-view-shadows-color-runtime/EBOOT.BIN", "bytes": 18610576, "sha256": "dff51c37a61cc9a82655fc209dce3d6b8593359370ef4adcaed303d946492a4c"},
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp920-owned-goty-single-player-world-diagnostic-view-shadows-color-rpcs3",
+    "free_stage_files": 386,
+    "payload_manifest_sha256": "e77c8b63aa11688213c3e8e2bd54af407f290524e1291096ecdaec75d0f76da1",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp920-owned-goty-single-player-world-diagnostic-view-shadows-color-rpcs3-0001",
+      "elapsed_seconds": 363.858,
+      "post_session_grace_seconds": 300,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "diagnostic_draws": 7,
+      "diagnostic_submitted_draws": 7,
+      "diagnostic_uploads": 1,
+      "classification": "visible_with_worldlit_view_shadows_vertex_color",
+      "present_magenta_pixels": 28688,
+      "cross_frame_classification": "view_space_shadows_no_side_effect",
+      "secondary_vs_view_shadows_differing_pixels": 0,
+      "secondary_vs_signature_differing_pixels": 160,
+      "view_shadows_difference_matching_signature_pixels": 0,
+      "present_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+      "ordinary_single_player_owner_world_visible": false,
+      "physical_ps3_evidence": false,
+      "wp920_gate_passed": true,
+      "evidence_sha256": {
+        "TTY.log": "dc70ef693302b8708b926aa2da396fa6dcd10b9ecde88164ff19428148c73360",
+        "RPCS3.log": "68feb64deddf2c6369d6a47e0bdc70f563a4d7d3f349b02efe0a026643a1b53d",
+        "result.json": "5f522784dad88922726b786cbfbc1138f8811961242964235978dd2c4205cb6e",
+        "guest-marker": "134ca958fee4635e9b72303f9aab4a4f2ac76737e0f3193dc5c9dc456623c716",
+        "verification": "8b150ca04413e04b40ffcd6a9fa9233e213000e92f4d86e53b559d2d7633cf4d",
+        "comparison": "25c8d893443aba901ec3d339add6dd22716cbc5c126024cbb5458d4768719c8d"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp920_python_tests_passed": 12,
+    "focused_wp9_renderer_python_tests_passed": 188,
+    "compiled_host_ctest_passed": 32,
+    "cell_rsx_runtime_build_passed": true,
+    "full_cell_image_relinked": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true,
+    "physical_hardware_test_requested": false
+  },
+  "tes3mp_server": {"checked_after_wp920_rpcs3": true, "pid": 10988, "preserved": true},
+  "frozen_hardware_target": {
+    "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+    "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "result": "pending"
+  },
+  "claims_not_made": [
+    "the remaining WP913 normal-factor shader-form side effect is explained",
+    "WorldLit lighting or its constants are correct",
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-920 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "remove only saturate(normal.z) to make the diagnostic source identical to WP913",
+    "first_gate": "determine whether the extra normal-factor instruction path caused WP913's 160 pixels",
+    "hardware_request": false
+  }
+}

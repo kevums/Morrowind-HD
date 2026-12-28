@@ -1,0 +1,174 @@
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -1,3 +1,15 @@
++#if defined(__PSL1GHT__)
++#include <optional>
++#define PS3_PLACEMENT_SPAN(variable, phase, enabled) \
++    std::optional<OpenMWPS3::Diagnostic::StartupScriptTrace::Span> variable; \
++    if (OpenMWPS3::Diagnostic::startupScriptTrace().active() && (enabled)) \
++        variable.emplace(OpenMWPS3::Diagnostic::startupScriptTrace(), phase, "player_placement");
++#define PS3_PLACEMENT_DONE(variable) if (variable) variable->finish();
++#else
++#define PS3_PLACEMENT_SPAN(variable, phase, enabled)
++#define PS3_PLACEMENT_DONE(variable)
++#endif
++
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/world/StartupReferenceCache.hpp>
+ #define PS3_REF_CACHE_BEGIN { OpenMWPS3::World::StartupReferenceCache::Scope ps3RefCache(OpenMWPS3::World::startupReferenceCache());
+@@ -1038,6 +1050,7 @@
+     void World::changeToInteriorCell(
+         const std::string_view cellName, const ESM::Position& position, bool adjustPlayerPos, bool changeEvent)
+     {
++        PS3_PLACEMENT_SPAN(ps3Interior, "world_interior", true)
+         mPhysics->clearQueuedMovement();
+         mDiscardMovements = true;
+ 
+@@ -1051,8 +1064,13 @@
+         }
+ 
+         removeContainerScripts(getPlayerPtr());
++        PS3_PLACEMENT_SPAN(ps3Scene, "scene_interior", true)
+         mWorldScene->changeToInteriorCell(cellName, position, adjustPlayerPos, changeEvent);
++        PS3_PLACEMENT_DONE(ps3Scene)
++        PS3_PLACEMENT_SPAN(ps3Container, "interior_container_scripts", true)
+         addContainerScripts(getPlayerPtr(), getPlayerPtr().getCell());
++        PS3_PLACEMENT_DONE(ps3Container)
++        PS3_PLACEMENT_DONE(ps3Interior)
+     }
+ 
+     void World::changeToCell(
+@@ -1185,6 +1203,7 @@
+     MWWorld::Ptr World::moveObject(
+         const Ptr& ptr, CellStore* newCell, const osg::Vec3f& position, bool movePhysics, bool keepActive)
+     {
++        PS3_PLACEMENT_SPAN(ps3Move, "world_move", ptr == getPlayerPtr())
+         ESM::Position pos = ptr.getRefData().getPosition();
+         std::memcpy(pos.pos, &position, sizeof(osg::Vec3f));
+         ptr.getRefData().setPosition(pos);
+@@ -1222,7 +1241,9 @@
+                     else
+                         mWorldScene->changeToExteriorCell(newCell->getCell()->getId(), pos, false);
+                 }
++                PS3_PLACEMENT_SPAN(ps3MoveScripts, "move_container_scripts", ptr == getPlayerPtr())
+                 addContainerScripts(getPlayerPtr(), newCell);
++                PS3_PLACEMENT_DONE(ps3MoveScripts)
+                 newPtr = getPlayerPtr();
+             }
+             else
+@@ -1276,20 +1297,29 @@
+                 }
+             }
+ 
++            PS3_PLACEMENT_SPAN(ps3Console, "move_console_ptr", ptr == getPlayerPtr())
+             MWBase::Environment::get().getWindowManager()->updateConsoleObjectPtr(ptr, newPtr);
++            PS3_PLACEMENT_DONE(ps3Console)
++            PS3_PLACEMENT_SPAN(ps3Globals, "move_global_ptrs", ptr == getPlayerPtr())
+             MWBase::Environment::get().getScriptManager()->getGlobalScripts().updatePtrs(ptr, newPtr);
++            PS3_PLACEMENT_DONE(ps3Globals)
+         }
+         if (haveToMove && newPtr.getRefData().getBaseNode())
+         {
++            PS3_PLACEMENT_SPAN(ps3Render, "move_rendering", ptr == getPlayerPtr())
+             mRendering->moveObject(newPtr, position);
++            PS3_PLACEMENT_DONE(ps3Render)
+             if (movePhysics)
+             {
++                PS3_PLACEMENT_SPAN(ps3Physics, "move_physics", ptr == getPlayerPtr())
+                 mPhysics->updatePosition(newPtr);
++                PS3_PLACEMENT_DONE(ps3Physics)
+                 if (const MWPhysics::Object* object = mPhysics->getObject(newPtr))
+                     updateNavigatorObject(*object);
+             }
+         }
+ 
++        PS3_PLACEMENT_SPAN(ps3Moved, "player_moved", isPlayer)
+         if (isPlayer)
+             mWorldScene->playerMoved(position);
+         else
+@@ -1298,6 +1328,8 @@
+             mWorldScene->removeFromPagedRefs(newPtr);
+         }
+ 
++        PS3_PLACEMENT_DONE(ps3Moved)
++        PS3_PLACEMENT_DONE(ps3Move)
+         return newPtr;
+     }
+ 
+@@ -1356,6 +1388,7 @@
+ 
+     void World::rotateObject(const Ptr& ptr, const osg::Vec3f& rot, MWBase::RotationFlags flags)
+     {
++        PS3_PLACEMENT_SPAN(ps3Rotate, "world_rotate", ptr == getPlayerPtr())
+         ESM::Position pos = ptr.getRefData().getPosition();
+         float* objRot = pos.rot;
+         if (flags & MWBase::RotationFlag_adjust)
+@@ -1391,15 +1424,19 @@
+         {
+             const auto order
+                 = flags & MWBase::RotationFlag_inverseOrder ? RotationOrder::inverse : RotationOrder::direct;
++            PS3_PLACEMENT_SPAN(ps3Rotation, "rotation_scene", ptr == getPlayerPtr())
+             mWorldScene->updateObjectRotation(ptr, order);
++            PS3_PLACEMENT_DONE(ps3Rotation)
+ 
+             if (const auto object = mPhysics->getObject(ptr))
+                 updateNavigatorObject(*object);
+         }
++        PS3_PLACEMENT_DONE(ps3Rotate)
+     }
+ 
+     void World::adjustPosition(const Ptr& ptr, bool force)
+     {
++        PS3_PLACEMENT_SPAN(ps3Adjust, "world_adjust", !ptr.isEmpty() && ptr == getPlayerPtr())
+         if (ptr.isEmpty())
+         {
+             Log(Debug::Warning) << "Unable to adjust position for empty object";
+@@ -1434,16 +1471,20 @@
+ #endif
+ 
+         // We still should trace down dead persistent actors - they do not use the "swimdeath" animation.
++        PS3_PLACEMENT_SPAN(ps3Conditions, "adjust_conditions", ptr == getPlayerPtr())
+         bool swims = ptr.getClass().isActor() && isSwimming(ptr)
+             && !(ptr.getClass().isPersistent(ptr) && ptr.getClass().getCreatureStats(ptr).isDeathAnimationFinished());
+         const bool traceRequired
+             = force || !ptr.getClass().isActor() || (!isFlying(ptr) && !swims && isActorCollisionEnabled(ptr));
++        PS3_PLACEMENT_DONE(ps3Conditions)
+         float traceHeight = 0.0F;
+         osg::Vec3f traced = pos;
+         if (traceRequired)
+         {
+             traceHeight = static_cast<float>(ESM::getCellSize(ptr.getCell()->getCell()->getWorldSpace()));
++            PS3_PLACEMENT_SPAN(ps3Trace, "adjust_trace_down", ptr == getPlayerPtr())
+             traced = mPhysics->traceDown(ptr, pos, traceHeight);
++            PS3_PLACEMENT_DONE(ps3Trace)
+             pos.z() = std::min(pos.z(), traced.z());
+         }
+ 
+@@ -1498,7 +1539,9 @@
+         }
+ #endif
+ 
++        PS3_PLACEMENT_SPAN(ps3AdjustMove, "adjust_move", ptr == getPlayerPtr())
+         moveObject(ptr, ptr.getCell(), pos);
++        PS3_PLACEMENT_DONE(ps3AdjustMove)
+ 
+ #if defined(__PSL1GHT__)
+         if (wp990Target)
+@@ -1516,6 +1559,7 @@
+                 static_cast<double>(collisionPos.z()), actor != nullptr && actor->getOnGround() ? 1 : 0);
+         }
+ #endif
++        PS3_PLACEMENT_DONE(ps3Adjust)
+     }
+ 
+     void World::fixPosition()
+@@ -2174,7 +2218,9 @@
+ 
+     void World::changeWeather(const ESM::RefId& region, const unsigned int id)
+     {
++        PS3_PLACEMENT_SPAN(ps3Weather, "chargen_weather", true)
+         mWeatherManager->changeWeather(region, id);
++        PS3_PLACEMENT_DONE(ps3Weather)
+     }
+ 
+     void World::changeWeather(const ESM::RefId& region, const ESM::RefId& id)

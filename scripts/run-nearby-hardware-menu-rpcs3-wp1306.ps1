@@ -1,0 +1,153 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory=$true)][string] $Rpcs3Exe,
+    [Parameter(Mandatory=$true)][string] $HardwareStageRoot,
+    [Parameter(Mandatory=$true)][string] $BootIsolationReport,
+    [Parameter(Mandatory=$true)][string] $OwnerContent,
+    [Parameter(Mandatory=$true)][string] $RuntimeStageRoot,
+    [Parameter(Mandatory=$true)][string] $EvidenceDirectory,
+    [ValidateRange(60,600)][int] $ObservationSeconds = 90
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+function Hash-File([string] $path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$HardwareStageRoot = [IO.Path]::GetFullPath($HardwareStageRoot)
+$RuntimeStageRoot = [IO.Path]::GetFullPath($RuntimeStageRoot)
+$EvidenceDirectory = [IO.Path]::GetFullPath($EvidenceDirectory)
+$Rpcs3Exe = [IO.Path]::GetFullPath($Rpcs3Exe)
+$OwnerContent = [IO.Path]::GetFullPath($OwnerContent)
+if (-not $RuntimeStageRoot.StartsWith((Join-Path $root 'artifacts\diagnostics') + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Runtime stage escaped diagnostics' }
+if (Test-Path -LiteralPath $RuntimeStageRoot) { throw 'Runtime stage must be new' }
+$identity = Get-Content -LiteralPath (Join-Path $HardwareStageRoot 'result.json') -Raw | ConvertFrom-Json
+$boot = Get-Content -LiteralPath $BootIsolationReport -Raw | ConvertFrom-Json
+$manifestPath = Join-Path $HardwareStageRoot 'PAYLOAD-SHA256SUMS'
+if ((Hash-File $manifestPath) -ne $identity.payload_manifest_sha256) { throw 'Hardware manifest changed' }
+foreach ($line in [IO.File]::ReadAllLines($manifestPath)) {
+    if ($line -notmatch '^([0-9a-f]{64})  \./(.+)$') { throw 'Invalid hardware manifest row' }
+    $expected = $Matches[1]; $relative = $Matches[2]
+    $source = Join-Path $HardwareStageRoot ('stage/' + $relative)
+    if ((Hash-File $source) -ne $expected) { throw "Hardware payload changed: $relative" }
+    $destination = Join-Path $RuntimeStageRoot ('stage/' + $relative)
+    [void](New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force)
+    Copy-Item -LiteralPath $source -Destination $destination
+}
+$stage = Join-Path $RuntimeStageRoot 'stage'
+$eboot = Join-Path $stage 'USRDIR/EBOOT.BIN'
+if ((Hash-File $eboot) -ne $identity.eboot_sha256) { throw 'Hardware EBOOT changed' }
+$legacy = [ordered]@{}
+foreach ($entry in $boot.replacements) {
+    if ($entry.old -match '^/dev_hdd0/game/OMWP00010/USRDIR/openmw/(wp[0-9]+[-a-zA-Z0-9_]*\.enabled)$') {
+        $name = $Matches[1]
+        $path = Join-Path $stage ('USRDIR/openmw/' + $name)
+        if (Test-Path -LiteralPath $path) { throw "Legacy fixture would overwrite packaged feature: $name" }
+        [IO.File]::WriteAllText($path, "WP1306 retained legacy diagnostic fixture`n")
+        $legacy[$name] = Hash-File $path
+    }
+}
+$selector = Join-Path $stage 'USRDIR/openmw/session-mode.txt'
+[IO.File]::WriteAllText($selector, "tes3mp`n")
+$legacy['session-mode.txt'] = Hash-File $selector
+if (Get-ChildItem -LiteralPath (Join-Path $stage 'USRDIR/openmw') -Filter '*.w1306of') { throw 'Private diagnostic keys must stay absent' }
+$config = Get-Content -LiteralPath (Join-Path $stage 'USRDIR/openmw/openmw.cfg') -Raw
+if ($config -notmatch '(?m)^skip-menu=false\r?$' -or $config -match '(?m)^(load-savegame|script-run|start)=|^new-game=true') { throw 'Menu-first config contract failed' }
+foreach ($name in @('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Morrowind.bsa','Tribunal.bsa','Bloodmoon.bsa')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $OwnerContent $name) -PathType Leaf)) { throw "Missing owner content: $name" }
+}
+$content = Join-Path $stage 'USRDIR/userdata/openmw/owned-goty-v1/content'
+[void](New-Item -ItemType Directory -Path (Split-Path -Parent $content) -Force)
+[void](New-Item -ItemType Junction -Path $content -Target $OwnerContent)
+$emulatorRoot = Split-Path -Parent $Rpcs3Exe
+$title = Join-Path $emulatorRoot 'dev_hdd0/game/OMWP00010'
+$profile = Join-Path $emulatorRoot 'dev_hdd0/home/00000001/savedata/OPENMWPS3-W1306'
+if ((Test-Path -LiteralPath $title) -or (Test-Path -LiteralPath $profile)) { throw 'Title or WP1306 profile already exists; refusing to replace state' }
+$created = $false
+$helper = $null
+$helperStop = Join-Path $RuntimeStageRoot 'helper.stop'
+$helperOut = Join-Path $RuntimeStageRoot 'vgamepad.out'
+$helperErr = Join-Path $RuntimeStageRoot 'vgamepad.err'
+try {
+    $helper = Start-Process -FilePath (Get-Command python).Source -WindowStyle Hidden -PassThru `
+        -ArgumentList @(('"{0}"' -f (Join-Path $PSScriptRoot 'wp1306-vgamepad-menu.py')), '--stop-file', ('"{0}"' -f $helperStop)) `
+        -RedirectStandardOutput $helperOut -RedirectStandardError $helperErr
+    $ready = $false
+    for ($attempt=0; $attempt -lt 100; $attempt++) {
+        if ($helper.HasExited) { throw 'Menu controller helper failed to register' }
+        if ((Test-Path -LiteralPath $helperOut) -and (Get-Content -LiteralPath $helperOut -Raw) -match 'WP1306_VGAMEPAD_READY') { $ready = $true; break }
+        Start-Sleep -Milliseconds 100
+    }
+    if (-not $ready) { throw 'Menu controller registration timed out' }
+    [void](New-Item -ItemType Directory -Path (Split-Path -Parent $title) -Force)
+    [void](New-Item -ItemType Junction -Path $title -Target $stage)
+    $created = $true
+    $hostExe = (Get-Process -Id $PID).Path
+    & $hostExe -NoProfile -File (Join-Path $PSScriptRoot 'run-game-shell-rpcs3-wp705.ps1') `
+        -Rpcs3Exe $Rpcs3Exe -Eboot $eboot -EvidenceDirectory $EvidenceDirectory `
+        -WorkPackage WP-1306 -RequiredContentFile Morrowind.esm -ExpectedSessionMode SinglePlayer `
+        -PpuDecoder 'Interpreter (static)' -MaxLlvmCompileThreads 2 -PadProfile Default `
+        -UseVideoRenderer -RequireRendererHandoff -RequireEngineLoop `
+        -TimeoutSeconds ($ObservationSeconds + 120) -PostSessionGraceSeconds $ObservationSeconds `
+        -PreGameMarkerName 'openmw_ps3_w1306_pregame_handoff.txt' `
+        -HandoffTraceName 'openmw_ps3_w1306_handoff_trace.txt'
+    $baseExit = $LASTEXITCODE
+    Get-ChildItem -LiteralPath (Join-Path $emulatorRoot 'dev_hdd0/tmp') -File | Where-Object {
+        $_.Name -match '^openmw_ps3_wp?1306_.*\.txt$'
+    } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $EvidenceDirectory }
+}
+finally {
+    if ($helper) {
+        [IO.File]::WriteAllText($helperStop, "stop`n")
+        if (-not $helper.WaitForExit(5000)) { Stop-Process -Id $helper.Id -Force }
+        if (Test-Path -LiteralPath $EvidenceDirectory) {
+            Copy-Item -LiteralPath $helperOut -Destination (Join-Path $EvidenceDirectory 'vgamepad.out')
+            Copy-Item -LiteralPath $helperErr -Destination (Join-Path $EvidenceDirectory 'vgamepad.err')
+        }
+    }
+    if ($created) {
+        $link = Get-Item -LiteralPath $title -Force
+        if ($link.LinkType -ne 'Junction' -or [IO.Path]::GetFullPath([string]@($link.Target)[0]) -ne $stage) { throw 'Unexpected title path; refusing to remove it' }
+        [IO.Directory]::Delete($title)
+    }
+}
+$base = Get-Content -LiteralPath (Join-Path $EvidenceDirectory 'result.json') -Raw | ConvertFrom-Json
+$tty = [IO.File]::ReadAllText((Join-Path $EvidenceDirectory 'TTY.log'))
+$preGame = [IO.File]::ReadAllText((Join-Path $EvidenceDirectory 'guest-pregame-session-marker.txt'))
+$checks = [ordered]@{
+    exact_hardware_image = $base.eboot_sha256 -eq $identity.eboot_sha256
+    engine_entry = [bool]$base.engine_entry_observed
+    content_loaded = [bool]$base.required_content_loaded
+    engine_loop = [bool]$base.engine_loop_observed
+    renderer_handoff = [bool]$base.renderer_handoff_ready
+    process_survived = [bool]$base.process_alive_after_grace -and -not $base.timed_out
+    decoder = $base.ppu_decoder_request_honored -and $base.ppu_decoder -eq 'Interpreter (static)'
+    no_fatal_or_enomem = $base.fatal_lines -eq 0 -and $base.cell_enomem_lines -eq 0
+    observation_complete = $base.elapsed_seconds -ge $ObservationSeconds
+    mono_gamepad_single_player = $preGame -match 'profile=0 ' -and $preGame -match ' display_profile=0 ' -and $preGame -match ' session_mode=0'
+    menu_layout = $tty -match 'MENU_ACTION schema=1 phase=layout state=0 chargen=0' -and $tty -match 'MENU_ACTION schema=1 phase=focus_seed name=newgame'
+    title_music = $tty -match 'Playing "music/special/morrowind title.mp3"'
+    no_chargen_automation = $tty -notmatch 'OPENMW_PS3_WP118[12]_[^\r\n]*CONFIG schema=1 enabled=1'
+    no_automatic_world = $tty -notmatch 'Starting a new game|Loading cell |phase=click name=newgame|CHARGEN_COMPLETION_ACTION'
+    no_forced_stereo = $tty -notmatch 'OPENMW_PS3_WP120[45]_[^\r\n]*REQUEST schema=1 sentinel=1'
+    controller_helper_completed = [IO.File]::ReadAllText($helperOut).Contains('WP1306_VGAMEPAD_DONE actions=11')
+    controller_navigation_observed = $tty -match 'MENU_ACTION schema=1 phase=focus name=options' -and $tty -match 'MENU_ACTION schema=1 phase=focus name=newgame'
+    controller_confirmation_observed = $tty -match 'MENU_ACTION schema=1 phase=click name=options'
+    controller_disconnect_observed = $tty -match 'Pad topology [^\r\n]*old=0x01 new=0x00'
+    controller_reconnect_observed = [regex]::Matches($tty, 'Pad topology [^\r\n]*old=0x00 new=0x01').Count -ge 2
+    controller_confirmation_after_reconnect = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=options').Count -ge 2
+    legacy_files_preserved = $true
+}
+foreach ($name in $legacy.Keys) {
+    if ((Hash-File (Join-Path $stage ('USRDIR/openmw/' + $name))) -ne $legacy[$name]) { $checks.legacy_files_preserved = $false }
+}
+foreach ($master in @('Morrowind','Tribunal','Bloodmoon')) {
+    $checks["loaded_${master}_master"] = $tty.Contains("Loading content file $master.esm")
+    $checks["opened_${master}_archive"] = $tty -match ('Adding BSA archive [^\r\n]*/' + $master + '\.bsa')
+}
+$result = [ordered]@{ work_package='WP-1306-HARDWARE-MENU-RPCS3'; eboot_sha256=$identity.eboot_sha256;
+    hardware_payload_manifest_sha256=$identity.payload_manifest_sha256;
+    base_runner_exit_code=$baseExit; inherited_base_passed=[bool]$base.passed; checks=$checks;
+    retained_legacy_files=$legacy; elapsed_seconds=$base.elapsed_seconds;
+    physical_ps3_evidence=$false; gameplay_validated=$false; passed=-not ($checks.Values -contains $false) }
+[IO.File]::WriteAllText((Join-Path $EvidenceDirectory 'wp1306-menu-result.json'), ($result | ConvertTo-Json -Depth 6) + "`n")
+$result | ConvertTo-Json -Depth 6
+if (-not $result.passed) { exit 1 }

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "selected_on": "2026-08-13",
+  "work_package": "WP-100",
+  "cgcomp": {
+    "path_below_ps3dev": "bin/cgcomp",
+    "bytes": 120328,
+    "sha256": "c15595695692ce1a50db69cf8388ee26fe6229aee8dc4855faa40f76b9aa599b",
+    "source_context": "Installed with the PSL1GHT e965e3d895e13f4d6118e14556e7791967060ce6 tool set"
+  },
+  "cg_runtime": {
+    "filename": "libCg.so",
+    "bytes": 20383600,
+    "sha256": "01c8bbbd3c373cb5f337ab0fd7a252b9d01212d35ffc1e2ea2ea8de9d1e557d3",
+    "observed_version_string": "3.1.0.13",
+    "installation": "separately supplied through OPENMW_PS3_CG_LIBRARY_DIR",
+    "redistribution": "not_bundled",
+    "license_status": "separate_review_required_before_any_redistribution"
+  },
+  "invocations": {
+    "vertex": ["cgcomp", "-v", "{source}", "{output}"],
+    "fragment": ["cgcomp", "-f", "{source}", "{output}"]
+  },
+  "shaders": [
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/rsx/shaders/solid_color.vcg",
+      "source_sha256": "74e5095cda35087b444a8cccc27ab4586534ccede85dc6b1394e3d1b3c230f58",
+      "output": "solid_color.vpo",
+      "output_sha256": "7be1b127e82e3934ef339f3529bf822a7fb1913b5c257de3ad305ecfcfb3b8c3"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/rsx/shaders/solid_color.fcg",
+      "source_sha256": "9f718eea4ff66b04b5e5d3f45ea35c516ae854315e9d4f3c74a9ec8ae2360e93",
+      "output": "solid_color.fpo",
+      "output_sha256": "b5dee81d4e42623094c84303367b48773d32df9cd04ff5aa61b0ad0c05589a38"
+    },
+    {
+      "stage": "vertex_textured_lod",
+      "source": "platform/ps3/rsx/shaders/textured_lod.vcg",
+      "source_sha256": "249a1f524365a168504d54e7905c4cae47e9826ac5767cf75a33b745a93f629c",
+      "output": "textured_lod.vpo",
+      "output_sha256": "c8a4426f288ab0c828dad2bc7bb53ee5544228c64f9422194207cb0a7c244898"
+    },
+    {
+      "stage": "fragment_textured_lod",
+      "source": "platform/ps3/rsx/shaders/textured_lod.fcg",
+      "source_sha256": "8123fa7099a92c62d11fcd06865af208a505a33923dff1d26f25c244600d5d86",
+      "output": "textured_lod.fpo",
+      "output_sha256": "e1ce7a161d3b614cf44fd0ea24d52a6e9cdedc182f1b34e1def7040e269f7064"
+    }
+  ],
+  "embedding": {
+    "tool": "tools/embed_binary_as_asm.py",
+    "alignment_bytes": 64,
+    "payload_interpretation": "opaque_bytes_no_endian_transformation"
+  }
+}

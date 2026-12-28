@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-665",
+  "status": "source_integrated_rpcs3_instrumentation_passed_physical_maximum_load_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_full_link_rpcs3_plumbing",
+  "maximum_load_contract": {
+    "input_profile": "dual_move",
+    "tracked_hands": 2,
+    "display_profile": "frame_packed_720p30",
+    "stereo_pairs_per_second": 30,
+    "pair_budget_microseconds": 33334,
+    "input_update_budget_microseconds": 8000,
+    "preserve_move_tracking": true,
+    "preserve_tracked_hands": true,
+    "preserve_stereo_eyes": true,
+    "preserve_fixed_ui": true
+  },
+  "joined_measurement": {
+    "input_update_duration": true,
+    "fresh_ready_input_required_per_pair": true,
+    "actual_visible_nonlost_tracked_hands": true,
+    "frame_work_duration": true,
+    "stereo_pair_interval": true,
+    "presentation_cadence_missed_slots": true,
+    "first_pair_is_incomplete": true,
+    "checkpoint_io_interval_excluded": true
+  },
+  "adaptation_policy": {
+    "misses_before_downgrade": 3,
+    "clean_pairs_before_recovery": 120,
+    "tiers": [
+      {"name": "full", "shadow_cascade_budget": 3, "distant_terrain_percent_budget": 100, "presentation_filter_allowed": true},
+      {"name": "protect_gameplay", "shadow_cascade_budget": 2, "distant_terrain_percent_budget": 75, "presentation_filter_allowed": false},
+      {"name": "minimum_effects", "shadow_cascade_budget": 1, "distant_terrain_percent_budget": 50, "presentation_filter_allowed": false}
+    ],
+    "currently_consumed_directives": ["presentation_filter_allowed"],
+    "pending_consumer_integration": ["shadow_cascade_budget", "distant_terrain_percent_budget"],
+    "required_paths_never_shed": ["move_tracking", "tracked_hands", "stereo_eyes", "fixed_ui"]
+  },
+  "durable_trace": {
+    "guest_path": "/dev_hdd0/tmp/openmw_ps3_wp665_combined_load.txt",
+    "prefix": "OPENMW_PS3_COMBINED_LOAD",
+    "schema_version": 1,
+    "periodic_pairs": 120,
+    "quality_transition_checkpoint": true,
+    "shutdown_checkpoint": true,
+    "analyzer": "tools/analyze_wp665_combined_load.py",
+    "long_run_minimum_measured_pairs": 18000,
+    "long_run_minimum_minutes_at_30_pairs_per_second": 10,
+    "acceptance_requires_zero_floor_misses": true,
+    "acceptance_requires_zero_cadence_misses": true,
+    "acceptance_requires_zero_quality_transitions": true,
+    "acceptance_requires_full_quality_tier": true
+  },
+  "production_integration": {
+    "pregame_selection_configures_contract": true,
+    "ps3_input_runtime_records_samples": true,
+    "rsx_begin_and_present_record_pair_timing": true,
+    "cadence_counter_delta_joined": true,
+    "optional_filter_suppressed_when_protected": true,
+    "shutdown_summary_and_durable_checkpoint": true
+  },
+  "source_snapshot": {
+    "commit": "5f337fb5eaae01c04fb7d851fa7311718293f45a",
+    "files": {
+      "policy": {"path": "platform/ps3/renderer/CombinedLoadPerformancePolicy.hpp", "bytes": 8904, "sha256": "020c1b802785662d071072d5ad8374b7bf3029339717a3adc370b6c7972a4cfc"},
+      "telemetry": {"path": "platform/ps3/renderer/CombinedLoadPerformanceTelemetry.hpp", "bytes": 11193, "sha256": "cface57af23ec21b9212cff10b18e5b037dcbccd120e9ccec0159ee0a56655f7"},
+      "input_runtime": {"path": "platform/ps3/input/Ps3OpenMwInputRuntime.cpp", "bytes": 6715, "sha256": "036575d8fd91b128ce09edba6ce60c363f1963bb5f78c4ff76996c7dc05100e0"},
+      "game_shell": {"path": "platform/ps3/renderer/GameShellBootstrap.cpp", "bytes": 26042, "sha256": "3b97e391e1eb406c7f59a68a805f0870b40842aa2cc4c31a9f4a255836dc2954"},
+      "rsx_device_source": {"path": "platform/ps3/rsx/RsxRenderDevice.cpp", "bytes": 219594, "sha256": "2e671197883d869616c282c75f35eb17c82d2c9499e40d99c0e29c1a1e6529c6"},
+      "rsx_device_header": {"path": "platform/ps3/rsx/RsxRenderDevice.hpp", "bytes": 30513, "sha256": "202703b1e9def37597c3d9165a60e653e7207249940b87654016396857f5a81d"},
+      "combined_probe": {"path": "platform/ps3/rsx/combined_load_probe_main.cpp", "bytes": 4442, "sha256": "2b2d2ce93ac8b88f259fe04d0eafc07372501931b6478574d1cb772cae3ab157"},
+      "analyzer": {"path": "tools/analyze_wp665_combined_load.py", "bytes": 9734, "sha256": "86759044e24a36d1d0c4ec29fff54c04b6b64934f878ba318fe960908a520967"}
+    }
+  },
+  "verification": {
+    "host_release_full": {"passed": 24, "failed": 0},
+    "host_release_osg_full": {"passed": 27, "failed": 0},
+    "host_asan_ubsan_full": {"passed": 24, "failed": 0},
+    "renderer_evidence_python": {"passed": 215, "failed": 0},
+    "content_python": {"passed": 22, "failed": 0},
+    "cell_gcc13": {
+      "rsx_runtime_compiled": true,
+      "full_openmw_linked": true,
+      "full_openmw_debug_elf_bytes": 979242824,
+      "full_openmw_debug_elf_sha256": "fa84e814d086005056b8882591950601cbc188a02659a3631cd6432779b5a414",
+      "full_openmw_got_bytes": 51520,
+      "full_openmw_single_toc_margin_bytes": 14016,
+      "combined_probe_linked": true,
+      "combined_probe_debug_elf_bytes": 1642392,
+      "combined_probe_debug_elf_sha256": "40dd59231e17a12e8a33872d54011cd27aba984fcf958298288aec43cf140193",
+      "sprxlinker_processed_elf_bytes": 465304,
+      "sprxlinker_processed_elf_sha256": "24acf674158b690c4108b142235c5fe64764811578f28d30da86098abd34d870",
+      "npdrm_eboot_bytes": 156112,
+      "npdrm_eboot_sha256": "159ba6825b69560428695891126aa33b4876024f534f76876195e46181f15896"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_evidence_directory_ignored": "reports/runtime/wp665-combined-load-rpcs3-0042",
+    "runner_result": {"timed_out": false, "probe_completed": true, "guest_failures": 0, "exit_code": 0},
+    "runtime_result": {
+      "passed": true,
+      "profile": "gamepad_1080p30_nonmaximum",
+      "surface": [1920, 1080],
+      "frames_presented": 4,
+      "input_samples": 4,
+      "frame_begins": 4,
+      "complete_measurements": 3,
+      "required_maximum_load": false,
+      "required_measurements": 0,
+      "rejected_measurements": 0,
+      "quality_tier": "full",
+      "target_presentations_per_second": 30,
+      "cadence_waits": 3,
+      "cadence_slept_microseconds": 90856,
+      "cadence_missed_slots": 0,
+      "cadence_rejected_requests": 0,
+      "elapsed_microseconds": 99023,
+      "minimum_accepted_elapsed_microseconds": 90000,
+      "restored_surface": [1280, 720]
+    },
+    "evidence_hashes": {
+      "result.txt": "cb5e6860a901401be3bdae8ad14dbff145d888bd2ebcd8d721f55585363d0c3d",
+      "TTY.log": "a897c41b204eb383edcb6303ca2d08ff4fc6a1c3ebbea96381a5e51adb50d80c",
+      "RPCS3.log": "4a2d42d8d6c2704dc0d4002b375599ecb5ad1389b88c3e4ea9ba2b9236a35ac8"
+    },
+    "limitation": "RPCS3 validates production timing plumbing but supplies neither physical Move camera tracking nor physical HDMI frame packing"
+  },
+  "physical_acceptance": {
+    "status": "pending",
+    "required_trace": "/dev_hdd0/tmp/openmw_ps3_wp665_combined_load.txt",
+    "test_requires_renderer_handoff_first": true,
+    "minimum_measured_pairs": 18000,
+    "analyzer_classification_required": "maximum_load_long_run_floor_accepted"
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp660-v1.18-self-identifying-dual-trace/openmw-ps3-wp660-v1.18-self-identifying-dual-trace-update.gnpdrm.pkg",
+    "bytes": 20746384,
+    "sha256": "af68273f28a9bf9cd7f4a0c1d5ab9a27c3c451095e255d1904c01af2fc42b597",
+    "xmb_title": "OpenMW PS3 WP660 Handoff Trace",
+    "required_handoff_trace": "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt",
+    "optional_handoff_trace": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "wp665_game_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical Move camera tracking passed",
+    "physical frame-packed output passed",
+    "physical dual-Move plus frame-packed 30 stereo pairs per second sustained",
+    "shadow cascade budget consumed by the renderer",
+    "distant terrain budget consumed by the renderer"
+  ]
+}

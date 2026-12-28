@@ -1,0 +1,145 @@
+{
+  "work_package": "WP-1417",
+  "checked_files_sha256": {
+    "scripts/run-intro-game-rpcs3-wp1416.ps1": "1e238ce5f87bf9dd38a403b169f0f4a7ec483297b4028cfa6c0ce84ec95b88b9",
+    "scripts/run-movie-queue-rpcs3-wp1417.ps1": "28f53145efc702ac18837e96710e77dbe7925cd1d5515a97e5bef120f52f0cd9",
+    "scripts/invoke-intro-game-wp1416.ps1": "57fdb463e2dbe7cbf999112605abc3967aefa5daf4f19a385bcc63acb2ddb220",
+    "scripts/invoke-movie-queue-wp1417.ps1": "245c4f9e1bc655968104eb4b3868356f22f821de8514b459aaa4b56db08407b8",
+    "scripts/close-intro-game-wp1416.ps1": "e24b3d096b86337cd609414c2587b1a7c7a19e5fc7b77d5bc38c45e7130b7cc2",
+    "scripts/close-movie-queue-wp1417.ps1": "662861870605a28323c35ce75da726893677023192a040d3fae0387c7257163e",
+    "scripts/wp1416-intro-pad.py": "18d096b365c8d6741a3c09084c0bf63970edaedddcddf70e7acdcfd0d737b9c5",
+    "scripts/wp1417-intro-pad.py": "0d5574b68be9b02db9c5bda4946628627406bbe714a10b24da6e86a40fc57ae6",
+    "tools/prepare_intro_selection_wp1416.py": "48972171661b4b63b99e092dba86621fd2afe42f8bf2d992bf4dc3e69206a116",
+    "tools/prepare_intro_selection_wp1417.py": "00f02dd736215586a1be5b2f0d5726c33a7696e6d2d857128b087f43fc393a33",
+    "tests/fixtures/wp1416-intro-full-sequence.json": "2df4ae54f43ef2a8da71c1c72651ddf7b4428a483c5cde75d80443e45dea19b7",
+    "tests/fixtures/wp1417-intro-full-sequence.json": "2df4ae54f43ef2a8da71c1c72651ddf7b4428a483c5cde75d80443e45dea19b7",
+    "tests/fixtures/wp1416-intro-skip-sequence.json": "edd637c80f639f92257d7a9fcd749fb07628f1cda39085ef56eba0439939eb16",
+    "tests/fixtures/wp1417-intro-skip-sequence.json": "edd637c80f639f92257d7a9fcd749fb07628f1cda39085ef56eba0439939eb16",
+    "tools/review_intro_game_v2_wp1416.py": "6988915e0833bbd7a142f8a93d59bfd47e5d99b6f1454ef25d397ea0cd0cf8c0",
+    "tools/review_movie_queue_wp1417.py": "81699fb52b5f3b1c6dbab679ff3e2272c8fc74389c34aedd03e5dd935429e1e2"
+  },
+  "derivations": [
+    {
+      "source": "scripts/run-intro-game-rpcs3-wp1416.ps1",
+      "target": "scripts/run-movie-queue-rpcs3-wp1417.ps1",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 25
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 0
+        },
+        {
+          "old": "'NEW_GAME_PROGRESS schema=1 sequence=[0-9]+ stage=menu_dispatch_return '",
+          "new": "'NEW_GAME_PROGRESS schema=1 sequence=[0-9]+ stage=new_game_complete '",
+          "count": 1
+        },
+        {
+          "old": "'Failed to play video|Unsupported codec|Could not open.*video|Failed to open.*video'",
+          "new": "'Failed to play video|Unsupported codec|Could not open.*video|Failed to open.*video|av_image_alloc failed|UI_STAGING_OOM'",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/invoke-intro-game-wp1416.ps1",
+      "target": "scripts/invoke-movie-queue-wp1417.ps1",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 9
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-intro-game-wp1416.ps1",
+      "target": "scripts/close-movie-queue-wp1417.ps1",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 3
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1416-intro-pad.py",
+      "target": "scripts/wp1417-intro-pad.py",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 5
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_intro_selection_wp1416.py",
+      "target": "tools/prepare_intro_selection_wp1417.py",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 2
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "source": "tools/review_intro_game_v2_wp1416.py",
+      "target": "tools/review_movie_queue_wp1417.py",
+      "changes": [
+        {
+          "old": "1416",
+          "new": "1417",
+          "count": 8
+        },
+        {
+          "old": "intro-game",
+          "new": "movie-queue",
+          "count": 2
+        },
+        {
+          "old": "    read(evidence/'RPCS3.log')",
+          "new": "    rpc=read(evidence/'RPCS3.log').decode('utf-8-sig',errors='replace')",
+          "count": 1
+        },
+        {
+          "old": "movie_mapping_observed=('mw_intro.bik' in tty)",
+          "new": "movie_mapping_observed=('owned-goty-v1/media/Video/mw_intro.bik' in rpc)",
+          "count": 1
+        },
+        {
+          "old": "-review-v2.json",
+          "new": "-review-v1.json",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "prior_partial_derivation": "The first shell derivation created only prepare_movie_queue_wp1417.py before rejecting an optional absent token; no runtime scripts or evidence were created."
+}

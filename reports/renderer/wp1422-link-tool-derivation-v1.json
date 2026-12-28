@@ -1,0 +1,63 @@
+{
+  "work_package": "WP-1422",
+  "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_map_sun_v2_wp1420.py",
+  "source_sha256": "a84e845f18fc17ca23f3ebce0ff8660c50f4ea71d724000cf3f82e6560cddf4a",
+  "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/build_save_preview_budget_wp1422.py",
+  "output_sha256": "f53b5fc04ed885e41bed6424ae0e88fa2a370ab3c40af5c922152e2438967708",
+  "changes": [
+    {
+      "old": "Link the map-sun change",
+      "new": "Link the bounded-preview change",
+      "count": 1
+    },
+    {
+      "old": "from prepare_map_sun_wp1420 import",
+      "new": "from prepare_save_preview_budget_wp1422 import",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-nativepack-v2",
+      "new": "wp1422-save-preview-budget-nativepack-v1",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-link-v2",
+      "new": "wp1422-save-preview-budget-link-v1",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-native-objects-v1",
+      "new": "wp1422-save-preview-budget-native-objects-v1",
+      "count": 1
+    },
+    {
+      "old": "wp1420-map-sun-native-audit-v1.json",
+      "new": "wp1422-save-preview-budget-object-audit-v1.json",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1420-v2-raw.elf",
+      "new": "openmw-wp1422-v1-raw.elf",
+      "count": 1
+    },
+    {
+      "old": "WP1420_",
+      "new": "WP1422_",
+      "count": 3
+    },
+    {
+      "old": "        assert row['relative'].startswith('platform/')\n        source = watch(row['candidate'], row['candidate_sha256'])\n        report['retained_root_controls'][str(ROOT/row['relative'])] = dict(path=str(source), sha256=digest(source))",
+      "new": "        source = watch(row['candidate'], row['candidate_sha256'])\n        group = 'engine_applied_copies' if row['relative'].startswith('apps/') else 'retained_root_controls'\n        report[group][row['destination']] = dict(path=str(source), sha256=digest(source))",
+      "count": 1
+    },
+    {
+      "old": "engine_sources_changed=False",
+      "new": "engine_sources_changed=True",
+      "count": 1
+    }
+  ],
+  "script_source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-map-sun-v2-wp1420.sh",
+  "script_source_sha256": "f0b14c5027ac6ea70601926192a90c8e69f9458907e2521d61c3a67c0c261277",
+  "script_output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/scripts/link-save-preview-budget-wp1422.sh",
+  "script_output_sha256": "178aa50cab0cbb937ecd5554bc4bae58b8a95cceada1d86251da762641463eb7"
+}

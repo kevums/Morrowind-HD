@@ -1,0 +1,86 @@
+{
+  "work_package": "WP-1395",
+  "passed": true,
+  "generated_tools_reconstructed": 3,
+  "derivations": [
+    {
+      "source": "tools/isolate_save_preview_wp1392.py",
+      "source_sha256": "6f1887de7b8fb16804d90ac3603b80a8b25fe5c61eaa39c4dc130e5ebac6e808",
+      "output": "tools/isolate_map_save_memory_wp1395.py",
+      "output_sha256": "7ed2d48ac0cfa9812052d6607d3589db86a29e5ae60b56fda89fd93b9fb4ea4d",
+      "changes": [
+        {
+          "old": "prepare_save_preview_native_wp1392",
+          "new": "prepare_map_save_memory_wp1395",
+          "count": 1
+        },
+        {
+          "old": "save-preview",
+          "new": "map-save-memory",
+          "count": 2
+        },
+        {
+          "old": "1392",
+          "new": "1395",
+          "count": 9
+        },
+        {
+          "old": "save preview candidate",
+          "new": "map-save memory candidate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_save_preview_isolation_wp1392.py",
+      "source_sha256": "274f8f33849583526001a757cf0d83cf18fa9f6dea3fe1db8f416e09d7738bf9",
+      "output": "tools/verify_map_save_isolation_wp1395.py",
+      "output_sha256": "9e29c06bed3396d849d01620cf8c4076547d9dbbfcb6128ed2bd8105c9d319d0",
+      "changes": [
+        {
+          "old": "save-preview",
+          "new": "map-save-memory",
+          "count": 3
+        },
+        {
+          "old": "SAVE-PREVIEW",
+          "new": "MAP-SAVE-MEMORY",
+          "count": 1
+        },
+        {
+          "old": "SAVE_PREVIEW",
+          "new": "MAP_SAVE_MEMORY",
+          "count": 1
+        },
+        {
+          "old": "1392",
+          "new": "1395",
+          "count": 9
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-save-preview-wp1392.sh",
+      "source_sha256": "5a1e9a3b0cc8937b509c9d92cde71c0df185b5e010ded6b2c362c4e49c89e402",
+      "output": "scripts/isolate-map-save-memory-wp1395.sh",
+      "output_sha256": "823ae6a6efa3b6c6e1ef91251eca7b6dbbf00ede44aaef1fca08fd11f6775014",
+      "changes": [
+        {
+          "old": "save_preview",
+          "new": "map_save_memory",
+          "count": 1
+        },
+        {
+          "old": "save-preview",
+          "new": "map-save-memory",
+          "count": 1
+        },
+        {
+          "old": "1392",
+          "new": "1395",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

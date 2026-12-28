@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-983",
+  "date": "2026-08-25",
+  "title": "Test the post-door all-negative-W perspective identity",
+  "status": "accepted_rpcs3_candidate_rejected_frame_ab_timing_confounded_release_guard_rejected",
+  "source_checkpoint": "8f662ba+WP983",
+  "accepted_control_evidence": "reports/runtime/wp983-post-door-all-negative-w-control-rpcs3-0006",
+  "accepted_guard_evidence": "reports/runtime/wp983-post-door-all-negative-w-guard-rpcs3-0004",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4), followed by two normal A_TogglePOV actions",
+    "control_sentinel": "wp983-post-door-all-negative-w-control.enabled",
+    "guard_sentinel": "wp983-post-door-all-negative-w-guard.enabled",
+    "release_default": false,
+    "selection": "post-door perspective ordinary WorldLit identity whose referenced clip W values are all finite and negative",
+    "retained": [
+      "all seven initial-cabin perspective WorldLit identities",
+      "the first all-negative-W observation",
+      "all other ordinary WorldLit identities",
+      "all terrain and environment routes"
+    ],
+    "suppression_point": "before native backend submission on candidate repeats only",
+    "hardware_target": false
+  },
+  "implementation": {
+    "unique_key": "phase_mesh_primitive",
+    "unique_record_limit": 256,
+    "phase_boundary": "first new mesh and primitive identity after seven cabin identities",
+    "camera_route": "SDL controller right-stick -> ControllerManager -> A_TogglePOV",
+    "camera_cycles": 2,
+    "camera_cycle_repeat_delay_seconds": 2.0,
+    "camera_completion_marker": "/dev_hdd0/tmp/openmw_ps3_wp983_camera_toggle_complete.txt",
+    "readback_rule": "both modes wait for two completed POV cycles plus their candidate-repeat condition",
+    "same_binary_both_modes": true,
+    "diagnostic_submissions": 0,
+    "production_guard_adopted": false
+  },
+  "native_package": {
+    "version": 5,
+    "eboot_sha256": "59522f062ac0ba8fcbbf24dea1c88e5ab38c85c17d356013e8ce2c55b43eb26d",
+    "linked_elf_sha256": "e72b6bc1d82ff6a24960fcdf9a7a0ec9642392390da1c6cc491544dbd259f866",
+    "control_payload_manifest_sha256": "b12d53a67d889acb6f21473c4f11fa2bde9526c78c3371b2f4d2ba3eb42e870c",
+    "guard_payload_manifest_sha256": "678e5a861d8393b5fd88b4930a835b15acd88060eb805cc3200fdc42348bb3a6",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "owner_content_linked_not_copied": true,
+    "distributable": false
+  },
+  "accepted_runtime": {
+    "same_cell_image": true,
+    "control_unique_records_at_capture": 70,
+    "guard_unique_records_at_capture": 70,
+    "initial_cabin_records": 7,
+    "post_door_exterior_records": 63,
+    "candidate_unique_ordinal": 47,
+    "candidate_exterior_ordinal": 40,
+    "candidate_vertices": 107,
+    "candidate_indices": 372,
+    "candidate_projection_hash": "11a107ac15cb05cb",
+    "candidate_matrix_hash": "d4b4570bac4089bd",
+    "candidate_positive_w": 0,
+    "candidate_negative_w": 372,
+    "candidate_near_zero_w": 0,
+    "candidate_appears_only_after_third_person_toggle": true,
+    "control_candidate_repeats": 1,
+    "control_suppressed": 0,
+    "guard_candidate_repeats": 1,
+    "guard_suppressed": 1,
+    "control_post_transition_frame_world_draws": 18,
+    "guard_post_transition_frame_world_draws": 18,
+    "control_fatal_lines": 0,
+    "guard_fatal_lines": 0,
+    "control_cell_enomem_lines": 0,
+    "guard_cell_enomem_lines": 0
+  },
+  "frame_ab": {
+    "control_sha256": "56a9253472012b200ab7bf26943d801fc04a0c1ce4da5d89510e2b4d4518d178",
+    "guard_sha256": "c70dc35679b04a82d0a9e0c7a02028fdf57ddfafe3cc9e7dd3183df5c3fe7e6d",
+    "different_pixels": 603297,
+    "different_world_pixels": 538143,
+    "max_channel_delta": 255,
+    "control_presentations": 193,
+    "guard_presentations": 196,
+    "control_clear_rgb": "f5ebe0",
+    "guard_clear_rgb": "cee3ff",
+    "direct_clear_color_transition_pixels": 287321,
+    "manual_visual_finding": "Both aligned captures retain the same malformed shipwreck, rock, black lower terrain, and third-person player geometry; the dominant visible difference is cream versus blue clear/fog.",
+    "causal_attribution_accepted": false,
+    "reason": "The captures are three presentations apart and include an independent clear/fog-state change, so their full-frame delta cannot be attributed to one behind-camera submission."
+  },
+  "finding": {
+    "canonical_clip_invariant": "A triangle whose complete convex hull has W < 0 cannot intersect the canonical homogeneous clip volume because every point retains W < 0 while simultaneous -W <= X <= W is impossible.",
+    "all_negative_w_identity_is_visual_contributor_proved": false,
+    "all_negative_w_identity_is_root_cause": false,
+    "candidate_is_third_person_camera_geometry": true,
+    "production_guard_adopted": false,
+    "malformed_exterior_repaired": false,
+    "correct_exterior_rendering": false
+  },
+  "rejected_iterations": [
+    {"evidence": "reports/runtime/wp983-post-door-all-negative-w-guard-rpcs3-0001", "reason": "the intervention candidate appeared only after an incidental late third-person transition, leaving no matched camera control"},
+    {"evidence": "reports/runtime/wp983-post-door-all-negative-w-control-rpcs3-0002", "reason": "the run stayed first-person and never observed the candidate"},
+    {"evidence": "reports/runtime/wp983-post-door-all-negative-w-control-rpcs3-0003", "reason": "the post-session grace expired before ordinary door activation"},
+    {"evidence_pair": ["reports/runtime/wp983-post-door-all-negative-w-control-rpcs3-0004", "reports/runtime/wp983-post-door-all-negative-w-guard-rpcs3-0002"], "reason": "one automated POV cycle found the same candidate, but marker timing and later idle-camera transitions left captures at 187 versus 177 presentations"},
+    {"evidence_pair": ["reports/runtime/wp983-post-door-all-negative-w-control-rpcs3-0005", "reports/runtime/wp983-post-door-all-negative-w-guard-rpcs3-0003"], "reason": "two POV cycles executed, but guard readback armed before cycle two while control armed after it"}
+  ],
+  "validation": {
+    "formal_verifier": "tools/verify_owned_goty_post_door_all_negative_w_guard_rpcs3_wp983.py",
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed after rebuilding the current OsgNativeWorldBridge source",
+    "focused_python_tests": "351/351 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "accepted as matched implementation evidence; framebuffer causal attribution explicitly rejected"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-984",
+    "objective": "Audit the ordinary perspective model-view/projection convention at the OSG-to-RSX boundary without suppressing valid geometry.",
+    "first_gate": "Use CPU-transformed anchors and native vertex-output evidence for the same owner-only cabin-door route; prove or reject a row/column-major, multiplication-order, transpose, or camera-space convention mismatch before changing production matrices."
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp983_hardware_package_created": false,
+    "wp983_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

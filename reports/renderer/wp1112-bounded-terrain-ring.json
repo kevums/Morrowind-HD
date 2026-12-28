@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1112",
+  "date": "2026-08-29",
+  "status": "bounded_terrain_ring_accepted_on_rpcs3",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "bounded_terrain_ring_is_safe_but_residual_blank_is_not_missing_land",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "source": {
+    "checkpoint": "a9dd131",
+    "stage": "artifacts/diagnostics/wp1112-owned-base-morrowind-bounded-terrain-ring-rpcs3-v1",
+    "stage_result_sha256": "2117ec9394244a0fc2274dc06a82c50bab11d35ffc890c89c4c9d953847cd521",
+    "payload_manifest_sha256": "6c505dd4747e85d8d51ce9984de4b532d76c355eaa4564d6fd41d0c7a75dd8d2",
+    "stage_files": 387,
+    "raw_openmw_sha256": "653328792062dd063428cd403fbecfe92672ba5e7c05a307274b5c2573039735",
+    "linked_elf_sha256": "7031022a747aaedea4495a4cdf78a509445c71402bc1725efed225b95035dbcd",
+    "eboot_sha256": "d8f3f971536f3b952ea6262501222f08e628b2f24ca4e83d93bd590c5e1ec8e0",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1112-base-morrowind-bounded-terrain-ring-rpcs3-0002",
+    "result_sha256": "3f6b5763ad8883e228e6973e9416e108d2fcf2348eb0c34b400af930d3d10842",
+    "tty_sha256": "2d786c6da1833efa1bab844ca33a8aa33712b426adccb1760ece581badbc5d14",
+    "formal_verification": "reports/runtime/wp1112-base-morrowind-bounded-terrain-ring-rpcs3-0002/bounded-terrain-ring-verification.json",
+    "formal_verification_sha256": "22a37d334ee07e7381c7ad364f651ce6c0614db92ae26fecc9ddb01eeafdce11",
+    "formal_checks_passed": 7,
+    "formal_checks_total": 7,
+    "wp1061_gate_passed": true,
+    "wp1112_panorama_gate_passed": true,
+    "terrain_base_submitted": 31,
+    "terrain_unique_draws": 32,
+    "world_draws": 469,
+    "geometry_uploads": 216,
+    "simulation_fps_average": 35.313901960784314,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "session_finished": false,
+    "peaceful_shutdown_observed": false
+  },
+  "repeat_run": {
+    "evidence": "reports/runtime/wp1112-base-morrowind-bounded-terrain-ring-rpcs3-0001",
+    "result_sha256": "12b8c18465f8034c069302edfb6589ba0a8b3095250577c3bf4b9292de7ea9e5",
+    "tty_sha256": "5b7a8d88decbb9aaf0c3e52da5aec8ac953f2ac29f256133d00a10ee032fefde",
+    "wp1061_gate_passed": true,
+    "wp1112_panorama_gate_passed": true,
+    "terrain_base_submitted": 31,
+    "terrain_unique_draws": 32,
+    "world_draws": 469,
+    "geometry_uploads": 223,
+    "simulation_fps_average": 33.51625490196078,
+    "fatal_count": 0,
+    "cell_enomem_count": 0,
+    "timed_out": true
+  },
+  "terrain_ring": {
+    "active_grid_radius": 1,
+    "active_cell_capacity": 9,
+    "active_cells": [
+      [-3, -10], [-3, -9], [-3, -8],
+      [-2, -10], [-2, -9], [-2, -8],
+      [-1, -10], [-1, -9], [-1, -8]
+    ],
+    "player_cell": [-2, -9],
+    "player_cell_initial_references": 20,
+    "neighbor_initial_references": 0,
+    "dynamic_reference_activation_radius": 2048.0,
+    "dynamic_reference_activation_budget": 8,
+    "dynamic_reference_activation_memory_floor_bytes": 8388608,
+    "atmosphere_late_reassert_preserved": true
+  },
+  "panorama": {
+    "accepted_ppm_sha256": "eee5170fb56058a9a6b5d529989a9c18f528ba6b8d9fdea06597407a87e86fa5",
+    "repeat_ppm_sha256": "0c1554d998a49360584fb6d2c8a766143613064c6ae4404a792a6ca710e21e2f",
+    "top_left_rgb": [117, 160, 215],
+    "accepted_sky_blue_pixels": 46453,
+    "accepted_residual_blank_pixels": 5678,
+    "accepted_residual_blank_largest_bbox": [963, 316, 1067, 377],
+    "repeat_sky_blue_pixels": 47735,
+    "repeat_residual_blank_pixels": 5819,
+    "repeat_residual_blank_largest_bbox": [965, 316, 1072, 377],
+    "terrain_visible": true,
+    "buildings_visible": true,
+    "dock_visible": true,
+    "npc_visible": true,
+    "atmosphere_visible": true,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "bounded_terrain_ring_accepted_on_rpcs3": true,
+    "missing_adjacent_land_hypothesis_accepted": false,
+    "residual_blank_repeated_after_neighbor_land_loaded": true,
+    "single_player_fully_functional": false,
+    "next_work": "Route a PS3-bounded simple water surface through the native render bin and certify its raster state and shader mapping.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

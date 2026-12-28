@@ -1,0 +1,148 @@
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -34,8 +34,10 @@ namespace Nif
+     struct KeyT
+     {
+         T mValue;
++#if !defined(__PSL1GHT__)
+         T mInTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
+         T mOutTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
++#endif
+     };
+ 
+ #if defined(__PSL1GHT__)
+@@ -82,6 +84,12 @@ namespace Nif
+     static_assert(sizeof(Ps3CompactQuat) == 16);
+     static_assert(sizeof(KeyT<osg::Quat>) == 16);
+     static_assert(sizeof(std::pair<float, KeyT<osg::Quat>>) == 20);
++    static_assert(sizeof(KeyT<float>) == 4);
++    static_assert(sizeof(std::pair<float, KeyT<float>>) == 8);
++    static_assert(sizeof(KeyT<osg::Vec3f>) == 12);
++    static_assert(sizeof(std::pair<float, KeyT<osg::Vec3f>>) == 16);
++    static_assert(sizeof(KeyT<osg::Vec4f>) == 16);
++    static_assert(sizeof(std::pair<float, KeyT<osg::Vec4f>>) == 20);
+ #endif
+ 
+     template <typename T>
+@@ -108,6 +116,28 @@ namespace Nif
+         float mLegacyWeight;
+         uint32_t mInterpolationType = InterpolationType_Unknown;
+         MapType mKeys;
++#if defined(__PSL1GHT__)
++        using TangentType = std::pair<T, T>;
++        std::vector<TangentType> mTangents;
++#endif
++
++        const T& getInTangent(std::size_t index) const
++        {
++#if defined(__PSL1GHT__)
++            return mTangents[index].first;
++#else
++            return mKeys[index].second.mInTan;
++#endif
++        }
++
++        const T& getOutTangent(std::size_t index) const
++        {
++#if defined(__PSL1GHT__)
++            return mTangents[index].second;
++#else
++            return mKeys[index].second.mOutTan;
++#endif
++        }
+ 
+         // Read in a KeyGroup (see http://niftools.sourceforge.net/doc/nif/NiKeyframeData.html)
+         void read(NIFStream* nif, bool morph = false, const char* ps3TelemetryMap = nullptr)
+@@ -168,21 +198,49 @@ namespace Nif
+             }
+             else if (mInterpolationType == InterpolationType_Quadratic)
+             {
++#if defined(__PSL1GHT__)
++                if constexpr (!std::is_same_v<T, osg::Quat>)
++                    mTangents.reserve(count);
++                for (std::uint32_t i = 0; i < count; ++i)
++                {
++                    std::pair<float, KeyType> value;
++                    nif->read(value.first);
++                    readValue(*nif, value.second);
++                    if constexpr (!std::is_same_v<T, osg::Quat>)
++                    {
++                        T inTangent = (nif->*getValue)();
++                        T outTangent = (nif->*getValue)();
++                        mTangents.emplace_back(std::move(inTangent), std::move(outTangent));
++                    }
++                    mKeys.emplace_back(std::move(value));
++                }
++#else
+                 nif->readVectorOfRecords(count, readQuadraticPair, mKeys);
++#endif
+             }
+             else if (mInterpolationType == InterpolationType_TCB)
+             {
+                 std::vector<TCBKey<T>> tcbKeys;
+                 nif->readVectorOfRecords(count, readTCBKey, tcbKeys);
+                 generateTCBTangents(tcbKeys);
++#if defined(__PSL1GHT__)
++                if constexpr (!std::is_same_v<T, osg::Quat>)
++                    mTangents.reserve(count);
++#endif
+                 for (TCBKey<T>& tcbKey : tcbKeys)
+                 {
++#if defined(__PSL1GHT__)
++                    mKeys.emplace_back(tcbKey.mTime, KeyType{ std::move(tcbKey.mValue) });
++                    if constexpr (!std::is_same_v<T, osg::Quat>)
++                        mTangents.emplace_back(std::move(tcbKey.mInTan), std::move(tcbKey.mOutTan));
++#else
+                     if constexpr (std::is_same_v<T, osg::Quat>)
+                         mKeys.emplace_back(tcbKey.mTime, KeyType{ std::move(tcbKey.mValue) });
+                     else
+                         mKeys.emplace_back(tcbKey.mTime,
+                             KeyType{ std::move(tcbKey.mValue), std::move(tcbKey.mInTan),
+                                 std::move(tcbKey.mOutTan) });
++#endif
+                 }
+             }
+             else if (mInterpolationType == InterpolationType_XYZ)
+--- a/components/nifosg/controller.hpp
++++ b/components/nifosg/controller.hpp
+@@ -117,7 +117,10 @@ namespace NifOsg
+ 
+                 const float a = (time - lowTime) / (highTime - lowTime);
+ 
+-                return interpolate(mLastLowKey->second, mLastHighKey->second, a, mKeys->mInterpolationType);
++                const std::size_t lowIndex = static_cast<std::size_t>(mLastLowKey - keys.begin());
++                const std::size_t highIndex = static_cast<std::size_t>(mLastHighKey - keys.begin());
++                return interpolate(mLastLowKey->second, mLastHighKey->second, a,
++                    mKeys->mInterpolationType, lowIndex, highIndex);
+             }
+ 
+             return keys.back().second.mValue;
+@@ -128,7 +131,7 @@ namespace NifOsg
+     private:
+         template <typename ValueType>
+-        ValueType interpolate(
+-            const Nif::KeyT<ValueType>& a, const Nif::KeyT<ValueType>& b, float fraction, unsigned int type) const
++        ValueType interpolate(const Nif::KeyT<ValueType>& a, const Nif::KeyT<ValueType>& b, float fraction,
++            unsigned int type, std::size_t lowIndex, std::size_t highIndex) const
+         {
+             switch (type)
+             {
+@@ -150,14 +153,15 @@ namespace NifOsg
+                     const float b2 = -2.f * t3 + 3.f * t2;
+                     const float b3 = t3 - 2.f * t2 + t;
+                     const float b4 = t3 - t2;
+-                    return a.mValue * b1 + b.mValue * b2 + a.mOutTan * b3 + b.mInTan * b4;
++                    return a.mValue * b1 + b.mValue * b2 + mKeys->getOutTangent(lowIndex) * b3
++                        + mKeys->getInTangent(highIndex) * b4;
+                 }
+                 default:
+                     return a.mValue + ((b.mValue - a.mValue) * fraction);
+             }
+         }
+-        osg::Quat interpolate(
+-            const Nif::KeyT<osg::Quat>& a, const Nif::KeyT<osg::Quat>& b, float fraction, unsigned int type) const
++        osg::Quat interpolate(const Nif::KeyT<osg::Quat>& a, const Nif::KeyT<osg::Quat>& b, float fraction,
++            unsigned int type, std::size_t, std::size_t) const
+         {
+             switch (type)
+             {

@@ -1,0 +1,22 @@
+diff --git a/components/resource/objectcache.hpp b/components/resource/objectcache.hpp
+--- a/components/resource/objectcache.hpp
++++ b/components/resource/objectcache.hpp
+@@ -80,10 +80,15 @@
+                     Item& item = v.second;
+ 
+-                    // update last usage timestamp if item is being referenced externally
+-                    // or initialize if not set
+-                    if ((item.mValue != nullptr && item.mValue->referenceCount() > 1) || item.mLastUsage == 0)
++                    // Live objects keep their lookup entry even with zero expiry.
++                    // Otherwise later users reload a duplicate while the original
++                    // resource is still owned by a scene or controller.
++                    if (item.mValue != nullptr && item.mValue->referenceCount() > 1)
++                    {
+                         item.mLastUsage = referenceTime;
++                        return false;
++                    }
++                    if (item.mLastUsage == 0)
++                        item.mLastUsage = referenceTime;
+ 
+                     // skip items that have been accessed since expiryTime
+                     if (item.mLastUsage > expiryTime)

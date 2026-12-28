@@ -1,0 +1,90 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -36,6 +36,9 @@ namespace NifOsg
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mRecordIndexDirectStores = 0;
++        std::uint32_t mRecordIndexGenericStores = 0;
++        std::uint32_t mRecordIndexStoreMismatches = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -626,7 +626,7 @@ namespace NifOsg
+         }
+ 
+         // Get a default dataVariance for this node to be used as a hint by optimization (post)routines
+-        static osg::ref_ptr<osg::Group> createNode(const Nif::NiAVObject* nifNode)
++        static osg::ref_ptr<osg::Group> createNode(const Nif::NiAVObject* nifNode, LoadTiming* ps3Timing)
+         {
+             osg::ref_ptr<osg::Group> node;
+             osg::Object::DataVariance dataVariance = osg::Object::UNSPECIFIED;
+@@ -646,6 +646,15 @@ namespace NifOsg
+                         node = new osg::Group;
+ #if defined(__PSL1GHT__)
+                         node->setUserValue("recordIndex", nifNode->mRecordIndex);
++                        if (ps3Timing != nullptr)
++                        {
++                            unsigned int storedIndex = ~0u;
++                            if (node->getUserValue("recordIndex", storedIndex)
++                                && storedIndex == nifNode->mRecordIndex)
++                                ++ps3Timing->mRecordIndexGenericStores;
++                            else
++                                ++ps3Timing->mRecordIndexStoreMismatches;
++                        }
+ #endif
+                     }
+ 
+@@ -658,6 +667,14 @@ namespace NifOsg
+                 NifOsg::MatrixTransform* transform = new NifOsg::MatrixTransform(nifNode->mTransform);
+ #if defined(__PSL1GHT__)
+                 transform->setPs3RecordIndex(nifNode->mRecordIndex);
++                if (ps3Timing != nullptr)
++                {
++                    unsigned int storedIndex = ~0u;
++                    if (transform->getPs3RecordIndex(storedIndex) && storedIndex == nifNode->mRecordIndex)
++                        ++ps3Timing->mRecordIndexDirectStores;
++                    else
++                        ++ps3Timing->mRecordIndexStoreMismatches;
++                }
+ #endif
+                 node = transform;
+             }
+@@ -673,7 +690,7 @@ namespace NifOsg
+             if (args.mRootNode && Misc::StringUtils::ciEqual(nifNode->mName, "Bounding Box"))
+                 return nullptr;
+ 
+-            osg::ref_ptr<osg::Group> node = createNode(nifNode);
++            osg::ref_ptr<osg::Group> node = createNode(nifNode, mPs3Timing);
+ 
+             if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
+             {
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -860,7 +860,8 @@ namespace Resource
+                     "nif_cache_lookup_us=%llu nif_vfs_open_us=%llu nif_hash_us=%llu "
+                     "nif_parse_body_us=%llu nif_cache_insert_us=%llu nif_residual_us=%llu records=%u "
+                     "osg_convert_us=%llu image_requests=%u image_hits=%u image_misses=%u "
+-                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u\n",
++                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u "
++                    "record_index_route=%u/%u/%u\n",
+                     ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
+                     static_cast<unsigned int>(normalizedFilename.value().size()),
+                     static_cast<unsigned long long>(ps3NifTotalUs),
+@@ -874,7 +875,10 @@ namespace Resource
+                     ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs),
+-                    ps3NifTiming.mReader.mPrebufferedBytes);
++                    ps3NifTiming.mReader.mPrebufferedBytes,
++                    ps3OsgTiming.mRecordIndexDirectStores,
++                    ps3OsgTiming.mRecordIndexGenericStores,
++                    ps3OsgTiming.mRecordIndexStoreMismatches);
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs

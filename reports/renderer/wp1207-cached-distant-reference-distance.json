@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1207-CACHED-DISTANT-REFERENCE-DISTANCE",
+  "status": "rpcs3_coverage_preserving_optimization_passed_physical_performance_pending",
+  "focus": "reduce redundant PPU work while distant references are collected and realized",
+  "physical_baseline": {
+    "package": "WP1206 v2.19",
+    "evidence_source": "user_physical_ps3_report_2026-09-02",
+    "frame_packed_mode_entered": true,
+    "fixed_ui_correct": true,
+    "default_depth_acceptable": true,
+    "land_and_distant_object_streaming_acceptable": false,
+    "overall_frame_rate_acceptable": false,
+    "numeric_frame_rate_measured": false
+  },
+  "optimization": {
+    "scope": "non-active-grid distant object chunks",
+    "before": "recompute reference-to-viewpoint squared distance in heap insertion, nearest ranking, sort comparisons, size filtering, and merge filtering",
+    "after": "compute squared distance once when collected and reuse it through every later chunk-build stage",
+    "candidate_set_changed": false,
+    "active_grid_changed": false,
+    "visual_quality_reduced": false
+  },
+  "rpcs3_proof": {
+    "evidence": "reports/runtime/wp1207-cached-distant-reference-distance-rpcs3-0001",
+    "markers": 8,
+    "references_collected": 1518,
+    "distance_evaluations": 1518,
+    "one_evaluation_per_collected_reference": true,
+    "references_selected": 352,
+    "references_examined": 238,
+    "instances_accepted": 108,
+    "candidate_coverage_unchanged": true,
+    "left_world_draws": 6,
+    "right_world_draws": 6,
+    "left_ui_draws": 2681,
+    "right_ui_draws": 2681,
+    "fixed_ui_overlap_fraction": 0.9992965177629265,
+    "minimum_available_bytes": 18653184,
+    "memory_floor_bytes": 12582912,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1207-cached-distant-reference-distance-nativepack-v1/openmw-wp1207-v1-raw.elf",
+    "raw_elf_sha256": "638387bc682c8d9b5fdc4e6d9037673a81887ee441c0f85d9ab0d8b3bf02fa98",
+    "raw_elf_bytes": 94581080,
+    "linked_elf_sha256": "bf5a291daecaa7123cfc041e441d23d06392118345db975169c571f5727a0a23",
+    "linked_elf_bytes": 55977304,
+    "opd_size_hex": "280ab8",
+    "eboot_sha256": "3ba51f9f99f668dd0d93b3865d34c67adc649ba445c3fc4bbe22ccfe345f8814",
+    "eboot_bytes": 18513024,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1207-v2.20-cached-distant-reference-distance-save-safe/openmw-ps3-wp1207-v2.20-cached-distant-reference-distance-save-safe-update.gnpdrm.pkg",
+    "sha256": "7aeb117cdb1cab3aed18bc5ecd1f1b913d2483924a6649246f16e3cdb7fb25a7",
+    "bytes": 26504240,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.20",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true
+  },
+  "physical_acceptance": {
+    "status": "pending_wp1207_performance_comparison",
+    "functional_stereo_baseline_inherited_from_wp1206": true,
+    "performance_improvement_claimed": false,
+    "comparison_requested": [
+      "time from exterior transition until nearby land is stable",
+      "time until distant objects stop appearing in obvious waves",
+      "whether traversal feels smoother after the scene has settled",
+      "whether any land objects water or HUD elements are missing"
+    ]
+  }
+}

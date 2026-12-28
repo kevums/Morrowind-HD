@@ -1,0 +1,66 @@
+{
+  "work_package": "WP-1394",
+  "derivations": [
+    {
+      "source": "scripts/wp1393-vgamepad-ui.py",
+      "source_sha256": "2a23dcea6213a099d86e27b8713b3fc1a605ed6137b5f2983162759e14b74982",
+      "output": "scripts/wp1394-vgamepad-ui.py",
+      "output_sha256": "aee771786196cb01c84d424648a20f2775f9053c9e8d927d5b913ce129f78667",
+      "changes": [
+        {
+          "old": "WP1393",
+          "new": "WP1394",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-save-preview-rpcs3-wp1393.ps1",
+      "source_sha256": "714149af483f5bccdd5e0ecc5e71420ee9ca93327f96ccd467e499636b61c66d",
+      "output": "scripts/run-interior-preview-rpcs3-wp1394.ps1",
+      "output_sha256": "2d9f9c4f334290530c35295eaaa3dcd8b2bee1711226dd3966e7a4ea8b2750d2",
+      "changes": [
+        {
+          "old": "WP1393",
+          "new": "WP1394",
+          "count": 4
+        },
+        {
+          "old": "WP-1393",
+          "new": "WP-1394",
+          "count": 3
+        },
+        {
+          "old": "wp1393-vgamepad-ui.py",
+          "new": "wp1394-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "wp1393-save-preview-result.json",
+          "new": "wp1394-interior-preview-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1394-RELOAD-RPCS3",
+          "new": "WP-1394-INTERIOR-PREVIEW-RPCS3",
+          "count": 1
+        },
+        {
+          "old": "phase=focus_seed name=newgame",
+          "new": "phase=focus_seed name=loadgame",
+          "count": 1
+        },
+        {
+          "old": "    screenshot_handled = $tty -match 'SAVE_PREVIEW_IMAGE schema=1 ' -or $tty -match 'SAVE_SCREENSHOT_POLICY schema=1 [^\\r\\n]*skip=1'",
+          "new": "    interior_transition_observed = $tty -match 'Changing to interior'\n    native_save_capture_admitted = $tty -match 'SAVE_PREVIEW_CAPTURE schema=1 source=1280x720 output=518x266 '\n    native_save_image_captured = $tty -match 'SAVE_PREVIEW_IMAGE schema=1 width=518 height=266 captured=1'\n    new_preview_decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 bytes=(?!14069(?:\\s|$))[1-9][0-9]*'",
+          "count": 1
+        },
+        {
+          "old": "# The ordinary native session and save-preview reload gates are both required.",
+          "new": "# The native session, interior transition and admitted preview capture are all required.",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -62,6 +62,7 @@
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #include <platform/ps3/renderer/EngineFrameTiming.hpp>
+ #include <platform/ps3/renderer/ViewerTraversalStats.hpp>
++#include <platform/ps3/renderer/RigWorkTiming.hpp>
+ #endif
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
+ #include <components/esm3/loadcell.hpp>
+@@ -496,7 +497,15 @@
+     OPENMW_PS3_FRAME_PHASE(Events);
+     mViewer->eventTraversal();
+     OPENMW_PS3_FRAME_PHASE(Update);
++#if defined(__PSL1GHT__)
++    {
++        OpenMWPS3::Renderer::RigWorkTiming::Window ps3RigWindow(0, frameNumber, mViewer->getFrameStamp()->getFrameNumber(),
++            ps3FrameTiming.enabled && mViewer->getThreadingModel() == osgViewer::Viewer::SingleThreaded);
++#endif
+     mViewer->updateTraversal();
++#if defined(__PSL1GHT__)
++    }
++#endif
+     OPENMW_PS3_FRAME_PHASE(TrackedHands);
+ 
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+@@ -525,7 +534,15 @@
+     ps3ViewerStats.begin(*mViewer, frameNumber, ps3FrameTiming.enabled);
+ #endif
+     OPENMW_PS3_FRAME_PHASE(Rendering);
++#if defined(__PSL1GHT__)
++    {
++        OpenMWPS3::Renderer::RigWorkTiming::Window ps3RigWindow(1, frameNumber, mViewer->getFrameStamp()->getFrameNumber(),
++            ps3FrameTiming.enabled && mViewer->getThreadingModel() == osgViewer::Viewer::SingleThreaded);
++#endif
+     mViewer->renderingTraversals();
++#if defined(__PSL1GHT__)
++    }
++#endif
+ 
+     OPENMW_PS3_FRAME_PHASE(LuaFinish);
+ #if defined(__PSL1GHT__)
+@@ -538,6 +555,11 @@
+         && OpenMWPS3::Renderer::EngineFrameTiming::lastReportedFrame == frameNumber)
+         ps3ViewerStats.report(OpenMWPS3::Renderer::EngineFrameTiming::samples,
+             frameNumber, mViewer->getFrameStamp()->getFrameNumber());
++    if (OpenMWPS3::Renderer::EngineFrameTiming::lastFrameReported
++        && OpenMWPS3::Renderer::EngineFrameTiming::lastReportedFrame == frameNumber)
++        OpenMWPS3::Renderer::RigWorkTiming::report(OpenMWPS3::Renderer::EngineFrameTiming::samples,
++            frameNumber, mViewer->getFrameStamp()->getFrameNumber(),
++            mViewer->getThreadingModel() == osgViewer::Viewer::SingleThreaded);
+ #endif
+ #undef OPENMW_PS3_FRAME_PHASE
+ 
+--- a/components/sceneutil/riggeometry.cpp
++++ b/components/sceneutil/riggeometry.cpp
+@@ -1,4 +1,8 @@
+ #include "riggeometry.hpp"
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/RigWorkTiming.hpp>
++#endif
+ 
+ #include <osg/MatrixTransform>
+ 
+@@ -137,6 +141,10 @@
+ 
+     void RigGeometry::cull(osg::NodeVisitor* nv)
+     {
++#if defined(__PSL1GHT__)
++        using RigTiming = OpenMWPS3::Renderer::RigWorkTiming;
++        RigTiming::Scope ps3RigWork(nv->getTraversalNumber());
++#endif
+         if (!mSkeleton)
+         {
+             Log(Debug::Error)
+@@ -149,16 +157,30 @@
+         unsigned int traversalNumber = nv->getTraversalNumber();
+         if (mLastFrameNumber == traversalNumber || (mLastFrameNumber != 0 && !mSkeleton->getActive()))
+         {
++#if defined(__PSL1GHT__)
++            ps3RigWork.outcome(true);
++            ps3RigWork.mark(RigTiming::Apply);
++#endif
+             osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+             nv->pushOntoNodePath(&geom);
+             nv->apply(geom);
+             nv->popFromNodePath();
++#if defined(__PSL1GHT__)
++            ps3RigWork.mark(RigTiming::Cleanup);
++#endif
+             return;
+         }
+         mLastFrameNumber = traversalNumber;
+         osg::Geometry& geom = *getGeometry(mLastFrameNumber);
+ 
++#if defined(__PSL1GHT__)
++        ps3RigWork.outcome(false, mNodes.size());
++        ps3RigWork.mark(RigTiming::Bones);
++#endif
+         mSkeleton->updateBoneMatrices(traversalNumber);
++#if defined(__PSL1GHT__)
++        ps3RigWork.mark(RigTiming::Matrices);
++#endif
+ 
+         // skinning
+         const osg::Vec3Array* positionSrc = static_cast<osg::Vec3Array*>(mSourceGeometry->getVertexArray());
+@@ -186,8 +208,14 @@
+         else
+             transform = mData->mTransform;
+ 
++#if defined(__PSL1GHT__)
++        ps3RigWork.mark(RigTiming::Skin);
++#endif
+         for (const auto& [influences, vertices] : mData->mInfluences)
+         {
++#if defined(__PSL1GHT__)
++            ps3RigWork.group(vertices.size(), normalDst != nullptr, tangentDst != nullptr);
++#endif
+             osg::Matrixf resultMat(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);
+ 
+             for (const auto& [index, weight] : influences)
+@@ -219,6 +247,9 @@
+             }
+         }
+ 
++#if defined(__PSL1GHT__)
++        ps3RigWork.mark(RigTiming::Dirty);
++#endif
+         positionDst->dirty();
+         if (normalDst)
+             normalDst->dirty();
+@@ -227,13 +258,22 @@
+ 
+         geom.osg::Drawable::dirtyGLObjects();
+ 
++#if defined(__PSL1GHT__)
++        ps3RigWork.mark(RigTiming::Apply);
++#endif
+         nv->pushOntoNodePath(&geom);
+         nv->apply(geom);
+         nv->popFromNodePath();
++#if defined(__PSL1GHT__)
++        ps3RigWork.mark(RigTiming::Cleanup);
++#endif
+     }
+ 
+     void RigGeometry::updateBounds(osg::NodeVisitor* nv)
+     {
++#if defined(__PSL1GHT__)
++        OpenMWPS3::Renderer::RigWorkTiming::Scope ps3RigBounds(nv->getTraversalNumber(), true);
++#endif
+         if (!mSkeleton)
+         {
+             if (!initFromParentSkeleton(nv))

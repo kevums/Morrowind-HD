@@ -1,0 +1,169 @@
+diff --git a/apps/openmw/mwrender/objectpaging.hpp b/apps/openmw/mwrender/objectpaging.hpp
+--- a/apps/openmw/mwrender/objectpaging.hpp
++++ b/apps/openmw/mwrender/objectpaging.hpp
+@@ -72,6 +72,14 @@ namespace MWRender
+         using LODNameCache = std::map<LODNameCacheKey, VFS::Path::Normalized>; // Cache: key, mesh name to use
+         LODNameCache mLODNameCache;
++
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        std::mutex mPs3ResolvedModelCacheMutex;
++        using Ps3ResolvedModelCacheKey
++            = std::tuple<ESM::RefId, std::int32_t, unsigned char>;
++        using Ps3ResolvedModelCache
++            = std::map<Ps3ResolvedModelCacheKey, VFS::Path::Normalized>;
++        Ps3ResolvedModelCache mPs3ResolvedModelCache;
++#endif
+     };
+ 
+     class RefnumMarker : public osg::Object
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -581,6 +581,11 @@ ObjectPaging::ObjectPaging(Resource::SceneManager* sceneManager, osg::Group* pare
+             "reuse=heap_sort_filters_merge candidate_set=unchanged active_grid_unchanged=1\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1208_RESOLVED_DISTANT_MODEL_CACHE schema=1 "
++            "key=worldspace_refid_content_file_lod negative_entries=1 "
++            "candidate_set=unchanged active_grid_unchanged=1\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -1040,6 +1045,8 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+         std::size_t ps3DisabledRejects = 0;
+         std::size_t ps3RadiusRejects = 0;
++        std::size_t ps3ResolvedModelCacheHits = 0;
++        std::size_t ps3ResolvedModelCacheMisses = 0;
+         bool ps3InstanceBudgetEarlyExit = false;
+         if (!activeGrid)
+         {
+@@ -1077,6 +1084,42 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+ 
+         AnalyzeVisitor analyzeVisitor(copyMask);
+         const float minSize = mMinSizeMergeFactor ? mMinSize * mMinSizeMergeFactor : mMinSize;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const auto resolvePs3DistantModel = [&](const PagedCellRef& ref,
++                                                  ESM::RefNum refNum,
++                                                  bool& cacheHit) {
++            const Ps3ResolvedModelCacheKey key{
++                ref.mRefId, refNum.mContentFile, lod };
++            {
++                std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
++                const auto found = mPs3ResolvedModelCache.find(key);
++                if (found != mPs3ResolvedModelCache.end())
++                {
++                    cacheHit = true;
++                    return found->second;
++                }
++            }
++
++            VFS::Path::Normalized model;
++            const int type = store.findStatic(ref.mRefId);
++            const std::string_view sourceModel
++                = getModel(type, ref.mRefId, store);
++            if (!sourceModel.empty())
++            {
++                model = VFS::Path::Normalized(sourceModel);
++                model = Misc::ResourceHelpers::correctMeshPath(model);
++                model = Misc::ResourceHelpers::getLODMeshName(
++                    world.getESMVersions()[refNum.mContentFile], model,
++                    *mSceneManager->getVFS(), lod);
++            }
++            {
++                std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
++                const auto [found, inserted]
++                    = mPs3ResolvedModelCache.emplace(key, model);
++                if (!inserted)
++                    return found->second;
++            }
++            cacheHit = false;
++            return model;
++        };
++#endif
+         const auto collectChunkNodes = [&](const auto& refRange)
+         {
+           for (const auto& [refNum, ref] : refRange)
+@@ -1100,15 +1143,28 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                 continue;
+             }
+ 
+-            const int type = store.findStatic(ref.mRefId);
+-            VFS::Path::Normalized model(getModel(type, ref.mRefId, store));
++            int type = 0;
++            VFS::Path::Normalized model;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (!activeGrid)
++            {
++                bool cacheHit = false;
++                model = resolvePs3DistantModel(ref, refNum, cacheHit);
++                if (cacheHit)
++                    ++ps3ResolvedModelCacheHits;
++                else
++                    ++ps3ResolvedModelCacheMisses;
++            }
++            else
++#endif
++            {
++                type = store.findStatic(ref.mRefId);
++                model = VFS::Path::Normalized(
++                    getModel(type, ref.mRefId, store));
++                if (!model.empty())
++                    model = Misc::ResourceHelpers::correctMeshPath(model);
++            }
+             if (model.empty())
+             {
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+@@ -1118,7 +1174,6 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+ #endif
+                 continue;
+             }
+-            model = Misc::ResourceHelpers::correctMeshPath(model);
+ 
+             if (activeGrid && type != ESM::REC_STAT && type != ESM::REC_STAT4)
+             {
+@@ -1135,6 +1190,7 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+             }
+ 
++#if !defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+             if (!activeGrid)
+             {
+                 std::lock_guard<std::mutex> lock(mLODNameCacheMutex);
+@@ -1151,6 +1207,7 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                                 ->second;
+             }
++#endif
+ 
+             osg::ref_ptr<const osg::Node> cnode = mSceneManager->getTemplate(model, false);
+ 
+@@ -1480,6 +1537,25 @@ osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& c
+                     ps3CollectionStats.mDistanceEvaluations == ps3CollectedRefs ? 1 : 0);
+                 std::fflush(stdout);
++                std::size_t resolvedModelCacheEntries = 0;
++                {
++                    std::lock_guard<std::mutex> lock(
++                        mPs3ResolvedModelCacheMutex);
++                    resolvedModelCacheEntries
++                        = mPs3ResolvedModelCache.size();
++                }
++                const std::size_t resolvedModelCacheRequests
++                    = ps3ResolvedModelCacheHits
++                    + ps3ResolvedModelCacheMisses;
++                std::printf(
++                    "OPENMW_PS3_WP1208_MODEL_CACHE_CHUNK schema=1 sample=%u "
++                    "requests=%u hits=%u misses=%u entries=%u "
++                    "request_accounting=%d refs_examined=%u accepted_instances=%u "
++                    "candidate_set=unchanged\n",
++                    traceIndex + 1,
++                    static_cast<unsigned int>(resolvedModelCacheRequests),
++                    static_cast<unsigned int>(ps3ResolvedModelCacheHits),
++                    static_cast<unsigned int>(ps3ResolvedModelCacheMisses),
++                    static_cast<unsigned int>(resolvedModelCacheEntries),
++                    resolvedModelCacheRequests == ps3ResolvedModelCacheHits
++                            + ps3ResolvedModelCacheMisses ? 1 : 0,
++                    static_cast<unsigned int>(ps3CandidateRefsExamined),
++                    static_cast<unsigned int>(ps3AcceptedInstances));
++                std::fflush(stdout);
+             }
+             if (!activeGrid)
+             {

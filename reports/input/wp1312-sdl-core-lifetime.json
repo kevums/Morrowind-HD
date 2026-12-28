@@ -1,0 +1,49 @@
+{
+  "work_package": "WP-1312",
+  "variants": {
+    "control": {
+      "exit_code": 1,
+      "cases": {
+        "two_owners_share_initial_attached_handle": true,
+        "initial_button_works": true,
+        "removal_event_names_old_connection": true,
+        "old_owner_detaches": true,
+        "readdition_event_names_device_index": true,
+        "replacement_is_distinct_connection": false,
+        "replacement_is_attached": false,
+        "retained_old_owner_stays_detached": true,
+        "replacement_button_works": false,
+        "replacement_axis_works": false,
+        "balanced_owners_release_old_handle": true
+      },
+      "driver_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f"
+    },
+    "candidate": {
+      "exit_code": 0,
+      "cases": {
+        "two_owners_share_initial_attached_handle": true,
+        "initial_button_works": true,
+        "removal_event_names_old_connection": true,
+        "old_owner_detaches": true,
+        "readdition_event_names_device_index": true,
+        "replacement_is_distinct_connection": true,
+        "replacement_is_attached": true,
+        "retained_old_owner_stays_detached": true,
+        "replacement_button_works": true,
+        "replacement_axis_works": true,
+        "balanced_owners_release_old_handle": true
+      },
+      "driver_sha256": "3a9eed64089909572c917f52a0b0eb01ad9c2c88fdf3ad1092d64bcdf0966e6e"
+    }
+  },
+  "sdl_core_compiled": true,
+  "sdl_joystick_sha256": "597c5a5c633a7505afaa7cae5bcd31bd4a8cb9dee57d7d3db89bf9f249c4250b",
+  "sdl_gamecontroller_sha256": "0b90027cbfd836579d41701bc5ee99ac431b1affa039f82f843233d104a600ee",
+  "host_library_sha256": "5a1f256f9c97d12381319cb3d1ec8f2dc81cea084114f48ac53ecad802209b3a",
+  "retained_owner_reconnection_passed": true,
+  "authoritative_driver_unchanged": true,
+  "mocked_boundary": "ioPad calls; unused video bootstrap aborts if called; host pad fields do not model PS3 ABI",
+  "openmw_oics_compiled": false,
+  "game_linked": false,
+  "physical_timeout_recovery_verified": false
+}

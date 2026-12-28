@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1242-COMPACT-RECORD-INDEX",
+  "decision": "rejected",
+  "scope": "Rejected attempt at a PS3-only direct NIF record index on MatrixTransform nodes. A later compiler-guard audit proved the intended field path was inactive in this build.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "candidate_behavior": {
+    "intended_direct_matrix_transform_population": 334,
+    "intended_generic_root_group_population": 42,
+    "intended_clone_copies_direct_index": true,
+    "candidate_guard": "__CELLOS_LV2__",
+    "actual_ps3_build_guard": "__PSL1GHT__",
+    "intended_candidate_body_activated": false,
+    "diagnostic_valid_for_intended_candidate": false,
+    "non_ps3_behavior_changed": false,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false
+  },
+  "control_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1242-compact-record-index-rpcs3-0001",
+      "nif_microseconds": 142862,
+      "osg_microseconds": 152561,
+      "image_manager_microseconds": 60302,
+      "graph_microseconds": 92259,
+      "resource_chain_microseconds": 295423,
+      "minimum_available_bytes": 17735680,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1242-compact-record-index-rpcs3-0002",
+      "nif_microseconds": 109835,
+      "osg_microseconds": 128900,
+      "image_manager_microseconds": 51571,
+      "graph_microseconds": 77329,
+      "resource_chain_microseconds": 238735,
+      "minimum_available_bytes": 17735680,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1242-compact-record-index-rpcs3-0003",
+      "nif_microseconds": 108807,
+      "osg_microseconds": 113262,
+      "image_manager_microseconds": 47361,
+      "graph_microseconds": 65901,
+      "resource_chain_microseconds": 222069,
+      "minimum_available_bytes": 17735680,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 109835,
+    "osg": 128900,
+    "image_manager": 51571,
+    "graph": 77329,
+    "resource_chain": 238735
+  },
+  "median_change_percent": {
+    "nif_reduction": 4.89,
+    "osg_reduction": 8.32,
+    "image_manager_reduction": 21.80,
+    "graph_reduction": -3.59,
+    "resource_chain_reduction": 12.50
+  },
+  "decision_basis": [
+    "The intended direct-field path was guarded by __CELLOS_LV2__, while the PS3 build defines __PSL1GHT__; therefore the field, setter, getter, and clone copy were compiled out.",
+    "The raw ELF still differed because unguarded source restructuring changed code generation, so binary inequality did not prove that the intended path was active.",
+    "The recorded 77329-microsecond graph median must not be attributed to direct record-index storage and is retained only as evidence for the actual invalid implementation.",
+    "The implementation remains rejected, and WP1239 correctly remained the production baseline."
+  ],
+  "correctness": {
+    "runs_passed": 3,
+    "fatal_lines_total": 0,
+    "prebuffered_samples_per_run": 42,
+    "distant_object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 17735680,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "clean_candidate_raw_elf_sha256": "282d509291b03cc5e27ad43b3e071ff864fbfcf0c0499b05b8befc669b54c1cb",
+    "diagnostic_raw_elf_sha256": "f461d6bd92433312becd22feb8be8aeac55274a8b6ee59a7e617e6813ea2b6fe",
+    "diagnostic_linked_elf_sha256": "07d4d7ed6a069b7e072157961ce4c5ea6f02519664cd22454b72e0cfd5057e66",
+    "diagnostic_eboot_sha256": "f1685e8a013a8ba29551fa69e13bf1e4ab634c031e8a727962ed1c377ff976a0",
+    "diagnostic_stage_manifest_sha256": "6a80efd58704d89e5cbae50a9fcb6b524b25f3f01d12dcd409ed2b0f0c98c95a",
+    "diagnostic_opd_size_hex": "280cf8",
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "measurement_boundary": "This diagnostic does not measure the intended direct-field candidate because its compiler guard was inactive. Its RPCS3 results prove inherited correctness only and do not support a causal performance conclusion about compact record indexes or a physical-PS3 frame-rate claim.",
+  "candidate_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

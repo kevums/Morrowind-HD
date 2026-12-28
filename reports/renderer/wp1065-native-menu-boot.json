@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1065",
+  "status": "passed",
+  "purpose": "replace the visible blue PS3 selector with a headless saved boot profile and make OpenMW's authentic Morrowind loading/main-menu path authoritative",
+  "checkpoint_base": "b895821",
+  "single_player_first": true,
+  "tes3mp_specific_work_parked": true,
+  "build": {
+    "cmake_build_type": "Release",
+    "selective_size_optimization": true,
+    "whole_engine_minsizerel": false,
+    "tes3mp_session_layer_compiled": false,
+    "raw_openmw_sha256": "9098c2194a31966499a8754eecbab90fb7e3f44adf51293a8b4ffe28462cebad",
+    "linked_elf_sha256": "a282d5238e12d4c41f8c961dcf3d505821888d46cc61f2685d55034e194073d6",
+    "eboot_sha256": "0095ea472c726d07f5086d26f9aa69e609c9ea279c68c791d2904c15b3154350",
+    "eboot_bytes": 19054416,
+    "linked_imports": 585,
+    "inline_savres_branch_count": 0
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1065-owned-goty-native-menu-boot-rpcs3-v2",
+    "payload_manifest_sha256": "0f47397d049024c92375689aec0e870560e70c0c9da2f82807a7a6be0ad2a9d2",
+    "files": 367,
+    "source_files": 377,
+    "diagnostic_paths_removed": 10,
+    "skip_menu": false,
+    "automatic_new_game": false,
+    "forced_start_cell_present": false,
+    "owner_content_linked_not_copied": true
+  },
+  "sdoj_audit": {
+    "source": "F:/DEV/SDOJ/MAME-CV1000-PS3-SEED/legacy-ps3/source/rsx_present.c",
+    "source_sha256": "02c9bbc57a84a7c902c165d38ff1753f3e099c9c4f687580d0b8a7d9fa031c78",
+    "source_lines": "5175-5220",
+    "packaging_record": "F:/DEV/SDOJ/work/sdoj-ps3/PACKAGING.md",
+    "packaging_record_sha256": "27aab8b7d95638297d78e09afe655d03529b5543d3c516783e642cc4c3275a3e",
+    "adopted_invariants": [
+      "wait for RSX idle before videoConfigure",
+      "re-query and validate video state after configure",
+      "register cleared double buffers",
+      "complete one black flip before OpenMW adopts the context"
+    ],
+    "game_specific_sdoj_composition_copied": false
+  },
+  "tests": {
+    "focused_host_tests": 10,
+    "focused_host_tests_passed": 10,
+    "cross_compiled_openmw": true,
+    "package_import_gate_passed": true,
+    "rpcs3_evidence": "reports/runtime/wp1065-owned-goty-native-menu-boot-rpcs3-0002",
+    "rpcs3_result_sha256": "1e9eb38610df534f87217df73ffb4049511e1272b859403c092373ea4885789c",
+    "rpcs3_tty_sha256": "ec7b78fe08a2a8cc85065d28d45e14efc13993a1b9a7079ac313bc8f6ab5942a",
+    "native_boot_profile_count": 1,
+    "headless_game_shell_count": 1,
+    "legacy_selector_frame_count": 0,
+    "legacy_automation_count": 0,
+    "automatic_new_game_count": 0,
+    "morrowind_content_loaded": true,
+    "renderer_handoff_ready": true,
+    "engine_loop_observed": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "visual_evidence": "reports/runtime/wp1065-owned-goty-native-menu-boot-rpcs3-0002/menu-visual.jpg",
+    "visual_evidence_sha256": "cf6d104b473efac8e6e7fc330cd1c3d134cf563fe77be8b2eeb4911d52daed7b",
+    "authentic_morrowind_menu_visible": true,
+    "blue_selector_visible": false
+  },
+  "gates": {
+    "headless_ps3_boot_profile": "closed-in-rpcs3",
+    "openmw_main_menu_pixels": "closed-in-rpcs3",
+    "new_game_from_menu": "open",
+    "load_from_menu_with_save": "open",
+    "multiplayer_main_menu_action": "open",
+    "ps3_options_in_openmw_settings": "open",
+    "single_player_exterior_beyond_bridge": "open-blank",
+    "physical_ps3_main_menu": "open"
+  },
+  "physical_hardware_target": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "hardware_test_requested": false
+}

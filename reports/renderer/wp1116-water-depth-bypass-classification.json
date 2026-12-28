@@ -1,0 +1,81 @@
+{
+  "broad_world_complete": false,
+  "checks": {
+    "accepted_runner_pair": true,
+    "claims_remain_open": true,
+    "diagnostic_only_contract": true,
+    "exact_marker_pair": true,
+    "healthy_pair": true,
+    "inherited_world_routes": true,
+    "pale_gap_outside_water_projection": true,
+    "panorama_pair": true,
+    "same_eboot_stage_pair": true,
+    "water_transform_rasterizes_without_depth": true
+  },
+  "checks_passed": 10,
+  "checks_total": 10,
+  "classification": "water_transform_rasterizes_below_pale_horizon_when_depth_is_bypassed",
+  "control": {
+    "evidence": "reports/runtime/wp1116-base-morrowind-water-depth-control-rpcs3-0001",
+    "exact_magenta_pixels": 0,
+    "largest_magenta_component": null,
+    "largest_pale_component": {
+      "bottom": 376,
+      "height": 61,
+      "left": 954,
+      "pixels": 5762,
+      "right": 1060,
+      "top": 316,
+      "width": 107
+    },
+    "maximum_exterior_residents": 128.0,
+    "pale_pixels": 5779,
+    "panorama_sha256": "7d9db19d44c331b24bc6415817be775fc8206b9d661852c82a5b949e16ac5a59",
+    "result_sha256": "ac1279dde99ccbe2649bfd3ba0096ba1bd41988a7bf12badc622138da3b8c3ed",
+    "simulation_fps_average": 36.74168627450981,
+    "tty_sha256": "0980e2ec47ed63889b4536ef5d06aa9ae401218923bd8564764eb294393162b0",
+    "water_depth_bypass_records": 0,
+    "water_depth_mode": "control"
+  },
+  "depth_bypass": {
+    "evidence": "reports/runtime/wp1116-base-morrowind-water-depth-bypass-rpcs3-0001",
+    "exact_magenta_pixels": 236612,
+    "largest_magenta_component": {
+      "bottom": 719,
+      "height": 294,
+      "left": 0,
+      "pixels": 236612,
+      "right": 1176,
+      "top": 426,
+      "width": 1177
+    },
+    "largest_pale_component": {
+      "bottom": 377,
+      "height": 62,
+      "left": 968,
+      "pixels": 5709,
+      "right": 1073,
+      "top": 316,
+      "width": 106
+    },
+    "maximum_exterior_residents": 128.0,
+    "pale_pixels": 5717,
+    "panorama_sha256": "10611099def7c38dd1e53dfa1b64dc58f5854d211d800a930daf10ca2049c036",
+    "result_sha256": "1af60a78ab9be43bacf9d35ba99eafb879741bb374f309652d733e5e458fdafd",
+    "simulation_fps_average": 38.15398039215685,
+    "tty_sha256": "51a830dcb5c87b9e24083b5b44c2774dc99736760732c6c4c59cfccbde8efdfb",
+    "water_depth_bypass_records": 1,
+    "water_depth_mode": "depth-bypass"
+  },
+  "eboot_sha256": "ecca18063a13cb4bf5285155a5edc4afac693a396a751c75e4a79baa5cc5afe4",
+  "next_candidate": "extend_memory_gated_visible_scenery_residency_beyond_2048_units",
+  "pale_gap_outside_visible_water_projection": true,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "production_depth_occludes_water_at_this_panorama": true,
+  "production_depth_occlusion_proven_incorrect": false,
+  "schema_version": 1,
+  "single_player_session_complete": false,
+  "water_geometry_transform_and_rasterization_valid": true,
+  "work_package": "WP-1116"
+}

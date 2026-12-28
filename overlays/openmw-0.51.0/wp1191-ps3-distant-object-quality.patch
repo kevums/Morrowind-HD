@@ -1,0 +1,154 @@
+diff --git a/apps/openmw/mwbase/world.hpp b/apps/openmw/mwbase/world.hpp
+--- a/apps/openmw/mwbase/world.hpp
++++ b/apps/openmw/mwbase/world.hpp
+@@ -131,6 +131,7 @@ namespace MWBase
+ 
+ #if defined(__PSL1GHT__)
+         virtual void setPs3ChargenWorldSuspended(bool suspended) = 0;
++        virtual void setPs3DistantObjectQuality(std::uint8_t percent) = 0;
+ #endif
+ 
+         virtual size_t countSavedGameRecords() const = 0;
+diff --git a/apps/openmw/mwworld/worldimp.hpp b/apps/openmw/mwworld/worldimp.hpp
+--- a/apps/openmw/mwworld/worldimp.hpp
++++ b/apps/openmw/mwworld/worldimp.hpp
+@@ -214,6 +214,7 @@ namespace MWWorld
+ 
+ #if defined(__PSL1GHT__)
+         void setPs3ChargenWorldSuspended(bool suspended) override;
++        void setPs3DistantObjectQuality(std::uint8_t percent) override;
+ #endif
+ 
+         size_t countSavedGameRecords() const override;
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -521,6 +521,11 @@ namespace MWWorld
+     {
+         mWorldScene->setPs3ChargenWorldSuspended(suspended);
+     }
++
++    void World::setPs3DistantObjectQuality(std::uint8_t percent)
++    {
++        mWorldScene->setPs3DistantObjectQuality(percent);
++    }
+ #endif
+ 
+     size_t World::countSavedGameRecords() const
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -8,6 +8,7 @@
+ #include "positioncellgrid.hpp"
+ #include "ptr.hpp"
+ 
++#include <cstdint>
+ #include <memory>
+ #include <optional>
+ #include <set>
+@@ -116,6 +117,11 @@ namespace MWWorld
+         bool mPs3ChargenWorldSuspended = false;
+         bool mPs3StationaryLocalSettlingArmed = false;
+         bool mPs3ExteriorResidencyPositionInitialized = false;
++        bool mPs3DistantObjectQualityApplied = false;
++        std::uint8_t mPs3DistantObjectPercent = 100;
++        float mPs3DistantObjectActivationRadius = 4096.0F;
++        float mPs3DistantObjectRetirementRadius = 4608.0F;
++        unsigned int mPs3DistantObjectResidentTarget = 152;
+ #else
+         int mHalfGridSize = Constants::CellGridRadius;
+ #endif
+@@ -202,6 +208,7 @@ namespace MWWorld
+ 
+ #if defined(__PSL1GHT__)
+         void setPs3ChargenWorldSuspended(bool suspended);
++        void setPs3DistantObjectQuality(std::uint8_t percent);
+         void armPs3LoadedSaveExteriorSettling()
+         {
+             mPs3StationaryLocalSettlingArmed = true;
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -763,6 +763,37 @@ namespace MWWorld
+         }
+     }
+ 
++    void Scene::setPs3DistantObjectQuality(std::uint8_t percent)
++    {
++        const std::uint8_t bounded = percent < 50 ? 50
++            : percent > 100 ? 100 : percent;
++        if (mPs3DistantObjectQualityApplied
++            && bounded == mPs3DistantObjectPercent)
++            return;
++        mPs3DistantObjectQualityApplied = true;
++        mPs3DistantObjectPercent = bounded;
++        mPs3DistantObjectActivationRadius
++            = ps3DistantStructureActivationRadius
++                * static_cast<float>(bounded) / 100.0F;
++        mPs3DistantObjectRetirementRadius
++            = mPs3DistantObjectActivationRadius + 512.0F;
++        mPs3DistantObjectResidentTarget
++            = ps3ExteriorStationaryResidentTarget
++                + (ps3DistantStructureResidentTarget
++                    - ps3ExteriorStationaryResidentTarget)
++                    * static_cast<unsigned int>(bounded - 50U) / 50U;
++        mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
++        mPs3ExteriorResidencyPositionInitialized = false;
++        std::printf(
++            "OPENMW_PS3_WP1191_DISTANT_OBJECT_QUALITY schema=1 "
++            "percent=%u activation_radius=%.0f retirement_radius=%.0f "
++            "resident_target=%u near_radius=2048 far_natural_only=1 "
++            "memory_floor=12582912\n",
++            static_cast<unsigned int>(mPs3DistantObjectPercent),
++            static_cast<double>(mPs3DistantObjectActivationRadius),
++            static_cast<double>(mPs3DistantObjectRetirementRadius),
++            mPs3DistantObjectResidentTarget);
++        std::fflush(stdout);
++    }
++
+     void Scene::updatePs3ExteriorReferenceResidency(float duration)
+     {
+         if (mPs3ExteriorReferences.empty())
+@@ -796,14 +827,19 @@ namespace MWWorld
+         const bool wideHorizonVisibleScenery = wideHorizonMode == 1;
+         const bool distantStructureTier = wideHorizonMode == 2;
+-        const bool extendedScenery = wideHorizonVisibleScenery || distantStructureTier;
+-        const float activationRadius = extendedScenery
+-            ? ps3DistantStructureActivationRadius : ps3ExteriorReferenceActivationRadius;
+-        const float retirementRadius = extendedScenery
+-            ? ps3DistantStructureRetirementRadius : ps3ExteriorReferenceRetirementRadius;
++        const float activationRadius = wideHorizonVisibleScenery
++            ? ps3DistantStructureActivationRadius
++            : (distantStructureTier ? mPs3DistantObjectActivationRadius
++                : ps3ExteriorReferenceActivationRadius);
++        const float retirementRadius = wideHorizonVisibleScenery
++            ? ps3DistantStructureRetirementRadius
++            : (distantStructureTier ? mPs3DistantObjectRetirementRadius
++                : ps3ExteriorReferenceRetirementRadius);
+         const unsigned int stationaryResidentTarget = wideHorizonVisibleScenery
+             ? ps3WideHorizonVisibleSceneryResidentTarget
+             : (distantStructureTier
+-                ? ps3DistantStructureResidentTarget
++                ? mPs3DistantObjectResidentTarget
+                 : ps3ExteriorStationaryResidentTarget);
+         const float activationDistanceSquared = activationRadius * activationRadius;
+         const auto eligibleActivation = [&](const Ps3ExteriorReferenceResidency& reference,
+@@ -860,12 +896,15 @@ namespace MWWorld
+             {
+                 distantStructureTierLogged = true;
+                 std::printf(
+                     "OPENMW_PS3_WP1120_DISTANT_NATURAL_CONTROL "
+-                    "schema=1 diagnostic=1 activation_radius=4096 "
+-                    "retirement_radius=4608 resident_target=152 "
++                    "schema=1 diagnostic=1 activation_radius=%.0f "
++                    "retirement_radius=%.0f resident_target=%u "
+                     "base_radius=2048 far_natural_landmarks_only=1 "
+                     "far_memory_floor=12582912 near_memory_floor=8388608 "
+-                    "activation_budget=8 post_chargen_resume=1\n");
++                    "activation_budget=8 post_chargen_resume=1\n",
++                    static_cast<double>(activationRadius),
++                    static_cast<double>(retirementRadius),
++                    stationaryResidentTarget);
+                 std::fflush(stdout);
+             }
+         }

@@ -1,0 +1,14 @@
+diff --git a/src/osgUtil/RenderStage.cpp b/src/osgUtil/RenderStage.cpp
+--- a/src/osgUtil/RenderStage.cpp
++++ b/src/osgUtil/RenderStage.cpp
+@@ -934,7 +934,9 @@ void RenderStage::drawInner(osg::RenderInfo& renderInfo,RenderLeaf*& previous, bo
+     {
+         if (state.checkGLErrors("after RenderBin::draw(..)"))
+         {
+-            if ( ext )
++            // The extension object can exist while framebuffer objects are
++            // unsupported and the optional status-query entry point is null.
++            if ( ext && ext->glCheckFramebufferStatus )
+             {
+                 GLenum fbstatus = ext->glCheckFramebufferStatus(GL_FRAMEBUFFER_EXT);
+                 if ( fbstatus != GL_FRAMEBUFFER_COMPLETE_EXT )

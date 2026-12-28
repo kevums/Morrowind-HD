@@ -1,0 +1,90 @@
+sampler2D diffuseMap;
+sampler2D maskMap;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float4 passColor : COLOR0,
+    float4 materialEmission : TEXCOORD1,
+    float4 fogColor : TEXCOORD2,
+    float4 skyParameters : TEXCOORD3,
+    out float4 color : COLOR0)
+{
+    if (skyParameters.x > 3.5)
+    {
+        float4 sampled = tex2D(diffuseMap, diffuseMapUV);
+        if (skyParameters.x < 4.5)
+            color = float4(saturate(sampled.rgb * skyParameters.z), sampled.a * passColor.a * skyParameters.y);
+        else if (skyParameters.x < 5.5)
+        {
+            float4 mask = tex2D(maskMap, diffuseMapUV);
+            float maskAlpha = mask.a * fogColor.a;
+            float phaseAlpha = sampled.a * fogColor.a;
+            color = float4(mask.rgb * fogColor.rgb * maskAlpha
+                + sampled.rgb * materialEmission.rgb * phaseAlpha, maskAlpha);
+        }
+        else
+        {
+            float glare = saturate(skyParameters.x - 7.0);
+            color = float4(lerp(sampled.rgb, materialEmission.rgb, glare),
+                lerp(sampled.a, 1.0, glare) * skyParameters.y);
+        }
+        return;
+    }
+
+    // WP1138 encodes its rejected constant-background cloud candidate as
+    // mode 2. WP1180 uses mode 3 for a release-disabled reconstruction of
+    // the already-promoted per-fragment atmosphere fade. The WP1141
+    // release-default pass-0 atmosphere fade uses mode -1. Ordinary clouds
+    // remain mode 1.
+    float textureWeight = saturate(skyParameters.x);
+    float constantBackgroundComposite = saturate(skyParameters.x - 1.0)
+        - saturate(skyParameters.x - 2.0);
+    float gradientBackgroundComposite = saturate(skyParameters.x - 2.0);
+    float manualAtmosphereFade = saturate(-skyParameters.x);
+    float opacity = skyParameters.y;
+    float4 sampled = tex2D(diffuseMap, diffuseMapUV);
+
+    // The PS3 sky packet carries the atmosphere RGB in material emission but
+    // its alpha is zero. Desktop fixed-function state treats the atmosphere
+    // material alpha as one, so normalize it and retain the authored dome
+    // vertex alpha as the actual fade weight.
+    float atmosphereAlpha = passColor.a;
+    float4 atmosphere = float4(materialEmission.xyz, atmosphereAlpha);
+    float3 fadedAtmosphereRgb = lerp(
+        fogColor.xyz, materialEmission.xyz, atmosphereAlpha);
+    atmosphere = lerp(
+        atmosphere,
+        float4(fadedAtmosphereRgb, 1.0),
+        manualAtmosphereFade);
+
+    float3 cloudRgb = saturate(sampled.xyz * materialEmission.xyz);
+    float3 cloudSourceRgb = lerp(fogColor.xyz, cloudRgb, passColor.a);
+    float cloudAlpha = sampled.a * passColor.a * opacity;
+    float4 clouds = float4(cloudSourceRgb, cloudAlpha);
+
+    // The ordinary X8 main display preserves only a one-to-two-LSB cloud
+    // tint because its source-alpha blend is ineffective. Sky depth rejects
+    // fragments covered by world geometry, so the surviving destination is
+    // atmosphere pass 0. Reconstruct that blend in the shader for the
+    // sentinel-only candidate while leaving ordinary output unchanged.
+    float3 atmosphereBackground = float3(
+        skyParameters.z, skyParameters.w, fogColor.w);
+    float3 constantBackgroundCloudRgb = lerp(
+        atmosphereBackground, cloudSourceRgb, cloudAlpha);
+    clouds = lerp(clouds, float4(constantBackgroundCloudRgb, 1.0),
+        constantBackgroundComposite);
+
+    // WP1141 writes pass 0 as fog->atmosphere emission using the authored
+    // dome alpha. The cloud dome carries the matching horizon fade, so mode 3
+    // reconstructs that destination per fragment before applying the stock
+    // OpenMW source-alpha cloud equation. Keeping cloudAlpha in a dedicated
+    // scalar also avoids the rejected WP1138 in-place float4 dependency.
+    float3 gradientAtmosphereBackground = lerp(
+        fogColor.xyz, atmosphereBackground, passColor.a);
+    float3 gradientBackgroundCloudRgb = lerp(
+        gradientAtmosphereBackground, cloudSourceRgb, cloudAlpha);
+    clouds = lerp(clouds, float4(gradientBackgroundCloudRgb, 1.0),
+        gradientBackgroundComposite);
+
+    color = lerp(atmosphere, clouds, textureWeight);
+}

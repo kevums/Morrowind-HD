@@ -1,0 +1,107 @@
+{
+  "work_package": "WP-1399",
+  "derivations": [
+    {
+      "source": "scripts/wp1397-vgamepad-ui.py",
+      "source_sha256": "1b4fdde18c2a756341decece16909461748468e366ac822b46e942616f8b1d7d",
+      "output": "scripts/wp1399-vgamepad-ui.py",
+      "output_sha256": "9b53acce640da97b76a854944cab76aa41b397c4012a991c025f5876ce377852",
+      "changes": [
+        {
+          "old": "WP1397",
+          "new": "WP1399",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_map_retention_selection_wp1397.py",
+      "source_sha256": "24c06d1e4821c8b1efaf286322dc0e292c4169feb3e73c0dc5fbfef4229cab7a",
+      "output": "tools/prepare_save_preview_selection_wp1399.py",
+      "output_sha256": "3c6c7428f285b81cfc7cc12eb5466b903ac0da7f94210fa7e99ee60d234c0173",
+      "changes": [
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-map-retention-rpcs3-wp1397.ps1",
+      "source_sha256": "48e5b46ba70a9239ac09be0cadceb275eefc0d25d3fc49ae390525ed3ab08a9a",
+      "output": "scripts/run-save-preview-roundtrip-rpcs3-wp1399.ps1",
+      "output_sha256": "97f8a2709c97899210191cdf316979dffbe6bbe4e0320cd130a37813acb1bbe9",
+      "changes": [
+        {
+          "old": "1397",
+          "new": "1399",
+          "count": 11
+        },
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 13
+        },
+        {
+          "old": "MAP-RETENTION",
+          "new": "SAVE-PREVIEW-ROUNDTRIP",
+          "count": 1
+        },
+        {
+          "old": "map-retention",
+          "new": "save-preview-roundtrip",
+          "count": 1
+        },
+        {
+          "old": "prepare_map_retention_selection_wp1399.py",
+          "new": "prepare_save_preview_selection_wp1399.py",
+          "count": 1
+        },
+        {
+          "old": "    no_legacy_screenshot_rejection = ",
+          "new": "    two_preview_captures = [regex]::Matches($tty, 'SAVE_PREVIEW_CAPTURE schema=1 source=1280x720 output=518x266 left_eye=0 completed=1 ').Count -eq 2\n    two_preview_images = [regex]::Matches($tty, 'SAVE_PREVIEW_IMAGE schema=1 width=518 height=266 captured=1').Count -eq 2\n    two_encoding_admissions = [regex]::Matches($tty, 'SAVE_PREVIEW_MEMORY schema=1 phase=encode query=0 kernel_free=[0-9]+ reserve=8388608 additional=2097152 admitted=1').Count -eq 2\n    capture_with_fresh_tile = $tty -match 'SAVE_PREVIEW_CAPTURE schema=1 source=1280x720 output=518x266 left_eye=0 completed=1 existing_readback=0'\n    no_preview_rejection = $tty -notmatch 'SAVE_PREVIEW_MEMORY [^\\r\\n]*admitted=0|SAVE_PREVIEW_IMAGE [^\\r\\n]*captured=0|SAVE_PREVIEW_ENCODE [^\\r\\n]*omitted_exception|SAVE_SCREENSHOT_POLICY [^\\r\\n]*skip=1'\n    no_legacy_screenshot_rejection = ",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/assess_map_retention_runtime_wp1397.py",
+      "source_sha256": "83ad452416b0935d6519ee1adcb8979d637630cf699a9c8c047a39fc9f535ae6",
+      "output": "tools/assess_save_preview_roundtrip_wp1399.py",
+      "output_sha256": "63372c8eb7981a91e7e1421cbb64723c49b96fa844f495c4bd3ec50c3112d0d5",
+      "changes": [
+        {
+          "old": "1397",
+          "new": "1399",
+          "count": 11
+        },
+        {
+          "old": "map-retention",
+          "new": "save-preview-roundtrip",
+          "count": 8
+        },
+        {
+          "old": "from PIL import Image",
+          "new": "from PIL import Image\nfrom check_save_preview_phases_wp1399 import review_previews",
+          "count": 1
+        },
+        {
+          "old": "assert len(frozen)==22",
+          "new": "assert str(ROOT/'tools/check_save_preview_phases_wp1399.py') in frozen",
+          "count": 1
+        },
+        {
+          "old": "    for path in sorted(EVIDENCE.rglob('*')):",
+          "new": "    previews=review_previews(lines,saves,identity['save_fixture'])\n    checks.update(previews['checks'])\n    for path in sorted(EVIDENCE.rglob('*')):",
+          "count": 1
+        },
+        {
+          "old": "screenshot_admission_required_for_this_map_test=False,checked_files_sha256=checked)",
+          "new": "screenshot_admission_required_for_this_map_test=True,per_save_preview_review=previews,checked_files_sha256=checked)",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

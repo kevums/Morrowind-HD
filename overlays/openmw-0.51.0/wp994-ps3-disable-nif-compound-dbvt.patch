@@ -1,0 +1,62 @@
+diff --git a/components/nifbullet/bulletnifloader.cpp b/components/nifbullet/bulletnifloader.cpp
+index 0cbc45b..fdbb71f 100644
+--- a/components/nifbullet/bulletnifloader.cpp
++++ b/components/nifbullet/bulletnifloader.cpp
+@@ -16,6 +16,12 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    constexpr bool enableNifCompoundDynamicAabbTree = false;
++#else
++    constexpr bool enableNifCompoundDynamicAabbTree = true;
++#endif
++
+ 
+     bool pathFileNameStartsWithX(const std::string& path)
+     {
+@@ -311,7 +317,7 @@ namespace NifBullet
+         if (!args.mAvoid)
+         {
+             if (!mCompoundShape)
+-                mCompoundShape.reset(new btCompoundShape);
++                mCompoundShape.reset(new btCompoundShape(enableNifCompoundDynamicAabbTree));
+ 
+             if (args.mAnimated)
+                 mShape->mAnimatedShapes.emplace(niGeometry.mRecordIndex, mCompoundShape->getNumChildShapes());
+@@ -320,7 +326,7 @@ namespace NifBullet
+         else
+         {
+             if (!mAvoidCompoundShape)
+-                mAvoidCompoundShape.reset(new btCompoundShape);
++                mAvoidCompoundShape.reset(new btCompoundShape(enableNifCompoundDynamicAabbTree));
+             mAvoidCompoundShape->addChildShape(trans, childShape.get());
+         }
+ 
+diff --git a/components/resource/bulletshape.cpp b/components/resource/bulletshape.cpp
+index 17fa36b..244e0b8 100644
+--- a/components/resource/bulletshape.cpp
++++ b/components/resource/bulletshape.cpp
+@@ -11,6 +11,12 @@ namespace Resource
+ {
+     namespace
+     {
++#if defined(__PSL1GHT__)
++        constexpr bool enableNifCompoundDynamicAabbTree = false;
++#else
++        constexpr bool enableNifCompoundDynamicAabbTree = true;
++#endif
++
+         CollisionShapePtr duplicateCollisionShape(const btCollisionShape* shape)
+         {
+             if (shape == nullptr)
+@@ -19,7 +25,8 @@ namespace Resource
+             if (shape->isCompound())
+             {
+                 const btCompoundShape* comp = static_cast<const btCompoundShape*>(shape);
+-                std::unique_ptr<btCompoundShape, DeleteCollisionShape> newShape(new btCompoundShape);
++                std::unique_ptr<btCompoundShape, DeleteCollisionShape> newShape(
++                    new btCompoundShape(enableNifCompoundDynamicAabbTree));
+ 
+                 for (int i = 0, n = comp->getNumChildShapes(); i < n; ++i)
+                 {

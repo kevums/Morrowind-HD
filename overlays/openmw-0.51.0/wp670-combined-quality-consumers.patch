@@ -1,0 +1,119 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -271,7 +271,8 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3MoveHardware.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3OpenMwInputRuntime.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/TrackingSpace.cpp"
+-            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/OpenMwPerformanceRuntime.cpp")
+         if(OPENMW_PS3_PREGAME_AUTOMATION)
+             set_property(SOURCE
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -81,6 +81,7 @@
+ #include "mwmechanics/actorutil.hpp"
+ #include "mwrender/npcanimation.hpp"
+ #include <platform/ps3/input/OpenMwArcDashRuntime.hpp>
++#include <platform/ps3/renderer/OpenMwPerformanceRuntime.hpp>
+ #endif
+ 
+ #include "mwclass/classes.hpp"
+@@ -297,10 +298,12 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+         if (mStateManager->getState() == MWBase::StateManager::State_Running)
+         {
+             OpenMWPS3::Input::updateOpenMwArcDash(frametime, paused);
++            OpenMWPS3::Renderer::updateOpenMwPerformanceQuality();
+         }
+         else
+         {
+             OpenMWPS3::Input::clearOpenMwArcDash();
++            OpenMWPS3::Renderer::clearOpenMwPerformanceQuality();
+         }
+ #endif
+ 
+diff --git a/apps/openmw/mwrender/renderingmanager.hpp b/apps/openmw/mwrender/renderingmanager.hpp
+--- a/apps/openmw/mwrender/renderingmanager.hpp
++++ b/apps/openmw/mwrender/renderingmanager.hpp
+@@ -232,6 +232,9 @@ namespace MWRender
+         float getViewDistance() const { return mViewDistance; }
+ 
+         void setViewDistance(float distance, bool delay = false);
++#if defined(__PSL1GHT__)
++        void setPs3TerrainViewDistanceScale(float scale);
++#endif
+ 
+         float getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace);
+ 
+@@ -357,6 +360,9 @@ namespace MWRender
+ 
+         float mNearClip;
+         float mViewDistance;
++#if defined(__PSL1GHT__)
++        float mPs3TerrainViewDistanceScale = 1.f;
++#endif
+         bool mFieldOfViewOverridden;
+         float mFieldOfViewOverride;
+         float mFieldOfView;
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1167,7 +1167,12 @@ namespace MWRender
+         // Since our fog is not radial yet, we should take FOV in account, otherwise terrain near viewing distance may
+         // disappear. Limit FOV here just for sure, otherwise viewing distance can be too high.
+         float distanceMult = std::cos(osg::DegreesToRadians(std::min(fov, 140.f)) / 2.f);
+-        mTerrain->setViewDistance(mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f));
++        float terrainViewDistance
++            = mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f);
++#if defined(__PSL1GHT__)
++        terrainViewDistance *= mPs3TerrainViewDistanceScale;
++#endif
++        mTerrain->setViewDistance(terrainViewDistance);
+ 
+         if (mPostProcessor)
+         {
+@@ -1260,7 +1265,12 @@ namespace MWRender
+ 
+         newChunkMgr.mTerrain->setTargetFrameRate(Settings::cells().mTargetFramerate);
+         float distanceMult = std::cos(osg::DegreesToRadians(std::min(mFieldOfView, 140.f)) / 2.f);
+-        newChunkMgr.mTerrain->setViewDistance(mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f));
++        float terrainViewDistance
++            = mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f);
++#if defined(__PSL1GHT__)
++        terrainViewDistance *= mPs3TerrainViewDistanceScale;
++#endif
++        newChunkMgr.mTerrain->setViewDistance(terrainViewDistance);
+         newChunkMgr.mTerrain->enableHeightCullCallback(Settings::terrain().mWaterCulling);
+ 
+         return mWorldspaceChunks.emplace(worldspace, std::move(newChunkMgr)).first->second;
+@@ -1380,6 +1390,27 @@ namespace MWRender
+         updateProjectionMatrix();
+     }
+ 
++#if defined(__PSL1GHT__)
++    void RenderingManager::setPs3TerrainViewDistanceScale(float scale)
++    {
++        const float bounded = scale < 0.5f ? 0.5f
++            : scale > 1.f ? 1.f : scale;
++        if (bounded == mPs3TerrainViewDistanceScale)
++            return;
++        mPs3TerrainViewDistanceScale = bounded;
++        const float distanceMult = std::cos(
++            osg::DegreesToRadians(std::min(mFieldOfView, 140.f)) / 2.f);
++        const float terrainViewDistance = mViewDistance
++            * (distanceMult ? 1.f / distanceMult : 1.f)
++            * mPs3TerrainViewDistanceScale;
++        for (auto& entry : mWorldspaceChunks)
++        {
++            if (entry.second.mTerrain)
++                entry.second.mTerrain->setViewDistance(terrainViewDistance);
++        }
++    }
++#endif
++
+     float RenderingManager::getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace)
+     {
+         return getWorldspaceChunkMgr(worldspace).mTerrain->getHeightAt(pos);

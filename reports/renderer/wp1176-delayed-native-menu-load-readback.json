@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1176-DELAYED-NATIVE-MENU-LOAD-READBACK",
+  "classification": "the exact WP1175 single-player image renders the loaded shipwreck cabin after the normal 120-frame opening fade in RPCS3",
+  "source_checkpoint": "23ffdf2",
+  "implementation": {
+    "cell_image_changed": false,
+    "source_eboot_sha256": "31f3c1af4c4a0e175aa819afd62088f8c803229758961758455d87da7e36fc22",
+    "stage_only_change": "enable the existing WP1052 120-presentation delayed native framebuffer readback",
+    "authentic_title_menu": true,
+    "controller_load": true,
+    "fixture_save": "Autosave.omwsave",
+    "fixture_cell": "Unknown Shipwreck, Cabin",
+    "tes3mp_session_layer_compiled": false
+  },
+  "comparison": {
+    "wp1175_first_loaded_frame": {
+      "evidence": "reports/runtime/wp1175-owned-main-menu-focus-rpcs3-0019",
+      "capture_phase": "first loaded frame",
+      "nonblack_pixels": 8745,
+      "world_region_nonblack_pixels": 2069,
+      "visual": "black opening fade with native HUD and door prompt"
+    },
+    "wp1176_delayed_frame": {
+      "evidence": "reports/runtime/wp1176-delayed-native-menu-load-readback-rpcs3-0001",
+      "capture_delay_presentations": 120,
+      "width": 1280,
+      "height": 720,
+      "nonblack_pixels": 860054,
+      "world_region_nonblack_pixels": 642141,
+      "depth_different_pixels": 921594,
+      "visual": [
+        "textured wooden shipwreck cabin",
+        "interior lighting",
+        "native HUD",
+        "Door to Azura's Coast Region prompt"
+      ],
+      "readback_passed": true
+    },
+    "diagnosis": "the WP1175 black PPM was an early fade capture and is not evidence of persistent cabin-renderer failure"
+  },
+  "ordinary_controller_hatch": {
+    "action": 9,
+    "source_unloaded": "Unknown Shipwreck, Cabin",
+    "destination_loaded": "Azura's Coast Region (16, 4)",
+    "neighbor_cells_loaded": 8,
+    "fatal_lines": 0,
+    "exterior_framebuffer_captured": false,
+    "correct_exterior_rendering_claimed": false
+  },
+  "evidence_hashes": {
+    "tty_sha256": "15524283271c2a4aa394a53d61e22f9bba4cd85ff5e3701d64b1f2e388800ae7",
+    "generic_result_sha256": "ea422779536d5268d8dc9b9fb2d15a3906e9b4104d0574b3a789c0e639ddb112",
+    "frame_ppm_sha256": "d59dc50b3691125c0dab593f3c69612c95a15286c8c9a63f5c92d1cdd452f7ee",
+    "readback_trace_sha256": "ded859a6fb04553641a6e8d4d236bd5f86e612ea57d04ad44090f86c6c8e95ef",
+    "stage_result_sha256": "3c4f07a7f745659862526a747dd163dfbe59ff8de98f8d634bdc5ee7b1cea595",
+    "payload_manifest_sha256": "7ce610b51e82f82223305a615cbb4a4dd1814e89b139d99e005bdd4b741296a2"
+  },
+  "validation": {
+    "focused_stage_tests": "4/4 passed",
+    "powershell_parse": true,
+    "ppu_decoder": "Interpreter (static)",
+    "renderer_handoff_observed": true,
+    "engine_loop_observed": true,
+    "native_world_active_observed": true,
+    "fatal_lines": 0,
+    "generic_runner_passed": false,
+    "generic_runner_note": "the interactive run was deliberately terminated after the delayed cabin capture and ordinary hatch transition; acceptance uses the ordered transcript, direct framebuffer readback, and zero fatal lines"
+  },
+  "gate_status": {
+    "authentic_load_to_correct_cabin_in_rpcs3": "passed",
+    "ordinary_controller_hatch_transition_in_rpcs3": "passed_without_post_transition_pixel_claim",
+    "ordinary_controller_hatch_to_correct_exterior_in_rpcs3": "open",
+    "physical_correct_world": "open",
+    "physical_stable_single_player": "open",
+    "tes3mp_start_to_visible_world": "parked"
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1177",
+    "name": "ordinary controller hatch to delayed exterior framebuffer",
+    "method": "retain the diagnostic readback allocation across the cabin capture, activate the hatch through the normal controller route, and capture only after the exterior cell grid settles",
+    "hardware_test_policy": "do not request hardware while the post-transition framebuffer remains directly answerable in RPCS3"
+  },
+  "evidence_boundary": {
+    "physical_ps3_evidence": false,
+    "physical_new_game_repaired": false,
+    "physical_status_9_repaired": false,
+    "physical_correct_geometry_confirmed": false,
+    "broad_world_complete": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

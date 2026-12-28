@@ -1,0 +1,40 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -458,6 +458,7 @@ namespace
+         std::uint64_t layoutUs = 0;
+         std::uint64_t allocUs = 0;
+         std::uint64_t payloadUs = 0;
++        std::uint64_t payloadTraceUs = 0;
+         std::uint64_t imageUs = 0;
+         std::uint64_t alphaUs = 0;
+     };
+@@ -1163,6 +1164,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+     const std::streamsize receivedPayloadBytes = _istream.gcount();
+     if (ps3DdsTiming)
+     {
++        const Ps3DdsClock::time_point ps3BeforePayloadTrace = Ps3DdsClock::now();
+         std::printf(
+             "OPENMW_PS3_WP1267_FUSED_DDS_PAYLOAD schema=1 sample=%u request=%u "
+             "base_bytes=%u mip_bytes=%u requested=%u returned=%u base_complete=%u complete=%u\n",
+@@ -1171,6 +1173,9 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+             static_cast<unsigned>(receivedPayloadBytes),
+             receivedPayloadBytes >= static_cast<std::streamsize>(size) ? 1u : 0u,
+             receivedPayloadBytes == static_cast<std::streamsize>(requestedPayloadBytes) ? 1u : 0u);
++        const Ps3DdsClock::time_point ps3AfterPayloadTrace = Ps3DdsClock::now();
++        gPs3DdsReadTiming.payloadTraceUs
++            = ps3DdsElapsedUs(ps3BeforePayloadTrace, ps3AfterPayloadTrace);
+     }
+     if (receivedPayloadBytes < static_cast<std::streamsize>(size))
+     {
+@@ -1706,6 +1711,10 @@ public:
+                 gPs3DdsReadTiming.sample, gPs3DdsReadTiming.request,
+                 gPs3DdsReadTiming.headerRequestedBytes, gPs3DdsReadTiming.headerReturnedBytes,
+                 gPs3DdsReadTiming.headerReturnedBytes == gPs3DdsReadTiming.headerRequestedBytes ? 1U : 0U);
++            std::printf(
++                "OPENMW_PS3_WP1274_FUSED_PAYLOAD_TRACE_COST schema=1 sample=%u request=%u trace_us=%llu\n",
++                gPs3DdsReadTiming.sample, gPs3DdsReadTiming.request,
++                static_cast<unsigned long long>(gPs3DdsReadTiming.payloadTraceUs));
+             std::printf(
+                 "OPENMW_PS3_WP1262_DDS_READ_PHASE schema=1 sample=%u request=%u "
+                 "width=%u height=%u fourcc=%08x mips=%u bytes=%u options_us=%llu "

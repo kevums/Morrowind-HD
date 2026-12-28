@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-360",
+  "tested_on": "2026-08-14",
+  "status": "ppu_static_and_rpcs3_semantic_validated",
+  "openmw_source_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "source": {
+    "repository": "https://github.com/OpenMW/recastnavigation",
+    "revision": "03259f3287ff8330f0d66fcd98d022edddffaa97",
+    "archive_url": "https://github.com/OpenMW/recastnavigation/archive/03259f3287ff8330f0d66fcd98d022edddffaa97.zip",
+    "archive_bytes": 1446030,
+    "archive_sha256": "b337d8ceebd66641e1a9b9ca2c3dbaebc5aa68a3a30f09435e5c420c177b2c62",
+    "archive_sha512": "63db2ac90904764d7f1466d3c95994ec51d777cddd870b70f8ef674c09ed166b3d16ffc4ac1d18d0eab865fda4bf51b6ea17049025b66a338d3cadd0f48dc712",
+    "license": "zlib-style License.txt; copyright Mikko Mononen"
+  },
+  "build": {
+    "host_compiler": "GNU 13.3.0",
+    "ppu_compiler": "GNU 13.2.0 Cell PPU",
+    "build_type": "Release",
+    "shared_libraries": false,
+    "demos": false,
+    "examples": false,
+    "upstream_tests": false,
+    "libraries": [
+      {"name": "libDebugUtils.a", "bytes": 154268, "sha256": "c7f8a1bea4f09e3fcd12894a392a4322aa5d1617f0bb200f4e39621641f53ac0"},
+      {"name": "libDetour.a", "bytes": 192402, "sha256": "75e69c10a6bea74d7ba9b6ed54093e056057cca04d11f4c6f2fb4099a478a82e"},
+      {"name": "libDetourCrowd.a", "bytes": 108022, "sha256": "63dc30e937325ea8f6f94ad794e3d9a47a65b8bf372e0c08b2f2fb7fcaa5b892"},
+      {"name": "libDetourTileCache.a", "bytes": 88308, "sha256": "48a7c8d9ff66721aae00b3b082a1a57446f7b0a41fc075355479811affabe66f"},
+      {"name": "libRecast.a", "bytes": 283860, "sha256": "756860f46a7173b372bfbfe4ebf55745f3534b31bbb7f2ebc638fdd668e265d3"}
+    ],
+    "package_config": "lib/cmake/recastnavigation/recastnavigation-config.cmake",
+    "ppu_probe": {
+      "bytes": 1544016,
+      "sha256": "da1e3267f2e35439bb98973b2f2345a6a370925b80f8b93701d10aae473b0c6e",
+      "ppu_size": {"text": 275206, "data": 8472, "bss": 265096}
+    }
+  },
+  "contract": {
+    "host_ctest": "passed",
+    "rpcs3_guest_failures": 0,
+    "grid_width": 20,
+    "grid_height": 10,
+    "walkable_triangles": 4,
+    "nav_data_bytes": 436,
+    "path_polygons": 2,
+    "straight_path_points": 2,
+    "semantic_hash": "2ab46be90a89f12d",
+    "host_ppu_semantic_match": true
+  },
+  "rpcs3_evidence": {
+    "directory": "reports/runtime/wp360-rpcs3-20260814-final",
+    "tty_sha256": "ef45e06f8d180e15b238b25d41117021e64d0d4142c46f82095b0322a5e6f801",
+    "rpcs3_log_sha256": "7cd675b757aa325636306acd3c7241f75ec0484b51979aa30a04ffc0bb885faa",
+    "result_sha256": "b01226eb2ceea43cf431cfb81504ff711d475cd47c374ccbf420dc2dd77f5549"
+  },
+  "openmw_configure": {
+    "recast_blocker_cleared": true,
+    "configure_complete": false,
+    "next_blocker": "OpenGL",
+    "next_blocker_location": "CMakeLists.txt:274",
+    "policy": "add an explicit native-RSX source overlay; do not provide fake OpenGL stubs"
+  },
+  "reproduction": [
+    "scripts/test-recast-wp360.sh",
+    "scripts/package-recast-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind recast"
+  ],
+  "claims_not_made": [
+    "OpenMW configures completely for PS3",
+    "OpenMW navigation components compile or link for PS3",
+    "ArcDash uses this target dependency in the full engine",
+    "The dependency meets final performance or memory budgets",
+    "The probe was executed on physical PS3 hardware"
+  ]
+}

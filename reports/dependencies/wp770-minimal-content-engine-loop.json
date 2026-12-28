@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-770",
+  "status": "legal_minimal_content_loaded_and_stable_engine_loop_passed_rpcs3_static_interpreter",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "847ace1",
+    "work_package": "WP-760",
+    "eboot_bytes": 18562048,
+    "eboot_sha256": "2e1188928bc2fd931f28f1178f66f6f0277f611c266027fb7fa07d93b23bce7c",
+    "hardware_handoff_trace_returned": false
+  },
+  "implementation": {
+    "fixture_generator": {
+      "path": "tools/create_minimal_omwgame.py",
+      "bytes": 15795,
+      "sha256": "9a0cb8fc4bdc75445f1ee634f11a528ee8a9fc849ba86684db8bbcd9ea8a7fec",
+      "self_parsing": true,
+      "deterministic_golden_hash": true
+    },
+    "stage_builder": {
+      "path": "tools/stage_minimal_content_rpcs3_wp770.py",
+      "bytes": 8880,
+      "sha256": "c2065afa9c22a5e6b87edf00db3a79db4a9e1825bfb313794df11055392fb87f",
+      "tested_source_manifest_files": 353,
+      "tested_source_hashes_verified": true,
+      "runtime_created_files_excluded": true,
+      "exact_eboot_hash_gate": true,
+      "output_restricted_to_artifacts_diagnostics": true
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp705.ps1",
+      "bytes": 13835,
+      "sha256": "8440ed3feed9b0fb5f6aa9c62183b0da71b35254348e37825bee82a2cb69ed98",
+      "openmw_fatal_error_classified": true,
+      "configurable_post_session_grace": true,
+      "named_work_package": true,
+      "engine_loop_gate": true,
+      "live_guest_trace_polling_forbidden": true
+    }
+  },
+  "fixture": {
+    "path": "artifacts/diagnostics/wp770-minimal-content-rpcs3/stage/USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+    "bytes": 3058,
+    "sha256": "d3b4810107de94d9cd5cb7fff558b04b8d060456d3dbf82c3771d77cf97e3093",
+    "record_count": 42,
+    "records": {
+      "core_globals": 6,
+      "npc_classes": 1,
+      "npc_races": 1,
+      "player_npcs": 1,
+      "float_game_settings": 6,
+      "skills": 27
+    },
+    "cells": 0,
+    "world_references": 0,
+    "models": 0,
+    "textures": 0,
+    "bethesda_or_third_party_content": false,
+    "distributable_package": false
+  },
+  "boundary_progression": [
+    {"fixture_state": "TES3 header only", "boundary": "unknown global variable: month"},
+    {"fixture_state": "six core globals", "boundary": "List of NPC classes is empty!"},
+    {"fixture_state": "class and race", "boundary": "NPC '\"Player\"' not found"},
+    {"fixture_state": "Player", "boundary": "GameSetting '\"fSwimHeightScale\"' not found"},
+    {"fixture_state": "swim height", "boundary": "GameSetting '\"fStromWindSpeed\"' not found"},
+    {"fixture_state": "weather threshold", "boundary": "skill not found"},
+    {"fixture_state": "27 skills", "boundary": "GameSetting '\"fPCbaseMagickaMult\"' not found"},
+    {"fixture_state": "player magicka multiplier", "boundary": "GameSetting '\"fUnarmoredBase1\"' not found"},
+    {"fixture_state": "unarmored formula", "boundary": "GameSetting '\"fMessageTimePerChar\"' not found"},
+    {"fixture_state": "window-manager timing", "boundary": "stable engine loop"}
+  ],
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp770-minimal-content-rpcs3",
+    "files": 354,
+    "payload_manifest_sha256": "fa34f476659e740552e743813c7a932d6e525ef9828f19218d5a08b0d5767822",
+    "stage_verification_sha256": "93452e45555523729397f45c21c944333e0b3fd27eb0240fecd72214fb4816e4",
+    "distributable": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "official_tes3mp_server": "0.8.1 protocol 10 CrabNet protocol 7",
+    "test_endpoint": "127.0.0.1:25565",
+    "evidence": "reports/runtime/wp770-minimal-content-engine-loop-static-ppu",
+    "elapsed_seconds": 51.933,
+    "post_session_grace_seconds": 30,
+    "session_ready": true,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "diagnostic_content_loaded": true,
+    "process_alive_after_grace": true,
+    "engine_loop_observed": true,
+    "peaceful_shutdown_observed": false,
+    "timed_out": false,
+    "fatal_lines": 0,
+    "passed": true,
+    "evidence_sha256": {
+      "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+      "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+      "result.json": "f1e188a7c1a2d7f8a2683e3e8575cdfae14fd99b4fd7c701e447aaba90036ab9",
+      "RPCS3.log": "204b807e370e24a53afa4f5126b9954a5e202866e56452f3c929ce77f0f1bf8f",
+      "TTY.log": "85bb6985fdba3ec911cb4011493b91f9dc48290c9e1a611dc7b76c198e752abe"
+    }
+  },
+  "verification": {
+    "fixture_tests_passed": 3,
+    "stage_builder_tests_passed": 3,
+    "powershell_parser_passed": true,
+    "source_manifest_hashes_passed": 353,
+    "exact_eboot_preserved": true,
+    "rpcs3_static_interpreter_engine_loop_passed": true,
+    "git_diff_check_passed": true
+  },
+  "claims_not_made": [
+    "the absent hardware handoff trace was captured",
+    "WP-765 passed on physical PS3 hardware",
+    "a cell or playable world loaded",
+    "world geometry was submitted or presented",
+    "TES3MP reached post-load gameplay state",
+    "the diagnostic fixture replaces user-owned Morrowind content",
+    "the diagnostic stage is a hardware or distributable package"
+  ],
+  "next_work_package": "Add a legal empty diagnostic cell and a deterministic start-cell path, then require cell activation and native world-draw evidence in RPCS3 before requesting another physical-hardware test."
+}

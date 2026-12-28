@@ -1,0 +1,251 @@
+--- a/BulletCollision/CollisionDispatch/btCollisionWorld.cpp
++++ b/BulletCollision/CollisionDispatch/btCollisionWorld.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2006 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -613,6 +614,7 @@
+ 												 const btCollisionObjectWrapper* colObjWrap,
+ 												 ConvexResultCallback& resultCallback, btScalar allowedPenetration)
+ {
++	PS3_BULLET_SCOPE(ps3Object, "object_query", colObjWrap->getCollisionShape()->getShapeType(), colObjWrap->getCollisionObject()->getWorldArrayIndex())
+ 	const btCollisionShape* collisionShape = colObjWrap->getCollisionShape();
+ 	const btTransform& colObjWorldTransform = colObjWrap->getWorldTransform();
+ 
+@@ -709,7 +711,9 @@
+ 				tccb.m_allowedPenetration = allowedPenetration;
+ 				btVector3 boxMinLocal, boxMaxLocal;
+ 				castShape->getAabb(rotationXform, boxMinLocal, boxMaxLocal);
++				PS3_BULLET_SCOPE(ps3Mesh, "mesh_traversal", 0, 0)
+ 				triangleMesh->performConvexcast(&tccb, convexFromLocal, convexToLocal, boxMinLocal, boxMaxLocal);
++				PS3_BULLET_END(ps3Mesh)
+ 			}
+ 			else
+ 			{
+@@ -801,7 +805,9 @@
+ 					rayAabbMaxLocal.setMax(convexToLocal);
+ 					rayAabbMinLocal += boxMinLocal;
+ 					rayAabbMaxLocal += boxMaxLocal;
++					PS3_BULLET_SCOPE(ps3Concave, "concave_traversal", 0, 0)
+ 					concaveShape->processAllTriangles(&tccb, rayAabbMinLocal, rayAabbMaxLocal);
++					PS3_BULLET_END(ps3Concave)
+ 				}
+ 			}
+ 		}
+@@ -910,7 +916,9 @@
+ 				if (tree)
+ 				{
+ 					const ATTRIBUTE_ALIGNED16(btDbvtVolume) bounds = btDbvtVolume::FromMM(fromLocalAabbMin, fromLocalAabbMax);
++					PS3_BULLET_SCOPE(ps3Compound, "compound_traversal", 0, 0)
+ 					tree->collideTV(tree->m_root, bounds, callback);
++					PS3_BULLET_END(ps3Compound)
+ 				}
+ 				else
+ 				{
+@@ -1061,12 +1069,14 @@
+ 		if (m_resultCallback.needsCollision(collisionObject->getBroadphaseHandle()))
+ 		{
+ 			//RigidcollisionObject* collisionObject = ctrl->GetRigidcollisionObject();
++			PS3_BULLET_SCOPE(ps3Candidate, "candidate_object", collisionObject->getWorldArrayIndex(), collisionObject->getCollisionShape()->getShapeType())
+ 			m_world->objectQuerySingle(m_castShape, m_convexFromTrans, m_convexToTrans,
+ 									   collisionObject,
+ 									   collisionObject->getCollisionShape(),
+ 									   collisionObject->getWorldTransform(),
+ 									   m_resultCallback,
+ 									   m_allowedCcdPenetration);
++			PS3_BULLET_END(ps3Candidate)
+ 		}
+ 
+ 		return true;
+@@ -1075,7 +1085,10 @@
+ 
+ void btCollisionWorld::convexSweepTest(const btConvexShape* castShape, const btTransform& convexFromWorld, const btTransform& convexToWorld, ConvexResultCallback& resultCallback, btScalar allowedCcdPenetration) const
+ {
++	PS3_BULLET_SCOPE(ps3Sweep, "sweep_enter", castShape->getShapeType(), m_collisionObjects.size())
++	PS3_BULLET_SCOPE(ps3Profile, "profile_hook", 0, 0)
+ 	BT_PROFILE("convexSweepTest");
++	PS3_BULLET_END(ps3Profile)
+ 	/// use the broadphase to accelerate the search for objects, based on their aabb
+ 	/// and for each object with ray-aabb overlap, perform an exact ray test
+ 	/// unfortunately the implementation for rayTest and convexSweepTest duplicated, albeit practically identical
+@@ -1087,20 +1100,28 @@
+ 	/* Compute AABB that encompasses angular movement */
+ 	{
+ 		btVector3 linVel, angVel;
++		PS3_BULLET_SCOPE(ps3Velocity, "sweep_velocity", 0, 0)
+ 		btTransformUtil::calculateVelocity(convexFromTrans, convexToTrans, 1.0f, linVel, angVel);
++		PS3_BULLET_END(ps3Velocity)
+ 		btVector3 zeroLinVel;
+ 		zeroLinVel.setValue(0, 0, 0);
+ 		btTransform R;
+ 		R.setIdentity();
+ 		R.setRotation(convexFromTrans.getRotation());
++		PS3_BULLET_SCOPE(ps3Aabb, "temporal_aabb", 0, 0)
+ 		castShape->calculateTemporalAabb(R, zeroLinVel, angVel, 1.0f, castShapeAabbMin, castShapeAabbMax);
++		PS3_BULLET_END(ps3Aabb)
+ 	}
+ 
+ #ifndef USE_BRUTEFORCE_RAYBROADPHASE
+ 
++	PS3_BULLET_SCOPE(ps3Callback, "sweep_callback_setup", 0, 0)
+ 	btSingleSweepCallback convexCB(castShape, convexFromWorld, convexToWorld, this, resultCallback, allowedCcdPenetration);
+-
++	PS3_BULLET_END(ps3Callback)
++
++	PS3_BULLET_SCOPE(ps3Broadphase, "sweep_broadphase", 0, 0)
+ 	m_broadphasePairCache->rayTest(convexFromTrans.getOrigin(), convexToTrans.getOrigin(), convexCB, castShapeAabbMin, castShapeAabbMax);
++	PS3_BULLET_END(ps3Broadphase)
+ 
+ #else
+ 	/// go over all objects, and if the ray intersects their aabb + cast shape aabb,
+--- a/BulletCollision/BroadphaseCollision/btDbvtBroadphase.cpp
++++ b/BulletCollision/BroadphaseCollision/btDbvtBroadphase.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2009 Erwin Coumans  http://bulletphysics.org
+@@ -239,13 +240,16 @@
+ 
+ void btDbvtBroadphase::rayTest(const btVector3& rayFrom, const btVector3& rayTo, btBroadphaseRayCallback& rayCallback, const btVector3& aabbMin, const btVector3& aabbMax)
+ {
++	PS3_BULLET_SCOPE(ps3Dbvt, "dbvt_enter", 0, 0)
+ 	BroadphaseRayTester callback(rayCallback);
+ 	btAlignedObjectArray<const btDbvtNode*>* stack = &m_rayTestStacks[0];
+ #if BT_THREADSAFE
+ 	// for this function to be threadsafe, each thread must have a separate copy
+ 	// of this stack.  This could be thread-local static to avoid dynamic allocations,
+ 	// instead of just a local.
++	PS3_BULLET_SCOPE(ps3Thread, "dbvt_thread_index", 0, 0)
+ 	int threadIndex = btGetCurrentThreadIndex();
++	PS3_BULLET_END(ps3Thread)
+ 	btAlignedObjectArray<const btDbvtNode*> localStack;
+ 	//todo(erwincoumans, "why do we get tsan issue here?")
+ 	if (0)//threadIndex < m_rayTestStacks.size())
+@@ -260,6 +264,7 @@
+ 	}
+ #endif
+ 
++	PS3_BULLET_SCOPE(ps3Tree0, "dbvt_tree_0", 0, 0)
+ 	m_sets[0].rayTestInternal(m_sets[0].m_root,
+ 							  rayFrom,
+ 							  rayTo,
+@@ -270,7 +275,9 @@
+ 							  aabbMax,
+ 							  *stack,
+ 							  callback);
+-
++	PS3_BULLET_END(ps3Tree0)
++
++	PS3_BULLET_SCOPE(ps3Tree1, "dbvt_tree_1", 0, 0)
+ 	m_sets[1].rayTestInternal(m_sets[1].m_root,
+ 							  rayFrom,
+ 							  rayTo,
+@@ -281,6 +288,7 @@
+ 							  aabbMax,
+ 							  *stack,
+ 							  callback);
++	PS3_BULLET_END(ps3Tree1)
+ }
+ 
+ struct BroadphaseAabbTester : btDbvt::ICollide
+--- a/BulletCollision/NarrowPhaseCollision/btRaycastCallback.cpp
++++ b/BulletCollision/NarrowPhaseCollision/btRaycastCallback.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2006 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -130,6 +131,7 @@
+ 
+ void btTriangleConvexcastCallback::processTriangle(btVector3* triangle, int partId, int triangleIndex)
+ {
++	PS3_BULLET_SCOPE(ps3Triangle, "triangle_query", partId, triangleIndex)
+ 	btTriangleShape triangleShape(triangle[0], triangle[1], triangle[2]);
+ 	triangleShape.setMargin(m_triangleCollisionMargin);
+ 
+--- a/BulletCollision/NarrowPhaseCollision/btContinuousConvexCollision.cpp
++++ b/BulletCollision/NarrowPhaseCollision/btContinuousConvexCollision.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2006 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -47,6 +48,7 @@
+ 
+ void btContinuousConvexCollision::computeClosestPoints(const btTransform& transA, const btTransform& transB, btPointCollector& pointCollector)
+ {
++	PS3_BULLET_SCOPE(ps3Closest, "closest_points", 0, 0)
+ 	if (m_convexB1)
+ 	{
+ 		m_simplexSolver->reset();
+@@ -54,7 +56,9 @@
+ 		btGjkPairDetector::ClosestPointInput input;
+ 		input.m_transformA = transA;
+ 		input.m_transformB = transB;
++		PS3_BULLET_SCOPE(ps3Gjk, "gjk_query", 0, 0)
+ 		gjk.getClosestPoints(input, pointCollector, 0);
++		PS3_BULLET_END(ps3Gjk)
+ 	}
+ 	else
+ 	{
+@@ -94,6 +98,7 @@
+ 	const btTransform& toB,
+ 	CastResult& result)
+ {
++	PS3_BULLET_SCOPE(ps3Toi, "time_of_impact", 0, 0)
+ 	/// compute linear and angular velocity for this interval, to interpolate
+ 	btVector3 linVelA, angVelA, linVelB, angVelB;
+ 	btTransformUtil::calculateVelocity(fromA, toA, btScalar(1.), linVelA, angVelA);
+--- a/BulletCollision/NarrowPhaseCollision/btGjkPairDetector.cpp
++++ b/BulletCollision/NarrowPhaseCollision/btGjkPairDetector.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2006 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -1019,12 +1020,14 @@
+ 
+ 				m_cachedSeparatingAxis.setZero();
+ 
++				PS3_BULLET_SCOPE(ps3Depth, "penetration_depth", 0, 0)
+ 				bool isValid2 = m_penetrationDepthSolver->calcPenDepth(
+ 					*m_simplexSolver,
+ 					m_minkowskiA, m_minkowskiB,
+ 					localTransA, localTransB,
+ 					m_cachedSeparatingAxis, tmpPointOnA, tmpPointOnB,
+ 					debugDraw);
++				PS3_BULLET_END(ps3Depth)
+ 
+ 				if (m_cachedSeparatingAxis.length2())
+ 				{
+--- a/BulletCollision/NarrowPhaseCollision/btGjkEpa2.cpp
++++ b/BulletCollision/NarrowPhaseCollision/btGjkEpa2.cpp
+@@ -1,3 +1,4 @@
++#include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2008 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -978,16 +979,21 @@
+ 								  sResults& results,
+ 								  bool usemargins)
+ {
++	PS3_BULLET_SCOPE(ps3Penetration, "epa_enter", 0, 0)
+ 	tShape shape;
+ 	Initialize(shape0, wtrs0, shape1, wtrs1, results, shape, usemargins);
+ 	GJK gjk;
++	PS3_BULLET_SCOPE(ps3GjkEval, "epa_gjk_evaluate", 0, 0)
+ 	GJK::eStatus::_ gjk_status = gjk.Evaluate(shape, -guess);
++	PS3_BULLET_END(ps3GjkEval)
+ 	switch (gjk_status)
+ 	{
+ 		case GJK::eStatus::Inside:
+ 		{
+ 			EPA epa;
++			PS3_BULLET_SCOPE(ps3EpaEval, "epa_evaluate", 0, 0)
+ 			EPA::eStatus::_ epa_status = epa.Evaluate(gjk, -guess);
++			PS3_BULLET_END(ps3EpaEval)
+ 			if (epa_status != EPA::eStatus::Failed)
+ 			{
+ 				btVector3 w0 = btVector3(0, 0, 0);

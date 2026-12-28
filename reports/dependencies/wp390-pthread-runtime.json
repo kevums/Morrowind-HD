@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-390",
+  "tested_on": "2026-08-14",
+  "status": "pinned_patched_ppu_and_rpcs3_semantics_passed_performance_gate_open",
+  "source": {
+    "repository": "https://github.com/humbertodias/pthread-emb-ps3",
+    "revision": "cf4111050d03b5a580832c58ca98adbee508a07e",
+    "commit_date": "2024-03-20T15:32:09-03:00",
+    "archive_url": "https://github.com/humbertodias/pthread-emb-ps3/archive/cf4111050d03b5a580832c58ca98adbee508a07e.zip",
+    "archive_bytes": 584642,
+    "archive_sha256": "ece856ec7e17b01f09aa2a3e66a83f6ff3efd1978c51a44551621f77e03ad18f",
+    "archive_sha512": "b4aa38ad046b2adaa5c33a22f733c91478d726f19444c35e387d9d60e7de72c4b024926b405a3cb545ce2c320c3b50e31c147c798e6ef32afeeb7d4f1624548c",
+    "license": "source headers LGPL version 2 or later; repository carries LGPL 2.1 text"
+  },
+  "provenance": {
+    "ps3libraries_revision": "5871f58034fe16438741812302c9d2cfa1be8ca2",
+    "ps3libraries_pthread_fetch": "unversioned master tarball",
+    "installed_header_matches_pinned_source": true,
+    "installed_header_sha256": "45475642c5e72fae1f6f5cc0bffbd09a9b1c12e5e208bbcf6929de649cde7350",
+    "installed_archive_exact_source_identity_proven": false
+  },
+  "installed_candidate": {
+    "archive_bytes": 1096980,
+    "archive_sha256": "537f75428edb777fe12f80ea569932f0b6917064c091a5fbc8b3781bc3b94327",
+    "selected_for_passing_contract": false,
+    "rpcs3_result": {
+      "passed": false,
+      "threads_created": 4,
+      "threads_joined": 4,
+      "join_values": 0,
+      "expected_join_values": 4,
+      "counter": 16384,
+      "critical_overlaps": 0,
+      "api_errors": 0,
+      "semantic_hash": "24feeccf30eb8e07"
+    }
+  },
+  "abi_fix": {
+    "path": "overlays/pthread-emb-ps3/wp390-cell-join-value.patch",
+    "bytes": 417,
+    "sha256": "a42eef701238669df2ff568fe5323cc0f7ac1eb73c2445943a3db442a37ef67f",
+    "source_file": "src/pthread_join.c",
+    "original": "*(int *)value_ptr = tp->exitStatus;",
+    "replacement": "*value_ptr = tp->exitStatus;",
+    "failure_mechanism": "32-bit integer store corrupts the high half of a 64-bit void pointer on big-endian Cell"
+  },
+  "private_patched_build": {
+    "installed_globally": false,
+    "no_space_build_root_required": true,
+    "archive_sha256_observed": "46944c33bff5b7e34be6c411b268664fe5fbdceb54d35685d0a853f91069303b",
+    "archive_hash_reproducibility_claimed": false,
+    "header_sha256": "45475642c5e72fae1f6f5cc0bffbd09a9b1c12e5e208bbcf6929de649cde7350",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "warning_classes_observed": [
+      "pointer_to_integer_size_mismatch",
+      "integer_to_pointer_size_mismatch",
+      "incompatible_OSAL_atomic_pointer_type",
+      "truncated_kernel_object_names"
+    ]
+  },
+  "contract": {
+    "threads": 4,
+    "iterations_per_thread": 4096,
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "threads_created": 4,
+    "threads_joined": 4,
+    "join_values": 4,
+    "counter": 16384,
+    "critical_overlaps": 0,
+    "once_calls": 1,
+    "tls_checks": 4,
+    "tls_destructors": 4,
+    "distinct_workers": 4,
+    "condition_waits": 1,
+    "condition_signal_passed": true,
+    "trylock_busy_passed": true,
+    "recursive_mutex_passed": true,
+    "rwlock_passed": true,
+    "yield_passed": true,
+    "api_errors": 0,
+    "semantic_hash_host": "a5d63ae2e85497b2",
+    "semantic_hash_ppu": "a5d63ae2e85497b2"
+  },
+  "ppu_artifact": {
+    "elf_bytes": 1094816,
+    "elf_sha256": "198a053cf664135188d8812aa32338eaaa4718a5136699e98f4f9be0df8173cb",
+    "text_bytes": 134510,
+    "data_bytes": 7328,
+    "bss_bytes": 271072,
+    "eboot_bytes": 63680,
+    "eboot_sha256": "377e94100f68d2aa049c642b03f249b3973e325a1d2514d61e7884305ae0d9d1"
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory_ignored": "reports/runtime/wp390-pinned-patched-rpcs3-20260814-final",
+    "tty_sha256": "d8f1d315a4c7a136543297e09e040ff15ec835655bfb7331c3611e3f9e8a4068",
+    "log_sha256": "84853e4d8c585b2452f2451275fc4a21d0f9c1c682e065dff95f8272402a5dfb",
+    "result_sha256": "21e659dc9fe0701dc06978aab173fa91a7d6a2b738bd2cba23a7c73a2acb0366",
+    "guest_result_sha256": "ba8c21d4de442ebbb56eba36855378bb440feb89872c5fb001b9f47d1f896a79",
+    "syscall_counts": {
+      "sys_ppu_thread_yield": 6165,
+      "sys_semaphore_get_value": 6165,
+      "sys_semaphore_post": 5663,
+      "sys_semaphore_wait": 5038,
+      "sys_semaphore_trywait": 3184,
+      "sys_ppu_thread_get_priority": 2990,
+      "sys_mutex_lock": 54,
+      "sys_mutex_unlock": 53
+    }
+  },
+  "decision": {
+    "correctness_bridge_accepted": true,
+    "production_engine_runtime_accepted": false,
+    "reason": "semantic contract passes, but polling waits and unresolved 64-bit warnings are incompatible with unbounded 60 fps engine use",
+    "next_direction": "build a real target gthread/libstdc++ supplement for bounded ICU validation, then replace or bound PTE polling with native LV2 waits before engine acceptance"
+  },
+  "rolling_baseline": {
+    "archive_cached_ignored": true,
+    "expanded_source_tracked": false,
+    "private_archive_tracked": false,
+    "runtime_evidence_tracked": false
+  },
+  "reproduction": [
+    "scripts/test-pthread-wp390.sh",
+    "scripts/package-pthread-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind pthread"
+  ],
+  "hardware_test_required_now": false,
+  "next_gate": "supply and validate real C++ gthread/libstdc++ runtime behavior, then resume the pinned ICU target build",
+  "claims_not_made": [
+    "complete libstdc++ gthread backend",
+    "successful target ICU build",
+    "production engine-thread suitability",
+    "physical-console timing",
+    "final linked footprint",
+    "720p60 performance"
+  ]
+}

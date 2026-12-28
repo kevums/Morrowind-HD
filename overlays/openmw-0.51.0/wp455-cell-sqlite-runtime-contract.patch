@@ -1,0 +1,81 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -237,6 +237,17 @@ endif()
+ # Set up common paths
+ if (APPLE)
+     set(OPENMW_RESOURCE_FILES "../Resources/resources" CACHE PATH "location of OpenMW resources files")
++elseif(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    set(BINDIR "USRDIR" CACHE PATH "PS3 executable staging directory")
++    set(LIBDIR "USRDIR" CACHE PATH "PS3 library staging directory")
++    set(DATAROOTDIR "USRDIR" CACHE PATH "PS3 data staging directory")
++    set(GLOBAL_DATA_PATH "USRDIR" CACHE PATH "PS3 global data staging directory")
++    set(DATADIR "USRDIR" CACHE PATH "PS3 OpenMW data staging directory")
++    set(ICONDIR "USRDIR" CACHE PATH "PS3 icon staging directory")
++    set(LICDIR "USRDIR/licenses" CACHE PATH "PS3 license staging directory")
++    set(GLOBAL_CONFIG_PATH "USRDIR" CACHE PATH "PS3 config staging directory")
++    set(SYSCONFDIR "USRDIR" CACHE PATH "PS3 OpenMW config staging directory")
++    set(OPENMW_RESOURCE_FILES "USRDIR/resources" CACHE PATH "location of OpenMW resources files")
+ elseif(UNIX)
+     # Paths
+     SET(BINDIR "${CMAKE_INSTALL_PREFIX}/bin" CACHE PATH "Where to install binaries")
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -583,7 +583,48 @@ if (OPENMW_USE_SYSTEM_SQLITE3)
+         add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
+     endif()
+ endif()
+ 
++set(OPENMW_PS3_SQLITE_RUNTIME_LIBRARY "")
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    if(NOT OPENMW_PS3_SQLITE_RUNTIME_CONTRACT_PASSED)
++        message(FATAL_ERROR
++            "Cell SQLite3 requires the external WP-455 runtime contract")
++    endif()
++    if(NOT OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR
++        OR NOT IS_DIRECTORY "${OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR}")
++        message(FATAL_ERROR
++            "OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR must name the pinned Cell pthread headers")
++    endif()
++    if(NOT OPENMW_PS3_SQLITE_PTHREAD_LIBRARY
++        OR NOT EXISTS "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}")
++        message(FATAL_ERROR
++            "OPENMW_PS3_SQLITE_PTHREAD_LIBRARY must name the pinned Cell pthread archive")
++    endif()
++    set(_openmw_ps3_sqlite_vfs_source
++        "${OPENMW_PS3_OVERLAY_ROOT}/overlays/sqlite-3.41.1/openmw-ps3-vfs.cpp")
++    if(NOT EXISTS "${_openmw_ps3_sqlite_vfs_source}")
++        message(FATAL_ERROR
++            "Missing accepted WP-455 SQLite3 VFS: ${_openmw_ps3_sqlite_vfs_source}")
++    endif()
++    add_library(openmw_ps3_sqlite_vfs STATIC
++        "${_openmw_ps3_sqlite_vfs_source}")
++    target_compile_features(openmw_ps3_sqlite_vfs PRIVATE cxx_std_20)
++    target_compile_definitions(openmw_ps3_sqlite_vfs PRIVATE
++        __PSL1GHT__=1 INCLUDE_NP=1)
++    target_compile_options(openmw_ps3_sqlite_vfs PRIVATE
++        -Wall -Wextra -Wpedantic -Werror)
++    target_include_directories(openmw_ps3_sqlite_vfs SYSTEM BEFORE PRIVATE
++        "${OPENMW_PS3_SQLITE_PTHREAD_INCLUDE_DIR}"
++        "${PSL1GHT_ROOT}/ppu/include")
++    target_link_libraries(openmw_ps3_sqlite_vfs PUBLIC
++        SQLite3::SQLite3
++        "${OPENMW_PS3_SQLITE_PTHREAD_LIBRARY}"
++        rt lv2)
++    set(OPENMW_PS3_SQLITE_RUNTIME_LIBRARY openmw_ps3_sqlite_vfs)
++    message(STATUS
++        "SQLite3 native Cell VFS wired; runtime certified by WP-455")
++endif()
++
+ add_library(components STATIC ${COMPONENT_FILES})
+ 
+ if (ANDROID)
+@@ -627,6 +656,7 @@ target_link_libraries(components
+ 
+     Base64
+     SQLite3::SQLite3
++    ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY}
+     smhasher
+     ${ICU_LIBRARIES}
+     ZLIB::ZLIB

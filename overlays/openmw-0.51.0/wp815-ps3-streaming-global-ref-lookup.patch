@@ -1,0 +1,538 @@
+diff --git a/apps/openmw/mwworld/worldmodel.cpp b/apps/openmw/mwworld/worldmodel.cpp
+index 3460787..f5b0bc6 100644
+--- a/apps/openmw/mwworld/worldmodel.cpp
++++ b/apps/openmw/mwworld/worldmodel.cpp
+@@ -5,6 +5,12 @@
+ #include <optional>
+ #include <stdexcept>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++#include <ppu-lv2.h>
++#endif
++
+ #include <components/debug/debuglog.hpp>
+ #include <components/esm/defs.hpp>
+ #include <components/esm3/cellid.hpp>
+@@ -13,12 +19,14 @@
+ #include <components/esm3/esmreader.hpp>
+ #include <components/esm3/esmwriter.hpp>
+ #include <components/esm3/loadregn.hpp>
++#include <components/esm3/readerscache.hpp>
+ #include <components/esm4/loadwrld.hpp>
+ #include <components/loadinglistener/loadinglistener.hpp>
+ #include <components/settings/values.hpp>
+ 
+ #include "cellstore.hpp"
+ #include "esmstore.hpp"
++#include "ps3streamingref.hpp"
+ 
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/luamanager.hpp"
+@@ -39,6 +47,92 @@ namespace MWWorld
+             return it->second;
+         }
+ 
++#if defined(__PSL1GHT__)
++        struct Ps3StreamingMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3StreamingMemory(Ps3StreamingMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        bool ps3StreamingTelemetryEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel
++                    = std::fopen("/app_home/openmw/wp810-content-memory.enabled", "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
++        void reportPs3StreamingLookup(
++            const char* checkpoint, const ESM::RefId& id, std::size_t persistentCells)
++        {
++            if (!ps3StreamingTelemetryEnabled())
++                return;
++            Ps3StreamingMemoryInfo info {};
++            const s32 result = queryPs3StreamingMemory(&info);
++            const std::uint32_t used = result == 0 && info.total >= info.available
++                ? info.total - info.available
++                : 0;
++            const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++            const char* const idText = stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++            std::printf(
++                "OPENMW_PS3_STREAMING_REF schema=1 checkpoint=%s id=%s "
++                "persistent_cells=%u string_ids=%u result=%d total=%u available=%u used=%u\n",
++                checkpoint, idText, static_cast<unsigned int>(persistentCells),
++                static_cast<unsigned int>(ESM::StringRefId::totalCount()),
++                static_cast<int>(result), info.total, info.available, used);
++        }
++
++        bool containsRefIdWithoutCaching(
++            const ESM::Cell& cell, ESM::ReadersCache& readers, const ESM::RefId& id)
++        {
++            for (std::size_t context = 0; context < cell.mContextList.size(); ++context)
++            {
++                try
++                {
++                    const std::size_t index = static_cast<std::size_t>(cell.mContextList[context].index);
++                    const ESM::ReadersCache::BusyItem reader = readers.get(index);
++                    cell.restore(*reader, context);
++
++                    ESM::RefNum refNum;
++                    bool deleted = false;
++                    bool moved = false;
++                    bool matches = false;
++                    while (ESM::Cell::probeNextRef(*reader, id, refNum, deleted, moved, matches))
++                    {
++                        if (!matches || deleted || moved)
++                            continue;
++                        if (std::find(cell.mMovedRefs.begin(), cell.mMovedRefs.end(), refNum) != cell.mMovedRefs.end())
++                        {
++                            continue;
++                        }
++                        return true;
++                    }
++                }
++                catch (const std::exception& e)
++                {
++                    Log(Debug::Error) << "An error occurred probing references for cell " << cell.getDescription()
++                                      << ": " << e.what();
++                }
++            }
++
++            for (const auto& [ref, deleted] : cell.mLeasedRefs)
++                if (!deleted && ref.mRefID == id)
++                    return true;
++            return false;
++        }
++#endif
++
+         CellStore* emplaceInteriorCellStore(std::string_view name, ESMStore& store, ESM::ReadersCache& readers,
+             std::unordered_map<ESM::RefId, CellStore>& cells)
+         {
+@@ -154,6 +248,9 @@ void MWWorld::WorldModel::clear()
+ 
+ MWWorld::Ptr MWWorld::WorldModel::getPtrAndCache(const ESM::RefId& name, CellStore& cellStore)
+ {
++#if defined(__PSL1GHT__)
++    const Ps3StreamingGlobalLookupScope streamingLookupScope;
++#endif
+     Ptr ptr = cellStore.getPtr(name);
+ 
+     if (!ptr.isEmpty() && ptr.isInCell())
+@@ -391,15 +488,29 @@ MWWorld::Ptr MWWorld::WorldModel::getPtrByRefId(const ESM::RefId& name)
+     // Now try the other cells
+     const MWWorld::Store<ESM::Cell>& cells = mStore.get<ESM::Cell>();
+ 
++#if defined(__PSL1GHT__)
++    reportPs3StreamingLookup("begin", name, mCells.size());
++#endif
++
+     for (auto iter = cells.extBegin(); iter != cells.extEnd(); ++iter)
+     {
+         if (mCells.contains(iter->mId))
+             continue;
+ 
++#if defined(__PSL1GHT__)
++        if (!containsRefIdWithoutCaching(*iter, mReaders, name))
++            continue;
++#endif
++
+         Ptr ptr = getPtrAndCache(name, insertCellStore(*iter));
+ 
+         if (!ptr.isEmpty())
++        {
++#if defined(__PSL1GHT__)
++            reportPs3StreamingLookup("found_exterior", name, mCells.size());
++#endif
+             return ptr;
++        }
+     }
+ 
+     for (auto iter = cells.intBegin(); iter != cells.intEnd(); ++iter)
+@@ -407,13 +518,26 @@ MWWorld::Ptr MWWorld::WorldModel::getPtrByRefId(const ESM::RefId& name)
+         if (mCells.contains(iter->mId))
+             continue;
+ 
++#if defined(__PSL1GHT__)
++        if (!containsRefIdWithoutCaching(*iter, mReaders, name))
++            continue;
++#endif
++
+         Ptr ptr = getPtrAndCache(name, insertCellStore(*iter));
+ 
+         if (!ptr.isEmpty())
++        {
++#if defined(__PSL1GHT__)
++            reportPs3StreamingLookup("found_interior", name, mCells.size());
++#endif
+             return ptr;
++        }
+     }
+ 
+     // giving up
++#if defined(__PSL1GHT__)
++    reportPs3StreamingLookup("missing", name, mCells.size());
++#endif
+     return Ptr();
+ }
+ 
+@@ -422,6 +546,10 @@ void MWWorld::WorldModel::getExteriorPtrs(const ESM::RefId& name, std::vector<MW
+     const MWWorld::Store<ESM::Cell>& cells = mStore.get<ESM::Cell>();
+     for (MWWorld::Store<ESM::Cell>::iterator iter = cells.extBegin(); iter != cells.extEnd(); ++iter)
+     {
++#if defined(__PSL1GHT__)
++        if (!mCells.contains(iter->mId) && !containsRefIdWithoutCaching(*iter, mReaders, name))
++            continue;
++#endif
+         CellStore& cellStore = getOrInsertCellStore(*iter);
+ 
+         Ptr ptr = getPtrAndCache(name, cellStore);
+diff --git a/components/esm3/cellref.cpp b/components/esm3/cellref.cpp
+index 927f517..731ef5f 100644
+--- a/components/esm3/cellref.cpp
++++ b/components/esm3/cellref.cpp
+@@ -68,8 +68,7 @@ namespace ESM
+                     esm.skipHT<std::decay_t<decltype(value)>>();
+             };
+ 
+-            if constexpr (load)
+-                isDeleted = false;
++            isDeleted = false;
+ 
+             bool isLoaded = false;
+             while (!isLoaded && esm.hasMoreSubs())
+@@ -143,8 +142,7 @@ namespace ESM
+                     }
+                     case SREC_DELE:
+                         esm.skipHSub();
+-                        if constexpr (load)
+-                            isDeleted = true;
++                        isDeleted = true;
+                         break;
+                     default:
+                         esm.cacheSubName();
+@@ -181,6 +179,12 @@ namespace ESM
+         loadDataImpl<true>(esm, isDeleted, *this);
+     }
+ 
++    void skipLoadCellRefData(ESMReader& esm, bool& isDeleted)
++    {
++        CellRef cellRef;
++        loadDataImpl<false>(esm, isDeleted, cellRef);
++    }
++
+     void CellRef::save(ESMWriter& esm, bool wideRefNum, bool inInventory, bool isDeleted) const
+     {
+         esm.writeFormId(mRefNum, wideRefNum);
+@@ -284,7 +288,7 @@ namespace ESM
+         CellRef cellRef;
+         loadIdImpl<false>(esm, wideRefNum, cellRef);
+         bool isDeleted;
+-        loadDataImpl<false>(esm, isDeleted, cellRef);
++        skipLoadCellRefData(esm, isDeleted);
+     }
+ 
+     CellRef makeBlankCellRef()
+diff --git a/components/esm3/cellref.hpp b/components/esm3/cellref.hpp
+index 683bde2..cd4b82d 100644
+--- a/components/esm3/cellref.hpp
++++ b/components/esm3/cellref.hpp
+@@ -104,6 +104,8 @@ namespace ESM
+         void blank();
+     };
+ 
++    void skipLoadCellRefData(ESMReader& esm, bool& isDeleted);
++
+     void skipLoadCellRef(ESMReader& esm, bool wideRefNum = false);
+ 
+     CellRef makeBlankCellRef();
+diff --git a/components/esm3/loadcell.cpp b/components/esm3/loadcell.cpp
+index f917c59..9d628f5 100644
+--- a/components/esm3/loadcell.cpp
++++ b/components/esm3/loadcell.cpp
+@@ -313,6 +313,41 @@ namespace ESM
+         return true;
+     }
+ 
++    bool Cell::probeNextRef(
++        ESMReader& esm, const RefId& id, RefNum& refNum, bool& deleted, bool& moved, bool& matches)
++    {
++        deleted = false;
++        moved = false;
++        matches = false;
++
++        if (!esm.hasMoreSubs())
++            return false;
++
++        if (esm.isNextSub("MVRF"))
++        {
++            moved = true;
++            MovedCellRef movedCellRef;
++            getNextMVRF(esm, movedCellRef);
++        }
++
++        if (!esm.peekNextSub("FRMR"))
++            return false;
++
++        if (moved)
++        {
++            skipLoadCellRef(esm);
++            return true;
++        }
++
++        refNum = esm.getFormId();
++        if (esm.isNextSub("NAME"))
++            matches = id == esm.getHStringView();
++        skipLoadCellRefData(esm, deleted);
++        adjustRefNum(refNum, esm);
++
++        return true;
++    }
++
+     bool Cell::getNextMVRF(ESMReader& esm, MovedCellRef& mref)
+     {
+         esm.getHT(mref.mRefNum.mIndex);
+diff --git a/components/esm3/loadcell.hpp b/components/esm3/loadcell.hpp
+index 3f16bcc..a2b6e1e 100644
+--- a/components/esm3/loadcell.hpp
++++ b/components/esm3/loadcell.hpp
+@@ -3,6 +3,7 @@
+ 
+ #include <list>
+ #include <string>
++#include <string_view>
+ #include <vector>
+ 
+ #include "components/esm/defs.hpp"
+@@ -190,6 +191,10 @@ namespace ESM
+         static bool getNextRef(ESMReader& esm, CellRef& cellRef, bool& deleted, MovedCellRef& movedCellRef, bool& moved,
+             GetNextRefMode mode = GetNextRefMode::LoadAll);
+ 
++        // Read and compare the next reference ID without inserting it into the global StringRefId pool.
++        static bool probeNextRef(
++            ESMReader& esm, const RefId& id, RefNum& refNum, bool& deleted, bool& moved, bool& matches);
++
+         /* This fetches an MVRF record, which is used to track moved references.
+          * Since they are comparably rare, we use a separate method for this.
+          */
+diff --git a/apps/openmw/mwworld/cellstore.cpp b/apps/openmw/mwworld/cellstore.cpp
+index 83bfaaa..355eb8f 100644
+--- a/apps/openmw/mwworld/cellstore.cpp
++++ b/apps/openmw/mwworld/cellstore.cpp
+@@ -1,5 +1,6 @@
+ #include "cellstore.hpp"
+ #include "magiceffects.hpp"
++#include "ps3streamingref.hpp"
+ 
+ #include <algorithm>
+ #include <fstream>
+@@ -342,6 +343,29 @@ namespace
+ 
+ namespace MWWorld
+ {
++#if defined(__PSL1GHT__)
++    namespace
++    {
++        unsigned int sPs3StreamingGlobalLookupDepth = 0;
++    }
++
++    Ps3StreamingGlobalLookupScope::Ps3StreamingGlobalLookupScope()
++    {
++        ++sPs3StreamingGlobalLookupDepth;
++    }
++
++    Ps3StreamingGlobalLookupScope::~Ps3StreamingGlobalLookupScope()
++    {
++        assert(sPs3StreamingGlobalLookupDepth > 0);
++        --sPs3StreamingGlobalLookupDepth;
++    }
++
++    bool isPs3StreamingGlobalLookupActive()
++    {
++        return sPs3StreamingGlobalLookupDepth != 0;
++    }
++#endif
++
+     namespace
+     {
+         template <class T>
+@@ -888,6 +912,15 @@ namespace MWWorld
+     {
+         std::map<ESM::RefNum, ESM::RefId> refNumToID; // used to detect refID modifications
+ 
++#if defined(__PSL1GHT__)
++        // Global script lookups can materialize a small subset while the cell remains unloaded.
++        // Seed sentinel entries so the full load preserves any runtime changes made to those refs.
++        Misc::tupleForEach(mCellStoreImp->mRefLists, [&](auto& list) {
++            for (const auto& ref : list.mList)
++                refNumToID.try_emplace(ref.mRef.getRefNum(), ESM::RefId());
++        });
++#endif
++
+         ESM::visit([&](auto&& cell) { loadRefs(cell, refNumToID); }, mCellVariant);
+ 
+         requestMergedRefsUpdate();
+@@ -951,6 +984,12 @@ namespace MWWorld
+         auto it = refNumToID.find(ref.mRefNum);
+         if (it != refNumToID.end())
+         {
++#if defined(__PSL1GHT__)
++            // An empty ID marks a reference that was materialized by a global script lookup.
++            // Keep its runtime enable/disable state when the rest of the cell is loaded later.
++            if (it->second.empty())
++                return;
++#endif
+             if (it->second != ref.mRefID)
+             {
+                 // refID was modified, make sure we don't end up with duplicated refs
+@@ -1343,6 +1382,109 @@ namespace MWWorld
+ 
+     Ptr CellStore::getPtr(ESM::RefId id)
+     {
++#if defined(__PSL1GHT__)
++        if (mState == CellStore::State_Unloaded && isPs3StreamingGlobalLookupActive())
++        {
++            const auto findMaterialized = [&]() -> Ptr {
++                Ptr found;
++                Misc::tupleForEach(mCellStoreImp->mRefLists, [&](auto& list) {
++                    if (!found.isEmpty())
++                        return;
++                    for (auto& ref : list.mList)
++                    {
++                        if (ref.mRef.getRefId() != id || !isAccessible(ref.mData, ref.mRef))
++                            continue;
++                        found = Ptr(&ref, this);
++                        break;
++                    }
++                });
++                return found;
++            };
++
++            if (Ptr ptr = findMaterialized(); !ptr.isEmpty())
++            {
++                mHasState = true;
++                return ptr;
++            }
++
++            bool esm3Cell = false;
++            bool materialized = false;
++            std::vector<ESM::RefNum> trackedRefNums;
++            std::map<ESM::RefNum, ESM::RefId> refNumToID;
++            ESM::visit(
++                [&](auto&& cell) {
++                    using CellType = std::decay_t<decltype(cell)>;
++                    if constexpr (std::is_same_v<CellType, ESM::Cell>)
++                    {
++                        esm3Cell = true;
++                        for (std::size_t context = 0; context < cell.mContextList.size(); ++context)
++                        {
++                            try
++                            {
++                                const std::size_t index
++                                    = static_cast<std::size_t>(cell.mContextList[context].index);
++                                const ESM::ReadersCache::BusyItem reader = mReaders.get(index);
++                                cell.restore(*reader, context);
++
++                                ESM::CellRef ref;
++                                ESM::MovedCellRef movedRef;
++                                bool deleted = false;
++                                bool moved = false;
++                                while (ESM::Cell::getNextRef(*reader, ref, deleted, movedRef, moved,
++                                    ESM::Cell::GetNextRefMode::LoadOnlyNotMoved))
++                                {
++                                    if (moved
++                                        || std::find(cell.mMovedRefs.begin(), cell.mMovedRefs.end(), ref.mRefNum)
++                                            != cell.mMovedRefs.end())
++                                    {
++                                        continue;
++                                    }
++
++                                    const bool tracked = std::find(
++                                        trackedRefNums.begin(), trackedRefNums.end(), ref.mRefNum)
++                                        != trackedRefNums.end();
++                                    if (ref.mRefID != id && !tracked)
++                                        continue;
++
++                                    loadRef(ref, deleted, refNumToID);
++                                    if (!tracked)
++                                        trackedRefNums.push_back(ref.mRefNum);
++                                    materialized = true;
++                                }
++                            }
++                            catch (const std::exception& e)
++                            {
++                                Log(Debug::Error) << "An error occurred loading a requested reference for cell "
++                                                  << getCell()->getDescription() << ": " << e.what();
++                            }
++                        }
++
++                        for (const auto& [leasedRef, deleted] : cell.mLeasedRefs)
++                        {
++                            if (leasedRef.mRefID != id)
++                                continue;
++                            ESM::CellRef& ref = const_cast<ESM::CellRef&>(leasedRef);
++                            loadRef(ref, deleted, refNumToID);
++                            materialized = true;
++                        }
++                    }
++                },
++                mCellVariant);
++
++            if (esm3Cell)
++            {
++                if (materialized)
++                    requestMergedRefsUpdate();
++                if (Ptr ptr = findMaterialized(); !ptr.isEmpty())
++                {
++                    mHasState = true;
++                    return ptr;
++                }
++                return Ptr();
++            }
++        }
++#endif
++
+         if (mState == CellStore::State_Unloaded)
+             preload();
+ 
+diff --git a/apps/openmw/mwworld/ps3streamingref.hpp b/apps/openmw/mwworld/ps3streamingref.hpp
+new file mode 100644
+index 0000000..85d5863
+--- /dev/null
++++ b/apps/openmw/mwworld/ps3streamingref.hpp
+@@ -0,0 +1,21 @@
++#ifndef OPENMW_MWWORLD_PS3STREAMINGREF_H
++#define OPENMW_MWWORLD_PS3STREAMINGREF_H
++
++#if defined(__PSL1GHT__)
++namespace MWWorld
++{
++    class Ps3StreamingGlobalLookupScope
++    {
++    public:
++        Ps3StreamingGlobalLookupScope();
++        ~Ps3StreamingGlobalLookupScope();
++
++        Ps3StreamingGlobalLookupScope(const Ps3StreamingGlobalLookupScope&) = delete;
++        Ps3StreamingGlobalLookupScope& operator=(const Ps3StreamingGlobalLookupScope&) = delete;
++    };
++
++    bool isPs3StreamingGlobalLookupActive();
++}
++#endif
++
++#endif

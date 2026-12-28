@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "product": "OpenMW/VR Hybrid for PlayStation 3",
+  "authority": "Kevin Landry's persistent port objective",
+  "captured_on": "2026-08-22",
+  "reconfirmed_on": "2026-10-06",
+  "upstream": {
+    "openmw_version": "0.51.0",
+    "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "openmw_vr_reference_commit": "0f520f65c3e085369e66d6a90ce871e817d4533f"
+  },
+  "requirements": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "requirement": "A fully functional OpenMW/VR hybrid must run as a normal PS3 title.",
+      "acceptance": [
+        "production package starts and remains in live gameplay on a regular PS3",
+        "renderer audio input UI physics navigation Lua and saves operate together",
+        "no diagnostic automation is required for ordinary play"
+      ]
+    },
+    {
+      "id": "REQ-CONTENT-GOTY",
+      "requirement": "Morrowind Tribunal and Bloodmoon must all be supported.",
+      "acceptance": [
+        "owner-supplied masters and archives validate without redistribution",
+        "new and existing games can enter and play expansion content",
+        "the rolling engine package does not bundle Bethesda content"
+      ]
+    },
+    {
+      "id": "REQ-DISPLAY-720P60",
+      "requirement": "Provide a native 1280x720 profile targeting 60 frames per second.",
+      "acceptance": [
+        "selectable in the pre-game video menu",
+        "sustained representative gameplay meets the target on hardware"
+      ]
+    },
+    {
+      "id": "REQ-DISPLAY-1080P30",
+      "requirement": "Provide a native 1920x1080 profile targeting 30 frames per second.",
+      "acceptance": [
+        "selectable in the pre-game video menu",
+        "sustained representative gameplay meets the target on hardware"
+      ]
+    },
+    {
+      "id": "REQ-STEREO-FRAMEPACKED",
+      "requirement": "Provide 720p frame-packed stereoscopic 3D at no less than 30 stereo pairs per second.",
+      "acceptance": [
+        "two full-resolution 1280x720 eye images use the native 1280x1470 HDMI layout",
+        "the 30-row blanking interval is never sampled or filtered",
+        "physical HDMI 3D mode and sustained gameplay are certified"
+      ]
+    },
+    {
+      "id": "REQ-STEREO-FRAMESEQUENTIAL",
+      "requirement": "Provide a selectable 720p frame-sequential stereoscopic mode at no less than 30 stereo pairs per second.",
+      "acceptance": [
+        "left and right 1280x720 eyes alternate deterministically",
+        "eye order and 60-presentation cadence are explicit",
+        "fixed UI is present in both eyes and physical output is certified"
+      ]
+    },
+    {
+      "id": "REQ-STEREO-SBS",
+      "requirement": "Provide a selectable 1080p side-by-side stereoscopic mode at no less than 30 stereo pairs per second.",
+      "acceptance": [
+        "left and right eyes occupy explicit non-overlapping 960x1080 halves of one 1920x1080 image",
+        "fixed UI and filters are independently bounded per eye",
+        "physical display interpretation and sustained gameplay are certified"
+      ]
+    },
+    {
+      "id": "REQ-STEREO-DEPTH",
+      "requirement": "Every stereoscopic presentation mode must expose a user-adjustable depth scaler without head tracking.",
+      "acceptance": [
+        "the control is visible only for stereo modes",
+        "safe range default and parallax clamp are hardware tuned",
+        "changing depth does not change simulation or add head tracking"
+      ]
+    },
+    {
+      "id": "REQ-VIDEO-FILTERS",
+      "requirement": "CRT scanline and related low-cost video filters must be optional.",
+      "acceptance": [
+        "OFF is the default and has no filter draw or copy",
+        "filters are selectable and preserve UI safe area",
+        "each stereo mode filters eyes without cross-eye sampling",
+        "cost is measured for every supported video profile"
+      ]
+    },
+    {
+      "id": "REQ-PREGAME-PROFILES",
+      "requirement": "The pre-game menu must prioritize gamepad then single Move plus Navigation Controller then dual Move.",
+      "acceptance": [
+        "profile selection is persistent and fail-closed",
+        "required devices and calibration are shown before Start Game",
+        "input presentation session display stereo depth and filter selections hand off transactionally"
+      ]
+    },
+    {
+      "id": "REQ-GAMEPAD",
+      "requirement": "DualShock 3 gameplay uses the modern OpenMW controller UI standard fixed hands and a console-first layout.",
+      "acceptance": [
+        "physical DualShock events reach OpenMW actions",
+        "movement combat inventory journal map and menus are usable",
+        "fixed first- and third-person presentation remains correct"
+      ]
+    },
+    {
+      "id": "REQ-MOVE-NAV",
+      "requirement": "Single Move plus Navigation Controller uses PS Eye light-ball tracking for one selectable free-motion hand and Navigation Controller movement while the other hand remains fixed.",
+      "acceptance": [
+        "left or right tracked hand is selectable",
+        "one tracked hand is continuously rendered and aligned",
+        "navigation movement motion combat and fixed opposite-hand behavior pass on hardware"
+      ]
+    },
+    {
+      "id": "REQ-DUAL-MOVE",
+      "requirement": "Dual Move uses PS Eye light-ball tracking for two continuously visible free-motion gameplay hands with fixed UI and no head tracking.",
+      "acceptance": [
+        "two optical poses drive two rendered hands",
+        "motion combat and interaction use ordinary OpenMW mechanics",
+        "fixed UI remains usable and no head pose affects the camera"
+      ]
+    },
+    {
+      "id": "REQ-ARCDASH",
+      "requirement": "Dual Move locomotion is limited to live continuous travel along the selected path with no blackout and no instantaneous teleport.",
+      "acceptance": [
+        "aim preview and valid destination are visible",
+        "Bullet and Detour validate the path and collision volume",
+        "ordinary movement advances the player continuously",
+        "no fade absolute-position or instant-teleport call is used"
+      ]
+    },
+    {
+      "id": "REQ-MAXIMUM-LOAD",
+      "requirement": "Dual Move with two tracked hands and every 720p stereo option must remain at or above 30 stereo pairs per second.",
+      "acceptance": [
+        "fresh Move input two hands two eyes and fixed UI are never shed",
+        "representative gameplay sustains each stereo mode for at least ten minutes",
+        "optional quality may degrade only through documented bounded tiers"
+      ]
+    },
+    {
+      "id": "REQ-MODERN-GAMEPAD-UI",
+      "requirement": "Modern gamepad UI is enabled by default while preserving user override and ordinary OpenMW layouts.",
+      "acceptance": [
+        "controller menus tooltips focus and button overlays are present",
+        "all required game screens are usable without a mouse"
+      ]
+    },
+    {
+      "id": "REQ-VANILLA-PLUS-CONTENT",
+      "requirement": "The certified baseline includes Patch for Purists Morrowind Optimization Patch Project Atlas and Expansion Delay from user-owned version-locked sources.",
+      "acceptance": [
+        "versions provenance hashes and licenses are reviewed",
+        "load order is deterministic",
+        "a complete content stage passes engine and gameplay tests",
+        "third-party content is never redistributed without permission"
+      ]
+    },
+    {
+      "id": "REQ-LOADING-SCREENS-DIVERSIFIED",
+      "requirement": "Integrate Loading Screens Diversified (Nexus Morrowind mod 55498) in the default content profile with loading artwork suitable for each supported display mode.",
+      "source": "https://www.nexusmods.com/morrowind/mods/55498",
+      "acceptance": [
+        "the named mod's version, source archive hashes and asset permissions are recorded",
+        "the default content stage actually contains and selects the mod's artwork",
+        "loading screens and menu backgrounds retain their aspect ratio and remain correctly bounded in mono and stereo modes",
+        "the existing loading artwork is not treated as proof that this specific mod is integrated"
+      ]
+    },
+    {
+      "id": "REQ-SCALABLE-GRAPHICS",
+      "requirement": "Distant terrain improved water shadows and shaders must be scalable in settings.",
+      "acceptance": [
+        "user-facing presets and individual bounded controls exist",
+        "quality changes do not break stereo UI or gameplay",
+        "performance and visual behavior are certified per display profile"
+      ]
+    },
+    {
+      "id": "REQ-LUA",
+      "requirement": "OpenMW Lua support is retained for the engine and compatible mods.",
+      "acceptance": [
+        "the pinned Lua runtime passes its language contract",
+        "bundled OpenMW scripts and representative user mods run in gameplay",
+        "Lua is not removed from release builds"
+      ]
+    },
+    {
+      "id": "REQ-KBM-OSK",
+      "requirement": "Physical keyboard and mouse remain supported and the XMB on-screen keyboard supplies text when a keyboard is absent.",
+      "acceptance": [
+        "keyboard mouse and text events work in game and UI",
+        "OSK open commit cancel and Unicode paths pass on hardware",
+        "a connected keyboard suppresses OSK automatically"
+      ]
+    },
+    {
+      "id": "REQ-TES3MP",
+      "requirement": "TES3MP interoperates with the stock server and renders synchronized remote players during normal gameplay.",
+      "acceptance": [
+        "stock admission loaded-cell state stats position and disconnect interoperate",
+        "remote actors are created updated rendered and removed",
+        "a physical PS3 completes a sustained multiplayer session"
+      ]
+    },
+    {
+      "id": "REQ-TAMRIEL-REBUILT",
+      "requirement": "The port can load and play a user-installed Tamriel Rebuilt profile.",
+      "acceptance": [
+        "external data directories and load order are configurable",
+        "representative Tamriel Rebuilt exterior interior travel scripts and saves pass",
+        "no Tamriel Rebuilt content is bundled"
+      ]
+    },
+    {
+      "id": "REQ-SPU",
+      "requirement": "Regular PS3 builds use SPUs for bounded workloads that preserve fallbacks and provide a measurable gameplay benefit.",
+      "acceptance": [
+        "worker ownership coexists with GEM and other runtime users",
+        "timeouts failures and oversized jobs fall back safely",
+        "hardware measurement demonstrates a perceivable or material benefit"
+      ]
+    },
+    {
+      "id": "REQ-CECHA-B",
+      "requirement": "An optional CECHA/CECHB mode may use the physical EE GS or VUs only after runtime detection and isolation from the regular-PS3 path.",
+      "acceptance": [
+        "ordinary PS3 compatibility never depends on PS2 hardware",
+        "unsupported models fail closed",
+        "a documented bridge dispatches a bounded workload and verifies its result",
+        "hardware benchmarks show a functional gameplay difference"
+      ],
+      "classification": "stretch_goal_but_required_option"
+    },
+    {
+      "id": "REQ-ROLLING-BASELINE",
+      "requirement": "Development and delivery use iterative updates to a rolling baseline without creating an uncontrolled content directory.",
+      "acceptance": [
+        "engine updates are attributable and hash-pinned",
+        "owner content remains external unless a content layout update is required",
+        "superseded hardware candidates are explicitly retired"
+      ]
+    }
+  ],
+  "supplemental_design_guidance": {
+    "source": "https://chatgpt.com/share/6a7de49e-d8ec-83ea-9466-1609af6ef856",
+    "role": "user-referenced design context, subordinate to the explicit objective",
+    "retained_points": [
+      "all PS3 models use PPU SPUs and RSX first",
+      "CECHA/CECHB acceleration remains isolated experimental research",
+      "large texture packs are not a default target",
+      "external OpenMW data directories and deterministic load order should remain possible"
+    ]
+  }
+}

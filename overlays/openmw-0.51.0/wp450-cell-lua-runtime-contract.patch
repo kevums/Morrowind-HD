@@ -1,0 +1,53 @@
+diff --git a/cmake/CheckLuaCustomAllocator.cmake b/cmake/CheckLuaCustomAllocator.cmake
+index d7c067e..31bd307 100644
+--- a/cmake/CheckLuaCustomAllocator.cmake
++++ b/cmake/CheckLuaCustomAllocator.cmake
+@@ -22,17 +22,36 @@ int main(void) {
+ 
+ message(STATUS "Checking if Lua allows to provide a custom allocator")
+ 
+-try_run(RUN_RESULT_VAR COMPILE_RESULT_VAR
+-    ${TMP_ROOT}/temp
+-    ${TMP_ROOT}/checkluacustomallocator.c
+-    CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${LUA_INCLUDE_DIR}"
+-    LINK_LIBRARIES "${LUA_LIBRARIES}"
+-    )
++if(CMAKE_CROSSCOMPILING)
++    if(NOT OPENMW_PS3_LUA_RUNTIME_CONTRACT_PASSED)
++        message(FATAL_ERROR
++            "Cross-compiling Lua requires the external WP-450 PS3 runtime contract")
++    endif()
++
++    try_compile(COMPILE_RESULT_VAR
++        ${TMP_ROOT}/temp
++        ${TMP_ROOT}/checkluacustomallocator.c
++        CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${LUA_INCLUDE_DIR}"
++        LINK_LIBRARIES "${LUA_LIBRARIES}"
++        )
++
++    if(NOT COMPILE_RESULT_VAR)
++        message(FATAL_ERROR "Incorrect Lua library: can't compile checkluacustomallocator.c")
++    endif()
++    message(STATUS "Lua custom allocator ABI links; runtime certified by WP-450")
++else()
++    try_run(RUN_RESULT_VAR COMPILE_RESULT_VAR
++        ${TMP_ROOT}/temp
++        ${TMP_ROOT}/checkluacustomallocator.c
++        CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${LUA_INCLUDE_DIR}"
++        LINK_LIBRARIES "${LUA_LIBRARIES}"
++        )
+ 
+-if (NOT ${COMPILE_RESULT_VAR})
+-    message(WARNING "Incorrect Lua library: can't compile checkluacustomallocator.c" )
+-elseif(NOT ${RUN_RESULT_VAR} EQUAL 0)
+-    message(WARNING "Incorrect Lua library: custom allocator not supported (likely LuaJit compiled with LJ_64 but without LJ_GC64)" )
+-else()
+-    message(STATUS "Lua supports custom allocator")
++    if(NOT COMPILE_RESULT_VAR)
++        message(WARNING "Incorrect Lua library: can't compile checkluacustomallocator.c" )
++    elseif(NOT RUN_RESULT_VAR EQUAL 0)
++        message(WARNING "Incorrect Lua library: custom allocator not supported (likely LuaJit compiled with LJ_64 but without LJ_GC64)" )
++    else()
++        message(STATUS "Lua supports custom allocator")
++    endif()
+ endif()

@@ -1,0 +1,114 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -111,7 +111,8 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         parseVariant);
+     if (parseVariant >= 952)
+-        Debug::setupLogging("/dev_hdd0/tmp",
+-            parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952");
++        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 954
++                ? "OpenMW-WP954"
++                : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952"));
+     else
+         Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
+     recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::LoggingComplete, 1);
+diff --git a/components/settings/settings.cpp b/components/settings/settings.cpp
+index f53ec30..46504f3 100644
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -18,6 +18,10 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/files/configurationmanager.hpp>
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
+ #include <components/misc/strings/algorithm.hpp>
+ #include <components/misc/strings/conversion.hpp>
+ 
+@@ -135,6 +139,14 @@ namespace Settings
+ 
+     std::filesystem::path Manager::load(const Files::ConfigurationManager& cfgMgr, bool loadEditorSettings)
+     {
++#if defined(__PSL1GHT__)
++        const auto recordDefaultsStage = [](OpenMWPS3::GameShell::DefaultsSettingsStage stage,
++                                             unsigned int value) {
++            static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(stage, value));
++        };
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::Begin,
++            loadEditorSettings ? 1U : 0U);
++#endif
+         SettingsFileParser parser;
+         const std::vector<std::filesystem::path>& paths = cfgMgr.getActiveConfigPaths();
+         if (paths.empty())
+@@ -157,10 +169,33 @@ namespace Settings
+ 
+         // Create the settings manager and load default settings file.
+         const auto defaultsBin = paths.front() / defaultSettingsFile;
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::PathReady,
++            static_cast<unsigned int>(defaultsBin.string().size()));
++        const bool metadataExists = std::filesystem::exists(defaultsBin);
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::MetadataExists,
++            metadataExists ? 1U : 0U);
++        unsigned int defaultsBytes = 0;
++        const bool defaultsReadable = OpenMWPS3::GameShell::runtimeFileReadable(
++            defaultsBin.c_str(), defaultsBytes);
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::NativeOpenComplete,
++            defaultsReadable ? 1U : 0U);
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::NativeBytes,
++            defaultsBytes);
++        if (!defaultsReadable)
++#else
+         if (!std::filesystem::exists(defaultsBin))
++#endif
+             throw std::runtime_error("No default settings file found! Make sure the file \"" + defaultSettingsFile
+                 + "\" was properly installed.");
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserBegin, 1);
++#endif
+         parser.loadSettingsFile(defaultsBin, mDefaultSettings, true, false);
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserComplete,
++            static_cast<unsigned int>(mDefaultSettings.size()));
++#endif
+ 
+         const CategorySettingValueMap originalDefaultSettings = mDefaultSettings;
+ 
+@@ -175,20 +210,35 @@ namespace Settings
+ 
+         if (!loadEditorSettings)
+             Settings::StaticValues::initDefaults();
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::StaticDefaultsComplete, 1);
++#endif
+ 
+         // Load "settings.cfg" or "openmw-cs.cfg" from the last config dir as user settings. This path will be used to
+         // save modified settings.
+         auto settingspath = paths.back() / userSettingsFile;
+         if (std::filesystem::exists(settingspath))
+             parser.loadSettingsFile(settingspath, mUserSettings, false, false);
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::UserSettingsComplete,
++            static_cast<unsigned int>(mUserSettings.size()));
++#endif
+ 
+         if (!loadEditorSettings)
+             Settings::StaticValues::init();
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::StaticValuesComplete, 1);
++#endif
+ 
+         for (const auto& [key, value] : originalDefaultSettings)
+             if (!sInitialized.contains(key))
+                 throw std::runtime_error("Default setting [" + key.first + "] " + key.second + " is not initialized");
+ 
++#if defined(__PSL1GHT__)
++        recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::Complete,
++            static_cast<unsigned int>(sInitialized.size()));
++#endif
++
+         return settingspath;
+     }
+ 

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1282-CURRENT-NIGEOMETRY-RESIDUAL-PROFILE",
+  "decision": "diagnostic_complete_array_attachment_and_binding_overhead_is_dominant_current_geometry_subphase",
+  "source_baseline": "WP-1281-OSG-ARRAY-SIZE-CONSTRUCTION-PROFILE",
+  "runtime_evidence": "reports/runtime/wp1282-current-nigeometry-residual-profile-rpcs3-0001",
+  "scope": "Split current cumulative NiGeometry construction into Geometry allocation, primitive construction, OSG array construction, array-section overhead, drawable-property application, skin or morph post-processing, scene attachment, and residual time without changing rendering policy.",
+  "corpus": {
+    "samples": 42,
+    "ni_geometries": 184,
+    "bs_geometries": 0,
+    "valid_geometries": 184,
+    "primitive_sets": 184,
+    "skin_geometries": 0,
+    "morph_geometries": 0,
+    "attachments": 184,
+    "arrays": 662,
+    "source_bytes": 529584,
+    "distant_object_instances": 108
+  },
+  "aggregate": {
+    "current_graph_us": 134421,
+    "geometry_us": 62712,
+    "geometry_share_of_graph_percent": 46.65,
+    "object_us": 2967,
+    "primitive_us": 6563,
+    "array_section_us": 31948,
+    "array_constructor_us": 8503,
+    "array_overhead_us": 23445,
+    "drawable_us": 13145,
+    "data_residual_us": 1115,
+    "post_us": 289,
+    "attach_us": 5105,
+    "outer_residual_us": 1580,
+    "fully_reconciled_us": 62712
+  },
+  "geometry_phase_shares_percent": {
+    "object": 4.73,
+    "primitive": 10.47,
+    "array_constructor": 13.56,
+    "array_overhead": 37.39,
+    "drawable": 20.96,
+    "data_residual": 1.78,
+    "post": 0.46,
+    "attach": 8.14,
+    "outer_residual": 2.52
+  },
+  "array_section": {
+    "constructor_share_percent": 26.61,
+    "overhead_share_percent": 73.39,
+    "overhead_average_us_per_array": 35.42,
+    "interpretation": "The interval outside array constructors includes Geometry setVertexArray, setNormalArray, setColorArray, and setTexCoordArray attachment or binding work plus light branch and UV-loop control. It is the dominant measured geometry subphase and requires a setter-level split before any production change."
+  },
+  "per_geometry_averages_us": {
+    "geometry": 340.83,
+    "object": 16.13,
+    "primitive": 35.67,
+    "drawable": 71.44,
+    "attach": 27.74
+  },
+  "interpretation": [
+    "The full hierarchy reconciles exactly: 62.712 ms of named phases equals the 62.712 ms outer geometry interval across all 42 samples.",
+    "Array construction itself is 8.503 ms, or 13.56 percent of geometry. The surrounding array section adds 23.445 ms, or 37.39 percent of geometry and 73.39 percent of the array-section interval, making it the largest current subphase.",
+    "Drawable-property application is the second-largest measured phase at 13.145 ms, or 20.96 percent. Primitive construction is 6.563 ms, final drawable naming and attachment is 5.105 ms, and all residual buckets together are 2.695 ms.",
+    "This run contains no skinned or morphed geometry, so it characterizes the exact distant-object load corpus and must not be generalized to animated-character loading.",
+    "Nested timers deliberately add overhead. Their values rank work within this WP1282 executable and are not a clean absolute comparison with the diagnostics-stripped WP1277 production executable or the separately timed WP1281 run."
+  ],
+  "correctness": {
+    "profile_markers": 42,
+    "hierarchical_accounting_passed": true,
+    "exact_corpus_passed": true,
+    "inherited_runtime_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "visible_water_gate_passed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "stereo_ui_mrt_gate_passed": true,
+    "ps3_controller_ui_observed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "4e9737fad8a1f58376c062da8d16f55cb8509299484389305eea33a120d00f30",
+    "linked_elf_sha256": "beb9d45c6bde049e05a5539dac4c55a4d65288a5cc22f64478d1af15606892a7",
+    "eboot_sha256": "e06cd131550309912934b6f0aa59b95e2f7f5f76f21f3f9f05db154471a8b8b7",
+    "eboot_bytes": 18550816,
+    "opd_size_hex": "2810d0",
+    "stage_manifest_sha256": "9be153f8ed5b81de5c0e69274470180d176e7f63969097458562466b9e5b5812",
+    "result_sha256": "37c8103fe4475cff8f536a5596a572af86601f9491871320211eae493f83b569",
+    "tty_sha256": "660ca278ff299980993ea0b3189a21505227ed3eab6b87f46a55d7e30498ba31",
+    "rpcs3_log_sha256": "e90efc39e435bb35f6abed7cfa2742742444e76624f92a5eb501a15890002510",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "next_measurement": {
+    "name": "current cumulative OSG Geometry array setter and binding profile",
+    "purpose": "separate setVertexArray, setNormalArray, setColorArray, and setTexCoordArray work from branch or loop control and identify whether dirtying, binding, or texture-coordinate attachment dominates the 23.445 ms array-section overhead",
+    "required_gates": [
+      "same 42 samples, 184 geometries, 184 primitive sets, 662 arrays, 529584 source bytes, and 108 distant instances",
+      "each semantic setter count and time reconciles to the existing array-section hierarchy",
+      "same ordinary-save, water, stereo UI, controller UI, memory-floor, and fatal-line gates"
+    ]
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_checkpoint": "WP1279 v2.29"
+}

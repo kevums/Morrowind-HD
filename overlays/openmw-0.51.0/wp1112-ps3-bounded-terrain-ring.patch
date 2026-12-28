@@ -1,0 +1,45 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -82,7 +82,7 @@ namespace
+ 
+     constexpr std::uint32_t ps3DoorPreloadReserveBytes = 24u * 1024u * 1024u;
+     constexpr std::uint32_t ps3ExteriorPreloadReserveBytes = 24u * 1024u * 1024u;
+-    constexpr int ps3ExteriorActiveGridRadius = 0;
++    constexpr int ps3ExteriorActiveGridRadius = 1;
+     constexpr float ps3ExteriorReferenceActivationRadius = 2048.0F;
+     constexpr float ps3ExteriorReferenceRetirementRadius = 2560.0F;
+     constexpr std::size_t ps3ExteriorMinimumInitialReferences = 8;
+@@ -1930,10 +1930,30 @@ namespace MWWorld
+         cell.forEach(insertVisitor);
+ #if defined(__PSL1GHT__)
+         if (cell.isExterior())
++        {
++            const ESM::ExteriorCellLocation playerCell
++                = ESM::positionToExteriorCellLocation(position.x(), position.y(),
++                    cell.getCell()->getWorldSpace());
++            const bool playerCellReferences
++                = cell.getCell()->getGridX() == playerCell.mX
++                && cell.getCell()->getGridY() == playerCell.mY;
+             insertVisitor.retainNearPosition(position,
+                 ps3ExteriorReferenceActivationRadius,
+-                ps3ExteriorMinimumInitialReferences,
+-                ps3ExteriorMaximumInitialReferences);
++                playerCellReferences ? ps3ExteriorMinimumInitialReferences : 0,
++                playerCellReferences ? ps3ExteriorMaximumInitialReferences : 0);
++            static bool boundedTerrainRingLogged = false;
++            if (!boundedTerrainRingLogged && playerCellReferences)
++            {
++                boundedTerrainRingLogged = true;
++                std::printf(
++                    "OPENMW_PS3_WP1112_BOUNDED_TERRAIN_RING schema=1 "
++                    "release_default=1 radius=1 active_cells=9 "
++                    "player_cell_initial_min=8 player_cell_initial_max=20 "
++                    "neighbor_initial_refs=0 dynamic_activation_radius=2048 "
++                    "dynamic_activation_budget=8 land_ring=1\n");
++                std::fflush(stdout);
++            }
++        }
+ #endif
+         insertVisitor.insert("rendering",
+             [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });

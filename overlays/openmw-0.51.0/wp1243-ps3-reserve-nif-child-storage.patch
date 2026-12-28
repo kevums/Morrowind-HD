@@ -1,0 +1,28 @@
+diff --git a/components/nifosg/matrixtransform.hpp b/components/nifosg/matrixtransform.hpp
+--- a/components/nifosg/matrixtransform.hpp
++++ b/components/nifosg/matrixtransform.hpp
+@@ -32,6 +32,10 @@
+         void setRotation(const osg::Quat& rotation);
+         void setRotation(const Nif::Matrix3& rotation);
+         void setTranslation(const osg::Vec3f& translation);
++
++#ifdef __PSL1GHT__
++        void reservePs3Children(unsigned int count) { _children.reserve(count); }
++#endif
+     };
+ 
+ }
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -887,6 +887,10 @@
+             if (ninode)
+             {
+                 const Nif::NiAVObjectList& children = ninode->mChildren;
++#ifdef __PSL1GHT__
++                if (auto* transform = dynamic_cast<NifOsg::MatrixTransform*>(currentNode.get()))
++                    transform->reservePs3Children(static_cast<unsigned int>(children.size()));
++#endif
+                 const Nif::Parent currentParent{ *ninode, parent };
+                 for (const auto& child : children)
+                     if (!child.empty())

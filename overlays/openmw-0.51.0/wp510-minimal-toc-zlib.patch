@@ -1,0 +1,20 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+index 7e5e5cd..2a10941 100644
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -169,6 +169,15 @@ if(BUILD_OPENMW)
+     if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         target_compile_options(openmw PRIVATE -mminimal-toc)
+         target_include_directories(openmw PRIVATE "${OPENMW_PS3_OVERLAY_ROOT}")
++        if(NOT OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY
++            OR NOT EXISTS "${OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY}"
++            OR IS_DIRECTORY "${OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY}")
++            message(FATAL_ERROR
++                "OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY must identify the WP-510 zlib archive")
++        endif()
++        set_target_properties(ZLIB::ZLIB PROPERTIES
++            IMPORTED_LOCATION "${OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY}"
++            IMPORTED_LOCATION_RELEASE "${OPENMW_PS3_ZLIB_MINIMAL_TOC_LIBRARY}")
+         if(NOT DEFINED ENV{PS3DEV} OR NOT EXISTS "$ENV{PS3DEV}/ppu/lib")
+             message(FATAL_ERROR "PS3DEV must identify a PSL1GHT SDK with ppu/lib")
+         endif()

@@ -1,0 +1,37 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -68,6 +68,11 @@
+ 
+ #include "mwgui/windowmanagerimp.hpp"
+ 
++#if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++#include "mwmechanics/creaturestats.hpp"
++#include "mwmechanics/stat.hpp"
++#endif
++
+ #include "mwlua/luamanagerimp.hpp"
+ #include "mwlua/worker.hpp"
+ 
+@@ -346,6 +351,21 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+                 static_cast<void>(
+                     OpenMWPS3::Tes3mp::publishLocalPlayerLoaded(baseInfo));
+             }
++            const MWMechanics::CreatureStats& creatureStats
++                = player.getClass().getCreatureStats(player);
++            OpenMWPS3::Tes3mp::PlayerStatsDynamic statsDynamic;
++            for (unsigned index = 0; index < statsDynamic.stats.size(); ++index)
++            {
++                const MWMechanics::DynamicStat<float>& dynamicStat
++                    = creatureStats.getDynamic(index);
++                statsDynamic.stats[index].base = dynamicStat.getBase();
++                statsDynamic.stats[index].modifier
++                    = dynamicStat.getModified(false);
++                statsDynamic.stats[index].current = dynamicStat.getCurrent();
++            }
++            static_cast<void>(
++                OpenMWPS3::Tes3mp::publishLocalPlayerStatsDynamic(
++                    statsDynamic));
+             const ESM::Position position
+                 = player.getRefData().getPosition();
+             OpenMWPS3::Tes3mp::PlayerTransform transform;

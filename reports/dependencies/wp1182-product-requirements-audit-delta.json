@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1182",
+  "checkpoint": "authentic chargen movement, ordinary post-chargen inventory interaction, and isolated final native framebuffer pass in RPCS3",
+  "supersedes_audit": "reports/dependencies/wp1181-product-requirements-audit-delta.json",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "the accepted authentic New Game and chargen route remains in the ordinary engine world after measurable movement and an inventory open-close cycle",
+      "an isolated renderer trigger captures a final 1280x720 native framebuffer only after world mode and controls are restored"
+    ],
+    "REQ-GAMEPAD": [
+      "ordinary controller B press-release events open and close inventory after chargen",
+      "the route uses no direct GUI callback, position write, teleport, or console"
+    ],
+    "REQ-MODERN-GAMEPAD-UI": [
+      "inventory mode is observed open before close input and ordinary world mode is observed after close",
+      "the final frame is independently verified and the legacy WP961 door readback remains inactive"
+    ]
+  },
+  "open_gates": {
+    "post_chargen_visible_frame_combined_with_input": false,
+    "stable_post_chargen_ui_interaction": false,
+    "save_reload": true,
+    "sustained_single_player_gameplay": true,
+    "broad_world_complete": true,
+    "physical_single_player_visible_world": true,
+    "physical_input_stability": true,
+    "single_player_performance_targets": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1183",
+    "name": "ordinary save and reload",
+    "acceptance": [
+      "reuse the accepted WP1182 authentic New Game, chargen, movement, and post-chargen UI route",
+      "create a save and reload it through ordinary controller-visible engine UI",
+      "prove the reloaded player returns to the expected cell and accepts controller input",
+      "observe zero native UI rejection, fatal, bad allocation, direct position write, teleport, or console lines",
+      "make no physical PS3 or broad product-completion claim from RPCS3"
+    ],
+    "hardware_test_policy": "RPCS3 first; no hardware package or request yet"
+  }
+}

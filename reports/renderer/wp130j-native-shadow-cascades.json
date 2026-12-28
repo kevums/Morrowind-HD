@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130J",
+  "status": "rpcs3_shadow_producer_complete_live_handoff_open",
+  "implementation": {
+    "native_targets": 3,
+    "target_width": 256,
+    "target_height": 256,
+    "target_format": "X8R8G8B8 color-encoded normalized depth",
+    "target_storage_distinct": true,
+    "frame_texture_registration": true,
+    "reduction": "MIN blending over a white 1.0 clear",
+    "hardware_depth_for_caster_pass": false,
+    "caster_program": "shadow_alpha",
+    "fixed_alpha_cutoff": 0.5,
+    "dynamic_alpha_ref_supported": false,
+    "unsupported_alpha_ref_fails_closed": true,
+    "untextured_caster_fallback_supported": false,
+    "rejected_coverage_encoding": 1.0
+  },
+  "synthetic_caster_probe": {
+    "passed": true,
+    "cascade_passes": 3,
+    "caster_draws": 3,
+    "draws_rejected": 0,
+    "frame_texture_registrations": 3,
+    "map_offsets": ["0x0edb0480", "0x0ed30380", "0x0ecb0280"],
+    "transparent_samples": ["0xffffffff", "0xffffffff", "0xffffffff"],
+    "opaque_samples": ["0xff333333", "0xff808080", "0xffcccccc"],
+    "map_fnv1a64": [
+      "0xb0dd7687cf7ccf03",
+      "0x09a7d1ab279b2e83",
+      "0x0c0a183da10a512b"
+    ],
+    "alpha_cutout_passed": true,
+    "distinct_encoded_depth_passed": true
+  },
+  "shader_pack": {
+    "passed": true,
+    "programs": 6,
+    "artifacts": 10,
+    "embedded_bytes": 17136,
+    "vertex_ucode_bytes": 2368,
+    "fragment_ucode_bytes": 8320,
+    "vertex_constants": 96,
+    "fragment_constants": 31,
+    "vertex_attributes": 13,
+    "fragment_samplers": 24,
+    "fnv1a64": "0x0b37b16377d26ed8",
+    "manifest_bytes": 51094,
+    "manifest_sha256": "a8a8ff8835564f29d80c808094bd8bd6a44afc7f5bc318da816adba87bcdd1fa"
+  },
+  "runtime": {
+    "emulator": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha",
+    "firmware": "4.93",
+    "producer_only_build": true,
+    "live_world_fixture_embedded": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory": "reports/runtime/wp130j-rpcs3-v035-shadow-cascades",
+    "result_sha256": "9ec149bf349252d0ee0d91916982a42a1daa2b0d4e2b6a1df3bd41ce305c9f9a",
+    "tty_sha256": "b114147983f3032e0c2f450644f70d04dedf772796a29d04a76488a0cc22b268",
+    "rpcs3_log_sha256": "5e8fee358aad437e7d456d13964d30e260321352c8cfb3bbe238ca83326b76b1"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.35-shadow-cascades",
+    "raw_elf_bytes": 1990480,
+    "raw_elf_sha256": "d2faf71544bfb3b4ae627d9b4e8dc1cefd5b64fc73a31d9fd92d3a62c1e3749f",
+    "sprxlinked_elf_sha256": "7a121161ed76adec85e62354999ab3bd9e4f6641972606f605db9918704ddefa",
+    "eboot_sha256": "f2fbc346cb6d7c9f6aa2346977658290c4f26bed9eab5e58371ebbdbdd4accb7",
+    "raw_package_sha256": "e3a0bdf41093a76bd9c6667ae36eabae87ad775d6c02dbe6c8175183454ea375",
+    "package_sha256": "47d3bc5934eab5bf151dc152dba33d39b8fc9bdc9d0172158557e00216b2a4a7",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"]
+  },
+  "independent_live_world_baseline": {
+    "work_package": "WP-130I",
+    "rolling_update": "wp130-v0.33-live-world",
+    "named_scene": "Seyda Neen Census and Excise Office",
+    "native_draws": 280,
+    "image_hash": "0x65f9af7a320f7b6c",
+    "historical_single_execution_valid": true,
+    "stable_runtime_baseline": false,
+    "superseded_by": "WP-130K / ADR 0020"
+  },
+  "verification": {
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "python_renderer_tests": "31/31",
+    "ps3_warnings_as_errors": true,
+    "offline_shader_lock_verified": true,
+    "rpcs3_probe_failures": 0
+  },
+  "evidence_boundary": {
+    "distinct_native_shadow_targets": true,
+    "alpha_cutout_caster_submission": true,
+    "distinct_synthetic_cascade_contents": true,
+    "live_outdoor_caster_traversal": false,
+    "live_producer_to_world_handoff_certified": false,
+    "distinct_outdoor_cascades": false,
+    "untextured_outdoor_casters": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  },
+  "open_issue": {
+    "summary": "The legacy live Census replay becomes black when executed after the synthetic shadow producer in the same probe process.",
+    "repeatable": true,
+    "workarounds_rejected": [
+      "blend and microcode resets",
+      "neutral shadow clears and disabled-shadow matrices",
+      "FIFO idle and finish barriers",
+      "backend reinitialization",
+      "warm-up draws and readback barriers",
+      "duplicate fragment microcode storage"
+    ],
+    "certification_policy": "Do not merge the independent v0.33 live replay and v0.35 producer results into a same-process handoff claim."
+  }
+}

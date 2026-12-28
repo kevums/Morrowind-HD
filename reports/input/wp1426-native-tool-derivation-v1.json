@@ -1,0 +1,225 @@
+{
+  "work_package": "WP-1426",
+  "derivations": [
+    {
+      "source": "tools/compile_player_placement_trace_wp1425.py",
+      "source_sha256": "ddd86c7874e74cb8a167fbaa44a776a7e1fae542e87998c4e24e79300c6d2fef",
+      "target": "tools/compile_ground_query_trace_wp1426.py",
+      "target_sha256": "9862ae0f51e4e0b8061008e4f328d1eed186a4cda13c96199e98ef2dca6c526b",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 6
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 2
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        },
+        {
+          "old": "from compile_native_world_unit_wp1317 import compiled_dependencies",
+          "new": "from compile_native_world_unit_wp1317 import compiled_dependencies\nfrom relink_scene_heap_census_wp1313 import rule",
+          "count": 1
+        },
+        {
+          "old": "        assert digest((controls | applied)[row['destination']]) == row['control_sha256']",
+          "new": "        assert digest((controls | applied).get(row['destination'], row['original'])) == row['control_sha256']",
+          "count": 1
+        },
+        {
+          "old": "    lookup = {(u['build'], u['target']): u for u in units}",
+          "new": "    recorded = recorded_dependencies(ENGINE)\n    for row in manifest['files']:\n        if any(u['target']==row['target'] for u in units): continue\n        target=row['target']; obj=ENGINE/target; data=recorded[target]\n        assert data['valid']\n        units.append(dict(build=str(ENGINE),target=target,archive=str(ENGINE/'apps/openmw/libopenmw-lib.a'),\n            original_object=str(obj),original_sha256=digest(obj),candidate_object=str(obj),candidate_sha256=digest(obj),\n            compile_command=rule(ENGINE,target),dependency_paths=sorted(data['paths'])))\n    lookup = {(u['build'], u['target']): u for u in units}",
+          "count": 1
+        },
+        {
+          "old": "    assert len(selected) == 1 and len(units) == 52\n    assert next(iter(selected))[1] == 'apps/openmw/CMakeFiles/openmw-lib.dir/mwworld/worldimp.cpp.obj'",
+          "new": "    assert len(selected) == 3 and len(units) == 54\n    assert {key[1] for key in selected} == {row['target'] for row in manifest['files']}",
+          "count": 1
+        },
+        {
+          "old": "    originals = {p: digest(p) for p in saved_root}",
+          "new": "    originals = {p: digest(p) for p in saved_root}\n    for row in manifest['files']:\n        for p in (row['destination'],str(ENGINE/row['target'])): originals[p]=digest(p)",
+          "count": 1
+        },
+        {
+          "old": "saved_engine = {p: Path(p).read_bytes() for p in applied}",
+          "new": "saved_engine = {p: Path(p).read_bytes() for p in set(applied) | set(candidates)}",
+          "count": 1
+        },
+        {
+          "old": "                        assert deps == expected, (sorted(deps-expected), sorted(expected-deps))",
+          "new": "                        if role == 'control': assert deps == expected, (sorted(deps-expected), sorted(expected-deps))\n                        else:\n                            assert expected <= deps, sorted(expected-deps)\n                            assert any(p.endswith('/StartupScriptTrace.hpp') for p in deps)\n                            assert all(Path(p).suffix in {'.h','.hpp','.tcc',''} for p in deps-expected)",
+          "count": 1
+        },
+        {
+          "old": "                            for p, h in hashes.items(): assert h == (digest(candidates[p]) if p in candidates else before[p]), p",
+          "new": "                            for p, h in hashes.items():\n                                if p in before: assert h == (digest(candidates[p]) if p in candidates else before[p]), p\n                                else: watch(controls.get(p,applied.get(p,p)),h)",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=1 retained=51",
+          "new": "rebuilt=3 retained=51",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/build_player_placement_trace_wp1425.py",
+      "source_sha256": "27ac1d654ec7d3dcacf85f93eac5948a5c1d63770a51ed54e24268b4e28219b0",
+      "target": "tools/build_ground_query_trace_wp1426.py",
+      "target_sha256": "116ed1cafa33bf49faeac75195484a37378bcd67bc010da698a3ce96c23c553c",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 9
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 4
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        },
+        {
+          "old": "len(targets) == 1 and len(current) == 52 and current.keys() == previous.keys()",
+          "new": "len(targets) == 3 and len(current) == 54 and current.keys() == previous.keys() | targets",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=1, retained_game_objects=51",
+          "new": "rebuilt_game_objects=3, retained_game_objects=51",
+          "count": 1
+        },
+        {
+          "old": "archives_exact=4 units=52",
+          "new": "archives_exact=4 parent_units=52 candidate_units=54",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=1 retained=51",
+          "new": "rebuilt=3 retained=51",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_player_placement_native_wp1425.py",
+      "source_sha256": "280504d2643d1f61ee31ea13cb72f127251a01d632e0220852836f7579e7e919",
+      "target": "tools/prepare_ground_query_native_wp1426.py",
+      "target_sha256": "c845c8f80cc5dbbc05ac173a8ef7a6a3b916a565e31aa833dd337010a91d8650",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 12
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 2
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 2
+        },
+        {
+          "old": "== (1, 51)",
+          "new": "== (3, 51)",
+          "count": 1
+        },
+        {
+          "old": "len(native['units']) == 52",
+          "new": "len(native['units']) == 54",
+          "count": 1
+        },
+        {
+          "old": "    target, = compiled['objects']\n    assert all(row == old[name] for name, row in current.items() if name != target)",
+          "new": "    targets = set(compiled['objects'])\n    assert len(targets)==3 and current.keys()==old.keys()|targets\n    assert all(row == old[name] for name, row in current.items() if name not in targets)",
+          "count": 1
+        },
+        {
+          "old": "assert after['ordered_members_verified'] and after['replaced_members'] == before['replaced_members']",
+          "new": "assert after['ordered_members_verified'] and set(after['replaced_members']) == set(before['replaced_members']) | {Path(t).name for t in targets if current[t]['archive']==after['original']}",
+          "count": 1
+        },
+        {
+          "old": "else: assert after['changed_members'] == ['worldimp.cpp.obj']",
+          "new": "else: assert sorted(after['changed_members']) == sorted(Path(t).name for t in targets if current[t]['archive']==after['original'])",
+          "count": 1
+        },
+        {
+          "old": "BASE.parent/'openmw-wp1422-v2-raw.elf'",
+          "new": "BASE.parent/'openmw-wp1425-v1-raw.elf'",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=1, retained_game_objects=51",
+          "new": "rebuilt_game_objects=3, retained_game_objects=51",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=1 retained=51",
+          "new": "rebuilt=3 retained=51",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-player-placement-wp1425.sh",
+      "source_sha256": "20d612ee0a434ead71052646b76d90708d6cefb76a9b1bdd34c6330974c00ec1",
+      "target": "scripts/link-ground-query-wp1426.sh",
+      "target_sha256": "c85b5b1ebb2fc2f2cd51a02d1f67d0242863fe1040c5fa7f5e29c07ad9e3f450",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 5
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 3
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/finish-player-placement-native-wp1425.sh",
+      "source_sha256": "e8db3f7bc64f0b306fe1495ff237d8438db4dac0c9ef9d50ab840f906207ad70",
+      "target": "scripts/finish-ground-query-native-wp1426.sh",
+      "target_sha256": "6f00406f128e918caa6e5ad3c55c302f2c9ba7ce7477ddd410646aa37d6ea133",
+      "changes": [
+        {
+          "old": "1425",
+          "new": "1426",
+          "count": 3
+        },
+        {
+          "old": "player-placement",
+          "new": "ground-query",
+          "count": 1
+        },
+        {
+          "old": "player_placement",
+          "new": "ground_query",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

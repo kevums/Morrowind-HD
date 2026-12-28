@@ -1,0 +1,58 @@
+{
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_main_scene_clear_wp1379.py",
+  "source_sha256": "d003191e7b6b63b77ef9c4f56e5db9e18a0045df12f3c6f38f46e614a80a46bb",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_controller_release_wp1383.py",
+  "output_sha256": "cde1db92ce88dc4b89e3caf9d6c30cf27f36bf73091c3f677aff0280a9001110",
+  "edits": [
+    {
+      "old": "Link the per-eye clear candidate while preserving the remaining v2.45 image.",
+      "new": "Link the controller-release correction while retaining the shipped v2.46 image.",
+      "count": 1
+    },
+    {
+      "old": "from control_main_scene_clear_wp1379 import BASE, BASE_SHA, ROOT, SOURCE, digest",
+      "new": "from prepare_controller_release_wp1383 import BASE, BASE_SHA, ROOT, SOURCE, digest",
+      "count": 1
+    },
+    {
+      "old": "compiled['work_package'] == 'WP-1379'",
+      "new": "compiled['work_package'] == 'WP-1383'",
+      "count": 1
+    },
+    {
+      "old": "len(targets) == 3 and len(current) == 42 and len(previous) == 41",
+      "new": "len(targets) == 1 and len(current) == 43 and len(previous) == 42",
+      "count": 1
+    },
+    {
+      "old": "{'stereomanager.cpp.obj'}",
+      "new": "{'controllermanager.cpp.obj'}",
+      "count": 1
+    },
+    {
+      "old": "assert {Path(t).name for t in targets} == {\n        'GameShellBootstrap.cpp.obj', 'LegacyGlRsxCommandSink.cpp.obj', 'stereomanager.cpp.obj'}",
+      "new": "assert {Path(t).name for t in targets} == {'controllermanager.cpp.obj'}",
+      "count": 1
+    },
+    {
+      "old": "    for row in manifest['files']:\n        source = watch(row['candidate'], row['candidate_sha256'])\n        is_engine = row['relative'].startswith('components/')\n        destination = str((SOURCE if is_engine else ROOT)/row['relative'])\n        report['engine_applied_copies' if is_engine else 'retained_root_controls'][destination] = dict(\n            path=str(source), sha256=digest(source))\n    for row in manifest['helpers'].values():\n        source = watch(row['path'], row['sha256'])\n        report['retained_root_controls'][str(source)] = dict(path=str(source), sha256=digest(source))\n",
+      "new": "    source = watch(manifest['candidate'], manifest['candidate_sha256'])\n    destination = str(SOURCE / manifest['relative'])\n    assert manifest['relative'] == 'apps/openmw/mwinput/controllermanager.cpp'\n    report['engine_applied_copies'][destination] = dict(path=str(source), sha256=digest(source))\n",
+      "count": 1
+    },
+    {
+      "old": "openmw-wp1379-v1-raw.elf",
+      "new": "openmw-wp1383-v1-raw.elf",
+      "count": 1
+    },
+    {
+      "old": "WP1379_LINK_BEGIN rebuilt=3 retained=39 archive_controls_exact=3",
+      "new": "WP1383_LINK_BEGIN rebuilt=1 retained=42 archive_controls_exact=3",
+      "count": 1
+    },
+    {
+      "old": "WP1379_LINK_PASS",
+      "new": "WP1383_LINK_PASS",
+      "count": 1
+    }
+  ]
+}

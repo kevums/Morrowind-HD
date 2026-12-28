@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "work_packages": [
+    "WP-875",
+    "WP-876",
+    "WP-877",
+    "WP-878"
+  ],
+  "status": "third_person_transition_reproduced_but_not_certified",
+  "date": "2026-08-22",
+  "source_checkpoint": {
+    "commit": "a59b7f00251a155e6b03189a31744be43dab7f23",
+    "finding": "full-GOTY first-person native world and exploration music passed twice in RPCS3; deliberate third-person remained untested"
+  },
+  "scope": {
+    "content": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "cell": "Unknown Shipwreck, Cabin",
+    "sound_enabled": true,
+    "openal_source_budget": 16,
+    "openal_initial_voice_budget": 8,
+    "music_stream_queue_bytes": 66144,
+    "transition_trigger": "stage-only Lua camera.setMode(MODE.ThirdPerson) after five unpaused gameplay seconds",
+    "manual_pov_native_handoff_equivalent": true,
+    "hardware_test_requested": false
+  },
+  "strict_gate": {
+    "runner": "scripts/run-owned-goty-third-person-rpcs3-wp875.ps1",
+    "bytes": 5823,
+    "sha256": "82904ddb7f0213b837f176431b15413a2f19f50a712ab8cfde0acd4b7acf847a",
+    "requirements": [
+      "owner GOTY WP-805 gate passes",
+      "automation trigger is observed",
+      "third-person begin and player NPC old=1/new=0 markers are observed",
+      "old-parts-release, NPC rebuild-complete, camera animation-ready, tracking-node-ready, and complete markers occur in that order after the automated switch",
+      "no camera, rendering, world, frame, or std::bad_alloc marker is present"
+    ],
+    "correction": "the generic native-world gate can remain green after OpenMW catches std::bad_alloc and continues; WP-875 makes that caught exception terminal",
+    "bad_alloc_count_source": "TTY.log only, avoiding duplicate guest lines mirrored in RPCS3.log"
+  },
+  "candidate_runs": [
+    {
+      "candidate": "WP-870 v1.54 bounded native audio baseline",
+      "eboot_sha256": "33144f944bafac960c6b9c2b8ab5293085725960b60d579931ac960ec2e0f0d5",
+      "decoder": "Recompiler (LLVM)",
+      "path": "reports/runtime/wp875-third-person/full-goty-v154-automated-third-person-01",
+      "result_bytes": 5077,
+      "result_sha256": "e62759fe4e481ed1cec5dbcc928a9bf75b014c41a534367b61e5e1994a9de2da",
+      "tty_bytes": 26923,
+      "tty_sha256": "996108ccc1c4e86d466c5a283016f1edbda65555c752bc94a14350eb0c2cae91",
+      "elapsed_seconds": 119.013,
+      "base_native_world_gate_passed": true,
+      "third_person_gate_passed": false,
+      "failure": "one caught std::bad_alloc after the triggered view change; five guest failure lines"
+    },
+    {
+      "candidate": "WP-876 v1.55 single cleaned-base-skeleton cache plus transition telemetry",
+      "debug_elf_bytes": 984635344,
+      "debug_elf_sha256": "ad5919f3ce702fadc8361c303b6d573af6ba01004b3bf988cdfcba1532e76e82",
+      "eboot_bytes": 18585776,
+      "eboot_sha256": "e8c3dbf5b47289262fb024941fa2f218feb8181534f152b047dc5095d8d4d547",
+      "package_bytes": 21006864,
+      "package_sha256": "9beb7f2b56570cfbebdc8d55b4e3975410bb0753fbd9738643e8eab2708e3ae1",
+      "decoder": "Recompiler (LLVM)",
+      "path": "reports/runtime/wp876-single-skeleton/full-goty-v155-third-person-02",
+      "result_bytes": 5541,
+      "result_sha256": "90e06cc94dce66537ef59ab59a48f4816627551183eec4e2cda382bcb2d3401a",
+      "tty_bytes": 28656,
+      "tty_sha256": "004e518735ee784d975a2800214d16a47fef766b00ea83a39f745f12577432da",
+      "elapsed_seconds": 215.138,
+      "available_before_third_person_bytes": 1024000,
+      "base_native_world_gate_passed": true,
+      "third_person_gate_passed": false,
+      "last_npc_stage": "old_parts_releasing"
+    },
+    {
+      "candidate": "WP-877 v1.56 early obsolete-view root release",
+      "debug_elf_bytes": 984640304,
+      "debug_elf_sha256": "bf7d8eb74c2987b88fbeef44d9f208f028bcb9a02674b68d5febc3334f805984",
+      "eboot_bytes": 18585296,
+      "eboot_sha256": "8cfa947cce806c5019b725143c12cb9790fecaa651bc3bd027017439402ee80d",
+      "package_bytes": 21006416,
+      "package_sha256": "391dfb0b921659f19ece5f0978686487601353f329b8d8a7ac04e0c2ef90b199",
+      "decoder": "Interpreter (static)",
+      "path": "reports/runtime/wp877-early-root-release/full-goty-v156-third-person-interpreter-02",
+      "result_bytes": 5547,
+      "result_sha256": "ca10bb47947af988919d261e7397858793207a5da400836477463ed246703ec4",
+      "tty_bytes": 28926,
+      "tty_sha256": "f3fcd593215589d03c02d3ba996ccd9878e318c1390d2f8024d763ce6cb4ac93",
+      "elapsed_seconds": 328.148,
+      "available_before_third_person_bytes": 958464,
+      "base_native_world_gate_passed": true,
+      "third_person_gate_passed": false,
+      "old_root_release_observed": true,
+      "last_npc_stage": "old_parts_releasing"
+    },
+    {
+      "candidate": "WP-877 stage-only music stop experiment",
+      "eboot_sha256": "8cfa947cce806c5019b725143c12cb9790fecaa651bc3bd027017439402ee80d",
+      "decoder": "Interpreter (static)",
+      "path": "reports/runtime/wp877-early-root-release/full-goty-v156-third-person-music-suspend-interpreter-01",
+      "result_bytes": 5547,
+      "result_sha256": "ccdb8558f599c7345b1db3dffe3820302db28c35eee903f29bc6778ef5850613",
+      "tty_bytes": 35394,
+      "tty_sha256": "89f73e05d85c62e32fc446aba5af5dc08112025b31d9ad29ec2e13d678101866",
+      "elapsed_seconds": 329.032,
+      "result": "rejected: stopMusic caused immediate playlist reopen churn and did not remove the allocation failure"
+    },
+    {
+      "candidate": "WP-878 v1.57 early root release plus complete resource-cache eviction",
+      "debug_elf_bytes": 984634360,
+      "debug_elf_sha256": "67da3e3f5ca86833ad24379dbddab2084590d062e6063d5f80edbccbc0ad5974",
+      "eboot_bytes": 18584128,
+      "eboot_sha256": "e6b4adcf0c755503311d631cdd256fe65f3f9ecdaf39e847a09fb5df2aa2e133",
+      "package_bytes": 21005264,
+      "package_sha256": "c8153e44be16c18f1812fe45f99c6e3aa57b1ec022feb95dce236f2f70fa5060",
+      "package_payload_manifest_bytes": 44243,
+      "package_payload_manifest_sha256": "02394d0d4c45140ecd275a91672b8f334d0dcdba402fb8a53b33663d096a0d5e",
+      "decoder": "Interpreter (static)",
+      "path": "reports/runtime/wp878-resource-cache-eviction/full-goty-v157-third-person-interpreter-01",
+      "result_bytes": 5547,
+      "result_sha256": "6ef4d3e09218d1cd98bfcb1b2d97e35b9350e87999c7190844f983e465593749",
+      "tty_bytes": 29001,
+      "tty_sha256": "943ac342715ee6c4b16b37e1548ec8b3053bf2dab63f1cc934376774a309418b",
+      "elapsed_seconds": 328.479,
+      "available_before_third_person_bytes": 1024000,
+      "base_native_world_gate_passed": true,
+      "third_person_gate_passed": false,
+      "old_root_release_observed": true,
+      "resource_cache_clear_observed": true,
+      "last_npc_stage": "old_parts_releasing"
+    }
+  ],
+  "implementation_overlays": [
+    {
+      "path": "overlays/openmw-0.51.0/wp876-ps3-single-base-skeleton-cache.patch",
+      "bytes": 5788,
+      "sha256": "dd2bd61624adc393da20073ff16414e4f82d54f9901bb909d88514215447e410"
+    },
+    {
+      "path": "overlays/openmw-0.51.0/wp877-ps3-early-view-root-release.patch",
+      "bytes": 3350,
+      "sha256": "748f6d640acaebc1121027a39e2fa20d827f1e237d2106238222ef57c434ef0d"
+    },
+    {
+      "path": "overlays/openmw-0.51.0/wp878-ps3-view-change-resource-cache-eviction.patch",
+      "bytes": 980,
+      "sha256": "15f809eb79161196b0cc8a9fb8ac571a54c6e63445048da39535378f798f3c9f"
+    }
+  ],
+  "current_diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp875-owned-goty-third-person-rpcs3",
+    "eboot_sha256": "e6b4adcf0c755503311d631cdd256fe65f3f9ecdaf39e847a09fb5df2aa2e133",
+    "payload_manifest_bytes": 45829,
+    "payload_manifest_sha256": "d2fc94628456af16074b4ce9df548651f5142ca9fd48c393e275b562280e1455",
+    "stage_verification_bytes": 4895,
+    "stage_verification_sha256": "3b52d247b4c5d7d9cff119f1de6e83e0cdd3fdf4e6628fb051ad52840fcf79ca",
+    "owner_content_linked_not_copied": true,
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "findings": {
+    "stable_first_person_color_frame_sha256": "6bb1ddc66989d3734423ac45bf58fd4e7f0e76de0011d482d7f07dc62ff6f2c5",
+    "third_person_mode_is_set": true,
+    "inner_no_op_third_person_view_change_completes": true,
+    "outer_player_animation_rebuild_completes": false,
+    "repeatable_failure_boundary": "after old root/parts release and optional resource-cache clear, before NpcAnimation::rebuild returns",
+    "audio_stream_queue_is_not_primary_peak": true,
+    "freeing_cached_objects_alone_is_insufficient": true,
+    "next_instrumentation_target": "NpcAnimation::rebuild and updateNpcBase substages: clearAnimSources, removeIndividualPart, resource-path strings, setObjectRoot, updateParts, addAnimSource, and forceStateUpdate"
+  },
+  "verification": {
+    "cross_builds_linked": 3,
+    "rpcs3_runtime_candidates_reaching_native_world": 5,
+    "rpcs3_third_person_gate_passes": 0,
+    "targeted_tests_expected": 43,
+    "targeted_tests_passed": 43,
+    "targeted_tests_failed": 0,
+    "powershell_parser_check_passed": true,
+    "json_parse_check_passed": true,
+    "git_diff_check_passed": true,
+    "wp876_and_wp877_overlay_checks_passed_before_successor_application": true,
+    "wp878_reverse_check_matches_built_source": true
+  },
+  "remaining_boundary": {
+    "third_person": "not certified; deliberate first-to-third-person still raises std::bad_alloc inside the outer player animation rebuild",
+    "first_person": "remains certified only at the WP-870 v1.54 checkpoint; v1.55-v1.57 are failed engineering candidates, not replacements",
+    "audio": "normal bounded exploration music remains certified at v1.54; the stage-only stopMusic churn experiment is rejected",
+    "hardware": "no physical PS3 test is requested because RPCS3 already reproduces the guest allocation boundary"
+  }
+}

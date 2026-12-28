@@ -1,0 +1,547 @@
+{
+  "work_package": "WP-1415",
+  "controls_reproduce_two_gaps": true,
+  "candidate_host_passed": true,
+  "full_host_intro_video_frames": 1678,
+  "full_host_intro_audio_verified": true,
+  "prior_media_results_identical": true,
+  "results": {
+    "control": {
+      "exit_code": 1,
+      "registry": {
+        "rdft": "0",
+        "version": "1"
+      },
+      "media": {
+        "intro": {
+          "name": "intro",
+          "passed": "0",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "0",
+          "audio_samples": "0",
+          "nonzero": "0",
+          "abs_sum": "0",
+          "errors": "2",
+          "bytes": "32768",
+          "eof": "0",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "cbf29ce484222325"
+        },
+        "dct": {
+          "name": "dct",
+          "passed": "1",
+          "frames": "30",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "128",
+          "audio_samples": "491520",
+          "nonzero": "491372",
+          "abs_sum": "2905978865",
+          "errors": "0",
+          "bytes": "2197188",
+          "eof": "0",
+          "video_hash": "039eb85b12c4f215",
+          "audio_hash": "2b8b3e75767665f5"
+        },
+        "mp3": {
+          "name": "mp3",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "82",
+          "audio_samples": "94464",
+          "nonzero": "93629",
+          "abs_sum": "235015222",
+          "errors": "0",
+          "bytes": "17137",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "d46a2d885366594c"
+        },
+        "wav": {
+          "name": "wav",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "8",
+          "audio_samples": "15872",
+          "nonzero": "15592",
+          "abs_sum": "91633870",
+          "errors": "0",
+          "bytes": "31844",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "1217ac29bcbf2452"
+        }
+      },
+      "transforms": [
+        {
+          "type": "0",
+          "inverse": "0",
+          "length": "2048",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "0",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "1",
+          "status": "-22",
+          "valid": "0"
+        },
+        {
+          "type": "6",
+          "inverse": "0",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "8192",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "7",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "8",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        }
+      ]
+    },
+    "guard-control": {
+      "exit_code": 1,
+      "registry": {
+        "rdft": "1",
+        "version": "1"
+      },
+      "media": {
+        "intro": {
+          "name": "intro",
+          "passed": "0",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "0",
+          "audio_samples": "0",
+          "nonzero": "0",
+          "abs_sum": "0",
+          "errors": "2",
+          "bytes": "2326528",
+          "eof": "0",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "cbf29ce484222325"
+        },
+        "dct": {
+          "name": "dct",
+          "passed": "1",
+          "frames": "30",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "128",
+          "audio_samples": "491520",
+          "nonzero": "491372",
+          "abs_sum": "2905978865",
+          "errors": "0",
+          "bytes": "2197188",
+          "eof": "0",
+          "video_hash": "039eb85b12c4f215",
+          "audio_hash": "2b8b3e75767665f5"
+        },
+        "mp3": {
+          "name": "mp3",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "82",
+          "audio_samples": "94464",
+          "nonzero": "93629",
+          "abs_sum": "235015222",
+          "errors": "0",
+          "bytes": "17137",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "d46a2d885366594c"
+        },
+        "wav": {
+          "name": "wav",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "8",
+          "audio_samples": "15872",
+          "nonzero": "15592",
+          "abs_sum": "91633870",
+          "errors": "0",
+          "bytes": "31844",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "1217ac29bcbf2452"
+        }
+      },
+      "transforms": [
+        {
+          "type": "0",
+          "inverse": "0",
+          "length": "2048",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "0",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "1",
+          "status": "-22",
+          "valid": "0"
+        },
+        {
+          "type": "6",
+          "inverse": "0",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "8192",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "7",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "8",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        }
+      ]
+    },
+    "candidate": {
+      "exit_code": 0,
+      "registry": {
+        "rdft": "1",
+        "version": "1"
+      },
+      "media": {
+        "intro": {
+          "name": "intro",
+          "passed": "1",
+          "frames": "30",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "1321",
+          "audio_samples": "5072640",
+          "nonzero": "5068533",
+          "abs_sum": "7724355161",
+          "errors": "0",
+          "bytes": "25969988",
+          "eof": "1",
+          "video_hash": "e2b55198786c5e55",
+          "audio_hash": "b49b24c0eb1309ff"
+        },
+        "dct": {
+          "name": "dct",
+          "passed": "1",
+          "frames": "30",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "128",
+          "audio_samples": "491520",
+          "nonzero": "491372",
+          "abs_sum": "2905978865",
+          "errors": "0",
+          "bytes": "2197188",
+          "eof": "0",
+          "video_hash": "039eb85b12c4f215",
+          "audio_hash": "2b8b3e75767665f5"
+        },
+        "mp3": {
+          "name": "mp3",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "82",
+          "audio_samples": "94464",
+          "nonzero": "93629",
+          "abs_sum": "235015222",
+          "errors": "0",
+          "bytes": "17137",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "d46a2d885366594c"
+        },
+        "wav": {
+          "name": "wav",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "8",
+          "audio_samples": "15872",
+          "nonzero": "15592",
+          "abs_sum": "91633870",
+          "errors": "0",
+          "bytes": "31844",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "1217ac29bcbf2452"
+        }
+      },
+      "transforms": [
+        {
+          "type": "0",
+          "inverse": "0",
+          "length": "2048",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "0",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "0",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "8192",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "7",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "8",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        }
+      ]
+    },
+    "full-video": {
+      "exit_code": 0,
+      "registry": {
+        "rdft": "1",
+        "version": "1"
+      },
+      "media": {
+        "intro": {
+          "name": "intro",
+          "passed": "1",
+          "frames": "1678",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "1321",
+          "audio_samples": "5072640",
+          "nonzero": "5068533",
+          "abs_sum": "7724355161",
+          "errors": "0",
+          "bytes": "25969988",
+          "eof": "1",
+          "video_hash": "300dc5b8edd109b6",
+          "audio_hash": "b49b24c0eb1309ff"
+        },
+        "dct": {
+          "name": "dct",
+          "passed": "1",
+          "frames": "30",
+          "width": "640",
+          "height": "480",
+          "audio_frames": "128",
+          "audio_samples": "491520",
+          "nonzero": "491372",
+          "abs_sum": "2905978865",
+          "errors": "0",
+          "bytes": "2197188",
+          "eof": "0",
+          "video_hash": "039eb85b12c4f215",
+          "audio_hash": "2b8b3e75767665f5"
+        },
+        "mp3": {
+          "name": "mp3",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "82",
+          "audio_samples": "94464",
+          "nonzero": "93629",
+          "abs_sum": "235015222",
+          "errors": "0",
+          "bytes": "17137",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "d46a2d885366594c"
+        },
+        "wav": {
+          "name": "wav",
+          "passed": "1",
+          "frames": "0",
+          "width": "0",
+          "height": "0",
+          "audio_frames": "8",
+          "audio_samples": "15872",
+          "nonzero": "15592",
+          "abs_sum": "91633870",
+          "errors": "0",
+          "bytes": "31844",
+          "eof": "1",
+          "video_hash": "cbf29ce484222325",
+          "audio_hash": "1217ac29bcbf2452"
+        }
+      },
+      "transforms": [
+        {
+          "type": "0",
+          "inverse": "0",
+          "length": "2048",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "0",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "1",
+          "status": "0",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "0",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "6",
+          "inverse": "1",
+          "length": "8192",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "7",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        },
+        {
+          "type": "8",
+          "inverse": "1",
+          "length": "4096",
+          "expected": "0",
+          "status": "-22",
+          "valid": "1"
+        }
+      ]
+    }
+  },
+  "engine_playback_tested": false,
+  "physical_ps3_tested": false,
+  "checked_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/contract-build.json": "d1a6d621e979a0a8bb75344f52b3dfd8ea594b4bbc846f9647e025e3cf1498d2",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/control": "a3771be93858f1bc8cbaa8c40270b24ef44618fbf2145b65bb44df7634a8604c",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/control.txt": "d584a631d443e11b8291c91150de807ccbadddfdbe2d4775640ac6bbf66d4d15",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/guard-control": "d8defb3a7912f8218282824bb185803ef8c0cdb7a4afb2d17183129366bb0253",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/guard-control.txt": "432b8fb511854db2903db330a6350d380d34acc31e54dc9ee6a18e11c5478ec8",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/host": "efecff95d677d12f4ecd7b12cb94d0737adcb1a5b5cf0712c4d374b270fe073b",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/candidate.txt": "56573a605ce358989d0b905c3178903393b7b34e1bceba3104a110c5d84fb0e3",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1415-intro-media-contract-v2/full-video.txt": "79d71fa6768e1cab1e70d234e9df52978b8a922fef19af2ada3dee777c0e4ddf",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_intro_host_wp1415.py": "e3e86edf6a2d25a16fffd1df2779c19c061e7026b3209129860e460a7da87b31"
+  }
+}

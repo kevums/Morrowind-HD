@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1229-TEXTURE-MISS-FORMAT-PROFILE",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": true,
+  "source_overlay_reverted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "runtime_evidence": "reports/runtime/wp1229-texture-miss-format-profile-rpcs3-0001",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "restored_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "texture_misses": {
+    "count": 42,
+    "distinct_paths": 42,
+    "extension": "dds",
+    "compressed_images": 42,
+    "decoded_bytes": 928800,
+    "decode_us": 31121,
+    "vfs_open_us": 20152,
+    "accounting_passed": true
+  },
+  "compressed_formats": [
+    {
+      "gl_pixel_format": 33777,
+      "format": "DXT1",
+      "images": 37,
+      "decoded_bytes": 535840,
+      "decode_us": 18267,
+      "vfs_open_us": 17448
+    },
+    {
+      "gl_pixel_format": 33778,
+      "format": "DXT3",
+      "images": 5,
+      "decoded_bytes": 392960,
+      "decode_us": 12854,
+      "vfs_open_us": 2704
+    }
+  ],
+  "dominant_texture": {
+    "path_fnv1a64": "7fd34b04579741ff",
+    "identified_path": "textures/tx_longboatsail02.dds",
+    "bsa_entry_bytes": 349632,
+    "decoded_bytes": 349504,
+    "dimensions": [512, 512, 1],
+    "format": "DXT3",
+    "mipmap_levels": 7,
+    "decode_us": 11441,
+    "vfs_open_us": 654
+  },
+  "owned_asset_correlation": {
+    "scope": "read-only TES3 BSA directory metadata; no extraction or owned payload copied",
+    "archive": "Morrowind.bsa",
+    "archive_entries": 11090,
+    "match_count": 1
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "water": true,
+    "stereo_fixed_ui": true,
+    "distant_instances": 108,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "6d4a0a68647364e6b0ecf19ff1684106d3c1852a046ef5635b4b44b22dea375a",
+  "native_linked_sha256": "e0c6d507b592b4bdad9b44415ef2c8ae0f32b171d01bb1e7a6455eef1e92d53c",
+  "eboot_sha256": "dd3652d26ce6f6fad8fd8c4a9f91ff615456097dae59a37dcedcd3a8d07a981b",
+  "payload_manifest_sha256": "51e8b0ca2b9b9e350e01deba1e6bcc5628c43ae6a9b294afe0a6817fa80ceda6",
+  "evidence_sha256": {
+    "tty": "a396b60499b47ce8967563112f5b4457bee1515dbffbfba54917e91e46ab0b45",
+    "result": "c9f00181a47ca069e2418bc258cbed3facc10771a76dcea7bf6d8073d6640f2c"
+  },
+  "passed_correctness": true,
+  "finding": "Every measured miss is an already-compressed DDS, so the decoder is not expanding pixels; it allocates image storage and streams DDS headers plus payload. The dominant 349,632-byte DXT3 sail accounts for 11,441 microseconds. The next candidate is a quality-neutral direct bulk-read path in the constrained BSA stream buffer, replacing repeated 8 KiB underflow/copy cycles for large reads."
+}

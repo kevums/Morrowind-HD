@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1195",
+  "focus": "restore PS3 land rendering while extending terrain beyond the fixed 3x3 gameplay grid",
+  "current_priority": [
+    "terrain and distant-object correctness",
+    "water/land depth ordering",
+    "PS3 memory safety",
+    "scalable quality presets"
+  ],
+  "controller_ui_baseline": {
+    "work_package": "WP-1193",
+    "playstation_face_glyphs": true,
+    "playstation_binding_names": true,
+    "bindings_unchanged": true
+  },
+  "control_profile": {
+    "viewing_distance": 4096,
+    "distant_terrain": false,
+    "object_paging": false,
+    "active_terrain_grid": "3x3",
+    "water_vertices": 1681,
+    "water_indices": 9600,
+    "shared_water_texture_frames": 32
+  },
+  "rejected_stock_quadtree_candidate": {
+    "minimum_chunk_cells": 0.125,
+    "composite_map_threshold_cells": 0.5,
+    "minimum_available_bytes": 4825088,
+    "cell_enomem_recovered": 3,
+    "failure": "std::bad_alloc during delayed exterior activation",
+    "visual_result": "black world",
+    "accepted": false
+  },
+  "accepted_profile": {
+    "minimum_chunk_cells": 1.0,
+    "desktop_minimum_chunk_behavior_unchanged": true,
+    "viewing_distance": 12288,
+    "effective_observed_viewing_distance": 10641.72,
+    "preset_viewing_distances": {
+      "performance": 6144,
+      "balanced": 9216,
+      "quality": 12288
+    },
+    "lod_factor": 0.5,
+    "vertex_lod_mod": -1,
+    "quadtree_root_size_cells": 64.0,
+    "composite_maps_enabled": false,
+    "composite_map_threshold_cells": 256.0,
+    "reason_composite_maps_disabled": "the PS3 composite render-to-texture path is not validated; the proven native terrain-base/blend path restores land",
+    "object_paging": false,
+    "water_culling": true
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1195-ps3-distant-terrain-rpcs3-0005",
+    "eboot_sha256": "a0dc5a703af6a1c94f09af866a452484a83b73f1c3fabe60d4d01f210afffa10",
+    "passed": true,
+    "cell": "exterior 16,4",
+    "minimum_available_bytes": 22650880,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0,
+    "quadtree_view_entries": 11,
+    "quadtree_rendering_children": 11,
+    "terrain_base_resources_submitted": 9,
+    "terrain_blend_resources_submitted": 18,
+    "visual_land_present": true,
+    "visual_water_present": true,
+    "visual_distant_objects_present": true,
+    "visual_water_occludes_land": false,
+    "visual_observation": "broad textured terrain hills render behind the shipwreck with rocks, dock, and water in correct depth order",
+    "performance_claimed": false,
+    "physical_ps3_proof": false
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1195-v2.08-distant-terrain-land-fix-save-safe/openmw-ps3-wp1195-v2.08-distant-terrain-land-fix-save-safe-update.gnpdrm.pkg",
+    "bytes": 26477776,
+    "sha256": "f94c9d4e6a663ffb70296ae9cc32660467e431e88b00abc864dae3f973c433fa",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.08",
+    "files": 397,
+    "directories": 63,
+    "items": 460,
+    "package_inventory_verified": true,
+    "existing_save_files_preserved": true,
+    "save_fixture_included": false,
+    "bethesda_game_data_included": false,
+    "physical_ps3_evidence": false,
+    "hardware_test_requested": true
+  },
+  "next_renderer_work": [
+    "validate the package on physical PS3 at 720p",
+    "measure 720p frame time and memory across multiple exterior cells",
+    "add distant-object paging behind a stricter residency budget",
+    "validate or replace composite terrain generation before re-enabling it"
+  ]
+}

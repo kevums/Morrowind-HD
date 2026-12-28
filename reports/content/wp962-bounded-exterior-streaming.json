@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-962",
+  "status": "ordinary_controller_adjacent_exterior_crossing_passed_in_rpcs3_under_diagnostic_initial_reference_bound_dynamic_and_physical_gates_open",
+  "date": "2026-08-24",
+  "source_checkpoint": "f096228+WP962",
+  "decision": "docs/adr/0141-bound-ps3-exterior-reference-insertion.md",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-CONTENT-GOTY", "REQ-GAMEPAD", "REQ-MAXIMUM-LOAD"],
+  "completion_claimed": false,
+  "target": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "source_exterior": "Azura's Coast Region (16, 4)",
+    "destination_exterior": "Azura's Coast Region (16, 5)",
+    "destination_master_reference_count": 162,
+    "destination_is_adjacent": true
+  },
+  "input_route": {
+    "device": "DualShock3",
+    "door_action": "SDL controller A -> OpenMW A_Activate",
+    "movement_actions": ["A_MoveForwardBackward", "A_MoveLeftRight"],
+    "selected_axis": "left_y",
+    "selected_raw_value": -32768,
+    "selected_boundary": "north",
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false,
+    "diagnostic_automation_release_default": false
+  },
+  "implemented_policies": {
+    "ps3_exterior_active_grid_radius": 0,
+    "ps3_exterior_loading_threshold": 0,
+    "heap_physical_page_bytes": 65536,
+    "heap_growth_region_bytes": 131072,
+    "heap_max_region_objects": 2048,
+    "native_command_buffer_bytes": 524288,
+    "native_context_host_memory_bytes": 1048576,
+    "transition_readback_release_bytes": 1048576,
+    "transition_resource_drains": [
+      "native geometry/texture/program cache",
+      "terrain view cache",
+      "normal-work-queue unref flush and wait",
+      "OpenMW resource-system cache",
+      "exploration music transient suspension",
+      "malloc_trim"
+    ]
+  },
+  "diagnostic_reference_bound": {
+    "release_default": false,
+    "radius_units": 2048,
+    "distance_axes": "x_y",
+    "source_master_reference_count": 114,
+    "source_retained_reference_count": 23,
+    "source_deferred_reference_count": 91,
+    "destination_retained_reference_count": 27,
+    "destination_deferred_reference_count": 135,
+    "dynamic_exterior_reference_residency": false,
+    "interpretation": "Causal initial-load proof only; deferred references do not yet activate as the player approaches."
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp962-exterior-streaming-nativepack-v16",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18647136,
+    "eboot_sha256": "da39f634c116f5777c99e3e8110a660127fa2ed154bb975902c619d625b7c4ff",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "8756c04a02481c068587e05a0c3235a215400b4727cba37795bf281a3e1b3420",
+    "physical_hardware_target": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp962-owned-goty-exterior-streaming-rpcs3-v16",
+    "files": 374,
+    "result_sha256": "d619405a49c660cc86757cfc9dbd4f07177772fba59a9cd23d0adb7f47406189",
+    "payload_manifest_sha256": "4dbbb5066c62f325311b44880dbf391084930bdec38aaa851889f5adc3f0abb1",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "source_overlays": [
+    {
+      "path": "overlays/openmw-0.51.0/wp962-ps3-bounded-exterior-streaming.patch",
+      "bytes": 97050,
+      "sha256": "0d8b1d8f08c2617182434c4302896e32d6f5aa8469b87161695be2ee4337c194"
+    },
+    {
+      "path": "overlays/psl1ght-e965e3d8/wp962-batched-64k-heap-regions.patch",
+      "bytes": 670,
+      "sha256": "558c5d4fd1fa13a975f53a37b4d0003cb2af33f3af54f345bd0cee69002ad45d"
+    }
+  ],
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "accepted_evidence": "reports/runtime/wp962-owned-exterior-streaming-rpcs3-0017",
+    "post_session_grace_seconds": 300,
+    "elapsed_seconds": 366.504,
+    "source_load_count": 1,
+    "source_unload_count": 1,
+    "destination_load_count": 1,
+    "exterior_load_count": 2,
+    "displacement_units": 3561.985438,
+    "mapper_objects_freed": 12,
+    "mapper_object_limit_avoided": true,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc_observed": false,
+    "fatal_lines": 0,
+    "post_stream_presented_frame": 1320,
+    "post_stream_frame_world_draws": 25,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 917934,
+    "readback_world_region_nonblack_pixels": 691198,
+    "readback_image_hash_fnv1a64": "bd8057303167f7e6",
+    "readback_image_sha256": "600e68d3057e8b4adc3cde775db7f8975ff03647d8798ca735ea67148d71b3b8",
+    "independent_readback_verification": true,
+    "result_sha256": "088e36e497278baa667ab8e12cfb60f2a65ca07db5cdbf7fac856fcaa7113bbc",
+    "tty_sha256": "98cf64ea6f09abae58eeb167b6191cf897310ead8999c227e699e9aee204d531",
+    "rpcs3_log_sha256": "86b965d8267bed5d760b4dfe65d83951b3753f59be833e59b31df1d576409f1f",
+    "gate_passed": true
+  },
+  "diagnostic_progression": [
+    {
+      "versions": "v1-v9",
+      "finding": "Rejected while localizing transition memory, cell-window, route, and evidence issues."
+    },
+    {
+      "version": "v10-v13",
+      "finding": "Batched heap regions avoided the prior mapper-object ceiling and the controller route reached (16,5), but eager insertion still exhausted memory."
+    },
+    {
+      "version": "v14",
+      "evidence": "reports/runtime/wp962-owned-exterior-streaming-rpcs3-0015",
+      "finding": "Per-reference telemetry localized exhaustion after 71 completed target render insertions, with distant ashlander tent/parasol assets attempted while only 40,960 bytes remained."
+    },
+    {
+      "version": "v15",
+      "evidence": "reports/runtime/wp962-owned-exterior-streaming-rpcs3-0016",
+      "finding": "The bounded-load behavior crossed and verified a later frame with zero failures, but PSL1GHT printed unsupported %zu telemetry literally, so the formal counter gate rejected it."
+    }
+  ],
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp961-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp962-product-requirements-audit.json",
+    "REQ-CORE-OPENMW": "remains_partial_but_bounded_adjacent_exterior_streaming_now_passes_in_rpcs3",
+    "REQ-CONTENT-GOTY": "remains_partial_but_owner_linked_azuras_coast_16_5_now_loads_and_presents",
+    "REQ-GAMEPAD": "remains_partial_but_normal_left_stick_cross_cell_walking_now_passes_in_rpcs3",
+    "REQ-MAXIMUM-LOAD": "remains_partial_with_allocator_ceiling_and_eager_reference_peak_localized",
+    "next_work": "WP963 dynamic exterior reference residency"
+  },
+  "verification": {
+    "focused_wp962_python_tests_passed": 8,
+    "affected_regression_tests_passed": 28,
+    "broad_content_python_tests_passed": 179,
+    "broad_renderer_python_tests_passed": 871,
+    "source_full_ps3_incremental_build_passed": true,
+    "overlay_reverse_check_passed": true,
+    "overlay_forward_check_passed": true,
+    "powershell_parse_errors": 0,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "historical_geometry_report": "wooden doors maybe; exact package and scene unconfirmed",
+    "physical_v181_v182_v183_single_player_result": "all returned to XMB after Start Game",
+    "physical_v181_v182_v183_tes3mp_result": "not tested after single-player failures",
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp962_hardware_package_created": false,
+    "wp962_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

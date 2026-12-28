@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1066",
+  "status": "passed",
+  "purpose": "prove that user input on OpenMW's native Morrowind New menu item starts the canonical single-player opening without selector automation or a forced start cell",
+  "checkpoint_base": "f74a7b0",
+  "single_player_first": true,
+  "tes3mp_specific_work_parked": true,
+  "image": {
+    "source_stage": "artifacts/diagnostics/wp1065-owned-goty-native-menu-boot-rpcs3-v2",
+    "eboot_sha256": "0095ea472c726d07f5086d26f9aa69e609c9ea279c68c791d2904c15b3154350",
+    "openmw_skip_menu": false,
+    "openmw_automatic_new_game": false,
+    "forced_start_cell_present": false,
+    "tes3mp_session_layer_compiled": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1066-native-menu-new-game-rpcs3-0004",
+    "result_sha256": "a8bc74cba6285a564127f25c470b6d08900b6e543f606364ef5c71c088c25e2d",
+    "tty_sha256": "e900b36537cc3eb165103dfb53695e0ac222a3aafce23ad43ab00706b658fa43",
+    "rpcs3_log_sha256": "e237f424dcf1edc149851a3bc3f0499a0f34d1f4cd89d14046df51bd11550047",
+    "native_world_marker_sha256": "45629480832fefe539e88650e546c2373781d3379788ce77a40b41eb735927cd",
+    "renderer_handoff_sha256": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+    "native_boot_profile_count": 1,
+    "headless_game_shell_count": 1,
+    "legacy_selector_frame_count": 0,
+    "legacy_automation_count": 0,
+    "new_game_start_count": 1,
+    "interior_change_count": 1,
+    "loaded_cells": [
+      "Imperial Prison Ship"
+    ],
+    "forced_unknown_shipwreck_count": 0,
+    "native_world_draw_count": 369,
+    "native_world_geometry_upload_count": 1918,
+    "cell_enomem_retry_count": 4,
+    "cell_enomem_recovered_after_native_world": true,
+    "nonrecoverable_fatal_count": 0,
+    "peaceful_shutdown_observed": true,
+    "gate_passed": true
+  },
+  "visual_observation": {
+    "record": "reports/runtime/wp1066-native-menu-new-game-rpcs3-0004/visual-inspection.json",
+    "native_menu_input_observed": true,
+    "loading_area_observed": true,
+    "imperial_prison_ship_geometry_observed": true,
+    "character_name_prompt_observed": true
+  },
+  "tests": {
+    "focused_host_tests": 16,
+    "focused_host_tests_passed": 16,
+    "powershell_parser_passed": true,
+    "json_validation_passed": true,
+    "git_diff_check_passed": true
+  },
+  "gates": {
+    "native_menu_new_game_to_opening_interior": "closed-in-rpcs3",
+    "character_creation_completion": "open",
+    "native_menu_load_with_save": "open",
+    "single_player_exterior_beyond_bridge": "open-blank",
+    "performance_on_physical_ps3": "open-low",
+    "multiplayer_main_menu_action": "parked-until-single-player",
+    "physical_ps3_native_menu_new_game": "open"
+  },
+  "physical_hardware_target": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "hardware_test_requested": false
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1203-PROFILE-SCALED-WATER-DRIFT",
+  "status": "rpcs3_passed_hardware_package_ready",
+  "focus": "animate_native_ps3_water_with_profile_scaled_absolute_time_uv_drift",
+  "controller_ui": {
+    "presentation": "playstation",
+    "face_glyphs": ["cross", "circle", "square", "triangle"],
+    "dpad_glyphs": "psx",
+    "legacy_xbox_presentation": false,
+    "gameplay_bindings_unchanged": true,
+    "rpcs3_runtime_resolved_all_presets": true
+  },
+  "change": {
+    "surface": "world_water",
+    "time_source": "absolute_time",
+    "u_speed": 0.01171875,
+    "v_speed": 0.0078125,
+    "quality_divisor": 1,
+    "balanced_divisor": 2,
+    "performance_divisor": 4,
+    "texture_matrix_applied_every_traversal": true,
+    "native_world_packet_path": true,
+    "extra_textures": 0,
+    "extra_geometry": 0,
+    "extra_draws": 0,
+    "rtt_targets": 0,
+    "distant_terrain_unchanged": true,
+    "distant_object_budgets_unchanged": true,
+    "desktop_path_unchanged": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1203-profile-scaled-water-drift-nativepack-v2/openmw-wp1203-v2-raw.elf",
+    "raw_elf_sha256": "a4f9fa291178e5692b5a39f2d7fa75c28e988472a593f2e4b30627c17b5519fb",
+    "opd_size_hex": "280a88",
+    "linked_elf_sha256": "1842f692ac9bb15696a1c1b8971ef0a102a58b0591662b41dd4a767e1dc1848a",
+    "eboot": "artifacts/diagnostics/wp1203-profile-scaled-water-drift-nativepack-v2/EBOOT.BIN",
+    "eboot_sha256": "d8016b0c193022b423d688e2530fde033b816ba81cfff3f9f49f552459ee01e3",
+    "eboot_bytes": 18508544,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "parked_wp1183_included": false
+  },
+  "rpcs3": {
+    "all_presets_passed": true,
+    "physical_ps3_evidence": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1203-performance-water-drift-rpcs3-0001",
+        "view_distance": 9459.307,
+        "paged_instances": 0,
+        "water_sample_divisor": 4,
+        "water_samples_per_32_traversals": 8,
+        "water_texture_matrix_applies": 32,
+        "native_u_offset": 0.01024955,
+        "native_v_offset": 0.00683303,
+        "minimum_available_bytes": 24879104
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1203-balanced-water-drift-rpcs3-0001",
+        "view_distance": 14188.96,
+        "paged_instances": 108,
+        "water_sample_divisor": 2,
+        "water_samples_per_32_traversals": 16,
+        "water_texture_matrix_applies": 32,
+        "native_u_offset": 0.00234375,
+        "native_v_offset": 0.0015625,
+        "minimum_available_bytes": 20291584
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1203-quality-water-drift-rpcs3-0001",
+        "view_distance": 18918.613,
+        "paged_instances": 144,
+        "coarse_chunks": 2,
+        "coarse_instances": 4,
+        "water_sample_divisor": 1,
+        "water_samples_per_32_traversals": 32,
+        "water_texture_matrix_applies": 32,
+        "native_u_offset": 0.0046875,
+        "native_v_offset": 0.003125,
+        "minimum_available_bytes": 13213696
+      }
+    },
+    "absolute_time_water_drift_observed_all_presets": true,
+    "native_water_texture_matrix_observed_all_presets": true,
+    "distant_object_counts_preserved_all_presets": true,
+    "ps3_controller_ui_observed_all_presets": true,
+    "visible_water_gate_passed_all_presets": true,
+    "distant_terrain_enabled_all_presets": true,
+    "direct_save_read_observed_all_presets": true,
+    "pregame_record_restored_all_presets": true,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1203-v2.16-profile-scaled-water-drift-save-safe/openmw-ps3-wp1203-v2.16-profile-scaled-water-drift-save-safe-update.gnpdrm.pkg",
+    "sha256": "ac470663d80cf26a1b143a1e574f8a71f4a8b9a1f53c525870d75b8a6b52f61a",
+    "bytes": 26499568,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.16",
+    "files": 405,
+    "directories": 63,
+    "items": 468,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "physical_hardware_result": "pending"
+  }
+}

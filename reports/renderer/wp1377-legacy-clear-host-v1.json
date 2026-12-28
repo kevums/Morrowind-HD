@@ -1,0 +1,121 @@
+{
+  "work_package": "WP-1377",
+  "host_witness_passed": true,
+  "actual_methods_extracted": 8,
+  "case_results": [
+    {
+      "case": "mono_full_rect",
+      "display_height": 720,
+      "viewport_y": 0,
+      "scissor_y": 0,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 921600,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "frame_packed_full_rect",
+      "display_height": 1470,
+      "viewport_y": 750,
+      "scissor_y": 750,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 0,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "frame_packed_left_half",
+      "display_height": 1470,
+      "viewport_y": 750,
+      "scissor_y": 750,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 0,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "frame_packed_scissor_disabled",
+      "display_height": 1470,
+      "viewport_y": 750,
+      "scissor_y": 0,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 921600,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "sequential_full_rect",
+      "display_height": 720,
+      "viewport_y": 0,
+      "scissor_y": 0,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 921600,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "sequential_left_half",
+      "display_height": 720,
+      "viewport_y": 0,
+      "scissor_y": 0,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 460800,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "sequential_right_half",
+      "display_height": 720,
+      "viewport_y": 0,
+      "scissor_y": 0,
+      "clear_calls": 1,
+      "selected_surface_scissor_intersection_pixels": 460800,
+      "other_surface_clear_calls": 0
+    },
+    {
+      "case": "later_clear_suppressed",
+      "display_height": 1470,
+      "viewport_y": 750,
+      "scissor_y": 750,
+      "clear_calls": 0,
+      "selected_surface_scissor_intersection_pixels": 0,
+      "other_surface_clear_calls": 0
+    }
+  ],
+  "invalid_input_cases": 3,
+  "compiler_command": [
+    "/usr/bin/g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/legacy-clear-witness.cpp",
+    "-o",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/legacy-clear-witness"
+  ],
+  "compiler_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "extracted_function_sha256": {
+    "std::uint8_t colorByte(": "40515dea18810382cefb51ec32ef9d50a0eac410486a1d01c31670abe35fdc4a",
+    "std::uint32_t packColor(": "75182f606222aad28a213559ef5104021eb6269d0bf1ea7eaf3ac2c85b9ca70a",
+    "std::uint32_t packDepthStencil(": "cc26208581bbca7033d3e6868b4826da5ac5ce47856cb2be9329181442e3f24e",
+    "bool LegacyGlRsxCommandSink::validRectangle(": "a8c264a4f93104252ef74da79bb41f86e9be8946d3f52a265eff38562784f7a6",
+    "void LegacyGlRsxCommandSink::reject()": "28b4a60a246f75456811af5409b59a598be02731b2afcfa03ea4a00afe4b96dc",
+    "bool LegacyGlRsxCommandSink::setViewport(": "81a831d23cb8cbece41051070cda8c0287812e824dbc1e7ac653f63c79e65ea4",
+    "bool LegacyGlRsxCommandSink::setScissor(": "001db7bbf8443858d936c8f3fea45f7739d79867cdeddc5a2adaa0cbdd224dda",
+    "bool LegacyGlRsxCommandSink::clear(": "1101f0b0d9d832176653488a3eff0a41ec8c7d19f66ed02f8c45bf14664404ec"
+  },
+  "scoped_mock": "Record RSX clear/scissor/viewport calls; intersect submitted rectangle with a 1280x720 eye.",
+  "actual_runtime_gl_call_order_observed": false,
+  "rsx_gpu_executed": false,
+  "source_changed": false,
+  "hardware_boot_freeze_explained": false,
+  "warning": "Conditional source witness only. Caller order, masks and bound surfaces still require runtime evidence.",
+  "checked_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/platform/ps3/rsx/LegacyGlRsxCommandSink.cpp": "bd5018289ef8e47377f22915fab0b8937552951c0d65bedc5d851d276945e76f",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/platform/ps3/rsx/LegacyGlRsxCommandSink.hpp": "1fb96caf9253fdedf06eb974bb0b50f6c5a7e6f830868c6970d5d4e02ef50e5b",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/platform/ps3/compat/LegacyGlAbi.hpp": "4f2a93550b5375c09afa46332c1f3325f3530c4f79974ddcb9a496ec476e2d49",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/probe_legacy_stereo_clear_wp1377.py": "4134acd5a500442a052d10584f82eec5bd2e82aab43b11d02221f2554156083b",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/legacy-clear-witness.cpp": "968d2ebfcdae96e8e0fa4c3bbc9b9d0af6331aaeedf5a8b11d5a71576bafdb4a",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/legacy-clear-witness": "347e04985df41ab9cd0f1d4bf58e12e33f81e7bb833a946099aefc8feb847209",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1377-legacy-clear-host-v1/run.log": "da3cf7f02d722ecb9adba4f691d7abe62f7ba8e0165223396a9c56e26427ede4"
+  }
+}

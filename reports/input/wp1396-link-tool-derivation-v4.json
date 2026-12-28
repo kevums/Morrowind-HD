@@ -1,0 +1,74 @@
+{
+  "work_package": "WP-1396",
+  "passed": true,
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_map_save_memory_wp1395.py",
+  "source_sha256": "62c7d5d0d5db3a08dd2ba35f541eb4754f0f7be4f54b2461bd120b2269cdd96c",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_map_restore_wp1396.py",
+  "output_sha256": "937afa7f68221c56a8cb43b66b797145c4e435e1b39b0ef49e13f6169e023730",
+  "changes": [
+    {
+      "old": "WP-1395",
+      "new": "WP-1396",
+      "count": 1
+    },
+    {
+      "old": "WP1395",
+      "new": "WP1396",
+      "count": 2
+    },
+    {
+      "old": "wp1395",
+      "new": "wp1396",
+      "count": 4
+    },
+    {
+      "old": "from prepare_map_save_memory_wp1396 import BASE, BASE_SHA, ROOT, digest\nfrom compile_map_save_memory_wp1396 import SOURCE\nfrom check_map_save_memory_wp1396 import local_path",
+      "new": "from control_map_restore_wp1396 import BASE, BASE_SHA, SOURCE\nfrom prepare_map_save_memory_wp1395 import ROOT, digest\nfrom check_map_save_memory_wp1395 import local_path",
+      "count": 1
+    },
+    {
+      "old": "map-save memory correction",
+      "new": "map restoration correction",
+      "count": 1
+    },
+    {
+      "old": "len(targets) == 1 and len(current) == 45",
+      "new": "len(targets) == 2 and len(current) == 45",
+      "count": 1
+    },
+    {
+      "old": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/mwrender/globalmap.cpp.obj'}",
+      "new": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/'+p+'.cpp.obj'\n                       for p in ('mwrender/globalmap','mwgui/mapwindow')}",
+      "count": 1
+    },
+    {
+      "old": "rebuilt=1 retained=44",
+      "new": "rebuilt=2 retained=43",
+      "count": 1
+    },
+    {
+      "old": "    watch(__file__)\n",
+      "new": "    version_path = ROOT/'artifacts/diagnostics/wp1396-map-restore-png14-host-v4/result.json'\n    version = read(version_path)\n    assert version['version_compatibility_passed'] and version['asan_ubsan']\n    assert version['png_error_copy_bound_fixed'] and version['source_headers_match_ps3']\n    for p,h in version['checked_files_sha256'].items(): watch(p,h)\n    codec = read(version['native_codec_result'], version['native_codec_result_sha256'])\n    assert all(codec[k] for k in ('control_reproduced','candidate_compiled','archive_verified','inputs_unchanged'))\n    assert not codec['changed_inputs'] and not codec['source_modified_in_place']\n    for p,h in codec['checked_files_sha256'].items(): watch(p,h)\n    codec_archive = watch(codec['candidate_archive'], codec['candidate_archive_sha256'])\n    watch(codec['original_link_path'], codec['original_archive_sha256'])\n    watch(__file__)\n",
+      "count": 1
+    },
+    {
+      "old": "    out.mkdir(parents=True)\n",
+      "new": "    report.update(png14_host_result=str(version_path), png14_host_result_sha256=digest(version_path),\n        png_codec_result=version['native_codec_result'], png_codec_result_sha256=version['native_codec_result_sha256'],\n        png_archive=str(codec_archive), png_archive_sha256=digest(codec_archive),\n        png_original_link_path=codec['original_link_path'], png_error_copy_bound_fixed=True)\n    out.mkdir(parents=True)\n",
+      "count": 1
+    },
+    {
+      "old": "        command = list(base['link_command'])\n",
+      "new": "        command = list(base['link_command'])\n        replace_link_input(command, Path(codec['original_link_path']), codec_archive)\n",
+      "count": 1
+    },
+    {
+      "old": "    out.mkdir(parents=True)\n",
+      "new": "    helper = watch(manifest['helper'], manifest['helper_sha256'])\n    report['retained_root_controls'][str(ROOT/'platform/ps3/osg/OsgGlobalMapPng.hpp')] = dict(\n        path=str(helper), sha256=digest(helper))\n    out.mkdir(parents=True)\n",
+      "count": 1
+    }
+  ],
+  "script_source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\link-map-save-memory-wp1395.sh",
+  "script_source_sha256": "35ec1b09fe4871d1c68ba2e7bbaee852c691c8c1c8d1715946d717181f91e1b3",
+  "script": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\link-map-restore-wp1396.sh",
+  "script_sha256": "40151eaf16de1db9e390c049ea4002a0849f2369d5d4ff5dd9b13078b32c70d6"
+}

@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-967",
+  "status": "environment_routes_censused_terrain_blending_rejection_localized_in_rpcs3_rendering_and_physical_gates_open",
+  "date": "2026-08-24",
+  "source_checkpoint": "f5f1af9+WP967",
+  "decision": "docs/adr/0146-native-environment-route-census.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "root_cause_localized": {
+    "terrain_material_behavior": "OpenMW enables GL_BLEND on every terrain pass, including the base layer",
+    "native_extractor_behavior": "fail-closed rejection of blending without exact blend and blend-map semantics",
+    "terrain_base_leaves": 16,
+    "terrain_blend_leaves": 33,
+    "terrain_base_rejection_reason": 20,
+    "terrain_blend_rejection_reason": 20,
+    "rejection_reason_name": "BlendingEnabled",
+    "terrain_draws_submitted": 0,
+    "stretched_geometry_is_terrain": false,
+    "sky_geometry_proved": false
+  },
+  "implementation": {
+    "environment_categories": [
+      "sky",
+      "terrain_base",
+      "terrain_blend"
+    ],
+    "state_set_names": [
+      "OpenMWPS3SkyEnvironment",
+      "OpenMWPS3TerrainBaseEnvironment",
+      "OpenMWPS3TerrainBlendEnvironment"
+    ],
+    "extraction_census": true,
+    "resource_submission_census": true,
+    "blending_enabled_reject_reason": 20,
+    "diagnostic_route_suppressed_reason": 32,
+    "diagnostic_isolation_requires_census_sentinel": true,
+    "release_default_retains_wp966_native_routes": true,
+    "desktop_render_bin_types_unchanged": true,
+    "terrain_blending_enabled": false
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp967-environment-census-nativepack-v2",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18661312,
+    "eboot_sha256": "2639c14d98c457a20915f1a44404c2717bac372c8e37d632d07d22598638e400",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "da55311162484a388b80ce83fdae0e6876d050ae0338a365d2839357474a2a96",
+    "physical_hardware_target": false,
+    "note": "The final overlay adds a release-default guard after this RPCS3 image; the census-enabled paths exercised by v2 are unchanged, and the guarded source completed the full PS3 build/link."
+  },
+  "stages": [
+    {
+      "mode": "sky-only",
+      "path": "artifacts/diagnostics/wp967-owned-goty-environment-census-sky-only-rpcs3-v2",
+      "files": 375,
+      "result_sha256": "3cfe1fba21889b966d2ac0fab3f1246940e86941175974af8dee4e6b4aea2b17",
+      "payload_manifest_sha256": "bd89d65420ef7adb8d2cfc5206a3b0a999163a9adc4777b6406a37d943602756"
+    },
+    {
+      "mode": "terrain-only",
+      "path": "artifacts/diagnostics/wp967-owned-goty-environment-census-terrain-only-rpcs3-v2",
+      "files": 375,
+      "result_sha256": "044cd2fe20b53b0468d0351fce083bc277804d0b93abd1ce099d89085ffcfb8a",
+      "payload_manifest_sha256": "bfc918eaabef18e482535858f61fb387d02e11ad32098b4d2cd26715d560147f"
+    },
+    {
+      "mode": "combined",
+      "path": "artifacts/diagnostics/wp967-owned-goty-environment-census-combined-rpcs3-v2",
+      "files": 376,
+      "result_sha256": "ad90f30b5fa7d32404995d54ef2d3ef2e942af893f50d908dd6a4fb4136108e0",
+      "payload_manifest_sha256": "fa4c614f46a90c2e4d0a023a07ecbaa3465127a689d8a2db0afc2947b6b3a4f9"
+    }
+  ],
+  "owner_content": {
+    "linked_not_copied": true,
+    "payload_manifests_exclude_game_content": true,
+    "distributable": false
+  },
+  "source_overlay": {
+    "path": "overlays/openmw-0.51.0/wp967-ps3-environment-route-census.patch",
+    "files": 21,
+    "bytes": 163392,
+    "sha256": "3a6c5bcafb5d9ed47979e1083e3a47af5a993211bb98ccb12bbadd07db9b91b6",
+    "reverse_apply_check": true,
+    "forward_apply_check": true
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "formal_evidence": "reports/runtime/wp967-environment-census-rpcs3-0004",
+    "formal_result_sha256": "cb3f1f11508225ff5536d8d298b2b15a5354fd8368a829dd70ce9262c84ad049",
+    "formal_gate_passed": true,
+    "accepted_variants": [
+      {
+        "mode": "sky-only",
+        "evidence": "reports/runtime/wp967-environment-census-sky-only-rpcs3-0003",
+        "frame_sha256": "20735323873532575e95821a4d98ded6fa3661997e7b7e7cdcca65c9b5d217a0",
+        "first_rgb": "f5ebe0",
+        "world_region_bright_pixels": 317608,
+        "world_region_nonblack_pixels": 675138,
+        "terrain_last_reject": 32
+      },
+      {
+        "mode": "terrain-only",
+        "evidence": "reports/runtime/wp967-environment-census-terrain-only-rpcs3-0002",
+        "frame_sha256": "88c0855f782a776a3b5ab339a6793123844bc26cb68b3ba41c8da8b9ee02f905",
+        "first_rgb": "f5ebe0",
+        "world_region_bright_pixels": 317608,
+        "world_region_nonblack_pixels": 675141,
+        "terrain_last_reject": 20
+      },
+      {
+        "mode": "combined",
+        "evidence": "reports/runtime/wp967-environment-census-combined-rpcs3-0001",
+        "frame_sha256": "000db73020c9998ed4ed4d3f8b4a7cba481c12f63b3da1ced14f174a6ef30afd",
+        "first_rgb": "cee3ff",
+        "world_region_bright_pixels": 317605,
+        "world_region_nonblack_pixels": 673549,
+        "terrain_last_reject": 20
+      }
+    ],
+    "shared_invariants": {
+      "ordinary_controller_door_route": true,
+      "destination_grid": [16, 4],
+      "post_transition_world_draws": 18,
+      "framebuffer_dimensions": [1280, 720],
+      "std_bad_alloc_observed": false,
+      "fatal_diagnostic_observed": false,
+      "enomem_observed": false
+    },
+    "clear_color_is_stable_route_discriminator": false,
+    "clear_color_used_as_gate": false,
+    "correct_exterior_rendering_claimed": false,
+    "malformed_stretched_geometry_observed": true,
+    "wp966_yellow_orange_band_reproduced": false,
+    "yellow_orange_band_status": "intermittent_open_symptom"
+  },
+  "rejected_evidence": [
+    {
+      "evidence": "reports/runtime/wp967-environment-census-sky-only-rpcs3-0001",
+      "reason": "v1 route label did not causally suppress the other environment category"
+    },
+    {
+      "evidence": "reports/runtime/wp967-environment-census-sky-only-rpcs3-0002",
+      "reason": "later rejected after an early formal verifier reuse path copied the current combined guest framebuffer over the capture"
+    },
+    {
+      "evidence": "reports/runtime/wp967-environment-census-terrain-only-rpcs3-0001",
+      "reason": "later rejected after an early formal verifier reuse path copied the current combined guest framebuffer over the capture"
+    },
+    {
+      "evidence": "reports/runtime/wp967-environment-census-rpcs3-0001",
+      "reason": "formal verifier object-stream bug"
+    },
+    {
+      "evidence": "reports/runtime/wp967-environment-census-rpcs3-0002",
+      "reason": "unstable clear-color assertion; no source or runtime failure"
+    },
+    {
+      "evidence": "reports/runtime/wp967-environment-census-rpcs3-0003",
+      "reason": "superseded by the repeatable formal gate that records but does not require distinct framebuffer hashes; underlying accepted captures are unchanged"
+    }
+  ],
+  "tests": {
+    "focused_host_tests": [
+      "osg_render_leaf_bridge",
+      "osg_resource_lowering"
+    ],
+    "focused_host_tests_passed": true,
+    "full_ps3_build_and_link_after_release_default_guard": true,
+    "compiled_host_tests_passed": 33,
+    "compiled_host_tests_failed": 0,
+    "focused_python_tests_passed": 9,
+    "focused_python_tests_failed": 0,
+    "broad_content_python_tests_passed": 220,
+    "broad_content_python_tests_failed": 0,
+    "broad_renderer_python_tests_passed": 871,
+    "broad_renderer_python_tests_failed": 0,
+    "renderer_python_runtime": "pinned Codex workspace dependency runtime with NumPy"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp967_hardware_package_created": false,
+    "wp967_hardware_test_requested": false,
+    "physical_ps3_evidence": false
+  },
+  "next_work": {
+    "work_package": "WP-968",
+    "objective": "isolate and lower the OpenMW terrain base pass into native RSX while keeping blend layers suppressed",
+    "first_gate": "prove at least one terrain-base leaf reaches extraction and resource submission in the accepted cabin-door exterior route, with terrain-blend submissions still zero, a valid independently verified framebuffer, and no fatal or allocation diagnostics",
+    "later_gate": "implement exact unit-1 blend-map sampling and OpenMW SRC_ALPHA/ZERO then SRC_ALPHA/ONE layer composition without enabling unsupported general blending",
+    "stretched_geometry_remains_separate": true,
+    "cecha_b_deferred": true
+  }
+}

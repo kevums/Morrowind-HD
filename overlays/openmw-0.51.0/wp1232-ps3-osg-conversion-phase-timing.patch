@@ -1,0 +1,290 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -26 +26,9 @@ namespace NifOsg
+         std::uint64_t mImageUs = 0;
++        std::uint64_t mLoaderUs = 0;
++        std::uint64_t mPropertyUs = 0;
++        std::uint64_t mGeometryUs = 0;
++        std::uint64_t mControllerUs = 0;
++        std::uint64_t mParticleUs = 0;
++        std::uint64_t mExtraUs = 0;
++        std::uint64_t mEffectUs = 0;
++        std::uint64_t mFinalizeUs = 0;
+@@ -36 +44,4 @@ namespace NifOsg
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mNodeCount = 0;
++        std::uint32_t mGeometryCount = 0;
++        std::uint32_t mPropertyCount = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -55,6 +55,27 @@
+ 
+ namespace
+ {
++    struct Ps3OsgPhaseTimer
++    {
++        using Clock = std::chrono::steady_clock;
++
++        explicit Ps3OsgPhaseTimer(std::uint64_t* output)
++            : mOutput(output)
++            , mStart(output != nullptr ? Clock::now() : Clock::time_point{})
++        {
++        }
++
++        ~Ps3OsgPhaseTimer()
++        {
++            if (mOutput != nullptr)
++            {
++                *mOutput += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - mStart).count());
++            }
++        }
++
++        std::uint64_t* mOutput;
++        Clock::time_point mStart;
++    };
++
+     struct DisableOptimizer : osg::NodeVisitor
+     {
+         DisableOptimizer(osg::NodeVisitor::TraversalMode mode = TRAVERSE_ALL_CHILDREN)
+@@ -417,39 +439,43 @@ namespace NifOsg
+ 
+             osg::ref_ptr<SceneUtil::TextKeyMapHolder> textkeys(new SceneUtil::TextKeyMapHolder);
+ 
+             osg::ref_ptr<osg::Group> created(new osg::Group);
+             created->setDataVariance(osg::Object::STATIC);
+             for (const Nif::NiAVObject* root : roots)
+             {
+                 auto node = handleNode(
+                     root, nullptr, nullptr, { .mNifVersion = nif.getVersion(), .mTextKeys = &textkeys->mTextKeys });
+                 created->addChild(node);
+             }
+-            if (mHasNightDayLabel)
+-                created->getOrCreateUserDataContainer()->addDescription(Constants::NightDayLabel);
+-            if (mHasHerbalismLabel)
+-                created->getOrCreateUserDataContainer()->addDescription(Constants::HerbalismLabel);
+-
+-            // Attach particle emitters to their nodes which should all be loaded by now.
+-            handleQueuedParticleEmitters(created, nif);
+-
+-            if (nif.getUseSkinning())
+             {
+-                osg::ref_ptr<SceneUtil::Skeleton> skel = new SceneUtil::Skeleton;
+-                skel->setStateSet(created->getStateSet());
+-                skel->setName(created->getName());
+-                skel->setUserDataContainer(created->getUserDataContainer());
+-                for (unsigned int i = 0; i < created->getNumChildren(); ++i)
+-                    skel->addChild(created->getChild(i));
+-                created->removeChildren(0, created->getNumChildren());
+-                created = skel;
+-            }
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mFinalizeUs : nullptr);
++                if (mHasNightDayLabel)
++                    created->getOrCreateUserDataContainer()->addDescription(Constants::NightDayLabel);
++                if (mHasHerbalismLabel)
++                    created->getOrCreateUserDataContainer()->addDescription(Constants::HerbalismLabel);
++
++                // Attach particle emitters to their nodes which should all be loaded by now.
++                handleQueuedParticleEmitters(created, nif);
++
++                if (nif.getUseSkinning())
++                {
++                    osg::ref_ptr<SceneUtil::Skeleton> skel = new SceneUtil::Skeleton;
++                    skel->setStateSet(created->getStateSet());
++                    skel->setName(created->getName());
++                    skel->setUserDataContainer(created->getUserDataContainer());
++                    for (unsigned int i = 0; i < created->getNumChildren(); ++i)
++                        skel->addChild(created->getChild(i));
++                    created->removeChildren(0, created->getNumChildren());
++                    created = skel;
++                }
+ 
+-            if (!textkeys->mTextKeys.empty())
+-                created->getOrCreateUserDataContainer()->addUserObject(textkeys);
++                if (!textkeys->mTextKeys.empty())
++                    created->getOrCreateUserDataContainer()->addUserObject(textkeys);
+ 
+-            created->setUserValue(Misc::OsgUserValues::sFileHash, nif.getHash());
++                created->setUserValue(Misc::OsgUserValues::sFileHash, nif.getHash());
++            }
+ 
+             return created;
+         }
+@@ -663,6 +689,8 @@ namespace NifOsg
+             if (args.mRootNode && Misc::StringUtils::ciEqual(nifNode->mName, "Bounding Box"))
+                 return nullptr;
+ 
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mNodeCount;
+             osg::ref_ptr<osg::Group> node = createNode(nifNode);
+ 
+             if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
+@@ -783,10 +811,16 @@ namespace NifOsg
+ 
+             osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite = new SceneUtil::CompositeStateSetUpdater;
+ 
+-            applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++            {
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mPropertyUs : nullptr);
++                applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++            }
+ 
+             if (nifNode->mRecordType == Nif::RC_NiParticles)
+-                handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
++            {
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mParticleUs : nullptr);
++                handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
++            }
+ 
+             const bool isNiGeometry = isTypeNiGeometry(nifNode->mRecordType);
+             const bool isBSGeometry = isTypeBSGeometry(nifNode->mRecordType);
+@@ -811,20 +845,31 @@ namespace NifOsg
+                 }
+                 if (!skip)
+                 {
+-                    if (isNiGeometry)
+-                        handleNiGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
+-                    else // isBSGeometry
+-                        handleBSGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mGeometryCount;
++                    {
++                        Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mGeometryUs : nullptr);
++                        if (isNiGeometry)
++                            handleNiGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++                        else // isBSGeometry
++                            handleBSGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++                    }
+ 
+                     if (!nifNode->mController.empty())
+-                        handleMeshControllers(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++                    {
++                        Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mControllerUs : nullptr);
++                        handleMeshControllers(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++                    }
+                 }
+             }
+ 
+             // Apply any extra effects after processing the nodes children and particle system handling
+             if (!extraData.empty())
+-                handleExtraData(extraData, node);
++            {
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mExtraUs : nullptr);
++                handleExtraData(extraData, node);
++            }
+ 
+-            if (composite->getNumControllers() > 0)
+             {
+-                osg::Callback* cb = composite;
+-                if (composite->getNumControllers() == 1)
+-                    cb = composite->getController(0);
+-                if (args.mAnimFlags & Nif::NiNode::AnimFlag_AutoPlay)
+-                    node->addCullCallback(cb);
+-                else
+-                    node->addUpdateCallback(
+-                        cb); // have to remain as UpdateCallback so AssignControllerSourcesVisitor can find it.
+-            }
++                Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mControllerUs : nullptr);
++                if (composite->getNumControllers() > 0)
++                {
++                    osg::Callback* cb = composite;
++                    if (composite->getNumControllers() == 1)
++                        cb = composite->getController(0);
++                    if (args.mAnimFlags & Nif::NiNode::AnimFlag_AutoPlay)
++                        node->addCullCallback(cb);
++                    else
++                        node->addUpdateCallback(
++                            cb); // have to remain as UpdateCallback so AssignControllerSourcesVisitor can find it.
++                }
+ 
+-            bool isAnimated = false;
+-            handleNodeControllers(nifNode, node, args.mAnimFlags, isAnimated);
+-            args.mHasAnimatedParents |= isAnimated;
+-            // Make sure empty nodes and animated shapes are not optimized away so the physics system can find them.
+-            if (isAnimated || (args.mHasAnimatedParents && ((args.mSkipMeshes || args.mHasMarkers) || isGeometry)))
+-                node->setDataVariance(osg::Object::DYNAMIC);
++                bool isAnimated = false;
++                handleNodeControllers(nifNode, node, args.mAnimFlags, isAnimated);
++                args.mHasAnimatedParents |= isAnimated;
++                // Make sure empty nodes and animated shapes are not optimized away so the physics system can find them.
++                if (isAnimated || (args.mHasAnimatedParents && ((args.mSkipMeshes || args.mHasMarkers) || isGeometry)))
++                    node->setDataVariance(osg::Object::DYNAMIC);
++            }
+@@ -881,13 +926,19 @@ namespace NifOsg
+                         handleNode(child.getPtr(), &currentParent, currentNode, args);
+ 
+                 // Propagate effects to the the direct subgraph instead of the node itself
+                 // This simulates their "affected node list" which Morrowind appears to replace with the subgraph (?)
+                 // Note that the serialized affected node list is actually unused
+-                for (const auto& effect : ninode->mEffects)
+-                    if (!effect.empty())
+-                    {
+-                        osg::ref_ptr<osg::StateSet> effectStateSet = new osg::StateSet;
+-                        if (handleEffect(effect.getPtr(), effectStateSet))
+-                            for (unsigned int i = 0; i < currentNode->getNumChildren(); ++i)
+-                                currentNode->getChild(i)->getOrCreateStateSet()->merge(*effectStateSet);
+-                    }
++                if (!ninode->mEffects.empty())
++                {
++                    Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mEffectUs : nullptr);
++                    for (const auto& effect : ninode->mEffects)
++                        if (!effect.empty())
++                        {
++                            osg::ref_ptr<osg::StateSet> effectStateSet = new osg::StateSet;
++                            if (handleEffect(effect.getPtr(), effectStateSet))
++                                for (unsigned int i = 0; i < currentNode->getNumChildren(); ++i)
++                                    currentNode->getChild(i)->getOrCreateStateSet()->merge(*effectStateSet);
++                        }
++                }
+             }
+ 
+             if (nifNode->mRecordType == Nif::RC_NiFltAnimationNode)
+@@ -2431,6 +2482,8 @@ namespace NifOsg
+         void handleProperty(const Nif::NiProperty* property, osg::Node* node,
+             SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags,
+             bool hasStencilProperty)
+         {
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mPropertyCount;
+             switch (property->mRecordType)
+@@ -2951,11 +3004,19 @@ namespace NifOsg
+     osg::ref_ptr<osg::Node> Loader::load(
+         Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager,
+         LoadTiming* timing)
+     {
++        using Ps3LoaderClock = std::chrono::steady_clock;
++        const Ps3LoaderClock::time_point ps3LoaderStart
++            = timing != nullptr ? Ps3LoaderClock::now() : Ps3LoaderClock::time_point{};
+         LoaderImpl impl(file.getFilename(), file.getVersion(), file.getUserVersion(), file.getBethVersion());
+         impl.mMaterialManager = materialManager;
+         impl.mImageManager = imageManager;
+         impl.mPs3Timing = timing;
+-        return impl.load(file);
++        osg::ref_ptr<osg::Node> result = impl.load(file);
++        if (timing != nullptr)
++            timing->mLoaderUs = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
++                Ps3LoaderClock::now() - ps3LoaderStart).count());
++        return result;
+     }
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -863 +863,4 @@ namespace Resource
+-                    "image_us=%llu osg_graph_us=%llu\n",
++                    "image_us=%llu osg_graph_us=%llu loader_us=%llu property_us=%llu "
++                    "geometry_us=%llu controller_us=%llu particle_us=%llu extra_us=%llu "
++                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u\n",
+@@ -876 +879,10 @@ namespace Resource
+-                    static_cast<unsigned long long>(ps3OsgGraphUs));
++                    static_cast<unsigned long long>(ps3OsgGraphUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mLoaderUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mControllerUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mParticleUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mExtraUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mEffectUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mFinalizeUs), ps3OsgTiming.mNodeCount,
++                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount);

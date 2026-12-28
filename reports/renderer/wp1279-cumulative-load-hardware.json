@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1279-CUMULATIVE-LOAD-HARDWARE",
+  "status": "verified_hardware_package_ready_physical_runtime_pending",
+  "focus": "admit the diagnostics-stripped cumulative distant-resource loading improvements through the physical PS3 gate now that WP1251 boots with its software cursor visible",
+  "trigger": {
+    "failed_package": "WP-1248-CURRENT-PRODUCTION-HARDWARE",
+    "failed_result": "black screen and console freeze",
+    "isolation_package": "WP-1251-HARDWARE-FREEZE-ISOLATION",
+    "user_report": "cursor works",
+    "wp1251_cursor_visible_user_confirmed": true,
+    "wp1251_freeze_isolation_checkpoint_cleared": true
+  },
+  "production_source": {
+    "work_package": "WP-1277-DIRECT-SYSFS-SHARED-READ-PRODUCTION-CANDIDATE",
+    "raw_elf_sha256": "2dce40667b08a94bcc265f5eacb85f848bcf397cc67bab228dd0609698d9102d",
+    "linked_elf_sha256": "a3c506d415f9e87f982feea354797ccc087a6ff3c467cd79bf11ce364a33f991",
+    "eboot_sha256": "798651f54104c1b2df687f3c186aa67a7da18c81409e33b819d4f58f8ee63871",
+    "eboot_bytes": 18539056,
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "diagnostics_stripped": true,
+    "production_rpcs3_evidence": "reports/runtime/wp1277-direct-sysfs-shared-read-production-rpcs3-0001",
+    "production_rpcs3_passed": true
+  },
+  "accepted_cumulative_changes": [
+    "shared constrained BSA readers for DDS and NIF files",
+    "direct 4 KiB small-NIF prebuffer hashing",
+    "fused NIF little-endian scalar reads",
+    "16 KiB buffering for small DDS streams",
+    "unbuffered stdio beneath the serialized shared BSA reader",
+    "fused DDS payload and 128-byte header reads",
+    "direct PSL1GHT sysFsLseek/sysFsRead beneath the existing shared-reader lock and file handle"
+  ],
+  "measured_load_gain": {
+    "comparison": "WP1277 direct sysFs reads versus WP1275 stdio control across three RPCS3 runs",
+    "archive_prefix_calls_unchanged": 199,
+    "archive_prefix_bytes_unchanged": 1591136,
+    "prefix_total_median_reduction_percent": 27.89,
+    "all_shared_read_median_reduction_percent": 25.11,
+    "physical_ps3_performance_claimed": false
+  },
+  "retained": {
+    "rsx_software_cursor": true,
+    "frame_packed_request": true,
+    "stereo_ui_mrt": true,
+    "display_settings_ui": true,
+    "stereo_depth_scaler": true,
+    "playstation_controller_ui": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "water_culling": true,
+    "existing_saves": true
+  },
+  "excluded": {
+    "wp1278_timing_instrumentation": true,
+    "diagnostic_sentinels": true,
+    "save_fixture": true,
+    "bethesda_or_mod_content": true,
+    "owner_content": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1279-v2.29-cumulative-load-checkpoint-save-safe/openmw-ps3-wp1279-v2.29-cumulative-load-checkpoint-save-safe-update.gnpdrm.pkg",
+    "sha256": "8b6fc7ded60f93bc5fd8dcd73183048e02ba92525359c8400a43a19e4ad74aed",
+    "bytes": 26532736,
+    "raw_package_sha256": "e01af664f0108ef1c67d9620b75223d981c9db32bc557f23867933a43c3ac9f2",
+    "payload_manifest_sha256": "17b08bb90438c3583e9ee8f71498b87a328c6967663ef72bae76b6963231c395",
+    "param_sfo_sha256": "1b0d93ee6c149484a74b701b107c1483aab3ff26fcd38bf61e7d8c1ded2f37fb",
+    "package_verification_sha256": "4d3c45720647903cae10332901275d9fc476159034d15f6bca6b5f4429d5a92d",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.29",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_test_focus": {
+    "primary": "confirm WP1279 boots past the WP1248 black-screen/freeze transition and the software cursor remains visible and responsive",
+    "frame_packed": "enter 720p frame-packed mode, confirm the fixed HUD and depth scaler, then load the exterior scene",
+    "loading": "report whether land, water, and all distant objects appear, approximately how long the scene takes to settle, and whether loading stalls or freezes",
+    "performance": "report frame-rate behavior in mono and frame-packed modes; RPCS3 timing is not physical PS3 performance proof",
+    "physical_runtime_passed": false,
+    "rolling_baseline_promoted": false
+  }
+}

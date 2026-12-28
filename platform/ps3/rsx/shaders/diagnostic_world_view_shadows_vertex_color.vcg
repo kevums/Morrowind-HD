@@ -1,0 +1,32 @@
+float4x4 modelViewProjection;
+float4x4 modelView;
+float4x4 textureMatrix;
+float4x4 shadowMatrix0;
+float4x4 shadowMatrix1;
+float4x4 shadowMatrix2;
+
+void main(
+    float4 position : POSITION,
+    float3 normal : NORMAL,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float3 viewPositionOut : TEXCOORD1,
+    out float4 shadowCoord0 : TEXCOORD2,
+    out float4 shadowCoord1 : TEXCOORD3,
+    out float4 shadowCoord2 : TEXCOORD4,
+    out float4 lightingOut : COLOR0,
+    out float4 specularOut : COLOR1)
+{
+    float4 viewPosition = mul(modelView, position);
+    clipPosition = mul(modelViewProjection, position);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    viewPositionOut = viewPosition.xyz;
+    shadowCoord0 = mul(shadowMatrix0, viewPosition);
+    shadowCoord1 = mul(shadowMatrix1, viewPosition);
+    shadowCoord2 = mul(shadowMatrix2, viewPosition);
+    lightingOut = vertexColor * float4(1.0, 0.0, 1.0, 1.0)
+        * saturate(normal.z);
+    specularOut = float4(normal, 0.0);
+}

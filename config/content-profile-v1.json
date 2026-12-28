@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "profile_id": "openmw-ps3-certified-content-v1",
+  "layout_version": 1,
+  "description": "User-owned GOTY and required Vanilla+ content for the OpenMW PS3 rolling baseline.",
+  "fallback_archives": [
+    "Morrowind.bsa",
+    "Tribunal.bsa",
+    "Bloodmoon.bsa"
+  ],
+  "components": [
+    {
+      "id": "goty",
+      "display_name": "Morrowind GOTY",
+      "kind": "goty",
+      "required": true,
+      "layer": 0,
+      "distribution": "user_supplied_only",
+      "content_mode": "explicit",
+      "content": [
+        "Morrowind.esm",
+        "Tribunal.esm",
+        "Bloodmoon.esm"
+      ]
+    },
+    {
+      "id": "modern_gamepad_ui",
+      "display_name": "Modern Gamepad UI",
+      "kind": "mod",
+      "required": true,
+      "layer": 10,
+      "distribution": "user_supplied_only",
+      "content_mode": "review_required",
+      "content": null
+    },
+    {
+      "id": "patch_for_purists",
+      "display_name": "Patch for Purists",
+      "kind": "mod",
+      "required": true,
+      "layer": 20,
+      "distribution": "user_supplied_only",
+      "content_mode": "review_required",
+      "content": null
+    },
+    {
+      "id": "morrowind_optimization_patch",
+      "display_name": "Morrowind Optimization Patch",
+      "kind": "mod",
+      "required": true,
+      "layer": 30,
+      "distribution": "user_supplied_only",
+      "content_mode": "review_required",
+      "content": null
+    },
+    {
+      "id": "project_atlas",
+      "display_name": "Project Atlas",
+      "kind": "mod",
+      "required": true,
+      "layer": 40,
+      "distribution": "user_supplied_only",
+      "content_mode": "review_required",
+      "content": null
+    },
+    {
+      "id": "expansion_delay",
+      "display_name": "Expansion Delay",
+      "kind": "mod",
+      "required": true,
+      "layer": 50,
+      "distribution": "user_supplied_only",
+      "content_mode": "review_required",
+      "content": null
+    }
+  ]
+}

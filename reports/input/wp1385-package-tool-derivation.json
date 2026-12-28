@@ -1,0 +1,204 @@
+{
+  "sources_sha256": {
+    "tools/package_main_scene_hardware_wp1381.py": "cecc66cac30365b6f1116a1e6735fd671ce1605243a781df45b3d5b9ab60f0e7",
+    "tools/audit_main_scene_hardware_wp1381.py": "72c1f46a89fb99541d04c7e342af513604d294aa686c5b1d79f5b31654fc7686"
+  },
+  "outputs_sha256": {
+    "tools\\package_controller_hardware_wp1385.py": "e8cb8fb2372492215c4b9a1344e0c6fcd65797a2bce375d442d5690ded74473b",
+    "tools\\audit_controller_hardware_wp1385.py": "528e92893b60efe476a4ee33c93e4899360148671755f2408819c8b54c3531c2"
+  },
+  "replacements": [
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "    # All display observations used this unchanged executable; fixtures differed.\n    profile_reviews = (\n        ('reports/input/wp1379-main-scene-frame-packed-review-v1.json', 2),\n        ('reports/input/wp1379-main-scene-mono-review-v1.json', 0),\n        ('reports/input/wp1380-sequential-review-v1.json', 3),\n        ('reports/input/wp1380-sbs-review-v1.json', 4),\n    )\n    profile_seals = {'reports/input/wp1379-main-scene-frame-packed-review-v1.json': '40b38f05f94bb81330be9a852a329e2adecd6da4759d5855b00e0de873454978', 'reports/input/wp1379-main-scene-mono-review-v1.json': 'dfe8173b3d50f965ea82e4eee5ec207258382b8baf2821db8003e366165f25e6', 'reports/input/wp1380-sequential-review-v1.json': 'c1482a09603029fd9db47a24aa9a7896eb7d0fd0f97a05defad5a2ae1ac50353', 'reports/input/wp1380-sbs-review-v1.json': 'e06a96fe8ea4947b0ce1070edd0fdea3459fbf3105ae6420e53bd47b0fcd3737'}\n    for relative, profile in profile_reviews:\n        assert digest(ROOT/relative) == profile_seals[relative]\n        evidence_review = json.loads((ROOT/relative).read_bytes())\n        assert evidence_review['closed_and_audited'] and evidence_review['original_runner_passed']\n        assert evidence_review['eboot_sha256'] == identity['eboot_sha256']\n        assert evidence_review['display_profile'] == profile and evidence_review['scoped_checks'] == 40\n        assert not evidence_review['original_failed_checks']\n",
+      "new": "    # This executable changes one controller unit. WP1384 supplies a matched\n    # mono menu comparison; prior stereo observations used a different image.\n    comparison_path = ROOT/'reports/input/wp1384-controller-comparison-v1.json'\n    assert digest(comparison_path) == 'e4d660d2b9363a71e669059ca972dc8471b28cee1ae6f14d663db3915af30061'\n    comparison = json.loads(comparison_path.read_bytes())\n    assert comparison['passed'] and comparison['candidate_post_menu_camera_stable']\n    assert comparison['candidate_inventory_open_selection_and_return_observed']\n    for name,value in comparison['checked_files_sha256'].items():\n        relative = Path(name.replace('\\\\','/'))\n        assert not relative.is_absolute() and '..' not in relative.parts\n        assert digest(ROOT/relative) == value\n",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "1381",
+      "new": "1385",
+      "count": 8
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "02.46",
+      "new": "02.47",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "v2.46",
+      "new": "v2.47",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "main-scene-clear",
+      "new": "controller-release",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "main-scene-hardware-v1",
+      "new": "controller-hardware-v1",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "main_scene_hardware",
+      "new": "controller_hardware",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "wp1379-main-scene-native-audit-v1.json",
+      "new": "wp1383-controller-release-native-audit-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": "wp1379-main-scene-isolation-recheck-v1.json",
+      "new": "wp1383-controller-release-isolation-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/package_main_scene_hardware_wp1381.py",
+      "old": ".w1379of",
+      "new": ".w1383of",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "    # All display observations used this unchanged executable; fixtures differed.\n    profile_reviews = (\n        ('reports/input/wp1379-main-scene-frame-packed-review-v1.json', 2),\n        ('reports/input/wp1379-main-scene-mono-review-v1.json', 0),\n        ('reports/input/wp1380-sequential-review-v1.json', 3),\n        ('reports/input/wp1380-sbs-review-v1.json', 4),\n    )\n    profile_seals = {'reports/input/wp1379-main-scene-frame-packed-review-v1.json': '40b38f05f94bb81330be9a852a329e2adecd6da4759d5855b00e0de873454978', 'reports/input/wp1379-main-scene-mono-review-v1.json': 'dfe8173b3d50f965ea82e4eee5ec207258382b8baf2821db8003e366165f25e6', 'reports/input/wp1380-sequential-review-v1.json': 'c1482a09603029fd9db47a24aa9a7896eb7d0fd0f97a05defad5a2ae1ac50353', 'reports/input/wp1380-sbs-review-v1.json': 'e06a96fe8ea4947b0ce1070edd0fdea3459fbf3105ae6420e53bd47b0fcd3737'}\n    for relative, profile in profile_reviews:\n        assert digest(ROOT/relative) == profile_seals[relative]\n        evidence_review = json.loads((ROOT/relative).read_bytes())\n        check(ROOT/relative, profile_seals[relative])\n        for name, value in evidence_review['checked_files_sha256'].items():\n            check(name, value)\n        assert evidence_review['closed_and_audited'] and evidence_review['original_runner_passed']\n        assert evidence_review['eboot_sha256'] == identity['eboot_sha256']\n        assert evidence_review['display_profile'] == profile and evidence_review['scoped_checks'] == 40\n        assert not evidence_review['original_failed_checks']\n",
+      "new": "    # This executable changes one controller unit. WP1384 supplies a matched\n    # mono menu comparison; prior stereo observations used a different image.\n    comparison_path = ROOT/'reports/input/wp1384-controller-comparison-v1.json'\n    assert digest(comparison_path) == 'e4d660d2b9363a71e669059ca972dc8471b28cee1ae6f14d663db3915af30061'\n    comparison = json.loads(comparison_path.read_bytes())\n    assert comparison['passed'] and comparison['candidate_post_menu_camera_stable']\n    assert comparison['candidate_inventory_open_selection_and_return_observed']\n    for name,value in comparison['checked_files_sha256'].items():\n        relative = Path(name.replace('\\\\','/'))\n        assert not relative.is_absolute() and '..' not in relative.parts\n        assert digest(ROOT/relative) == value\n    check(comparison_path)\n    for name,value in comparison['checked_files_sha256'].items(): check(ROOT/name.replace('\\\\','/'),value)\n",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "1381",
+      "new": "1385",
+      "count": 16
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "02.46",
+      "new": "02.47",
+      "count": 3
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "v2.46",
+      "new": "v2.47",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "main-scene-clear",
+      "new": "controller-release",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "main-scene-hardware-v1",
+      "new": "controller-hardware-v1",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "main_scene_hardware",
+      "new": "controller_hardware",
+      "count": 3
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "assess_main_scene_new_game",
+      "new": "assess_controller_new_game",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "run-main-scene-new-game",
+      "new": "run-controller-new-game",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "param-openmw-wp1385-main-scene.xml",
+      "new": "param-openmw-wp1385-controller.xml",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "wp1379-main-scene-native-audit-v1.json",
+      "new": "wp1383-controller-release-native-audit-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "wp1379-main-scene-isolation-recheck-v1.json",
+      "new": "wp1383-controller-release-isolation-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "wp1379-main-scene-nativepack-v1",
+      "new": "wp1383-controller-release-nativepack-v1",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "OPENMWPS3-W1379",
+      "new": "OPENMWPS3-W1383",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": ".w1379of",
+      "new": ".w1383of",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "controlled_game_objects=42,rebuilt_game_objects=3,retained_game_objects=39",
+      "new": "controlled_game_objects=43,rebuilt_game_objects=1,retained_game_objects=42",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "native['rebuilt_game_objects'] == 3 and native['retained_game_objects'] == 39",
+      "new": "native['rebuilt_game_objects'] == 1 and native['retained_game_objects'] == 42",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "tools/verify_main_scene_isolation_wp1379.py",
+      "new": "tools/verify_controller_isolation_wp1383.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "tools/prepare_boot_selection_wp1379.py",
+      "new": "tools/prepare_boot_selection_wp1383.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "tools/derive_main_scene_new_game_wp1385.py",
+      "new": "tools/derive_controller_new_game_wp1385.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "The same executable passed the previous four display observations.",
+      "new": "The same executable passed the WP1384 mono controller comparison; stereo was not retested on this image.",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_main_scene_hardware_wp1381.py",
+      "old": "stereo_retested_on_this_image=True",
+      "new": "stereo_retested_on_this_image=False",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-660",
+  "status": "self_identifying_dual_channel_diagnostic_built_hardware_trace_pending",
+  "date": "2026-08-20",
+  "physical_input": {
+    "platform": "physical_ps3",
+    "wp625_visible_result": "black_then_return_to_xmb",
+    "wp625_dedicated_trace_present": false,
+    "wp530_startup_trace_previously_proven": true,
+    "latest_coarse_stage": "renderer_handoff",
+    "specific_failing_operation_identified": false
+  },
+  "trace": {
+    "schema_version": 1,
+    "dedicated_guest_path": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "fallback_guest_path": "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt",
+    "checkpoint_count": 32,
+    "append_only": true,
+    "file_closed_after_every_record_on_each_channel": true,
+    "success_condition": "dedicated_or_startup_mirror_written",
+    "stdout_reports_each_channel": true,
+    "format": "OPENMW_PS3_HANDOFF_STAGE schema=1 sequence=<n> value=<n>"
+  },
+  "package_identity": {
+    "title_id": "OMWP00010",
+    "xmb_title": "OpenMW PS3 WP660 Handoff Trace",
+    "app_ver": "01.18",
+    "version": "01.18",
+    "visibly_distinct_from_wp625": true
+  },
+  "source_snapshot_commit": "ab0db8735a4167adb57463e6e3104d71cae38501",
+  "source_identity": {
+    "game_shell_bootstrap": {
+      "path": "platform/ps3/renderer/GameShellBootstrap.cpp",
+      "bytes": 22548,
+      "sha256": "aaff8d1f35b7fafa2acac28d341b034934d582039698aec0faf094c452b98644"
+    },
+    "host_decoder": {
+      "path": "tools/analyze_wp625_handoff_trace.py",
+      "bytes": 15003,
+      "sha256": "687a6978327a958dc0d7beb93b699b13895443f0cca3608c8281bf0490276b6b"
+    },
+    "runtime_packager": {
+      "path": "scripts/package-openmw-runtime-wp550.sh",
+      "bytes": 6155,
+      "sha256": "a08d8fb4df75aeb030ab522fc737facb2249e175411c32d0ef61b48070e42db3"
+    },
+    "param_template": {
+      "path": "config/param-openmw-wp660-handoff.xml",
+      "bytes": 761,
+      "sha256": "afd2a0df56aec067d09b044424c55f8dabcd0651468520d264f17ea31f31d3c6"
+    }
+  },
+  "production_v118_diagnostic": {
+    "label": "wp660-v1.18-self-identifying-dual-trace",
+    "contains_proprietary_content": false,
+    "pregame_automation": false,
+    "runtime_files": 351,
+    "payload_files": 353,
+    "debug_elf": {
+      "bytes": 979158856,
+      "sha256": "7579591af7ba8972d859ebfb8e399467ef1a1ec9ebe7784ccb260100c5e93a52",
+      "got_bytes": 51520,
+      "single_toc_margin_bytes": 14016
+    },
+    "stripped_elf": {
+      "bytes": 55583752,
+      "sha256": "4335d65fc0ed89aa78432a54d63cadf28eb7e8dbebe3a20d88de543638072728"
+    },
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "7f79f2cdb9852df7f1bfb34ca99a305cda643a013dace77b936f1a8c14535889"
+    },
+    "eboot": {
+      "bytes": 18325296,
+      "sha256": "4eb74fa65e3c77c2162a60eb1e1ef2e8777b71813e6b859da35e49a058c7e181"
+    },
+    "raw_package": {
+      "bytes": 20746384,
+      "sha256": "9b6e35ccbf90fe3a0b0add8b9f36fbc9bde55a86220725e9ca2e2eaf720113ed"
+    },
+    "finalized_package": {
+      "path": "artifacts/updates/wp660-v1.18-self-identifying-dual-trace/openmw-ps3-wp660-v1.18-self-identifying-dual-trace-update.gnpdrm.pkg",
+      "bytes": 20746384,
+      "sha256": "af68273f28a9bf9cd7f4a0c1d5ab9a27c3c451095e255d1904c01af2fc42b597"
+    },
+    "raw_package_verified": true,
+    "raw_package_inventory": {
+      "items": 412,
+      "files": 353,
+      "directories": 59,
+      "eboot_present": true,
+      "runtime_config_present": true,
+      "userdata_absent": true
+    },
+    "payload_hashes_verified": 353
+  },
+  "host_decoder": {
+    "path": "tools/analyze_wp625_handoff_trace.py",
+    "accepts_wp530_companion_startup_records": true,
+    "latest_attempt_selected": true,
+    "sequence_and_value_integrity_checked": true,
+    "malformed_lines_rejected": true
+  },
+  "verification": {
+    "cell_compile": true,
+    "cell_link": true,
+    "package_sfo_verified": true,
+    "raw_package_verified": true,
+    "payload_manifest_verified": true,
+    "focused_decoder_tests": {"passed": 10, "failed": 0},
+    "renderer_evidence_python": {"passed": 203, "failed": 0},
+    "content_python": {"passed": 22, "failed": 0}
+  },
+  "hardware_acceptance": {
+    "required_now": true,
+    "procedure": "docs/wp660-hardware-dual-trace-check.md",
+    "install_over_existing_wp620_content": true,
+    "reinstall_wp620_after_v118": false,
+    "required_xmb_title": "OpenMW PS3 WP660 Handoff Trace",
+    "required_file": "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt",
+    "optional_file": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "trace_received": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff completed",
+    "physical video-mode transition passed",
+    "physical frame-packed output passed",
+    "physical title menu or gameplay",
+    "physical performance targets"
+  ]
+}

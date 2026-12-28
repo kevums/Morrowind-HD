@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-370",
+  "tested_on": "2026-08-14",
+  "status": "ppu_static_and_cross_endian_runtime_validated",
+  "openmw_source_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "source": {
+    "repository": "https://github.com/lz4/lz4",
+    "revision": "v1.9.4",
+    "archive_url": "https://github.com/lz4/lz4/archive/refs/tags/v1.9.4.tar.gz",
+    "archive_bytes": 354063,
+    "archive_sha256": "0b0e3aa07c8c063ddf40b082bdf7e37a1562bda40a0ff5272957f3e987e0e54b",
+    "archive_sha512": "043a9acb2417624019d73db140d83b80f1d7c43a6fd5be839193d68df8fd0b3f610d7ed4d628c2a9184f7cde9a0fd1ba9d075d8251298e3eb4b3a77f52736684",
+    "target_license": "BSD-2-Clause lib/LICENSE; copyright Yann Collet"
+  },
+  "build": {
+    "host_compiler": "GNU 13.3.0",
+    "ppu_compiler": "GNU 13.2.0 Cell PPU",
+    "build_type": "Release",
+    "shared_libraries": false,
+    "cli": false,
+    "legacy_cli": false,
+    "position_independent_code": false,
+    "ppu_archive": {
+      "name": "liblz4.a",
+      "bytes": 283512,
+      "sha256": "514b4e5c276f4a66a1ff2d962ca4156142ca12c9c0b4d04517a4e63d05f03e42"
+    },
+    "package_workaround": "v1.9.4 lz4Targets omits INTERFACE_INCLUDE_DIRECTORIES; require include from the exact lz4_DIR prefix",
+    "ppu_probe": {
+      "bytes": 1043432,
+      "sha256": "115402cc8202464dec0e6e37a83a50918876d4bc82b556e38fe8dcebd625d126",
+      "ppu_size": {"text": 248822, "data": 6240, "bss": 264864}
+    }
+  },
+  "contract": {
+    "version_number": 10904,
+    "source_bytes": 32768,
+    "source_hash": "0e3691d61e13470d",
+    "block_bytes": 8450,
+    "high_compression_bytes": 8447,
+    "frame_bytes": 8465,
+    "host_encoded_hashes": {
+      "block": "3e01285d391b64fe",
+      "high_compression": "f3658de32ac86cd0",
+      "frame": "c70b7eb71c5e6772"
+    },
+    "ppu_encoded_hashes": {
+      "block": "76cd34ef317b7466",
+      "high_compression": "f3658de32ac86cd0",
+      "frame": "e41abe4ac230f0ba"
+    },
+    "logical_semantic_hash": "082f5e97d2a04ad0",
+    "host_ppu_logical_match": true,
+    "fixed_standard_block_decoded": true,
+    "fixed_standard_frame_decoded": true,
+    "bounded_output_failure": true,
+    "malformed_block_rejected": true,
+    "ppu_streams_decoded_by_host": true
+  },
+  "rpcs3_evidence": {
+    "directory": "reports/runtime/wp370-rpcs3-20260814-final2",
+    "guest_failures": 0,
+    "tty_sha256": "39b8522d887283e012296b433729879d40dc48b186252f57a87fb9e59f4605a3",
+    "rpcs3_log_sha256": "d10d4880c1cebb368041489b3874bc29f65c829b6129211abaed479eaa40ef26",
+    "result_sha256": "eb9ad2a5b6ed9212138b10eca0666297394e4e29ab4522c7ced75759784be698",
+    "ppu_block_sha256": "a45ac725949307361bea5043dfa0195ccf02fbf77c77c5fe81bc46258e08e9bf",
+    "ppu_frame_sha256": "8b8552ae5801703f339104267c389bbd4e8882e0b4ab2e84f44a6727c843ba76"
+  },
+  "openmw_configure": {
+    "audit_overlay": "overlays/openmw-0.51.0/wp370-native-rsx-dependency-audit.patch",
+    "configure_only": true,
+    "recast_blocker_cleared": true,
+    "opengl_discovery_bypassed_by_accepted_contract_gate": true,
+    "lz4_blocker_cleared": true,
+    "configure_complete": false,
+    "next_blocker": "ICU uc, i18n, data",
+    "next_blocker_location": "CMakeLists.txt:320 in the unmodified source",
+    "optional_warning": "collada-dom 2.5 absent; nonfatal and excluded by target policy"
+  },
+  "reproduction": [
+    "scripts/test-lz4-wp370.sh",
+    "scripts/package-lz4-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind lz4",
+    "scripts/verify-lz4-rpcs3.sh <evidence-directory>"
+  ],
+  "claims_not_made": [
+    "OpenMW configures completely for PS3",
+    "The dependency-audit overlay is a buildable production renderer selection",
+    "OpenMW compression or BSA code links for PS3",
+    "The dependency meets final performance or memory budgets",
+    "LZ4 uses an SPU",
+    "The probe was executed on physical PS3 hardware"
+  ]
+}

@@ -1,0 +1,67 @@
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -3,6 +3,7 @@
+ #define OPENMW_COMPONENTS_NIF_NIFFILE_HPP
+ 
++#include <array>
+ #include <atomic>
+ #include <cstdint>
+ #include <vector>
+@@ -35,6 +36,11 @@ namespace Nif
+         std::uint64_t mRootsUs = 0;
+         std::uint64_t mPostUs = 0;
++#if defined(__PSL1GHT__)
++        static constexpr std::size_t sRecordTypeTimingCount
++            = static_cast<std::size_t>(RC_WaterShaderProperty) + 1;
++        std::array<std::uint64_t, sRecordTypeTimingCount> mReadByTypeUs{};
++        std::array<std::uint32_t, sRecordTypeTimingCount> mReadByTypeCount{};
++#endif
+     };
+ 
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -821,6 +821,7 @@ namespace Nif
+             const Ps3ReaderClock::time_point ps3AfterConstruct
+                 = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++            const RecordType ps3RecordType = r->mRecordType;
+ #endif
+             reportPs3NifParseMemory(
+                 ps3Trace, "record_read_before", i, recordsCount, r->mRecordName.c_str());
+@@ -842,6 +843,13 @@ namespace Nif
+                 timing->mRecordConstructUs += ps3ElapsedUs(ps3AfterRoute, ps3AfterConstruct);
+                 timing->mRecordReadUs += ps3ElapsedUs(ps3AfterConstruct, ps3AfterRead);
+                 timing->mRecordCommitUs += ps3ElapsedUs(ps3AfterRead, ps3AfterCommit);
++                const std::size_t ps3RecordTypeIndex = static_cast<std::size_t>(ps3RecordType);
++                if (ps3RecordTypeIndex < ReaderTiming::sRecordTypeTimingCount)
++                {
++                    timing->mReadByTypeUs[ps3RecordTypeIndex]
++                        += ps3ElapsedUs(ps3AfterConstruct, ps3AfterRead);
++                    ++timing->mReadByTypeCount[ps3RecordTypeIndex];
++                }
+             }
+ #endif
+         }
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -910,6 +910,18 @@ namespace Resource
+                     static_cast<unsigned long long>(ps3NifTiming.mReader.mRootsUs),
+                     static_cast<unsigned long long>(ps3NifTiming.mReader.mPostUs),
+                     static_cast<unsigned long long>(ps3ParseResidualUs));
++                for (std::size_t ps3RecordType = 0;
++                     ps3RecordType < Nif::ReaderTiming::sRecordTypeTimingCount; ++ps3RecordType)
++                {
++                    const std::uint32_t ps3TypeCount
++                        = ps3NifTiming.mReader.mReadByTypeCount[ps3RecordType];
++                    if (ps3TypeCount == 0)
++                        continue;
++                    std::printf(
++                        "OPENMW_PS3_WP1257_NIF_RECORD_CLASS schema=1 sample=%u type=%u count=%u read_us=%llu\n",
++                        ps3DistantSample, static_cast<unsigned>(ps3RecordType), ps3TypeCount,
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mReadByTypeUs[ps3RecordType]));
++                }
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs

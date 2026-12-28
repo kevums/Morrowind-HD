@@ -1,0 +1,173 @@
+{
+  "work_package": "WP-1407",
+  "failed_review_sha256": "b647202b555b858699a6155f96ed1cfa973da5e10db2573ad6364d0f9f5ba329",
+  "derivations": [
+    {
+      "source": "tests/fixtures/wp1407-timed-menu-sequence.json",
+      "source_sha256": "8857d210c54f89aba4ca00505c584287a162d477de38134e5091569e90ad3c7a",
+      "output": "tests/fixtures/wp1407-timed-menu-sequence-v2.json",
+      "output_sha256": "4547df97ec2e6aa65ae1a3a7b7c46a361bc88a662b2005e12cd339841f5b9fe8",
+      "changes": [
+        {
+          "old": "135",
+          "new": "128",
+          "count": 1
+        },
+        {
+          "old": "140",
+          "new": "132",
+          "count": 1
+        },
+        {
+          "old": "142",
+          "new": "134",
+          "count": 1
+        },
+        {
+          "old": "150",
+          "new": "140",
+          "count": 1
+        },
+        {
+          "old": "165",
+          "new": "155",
+          "count": 1
+        },
+        {
+          "old": "[\n",
+          "new": "[\n  {\"at_seconds\": 125, \"kind\": \"button\", \"button\": \"b\", \"duration_ms\": 700},\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1407-timed-ui-pad.py",
+      "source_sha256": "5cbb67e47f84f12b5eae26716f617f11af489b42b7990cbcc738d433fa6451da",
+      "output": "scripts/wp1407-timed-ui-pad-v2.py",
+      "output_sha256": "6e044e2f5e6a66fbc02cd762fc46477873c80e23c2835329cfc9cc9bdc577c82",
+      "changes": [
+        {
+          "old": "        {'at_seconds': 135",
+          "new": "        {'at_seconds': 125, 'kind': 'button', 'button': 'b', 'duration_ms': 700},\n        {'at_seconds': 128",
+          "count": 1
+        },
+        {
+          "old": "{'at_seconds': 140",
+          "new": "{'at_seconds': 132",
+          "count": 1
+        },
+        {
+          "old": "{'at_seconds': 142",
+          "new": "{'at_seconds': 134",
+          "count": 1
+        },
+        {
+          "old": "{'at_seconds': 150",
+          "new": "{'at_seconds': 140",
+          "count": 1
+        },
+        {
+          "old": "{'at_seconds': 165",
+          "new": "{'at_seconds': 155",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-control-rpcs3-wp1407.ps1",
+      "source_sha256": "0288ff8fcfbba914f88096c4d98fe3630a98cc871eacab4bd96a6bd9647d808b",
+      "output": "scripts/run-ui-control-v2-rpcs3-wp1407.ps1",
+      "output_sha256": "82160b4c8fdbcbdd2e2dc31855258f6014f0a2728f9e2a5c6a32a1416ea063ff",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-pad.py",
+          "new": "wp1407-timed-ui-pad-v2.py",
+          "count": 2
+        },
+        {
+          "old": "wp1407-timed-menu-sequence.json",
+          "new": "wp1407-timed-menu-sequence-v2.json",
+          "count": 1
+        },
+        {
+          "old": "commands=6 finished=1",
+          "new": "commands=7 finished=1",
+          "count": 1
+        },
+        {
+          "old": "-Filter '*.done.json').Count -eq 6",
+          "new": "-Filter '*.done.json').Count -eq 7",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-candidate-rpcs3-wp1407.ps1",
+      "source_sha256": "41e0d1b85fe4242fe64dfac7eb0a4419bb862f3e28b998084046e7cefacd64c4",
+      "output": "scripts/run-ui-candidate-v2-rpcs3-wp1407.ps1",
+      "output_sha256": "d9c9939e4a89b2a014cb5c3fc1b74aec659c9c7b64c9be6e4e258221052b6974",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-pad.py",
+          "new": "wp1407-timed-ui-pad-v2.py",
+          "count": 2
+        },
+        {
+          "old": "wp1407-timed-menu-sequence.json",
+          "new": "wp1407-timed-menu-sequence-v2.json",
+          "count": 1
+        },
+        {
+          "old": "commands=6 finished=1",
+          "new": "commands=7 finished=1",
+          "count": 1
+        },
+        {
+          "old": "-Filter '*.done.json').Count -eq 6",
+          "new": "-Filter '*.done.json').Count -eq 7",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_timed_ui_runtime_wp1407.py",
+      "source_sha256": "64cf622b5869d3ff89bca76e9658677197859fb5917b7c93d1a398fbe4797a2b",
+      "output": "tools/review_timed_ui_runtime_v2_wp1407.py",
+      "output_sha256": "9c4cf13db4afb8959df7f94cc3864299446751a09ca059eb010375994c6fd049",
+      "changes": [
+        {
+          "old": "wp1407-runtime-inputs-v1.json",
+          "new": "wp1407-runtime-inputs-v2.json",
+          "count": 1
+        },
+        {
+          "old": "run-ui-{role}-rpcs3-wp1407.ps1",
+          "new": "run-ui-{role}-v2-rpcs3-wp1407.ps1",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-ui-pad.py",
+          "new": "wp1407-timed-ui-pad-v2.py",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-menu-sequence.json",
+          "new": "wp1407-timed-menu-sequence-v2.json",
+          "count": 1
+        },
+        {
+          "old": "six_scheduled_commands=len(commands) == 6",
+          "new": "seven_scheduled_commands=len(commands) == 7",
+          "count": 1
+        },
+        {
+          "old": "commands=6 finished=1",
+          "new": "commands=7 finished=1",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "executable_changed": false,
+  "v1_preserved": true
+}

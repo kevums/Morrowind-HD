@@ -1,0 +1,168 @@
+{
+  "work_package": "WP-1315",
+  "acceptance": "held; the original town coverage gate and the street new-rejection gate remain failed",
+  "comparison_report": "reports/renderer/wp1315-transparent-street-comparison.json",
+  "positive_transparent_main_samples": 11,
+  "transparent_draws_per_positive_sample": [
+    4
+  ],
+  "first_particle_rejection": {
+    "schema": "1",
+    "detail": "10",
+    "frame": "191",
+    "reason": "6",
+    "leaf": "0x47757520",
+    "drawable": "0x48cf7cb0",
+    "class": "ParticleSystem",
+    "name": "none",
+    "dynamic": "0",
+    "positions": "0",
+    "primitives": "0",
+    "bin": "10",
+    "bin_name": "none",
+    "callback": "N8MWRender27TransparentDepthBinCallbackE"
+  },
+  "particle_texture": "textures/tx_firealpha01.dds",
+  "observed_particle_path": "bin 10 TransparentDepthBinCallback -> UnsupportedDrawable (reason 6), because ParticleSystem is not osg::Geometry",
+  "final_residents": {
+    "before": "108",
+    "after": "91"
+  },
+  "pixel_review": {
+    "size": [
+      1280,
+      720
+    ],
+    "changed_pixels": 66378,
+    "difference_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "lantern_rectangle_xyxy": [
+      139,
+      326,
+      169,
+      358
+    ],
+    "lantern_changed_pixels": 279,
+    "visible_building_doors_actors_retained": true,
+    "tutorial_popup_absent": true,
+    "scene_complete": false,
+    "attribution_limit": "Actors continue running AI and animation in the street view. Whole-image changes and differences in other-draw counts cannot all be attributed to transparent rendering."
+  },
+  "remaining_work": [
+    "Implement native particle submission with billboard geometry, current color/alpha, UV tiles, source ordering, blend/depth state, culling bookkeeping, and bounded reusable buffers.",
+    "OSG ParticleSystem drawImplementation updates protected _last_frame and _dirty_dt; bypassing it without a replacement breaks freeze-on-cull/update semantics. NifOsg also supplies a (0.3,0.3,0.3) overall normal. Preserve these semantics through an explicit engine/native interface.",
+    "Identify the later MissingTexCoords leaf; the current 32-detail budget is exhausted by earlier repeated failures. Do not guess the model or accept the rejection.",
+    "First-person DepthClearCallback and nearby scenery residency remain separate unsolved paths."
+  ],
+  "raw_glass_fixture_prepared_but_not_run": true,
+  "hardware_package_unchanged": "WP1312 v2.37",
+  "physical_ps3_evidence": false,
+  "all_nearby_rendering_accepted": false,
+  "memory_follow_up": {
+    "final_resident_delta": -17,
+    "status": "Unresolved; investigate before candidate acceptance",
+    "matched_eight_reference_activation_batches": [
+      {
+        "residents": 16,
+        "control_allocated": 142858832,
+        "candidate_allocated": 142860528,
+        "allocated_delta": 1696,
+        "control_kernel_free": 15114240,
+        "candidate_kernel_free": 15114240
+      },
+      {
+        "residents": 24,
+        "control_allocated": 147420064,
+        "candidate_allocated": 147421984,
+        "allocated_delta": 1920,
+        "control_kernel_free": 10657792,
+        "candidate_kernel_free": 10657792
+      },
+      {
+        "residents": 32,
+        "control_allocated": 147433536,
+        "candidate_allocated": 147435616,
+        "allocated_delta": 2080,
+        "control_kernel_free": 10526720,
+        "candidate_kernel_free": 10526720
+      },
+      {
+        "residents": 40,
+        "control_allocated": 148068096,
+        "candidate_allocated": 148069088,
+        "allocated_delta": 992,
+        "control_kernel_free": 10002432,
+        "candidate_kernel_free": 10002432
+      },
+      {
+        "residents": 48,
+        "control_allocated": 148867072,
+        "candidate_allocated": 148869424,
+        "allocated_delta": 2352,
+        "control_kernel_free": 9216000,
+        "candidate_kernel_free": 9216000
+      },
+      {
+        "residents": 56,
+        "control_allocated": 148846544,
+        "candidate_allocated": 148846848,
+        "allocated_delta": 304,
+        "control_kernel_free": 9084928,
+        "candidate_kernel_free": 8953856
+      },
+      {
+        "residents": 64,
+        "control_allocated": 149153616,
+        "candidate_allocated": 149155344,
+        "allocated_delta": 1728,
+        "control_kernel_free": 8953856,
+        "candidate_kernel_free": 8822784
+      },
+      {
+        "residents": 72,
+        "control_allocated": 149393840,
+        "candidate_allocated": 149394464,
+        "allocated_delta": 624,
+        "control_kernel_free": 8691712,
+        "candidate_kernel_free": 8691712
+      },
+      {
+        "residents": 80,
+        "control_allocated": 149217408,
+        "candidate_allocated": 149214720,
+        "allocated_delta": -2688,
+        "control_kernel_free": 8560640,
+        "candidate_kernel_free": 8560640
+      }
+    ],
+    "interpretation": "Comparable early activation batches differ by small allocator amounts, while final residency differs by 17. No isolated cause or accepted memory improvement is established."
+  },
+  "post_run_payload_audits": {
+    "reports\\runtime\\wp1315-nearby-town-rpcs3-0001\\post-run-payload-audit.json": {
+      "passed": true,
+      "payload_count": 409,
+      "owner_count": 6,
+      "payload_manifest_sha256": "c6e127978a8b65c768916d0207955f84dbbb1aba739eb3baba0bd61c49a36fe3",
+      "stage_result_sha256": "2664da7e44ea0570749e213acdf34a79a90b9e76f86a523b80b60b79b5ca39ad"
+    },
+    "reports\\runtime\\wp1315-street-control-rpcs3-0002\\post-run-payload-audit.json": {
+      "passed": true,
+      "payload_count": 409,
+      "owner_count": 6,
+      "payload_manifest_sha256": "9ccf2112055f36e9cf154152f2d164e3cd82434fb90e9f2555b0fa73eb097d61",
+      "stage_result_sha256": "c7732ed7e2b309d19b4bdb080cbfadbba1cc52e04bd0e8b713ca3818d72aa765"
+    },
+    "reports\\runtime\\wp1315-street-candidate-rpcs3-0001\\post-run-payload-audit.json": {
+      "passed": true,
+      "payload_count": 409,
+      "owner_count": 6,
+      "payload_manifest_sha256": "329656870af5af7de739b1c8de2d27a1bdf4ef0cd7bf0f47af52fa8da3e998d7",
+      "stage_result_sha256": "4c49217032e14aa7456f0b73c5ea1b4dee96cb3468f4991409ada6cf640ef86f"
+    }
+  },
+  "durable_build_backups_empty_after_success": true
+}

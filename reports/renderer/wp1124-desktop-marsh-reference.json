@@ -1,0 +1,128 @@
+{
+  "broad_world_complete": false,
+  "checks": {
+    "base_morrowind_only": true,
+    "claims_remain_open": true,
+    "cloudy_weather_and_hidden_gui": true,
+    "desktop_cloud_sky_differs_from_flat_ps3_atmosphere": true,
+    "desktop_snapshot_locked": true,
+    "fog_colored_horizon_is_desktop_reference_behavior": true,
+    "locked_desktop_runtime": true,
+    "matched_camera_fixture": true,
+    "matched_ps3_floor_settings": true,
+    "near_mixed_detail_residency_starvation_observed": true,
+    "owned_near_harvestable_fern_expected": true,
+    "ps3_near_world_is_not_wholly_blank": true,
+    "ps3_reference_locked": true,
+    "trace_analysis_locked": true,
+    "trace_and_replay_locked": true
+  },
+  "checks_passed": 15,
+  "checks_total": 15,
+  "classification": "desktop_confirms_fog_backdrop_and_exposes_near_mixed_detail_priority_gap",
+  "desktop": {
+    "image": {
+      "bottom_quarter_dark_world_pixels": 223226,
+      "dark_world_pixels": 333138,
+      "height": 720,
+      "pale_first_row": 0,
+      "pale_last_row": 444,
+      "pale_pixels": 232754,
+      "path": "F:\\DEV\\OpenMW PS3\\.cache\\wp1124-desktop-marsh-reference-0005\\settled-0013945360.png",
+      "sha256": "1a0fc11a8df15481b30e28d4ea910950be5ab54bef0ad16c8b850b531262cca7",
+      "top_sky_channel_std": [
+        20.523538,
+        14.591643,
+        9.352895
+      ],
+      "top_sky_dominant_fraction": 0.007346939,
+      "top_sky_unique_colors": 13078,
+      "width": 1280
+    },
+    "runtime_revision": "f4bec41444",
+    "runtime_version": "0.51.0",
+    "snapshot_call": 13945360,
+    "trace_bytes": 200483091,
+    "trace_draws": 542137,
+    "trace_frames": 8817,
+    "trace_median_draws_per_frame": 26,
+    "trace_program_permutations": 13,
+    "trace_sha256": "ac2f8b88db2ff4db6abec7baadf2a244855fa09a45e0bd9bc79b089fb387cc21",
+    "trace_shader_sources": 23
+  },
+  "desktop_cloud_texture_and_fog_gradient_observed": true,
+  "desktop_fog_colored_horizon_observed": true,
+  "expected_near_reference": {
+    "cell": "-2,-10",
+    "distance": 1625.644388,
+    "id": "flora_bc_fern_01",
+    "model": "f\\Flora_BC_Fern_01.NIF",
+    "position": [
+      -10555.927734375,
+      -73813.765625,
+      132.41600036621094
+    ],
+    "record_type": "CONT",
+    "view_angle_delta_degrees": 39.586669
+  },
+  "fog_colored_horizon_is_incorrect_proven": false,
+  "hardware_package_created": false,
+  "matched_reference": {
+    "content": [
+      "Morrowind.esm"
+    ],
+    "desktop_positioncell_yaw_degrees": -166.747,
+    "distant_terrain": false,
+    "object_paging": false,
+    "player_position": [
+      -9260.380859,
+      -72831.789062,
+      92.262573
+    ],
+    "ps3_yaw_radians": -2.910292,
+    "resolution": [
+      1280,
+      720
+    ],
+    "shadows": false,
+    "view_distance": 2048.0,
+    "weather": "Bitter Coast Region cloudy"
+  },
+  "near_harvestable_foliage_rendering_proven": false,
+  "near_mixed_detail_priority_gap_proven": true,
+  "next_candidate": "prioritize_all_near_2048_mixed_detail_references_before_far_visible_scenery_then_verify_fern_and_nonvisible_activation",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "ps3": {
+    "accepted_evidence": "reports/runtime/wp1121-base-morrowind-marsh-view-v1-rpcs3-0001",
+    "activation_count": 192,
+    "far_activation_count": 139,
+    "flora_bc_fern_01_activation_count": 0,
+    "image": {
+      "bottom_quarter_dark_world_pixels": 225158,
+      "dark_world_pixels": 396363,
+      "height": 720,
+      "pale_first_row": 312,
+      "pale_last_row": 425,
+      "pale_pixels": 112441,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1121-base-morrowind-marsh-view-v1-rpcs3-0001\\guest-terrain-branch-free-lighting-panorama-frame.ppm",
+      "sha256": "729388b303ea1ad2a77101b1b57a4e86d50438db4e41a4a353a51a81d05dc3f8",
+      "top_sky_channel_std": [
+        0.0,
+        0.476634,
+        0.476634
+      ],
+      "top_sky_dominant_fraction": 0.93955102,
+      "top_sky_unique_colors": 2,
+      "width": 1280
+    },
+    "near_activation_count": 53,
+    "non_visible_scenery_activation_count": 0
+  },
+  "ps3_complete_cloud_sky": false,
+  "ps3_flat_atmosphere_observed": true,
+  "schema_version": 1,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "work_package": "WP-1124"
+}

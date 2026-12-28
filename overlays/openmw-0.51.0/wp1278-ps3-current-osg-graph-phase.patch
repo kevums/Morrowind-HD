@@ -1,0 +1,168 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -27,6 +27,9 @@ namespace NifOsg
+     {
+         std::uint32_t mSample = 0;
+         std::uint64_t mImageUs = 0;
++        std::uint64_t mLoaderUs = 0;
++        std::uint64_t mPropertyUs = 0;
++        std::uint64_t mGeometryUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+         std::uint64_t mImageCacheLookupUs = 0;
+         std::uint64_t mImageVfsOpenUs = 0;
+@@ -37,6 +40,9 @@ namespace NifOsg
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mNodeCount = 0;
++        std::uint32_t mGeometryCount = 0;
++        std::uint32_t mPropertyCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1,6 +1,7 @@
+ #include "nifloader.hpp"
+ 
+ #include <chrono>
++#include <cstdio>
+ #include <mutex>
+ #include <string_view>
+ 
+@@ -91,6 +92,27 @@ namespace
+     private:
+         bool mActive;
+     };
++
++    struct Ps3OsgGraphPhaseTimer
++    {
++        using Clock = std::chrono::steady_clock;
++
++        explicit Ps3OsgGraphPhaseTimer(std::uint64_t* output)
++            : mOutput(output)
++            , mStart(output != nullptr ? Clock::now() : Clock::time_point{})
++        {
++        }
++
++        ~Ps3OsgGraphPhaseTimer()
++        {
++            if (mOutput != nullptr)
++                *mOutput += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - mStart).count());
++        }
++
++        std::uint64_t* mOutput;
++        Clock::time_point mStart;
++    };
+ #endif
+ 
+     struct DisableOptimizer : osg::NodeVisitor
+@@ -690,6 +712,10 @@ namespace NifOsg
+             if (args.mRootNode && Misc::StringUtils::ciEqual(nifNode->mName, "Bounding Box"))
+                 return nullptr;
+ 
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mNodeCount;
++#endif
+             osg::ref_ptr<osg::Group> node = createNode(nifNode);
+ 
+             if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
+@@ -815,7 +841,12 @@ namespace NifOsg
+ 
+             osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite = new SceneUtil::CompositeStateSetUpdater;
+ 
+-            applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++            {
++#if defined(__PSL1GHT__)
++                Ps3OsgGraphPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mPropertyUs : nullptr);
++#endif
++                applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
++            }
+ 
+             if (nifNode->mRecordType == Nif::RC_NiParticles)
+                 handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
+@@ -841,10 +872,19 @@ namespace NifOsg
+                 }
+                 if (!skip)
+                 {
+-                    if (isNiGeometry)
+-                        handleNiGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
+-                    else // isBSGeometry
+-                        handleBSGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++#if defined(__PSL1GHT__)
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mGeometryCount;
++#endif
++                    {
++#if defined(__PSL1GHT__)
++                        Ps3OsgGraphPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mGeometryUs : nullptr);
++#endif
++                        if (isNiGeometry)
++                            handleNiGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++                        else // isBSGeometry
++                            handleBSGeometry(nifNode, parent, node, composite, args.mBoundTextures, args.mAnimFlags);
++                    }
+ 
+                     if (!nifNode->mController.empty())
+                         handleMeshControllers(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
+@@ -2465,6 +2505,10 @@ namespace NifOsg
+             SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags,
+             bool hasStencilProperty)
+         {
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mPropertyCount;
++#endif
+             switch (property->mRecordType)
+             {
+                 case Nif::RC_NiStencilProperty:
+@@ -3041,11 +3085,44 @@ namespace NifOsg
+         Nif::FileView file, Resource::ImageManager* imageManager, Resource::BgsmFileManager* materialManager,
+         LoadTiming* timing)
+     {
++#if defined(__PSL1GHT__)
++        using Ps3LoaderClock = std::chrono::steady_clock;
++        const Ps3LoaderClock::time_point ps3LoaderStart
++            = timing != nullptr ? Ps3LoaderClock::now() : Ps3LoaderClock::time_point{};
++#endif
+         LoaderImpl impl(file.getFilename(), file.getVersion(), file.getUserVersion(), file.getBethVersion());
+         impl.mMaterialManager = materialManager;
+         impl.mImageManager = imageManager;
+         impl.mPs3Timing = timing;
+-        return impl.load(file);
++        osg::ref_ptr<osg::Node> result = impl.load(file);
++#if defined(__PSL1GHT__)
++        if (timing != nullptr)
++        {
++            timing->mLoaderUs = static_cast<std::uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(
++                    Ps3LoaderClock::now() - ps3LoaderStart).count());
++            const std::uint64_t graphUs
++                = timing->mLoaderUs > timing->mImageUs ? timing->mLoaderUs - timing->mImageUs : 0;
++            const std::uint64_t propertyGraphUs
++                = timing->mPropertyUs > timing->mImageUs ? timing->mPropertyUs - timing->mImageUs : 0;
++            const std::uint64_t accountedUs = timing->mGeometryUs + propertyGraphUs;
++            const std::uint64_t residualUs = graphUs > accountedUs ? graphUs - accountedUs : 0;
++            std::printf(
++                "OPENMW_PS3_WP1278_CURRENT_OSG_GRAPH_PHASE schema=1 "
++                "nodes=%u geometries=%u properties=%u loader_us=%llu image_us=%llu graph_us=%llu "
++                "property_us=%llu property_graph_us=%llu geometry_us=%llu accounted_us=%llu residual_us=%llu\n",
++                timing->mNodeCount, timing->mGeometryCount, timing->mPropertyCount,
++                static_cast<unsigned long long>(timing->mLoaderUs),
++                static_cast<unsigned long long>(timing->mImageUs),
++                static_cast<unsigned long long>(graphUs),
++                static_cast<unsigned long long>(timing->mPropertyUs),
++                static_cast<unsigned long long>(propertyGraphUs),
++                static_cast<unsigned long long>(timing->mGeometryUs),
++                static_cast<unsigned long long>(accountedUs),
++                static_cast<unsigned long long>(residualUs));
++        }
++#endif
++        return result;
+     }
+ 
+     void Loader::loadKf(Nif::FileView kf, SceneUtil::KeyframeHolder& target)

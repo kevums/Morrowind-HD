@@ -1,0 +1,9 @@
+set gamehour to 12
+ChangeWeather "Bitter Coast Region" 0
+player->PositionCell -11300 -70950 350 0 "Seyda Neen"
+player->SetAngle x 0
+fargoth->Enable
+fargoth->PositionCell -11300 -70400 300 10800 "Seyda Neen"
+PlaceItem "ingred_raw_glass_01" -11380 -70650 430 0
+ingred_raw_glass_01->SetScale 6
+ingred_raw_glass_01->SetPos z 430

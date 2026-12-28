@@ -1,0 +1,37 @@
+{
+  "work_package": "WP-1324",
+  "host_native_session": 88603,
+  "host_native_exit_code": 0,
+  "host_policy_tests_passed": true,
+  "host_policy_compilation_werror": true,
+  "capture_join_test_passed": true,
+  "invalid_capture_join_cases_rejected": 12,
+  "source_sha256": {
+    "platform/ps3/renderer/LaterSceneDiagnostic.hpp": "dd8186745bbbd4b9f6cf60f05af60d60c2e6ddab28c2175f860de16c13c532d6",
+    "tests/renderer/test_later_scene_diagnostic_wp1324.cpp": "118ab1a3f815b8b918cf1c9fd53d11bed9d5fe1f26add25522c3ef3c57437b95",
+    "tests/renderer/test_later_scene_capture_join_wp1324.py": "8f2aad68bdcb06c5ea730b791dd87319d88ccecf588c7418e56d829df6ac159c",
+    "tools/assess_later_scene_wp1324.py": "4ee3769aaa0fc516ffdc41d50ad57d8ed031aa390338788aa06a4238cd4883a0",
+    "tools/assess_native_particles_wp1316.py": "e304b334ca3ebc042152538f2251eeb6570d90be1a4b06933e04ef1e384ca3a9",
+    "tools/build_later_scene_overlay_wp1324.py": "eb139fe6e8f96b2540a4565e28383ad4a9d7870d4c9047157ad1043ac38a82fc",
+    "scripts/set-nearby-street-fixture-wp1315.ps1": "d7342926b6faf1830c2a1bb2495574ef2bca2192c48393891357fc722491ab38",
+    "scripts/run-nearby-town-wp1310.ps1": "72078d2f05e83f4726cde8e06b48ff607a242a9171e3842a345a17c05bb996c1"
+  },
+  "particle_assessor_controls": [
+    {
+      "output": "artifacts\\diagnostics\\wp1324-original-particle-default-control.json",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "only_expected_audit_gate_failed": false,
+      "sha256": "fa83e6ee8e7df59d8ba86effd1e7459b157cc115506164f4c3db15f242d6cd6f"
+    },
+    {
+      "output": "artifacts\\diagnostics\\wp1324-extra-sentinel-negative-control.json",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "only_expected_audit_gate_failed": true,
+      "sha256": "200cba052bc3a7ab0840cd54126d323d0e895a3ab4b9d9c717ca33ed76d3ebce"
+    }
+  ],
+  "native_compilers_sequential": true,
+  "physical_ps3_evidence": false
+}

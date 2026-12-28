@@ -1,0 +1,74 @@
+{
+  "work_package": "WP-1317",
+  "link_exit_code": 0,
+  "finalizer_exit_code": 0,
+  "link_session": 38294,
+  "finalizer_session": 65949,
+  "restoration_inputs_passed": 39,
+  "restoration_report": "artifacts\\diagnostics\\wp1317-particle-trace-nativepack-v1\\FULL-RESTORATION-RECHECK.json",
+  "restoration_report_sha256": "4b04c7dfda3355c3c487b1073e79a729085fe35fa231b0cfefa7cb18cf31166c",
+  "imports": {
+    "bytes": 56042872,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1317-particle-trace-nativepack-v1/openmw-wp1317-v1-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "inline_savres_passed": true,
+  "files": [
+    {
+      "path": "artifacts\\diagnostics\\wp1317-particle-trace-nativepack-v1\\openmw-wp1317-v1-raw.elf",
+      "bytes": 94658848,
+      "sha256": "94b561c7d2cc263ecfa95bc091f7ab393aaed25bf6e2589f2acd32a76b90300c"
+    },
+    {
+      "path": "artifacts\\diagnostics\\wp1317-particle-trace-nativepack-v1\\openmw-wp1317-v1-linked.elf",
+      "bytes": 56042872,
+      "sha256": "c982d6d2376f3a7ab3203991427a5c8e565577c83df444e925b416c2faba0ac3"
+    },
+    {
+      "path": "artifacts\\diagnostics\\wp1317-particle-trace-nativepack-v1\\EBOOT.BIN",
+      "bytes": 18559280,
+      "sha256": "50d127117c5df5e3f272fb88ea279704aebf38cb16552cf70aa3cbe7cd0aeaa9"
+    }
+  ],
+  "finalizer_log": "artifacts\\wp1317-particle-trace-finalize-v1.log",
+  "diagnostic_marker_present": true,
+  "render_behavior_intentionally_changed": false,
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false
+}

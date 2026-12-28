@@ -1,0 +1,320 @@
+diff --git a/src/video/psl1ght/SDL_PSL1GHTkeyboard_c.h b/src/video/psl1ght/SDL_PSL1GHTkeyboard_c.h
+--- a/src/video/psl1ght/SDL_PSL1GHTkeyboard_c.h
++++ b/src/video/psl1ght/SDL_PSL1GHTkeyboard_c.h
+@@ -26,5 +26,6 @@
+ extern void PSL1GHT_PumpKeyboard(_THIS);
+ extern void PSL1GHT_InitKeyboard(_THIS);
+ extern void PSL1GHT_QuitKeyboard(_THIS);
++extern SDL_bool PSL1GHT_HasPhysicalKeyboard(_THIS);
+ 
+ /* vi: set ts=4 sw=4 expandtab: */
+diff --git a/src/video/psl1ght/SDL_PSL1GHTkeyboard.c b/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
+--- a/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
++++ b/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
+@@ -122,6 +122,20 @@
+     }
+ }
+ 
++SDL_bool
++PSL1GHT_HasPhysicalKeyboard(_THIS)
++{
++    SDL_DeviceData *data =
++        (SDL_DeviceData *) _this->driverdata;
++    KbInfo kbInfo;
++
++    SDL_zero(kbInfo);
++    if (ioKbGetInfo(&kbInfo) == 0 && kbInfo.status[0] == 1) {
++        return SDL_TRUE;
++    }
++    return (data && data->_keyboardConnected) ? SDL_TRUE : SDL_FALSE;
++}
++
+ static void updateModifierKey(bool oldState, bool newState, SDL_Scancode scancode)
+ {
+     if (!oldState ^ !newState) {
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents_c.h b/src/video/psl1ght/SDL_PSL1GHTevents_c.h
+--- a/src/video/psl1ght/SDL_PSL1GHTevents_c.h
++++ b/src/video/psl1ght/SDL_PSL1GHTevents_c.h
+@@ -26,5 +26,8 @@
+ extern void PSL1GHT_PumpEvents(_THIS);
+ extern void PSL1GHT_InitSysEvent(_THIS);
+ extern void PSL1GHT_QuitSysEvent(_THIS);
++extern int PSL1GHT_BeginOsk(_THIS);
++extern void PSL1GHT_EndOsk(_THIS);
++extern SDL_bool PSL1GHT_IsOskActive(_THIS);
+ 
+ /* vi: set ts=4 sw=4 expandtab: */
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -27,14 +27,200 @@
+ // TODO: FIXME
+ //#include "../../events/SDL_sysevents.h"
+ #include "../../events/SDL_events_c.h"
++#include "../../events/SDL_keyboard_c.h"
+ 
+ #include "SDL_PSL1GHTvideo.h"
+ #include "SDL_PSL1GHTevents_c.h"
+ #include "SDL_PSL1GHTkeyboard_c.h"
+ #include "SDL_PSL1GHTmouse_c.h"
+ 
++#include <sys/memory.h>
++#include <sysutil/osk.h>
+ #include <sysutil/sysutil.h>
+ 
++#define PSL1GHT_OSK_TEXT_CAPACITY 256
++#define PSL1GHT_OSK_UTF8_CAPACITY ((PSL1GHT_OSK_TEXT_CAPACITY * 4) + 1)
++#define PSL1GHT_OSK_CONTAINER_BYTES (4 * 1024 * 1024)
++
++typedef struct PSL1GHT_OskState
++{
++    sys_mem_container_t container;
++    SDL_bool containerValid;
++    SDL_bool active;
++    SDL_bool visible;
++    SDL_bool unloadRequested;
++    SDL_bool commit;
++    oskInputFieldInfo inputField;
++    oskParam parameters;
++    oskCallbackReturnParam output;
++    Uint16 prompt[32];
++    Uint16 initialText[PSL1GHT_OSK_TEXT_CAPACITY];
++    Uint16 outputText[PSL1GHT_OSK_TEXT_CAPACITY];
++} PSL1GHT_OskState;
++
++static PSL1GHT_OskState oskState;
++
++static void
++PSL1GHT_SetOskPrompt(void)
++{
++    static const Uint16 prompt[] = {
++        'O', 'p', 'e', 'n', 'M', 'W', ' ', 't', 'e', 'x', 't', ' ',
++        'i', 'n', 'p', 'u', 't', 0
++    };
++    SDL_memcpy(oskState.prompt, prompt, sizeof(prompt));
++}
++
++static size_t
++PSL1GHT_OskTextToUtf8(char *destination, size_t capacity)
++{
++    size_t inputIndex = 0;
++    size_t outputLength = 0;
++
++    while (inputIndex < PSL1GHT_OSK_TEXT_CAPACITY &&
++           oskState.outputText[inputIndex] != 0) {
++        Uint32 codepoint = oskState.outputText[inputIndex++];
++        char encoded[4];
++        char *encodedEnd;
++        size_t encodedLength;
++
++        if (codepoint >= 0xD800 && codepoint <= 0xDBFF &&
++            inputIndex < PSL1GHT_OSK_TEXT_CAPACITY) {
++            const Uint32 low = oskState.outputText[inputIndex];
++            if (low >= 0xDC00 && low <= 0xDFFF) {
++                ++inputIndex;
++                codepoint = 0x10000 + ((codepoint - 0xD800) << 10) +
++                    (low - 0xDC00);
++            } else {
++                codepoint = 0xFFFD;
++            }
++        } else if (codepoint >= 0xDC00 && codepoint <= 0xDFFF) {
++            codepoint = 0xFFFD;
++        }
++
++        encodedEnd = SDL_UCS4ToUTF8(codepoint, encoded);
++        encodedLength = (size_t)(encodedEnd - encoded);
++        if (outputLength + encodedLength >= capacity) {
++            break;
++        }
++        SDL_memcpy(destination + outputLength, encoded, encodedLength);
++        outputLength += encodedLength;
++    }
++    destination[outputLength] = '\0';
++    return outputLength;
++}
++
++static void
++PSL1GHT_ReleaseOsk(void)
++{
++    char text[PSL1GHT_OSK_UTF8_CAPACITY];
++
++    oskState.visible = SDL_FALSE;
++    oskState.active = SDL_FALSE;
++    if (oskState.commit && oskState.output.res == OSK_OK &&
++        PSL1GHT_OskTextToUtf8(text, sizeof(text)) > 0) {
++        SDL_SendKeyboardText(text);
++        deprintf(1, "WP610_OSK_TEXT bytes=%u\n",
++            (unsigned int)SDL_strlen(text));
++    }
++    if (oskState.containerValid) {
++        sysMemContainerDestroy(oskState.container);
++        oskState.containerValid = SDL_FALSE;
++    }
++    oskState.unloadRequested = SDL_FALSE;
++    oskState.commit = SDL_FALSE;
++}
++
++static void
++PSL1GHT_RequestOskUnload(SDL_bool commit)
++{
++    s32 result;
++
++    if (!oskState.active || oskState.unloadRequested) {
++        return;
++    }
++    oskState.commit = commit;
++    result = oskUnloadAsync(&oskState.output);
++    if (result == 0) {
++        oskState.unloadRequested = SDL_TRUE;
++    } else {
++        deprintf(1, "WP610_OSK_UNLOAD_FAILED rc=%08x\n",
++            (unsigned int)result);
++        oskState.commit = SDL_FALSE;
++        oskState.unloadRequested = SDL_FALSE;
++    }
++}
++
++int
++PSL1GHT_BeginOsk(_THIS)
++{
++    s32 result;
++
++    if (oskState.active) {
++        return 0;
++    }
++    if (PSL1GHT_HasPhysicalKeyboard(_this)) {
++        deprintf(1, "WP610_OSK_SKIPPED physical_keyboard=1\n");
++        return 0;
++    }
++
++    SDL_zero(oskState);
++    PSL1GHT_SetOskPrompt();
++    oskState.inputField.message = oskState.prompt;
++    oskState.inputField.startText = oskState.initialText;
++    oskState.inputField.maxLength = PSL1GHT_OSK_TEXT_CAPACITY - 1;
++    oskState.parameters.allowedPanels = OSK_PANEL_TYPE_DEFAULT;
++    oskState.parameters.firstViewPanel = OSK_PANEL_TYPE_DEFAULT;
++    oskState.parameters.controlPoint.x = 0.0f;
++    oskState.parameters.controlPoint.y = 0.0f;
++    oskState.parameters.prohibitFlags = OSK_PROHIBIT_RETURN;
++    oskState.output.res = OSK_NO_TEXT;
++    oskState.output.len = PSL1GHT_OSK_TEXT_CAPACITY - 1;
++    oskState.output.str = oskState.outputText;
++
++    result = sysMemContainerCreate(&oskState.container,
++        PSL1GHT_OSK_CONTAINER_BYTES);
++    if (result != 0) {
++        return SDL_SetError("PSL1GHT OSK memory container failed: %08x",
++            (unsigned int)result);
++    }
++    oskState.containerValid = SDL_TRUE;
++
++    (void)oskSetInitialInputDevice(OSK_DEVICE_PAD);
++    (void)oskSetKeyLayoutOption(OSK_FULLKEY_PANEL);
++    (void)oskSetInitialKeyLayout(OSK_INITIAL_FULLKEY_PANEL);
++    (void)oskSetLayoutMode(OSK_LAYOUTMODE_HORIZONTAL_ALIGN_CENTER |
++        OSK_LAYOUTMODE_VERTICAL_ALIGN_CENTER);
++    result = oskLoadAsync(oskState.container, &oskState.parameters,
++        &oskState.inputField);
++    if (result != 0) {
++        sysMemContainerDestroy(oskState.container);
++        oskState.containerValid = SDL_FALSE;
++        return SDL_SetError("PSL1GHT OSK load failed: %08x",
++            (unsigned int)result);
++    }
++    oskState.active = SDL_TRUE;
++    deprintf(1, "WP610_OSK_OPEN physical_keyboard=0 max=%u\n",
++        (unsigned int)(PSL1GHT_OSK_TEXT_CAPACITY - 1));
++    return 0;
++}
++
++void
++PSL1GHT_EndOsk(_THIS)
++{
++    (void)_this;
++    if (oskState.active && !oskState.unloadRequested) {
++        oskState.commit = SDL_FALSE;
++        (void)oskAbort();
++    }
++}
++
++SDL_bool
++PSL1GHT_IsOskActive(_THIS)
++{
++    (void)_this;
++    return oskState.active;
++}
++
+ static void eventHandle(u64 status, u64 param, void * userdata) {
+     _THIS = userdata;
+     SDL_Window *window = NULL;
+@@ -63,6 +249,20 @@
+ 	    }
+     } else if(status == SYSUTIL_DRAW_BEGIN) {
+     } else if(status == SYSUTIL_DRAW_END) {
++    } else if(status == SYSUTIL_OSK_LOADED) {
++        oskState.visible = SDL_TRUE;
++        deprintf(1, "WP610_OSK_LOADED\n");
++    } else if(status == SYSUTIL_OSK_DONE) {
++        PSL1GHT_RequestOskUnload(SDL_TRUE);
++    } else if(status == SYSUTIL_OSK_INPUT_CANCELED) {
++        (void)oskAbort();
++        PSL1GHT_RequestOskUnload(SDL_FALSE);
++    } else if(status == SYSUTIL_OSK_INPUT_ENTERED) {
++        deprintf(1, "WP610_OSK_INPUT_ENTERED\n");
++    } else if(status == SYSUTIL_OSK_UNLOADED) {
++        deprintf(1, "WP610_OSK_UNLOADED result=%d\n",
++            (int)oskState.output.res);
++        PSL1GHT_ReleaseOsk();
+     } else {
+ 	    deprintf(1, "Unhandled event: %08llX\n", (unsigned long long int)status);
+     }
+@@ -80,6 +279,7 @@
+ void
+ PSL1GHT_InitSysEvent(_THIS)
+ {
++    SDL_zero(oskState);
+     sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, eventHandle, _this);
+     PSL1GHT_InitKeyboard(_this);
+     PSL1GHT_InitMouse(_this);
+@@ -88,6 +288,8 @@
+ void
+ PSL1GHT_QuitSysEvent(_THIS)
+ {
++    PSL1GHT_EndOsk(_this);
++    sysUtilCheckCallback();
+     sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+     PSL1GHT_QuitKeyboard(_this);
+     PSL1GHT_QuitMouse(_this);
+diff --git a/src/video/psl1ght/SDL_PSL1GHTvideo.c b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+--- a/src/video/psl1ght/SDL_PSL1GHTvideo.c
++++ b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+@@ -201,18 +201,26 @@
+ 
+ SDL_bool PSL1GHT_HasScreenKeyboardSupport(_THIS)
+ {
+-    return SDL_FALSE;
++    (void)_this;
++    return SDL_TRUE;
+ }
+ void PSL1GHT_ShowScreenKeyboard(_THIS, SDL_Window *window)
+ {
++    (void)window;
++    if (PSL1GHT_BeginOsk(_this) < 0) {
++        deprintf(1, "WP610_OSK_OPEN_FAILED %s\n", SDL_GetError());
++    }
+ }
+ void PSL1GHT_HideScreenKeyboard(_THIS, SDL_Window *window)
+ {
++    (void)window;
++    PSL1GHT_EndOsk(_this);
+ }
+ 
+ SDL_bool PSL1GHT_IsScreenKeyboardShown(_THIS, SDL_Window *window)
+ {
+-    return SDL_FALSE;
++    (void)window;
++    return PSL1GHT_IsOskActive(_this);
+ }
+ 
+ static SDL_VideoDevice *

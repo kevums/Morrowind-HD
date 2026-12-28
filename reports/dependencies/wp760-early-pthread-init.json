@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-760",
+  "status": "early_pthread_init_fixed_exact_cumulative_eboot_tes3mp_rsx_handoff_and_engine_entry_passed_rpcs3",
+  "date": "2026-08-21",
+  "fault_localization": {
+    "baseline_evidence": "reports/runtime/wp760-wp755-cumulative-rpcs3-20260821-072756",
+    "baseline_behavior": "application loading followed by three invalid PTE global mutex operations and no application entry",
+    "rpcs3_errors": [
+      "sys_mutex_lock CELL_ESRCH at 0x01298a08",
+      "sys_mutex_unlock CELL_ESRCH at 0x01298a34"
+    ],
+    "symbols": [
+      "pte_osMutexLock",
+      "pte_osMutexUnlock"
+    ],
+    "cause": "pthread-embedded used a default-priority constructor, so GCC 13 priority-90 libstdc++ iostream globals could use statically initialized pthread mutexes before pthread_init created PTE global locks"
+  },
+  "implementation": {
+    "patch": {
+      "path": "overlays/pthread-emb-ps3/wp760-early-pthread-init.patch",
+      "bytes": 301,
+      "sha256": "779737a27bd8e2584444bb32cdaf3391ce767633a34f7700e47179a324ca75cd",
+      "change": "pthread_setup constructor priority 83"
+    },
+    "fail_closed_builder": {
+      "path": "scripts/test-gthread-wp395.sh",
+      "bytes": 9815,
+      "sha256": "ff25b3e599b72bbad3af83c1cbcdf4b6aa1866d363e0b74f3b423206fe23e359",
+      "zero_fuzz_patch_check": true,
+      "exact_constructor_check": true
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp705.ps1",
+      "bytes": 12558,
+      "sha256": "4a4546d43f4bad2c4a1ce0dc15b8e0690af0a87716843184f754c8f27e2c7103",
+      "stock_handshake_response_is_ready_boundary": true,
+      "optional_renderer_handoff_gate": true,
+      "live_guest_trace_polling_forbidden": true,
+      "post_marker_grace_seconds": 5
+    }
+  },
+  "constructor_execution_order": {
+    "crt_walk_direction": "reverse",
+    "entries": [
+      {"priority": 80, "symbol": "sbrk_init", "descriptor": "0x03128e38"},
+      {"priority": 81, "symbol": "__syscalls_init", "descriptor": "0x02fc17f8"},
+      {"priority": 82, "symbol": "init_metalock", "descriptor": "0x03225480"},
+      {"priority": 83, "symbol": "pthread_setup", "descriptor": "0x0312ce58"},
+      {"priority": 90, "symbol": "_GLOBAL__sub_I.00090__ZSt3cin", "descriptor": "0x0321aa88"}
+    ],
+    "verified_order": "heap -> syscall dispatch -> Newlib meta-lock -> pthread-embedded -> libstdc++ iostreams"
+  },
+  "pthread_bridge": {
+    "semantic_probe": "gthread_result passed=1 threads=4/4 counter=16384/16384 api_errors=0 hash=70122d8da7ca2086",
+    "pthread_archive_sha256": "8aa89f82fcd2eb364587815f2dc8715d8720f28f29806dbe7672cf6a228f4850",
+    "gthread_supplement_sha256": "b4e78cc0480790a8ca2d1369dbf32e4a66102b0140523fd2964666d3381d6bef",
+    "cell_probe_elf_sha256_prefix": "0e25d11e",
+    "note": "Only the Cell probe hash prefix was retained from the build console; the complete archive hashes above are authoritative."
+  },
+  "cumulative_build": {
+    "raw_elf": {
+      "bytes": 983095000,
+      "sha256": "76ea9bc6fd3430d9c6d1b59b2b777a50cec7d63befae59fa1ba47d408d736a0f",
+      "text_bytes": 53647247,
+      "data_bytes": 2754858,
+      "bss_bytes": 1656920
+    },
+    "eboot": {
+      "bytes": 18562048,
+      "sha256": "2e1188928bc2fd931f28f1178f66f6f0277f611c266027fb7fa07d93b23bce7c"
+    },
+    "rolling_package": {
+      "path": "artifacts/updates/wp760-v1.21-early-pthread-init-rpcs3/openmw-ps3-wp760-v1.21-early-pthread-init-rpcs3-update.gnpdrm.pkg",
+      "bytes": 20983184,
+      "sha256": "58532fe50d811b549617289eecff33216591aaaf61d20dbfe6c6057d8f018e4c",
+      "version": "01.21",
+      "runtime_files": 351,
+      "payload_files": 353,
+      "owned_game_or_mod_content": false
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "official_tes3mp_server": "0.8.1 protocol 10 CrabNet protocol 7",
+    "test_endpoint": "127.0.0.1:25565",
+    "test_config_was_stage_only_and_restored": true,
+    "evidence": "reports/runtime/wp760-early-pthread-init-handoff-rpcs3-interpreter-20260821-083804",
+    "elapsed_seconds": 25.226,
+    "session_ready": true,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "peaceful_shutdown_observed": true,
+    "timed_out": false,
+    "fatal_lines": 0,
+    "exact_markers": {
+      "tes3mp_ready": "selected=1 ready=1 active=1 config=ready connected=1 preinit=1 request=1 response=1 marker=1 status=ready",
+      "renderer_ready": "native_rsx_device=1 native_rsx_sink=1 frame_lifecycle=1 surface=1280x720 tes3mp_ready=1",
+      "handoff_return": "OPENMW_PS3_HANDOFF_STAGE schema=1 sequence=32 value=1",
+      "engine": "OpenMW version 0.51.0",
+      "termination": "No content file given; Quitting peacefully"
+    },
+    "evidence_sha256": {
+      "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+      "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+      "result.json": "f724638b6bf20292900c51aff0f0f00a9e1e61d90cbd5369b413822caa8dabba",
+      "RPCS3.log": "440badefe92307aadcb13f12b853f31b71dc08572ba3b1f294d8d9689675a7e4",
+      "TTY.log": "e942b0eb4fb231090dbf78a924d8c3891759af78ee66e6a5eaa57ad6e2ad6a42"
+    }
+  },
+  "verification": {
+    "bash_syntax_passed": true,
+    "zero_fuzz_patch_dry_run_passed": true,
+    "host_gthread_contract_passed": true,
+    "cell_gthread_contract_passed": true,
+    "full_cumulative_link_passed": true,
+    "constructor_order_verified": true,
+    "powershell_parser_passed": true,
+    "rpcs3_repeat_passed": true,
+    "git_diff_check_passed": true
+  },
+  "claims_not_made": [
+    "the WP-760 package has run on physical PS3 hardware",
+    "the physical black-screen/XMB handoff symptom is fixed",
+    "owned Morrowind content loaded",
+    "a world or gameplay frame rendered",
+    "the package contains Bethesda or third-party mod data"
+  ],
+  "next_work_package": "WP-765 run the corrected cumulative package on physical PS3 and collect startup plus handoff traces; if it passes, continue with an owned-content engine/world-frame test"
+}

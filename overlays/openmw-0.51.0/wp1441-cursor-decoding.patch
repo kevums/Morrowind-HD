@@ -1,0 +1,32 @@
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -18,7 +18,7 @@
+ #include <MyGUI_PointerManager.h>
+ #if defined(__PSL1GHT__)
+ #include <MyGUI_ComboBox.h>
+-#include <platform/ps3/renderer/NativeUiCursorImage.hpp>
++#include <platform/ps3/osg/OsgCursorImage.hpp>
+ #endif
+ #include <MyGUI_UString.h>
+ 
+@@ -2519,17 +2519,9 @@
+ #if defined(__PSL1GHT__)
+                 const auto size = imgSetPointer->getSize();
+                 const auto hotspot = imgSetPointer->getHotSpot();
+-                OpenMWPS3::Renderer::registerNativeUiCursorImage(
+-                    imgSetPointer->getResourceName(), size.width, size.height,
+-                    hotspot.left, hotspot.top, imgSetPointer->getRotation(), image->s(), image->t(),
+-                    [&image](int x, int y) {
+-                        const auto color = image->getColor(x, y);
+-                        const auto byte = [](float value) {
+-                            return static_cast<std::uint32_t>(std::clamp(value, 0.f, 1.f) * 255.f + 0.5f);
+-                        };
+-                        return (byte(color.a()) << 24) | (byte(color.r()) << 16)
+-                            | (byte(color.g()) << 8) | byte(color.b());
+-                    });
++                OpenMWPS3::OSG::registerCursorImage(
++                    imgSetPointer->getResourceName(), image.get(), size.width, size.height,
++                    hotspot.left, hotspot.top, imgSetPointer->getRotation());
+                 continue; // The PS3 cursor is drawn by the native UI bridge.
+ #endif
+                 // everything looks good, send it to the cursor manager

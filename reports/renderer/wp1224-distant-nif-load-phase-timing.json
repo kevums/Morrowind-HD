@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1224-DISTANT-NIF-LOAD-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "runtime_evidence": "reports/runtime/wp1224-distant-nif-load-timing-rpcs3-0001",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "3d26c911769143c30f90bfd6ffaafe8c76820959f9bf567a814a999643457ad3"
+  },
+  "cold_load_samples": 42,
+  "nif_cache": {
+    "hits": 0,
+    "misses": 42
+  },
+  "aggregate_us": {
+    "outer_load": 388036,
+    "instrumented_nif_load": 384492,
+    "nif_get": 193594,
+    "osg_convert": 190898,
+    "unaccounted": 3544
+  },
+  "share_percent": {
+    "instrumented_coverage": 99.09,
+    "nif_get": 50.35,
+    "osg_convert": 49.65
+  },
+  "shape": {
+    "roots": 42,
+    "skinned_files": 0,
+    "largest_sample": 16,
+    "largest_total_us": 112327,
+    "largest_nif_get_us": 46598,
+    "largest_osg_convert_us": 65729,
+    "largest_nodes": 90,
+    "largest_geometries": 43
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "instance_budget_drops": 0,
+    "fixed_ui_left": 3170,
+    "fixed_ui_right": 3170,
+    "minimum_available_bytes": 17211392,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "5c4b77f9c6ee34af36e45d9c237cabed186bfbbacc270c16be4a9dee584acd37",
+  "native_linked_sha256": "bc235e6f8ef15b68a69edbb656efb0c2f2d0893b7e1e8ff77b5680525bab5811",
+  "eboot_sha256": "bbdea20f90a7bf63e2047ca74fc4c3a143dada506b4a17f9b8606dbfba7343ff",
+  "payload_manifest_sha256": "382bff8434d48d2630350a8ae6f483178950c7993796cbbcefc60e0ff22bb80f",
+  "evidence_sha256": {
+    "tty": "7ee5b923b90bab8fedcd30dfe12f48cb5ddeb492de4978c9f6e61a7bbd702830",
+    "result": "f723453ec59a7dd109a85aef5f4d4a723e6973c42113e48a43a323af110b6e3a"
+  },
+  "passed_correctness": true,
+  "finding": "Cold NIF parse and NIF-to-OSG conversion are nearly equal costs; correlate the dominant complex model and its resource loads before selecting the next optimization."
+}

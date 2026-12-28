@@ -1,0 +1,119 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1687,6 +1687,20 @@ namespace MWWorld
+ 
+         Log(Debug::Info) << "Changing to interior";
+ 
++#if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryBeforeInteriorTransition {};
++        Ps3SceneInsertMemoryInfo memoryAfterInteriorTransition {};
++        const s32 beforeInteriorTransitionResult
++            = queryPs3SceneInsertMemory(&memoryBeforeInteriorTransition);
++        const bool interiorMusicPlaying
++            = MWBase::Environment::get().getSoundManager()->isMusicPlaying();
++        const bool interiorMusicSuspended = MWBase::Environment::get()
++                                                .getSoundManager()
++                                                ->suspendMusicForLoading();
++        OpenMWPS3::OSG::NativeWorldResourceCacheClear interiorNativeResources {};
++        std::size_t interiorViewEntriesCleared = 0;
++        std::size_t interiorUnrefsFlushed = 0;
++        int interiorAllocatorTrimResult = 0;
++#endif
++
+         auto navigatorUpdateGuard = mNavigator.makeUpdateGuard();
+ 
+         // unload
+@@ -1697,15 +1711,55 @@ namespace MWWorld
+         }
+         assert(mActiveCells.empty());
+ 
+ #if defined(__PSL1GHT__)
+-        // Live scene nodes own the resources they still use. At this clean
+-        // transition boundary, evict cached templates from the departed cell
+-        // before the new interior competes for the PS3's bounded main memory.
++        // The departed exterior had less than two MiB free at the canonical
++        // customs-office transition. Retire every cache whose live owners were
++        // just unloaded, then synchronously drain deferred OSG releases before
++        // the destination interior competes for the PS3's bounded main memory.
++        interiorNativeResources
++            = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++        interiorViewEntriesCleared = mRendering.clearTerrainViewCache();
++        interiorUnrefsFlushed = mRendering.flushUnrefQueueAndWait();
+         mRendering.getResourceSystem()->clearCache();
+-#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
+-        std::printf("OPENMW_PS3_INTERIOR_CACHE_TRIM schema=1 event=complete\n");
+-#endif
++        interiorAllocatorTrimResult = malloc_trim(0);
++        const s32 afterInteriorTransitionResult
++            = queryPs3SceneInsertMemory(&memoryAfterInteriorTransition);
++        std::printf(
++            "OPENMW_PS3_INTERIOR_TRANSITION_RECLAIM schema=1 destination=%.*s "
++            "music_playing=%u music_suspended=%u native_sink=%u "
++            "geometry_residents=%u texture_residents=%u "
++            "geometry_native_bytes=%llu texture_native_bytes=%llu "
++            "readback_bytes=%llu readback_released=%u "
++            "view_entries=%llu unrefs_flushed=%llu allocator_trim_result=%d "
++            "before_result=%d before_available=%u after_result=%d "
++            "after_available=%u released=%u\n",
++            static_cast<int>(cellName.size()), cellName.data(),
++            interiorMusicPlaying ? 1U : 0U,
++            interiorMusicSuspended ? 1U : 0U,
++            interiorNativeResources.sinkPresent ? 1U : 0U,
++            interiorNativeResources.geometryResidents,
++            interiorNativeResources.textureResidents,
++            static_cast<unsigned long long>(
++                interiorNativeResources.geometryNativeBytes),
++            static_cast<unsigned long long>(
++                interiorNativeResources.textureNativeBytes),
++            static_cast<unsigned long long>(
++                interiorNativeResources.transientReadbackBytes),
++            interiorNativeResources.transientReadbackReleased ? 1U : 0U,
++            static_cast<unsigned long long>(interiorViewEntriesCleared),
++            static_cast<unsigned long long>(interiorUnrefsFlushed),
++            interiorAllocatorTrimResult,
++            static_cast<int>(beforeInteriorTransitionResult),
++            memoryBeforeInteriorTransition.available,
++            static_cast<int>(afterInteriorTransitionResult),
++            memoryAfterInteriorTransition.available,
++            memoryAfterInteriorTransition.available
++                    >= memoryBeforeInteriorTransition.available
++                ? memoryAfterInteriorTransition.available
++                    - memoryBeforeInteriorTransition.available
++                : 0U);
++        std::fflush(stdout);
+ #endif
+ 
+         loadingListener->setProgressRange(cell.count());
+@@ -1729,6 +1783,27 @@ namespace MWWorld
+         if (changeEvent)
+             mCellChanged = true;
+ 
++#if defined(__PSL1GHT__)
++        if (interiorMusicSuspended)
++        {
++            Ps3SceneInsertMemoryInfo memoryBeforeInteriorMusicResume {};
++            Ps3SceneInsertMemoryInfo memoryAfterInteriorMusicResume {};
++            const s32 beforeInteriorMusicResumeResult
++                = queryPs3SceneInsertMemory(&memoryBeforeInteriorMusicResume);
++            const bool interiorMusicResumeQueued = MWBase::Environment::get()
++                                                       .getSoundManager()
++                                                       ->resumeMusicAfterLoading();
++            const s32 afterInteriorMusicResumeResult
++                = queryPs3SceneInsertMemory(&memoryAfterInteriorMusicResume);
++            std::printf(
++                "OPENMW_PS3_INTERIOR_MUSIC_RESUME schema=1 queued=%u "
++                "before_result=%d before_available=%u after_result=%d "
++                "after_available=%u\n",
++                interiorMusicResumeQueued ? 1U : 0U,
++                static_cast<int>(beforeInteriorMusicResumeResult),
++                memoryBeforeInteriorMusicResume.available,
++                static_cast<int>(afterInteriorMusicResumeResult),
++                memoryAfterInteriorMusicResume.available);
++            std::fflush(stdout);
++        }
++#endif
++
+         mCellLoaded = true;
+ 
+         if (useFading)

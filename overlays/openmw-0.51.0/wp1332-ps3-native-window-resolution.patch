@@ -1,0 +1,21 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -759,8 +759,17 @@ void OMW::Engine::createWindow()
+         = frameBinding.lifecycle->frameSurface();
+     if (frameSurface.width == 0 || frameSurface.height == 0)
+         throw std::runtime_error("Native PS3 frame surface is invalid");
++    const int requestedWidth = width;
++    const int requestedHeight = height;
+     width = frameSurface.width;
+     height = frameSurface.height;
++    // RenderingManager derives projection aspect from these settings. Keep
++    // them in sync with the logical surface, which excludes HDMI blanking.
++    Settings::video().mResolutionX.set(width);
++    Settings::video().mResolutionY.set(height);
++    Log(Debug::Info) << "OPENMW_PS3_NATIVE_WINDOW_RESOLUTION schema=1 requested_width=" << requestedWidth
++                     << " requested_height=" << requestedHeight << " logical_width=" << width
++                     << " logical_height=" << height;
+ #endif
+ 
+     int posX = SDL_WINDOWPOS_CENTERED_DISPLAY(screen);

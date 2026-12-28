@@ -1,0 +1,56 @@
+diff --git a/components/terrain/material.cpp b/components/terrain/material.cpp
+--- a/components/terrain/material.cpp
++++ b/components/terrain/material.cpp
+@@ -223,6 +223,15 @@ namespace Terrain
+             std::fclose(sentinel);
+             return true;
+         }();
++        static const bool ps3TerrainBlendDeepCensusDiagnostic = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp977-terrain-blend-deep-census.enabled",
++                "rb");
++            if (sentinel == nullptr)
++                return false;
++            std::fclose(sentinel);
++            return true;
++        }();
+ #endif
+ 
+         unsigned int blendmapIndex = 0;
+@@ -235,6 +244,10 @@ namespace Terrain
+                 = !firstLayer && it == layers.begin() + 1;
+             const bool secondBlendLayer
+                 = !firstLayer && it == layers.begin() + 2;
++            const bool thirdBlendLayer
++                = !firstLayer && it == layers.begin() + 3;
++            const bool fourthBlendLayer
++                = !firstLayer && it == layers.begin() + 4;
+             bool useBlendMap = !blendmaps.empty();
+ #if defined(__PSL1GHT__)
+             if (firstLayer && ps3TerrainBaseOpaqueDiagnostic)
+@@ -257,7 +270,13 @@ namespace Terrain
+                             || (secondBlendLayer
+                                 && ps3TerrainBlendSecondLayerDiagnostic)
+                             ? "OpenMWPS3TerrainBlendContractEnvironment"
+-                            : "OpenMWPS3TerrainBlendEnvironment"));
++                            : (ps3TerrainBlendDeepCensusDiagnostic
++                                    && thirdBlendLayer
++                                ? "OpenMWPS3TerrainBlendEnvironmentLayer3"
++                                : (ps3TerrainBlendDeepCensusDiagnostic
++                                        && fourthBlendLayer
++                                    ? "OpenMWPS3TerrainBlendEnvironmentLayer4"
++                                    : "OpenMWPS3TerrainBlendEnvironment"))));
+                 static const bool routePs3TerrainNatively = [] {
+                     std::FILE* const censusSentinel = std::fopen(
+                         "/app_home/openmw/wp967-environment-census.enabled",
+@@ -307,5 +326,10 @@ namespace Terrain
+                         "deeper_layers_fail_closed=1\n",
+                         ps3TerrainBlendSecondLayerDiagnostic ? 1U : 0U);
++                    std::printf(
++                        "OPENMW_PS3_WP977_TERRAIN_BLEND_DEEP_CENSUS_CONFIG "
++                        "schema=1 enabled=%u selected_layers=none "
++                        "expected_records=2 submissions_unchanged=1\n",
++                        ps3TerrainBlendDeepCensusDiagnostic ? 1U : 0U);
+                     std::fflush(stdout);
+                     reportedPs3TerrainBin = true;
+                 }

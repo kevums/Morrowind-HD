@@ -1,0 +1,51 @@
+diff --git a/components/nifosg/particle.hpp b/components/nifosg/particle.hpp
+--- a/components/nifosg/particle.hpp
++++ b/components/nifosg/particle.hpp
+@@ -16,6 +16,10 @@
+ 
+ #include "controller.hpp" // ValueInterpolator
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgNativeParticleSystem.hpp>
++#endif
++
+ namespace Nif
+ {
+     struct NiColorData;
+@@ -24,8 +28,14 @@
+ namespace NifOsg
+ {
+ 
++#if defined(__PSL1GHT__)
++    using ParticleSystemBase = OpenMWPS3::OSG::NativeParticleSystem;
++#else
++    using ParticleSystemBase = osgParticle::ParticleSystem;
++#endif
++
+     // Subclass ParticleSystem to support a limit on the number of active particles.
+-    class ParticleSystem : public osgParticle::ParticleSystem
++    class ParticleSystem : public ParticleSystemBase
+     {
+     public:
+         ParticleSystem();
+diff --git a/components/nifosg/particle.cpp b/components/nifosg/particle.cpp
+--- a/components/nifosg/particle.cpp
++++ b/components/nifosg/particle.cpp
+@@ -101,7 +101,7 @@
+ {
+ 
+     ParticleSystem::ParticleSystem()
+-        : osgParticle::ParticleSystem()
++        : ParticleSystemBase()
+         , mQuota(std::numeric_limits<int>::max())
+     {
+         mNormalArray = new osg::Vec3Array(1);
+@@ -110,7 +110,7 @@
+     }
+ 
+     ParticleSystem::ParticleSystem(const ParticleSystem& copy, const osg::CopyOp& copyop)
+-        : osgParticle::ParticleSystem(copy, copyop)
++        : ParticleSystemBase(copy, copyop)
+         , mQuota(copy.mQuota)
+     {
+         mNormalArray = new osg::Vec3Array(1);

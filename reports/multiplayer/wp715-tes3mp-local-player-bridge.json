@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-715",
+  "status": "local_player_bridge_passed_remote_actor_binding_pending",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "protocol_version": 10,
+    "crabnet_protocol_version": 7
+  },
+  "implementation": {
+    "retained_session_bound_after_game_shell_gate": true,
+    "engine_world_transform_published": true,
+    "character_movement_direction_published_before_consumption": true,
+    "minimum_position_send_interval_ms": 15,
+    "maximum_poll_packets_per_frame": 32,
+    "send_only_when_changed": true,
+    "latest_remote_position_buffered": true,
+    "game_facing_api_exposes_crabnet": false,
+    "remote_actor_state_applied": false
+  },
+  "tests": {
+    "focused_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp715-rpcs3-20260821-031432",
+      "guest_failures": 0,
+      "guest_bridge_path": true,
+      "server_base_info_seen": true,
+      "server_position_seen": true,
+      "server_position_decoded": true,
+      "server_guid_matched": true,
+      "server_state_matched": true,
+      "remote_position_received": true
+    },
+    "cumulative_openmw_cell_link": {
+      "passed": true,
+      "engine_transform_symbol_present": true,
+      "character_direction_symbol_present": true,
+      "text_bytes": 53565639,
+      "data_bytes": 2709146,
+      "bss_bytes": 1640344,
+      "got_bytes": 52536,
+      "single_toc_limit_bytes": 65536
+    },
+    "cumulative_full_game_rpcs3": {
+      "passed": false,
+      "status": "known_pre_application_entry_stall"
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "not_run"
+    }
+  },
+  "artifacts": {
+    "focused_raw_elf_sha256": "a91267379f4c46cb49ca6b3d6edeb20cd8923ba1fac1f61b120821ae18273f56",
+    "focused_linked_elf_sha256": "9143a7dcdbc6f6e07b39f687587ac77f72aaa93d657b5d19f506e3d78c98e762",
+    "focused_eboot_sha256": "1ca7b2d9068760cc384de408ecbf6bdc3133206ebe262c978ea068ee1e63bf77",
+    "cumulative_openmw_raw_elf_sha256": "5ceeac5034ffa1e23c4ee449d857e5c297e293e73b4ed2514ebb91edcc3761ff"
+  },
+  "claims_not_made": [
+    "remote TES3MP players are instantiated or moved in OpenMW",
+    "cell, actor, object, or world-state synchronization passed",
+    "the cumulative full game reached application entry in RPCS3",
+    "physical PS3 gameplay or networking passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

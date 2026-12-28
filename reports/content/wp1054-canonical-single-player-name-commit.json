@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1054",
+  "status": "canonical_single_player_name_commit_and_stage_advance_passed_in_rpcs3",
+  "date": "2026-08-26",
+  "source_checkpoint": "9421ced+WP1054",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_implementation_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "implementation": {
+    "sdl_overlay": "overlays/sdl2-psl1ght-2.31.0/wp1054-diagnostic-osk-name-commit.patch",
+    "sdl_overlay_sha256": "a28a664027b158cb399985697f4b2093740c2ad423ac0d7466c46bdc967bfd1e",
+    "openmw_trace_overlay": "overlays/openmw-0.51.0/wp1054-ps3-canonical-name-commit-trace.patch",
+    "openmw_trace_overlay_sha256": "a4299431a985d4263c0d82a374fab94a5ffed1e824d2b0f8f1c8064454ac9a10",
+    "fixed_sentinel": "/app_home/openmw/wp1054-canonical-name-commit.enabled",
+    "real_osk_lifecycle_retained": true,
+    "normal_nonempty_osk_input_precedes_fallback": true,
+    "diagnostic_fallback_name_bytes": 7,
+    "player_name_contents_logged": false,
+    "hardware_payload_enabled": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1054-owned-goty-canonical-name-commit-rpcs3-v1",
+    "files": 373,
+    "result_sha256": "63fc49e65c72f74e35834e982ea1b212717dfb947bebeda4b5d7542d2699d4ca",
+    "payload_manifest_sha256": "06006cbf9c71c779098ac33835354878038c3f52ebbf998e2dc1cdaeeadf5143",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false
+  },
+  "cell_image": {
+    "sdl2_archive_sha256": "5e993fa901ffe84057b189536a107679a079ad35067a7808b225bc9076005dad",
+    "raw_openmw_bytes": 986936264,
+    "raw_openmw_sha256": "52381ebd7db1c83dd60be22ae01ee0c944f49024e02c0cdf0a3e002829514bc2",
+    "linked_elf_bytes": 56931576,
+    "linked_elf_sha256": "c38840f00ef97f248a091f40ba26fa29c62f35c84d64fd78144fe8e774ad9327",
+    "eboot_bytes": 18751280,
+    "eboot_sha256": "90ea9300bdd6fdcb1c015fa13913dbdfcaf163087e78bdeb6b17795a97c5e9a3",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "accepted_composite_runtime": {
+    "current_evidence": "reports/runtime/wp1054-owned-goty-canonical-name-commit-rpcs3-0001",
+    "current_result_sha256": "0963d473238655b50b7c6f15742008a3a22cc027b661e131b936bfaa59ed31ac",
+    "current_tty_sha256": "8a8ae62eacea65cc703d2db27c6e5f35fd2f21a488cf07e1c96ff7b45db5161f",
+    "elapsed_seconds_including_first_llvm_compile": 953.685,
+    "normal_new_game": true,
+    "first_loaded_cell": "Imperial Prison Ship",
+    "morrowind_loaded": true,
+    "tribunal_loaded": true,
+    "bloodmoon_loaded": true,
+    "single_player_network_skipped": true,
+    "world_draws": 469,
+    "geometry_uploads": 253,
+    "world_presentation_gate": true,
+    "osk_open": 1,
+    "osk_loaded": 1,
+    "osk_unloaded": 1,
+    "osk_open_failed": 0,
+    "diagnostic_name_queued": 1,
+    "name_committed": 1,
+    "name_stage_advanced": 1,
+    "creation_stage": 1,
+    "race_dialog_visible": 0,
+    "std_bad_alloc_count": 0,
+    "fatal_lines": 0,
+    "gate_passed": true,
+    "inherited_nonblack_world_evidence": "reports/runtime/wp1053-owned-goty-canonical-chargen-rpcs3-0003",
+    "inherited_result_sha256": "d75d5642ac478ed378029db786f666c78835b5980481ed9a339e3c93260e26bf",
+    "inherited_tty_sha256": "6c6327b9c61fe211231d57f28def2bbdcbd4f441ecaaa3db1a93f5d2b9d72ab3",
+    "inherited_nonblack_world_gate": true
+  },
+  "rejected_runtime_attempts": [
+    {
+      "evidence": "reports/runtime/wp1054-owned-goty-canonical-name-commit-rpcs3-0002",
+      "result_sha256": "d9422a085a2eaf6c93b48872a49d6d74cf14b992d11a07ac179051d114226c6f",
+      "tty_sha256": "a98f2c14b31c4a6076104c24028ca8394e72d8b4745ff450879c4f305fcadd57",
+      "experiment": "re-enable the 120-frame delayed canonical framebuffer readback in the same run",
+      "positive": "the current run captured 666833 nonblack world-region pixels and passed the readback gate",
+      "rejection": "the retained readback memory caused boat_waves.wav to fail with std::bad_alloc before the OSK lifecycle"
+    }
+  ],
+  "open_gates": {
+    "race_selection_reached": false,
+    "character_creation_complete": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "osk_2mib_physical_ps3": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_boundary": "after name stage 1, normal Morrowind requires player movement and door traversal before the race dialog"
+  },
+  "validation": {
+    "focused_python_tests": "16/16 passed",
+    "bash_syntax": "passed",
+    "powershell_parse": "passed",
+    "sdl2_cell_build": "passed",
+    "full_cell_openmw_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "accepted_rpcs3_gate": "passed",
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

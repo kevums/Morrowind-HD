@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1005",
+  "date": "2026-08-25",
+  "title": "Cloud front-face compensation A/B",
+  "status": "accepted_rpcs3_raster_candidates_restored_frame_delta_dynamically_confounded",
+  "source_checkpoint": "15edece+WP1005",
+  "verification": "reports/runtime/wp1005-cloud-front-face-control-rpcs3-0001/cloud-front-face-ab-verification.json",
+  "verification_sha256": "88623e3bd36ccee57582843a0e2f9648ba66739ca9e84bf6ec53587886fbcd77",
+  "decision": "docs/adr/0184-compensate-cloud-front-face-before-frozen-pixel-ab.md",
+  "objective": "Use one EBOOT and stages differing only by a cloud pass 2 front-face compensation sentinel to test the WP1004 cull cause.",
+  "diagnostic_boundary": {
+    "common_trace_sentinel": "USRDIR/openmw/wp1005-cloud-front-face-trace.enabled",
+    "variant_sentinel": "USRDIR/openmw/wp1005-cloud-front-face-compensation.enabled",
+    "trace": "/dev_hdd0/tmp/openmw_ps3_wp1005_cloud_front_face.txt",
+    "release_default": false,
+    "scope": "invert only the pass 2 packet front winding before native backend submission; retain source cull mode, geometry, shader, texture, depth, and blend state",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "formal_runtime_verifier": "10/10 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1005-cloud-front-face-ab-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "af387e7a25b99111f112cf4c54818c4904e6a042a805065ba20467fa317878f3",
+    "eboot_bytes": 18727664,
+    "eboot_sha256": "eab0a7ba880f812c33d022344bf0bccc9ae7e24e06506a360e028ad6048f9ab6",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "pair_stage": {
+    "path": "artifacts/diagnostics/wp1005-owned-goty-cloud-front-face-ab-rpcs3-v1",
+    "result_sha256": "699b41d437f48be94661074b17287e9dc65f3bf2bc8e0e16ac414b14ed8600ab",
+    "normalized_common_payload_files": 385,
+    "only_variant_difference": "USRDIR/openmw/wp1005-cloud-front-face-compensation.enabled",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_hashes_match": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "runs": {
+    "control": {
+      "evidence": "reports/runtime/wp1005-cloud-front-face-control-rpcs3-0001",
+      "elapsed_seconds": 363.835,
+      "frame_sha256": "ec05d52d5223643a36f8d1687f817cb5a8b314b3379a26041fa253756afe3b94",
+      "source_front_winding": "counter_clockwise",
+      "applied_front_winding": "counter_clockwise",
+      "culled_triangles": 21,
+      "raster_candidates": 0,
+      "raster_alpha_candidates": 0
+    },
+    "compensated": {
+      "evidence": "reports/runtime/wp1005-cloud-front-face-compensated-rpcs3-0001",
+      "elapsed_seconds": 355.347,
+      "frame_sha256": "87064c478c0ff5427f8c9f87068360a44966826f5e4dc05339bab2ea35224855",
+      "source_front_winding": "counter_clockwise",
+      "applied_front_winding": "clockwise",
+      "culled_triangles": 0,
+      "raster_candidates": 21,
+      "raster_alpha_candidates": 21
+    },
+    "stable_geometry": {
+      "triangles": 112,
+      "clip_surviving_triangles": 21,
+      "window_clockwise_triangles": 21,
+      "degenerate_triangles": 0
+    },
+    "both_destination_grid": [16, 4],
+    "both_post_transition_world_draws": 11,
+    "both_fatal_lines": 0,
+    "both_cell_enomem_lines": 0
+  },
+  "pixel_comparison": {
+    "changed_pixels": 911495,
+    "changed_world_region_pixels": 690887,
+    "difference_bounds": [0, 0, 1279, 719],
+    "mean_absolute_channel_delta": 70.75474464699074,
+    "max_channel_delta": 148,
+    "control_fixed_sky_roi_dominant_rgb": [245, 235, 224],
+    "compensated_fixed_sky_roi_rgb": [97, 104, 115],
+    "framebuffer_delta_observed": true,
+    "framebuffer_delta_attributed_to_compensation": false
+  },
+  "dynamic_input_confounds": {
+    "control_atmosphere_emission": [0.458823532, 0.627451003, 0.843137264, 1.0],
+    "compensated_atmosphere_emission": [0.380392164, 0.407843143, 0.450980395, 1.0],
+    "control_cloud_alpha_sum": 49307355,
+    "compensated_cloud_alpha_sum": 66846720,
+    "control_transformed_uv_min": [0.00249773264, -3.99629116],
+    "compensated_transformed_uv_min": [0.00249773264, -3.99556994]
+  },
+  "claims": {
+    "front_face_compensation_causally_restores_raster_candidates": true,
+    "cloud_framebuffer_contribution_proved": false,
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1006",
+    "objective": "Capture uncompensated and compensated pass 2 readbacks within one frozen dynamic-sky frame/state so texture, UV phase, atmosphere, geometry, and depth are identical.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1005_hardware_package_created": false,
+    "wp1005_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-650",
+  "status": "source_integrated_rpcs3_restore_passed_physical_framepacked_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_compile_rpcs3_runtime",
+  "restore_policy": {
+    "unchanged_mode": "no_action",
+    "original_fits_selected_buffers": "restore_original",
+    "original_does_not_fit_current_is_ordinary": "retain_current_ordinary",
+    "original_does_not_fit_current_is_framepacked_safe_720_fits": "force_ordinary_720p",
+    "current_is_framepacked_no_adequate_buffer_pair": "invalid_reported",
+    "framepacked_original_that_fits": "restore_original",
+    "bytes_per_pixel": 4
+  },
+  "production_integration": {
+    "successful_configure_recorded_immediately": true,
+    "intermediate_720p_transition_recorded": true,
+    "final_video_state_resolution_verified": true,
+    "complete_runtime_buffer_pair_preferred": true,
+    "complete_adopted_buffer_pair_fallback": true,
+    "adopted_pair_requires_equal_pitch": true,
+    "selected_pitch_used_for_display_buffer_registration": true,
+    "selected_pitch_used_for_video_configuration": true,
+    "restore_runs_before_buffer_release": true,
+    "generic_schema_tty_marker": "OPENMW_PS3_VIDEO_MODE_RESTORE schema=1"
+  },
+  "source_identity": {
+    "policy": {
+      "path": "platform/ps3/renderer/VideoModeRestorePolicy.hpp",
+      "bytes": 2868,
+      "sha256": "1277c31fb6761a4db78fa27f9099f6e18fdebe62c11efbc2ff873ead2ebeb90c"
+    },
+    "rsx_device_header_sha256": "489e08cfe3c8a68e83e6ed18dd77c31c9e581d6f0a4f64bfb889b195c05783f8",
+    "rsx_device_source_sha256": "64a9ff3524e50086a445f54ff9857c2d60489e152bd63e7640958d7bcab4c8fb",
+    "rsx_cmake_sha256": "b14dc1bca96ee5c1bd0e3dec6a227b0ec03d48f47a5061a86dade90b5561fc0e",
+    "host_policy_test_sha256": "efb6a3bacb6cb440490c7f876d993b247d72bacf1a70da4e7f2a0de4c3f8ba94",
+    "rpcs3_runner_sha256": "dc5237a9bb1b2af583d45dc295b7ac6c0ae1db5543f46106d728d94263dd2ade"
+  },
+  "verification": {
+    "host_release_full": {
+      "passed": 22,
+      "failed": 0
+    },
+    "host_release_osg_full": {
+      "passed": 25,
+      "failed": 0
+    },
+    "host_asan_ubsan_full": {
+      "passed": 22,
+      "failed": 0
+    },
+    "renderer_evidence_python": {
+      "passed": 192,
+      "failed": 0
+    },
+    "content_python": {
+      "passed": 22,
+      "failed": 0
+    },
+    "cell_gcc13": {
+      "rsx_runtime_compiled": true,
+      "cadence_probe_linked": true,
+      "cadence_probe_elf_bytes": 1642184,
+      "cadence_probe_elf_sha256": "c0da002372a9860049a8f7195c4ef05bdc647f81e009fa88cedecd686be23465",
+      "sprxlinker_processed_elf_bytes": 465000,
+      "sprxlinker_processed_elf_sha256": "e751aa8592903a134afc8e5a64ab78c37d95c657fb2691ab6305bb8053aac57d",
+      "npdrm_eboot_bytes": 154672,
+      "npdrm_eboot_sha256": "f3262b813f00e4b2071cef8f15ebf4cb87f0bc56c2a2f1ea23dc14502367cba0"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_evidence_directory_ignored": "reports/runtime/wp650-video-mode-restore-rpcs3-0042",
+    "runner_result": {
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "exit_code": 0
+    },
+    "runtime_result": {
+      "passed": true,
+      "startup_mode": [1280, 720],
+      "runtime_mode": [1920, 1080],
+      "runtime_frames": 4,
+      "restore_target": "original",
+      "buffer_source": "runtime",
+      "buffers_registered": true,
+      "video_configure_result": 0,
+      "restored_resolution_id": "0x02",
+      "restored_size": [1280, 720],
+      "registered_pitch_bytes": 7680
+    },
+    "evidence_hashes": {
+      "result.txt": "c16c2c2283dd523ab93e363f8fb06df599b4eb5aefa1e64a02a1bf1990c818cc",
+      "TTY.log": "7238639ed9fa73c909d57ce15c54a933799c103a3f4f73ba52dad0518709a449",
+      "RPCS3.log": "2614d2f98e77bc90b7c7b8c740a5ce18a5ced8fe88405fab692209c477ba22c7"
+    }
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+    "bytes": 20738448,
+    "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3",
+    "unchanged": true,
+    "wp625_handoff_trace_pending": true,
+    "wp650_game_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical frame-packed restore verified",
+    "physical partial-initialization restore verified",
+    "physical 720p60 sustained",
+    "physical 1080p30 sustained",
+    "physical frame-packed 30 stereo pairs sustained"
+  ]
+}

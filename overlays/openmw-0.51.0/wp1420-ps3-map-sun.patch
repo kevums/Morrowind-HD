@@ -1,0 +1,14 @@
+--- a/platform/ps3/osg/OsgRenderLeafBridge.cpp
++++ b/platform/ps3/osg/OsgRenderLeafBridge.cpp
+@@ -1328,6 +1328,11 @@
+                 static_cast<int>(result.lights.size()));
+             const osg::Uniform* lightBuffer
+                 = uboLightsResolved ? nullptr : resolvedUniform(state, uniformQueryNames().lightBuffer, batch);
++            // OpenMW evaluates LightBuffer[0] as the sun independently of
++            // PointLightCount. Map cameras override that element without
++            // adding point lights. Prefer their resolved sun to world fallback.
++            if (lightBuffer != nullptr)
++                requestedLights = std::max(requestedLights, 1);
+             for (int index = 0;
+                  !uboLightsResolved && index < requestedLights; ++index)
+             {

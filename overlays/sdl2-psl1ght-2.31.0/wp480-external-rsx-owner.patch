@@ -1,0 +1,119 @@
+diff --git a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -25906,10 +25906,12 @@ fi
+ 
+ printf "%s\n" "#define SDL_VIDEO_DRIVER_PSL1GHT 1" >>confdefs.h
+ 
+-
++        SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c"
++        if test x$OPENMW_PS3_EXTERNAL_RSX != x1; then
+ printf "%s\n" "#define SDL_VIDEO_RENDER_PSL1GHT 1" >>confdefs.h
+ 
+-        SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c $srcdir/src/render/psl1ght/*.c"
++            SOURCES="$SOURCES $srcdir/src/render/psl1ght/*.c"
++        fi
+         have_video=yes
+     fi
+ }
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -2518,8 +2518,11 @@ AC_HELP_STRING([--enable-video-psl1ght], [use PSL1GHT video driver [[default=yes
+                   , enable_video_psl1ght=yes)
+     if test x$enable_video_psl1ght = xyes; then
+         AC_DEFINE(SDL_VIDEO_DRIVER_PSL1GHT, 1, [ ])
+-        AC_DEFINE(SDL_VIDEO_RENDER_PSL1GHT, 1, [ ])
+-        SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c $srcdir/src/render/psl1ght/*.c"
++        SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c"
++        if test x$OPENMW_PS3_EXTERNAL_RSX != x1; then
++            AC_DEFINE(SDL_VIDEO_RENDER_PSL1GHT, 1, [ ])
++            SOURCES="$SOURCES $srcdir/src/render/psl1ght/*.c"
++        fi
+         have_video=yes
+     fi
+ }
+diff --git a/src/video/psl1ght/SDL_PSL1GHTmodes.c b/src/video/psl1ght/SDL_PSL1GHTmodes.c
+--- a/src/video/psl1ght/SDL_PSL1GHTmodes.c
++++ b/src/video/psl1ght/SDL_PSL1GHTmodes.c
+@@ -63,6 +63,7 @@ PSL1GHT_InitModes(_THIS)
+     mode.driverdata = modedata;
+ 
+     /* Setup the display to it's  default mode */
++#if !defined(OPENMW_PS3_EXTERNAL_RSX)
+     assert(videoConfigure(0, &modedata->vconfig, NULL, 1) == 0);
+ 
+ 	// Wait until RSX is ready
+@@ -70,6 +71,7 @@ PSL1GHT_InitModes(_THIS)
+ 		SDL_Delay(10);
+ 		assert( videoGetState(0, 0, &state) == 0);
+ 	}while ( state.state == 3);
++#endif
+ 
+     /* Set display's videomode and add it */
+     SDL_AddBasicVideoDisplay(&mode);
+@@ -135,6 +137,12 @@ PSL1GHT_SetDisplayMode(_THIS, SDL_VideoDisplay * display, SDL_DisplayMode * mode
+ {
+     deprintf(1, "+PSL1GHT_SetDisplayMode()\n");
+     PSL1GHT_DisplayModeData *dispdata = (PSL1GHT_DisplayModeData *) mode->driverdata;
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++    (void)_this;
++    (void)display;
++    (void)dispdata;
++    return 0;
++#else
+ 	videoState state;
+ 
+     /* Set the new DisplayMode */
+@@ -154,6 +162,7 @@ PSL1GHT_SetDisplayMode(_THIS, SDL_VideoDisplay * display, SDL_DisplayMode * mode
+ 
+     deprintf(1, "-PSL1GHT_SetDisplayMode()\n");
+     return 0;
++#endif
+ }
+ 
+ void
+diff --git a/src/video/psl1ght/SDL_PSL1GHTvideo.c b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+--- a/src/video/psl1ght/SDL_PSL1GHTvideo.c
++++ b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+@@ -53,7 +53,9 @@ static int PSL1GHT_VideoInit(_THIS);
+ static void PSL1GHT_VideoQuit(_THIS);
+ 
+ /* PS3GUI init functions : */
++#if !defined(OPENMW_PS3_EXTERNAL_RSX)
+ static void initializeGPU(SDL_DeviceData * devdata);
++#endif
+ 
+ /* PSL1GHT driver bootstrap functions */
+ 
+@@ -89,10 +91,14 @@ PSL1GHT_VideoInit(_THIS)
+ 
+     PSL1GHT_InitSysEvent(_this);
+ 
++#if !defined(OPENMW_PS3_EXTERNAL_RSX)
+     initializeGPU(devdata);
++#endif
+     PSL1GHT_InitModes(_this);
+ 
++#if !defined(OPENMW_PS3_EXTERNAL_RSX)
+     gcmSetFlipMode(GCM_FLIP_VSYNC); // Wait for VSYNC to flip
++#endif
+ 
+     /* We're done! */
+     return 0;
+@@ -111,6 +117,7 @@ PSL1GHT_VideoQuit(_THIS)
+ 
+ }
+ 
++#if !defined(OPENMW_PS3_EXTERNAL_RSX)
+ void initializeGPU( SDL_DeviceData * devdata)
+ {
+     deprintf (1, "initializeGPU()\n");
+@@ -122,6 +129,7 @@ void initializeGPU( SDL_DeviceData * devdata)
+     rsxInit(&devdata->_CommandBuffer, 0x10000, 1024*1024, host_addr);
+     assert(devdata->_CommandBuffer != NULL);
+ }
++#endif
+ 
+ int
+ PSL1GHT_CreateWindow(_THIS, SDL_Window * window)

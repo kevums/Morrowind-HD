@@ -1,0 +1,316 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+index b7aca62..dd577ff 100644
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -561,6 +561,11 @@ namespace MWRender
+             "method=max_heap workspace=candidate_budget nearest_set=exact "
+             "coverage_reduced=0 complexity=n_log_k\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1200_BOUNDED_REFERENCE_COLLECTION schema=1 "
++            "scope=distant_chunks resolve=per_cell global_map=elided "
++            "collector=max_heap coverage_reduced=0 active_grid_unchanged=1\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -575,6 +580,93 @@ namespace MWRender
+             float mScale;
+         };
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        struct Ps3ReferenceCollectionStats
++        {
++            std::size_t mCollectedRefs = 0;
++            std::size_t mPeakCellRefs = 0;
++            std::size_t mPeakResidentEntries = 0;
++            std::size_t mCollectorCapacity = 0;
++            bool mGlobalMapMaterialized = true;
++        };
++
++        class Ps3BoundedReferenceCollector
++        {
++            struct Candidate
++            {
++                float mDistanceSquared;
++                PagedCellRef mRef;
++            };
++
++            struct RankLess
++            {
++                bool operator()(const Candidate& left, const Candidate& right) const
++                {
++                    if (left.mDistanceSquared != right.mDistanceSquared)
++                        return left.mDistanceSquared < right.mDistanceSquared;
++                    return left.mRef.mRefNum < right.mRef.mRefNum;
++                }
++            };
++
++        public:
++            Ps3BoundedReferenceCollector(std::size_t limit, const osg::Vec3f& viewPoint)
++                : mLimit(limit)
++                , mViewPoint(viewPoint)
++            {
++                mNearest.reserve(limit);
++            }
++
++            void add(PagedCellRef ref)
++            {
++                Candidate candidate{ (mViewPoint - ref.mPosition).length2(), std::move(ref) };
++                if (mNearest.size() < mLimit)
++                {
++                    mNearest.push_back(std::move(candidate));
++                    std::push_heap(mNearest.begin(), mNearest.end(), RankLess());
++                }
++                else if (RankLess()(candidate, mNearest.front()))
++                {
++                    std::pop_heap(mNearest.begin(), mNearest.end(), RankLess());
++                    mNearest.back() = std::move(candidate);
++                    std::push_heap(mNearest.begin(), mNearest.end(), RankLess());
++                }
++            }
++
++            std::map<ESM::RefNum, PagedCellRef> take()
++            {
++                std::map<ESM::RefNum, PagedCellRef> result;
++                for (Candidate& candidate : mNearest)
++                {
++                    const ESM::RefNum refNum = candidate.mRef.mRefNum;
++                    result.insert_or_assign(refNum, std::move(candidate.mRef));
++                }
++                return result;
++            }
++
++            std::size_t size() const { return mNearest.size(); }
++            std::size_t capacity() const { return mNearest.capacity(); }
++
++        private:
++            std::size_t mLimit;
++            osg::Vec3f mViewPoint;
++            std::vector<Candidate> mNearest;
++        };
++
++        void feedPs3CellReferences(Ps3BoundedReferenceCollector& collector,
++            std::map<ESM::RefNum, PagedCellRef>& cellRefs, Ps3ReferenceCollectionStats& stats)
++        {
++            stats.mCollectedRefs += cellRefs.size();
++            stats.mPeakCellRefs = std::max(stats.mPeakCellRefs, cellRefs.size());
++            stats.mPeakResidentEntries
++                = std::max(stats.mPeakResidentEntries, collector.size() + cellRefs.size());
++            while (!cellRefs.empty())
++            {
++                auto node = cellRefs.extract(cellRefs.begin());
++                collector.add(std::move(node.mapped()));
++            }
++        }
++#endif
++
+         PagedCellRef makePagedCellRef(const ESM::CellRef& value)
+         {
+             return PagedCellRef{
+@@ -598,9 +690,17 @@ namespace MWRender
+         }
+ 
+         std::map<ESM::RefNum, PagedCellRef> collectESM3References(
+-            float size, const osg::Vec2i& startCell, const MWWorld::ESMStore& store)
++            float size, const osg::Vec2i& startCell, const MWWorld::ESMStore& store
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            , std::size_t candidateLimit, const osg::Vec3f& viewPoint,
++            Ps3ReferenceCollectionStats& collectionStats
++#endif
++            )
+         {
+             std::map<ESM::RefNum, PagedCellRef> refs;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint);
++#endif
+             ESM::ReadersCache readers;
+             for (int cellX = startCell.x(); cellX < startCell.x() + size; ++cellX)
+             {
+@@ -609,6 +709,12 @@ namespace MWRender
+                     const ESM::Cell* cell = store.get<ESM::Cell>().searchStatic(cellX, cellY);
+                     if (!cell)
+                         continue;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    std::map<ESM::RefNum, PagedCellRef> cellRefs;
++                    auto& destination = candidateLimit == 0 ? refs : cellRefs;
++#else
++                    auto& destination = refs;
++#endif
+                     for (size_t i = 0; i < cell->mContextList.size(); ++i)
+                     {
+                         try
+@@ -635,10 +741,10 @@ namespace MWRender
+                                     continue;
+                                 if (deleted)
+                                 {
+-                                    refs.erase(ref.mRefNum);
++                                    destination.erase(ref.mRefNum);
+                                     continue;
+                                 }
+-                                refs.insert_or_assign(ref.mRefNum, makePagedCellRef(ref));
++                                destination.insert_or_assign(ref.mRefNum, makePagedCellRef(ref));
+                             }
+                         }
+                         catch (const std::exception& e)
+@@ -652,23 +758,46 @@ namespace MWRender
+                     {
+                         if (deleted)
+                         {
+-                            refs.erase(ref.mRefNum);
++                            destination.erase(ref.mRefNum);
+                             continue;
+                         }
+                         int type = store.findStatic(ref.mRefID);
+                         if (!typeFilter(type, size >= 2))
+                             continue;
+-                        refs.insert_or_assign(ref.mRefNum, makePagedCellRef(ref));
++                        destination.insert_or_assign(ref.mRefNum, makePagedCellRef(ref));
+                     }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    if (candidateLimit != 0)
++                        feedPs3CellReferences(collector, cellRefs, collectionStats);
++#endif
+                 }
+             }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (candidateLimit != 0)
++            {
++                collectionStats.mCollectorCapacity = collector.capacity();
++                collectionStats.mPeakResidentEntries
++                    = std::max(collectionStats.mPeakResidentEntries, collector.size() * 2);
++                collectionStats.mGlobalMapMaterialized = false;
++                return collector.take();
++            }
++            collectionStats.mCollectedRefs = refs.size();
++#endif
+             return refs;
+         }
+ 
+         std::map<ESM::RefNum, PagedCellRef> collectESM4References(
+-            float size, const osg::Vec2i& startCell, ESM::RefId worldspace)
++            float size, const osg::Vec2i& startCell, ESM::RefId worldspace
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            , std::size_t candidateLimit, const osg::Vec3f& viewPoint,
++            Ps3ReferenceCollectionStats& collectionStats
++#endif
++            )
+         {
+             std::map<ESM::RefNum, PagedCellRef> refs;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            Ps3BoundedReferenceCollector collector(candidateLimit, viewPoint);
++#endif
+             const auto& store = MWBase::Environment::get().getWorld()->getStore();
+             for (int cellX = startCell.x(); cellX < startCell.x() + size; ++cellX)
+             {
+@@ -678,6 +807,12 @@ namespace MWRender
+                         = store.get<ESM4::Cell>().searchExterior(ESM::ExteriorCellLocation(cellX, cellY, worldspace));
+                     if (!cell)
+                         continue;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    std::map<ESM::RefNum, PagedCellRef> cellRefs;
++                    auto& destination = candidateLimit == 0 ? refs : cellRefs;
++#else
++                    auto& destination = refs;
++#endif
+                     for (const ESM4::Reference* ref4 : store.get<ESM4::Reference>().getByCell(cell->mId))
+                     {
+                         if (ref4->mFlags & ESM4::Rec_Disabled)
+@@ -697,10 +832,25 @@ namespace MWRender
+                                     continue;
+                             }
+                         }
+-                        refs.insert_or_assign(ref4->mId, makePagedCellRef(*ref4));
++                        destination.insert_or_assign(ref4->mId, makePagedCellRef(*ref4));
+                     }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    if (candidateLimit != 0)
++                        feedPs3CellReferences(collector, cellRefs, collectionStats);
++#endif
+                 }
+             }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (candidateLimit != 0)
++            {
++                collectionStats.mCollectorCapacity = collector.capacity();
++                collectionStats.mPeakResidentEntries
++                    = std::max(collectionStats.mPeakResidentEntries, collector.size() * 2);
++                collectionStats.mGlobalMapMaterialized = false;
++                return collector.take();
++            }
++            collectionStats.mCollectedRefs = refs.size();
++#endif
+             return refs;
+         }
+     }
+@@ -715,18 +865,39 @@ namespace MWRender
+ 
+         std::map<ESM::RefNum, PagedCellRef> refs;
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ObjectChunkBudget ps3Budget = ps3ObjectChunkBudget(size);
++        const std::size_t ps3CollectionLimit = activeGrid ? 0 : ps3Budget.mCandidateRefs;
++        Ps3ReferenceCollectionStats ps3CollectionStats;
++#endif
++
+         if (mWorldspace == ESM::Cell::sDefaultWorldspaceId)
+-            refs = collectESM3References(size, startCell, store);
++        {
++            refs = collectESM3References(size, startCell, store
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                , ps3CollectionLimit, viewPoint, ps3CollectionStats
++#endif
++                );
++        }
+         else
+-            refs = collectESM4References(size, startCell, mWorldspace);
++        {
++            refs = collectESM4References(size, startCell, mWorldspace
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                , ps3CollectionLimit, viewPoint, ps3CollectionStats
++#endif
++                );
++        }
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-        const Ps3ObjectChunkBudget ps3Budget = ps3ObjectChunkBudget(size);
+-        const std::size_t ps3CollectedRefs = refs.size();
+-        std::size_t ps3CandidateRefsDropped = 0;
+-        std::size_t ps3CandidateWorkspaceCapacity = 0;
+-        std::size_t ps3CandidateWorkspaceBytes = 0;
+-        std::size_t ps3FullSortWorkspaceBytesAvoided = 0;
++        const std::size_t ps3CollectedRefs = ps3CollectionStats.mCollectedRefs;
++        std::size_t ps3CandidateRefsDropped = ps3CollectedRefs - refs.size();
++        using Ps3RankedRef = std::pair<float, ESM::RefNum>;
++        std::size_t ps3CandidateWorkspaceCapacity = ps3CollectionStats.mCollectorCapacity;
++        std::size_t ps3CandidateWorkspaceBytes
++            = ps3CandidateWorkspaceCapacity * sizeof(Ps3RankedRef);
++        std::size_t ps3FullSortWorkspaceBytesAvoided
++            = ps3CollectedRefs * sizeof(Ps3RankedRef) > ps3CandidateWorkspaceBytes
++            ? ps3CollectedRefs * sizeof(Ps3RankedRef) - ps3CandidateWorkspaceBytes : 0;
+         if (!activeGrid && refs.size() > ps3Budget.mCandidateRefs)
+         {
+             using RankedRef = std::pair<float, ESM::RefNum>;
+@@ -1159,6 +1330,22 @@ namespace MWRender
+                     static_cast<unsigned int>(ps3CandidateWorkspaceBytes),
+                     static_cast<unsigned int>(ps3FullSortWorkspaceBytesAvoided));
+                 std::fflush(stdout);
++                const std::size_t ps3ResidentEntriesAvoided
++                    = ps3CollectedRefs > ps3CollectionStats.mPeakResidentEntries
++                    ? ps3CollectedRefs - ps3CollectionStats.mPeakResidentEntries : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1200_REFERENCE_COLLECTION schema=1 sample=%u "
++                    "refs_collected=%u refs_kept=%u peak_cell_entries=%u "
++                    "collector_capacity=%u peak_resident_entries=%u "
++                    "full_map_entries_avoided=%u global_map_materialized=%d\n",
++                    traceIndex + 1, static_cast<unsigned int>(ps3CollectedRefs),
++                    static_cast<unsigned int>(ps3CandidateRefs),
++                    static_cast<unsigned int>(ps3CollectionStats.mPeakCellRefs),
++                    static_cast<unsigned int>(ps3CollectionStats.mCollectorCapacity),
++                    static_cast<unsigned int>(ps3CollectionStats.mPeakResidentEntries),
++                    static_cast<unsigned int>(ps3ResidentEntriesAvoided),
++                    ps3CollectionStats.mGlobalMapMaterialized ? 1 : 0);
++                std::fflush(stdout);
+             }
+         }
+ #endif

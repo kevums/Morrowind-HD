@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1175-OWNED-MAIN-MENU-FOCUS",
+  "source_physical_milestone": {
+    "tag": "wp1166-v1.97-physical-menu-gameplay-baseline",
+    "installer_sha256": "47467c599b8b5c5255eaf1ed557ffedbce7f9c76c844e1fcc649be333c17b30d",
+    "new_game": {
+      "result": "did_not_complete",
+      "correct_geometry_observed": false
+    },
+    "load_game": {
+      "result": "reached ship gameplay and accepted controller input, then crashed",
+      "exception": "Native UI packet rejected with status 9",
+      "correct_geometry_observed": false
+    },
+    "user_clarification": "New Game did not work; Load Game was the route that reached the ship."
+  },
+  "diagnosis": {
+    "wp1170_direct_rsx_readback": "the Load modal was absent from the direct RSX surface after native-world activation; the stale desktop image was not proof of a live modal",
+    "fixture_chargen_state": -1,
+    "saving_allowed": true,
+    "save_button_present": true,
+    "first_controller_failure": "the in-game menu inherited the title menu's Load focus, so two D-pad edges selected Options and Exit",
+    "second_controller_failure": "the Save dialog focused its edit box and opened the PS3 OSK even though controller mode had already generated a non-empty filename",
+    "root_boundary": "MyGUI focus restoration is not a reliable source of PS3 controller navigation state across title, world, and modal transitions"
+  },
+  "implementation": {
+    "native_ui_batch_retirement": "consume each collected single-buffer native UI batch once",
+    "native_menu_action_trace_schema": 1,
+    "ps3_visible_button_order": [
+      "return",
+      "newgame",
+      "savegame",
+      "loadgame",
+      "options",
+      "credits",
+      "exitgame"
+    ],
+    "ps3_owned_focus_state": true,
+    "mygui_key_focus_used_as_navigation_source": false,
+    "title_focus_seed": "loadgame when a save exists, otherwise newgame",
+    "in_game_focus_seed": "return",
+    "controller_save_focus": "ok_button",
+    "automatic_controller_save_osk": false,
+    "controller_generated_filename": true,
+    "tes3mp_session_layer_compiled": false,
+    "final_raw_elf_sha256": "d3e5966e264de506cc4a28212b3318de7c3aa94c2a0e1aa8ef69ae9b8cb4be3c",
+    "final_raw_elf_opd_size_hex": "2806e0",
+    "final_eboot_sha256": "31f3c1af4c4a0e175aa819afd62088f8c803229758961758455d87da7e36fc22"
+  },
+  "validation": {
+    "focused_python_tests": 37,
+    "focused_python_tests_passed": 37,
+    "compiled_host_tests": 33,
+    "compiled_host_tests_passed": 33,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "rpcs3": {
+      "ppu_decoder": "Interpreter (static)",
+      "wp1173_ordinary_save": {
+        "evidence": "reports/runtime/wp1173-controller-menu-focus-rpcs3-0016",
+        "tty_sha256": "bcc35ea0477c2b33709f9e839a3cffd95c0406bf204a4abb42b4db7cdac5df5a",
+        "result_sha256": "15196bec1f9a3661fe9d10385346d44a05294611bcfb031b740552092b3754e4",
+        "save_filename": "Day_1___16_Last_Seed_11_a_m_.omwsave",
+        "save_bytes": 16462,
+        "save_sha256": "cd56b514b5e7a8c27ac74807f813a6a8fe93be3559ffdbd8b0217175b9ae559b",
+        "ordinary_save_dispatch_observed": true
+      },
+      "wp1173_title_reload": {
+        "evidence": "reports/runtime/wp1173-controller-menu-focus-rpcs3-0017-title-reload",
+        "tty_sha256": "a7eda361b3cfda2ef3bdfc8552a58fc3ed87488707d4133803da7cccdd0b5deb",
+        "result_sha256": "c95a6206e36ff25232d1418efbd8cfd9651e30e0b8232d80b90817c7dc978971",
+        "read_new_save_from_authentic_title_menu": true,
+        "native_world_active_after_reload": true
+      },
+      "wp1174_no_automatic_osk": {
+        "evidence": "reports/runtime/wp1174-controller-save-ready-focus-rpcs3-0018",
+        "tty_sha256": "b547394e1be4f07c158a2a824711bbed62763d686e9f28cd57e02f4e4746a5b6",
+        "result_sha256": "72819e730f22a84e2acde4fedc52a4f8e016eb4e38db19ead1b10477fa7a12fd",
+        "save_dialog_ready_with_nonempty_caption": true,
+        "osk_open_lines": 0,
+        "ordinary_save_dispatch_observed": true
+      },
+      "wp1175_owned_focus": {
+        "evidence": "reports/runtime/wp1175-owned-main-menu-focus-rpcs3-0019",
+        "tty_sha256": "d13175f2d3af3ce408de63d104e86cfa2d7bc56c721e1a3f89a07f8a44062094",
+        "result_sha256": "87d9f8af811bfbdd75cac0debb6b8a80e70708b7d78cc705d7f4f6d56578fa06",
+        "native_world_readback_trace_sha256": "eb6406546ec758e7e7ccf422d0aa786b96563f17842840e7c142f3c9c56744a1",
+        "focus_sequence": [
+          "return",
+          "newgame",
+          "savegame"
+        ],
+        "save_dialog_ready_with_nonempty_caption": true,
+        "osk_open_lines": 0,
+        "ordinary_save_dispatch_observed": true,
+        "save_bytes": 16462,
+        "save_sha256": "c5cf8fe3dda5f0f4c0446c6a23e995c8553c2eeed52d40da3876093119efbfa2",
+        "fatal_lines": 0,
+        "base_runner_passed": false,
+        "base_runner_note": "the interactive evidence run was deliberately terminated after the required save was written; acceptance is based on the ordered action trace, durable save, and zero fatal lines"
+      },
+      "physical_ps3_evidence": false
+    }
+  },
+  "gate_status": {
+    "authentic_title_load_to_native_world_in_rpcs3": "passed",
+    "ordinary_in_game_save_in_rpcs3": "passed",
+    "authentic_title_reload_of_ordinary_save_in_rpcs3": "passed",
+    "single_player_start_to_visible_correct_world_on_physical_ps3": "open",
+    "single_player_stable_play_on_physical_ps3": "open",
+    "tes3mp_start_to_visible_world": "parked"
+  },
+  "evidence_boundary": {
+    "physical_new_game_repaired": false,
+    "physical_load_game_status_9_repaired": false,
+    "physical_correct_world_rendering_confirmed": false,
+    "stable_physical_single_player_confirmed": false,
+    "tes3mp_tested": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1281-OSG-ARRAY-SIZE-CONSTRUCTION-PROFILE",
+  "decision": "diagnostic_complete_fixed_per_array_cost_confirmed_but_geometry_residual_is_larger_target",
+  "source_baseline": "WP-1278-CURRENT-OSG-GRAPH-PHASE",
+  "runtime_evidence": "reports/runtime/wp1281-osg-array-size-construction-profile-rpcs3-0002",
+  "scope": "Time every current cumulative NiGeometry OSG vertex, normal, color, and UV array construction; partition the exact population by semantic type and byte-size bucket without changing rendering policy.",
+  "corpus": {
+    "samples": 42,
+    "geometries": 184,
+    "arrays": 662,
+    "source_bytes": 529584,
+    "distant_object_instances": 108
+  },
+  "aggregate": {
+    "array_us": 7625,
+    "current_geometry_us": 53396,
+    "array_share_of_geometry_percent": 14.28,
+    "geometry_excluding_array_us": 45771,
+    "geometry_excluding_array_percent": 85.72
+  },
+  "size_buckets": {
+    "small_at_most_256_bytes": {
+      "arrays": 296,
+      "bytes": 43336,
+      "us": 3452,
+      "array_count_percent": 44.71,
+      "byte_percent": 8.18,
+      "time_percent": 45.27,
+      "average_bytes_per_array": 146.41,
+      "average_us_per_array": 11.66
+    },
+    "medium_257_through_2048_bytes": {
+      "arrays": 297,
+      "bytes": 253776,
+      "us": 2999,
+      "array_count_percent": 44.86,
+      "byte_percent": 47.92,
+      "time_percent": 39.33,
+      "average_bytes_per_array": 854.46,
+      "average_us_per_array": 10.10
+    },
+    "large_over_2048_bytes": {
+      "arrays": 69,
+      "bytes": 232472,
+      "us": 1174,
+      "array_count_percent": 10.42,
+      "byte_percent": 43.90,
+      "time_percent": 15.40,
+      "average_bytes_per_array": 3369.16,
+      "average_us_per_array": 17.01
+    }
+  },
+  "semantic_types": {
+    "vertex": {
+      "arrays": 184,
+      "bytes": 146916,
+      "us": 1989,
+      "time_percent": 26.09,
+      "average_us_per_array": 10.81,
+      "generated_copy": "memcpy"
+    },
+    "normal": {
+      "arrays": 184,
+      "bytes": 146916,
+      "us": 2010,
+      "time_percent": 26.36,
+      "average_us_per_array": 10.92,
+      "generated_copy": "memcpy"
+    },
+    "color": {
+      "arrays": 110,
+      "bytes": 137808,
+      "us": 1728,
+      "time_percent": 22.66,
+      "average_us_per_array": 15.71,
+      "generated_copy": "scalar_16_byte_loop"
+    },
+    "uv": {
+      "arrays": 184,
+      "bytes": 97944,
+      "us": 1898,
+      "time_percent": 24.89,
+      "average_us_per_array": 10.32,
+      "generated_copy": "memcpy"
+    }
+  },
+  "interpretation": [
+    "Tiny arrays account for 44.71 percent of array objects and 45.27 percent of construction time despite containing only 8.18 percent of copied bytes. Medium arrays carry 5.84 times more bytes per object but average 10.10 microseconds versus 11.66 microseconds for tiny arrays. Fixed object/allocation cost therefore dominates these two buckets.",
+    "The Vec4 color scalar loop remains visible at 15.71 microseconds per array versus 10.32-10.92 microseconds for the memcpy-backed types, but only 110 color arrays exist. This bounds the likely color-only copy opportunity well below the full 1.728 ms color interval.",
+    "Array construction is only 7.625 ms, or 14.28 percent, inside the same-run 53.396 ms geometry timer. The 45.771 ms geometry remainder is the larger unknown and must be split before considering a custom OSG allocator, arena, or ABI-sensitive vector storage change.",
+    "Nested timers deliberately add overhead; their values rank work inside WP1281 and are not a clean absolute comparison with the diagnostics-stripped WP1277 production executable."
+  ],
+  "runtime_attempts": [
+    {
+      "evidence": "reports/runtime/wp1281-osg-array-size-construction-profile-rpcs3-0001",
+      "accepted": false,
+      "guest_executed": false,
+      "failure": "RPCS3 Vulkan VK_ERROR_OUT_OF_HOST_MEMORY at 5.8 seconds before engine entry; zero guest markers"
+    },
+    {
+      "evidence": "reports/runtime/wp1281-osg-array-size-construction-profile-rpcs3-0002",
+      "accepted": true,
+      "guest_executed": true,
+      "failure": null
+    }
+  ],
+  "correctness": {
+    "profile_markers": 42,
+    "type_accounting_passed": true,
+    "size_bucket_accounting_passed": true,
+    "exact_corpus_passed": true,
+    "nested_timing_passed": true,
+    "inherited_runtime_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "visible_water_gate_passed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "stereo_ui_mrt_gate_passed": true,
+    "ps3_controller_ui_observed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "54e1493d15aa9c50533b29ddd65c5698d796ee2e1d565e658d6737375c8f9559",
+    "linked_elf_sha256": "ae46bd524e26148c4b6c02aec7c55adcee91cc4640d814e4541de957fa1d8c53",
+    "eboot_sha256": "b511c86daff13062454fc88f6ab7d517e617d14cad593fcfd3d5721fda296977",
+    "eboot_bytes": 18549600,
+    "opd_size_hex": "2810b8",
+    "stage_manifest_sha256": "13f105f6288e0d942df4922c477982a22463d658bab9726cd3bb18c59b43936b",
+    "result_sha256": "bc0b5c1722975f0aeb2e75c364e1253e6b0abcf10fec6aa3a3a653f6953b3ce8",
+    "tty_sha256": "9e227aefc162cefc81f3e8c2deb3b089f1d579ccd487271330af74626059c166",
+    "rpcs3_log_sha256": "7b55dde92fa8cafca22e4900fbb761c80f492e5a916682e173163c487de892be",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "next_measurement": {
+    "name": "current cumulative NiGeometry residual subphase profile",
+    "purpose": "split the 45.771 ms geometry remainder into primitive-set construction, drawable-property application, Geometry object/setup, skin/morph handling, and final attachment before selecting a production optimization",
+    "required_gates": [
+      "same 42 samples, 184 geometries, 662 arrays, 529584 source bytes, and 108 distant instances",
+      "same ordinary-save, water, stereo UI, controller UI, memory-floor, and fatal-line gates",
+      "all subphases reconcile to the outer WP1278 geometry interval"
+    ]
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_checkpoint": "WP1279 v2.29"
+}

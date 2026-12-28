@@ -1,0 +1,112 @@
+diff --git a/components/sceneutil/optimizer.hpp b/components/sceneutil/optimizer.hpp
+--- a/components/sceneutil/optimizer.hpp
++++ b/components/sceneutil/optimizer.hpp
+@@ -84,6 +84,7 @@ class Optimizer
+             unsigned long long redundantUs = 0;
+             unsigned long long mergeUs = 0;
+             unsigned int flattenPasses = 0;
++            unsigned int shareAfterRedundant = 0;
+         };
+ #endif
+ 
+@@ -145,6 +146,7 @@ class Optimizer
+         void setPs3TimingEnabled(bool value) { _ps3TimingEnabled = value; }
+         const Ps3Timing& getPs3Timing() const { return _ps3Timing; }
++        void setPs3ShareStateAfterRedundant(bool value) { _ps3ShareStateAfterRedundant = value; }
+ #endif
+ 
+         void setSharedStateManager(osgDB::SharedStateManager* sharedStateManager, std::mutex* sharedStateMutex) { _sharedStateMutex = sharedStateMutex; _sharedStateManager = sharedStateManager; }
+@@ -288,6 +290,7 @@ class Optimizer
+         bool _mergeAlphaBlending;
+ #if defined(__PSL1GHT__)
+         bool _ps3TimingEnabled = false;
++        bool _ps3ShareStateAfterRedundant = false;
+         Ps3Timing _ps3Timing {};
+ #endif
+ 
+diff --git a/components/sceneutil/optimizer.cpp b/components/sceneutil/optimizer.cpp
+--- a/components/sceneutil/optimizer.cpp
++++ b/components/sceneutil/optimizer.cpp
+@@ -72,6 +72,11 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+     if (_ps3TimingEnabled)
+         _ps3Timing = {};
++    const bool ps3DeferSharedState = _ps3ShareStateAfterRedundant
++        && (options & SHARE_DUPLICATE_STATE) && _sharedStateManager
++        && (options & REMOVE_REDUNDANT_NODES);
++    if (_ps3TimingEnabled)
++        _ps3Timing.shareAfterRedundant = ps3DeferSharedState ? 1U : 0U;
++#else
++    const bool ps3DeferSharedState = false;
+ #endif
+     StatsVisitor stats;
+ 
+@@ -109,8 +114,8 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+ #endif
+     }
+ 
+-    if (options & SHARE_DUPLICATE_STATE && _sharedStateManager)
+-    {
++    const auto shareDuplicateState = [&]()
++    {
+ #if defined(__PSL1GHT__)
+         const Ps3OptimizerTimePoint ps3StageStart
+             = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
+@@ -124,12 +129,15 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+         if (_ps3TimingEnabled)
+             _ps3Timing.shareUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
+ #endif
+-    }
++    };
++
++    if (options & SHARE_DUPLICATE_STATE && _sharedStateManager && !ps3DeferSharedState)
++        shareDuplicateState();
+ 
+     if (options & REMOVE_REDUNDANT_NODES)
+     {
+ #if defined(__PSL1GHT__)
+-        const Ps3OptimizerTimePoint ps3StageStart
++        Ps3OptimizerTimePoint ps3StageStart
+             = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
+ #endif
+         OSG_INFO<<"Optimizer::optimize() doing REMOVE_REDUNDANT_NODES"<<std::endl;
+@@ -142,6 +150,16 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+         node->accept(rrnv);
+         rrnv.removeRedundantNodes();
+ 
++        if (ps3DeferSharedState)
++        {
++#if defined(__PSL1GHT__)
++            if (_ps3TimingEnabled)
++                _ps3Timing.redundantUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
++#endif
++            shareDuplicateState();
++#if defined(__PSL1GHT__)
++            ps3StageStart = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++#endif
++        }
++
+         MergeGroupsVisitor mgrp(this);
+         node->accept(mgrp);
+ #if defined(__PSL1GHT__)
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1053,6 +1053,7 @@ namespace Resource
+                 SceneUtil::Optimizer optimizer;
+ #if defined(__PSL1GHT__)
+                 optimizer.setPs3TimingEnabled(ps3TraceColdLoad);
++                optimizer.setPs3ShareStateAfterRedundant(ps3DistantTrace);
+ #endif
+                 optimizer.setSharedStateManager(mSharedStateManager, &mSharedStateMutex);
+                 optimizer.setIsOperationPermissibleForObjectCallback(new CanOptimizeCallback);
+@@ -1077,6 +1078,11 @@ namespace Resource
+                         timing.totalUs > accountedUs ? timing.totalUs - accountedUs : 0,
+                         timing.flattenPasses);
++                    std::printf(
++                        "OPENMW_PS3_WP1223_SHARE_STATE_ORDER schema=1 sample=%u "
++                        "after_redundant=%u share_us=%llu redundant_us=%llu\n",
++                        ps3ColdIndex + 1, timing.shareAfterRedundant,
++                        timing.shareUs, timing.redundantUs);
+                 }
+ #endif
+             }

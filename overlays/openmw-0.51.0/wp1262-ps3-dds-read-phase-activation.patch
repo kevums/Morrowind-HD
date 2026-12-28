@@ -1,0 +1,77 @@
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -61,6 +61,30 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    extern "C" void openmwPs3BeginDdsReadTiming(unsigned sample, unsigned request);
++    extern "C" void openmwPs3EndDdsReadTiming();
++
++    class Ps3DdsReadTimingScope
++    {
++    public:
++        Ps3DdsReadTimingScope(bool active, unsigned sample, unsigned request)
++            : mActive(active)
++        {
++            if (mActive)
++                openmwPs3BeginDdsReadTiming(sample, request);
++        }
++
++        ~Ps3DdsReadTimingScope()
++        {
++            if (mActive)
++                openmwPs3EndDdsReadTiming();
++        }
++
++        Ps3DdsReadTimingScope(const Ps3DdsReadTimingScope&) = delete;
++        Ps3DdsReadTimingScope& operator=(const Ps3DdsReadTimingScope&) = delete;
++
++    private:
++        bool mActive;
++    };
++#endif
++
+     struct DisableOptimizer : osg::NodeVisitor
+     {
+         DisableOptimizer(osg::NodeVisitor::TraversalMode mode = TRAVERSE_ALL_CHILDREN)
+@@ -1079,8 +1103,15 @@ namespace NifOsg
+             const Ps3ImageClock::time_point ps3ImageStart
+                 = mPs3Timing != nullptr ? Ps3ImageClock::now() : Ps3ImageClock::time_point{};
+             Resource::ImageLoadTiming ps3ImageTiming;
+-            osg::ref_ptr<osg::Image> image
+-                = mImageManager->getImage(corrected, false, mPs3Timing != nullptr ? &ps3ImageTiming : nullptr);
++            osg::ref_ptr<osg::Image> image;
++            {
++                const unsigned ps3Request = mPs3Timing != nullptr ? mPs3Timing->mImageRequests + 1 : 0;
++                Ps3DdsReadTimingScope ps3DdsTiming(
++                    mPs3Timing != nullptr, mPs3Timing != nullptr ? mPs3Timing->mSample : 0, ps3Request);
++                image = mImageManager->getImage(
++                    corrected, false, mPs3Timing != nullptr ? &ps3ImageTiming : nullptr);
++            }
+             if (mPs3Timing != nullptr)
+             {
+                 const Ps3ImageClock::time_point ps3ImageEnd = Ps3ImageClock::now();
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -25,6 +25,7 @@ namespace NifOsg
+ {
+     struct LoadTiming
+     {
++        std::uint32_t mSample = 0;
+         std::uint64_t mImageUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+         std::uint64_t mImageCacheLookupUs = 0;
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -820,6 +820,7 @@ namespace Resource
+                 = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
+             const Nif::FileView nifView(*nifFile);
+             NifOsg::LoadTiming ps3OsgTiming;
++            ps3OsgTiming.mSample = ps3DistantSample;
+             osg::ref_ptr<osg::Node> loaded = NifOsg::Loader::load(
+                 nifView, imageManager, materialMgr, ps3DistantSample != 0 ? &ps3OsgTiming : nullptr);
+             const Ps3NifLoadClock::time_point ps3AfterNifConvert

@@ -1,0 +1,114 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -43,6 +43,11 @@
+         std::uint64_t mNodeChildDispatchUs = 0;
+         std::uint64_t mRootDispatchUs = 0;
+         std::uint64_t mNodeTailUs = 0;
++        std::uint64_t mNodeBillboardUs = 0;
++        std::uint64_t mNodeNameUs = 0;
++        std::uint64_t mNodeParentLinkUs = 0;
++        std::uint64_t mNodeRootAssignUs = 0;
++        std::uint64_t mNodeRecordIndexUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+         std::uint64_t mImageCacheLookupUs = 0;
+         std::uint64_t mImageVfsOpenUs = 0;
+@@ -62,6 +67,11 @@
+         std::uint32_t mUpdaterCount = 0;
+         std::uint32_t mSpecialNodeCount = 0;
+         std::uint32_t mChildDispatchCount = 0;
++        std::uint32_t mBillboardCount = 0;
++        std::uint32_t mNamedNodeCount = 0;
++        std::uint32_t mParentLinkCount = 0;
++        std::uint32_t mRootAssignCount = 0;
++        std::uint32_t mRecordIndexCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -717,21 +717,50 @@
+             {
+                 Ps3OsgPhaseTimer timer(mPs3Timing != nullptr ? &mPs3Timing->mNodeMetadataUs : nullptr);
+                 if (nifNode->mRecordType == Nif::RC_NiBillboardNode)
++                {
++                    Ps3OsgPhaseTimer billboardTimer(
++                        mPs3Timing != nullptr ? &mPs3Timing->mNodeBillboardUs : nullptr);
+                     node->addCullCallback(new BillboardCallback);
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mBillboardCount;
++                }
+ 
+-                node->setName(nifNode->mName);
++                {
++                    Ps3OsgPhaseTimer nameTimer(mPs3Timing != nullptr ? &mPs3Timing->mNodeNameUs : nullptr);
++                    node->setName(nifNode->mName);
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mNamedNodeCount;
++                }
+ 
+                 if (parentNode)
++                {
++                    Ps3OsgPhaseTimer parentTimer(
++                        mPs3Timing != nullptr ? &mPs3Timing->mNodeParentLinkUs : nullptr);
+                     parentNode->addChild(node);
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mParentLinkCount;
++                }
+ 
+                 if (!args.mRootNode)
++                {
++                    Ps3OsgPhaseTimer rootTimer(
++                        mPs3Timing != nullptr ? &mPs3Timing->mNodeRootAssignUs : nullptr);
+                     args.mRootNode = node;
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mRootAssignCount;
++                }
+ 
+                 // The original NIF record index is used for a variety of features:
+                 // - finding the correct emitter node for a particle system
+                 // - establishing connections to the animated collision shapes, which are handled in a separate loader
+                 // - finding a random child NiNode in NiBspArrayController
+-                node->setUserValue("recordIndex", nifNode->mRecordIndex);
++                {
++                    Ps3OsgPhaseTimer recordTimer(
++                        mPs3Timing != nullptr ? &mPs3Timing->mNodeRecordIndexUs : nullptr);
++                    node->setUserValue("recordIndex", nifNode->mRecordIndex);
++                    if (mPs3Timing != nullptr)
++                        ++mPs3Timing->mRecordIndexCount;
++                }
+             }
+ 
+             std::string extraData;
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -864,7 +864,9 @@
+                     "geometry_us=%llu controller_us=%llu particle_us=%llu extra_us=%llu "
+                     "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u "
+                     "node_setup_us=%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu "
+-                    "node_setup_counts=%u/%u/%u/%u/%u/%u\n",
++                    "node_setup_counts=%u/%u/%u/%u/%u/%u "
++                    "node_metadata_us=%llu/%llu/%llu/%llu/%llu "
++                    "node_metadata_counts=%u/%u/%u/%u/%u\n",
+                     ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
+                     static_cast<unsigned int>(normalizedFilename.value().size()),
+                     static_cast<unsigned long long>(ps3NifTotalUs),
+@@ -898,7 +900,15 @@
+                     static_cast<unsigned long long>(ps3OsgTiming.mNodeTailUs), ps3OsgTiming.mPlainGroupCount,
+                     ps3OsgTiming.mMatrixTransformCount, ps3OsgTiming.mExtraRecordCount,
+                     ps3OsgTiming.mUpdaterCount, ps3OsgTiming.mSpecialNodeCount,
+-                    ps3OsgTiming.mChildDispatchCount);
++                    ps3OsgTiming.mChildDispatchCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeBillboardUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeNameUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeParentLinkUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeRootAssignUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNodeRecordIndexUs),
++                    ps3OsgTiming.mBillboardCount, ps3OsgTiming.mNamedNodeCount,
++                    ps3OsgTiming.mParentLinkCount, ps3OsgTiming.mRootAssignCount,
++                    ps3OsgTiming.mRecordIndexCount);
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs
+                     + ps3OsgTiming.mImageDecodeUs + ps3OsgTiming.mImagePostProcessUs

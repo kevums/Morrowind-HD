@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1075",
+  "date": "2026-08-28",
+  "status": "office_actor_footprint_localized_to_rendering_insertion",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "retain_measurement_evidence_and_decompose_objects_insert_npc",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "measurement_only": true,
+    "cell": "Seyda Neen, Census and Excise Office",
+    "targets": [
+      "chargen door guard",
+      "chargen captain",
+      "chargen class"
+    ],
+    "substages": [
+      "duplicate_guard",
+      "model_and_rotation",
+      "rendering_insertion",
+      "node_rotation",
+      "mechanics_registration",
+      "ripple_emitter",
+      "looping_particles",
+      "physics_insertion",
+      "lua_notification"
+    ],
+    "allocator_and_system_memory_traced": true,
+    "insertion_order_changed": false,
+    "actors_suppressed": false,
+    "geometry_capacity": 4096,
+    "texture_capacity": 2048,
+    "overlay": "overlays/openmw-0.51.0/wp1075-ps3-office-actor-substage-heap.patch",
+    "overlay_sha256": "3f42caeb47af2ecb7349132c760e9d8db2ba228173cc79c423c19454090a2da8"
+  },
+  "static_image": {
+    "wp1068_loaded_bytes": 57404792,
+    "wp1075_loaded_bytes": 57407136,
+    "loaded_image_growth_vs_wp1068_bytes": 2344,
+    "raw_openmw_bytes": 94434576,
+    "raw_openmw_sha256": "c171e090d2e7dcf89a5064415e3c59e963846d2d726009023c66446b88c68605",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "ce02b2ea13994457dc40abfe2ede622d92fda39b9126b23cecb72986002e9cb5",
+    "eboot_bytes": 18456400,
+    "eboot_sha256": "fdb27b1b8a40d41ad365bcceaee41d5855d0fb7aca97d78111d01e36d1002a1f",
+    "linked_imports": 585,
+    "inline_savres_helper_branches": 0,
+    "tes3mp_session_symbols": 0
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1075-owned-goty-office-actor-substage-heap-rpcs3-v1",
+    "result_sha256": "79eb28c8c5524adfe0f08e46121e2b5b72fba9b4d2fea8459322d1f197dd8b7e",
+    "payload_manifest_sha256": "5755cacfadbf96d6c33b0d79c2e74b46a3b9ad719775158239d1517c8cf9d350",
+    "files": 377,
+    "only_payload_change_from_wp1068": "USRDIR/EBOOT.BIN",
+    "owner_content_linked_not_copied": true,
+    "accepted_content_junction": "F:\\DEV\\OpenMW PS3\\Morrowind\\Data Files",
+    "physical_hardware_target": false
+  },
+  "excluded_runtime_attempts": [
+    {
+      "evidence": "reports/runtime/wp1075-owned-goty-office-actor-substage-heap-rpcs3-0001",
+      "result_sha256": "ec13e01e2261b3cd03d383d5d3376fb6eaebbdeac90fd0a9b17e811501a01f02",
+      "tty_sha256": "71489100c9f3e4c8fc0c5e9289da7c1c528d0f30d027d93bf113ead16bec2913",
+      "reason": "owned-content junction targeted the Morrowind install root instead of Data Files; Morrowind.bsa was not found",
+      "llvm_compilation_observed": true,
+      "required_content_loaded": false,
+      "accepted_for_decision": false
+    },
+    {
+      "evidence": "reports/runtime/wp1075-owned-goty-office-actor-substage-heap-rpcs3-0002",
+      "result_sha256": "edf3116226cd8776d5dd67c591e445e2f4376d3bc1d13c2d2684303f67a88d40",
+      "tty_sha256": "b9524fa248da644da1d72ee402363e25c9601e9e067a9afaa7137bb80b0b8769",
+      "reason": "repeat confirmed the same incorrect owned-content junction before it was corrected",
+      "llvm_compilation_observed": false,
+      "required_content_loaded": false,
+      "accepted_for_decision": false
+    }
+  ],
+  "accepted_measurements": [
+    {
+      "evidence": "reports/runtime/wp1075-owned-goty-office-actor-substage-heap-rpcs3-0003",
+      "result_sha256": "e1636c62c67dfce5aeb4c49e1d62e57e2aadee4c8d1db4e9b3fe23ec11c1e9f0",
+      "tty_sha256": "405edc593cf0c184986e296da7b0035587f94cd5413dac3e2ef4b7770f4f68a5",
+      "effective_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+      "llvm_compilation_observed": false,
+      "timed_out_after_measurement": true,
+      "trace_records": 54,
+      "paired_substages": 27,
+      "unpaired_begins": 0,
+      "door_guard_rendering_used_delta_bytes": 4993664,
+      "captain_rendering_used_delta_bytes": 1323648,
+      "class_rendering_used_delta_bytes": 1172592,
+      "rendering_used_delta_total_bytes": 7489904,
+      "mechanics_used_delta_total_bytes": 10432,
+      "physics_used_delta_total_bytes": 203872,
+      "particles_used_delta_total_bytes": 0,
+      "lua_used_delta_total_bytes": 9328,
+      "simulation_fps_average": 43.75208888888888,
+      "measurement_gate_passed": true
+    },
+    {
+      "evidence": "reports/runtime/wp1075-owned-goty-office-actor-substage-heap-rpcs3-0004",
+      "result_sha256": "d210f08c206dd27c4a41d29a8a490635fbdd38c84ddab209709924000c968f8c",
+      "tty_sha256": "b1d68c77fbe3c90ff6b2df6da2a3cc47facd5236a5515a4b40ef15e3eea8ca49",
+      "effective_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+      "llvm_compilation_observed": false,
+      "timed_out_after_measurement": true,
+      "trace_records": 54,
+      "paired_substages": 27,
+      "unpaired_begins": 0,
+      "door_guard_total_used_delta_bytes": 5201248,
+      "captain_total_used_delta_bytes": 1331936,
+      "class_total_used_delta_bytes": 1180848,
+      "actor_total_used_delta_bytes": 7714032,
+      "door_guard_rendering_used_delta_bytes": 4994064,
+      "captain_rendering_used_delta_bytes": 1323600,
+      "class_rendering_used_delta_bytes": 1172512,
+      "rendering_used_delta_total_bytes": 7490176,
+      "rendering_fraction_of_actor_used_delta": 0.9709806752162812,
+      "mechanics_used_delta_total_bytes": 10496,
+      "physics_used_delta_total_bytes": 203952,
+      "particles_used_delta_total_bytes": 0,
+      "lua_used_delta_total_bytes": 9312,
+      "simulation_fps_average": 43.91590909090909,
+      "measurement_gate_passed": true
+    }
+  ],
+  "decision": {
+    "retain_measurement_as_evidence": true,
+    "retain_active_telemetry": false,
+    "restore_wp1068_before_next_experiment": true,
+    "rendering_insertion_is_dominant_owner": true,
+    "mechanics_is_primary_target": false,
+    "physics_is_primary_target": false,
+    "particles_are_primary_target": false,
+    "lua_is_primary_target": false,
+    "decompose_objects_insert_npc_next": true,
+    "office_transition_repaired": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "open_gates": {
+    "single_player_exterior_beyond_retained_corridor_populated": false,
+    "census_office_entered": false,
+    "character_creation_complete": false,
+    "load_from_native_menu_with_real_save": false,
+    "ordinary_single_player_gameplay": false,
+    "physical_ps3_single_player": false,
+    "tes3mp_start_to_visible_world": false,
+    "product_complete": false,
+    "next_boundary": "measure the same three office actors inside Objects::insertNPC, separating NpcAnimation construction, object-map insertion, and listener attachment"
+  },
+  "hardware": {
+    "physical_ps3_evidence": false,
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

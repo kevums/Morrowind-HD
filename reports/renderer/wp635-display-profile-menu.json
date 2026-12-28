@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-635",
+  "status": "source_implemented_renderer_handoff_pending",
+  "date": "2026-08-20",
+  "evidence_level": "compile_only",
+  "display_profiles": [
+    {
+      "id": "hd_720p60",
+      "surface": [1280, 720],
+      "view": [1280, 720],
+      "views_per_presentation": 1,
+      "target_presentations_per_second": 60,
+      "frame_packed": false
+    },
+    {
+      "id": "full_hd_1080p30",
+      "surface": [1920, 1080],
+      "view": [1920, 1080],
+      "views_per_presentation": 1,
+      "target_presentations_per_second": 30,
+      "frame_packed": false
+    },
+    {
+      "id": "frame_packed_720p30",
+      "surface": [1280, 1470],
+      "view": [1280, 720],
+      "views_per_presentation": 2,
+      "target_presentations_per_second": 30,
+      "frame_packed": true
+    }
+  ],
+  "stereo_depth": {
+    "minimum_step": 0,
+    "default_step": 10,
+    "maximum_step": 20,
+    "scale_per_step": 0.1,
+    "minimum_scale": 0.0,
+    "default_scale": 1.0,
+    "maximum_scale": 2.0,
+    "visible_only_for_frame_packed": true,
+    "presentation_only": true,
+    "physical_comfort_certification_pending": true
+  },
+  "saved_record": {
+    "magic": "OMPI",
+    "bytes": 16,
+    "write_version": 2,
+    "read_versions": [1, 2],
+    "crc32_bytes": 12,
+    "legacy_v1_migration": {
+      "display_profile": "hd_720p60",
+      "stereo_depth_step": 10,
+      "preserves_input_and_presentation_filter": true
+    },
+    "reserved_bits_fail_closed": true,
+    "invalid_profile_or_depth_fails_closed": true
+  },
+  "pre_game": {
+    "gamepad_first_default_preserved": true,
+    "display_profile_always_visible": true,
+    "stereo_depth_conditionally_visible": true,
+    "video_change_restarts_move_tracking": false,
+    "maximum_visible_rows": 7,
+    "selection_returned_in_runtime_result": true
+  },
+  "source_identity": {
+    "display_profile_policy": {
+      "path": "platform/ps3/renderer/DisplayProfilePolicy.hpp",
+      "bytes": 3976,
+      "sha256": "5fb9baf2fc2d5541778aa512e9704c030625897f645459e9ea127d3765fe712e"
+    },
+    "pre_game_input_header_sha256": "8174d32b254f7e2fb08cb4e7267c4eb57b7e665ce1ff0eb364417c24bc3803d9",
+    "pre_game_input_source_sha256": "0fa5f17fe9cab5b860c21bfa29b503c6a8238478c517e46c80844ee29c0e44d4",
+    "pre_game_page_header_sha256": "49f276cd165edf2156042bbf6819a19925afc5f6b711c9c1f26e2f52cab4d9cc",
+    "pre_game_page_source_sha256": "837f1d8bfb8785577936c5f5c68bb56df317ff171d4350a39746d75d67d4b4d5",
+    "pre_game_renderer_source_sha256": "8701757c934ddf98fd185b40d7c72e523e401c398b7e2be9bb6079c791ceba25"
+  },
+  "verification": {
+    "host_release_targeted": {
+      "passed": 3,
+      "failed": 0
+    },
+    "host_release_full": {
+      "passed": 19,
+      "failed": 0
+    },
+    "host_asan_ubsan_full": {
+      "passed": 19,
+      "failed": 0
+    },
+    "renderer_evidence_python": {
+      "passed": 174,
+      "failed": 0
+    },
+    "content_python": {
+      "passed": 22,
+      "failed": 0
+    },
+    "cell_gcc13": {
+      "compiled": true,
+      "linked": true,
+      "probe_elf_bytes": 2620152,
+      "probe_elf_sha256": "58325eecb6798c680d03a6647a364a6ff20d47f27bcd9fa62835c21eab3700c4"
+    }
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+    "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3",
+    "unchanged": true,
+    "trace_pending": true
+  },
+  "renderer_handoff": {
+    "video_mode_configuration_connected": false,
+    "openmw_stereo_matrices_connected": false,
+    "live_eye_target_routing_connected": false,
+    "fixed_ui_per_eye_connected": false,
+    "depth_scale_consumed": false
+  },
+  "claims_not_made": [
+    "production frame-packed gameplay",
+    "physical HDMI 3D transition",
+    "stereo comfort certification",
+    "720p60 or 1080p30 performance",
+    "dual Move plus stereo at 30 pairs per second"
+  ]
+}

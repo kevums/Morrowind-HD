@@ -1,0 +1,10 @@
+{
+  "work_package": "WP-1373",
+  "stage": "closed evidence assessment",
+  "failure": "v1 assessor incorrectly required mono byte 8=0 for frame-packed selection byte 8=8",
+  "failed_tool_sha256": "5b4c60c8a12adc85197e61225407ad3bb9ce6e09f247573c0a7fdb8ebde4b511",
+  "raw_runtime_passed": true,
+  "runtime_rerun": false,
+  "correction": "v2 verifies profile is 0 or 2, shifts by 2 as specified by record v5 and retains the exact remaining bytes and CRC validation",
+  "original_assessor_preserved": true
+}

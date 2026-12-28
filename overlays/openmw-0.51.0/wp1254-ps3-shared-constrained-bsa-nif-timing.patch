@@ -1,0 +1,107 @@
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -24,8 +24,10 @@
+ #include "bsafile.hpp"
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cassert>
+ #include <cerrno>
++#include <cstdio>
+ #include <cstring>
+ #include <filesystem>
+ #include <format>
+@@ -45,2 +47,6 @@ namespace
+     constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
+     constexpr std::uint32_t sPs3SharedNifLimit = 256 * 1024;
++    std::atomic<std::uint32_t> sPs3SharedDdsRouteHits{ 0 };
++    std::atomic<std::uint64_t> sPs3SharedDdsRouteBytes{ 0 };
++    std::atomic<std::uint32_t> sPs3SharedNifRouteHits{ 0 };
++    std::atomic<std::uint64_t> sPs3SharedNifRouteBytes{ 0 };
+ 
+@@ -357,5 +363,31 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+ #if defined(__PSL1GHT__)
+     if (isBoundedPs3Dds(*file))
++    {
++        sPs3SharedDdsRouteBytes += file->mFileSize;
++        const std::uint32_t hits = ++sPs3SharedDdsRouteHits;
++        if (hits == 42)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1254_SHARED_BSA_DDS_ROUTE schema=1 hits=%u bytes=%llu limit=%u\n",
++                hits, static_cast<unsigned long long>(sPs3SharedDdsRouteBytes.load()), sPs3SharedDdsLimit);
++        }
+         return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++    }
+     if (isBoundedPs3Nif(*file))
++    {
++        sPs3SharedNifRouteBytes += file->mFileSize;
++        const std::uint32_t hits = ++sPs3SharedNifRouteHits;
++        if (hits == 42)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1254_SHARED_BSA_NIF_ROUTE schema=1 hits=%u bytes=%llu limit=%u\n",
++                hits, static_cast<unsigned long long>(sPs3SharedNifRouteBytes.load()), sPs3SharedNifLimit);
++        }
+         return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++    }
+ #endif
+     return Files::openConstrainedFileStream(mFilepath, file->mOffset, file->mFileSize);
+ }
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -1,6 +1,8 @@
+ #include "constrainedfilestreambuf.hpp"
+ 
+ #include <algorithm>
++#include <atomic>
++#include <cstdio>
+ #include <cstring>
+ #include <filesystem>
+ #include <limits>
+@@ -11,6 +13,14 @@ namespace Files
+     namespace File = Platform::File;
+ 
+ #if defined(__PSL1GHT__)
++    namespace
++    {
++        std::atomic<std::uint32_t> sPs3SharedReaderOpens{ 0 };
++        std::atomic<std::uint32_t> sPs3SharedReaderCalls{ 0 };
++        std::atomic<std::uint32_t> sPs3SharedReaderSeeks{ 0 };
++        std::atomic<std::uint64_t> sPs3SharedReaderBytes{ 0 };
++    }
++
+     SharedFileReader::SharedFileReader(std::filesystem::path path)
+         : mPath(std::move(path))
+     {
+@@ -23,6 +33,7 @@ namespace Files
+         {
+             mFile = File::ScopedHandle(File::open(mPath));
+             mPosition = 0;
++            ++sPs3SharedReaderOpens;
+         }
+     }
+@@ -46,10 +57,23 @@ namespace Files
+         ensureOpen();
+         if (mPosition != position)
+         {
++            ++sPs3SharedReaderSeeks;
+             File::seek(mFile, position);
+             mPosition = position;
+         }
+         const std::size_t result = File::read(mFile, destination, count);
+         mPosition += result;
++        sPs3SharedReaderBytes += result;
++        const std::uint32_t calls = ++sPs3SharedReaderCalls;
++        if (calls == 84)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1254_SHARED_READER schema=1 calls=%u bytes=%llu opens=%u seeks=%u\n",
++                calls, static_cast<unsigned long long>(sPs3SharedReaderBytes.load()),
++                sPs3SharedReaderOpens.load(), sPs3SharedReaderSeeks.load());
++        }
+         return result;
+     }
+ #endif

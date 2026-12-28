@@ -1,0 +1,236 @@
+diff --git a/apps/openmw/mwgui/settingswindow.cpp b/apps/openmw/mwgui/settingswindow.cpp
+index 1d407fd..eef941f 100644
+--- a/apps/openmw/mwgui/settingswindow.cpp
++++ b/apps/openmw/mwgui/settingswindow.cpp
+@@ -30,6 +30,11 @@
+ #include <components/vfs/recursivedirectoryiterator.hpp>
+ #include <components/widgets/sharedstatebutton.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/frontend/Ps3PreGameRuntime.hpp>
++#include <platform/ps3/renderer/DisplayProfilePolicy.hpp>
++#endif
++
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/inputmanager.hpp"
+ #include "../mwbase/mechanicsmanager.hpp"
+@@ -267,6 +272,20 @@ namespace MWGui
+         getWidget(mVSyncModeList, "VSyncModeList");
+         getWidget(mWindowBorderButton, "WindowBorderButton");
+         getWidget(mTextureFilteringButton, "TextureFilteringButton");
++        getWidget(mPs3DisplayTab, "Ps3DisplayTab");
++#if defined(__PSL1GHT__)
++        getWidget(mPs3DisplayProfile, "Ps3DisplayProfile");
++        getWidget(mPs3StereoDepth, "Ps3StereoDepth");
++        getWidget(mPs3StereoDepthLabel, "Ps3StereoDepthLabel");
++        getWidget(mPs3DisplayStatus, "Ps3DisplayStatus");
++        refreshPs3DisplaySettings();
++        mPs3DisplayProfile->eventComboChangePosition
++            += MyGUI::newDelegate(this, &SettingsWindow::onPs3DisplayProfileChanged);
++        mPs3StereoDepth->eventScrollChangePosition
++            += MyGUI::newDelegate(this, &SettingsWindow::onPs3StereoDepthChanged);
++#else
++        mPs3DisplayTab->setVisible(false);
++#endif
+         getWidget(mControlsBox, "ControlsBox");
+         getWidget(mResetControlsButton, "ResetControlsButton");
+         getWidget(mKeyboardSwitch, "KeyboardButton");
+@@ -470,9 +489,95 @@ namespace MWGui
+ 
+     void SettingsWindow::onOkButtonClicked(MyGUI::Widget* /*sender*/)
+     {
++#if defined(__PSL1GHT__)
++        if (!savePs3DisplaySettings())
++            return;
++#endif
+         MWBase::Environment::get().getWindowManager()->toggleSettingsWindow();
+     }
+ 
++#if defined(__PSL1GHT__)
++    void SettingsWindow::refreshPs3DisplaySettings()
++    {
++        using namespace OpenMWPS3;
++        const Frontend::Ps3NativeDisplaySettings settings
++            = Frontend::nativeDisplaySettings();
++        mPs3PendingDisplayProfile
++            = static_cast<unsigned char>(settings.displayProfile);
++        mPs3PendingStereoDepth = settings.stereoDepthStep;
++        mPs3DisplayProfile->setIndexSelected(mPs3PendingDisplayProfile);
++        mPs3StereoDepth->setScrollRange(
++            Renderer::StereoDepthMaximumStep + 1U);
++        mPs3StereoDepth->setScrollPosition(mPs3PendingStereoDepth);
++        const bool stereo = Renderer::isStereo(settings.displayProfile);
++        mPs3StereoDepth->setEnabled(stereo);
++        mPs3StereoDepthLabel->setCaption(stereo
++            ? std::string("Stereo depth: ")
++                + Renderer::stereoDepthScaleName(mPs3PendingStereoDepth)
++            : "Stereo depth: disabled in 2D");
++        mPs3DisplayStatus->setCaption(settings.ready
++            ? "Changes are saved when you press OK and apply after restart."
++            : "PS3 display settings are not ready.");
++        mPs3DisplaySettingsDirty = false;
++    }
++
++    bool SettingsWindow::savePs3DisplaySettings()
++    {
++        using namespace OpenMWPS3;
++        if (!mPs3DisplaySettingsDirty)
++            return true;
++        const auto profile = static_cast<Renderer::DisplayProfile>(
++            mPs3PendingDisplayProfile);
++        const Frontend::Ps3SavedataResult result
++            = Frontend::saveNativeDisplaySettings(
++                profile, mPs3PendingStereoDepth);
++        const bool saved
++            = result.status == Frontend::Ps3SavedataStatus::Ready;
++        mPs3DisplayStatus->setCaption(saved
++            ? "Saved. Restart OpenMW to apply the new display mode."
++            : "Could not save PS3 display settings. Press OK to retry.");
++        if (saved)
++            mPs3DisplaySettingsDirty = false;
++        return saved;
++    }
++
++    void SettingsWindow::onPs3DisplayProfileChanged(
++        MyGUI::ComboBox* /*sender*/, size_t pos)
++    {
++        using namespace OpenMWPS3;
++        if (pos == MyGUI::ITEM_NONE
++            || pos > static_cast<size_t>(
++                Renderer::DisplayProfile::SideBySide1080p30))
++            return;
++        mPs3PendingDisplayProfile = static_cast<unsigned char>(pos);
++        mPs3DisplaySettingsDirty = true;
++        const bool stereo = Renderer::isStereo(
++            static_cast<Renderer::DisplayProfile>(pos));
++        mPs3StereoDepth->setEnabled(stereo);
++        mPs3StereoDepthLabel->setCaption(stereo
++            ? std::string("Stereo depth: ")
++                + Renderer::stereoDepthScaleName(mPs3PendingStereoDepth)
++            : "Stereo depth: disabled in 2D");
++        mPs3DisplayStatus->setCaption(
++            "Press OK to save; the new display mode applies after restart.");
++    }
++
++    void SettingsWindow::onPs3StereoDepthChanged(
++        MyGUI::ScrollBar* /*sender*/, size_t pos)
++    {
++        using namespace OpenMWPS3;
++        if (pos > Renderer::StereoDepthMaximumStep)
++            return;
++        mPs3PendingStereoDepth = static_cast<unsigned char>(pos);
++        mPs3DisplaySettingsDirty = true;
++        mPs3StereoDepthLabel->setCaption(
++            std::string("Stereo depth: ")
++            + Renderer::stereoDepthScaleName(mPs3PendingStereoDepth));
++        mPs3DisplayStatus->setCaption(
++            "Press OK to save; stereo depth applies after restart.");
++    }
++#endif
++
+     void SettingsWindow::onResolutionSelected(MyGUI::ListBox* /*sender*/, size_t index)
+     {
+         if (index == MyGUI::ITEM_NONE)
+@@ -1056,6 +1161,9 @@ namespace MWGui
+ 
+     void SettingsWindow::onOpen()
+     {
++#if defined(__PSL1GHT__)
++        refreshPs3DisplaySettings();
++#endif
+         highlightCurrentResolution();
+         updateControlsBox();
+         updateLightSettings();
+@@ -1068,6 +1176,9 @@ namespace MWGui
+ 
+     void SettingsWindow::onClose()
+     {
++#if defined(__PSL1GHT__)
++        static_cast<void>(savePs3DisplaySettings());
++#endif
+         // Save user settings
+         Settings::Manager::saveUser(mCfgMgr.getUserConfigPath() / "settings.cfg");
+         MWBase::Environment::get().getLuaManager()->savePermanentStorage(mCfgMgr.getUserConfigPath());
+diff --git a/apps/openmw/mwgui/settingswindow.hpp b/apps/openmw/mwgui/settingswindow.hpp
+index 60b3e26..09ddb7a 100644
+--- a/apps/openmw/mwgui/settingswindow.hpp
++++ b/apps/openmw/mwgui/settingswindow.hpp
+@@ -42,6 +42,17 @@ namespace MWGui
+         MyGUI::Button* mWindowBorderButton;
+         MyGUI::ComboBox* mTextureFilteringButton;
+ 
++        MyGUI::Widget* mPs3DisplayTab;
++#if defined(__PSL1GHT__)
++        MyGUI::ComboBox* mPs3DisplayProfile;
++        MyGUI::ScrollBar* mPs3StereoDepth;
++        MyGUI::TextBox* mPs3StereoDepthLabel;
++        MyGUI::TextBox* mPs3DisplayStatus;
++        unsigned char mPs3PendingDisplayProfile = 0;
++        unsigned char mPs3PendingStereoDepth = 10;
++        bool mPs3DisplaySettingsDirty = false;
++#endif
++
+         MyGUI::Button* mWaterRefractionButton;
+         MyGUI::Button* mSunlightScatteringButton;
+         MyGUI::Button* mWobblyShoresButton;
+@@ -101,6 +112,13 @@ namespace MWGui
+         void onWindowModeChanged(MyGUI::ComboBox* sender, size_t pos);
+         void onVSyncModeChanged(MyGUI::ComboBox* sender, size_t pos);
+ 
++#if defined(__PSL1GHT__)
++        void refreshPs3DisplaySettings();
++        bool savePs3DisplaySettings();
++        void onPs3DisplayProfileChanged(MyGUI::ComboBox* sender, size_t pos);
++        void onPs3StereoDepthChanged(MyGUI::ScrollBar* sender, size_t pos);
++#endif
++
+         void onRebindAction(MyGUI::Widget* sender);
+         void onInputTabMouseWheel(MyGUI::Widget* sender, int rel);
+         void onResetDefaultBindings(MyGUI::Widget* sender);
+diff --git a/files/data/mygui/openmw_settings_window.layout b/files/data/mygui/openmw_settings_window.layout
+index 494371c..5d531ca 100644
+--- a/files/data/mygui/openmw_settings_window.layout
++++ b/files/data/mygui/openmw_settings_window.layout
+@@ -782,6 +782,42 @@
+                     </Widget>
+                 </Widget>
+             </Widget>
++            <Widget type="TabItem" name="Ps3DisplayTab">
++                <Property key="Caption" value=" PS3 DISPLAY "/>
++                <Widget type="TextBox" skin="NormalText" position="8 16 336 18" align="Left Top">
++                    <Property key="Caption" value="Display / 3D mode"/>
++                </Widget>
++                <Widget type="ComboBox" skin="MW_ComboBox" position="8 42 336 24" align="HStretch Top" name="Ps3DisplayProfile">
++                    <Property key="AddItem" value="720p / 60 (2D)"/>
++                    <Property key="AddItem" value="1080p / 30 (2D)"/>
++                    <Property key="AddItem" value="720p / 30 Frame Packed 3D"/>
++                    <Property key="AddItem" value="720p / 30 Frame Sequential 3D"/>
++                    <Property key="AddItem" value="1080p / 30 Side-by-Side 3D"/>
++                </Widget>
++                <Widget type="TextBox" skin="NormalText" position="8 88 336 18" align="Left Top" name="Ps3StereoDepthLabel">
++                    <Property key="Caption" value="Stereo depth: 1.0X"/>
++                </Widget>
++                <Widget type="ScrollBar" skin="MW_HScroll" position="8 114 336 18" align="HStretch Top" name="Ps3StereoDepth">
++                    <Property key="Range" value="21"/>
++                    <Property key="Page" value="1"/>
++                </Widget>
++                <Widget type="TextBox" skin="SandText" position="8 138 336 18" align="Left Top">
++                    <Property key="Caption" value="0.0X"/>
++                    <Property key="TextAlign" value="Left"/>
++                </Widget>
++                <Widget type="TextBox" skin="SandText" position="8 138 336 18" align="Right Top">
++                    <Property key="Caption" value="2.0X"/>
++                    <Property key="TextAlign" value="Right"/>
++                </Widget>
++                <Widget type="TextBox" skin="SandText" position="8 184 336 64" align="HStretch Top" name="Ps3DisplayStatus">
++                    <Property key="Caption" value="Changes are saved when you press OK and apply after restart."/>
++                    <Property key="WordWrap" value="true"/>
++                </Widget>
++                <Widget type="TextBox" skin="SandText" position="8 260 336 64" align="HStretch Top">
++                    <Property key="Caption" value="Frame Packed requires a compatible HDMI 1.4 3D display. Use 720p / 60 for fastest 2D output."/>
++                    <Property key="WordWrap" value="true"/>
++                </Widget>
++            </Widget>
+             <Widget type="TabItem">
+                 <Property key="Caption" value=" #{OMWEngine:Scripts} "/>
+ 

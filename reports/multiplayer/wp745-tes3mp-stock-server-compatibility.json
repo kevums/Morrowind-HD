@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-745",
+  "status": "stock_tes3mp_0_8_1_admission_and_postload_requests_passed_cell_rpcs3_hardware_package_ready",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "tes3mp_protocol": 10,
+    "crabnet_commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+    "crabnet_protocol": 7,
+    "required_data_files": [
+      {"name": "Morrowind.esm", "crc32": "7B6AF5B9"},
+      {"name": "Tribunal.esm", "crc32": "F481F334"},
+      {"name": "Bloodmoon.esm", "crc32": "43DD2132"}
+    ]
+  },
+  "implementation": {
+    "endpoint_key": "tes3mp-data-file=Name|CRC32",
+    "ordered_repeated_data_file_keys": true,
+    "maximum_data_files": 1000,
+    "maximum_data_file_name_bytes": 256,
+    "preinit_exact_stock_layout": true,
+    "cell_aggregate_endian_adaptation": true,
+    "stock_startup_ready_after_handshake_response": true,
+    "synthetic_base_info_ack_removed": true,
+    "postload_base_info_position_cell_requests_answered": true,
+    "base_info_lead_before_loaded_milliseconds": 100,
+    "position_and_cell_blocked_until_loaded": true
+  },
+  "official_server": {
+    "release_archive_sha256": "72d35d574689e698196855c80e27bf79a86a591c2a7d42dddd03de0c597e2bad",
+    "server_exe_sha256": "b3ed7c2ad4cd1847bfe761bf383a24f533c5a1fb9b38937720db973f6bd8b18a",
+    "data_file_enforcement": true,
+    "master_server_registration": false
+  },
+  "tests": {
+    "host_ctest_suite": {
+      "passed": true,
+      "passed_count": 26,
+      "failed_count": 0
+    },
+    "endpoint_parser": {
+      "passed": true,
+      "ctest": "tes3mp_endpoint",
+      "invalid_missing_duplicate_and_capacity_cases": true
+    },
+    "focused_native_peers": {
+      "windows_passed": true,
+      "linux_passed": true,
+      "preinit": true,
+      "preload_gate": true,
+      "loaded_identity_position_cell_remote_disconnect": true
+    },
+    "official_server_windows_client": {
+      "passed": true,
+      "preinit_allowed": true,
+      "postload_requests": 3,
+      "postload_responses": 3,
+      "request_failures": 0,
+      "on_player_connect_name": "Cell Tester"
+    },
+    "official_server_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp745-stock-rpcs3-20260821-054100",
+      "guest_failures": 0,
+      "preinit_allowed": true,
+      "postload_requests": 3,
+      "postload_responses": 3,
+      "request_failures": 0,
+      "malformed_packets": 0,
+      "connection_losses": 0,
+      "on_player_connect_name": "Cell Tester"
+    },
+    "cumulative_openmw_cell_link": {
+      "passed": true,
+      "text_bytes": 53636143,
+      "data_bytes": 2748034,
+      "bss_bytes": 1654808,
+      "got_bytes": 52568,
+      "single_toc_limit_bytes": 65536,
+      "raw_elf_sha256": "221d8a190fe7d20473fb529f244a326a48efc38ebf45e73c5c37ce2812fe7fbf"
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "package_ready_not_run"
+    }
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp745-v1.19-tes3mp-player-loaded-hardware/openmw-ps3-wp745-v1.19-tes3mp-player-loaded-hardware-update.gnpdrm.pkg",
+    "bytes": 20978080,
+    "sha256": "6472f23043b1d64e1cbcac9eae9bc7f71387f0f693e2791187c04edf66d8093b",
+    "eboot_bytes": 18556704,
+    "eboot_sha256": "3417db9330e30666fc633d2558777a45a4f7366801289f908f4c0418359ddfcb",
+    "xmb_title": "OpenMW PS3 TES3MP WP745",
+    "version": "01.19",
+    "raw_package_verified": true,
+    "raw_package_items": 412,
+    "raw_package_files": 353,
+    "raw_package_directories": 59,
+    "forbidden_owner_content_matches": 0
+  },
+  "next_work_package": "WP-750 execute the stock-server session on physical PS3 hardware and collect the session/startup/handoff traces",
+  "claims_not_made": [
+    "the cumulative OpenMW game reached application entry in RPCS3",
+    "the WP-745 package has run on a physical PS3",
+    "the known physical renderer handoff return to XMB is fixed",
+    "an OpenMW remote actor was instantiated or rendered against the stock server",
+    "stats, equipment, combat, animation flags, or mechanics synchronize"
+  ]
+}

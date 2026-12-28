@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-900",
+  "status": "resolved_raster_state_exonerated_with_diagnostic_material_in_rpcs3_ordinary_and_physical_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "46da34f",
+  "completion_claimed": false,
+  "decision": "docs/adr/0092-isolate-worldlit-raster-state-with-real-actor-geometry.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "real updated actor geometry remains framebuffer-visible when resolved depth culling winding and alpha state are restored",
+      "stock TES3MP lifecycle and adjacent actor-present versus actor-suppressed controls remain intact",
+      "raster state is excluded as the remaining ordinary WorldLit blocker as a group under the diagnostic material"
+    ],
+    "remaining_gaps": [
+      "real source texture under the diagnostic material",
+      "ordinary material and lighting without diagnostic overrides",
+      "ordinary textured owner-world and remote-actor visibility",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW owner-content engine and OSG traversal",
+      "finite WorldLit shader selection and resource lowering",
+      "native RSX submission and framebuffer presentation",
+      "input display and content profile implementation"
+    ],
+    "tes3mp_role": "additional selected session and network layer supplying a controlled real actor lifecycle",
+    "ab_sentinel": "/app_home/openmw/wp898-remote-actor-ab.enabled",
+    "preserve_raster_sentinel": "/app_home/openmw/wp900-remote-actor-preserve-raster.enabled",
+    "present_frame": "real updated-actor geometry and transforms with diagnostic white texture and emissive magenta material but resolved raster state",
+    "absent_frame": "the adjacent frame with exact updated-actor draws suppressed",
+    "control_identity": "first updated WorldLit draw sequence and projection hash"
+  },
+  "permutation": {
+    "real_geometry_preserved": true,
+    "real_model_view_preserved": true,
+    "real_projection_preserved": true,
+    "depth_test_preserved": true,
+    "depth_write_preserved": true,
+    "depth_compare_preserved": true,
+    "cull_mode_preserved": true,
+    "front_winding_preserved": true,
+    "alpha_test_preserved": true,
+    "alpha_reference_preserved": true,
+    "source_texture_preserved": false,
+    "diagnostic_white_texture": true,
+    "diagnostic_emissive_magenta_material": true,
+    "ordinary_world_lit_visibility_claimed": false
+  },
+  "implementation": {
+    "resolved_draw_header": {
+      "path": "platform/ps3/osg/OsgRenderLeafBridge.hpp",
+      "bytes": 6644,
+      "sha256": "4bcd6432d66bb7abad6f6bbd1c96e768eaab424ce49fa2f29f140dbaa37e33f8"
+    },
+    "resource_sink_header": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.hpp",
+      "bytes": 5377,
+      "sha256": "58b79d9d6b6de3989b03d64b6f23b1d6a14bf901efbe0871478381bd7ac677fc"
+    },
+    "resource_sink": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.cpp",
+      "bytes": 27422,
+      "sha256": "a2f1c05f6d22cdb8422df51a883920044430fed38fa23b9c675686a1cfedcdab"
+    },
+    "world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 24516,
+      "sha256": "9bad495b8830df1bdbc8d12b4d2c7de7510534a9f5f84ef3a7c35da16872c01e"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-remote-actor-raster-state-rpcs3-wp900.ps1",
+      "bytes": 5261,
+      "sha256": "dc06f55c8d63f78c968d8547554d842f0b28d9b82c6cd343cdba37ea6071eb57"
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_remote_actor_raster_state_rpcs3_wp900.py",
+      "bytes": 8376,
+      "sha256": "f6bfa82b7e2f2963f8637911e49011f6f66aae2b2d2e442e25510d1744a7e76b"
+    },
+    "frame_verifier": {
+      "path": "tools/verify_remote_actor_raster_state_frames_wp900.py",
+      "bytes": 2751,
+      "sha256": "d52946cfbdbfdd7819ca6c80fbe5d4467265656ac29d50869aae2e4a5c5e2e85",
+      "edge_clipped_localization_required": true,
+      "ambiguous_comparisons_rejected": true
+    }
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984886480,
+      "sha256": "5433ac8488be0a3a6183d636f5cce4444218502ce2017fbc5cb0f3dfbae273b9"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp900-remote-actor-raster-state-runtime/openmw-wp900-linked.elf",
+      "bytes": 56568584,
+      "sha256": "5f129ba629c3e605437a07f99d976608311f6ed64c9168aea6d8d29f0079ffcc"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp900-remote-actor-raster-state-runtime/EBOOT.BIN",
+      "bytes": 18596544,
+      "sha256": "546d706555e47618f61f280e7184b6b9446662891597b6b017b0b71b2f5c87de"
+    },
+    "full_openmw_image_linked": true,
+    "focused_host_resource_lowering_test_passed": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp900-owned-goty-remote-actor-raster-state-rpcs3",
+    "free_stage_files": 369,
+    "payload_manifest_sha256": "0e33fa71d5891a9fb873810b5a3045d798640a38658245a4ad77918a00fe3f56",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "rejected_attempt": {
+      "evidence": "reports/runtime/wp900-owned-goty-remote-actor-raster-state-rpcs3-0001",
+      "differing_pixels": 57396,
+      "classification_after_independent_verification": "visible_with_resolved_raster_state",
+      "accepted": false,
+      "reason": "stock anchor ended with one connection loss and did not pass its clean-end control"
+    },
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp900-owned-goty-remote-actor-raster-state-rpcs3-0002",
+      "elapsed_seconds": 336.425,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "Tes3mp",
+      "stock_anchor_ready": true,
+      "stock_anchor_ended_cleanly": true,
+      "stock_lifecycle_update_passed": true,
+      "remote_actor_update_passed": true,
+      "remote_actor_disconnect_passed": true,
+      "remote_actor_updated_draws_submitted": 21,
+      "diagnostic_raster_preserved_draws": 21,
+      "first_sequence": 7,
+      "first_projection_hash": "11a107ac15cb05cb",
+      "projection_stable": true,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "stock_server_preserved": true,
+      "classification": "visible_with_resolved_raster_state",
+      "framebuffer_difference": {
+        "width": 1280,
+        "height": 720,
+        "differing_pixels": 55629,
+        "differing_fraction": 0.060361328125,
+        "rgb_absolute_delta": 5725375,
+        "bounding_box": {
+          "x": 528,
+          "y": 282,
+          "width": 230,
+          "height": 438
+        },
+        "touches_vertical_edge": true,
+        "edge_clipped_localized": true,
+        "world_region_height": 540,
+        "world_region_differing_pixels": 26414,
+        "present_sha256": "b6b369646014e25abdcdd7ab2fe304aa2ce130c8e5739174dd5d5dcf68501257",
+        "absent_sha256": "7ca92bcaab939c2eec439c319c29254c8b2457d8b7de3c94a1d7e6e614a69270"
+      },
+      "evidence_sha256": {
+        "TTY.log": "2c35fe8a53e78b0f7ac4ab7a54b1c2c03cfbb008cf5ce7e4df1e4118bd431161",
+        "RPCS3.log": "0ed08d79f703f05062d86ec040b4940bf55a4cbfdcfa3444bedd5bd459f75a26",
+        "result.json": "98658d8c8687323f95674e0a108bfc03444986572363914bead2cae8cd9340e0",
+        "stock-world-anchor.log": "4fa3a2fe344a050b92ce02ecb9bf29ea0b127095e642280eaac50c5cad96bd65",
+        "guest-remote-actor-update-render.txt": "4d7f07e53186236aeec1da5a9f88802744f169529063fe1281c7be43b5529427",
+        "guest-remote-actor-present.ppm": "b6b369646014e25abdcdd7ab2fe304aa2ce130c8e5739174dd5d5dcf68501257",
+        "guest-remote-actor-absent.ppm": "7ca92bcaab939c2eec439c319c29254c8b2457d8b7de3c94a1d7e6e614a69270",
+        "remote-actor-raster-state-verification.json": "de4d3a1d08b6f4e76d1e02e9c59dbd36804089b60ea47c8bb10e56fb5580c016"
+      },
+      "wp900_gate_passed": true
+    }
+  },
+  "verification": {
+    "focused_python_tests_passed": 7,
+    "focused_host_tests_passed": 1,
+    "full_host_tests_passed": 32,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "full_cell_image_relinked": true,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "ordinary source textures are visible",
+    "ordinary material and lighting are correct",
+    "ordinary WorldLit owner-world or remote-actor geometry is visible",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-900 stage is distributable",
+    "the WP-900 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "retain the actor's real source texture while keeping diagnostic emissive material and resolved raster state",
+    "first_gate": "same stock-lifecycle adjacent actor-present versus actor-suppressed RPCS3 comparison",
+    "hardware_request": false
+  }
+}

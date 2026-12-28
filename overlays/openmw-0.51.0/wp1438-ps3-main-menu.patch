@@ -1,0 +1,190 @@
+--- a/apps/openmw/mwgui/mainmenu.hpp
++++ b/apps/openmw/mwgui/mainmenu.hpp
+@@ -65,7 +65,12 @@
+ 
+         std::optional<MenuVideo> mVideo; // For animated main menus
+ 
++#if defined(__PSL1GHT__)
++        std::map<std::string, MyGUI::Button*, std::less<>> mButtons;
++        std::unique_ptr<WindowModal> mModConfigDialog;
++#else
+         std::map<std::string, Gui::ImageButton*, std::less<>> mButtons;
++#endif
+ 
+ #ifdef __PSL1GHT__
+         std::string mPs3ControllerFocus = "newgame";
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -1,4 +1,10 @@
+ #include "mainmenu.hpp"
++#if defined(__PSL1GHT__)
++#include <MyGUI_ResourceManager.h>
++#include <platform/ps3/ui/ModConfigDialog.hpp>
++#include <platform/ps3/ui/MainMenuModel.hpp>
++#include "../mwstate/character.hpp"
++#endif
+ 
+ #include <platform/ps3/diagnostics/NewGameProgress.hpp>
+ 
+@@ -29,6 +35,19 @@
+ 
+ namespace MWGui
+ {
++#if defined(__PSL1GHT__)
++    static std::pair<const MWState::Character*, const MWState::Slot*> ps3LatestSave()
++    {
++        auto manager = MWBase::Environment::get().getStateManager();
++        std::pair<const MWState::Character*, const MWState::Slot*> latest{};
++        for (auto character = manager->characterBegin(); character != manager->characterEnd(); ++character)
++            for (auto slot = character->begin(); slot != character->end(); ++slot)
++                if (!latest.second || slot->mTimeStamp > latest.second->mTimeStamp)
++                    latest = {&*character, &*slot};
++        return latest;
++    }
++#endif
++
+     void MenuVideo::run()
+     {
+         Misc::FrameRateLimiter frameRateLimiter
+@@ -103,6 +122,9 @@
+         , mButtonBox(nullptr)
+         , mBackground(nullptr)
+     {
++#if defined(__PSL1GHT__)
++        MyGUI::ResourceManager::getInstance().load("openmw_ps3_menu.skin.xml");
++#endif
+         getWidget(mVersionText, "VersionText");
+         mVersionText->setCaption(versionDescription);
+ 
+@@ -118,6 +140,10 @@
+     {
+         mWidth = w;
+         mHeight = h;
++#if defined(__PSL1GHT__)
++        if (mModConfigDialog && mModConfigDialog->isVisible())
++            mModConfigDialog->onResChange(w, h);
++#endif
+ 
+         updateMenu();
+         if (mVideo)
+@@ -126,6 +152,10 @@
+ 
+     void MainMenu::setVisible(bool visible)
+     {
++#if defined(__PSL1GHT__)
++        if (!visible && mModConfigDialog && mModConfigDialog->isVisible())
++            mModConfigDialog->setVisible(false);
++#endif
+         if (visible)
+             updateMenu();
+ 
+@@ -141,8 +171,13 @@
+         {
+             if (isMainMenu)
+             {
++#if defined(__PSL1GHT__)
++                if (mButtons["continue"]->getEnabled())
++                    MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["continue"]);
++#else
+                 if (mButtons["loadgame"]->getVisible())
+                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["loadgame"]);
++#endif
+                 else
+                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["newgame"]);
+             }
+@@ -177,6 +212,24 @@
+         if (name == "newgame") OPENMW_PS3_NEW_GAME_STAGE("menu_sound_begin");
+         winMgr->playSound(ESM::RefId::stringRefId("Menu Click"));
+         if (name == "newgame") OPENMW_PS3_NEW_GAME_STAGE("menu_sound_end");
++#if defined(__PSL1GHT__)
++        if (name == "modconfig")
++        {
++            if (winMgr->isSettingsWindowVisible())
++                winMgr->toggleSettingsWindow();
++            if (!mModConfigDialog)
++                mModConfigDialog = std::make_unique<Ps3ModConfigDialog>(sender);
++            mModConfigDialog->setVisible(true);
++            return;
++        }
++        if (name == "continue")
++        {
++            const auto [character, slot] = ps3LatestSave();
++            if (slot)
++                MWBase::Environment::get().getStateManager()->requestLoad(character, slot->mPath);
++            return;
++        }
++#endif
+         if (name == "return")
+             winMgr->removeGuiMode(GM_MainMenu);
+         else if (name == "credits")
+@@ -229,13 +282,13 @@
+ 
+         auto moveControllerFocus = [this](int direction) {
+             static constexpr std::string_view order[] = {
+-                "return", "newgame", "savegame", "loadgame", "options", "credits", "exitgame"
++                "return", "continue", "newgame", "savegame", "loadgame", "options", "modconfig", "exitgame"
+             };
+-            std::vector<std::pair<std::string_view, Gui::ImageButton*>> visible;
++            std::vector<std::pair<std::string_view, MyGUI::Button*>> visible;
+             for (std::string_view id : order)
+             {
+                 const auto it = mButtons.find(id);
+-                if (it != mButtons.end() && it->second->getVisible())
++                if (it != mButtons.end() && it->second->getVisible() && it->second->getEnabled())
+                     visible.emplace_back(id, it->second);
+             }
+             if (visible.empty())
+@@ -345,6 +398,46 @@
+ 
+     void MainMenu::updateMenu()
+     {
++#if defined(__PSL1GHT__)
++
++        using namespace OpenMWPS3::UI;
++        setCoord(0, 0, mWidth, mHeight);
++        if (!mButtonBox)
++            mButtonBox = mMainWidget->createWidget<MyGUI::Widget>(
++                {}, MyGUI::IntCoord(), MyGUI::Align::Default);
++        auto stateManager = MWBase::Environment::get().getStateManager();
++        const bool running = stateManager->getState() == MWBase::StateManager::State_Running;
++        const bool canSave = running
++            && MWBase::Environment::get().getWorld()->getGlobalInt(MWWorld::Globals::sCharGenState) == -1
++            && MWBase::Environment::get().getWindowManager()->isSavingAllowed();
++        const auto entries = mainMenuEntries(running, ps3LatestSave().second != nullptr, canSave);
++        const auto geometry = mainMenuGeometry(mWidth, mHeight, static_cast<int>(entries.size()), running);
++        mVersionText->setVisible(!running);
++        for (const char* id : {"return", "continue", "newgame", "savegame", "loadgame", "options", "modconfig", "exitgame"})
++        {
++            if (mButtons.find(id) == mButtons.end())
++            {
++                auto* button = mButtonBox->createWidget<MyGUI::Button>(
++                    "MW_PS3_MainMenuButton", MyGUI::IntCoord(), MyGUI::Align::Default);
++                button->setUserData(std::string(id));
++                button->eventMouseButtonClick += MyGUI::newDelegate(this, &MainMenu::onButtonClicked);
++                mButtons.emplace(id, button);
++            }
++            mButtons.at(id)->setVisible(false);
++        }
++        int row = 0;
++        for (const auto& entry : entries)
++        {
++            auto* button = mButtons.at(entry.id);
++            button->setCaption(entry.caption);
++            button->setEnabled(entry.enabled);
++            button->setFontHeight(geometry.fontHeight);
++            button->setCoord(0, row++ * geometry.rowHeight, geometry.width, geometry.rowHeight);
++            button->setVisible(true);
++        }
++        mButtonBox->setCoord(geometry.left, geometry.top, geometry.width, row * geometry.rowHeight);
++        mPs3ControllerFocus = running ? "return" : (mButtons.at("continue")->getEnabled() ? "continue" : "newgame");
++#else
+         setCoord(0, 0, mWidth, mHeight);
+ 
+         if (!mButtonBox)
+@@ -463,5 +556,6 @@
+                                 << mPs3ControllerFocus;
+         }
+ #endif
++#endif
+     }
+ }

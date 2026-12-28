@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1157-FCLOSE-ONLY-ROOT-TRACE",
+  "source_checkpoint": "d575621",
+  "hypothesis": "explicit fflush on a PS3 file stream triggers the physical exit before the first appended diagnostic record",
+  "implementation": {
+    "trace_path": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "writer": "fprintf_then_fclose",
+    "explicit_file_flush": false,
+    "fclose_flush": true,
+    "wp942_path_compiled": false,
+    "parse_options_variant": 1157
+  },
+  "image": {
+    "raw_openmw_bytes": 94441616,
+    "raw_openmw_sha256": "b352aed0377f8bb6f938962e0fd207832fcfbea8ef9e1d8f9cbd3081df1589fa",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "aed6232ceb9fc4e88fdcbe590d15541fd96de0f0447b2e44a30a1d427336a307",
+    "eboot_bytes": 18474112,
+    "eboot_sha256": "7affd8ac61edd631a9685867459ca54e0758950adb74401ab300b2f0c4b5d641"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1157-fclose-only-rpcs3-0001",
+    "ppu_decoder": "Interpreter (static)",
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "engine_loop_observed": true,
+    "required_content_loaded": true,
+    "root_sequence_passed": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "single_player_main_menu_visible_on_physical_ps3": false,
+  "single_player_world_visible_on_current_physical_build": false,
+  "tes3mp_session_layer_compiled": false
+}

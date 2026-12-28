@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1014",
+  "date": "2026-08-25",
+  "title": "Production cloud fragment depth/blend atlas",
+  "status": "accepted_rpcs3_fragment_texture_blend_work_late_depth_state_ordering_open",
+  "source_checkpoint": "e8fa38e+WP1014",
+  "verification": "reports/runtime/wp1014-cloud-fragment-depth-blend-atlas-rpcs3-0001/cloud-fragment-depth-blend-atlas-verification.json",
+  "verification_sha256": "65474eaa5c09e409d5ea8eba569b1094f47a43142d883df8939ee3fb5f37ca8d",
+  "decision": "docs/adr/0193-localize-cloud-failure-to-late-depth-state-ordering.md",
+  "objective": "Separate production cloud fragment/depth interaction from alpha blend output using four same-submit bands.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1014-cloud-fragment-depth-blend-atlas.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1014_cloud_fragment_depth_blend_atlas.txt",
+    "release_default": false,
+    "same_submit": true,
+    "source_draw": "exact pass 2 geometry, indices, vertex program, MVP, texture, fragment program, viewport, and surface",
+    "depth_write": "disabled",
+    "cull": "none",
+    "fragment_program": "production sky",
+    "texture_binding": "source cloud texture",
+    "blend_function": "source alpha, one minus source alpha",
+    "bands": [
+      {"condition": "lequal_blend_on", "x": 0, "width": 320},
+      {"condition": "lequal_blend_off", "x": 320, "width": 320},
+      {"condition": "depth_off_blend_on", "x": 640, "width": 320},
+      {"condition": "depth_off_blend_off", "x": 960, "width": 320}
+    ],
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "17/17 passed",
+    "focused_python_tests": "75/75 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1014-cloud-fragment-depth-blend-atlas-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "5346ccb894538d6cfcf88cf9c9cc6f524949e5664dfe5c7447f427b71cc92850",
+    "eboot_bytes": 18733792,
+    "eboot_sha256": "c391d7f17c14ea047e2e7ba7e9fbeb69fbbc2e4637dd3872d8b539d2a289e196",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1014-owned-goty-cloud-fragment-depth-blend-atlas-rpcs3-v1",
+    "result_sha256": "7d47b33dffedc0b0375c145783aba806094df01cef0af2910823ac0e1835c8cf",
+    "payload_manifest_sha256": "e867430de9b0f868a764c23e610deab1725bbf664b04cf131d7dc3af025ff935",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "wp1008_wp1010_wp1011_wp1012_wp1013_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1014-cloud-fragment-depth-blend-atlas-rpcs3-0001",
+    "elapsed_seconds": 363.256,
+    "result_sha256": "26a63f534d1b0d98e3c0e8e7696309ceed3ea4e68fb8029654c8368adeb6474e",
+    "tty_sha256": "72dc2104d5ce1d4dab57822c7b0f1af1b235b8bf267b49188511a5f4659cb301",
+    "frame_sha256": "1f070696129f61194da2a80a59c3e38d0445b87093e3f9be7245f1f7b73c3764",
+    "marker_sha256": "3e3d92ffcff11988090463d6b9d23a04de554a8903e9487e4d5948e1060f09e1",
+    "control_ppm_sha256": "026198d637e9500b54fb322c9bfe19760c319641f499b98325454d57bfab2f8c",
+    "atlas_ppm_sha256": "d44dfd3d121a0e9906c81018848f7bba22e1b78271b848ba419c5c3b2f2e4a46",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "changed_pixels": 320342,
+    "changed_fraction": 0.3475933159722222,
+    "difference_bounds": [0, 0, 1279, 306],
+    "maximum_channel_delta": 50
+  },
+  "condition_results": {
+    "lequal_blend_on": {"changed_pixels": 58079, "unique_colors": 1592, "difference_bounds": [0, 0, 319, 277]},
+    "lequal_blend_off": {"changed_pixels": 97603, "unique_colors": 3723, "difference_bounds": [320, 0, 639, 306]},
+    "depth_off_blend_on": {"changed_pixels": 69421, "unique_colors": 1381, "difference_bounds": [640, 0, 959, 278]},
+    "depth_off_blend_off": {"changed_pixels": 95239, "unique_colors": 2684, "difference_bounds": [960, 0, 1279, 302]}
+  },
+  "finding": {
+    "production_fragment_program_works": true,
+    "source_texture_binding_works": true,
+    "alpha_blend_output_nonzero": true,
+    "alpha_blend_changes_intensity_and_coverage": true,
+    "lequal_produces_output_after_late_state_reassertion": true,
+    "wp1007_cull_only_redraw_changed_pixels": 0,
+    "wp1008_late_depth_disable_changed_pixels": 306280,
+    "wp1013_compare_lattice_correct": true,
+    "remaining_boundary": "ordering of the intended depth-test enable and LEQUAL state relative to production fragment-program and texture binding"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1015",
+    "objective": "Perform an exact same-submit A/B that changes only a late reassertion of depth-test enable and LEQUAL immediately before the production cloud draw.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1014_hardware_package_created": false,
+    "wp1014_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

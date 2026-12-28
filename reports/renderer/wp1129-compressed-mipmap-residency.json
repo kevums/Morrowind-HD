@@ -1,0 +1,119 @@
+{
+  "checks": {
+    "all_compiled_host_tests_pass": true,
+    "all_real_dds_corpus_entries_lower": true,
+    "argb_fallback_is_covered": true,
+    "compressed_mip_probe_passes": true,
+    "compressed_probe_covers_dxt1": true,
+    "compressed_probe_covers_dxt23": true,
+    "compressed_probe_covers_dxt45": true,
+    "compressed_probe_covers_three_mip_levels": true,
+    "current_build_has_no_fatal_line": true,
+    "current_build_has_no_ui_packet_rejection": true,
+    "current_build_reaches_exterior": true,
+    "current_build_restores_full_cabin_submission": true,
+    "current_build_restores_full_exterior_frame": true,
+    "current_build_uses_less_texture_memory": true,
+    "dds_source_mip_offsets_are_valid": true,
+    "grey_regression_reproduced_before_repair": true,
+    "mygui_is_forced_to_argb8": true,
+    "production_backend_accepts_compressed_layouts": true,
+    "rpc3_claim_boundary_preserved": true,
+    "single_player_and_tes3mp_gates_remain_open": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "control_wp1128": {
+    "evidence": "reports\\runtime\\wp1128-base-morrowind-view-distance-3072-v5-rpcs3-0005",
+    "exterior_nonblack_pixels": 920514,
+    "exterior_world_nonblack_pixels": 690390,
+    "interior_geometry_residents": 172,
+    "interior_texture_native_bytes": 6410240,
+    "interior_texture_residents": 86,
+    "native_world_leaves": 469,
+    "native_world_submissions": 469,
+    "simulation_fps_average": 38.690559322033906
+  },
+  "diagnosis": {
+    "codex_app_reset_corruption_observed": false,
+    "content_loss_observed": false,
+    "first_rejected_texture_aborted_render_bin": true,
+    "grey_screen_caused_by_codex_app_reset": false,
+    "root_cause": "WP1129 emitted compressed multi-mip texture plans while the production RSX upload validator still accepted only one-level ARGB layouts",
+    "source_checkpoint_intact": true
+  },
+  "failed_wp1129_v2": {
+    "evidence": "reports\\runtime\\wp1129-base-morrowind-compressed-mips-rpcs3-0005",
+    "exterior_nonblack_pixels": 106,
+    "exterior_world_nonblack_pixels": 106,
+    "interior_geometry_residents": 14,
+    "interior_texture_native_bytes": 0,
+    "interior_texture_residents": 0,
+    "last_bridge_status": 31,
+    "last_resource_status": 22,
+    "native_world_leaves_before_abort": 1,
+    "native_world_submissions": 0
+  },
+  "host_verification": {
+    "compiled_tests_passed": 33,
+    "compiled_tests_total": 33,
+    "real_dds_corpus": [
+      "tx_bc_bark_02.dds",
+      "tx_bc_bark_04.dds",
+      "tx_bc_leaves_02.dds",
+      "tx_bc_moss_01.dds",
+      "tx_bc_moss_02.dds"
+    ],
+    "real_dds_corpus_evidence": "reports/renderer/wp1129-real-dds-corpus.txt",
+    "real_dds_corpus_native_bytes": 335872,
+    "real_dds_corpus_passed": 5,
+    "real_dds_corpus_source_base_bytes": 172032,
+    "real_dds_corpus_total": 5
+  },
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "probe": {
+    "dxt1_passed": true,
+    "dxt23_passed": true,
+    "dxt45_passed": true,
+    "evidence": "reports\\runtime\\wp1129-rsx-compressed-mipmap-probe-rpcs3-0004",
+    "frames_presented": 3,
+    "mip_sampling_passed": true,
+    "passed": true
+  },
+  "promotion": {
+    "hardware_package_created": false,
+    "hardware_test_requested": false,
+    "native_compressed_mipmap_residency": true,
+    "ui_texture_encoding": "Argb8"
+  },
+  "repaired_wp1129_v3": {
+    "compressed_fallback_attempts_observed": 0,
+    "eboot_sha256": "33136ca11910218cd2cb42fc489d882c6361cdaca7635356452c1054cdedde0d",
+    "evidence": "reports\\runtime\\wp1129-base-morrowind-compressed-mips-rpcs3-0006",
+    "exterior_nonblack_pixels": 920848,
+    "exterior_world_nonblack_pixels": 690717,
+    "fatal_lines": 0,
+    "interior_geometry_residents": 176,
+    "interior_texture_native_bytes": 1557120,
+    "interior_texture_residents": 87,
+    "native_world_leaves": 469,
+    "native_world_submissions": 469,
+    "simulation_fps_average": 39.56617241379309,
+    "texture_memory_reduction_bytes_vs_wp1128": 4853120,
+    "texture_memory_reduction_percent_vs_wp1128": 75.71,
+    "ui_packet_rejections": 0
+  },
+  "remaining_gaps": [
+    "physical PS3 validation of the repaired renderer",
+    "pale horizon beyond the bounded far plane",
+    "clipped or fragmented distant tree canopy and rigging",
+    "single-player start-to-visible-world hardware gate",
+    "TES3MP start-to-visible-world gate"
+  ],
+  "runner_note": "The inherited runner reports the first door-transition readback and times out by design. WP1128 has the same sparse first readback. The later WP1092 exterior readback in TTY.log is the relevant steady exterior frame.",
+  "schema_version": 1,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "work_package": "WP-1129"
+}

@@ -1,0 +1,21 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -659,6 +659,17 @@ namespace MWRender
+         updateParts();
+         reportPs3NpcRebuildMemory("update_parts_ready");
+ 
++#if defined(__PSL1GHT__)
++        if (sPs3NpcRebuildTelemetryActive)
++        {
++            // The live skeleton and body parts retain their instances. Release the
++            // templates repopulated during assembly before the large base KF load.
++            mResourceSystem->clearCache();
++            std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=post_assembly_cache_cleared\n");
++            reportPs3NpcRebuildMemory("post_assembly_cache_cleared");
++        }
++#endif
++
+         if (!base.empty())
+         {
+             reportPs3NpcRebuildMemory("base_anim_source_before");

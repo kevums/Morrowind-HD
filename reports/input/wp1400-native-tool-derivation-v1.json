@@ -1,0 +1,300 @@
+{
+  "work_package": "WP-1400",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "tools/control_save_preview_lifetime_wp1398.py",
+      "source_sha256": "dbc05269eda978d4188a445b6cc9d36198d1156c69fbef0f59e3bf11a602ceab",
+      "output": "tools/control_menu_focus_wp1400.py",
+      "output_sha256": "0ca331e53bc4e482c0915339d9b17fe3266d6a3a8d59357916944ca3625c04e0",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 6
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 1
+        },
+        {
+          "old": "Reproduce retained capture and save consumers before changing admission lifetimes.",
+          "new": "Reproduce the retained native menu consumer before changing focus selection.",
+          "count": 1
+        },
+        {
+          "old": "assert len(units) == 2",
+          "new": "assert len(units) == 1",
+          "count": 1
+        },
+        {
+          "old": "count=2 restored=1",
+          "new": "count=1 restored=1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/compile_save_preview_lifetime_wp1398.py",
+      "source_sha256": "29175a0d3ef9ca4a4f5ba19408b561262e0d0f9fbde8f9dc4683a12e79ef74e3",
+      "output": "tools/compile_menu_focus_wp1400.py",
+      "output_sha256": "7e75cb9db7a6c6a9d03168325e6e8e85849f67d009cc14846dde9ba720699a90",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 9
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 4
+        },
+        {
+          "old": "Compile capture and encoding consumers with exact retained controls.",
+          "new": "Compile the menu focus correction with its exact retained control.",
+          "count": 1
+        },
+        {
+          "old": "wp1400-menu-focus-host-v3",
+          "new": "wp1400-menu-focus-host-v1",
+          "count": 1
+        },
+        {
+          "old": "'actual_capture_and_write_bodies_tested',\n        'real_osg_jpeg_writer','candidate_capture_without_existing_tile'",
+          "new": "'actual_controller_handler_tested',\n        'control_restored_focus_mismatch_reproduced','candidate_restored_focus_navigation_correct','class_layout_unchanged'",
+          "count": 1
+        },
+        {
+          "old": "assert len(selected)==2",
+          "new": "assert len(selected)==1",
+          "count": 1
+        },
+        {
+          "old": "    helper=watch(ROOT/'platform/ps3/renderer/SavePreviewMemory.hpp')\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=2,retained_game_objects=43",
+          "new": "rebuilt_game_objects=1,retained_game_objects=44",
+          "count": 1
+        },
+        {
+          "old": "            previous=control['objects'][u['target']]['dependency_sha256']\n",
+          "new": "            previous=control['objects'][u['target']]['dependency_sha256']\n            assert deps==set(previous), 'Menu focus must not change the dependency set'\n",
+          "count": 1
+        },
+        {
+          "old": "                else:\n                    assert p==str(helper) or not p.startswith((str(ROOT)+'/',str(SOURCE)+'/')),p\n                    watch(p,h)\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "consumers=2 restored=1",
+          "new": "consumers=1 restored=1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/build_save_preview_lifetime_wp1398.py",
+      "source_sha256": "1f83b0a4b46af3fcce9da0c4691be3acbf26cf56e86442182923ebc5ac0b92ca",
+      "output": "tools/build_menu_focus_wp1400.py",
+      "output_sha256": "edcf505804c631e9bbc1e2ef94b69199b10c01104da14b4e915f86bf3c833f8c",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 5
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "Link the save-preview lifetime correction",
+          "new": "Link the menu focus correction",
+          "count": 1
+        },
+        {
+          "old": "assert len(targets) == 2",
+          "new": "assert len(targets) == 1",
+          "count": 1
+        },
+        {
+          "old": "rebuilt=2 retained=43",
+          "new": "rebuilt=1 retained=44",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_save_preview_lifetime_wp1398.py",
+      "source_sha256": "a34e25e75a12856cff5e184cbb8750be3a659200ddc3f72e5bdcbc13316b49f3",
+      "output": "tools/audit_menu_focus_wp1400.py",
+      "output_sha256": "2a3464489a0982a1fbe332efb4b6d77132a6f03c294ce242550ae021af747110",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 12
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 4
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 3
+        },
+        {
+          "old": "Audit both preview consumers and preserve the corrected PNG and retained PS3 link.",
+          "new": "Audit the menu focus consumer and preserve all retained PS3 rendering and save fixes.",
+          "count": 1
+        },
+        {
+          "old": "==(2,43)",
+          "new": "==(1,44)",
+          "count": 1
+        },
+        {
+          "old": "'candidate_capture_without_existing_tile',\n        'actual_capture_and_write_bodies_tested','real_osg_jpeg_writer'",
+          "new": "'candidate_restored_focus_navigation_correct',\n        'actual_controller_handler_tested','control_restored_focus_mismatch_reproduced','class_layout_unchanged'",
+          "count": 1
+        },
+        {
+          "old": "        assert pair['candidate']['removed_dependencies']==sorted(set(a)-set(b))",
+          "new": "        assert pair['candidate']['removed_dependencies']==sorted(set(a)-set(b))\n        assert set(a)==set(b), 'Menu focus must not change the dependency set'",
+          "count": 1
+        },
+        {
+          "old": "rebuilt_game_objects=2,retained_game_objects=43",
+          "new": "rebuilt_game_objects=1,retained_game_objects=44",
+          "count": 1
+        },
+        {
+          "old": "candidate_capture_without_existing_tile_in_host=True",
+          "new": "actual_controller_handler_host_tested=True",
+          "count": 1
+        },
+        {
+          "old": "encode_phase_rechecked=True",
+          "new": "restored_focus_navigation_correct=True",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-save-preview-lifetime-wp1398.sh",
+      "source_sha256": "4911d96dbd3758785f4f9cfa261f8a61421d26b2c7d4069ca3deeba00bd82616",
+      "output": "scripts/link-menu-focus-wp1400.sh",
+      "output_sha256": "12561a660ee002f98693e945ed8e0ef767dd548cbda4ccee7921723f62d78116",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 8
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-save-preview-lifetime-wp1398.sh",
+      "source_sha256": "1baa70909748f305aec61f3c19bcc181135ff698e6b89239d074769d4a5fefce",
+      "output": "scripts/isolate-menu-focus-wp1400.sh",
+      "output_sha256": "7f32478038c0d3e8e3cc84ccbe77dcbf4f9e234a8c7430a2e55f5dae35df3de7",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 3
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/isolate_save_preview_lifetime_wp1398.py",
+      "source_sha256": "35b3428fd5f47f27071dfb8f2f97de313829bf48e163c7b9a180e02a3ee228d2",
+      "output": "tools/isolate_menu_focus_wp1400.py",
+      "output_sha256": "9a0875c726f772284453bc302fa92384e4753c6ce82ad12cc95cead20c727cc0",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 10
+        },
+        {
+          "old": "save_preview_lifetime",
+          "new": "menu_focus",
+          "count": 1
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_save_preview_lifetime_isolation_wp1398.py",
+      "source_sha256": "6acb7fb81f0ff5de6c5ad2ec056cf3cec36883f11131ac99b982557511901a8c",
+      "output": "tools/verify_menu_focus_isolation_wp1400.py",
+      "output_sha256": "b5163a46b6893d193c7c456459fcb21aed46bdf88f0928b0427f2ed83df80c28",
+      "changes": [
+        {
+          "old": "1398",
+          "new": "1400",
+          "count": 9
+        },
+        {
+          "old": "save-preview-lifetime",
+          "new": "menu-focus",
+          "count": 3
+        },
+        {
+          "old": "SAVE_PREVIEW_LIFETIME",
+          "new": "MENU_FOCUS",
+          "count": 1
+        },
+        {
+          "old": "SAVE-PREVIEW-LIFETIME",
+          "new": "MENU-FOCUS",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

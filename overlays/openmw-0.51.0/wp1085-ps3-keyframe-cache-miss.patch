@@ -1,0 +1,127 @@
+--- a/components/resource/keyframemanager.cpp
++++ b/components/resource/keyframemanager.cpp
+@@ -6,6 +6,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <malloc.h>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -33,7 +34,7 @@ namespace Resource
+ {
+     namespace
+     {
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
++#if defined(__PSL1GHT__)
+         struct Ps3KeyframeMemoryInfo
+         {
+             std::uint32_t total;
+@@ -57,10 +58,15 @@ namespace Resource
+                 return;
+             Ps3KeyframeMemoryInfo info {};
+             const s32 result = queryPs3KeyframeMemory(&info);
++            const struct mallinfo heap = mallinfo();
+             std::printf(
+-                "OPENMW_PS3_KEYFRAME_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
+-                stage, static_cast<int>(result), info.total, info.available,
+-                result == 0 && info.total >= info.available ? info.total - info.available : 0);
++                "OPENMW_PS3_WP1085_KEYFRAME_CACHE_MISS_SUBSTAGE schema=1 stage=%s "
++                "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++                "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++                stage, static_cast<int>(result), info.available, heap.arena,
++                heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++                heap.hblks, heap.hblkhd);
++            std::fflush(stdout);
+         }
+ #else
+         bool tracePs3Keyframe(VFS::Path::NormalizedView) { return false; }
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -10,7 +10,6 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
+-#include <cstring>
+ #include <malloc.h>
+ 
+ #include <ppu-lv2.h>
+@@ -84,23 +83,19 @@ namespace
+         return_to_user_prog(s32);
+     }
+ 
+-    const char* ps3Wp1084OfficeBaseAnimActor(const MWWorld::Ptr& ptr)
++    bool ps3Wp1085OfficeBaseAnimActor(const MWWorld::Ptr& ptr)
+     {
+         const MWWorld::CellStore* const cell = ptr.getCell();
+         if (cell == nullptr || cell->isExterior()
+             || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
+-            return nullptr;
++            return false;
+ 
+         const ESM::RefId refId = ptr.getCellRef().getRefId();
+         const ESM::StringRefId* const stringId = refId.getIf<ESM::StringRefId>();
+         if (stringId == nullptr)
+-            return nullptr;
+-        const char* const id = stringId->getValue().c_str();
+-        return std::strcmp(id, "chargen door guard") == 0
+-                || std::strcmp(id, "chargen captain") == 0
+-                || std::strcmp(id, "chargen class") == 0
+-            ? id
+-            : nullptr;
++            return false;
++        const std::string& id = stringId->getValue();
++        return id == "chargen door guard" || id == "chargen captain" || id == "chargen class";
+     }
+ 
+ #endif
+@@ -427,7 +422,7 @@ namespace MWRender
+                 = queryPs3NpcMemory(&memoryAfterAllocatorTrim);
+ 
+             std::printf(
+-                "OPENMW_PS3_WP1084_OFFICE_NPC_CACHE_RECLAIM schema=1 "
++                "OPENMW_PS3_WP1085_OFFICE_NPC_CACHE_RECLAIM schema=1 "
+                 "id=%s destination=%.*s scene_cache_only=1 all_resource_managers_cleared=0 "
+                 "live_clone_template_refs_preserved=1 allocator_trim_result=%d "
+                 "before_result=%d before_available=%u before_arena=%d before_used=%d "
+@@ -771,14 +766,19 @@ namespace MWRender
+ 
+         bool reportBaseAnimSourceSubstages = false;
+ #if defined(__PSL1GHT__)
+-        const char* const wp1084OfficeBaseAnimActor = ps3Wp1084OfficeBaseAnimActor(mPtr);
+-        reportBaseAnimSourceSubstages
+-            = sPs3NpcRebuildTelemetryActive || wp1084OfficeBaseAnimActor != nullptr;
+-        if (wp1084OfficeBaseAnimActor != nullptr)
++        reportBaseAnimSourceSubstages = sPs3NpcRebuildTelemetryActive;
++        const ESM::RefId wp1085OfficeBaseAnimRefId = mPtr.getCellRef().getRefId();
++        const ESM::StringRefId* const wp1085OfficeBaseAnimStringId
++            = wp1085OfficeBaseAnimRefId.getIf<ESM::StringRefId>();
++        const char* const wp1085OfficeBaseAnimActor
++            = ps3Wp1085OfficeBaseAnimActor(mPtr) && wp1085OfficeBaseAnimStringId != nullptr
++            ? wp1085OfficeBaseAnimStringId->getValue().c_str()
++            : nullptr;
++        if (wp1085OfficeBaseAnimActor != nullptr)
+         {
+             std::printf(
+-                "OPENMW_PS3_WP1084_BASE_ANIM_SOURCE_ACTOR schema=1 event=begin id=%s\n",
+-                wp1084OfficeBaseAnimActor);
++                "OPENMW_PS3_WP1085_KEYFRAME_CACHE_MISS_ACTOR schema=1 event=begin id=%s\n",
++                wp1085OfficeBaseAnimActor);
+             std::fflush(stdout);
+         }
+ #endif
+@@ -790,11 +790,11 @@ namespace MWRender
+             reportPs3NpcRebuildMemory("base_anim_source_ready");
+         }
+ #if defined(__PSL1GHT__)
+-        if (wp1084OfficeBaseAnimActor != nullptr)
++        if (wp1085OfficeBaseAnimActor != nullptr)
+         {
+             std::printf(
+-                "OPENMW_PS3_WP1084_BASE_ANIM_SOURCE_ACTOR schema=1 event=end id=%s\n",
+-                wp1084OfficeBaseAnimActor);
++                "OPENMW_PS3_WP1085_KEYFRAME_CACHE_MISS_ACTOR schema=1 event=end id=%s\n",
++                wp1085OfficeBaseAnimActor);
+             std::fflush(stdout);
+         }
+ #endif

@@ -1,0 +1,33 @@
+{
+  "work_package": "WP-1319",
+  "original_control_session": 6583,
+  "candidate_session": 69100,
+  "exit_codes": [
+    0,
+    0
+  ],
+  "logs": [
+    {
+      "path": "artifacts/wp1319-host-original-control-v1.log",
+      "sha256": "9516e627e7bf565cd4804b6cbc6e63e05bb9bbd14e28a4ff4ede8b5da37a76c4"
+    },
+    {
+      "path": "artifacts/wp1319-host-candidate-v1.log",
+      "sha256": "168a97980b916df6ee3e9f88bf287bdacb06c9bcbd711838364b9c795f9678d2"
+    }
+  ],
+  "source_capture_report": "reports/renderer/wp1318-particle-shader-source-comparison.json",
+  "source_capture_sha256": "d9655bba91c7940067197777762f93a9f0f72ccc5ca068a9baeb3e68d5139893",
+  "checks": {
+    "full_four_stage_fire_identity_reproduced": true,
+    "original_catalog_reproduces_fire_rejection": true,
+    "candidate_catalog_maps_fire_and_smoke": true,
+    "unreviewed_shader_mutations_rejected": true,
+    "additive_and_ordinary_keys_distinct": true,
+    "normal_additive_normal_sequence_preserves_constants": true,
+    "linear_depth_fog_before_inside_beyond_and_both_z_signs": true,
+    "fog_keeps_alpha_and_shared_weather_unchanged": true
+  },
+  "native_gpu_runtime_verified": false,
+  "physical_ps3_evidence": false
+}

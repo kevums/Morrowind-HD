@@ -1,0 +1,6 @@
+diff --git a/src/platform/psl1ght/psl1ght_osal.c b/src/platform/psl1ght/psl1ght_osal.c
+--- a/src/platform/psl1ght/psl1ght_osal.c
++++ b/src/platform/psl1ght/psl1ght_osal.c
+@@ -928 +928 @@
+-void __attribute__((constructor)) pthread_setup(void)
++void __attribute__((constructor(83))) pthread_setup(void)

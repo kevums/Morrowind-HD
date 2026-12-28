@@ -1,0 +1,282 @@
+diff --git a/components/shader/shadervisitor.hpp b/components/shader/shadervisitor.hpp
+--- a/components/shader/shadervisitor.hpp
++++ b/components/shader/shadervisitor.hpp
+@@ -17,6 +17,21 @@ namespace Shader
+     class ShaderVisitor : public osg::NodeVisitor
+     {
+     public:
++#if defined(__PSL1GHT__)
++        struct Ps3Timing
++        {
++            unsigned long long stateSetUs = 0;
++            unsigned long long createProgramUs = 0;
++            unsigned long long getProgramUs = 0;
++            unsigned long long adjustGeometryUs = 0;
++            unsigned int nodeCalls = 0;
++            unsigned int drawableCalls = 0;
++            unsigned int geometryCalls = 0;
++            unsigned int stateSetCalls = 0;
++            unsigned int programCalls = 0;
++            unsigned int uniquePrograms = 0;
++            unsigned int adjustGeometryCalls = 0;
++        };
++#endif
++
+         ShaderVisitor(
+             ShaderManager& shaderManager, Resource::ImageManager& imageManager, const std::string& defaultShaderPrefix);
+ 
+@@ -41,6 +56,11 @@ namespace Shader
+ 
+         void setWeatherParticleOcclusion(bool value) { mWeatherParticleOcclusion = value; }
+ 
++#if defined(__PSL1GHT__)
++        void setPs3TimingEnabled(bool value) { mPs3TimingEnabled = value; }
++        const Ps3Timing& getPs3Timing() const { return mPs3Timing; }
++#endif
++
+         void apply(osg::Node& node) override;
+ 
+         void apply(osg::Drawable& drawable) override;
+@@ -105,6 +125,12 @@ namespace Shader
+         bool adjustGeometry(osg::Geometry& sourceGeometry, const ShaderRequirements& reqs);
+ 
+         osg::ref_ptr<const osg::Program> mProgramTemplate;
++
++#if defined(__PSL1GHT__)
++        bool mPs3TimingEnabled = false;
++        Ps3Timing mPs3Timing {};
++        std::vector<const osg::Program*> mPs3Programs;
++#endif
+     };
+ 
+     class ReinstateRemovedStateVisitor : public osg::NodeVisitor
+diff --git a/components/shader/shadervisitor.cpp b/components/shader/shadervisitor.cpp
+--- a/components/shader/shadervisitor.cpp
++++ b/components/shader/shadervisitor.cpp
+@@ -1,6 +1,7 @@
+ #include "shadervisitor.hpp"
+ 
++#include <chrono>
+ #include <set>
+ #include <unordered_map>
+ #include <unordered_set>
+@@ -31,6 +32,18 @@
+ 
+ namespace Shader
+ {
++#if defined(__PSL1GHT__)
++    using Ps3ShaderClock = std::chrono::steady_clock;
++    using Ps3ShaderTimePoint = Ps3ShaderClock::time_point;
++
++    unsigned long long ps3ShaderElapsedUs(Ps3ShaderTimePoint begin, Ps3ShaderTimePoint end)
++    {
++        return static_cast<unsigned long long>(
++            std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++    }
++#endif
++
+     /**
+      * Miniature version of osg::StateSet used to track state added by the shader visitor which should be ignored when
+      * it's applied a second time, and removed when shaders are removed.
+@@ -208,12 +221,22 @@ namespace Shader
+ 
+     void ShaderVisitor::apply(osg::Node& node)
+     {
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++            ++mPs3Timing.nodeCalls;
++#endif
+         bool needPop = false;
+         if (node.getStateSet() || mRequirements.empty())
+         {
+             needPop = true;
+             pushRequirements(node);
+             if (node.getStateSet())
++            {
++#if defined(__PSL1GHT__)
++                const Ps3ShaderTimePoint ps3Start = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++                if (mPs3TimingEnabled)
++                    ++mPs3Timing.stateSetCalls;
++#endif
+                 applyStateSet(node.getStateSet(), node);
++#if defined(__PSL1GHT__)
++                if (mPs3TimingEnabled)
++                    mPs3Timing.stateSetUs += ps3ShaderElapsedUs(ps3Start, Ps3ShaderClock::now());
++#endif
++            }
+         }
+         traverse(node);
+         if (needPop)
+@@ -568,6 +591,10 @@ namespace Shader
+ 
+     void ShaderVisitor::createProgram(const ShaderRequirements& reqs)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3ShaderTimePoint ps3CreateStart = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++#endif
+         /**
+          * The shader visitor is supposed to be idempotent and undoable.
+          * That means we need to back up state we've removed (so it can be restored and/or considered by further
+@@ -738,7 +765,21 @@ namespace Shader
+         if (!node.getUserValue("shaderPrefix", shaderPrefix))
+             shaderPrefix = mDefaultShaderPrefix;
+ 
++#if defined(__PSL1GHT__)
++        const Ps3ShaderTimePoint ps3ProgramStart = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++#endif
+         auto program = mShaderManager.getProgram(shaderPrefix, defineMap, mProgramTemplate);
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++        {
++            mPs3Timing.getProgramUs += ps3ShaderElapsedUs(ps3ProgramStart, Ps3ShaderClock::now());
++            ++mPs3Timing.programCalls;
++            if (std::find(mPs3Programs.begin(), mPs3Programs.end(), program.get()) == mPs3Programs.end())
++            {
++                mPs3Programs.push_back(program.get());
++                mPs3Timing.uniquePrograms = static_cast<unsigned int>(mPs3Programs.size());
++            }
++        }
++#endif
+         writableStateSet->setAttributeAndModes(program, osg::StateAttribute::ON);
+         addedState->setAttributeAndModes(std::move(program));
+ 
+@@ -761,11 +802,20 @@ namespace Shader
+ 
+             updateAddedState(*writableUserData, addedState);
+         }
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++        {
++            mPs3Timing.createProgramUs += ps3ShaderElapsedUs(ps3CreateStart, Ps3ShaderClock::now());
++        }
++#endif
+     }
+ 
+     bool ShaderVisitor::adjustGeometry(osg::Geometry& sourceGeometry, const ShaderRequirements& reqs)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3ShaderTimePoint ps3AdjustStart = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++        if (mPs3TimingEnabled)
++            ++mPs3Timing.adjustGeometryCalls;
++#endif
+         bool changed = false;
+ 
+         if (mAllowedToModifyStateSets)
+         {
+@@ -780,7 +830,14 @@ namespace Shader
+                         break;
+                     }
+                 }
+                 if (sourceGeometry.getTexCoordArray(0) == nullptr)
++                {
++#if defined(__PSL1GHT__)
++                    if (mPs3TimingEnabled)
++                        mPs3Timing.adjustGeometryUs += ps3ShaderElapsedUs(ps3AdjustStart, Ps3ShaderClock::now());
++#endif
+                     return changed;
++                }
+             }
+ 
+             for (const auto& [unit, name] : reqs.mTextures)
+@@ -797,18 +854,34 @@ namespace Shader
+                 changed = true;
+             }
+         }
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++            mPs3Timing.adjustGeometryUs += ps3ShaderElapsedUs(ps3AdjustStart, Ps3ShaderClock::now());
++#endif
+         return changed;
+     }
+ 
+     void ShaderVisitor::apply(osg::Geometry& geometry)
+     {
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++            ++mPs3Timing.geometryCalls;
++#endif
+         bool needPop = geometry.getStateSet() || mRequirements.empty();
+         if (needPop)
+             pushRequirements(geometry);
+ 
+         if (geometry.getStateSet()) // TODO: check if stateset affects shader permutation before pushing it
++        {
++#if defined(__PSL1GHT__)
++            const Ps3ShaderTimePoint ps3Start = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++            if (mPs3TimingEnabled)
++                ++mPs3Timing.stateSetCalls;
++#endif
+             applyStateSet(geometry.getStateSet(), geometry);
++#if defined(__PSL1GHT__)
++            if (mPs3TimingEnabled)
++                mPs3Timing.stateSetUs += ps3ShaderElapsedUs(ps3Start, Ps3ShaderClock::now());
++#endif
++        }
+ 
+         if (!mRequirements.empty())
+         {
+@@ -827,6 +900,10 @@ namespace Shader
+ 
+     void ShaderVisitor::apply(osg::Drawable& drawable)
+     {
++#if defined(__PSL1GHT__)
++        if (mPs3TimingEnabled)
++            ++mPs3Timing.drawableCalls;
++#endif
+         bool needPop = drawable.getStateSet() || mRequirements.empty();
+ 
+         // We need to push and pop a requirements object because particle systems can have
+@@ -839,7 +916,16 @@ namespace Shader
+             pushRequirements(drawable);
+ 
+             if (drawable.getStateSet())
++            {
++#if defined(__PSL1GHT__)
++                const Ps3ShaderTimePoint ps3Start = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
++                if (mPs3TimingEnabled)
++                    ++mPs3Timing.stateSetCalls;
++#endif
+                 applyStateSet(drawable.getStateSet(), drawable);
++#if defined(__PSL1GHT__)
++                if (mPs3TimingEnabled)
++                    mPs3Timing.stateSetUs += ps3ShaderElapsedUs(ps3Start, Ps3ShaderClock::now());
++#endif
++            }
+         }
+ 
+         const ShaderRequirements& reqs = mRequirements.back();
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1012,10 +1012,27 @@ namespace Resource
+ #endif
+ 
+             osg::ref_ptr<Shader::ShaderVisitor> shaderVisitor(createShaderVisitor());
++#if defined(__PSL1GHT__)
++            shaderVisitor->setPs3TimingEnabled(ps3TraceColdLoad);
++#endif
+             loaded->accept(*shaderVisitor);
+ #if defined(__PSL1GHT__)
+             const Ps3ColdTimePoint ps3AfterShader = ps3ColdNow();
++            if (ps3TraceColdLoad)
++            {
++                const Shader::ShaderVisitor::Ps3Timing& timing = shaderVisitor->getPs3Timing();
++                const unsigned long long visitorUs = static_cast<unsigned long long>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        ps3AfterShader - ps3AfterFilters).count());
++                const unsigned long long accountedUs
++                    = timing.stateSetUs + timing.createProgramUs + timing.adjustGeometryUs;
++                std::printf(
++                    "OPENMW_PS3_WP1220_SHADER_VISITOR_PHASE schema=1 sample=%u visitor_us=%llu "
++                    "state_us=%llu create_us=%llu program_us=%llu adjust_us=%llu residual_us=%llu "
++                    "nodes=%u drawables=%u geometries=%u statesets=%u programs=%u unique_programs=%u adjusts=%u\n",
++                    ps3ColdIndex + 1, visitorUs, timing.stateSetUs, timing.createProgramUs,
++                    timing.getProgramUs, timing.adjustGeometryUs,
++                    visitorUs > accountedUs ? visitorUs - accountedUs : 0,
++                    timing.nodeCalls, timing.drawableCalls, timing.geometryCalls,
++                    timing.stateSetCalls, timing.programCalls, timing.uniquePrograms,
++                    timing.adjustGeometryCalls);
++            }
+ #endif
+ 
+             const bool optimizeTemplate = canOptimize(path.value());

@@ -1,0 +1,17 @@
+float4x4 modelViewProjection;
+float4x4 textureMatrix;
+
+void main(
+    float4 position : POSITION,
+    float3 normal : NORMAL,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float4 lightingOut : COLOR0)
+{
+    clipPosition = mul(modelViewProjection, position);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    lightingOut = vertexColor * float4(1.0, 0.0, 1.0, 1.0)
+        * saturate(normal.z);
+}

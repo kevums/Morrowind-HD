@@ -1,0 +1,26 @@
+{
+  "work_package": "WP-1389",
+  "role": "control",
+  "evidence_directory": "reports/runtime/wp1389-reload-control-0001",
+  "observations": {
+    "host-0002.png": "Title menu defaults to highlighted Load when fixture save exists; no input yet.",
+    "host-0003.png": "One down press highlights Options.",
+    "host-0004.png": "Up returns to Load.",
+    "host-0005.png": "Load dialog lists character 1 Level1 Acrobat, Seyda Neen Day2; expected save selected.",
+    "host-0006.png": "First ordinary load returns gameplay: nearby office walls, wooden door and lantern render, with dagger and HUD.",
+    "host-0007.png": "After 30 seconds of neutral settling, nearby office remains visible.",
+    "host-0008.png": "In-game menu opens with Load highlighted.",
+    "host-0009.png": "Same fixture appears in Load dialog.",
+    "host-0010.png": "Second load confirmation appears; Yes highlighted.",
+    "host-0011.png": "Confirmation remains visible before confirming.",
+    "host-0012.png": "15 seconds after confirming second load, nearby office walls, door and lantern are absent; terrain, an NPC, dagger and HUD visible.",
+    "host-0013.png": "After at least 30 more seconds neutral, office still absent and NPC moved closer without player movement.",
+    "host-0014.png": "L1 opens journal; persisted orders to deliver documents to Caius Cosades are readable.",
+    "host-0015.png": "Circle closes journal; nearby buildings remain absent."
+  },
+  "nearby_buildings_after_first_load": true,
+  "nearby_buildings_after_second_load": false,
+  "journal_persisted": true,
+  "native_frame_observation": "Inspected lossless 1280x720 renderer readback after second load: terrain, dagger and HUD visible; nearby office walls, door and lantern absent.",
+  "physical_ps3_evidence": false
+}

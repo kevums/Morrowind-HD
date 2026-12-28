@@ -1,0 +1,69 @@
+{
+  "work_package": "WP-1383",
+  "status": "native_candidate_ready_for_runtime",
+  "goal_complete": false,
+  "source_change": "Consume stick events without retaining stale movement or look state on PS3",
+  "files": {
+    "source": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1383-controller-release-source-v1\\source-manifest.json",
+      "sha256": "8c0244057da0b29495379f101190ada3eacf30786d7c805e4a3c0d91692417b5"
+    },
+    "host": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1383-controller-release-host-v2\\result.json",
+      "sha256": "d5153f20d96e51b46e4785681a3914349d90a732034186ca2e4cfca30f806dab"
+    },
+    "compiler": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1383-controller-release-native-v1\\compiler-result.json",
+      "sha256": "6c70cd323bf98590e09f2eb024eeb15ecb4abd94d05fdd17e034d8a0715eacfd"
+    },
+    "native": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1383-controller-release-nativepack-v1\\candidate-identity.json",
+      "sha256": "11dcba764a4460911e4a062d897a704194c377b3a174c357254c5672ce2df912"
+    },
+    "audit": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1383-controller-release-native-audit-v1.json",
+      "sha256": "c8ef821fe1147ba3f65a3fb64e02feec01b74310c8aa4aa71d5c6f14caae77b5"
+    },
+    "boot": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1383-controller-release-isolated-nativepack-v1\\boot-isolation.json",
+      "sha256": "e3de5d935baccc6c269003236a33866510288bc90c25467b5e96e4ac06023ee1"
+    },
+    "isolation": {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1383-controller-release-isolation-v1.json",
+      "sha256": "413f45b0460b21c5fd62d6bf57554fb32deaef4680a2ae1d3d95759e59eaa061"
+    }
+  },
+  "overlay": {
+    "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\overlays\\openmw-0.51.0\\wp1383-ps3-controller-stick-release.patch",
+    "sha256": "72605c3f32bca17f1784c0bc36e5da73fbd1d3de863fcbc7357aa665aa8e827b"
+  },
+  "host_cases": 25,
+  "reproduced_control_failures": 9,
+  "real_ics": true,
+  "asan_ubsan": true,
+  "desktop_behavior_unchanged": true,
+  "native_control_exact": true,
+  "rebuilt_objects": 1,
+  "retained_objects": 42,
+  "dependency_files": 500,
+  "imports": 585,
+  "isolated_eboot_sha256": "bcef0579241882a91bb57317664b1297e0e1bf082c1fdb74e691fedf744e378a",
+  "isolated_linked_sha256": "42e3b25b264936190b07f2558928a593d7c1aca80c0f4af6ba3c7eddd3a379a5",
+  "fresh_profile": "OPENMWPS3-W1383",
+  "runtime_tested": false,
+  "hardware_tested": false,
+  "hardware_new_game_freeze_resolved": false,
+  "hardware_stereo_freeze_resolved": false,
+  "latest_hardware_package": "WP1381 v2.46",
+  "new_hardware_package": false,
+  "full_goal_status": "active",
+  "completed_sessions": [
+    58345,
+    8110,
+    19833,
+    63868,
+    12879
+  ],
+  "first_harness_attempt": "v1 stopped on a missing ICS ChannelDirection argument; corrected harness passed as v2. No product-code change was made in response.",
+  "next": "Run an observed in-game menu transition while holding movement/look, release in the menu, dismiss and verify no drift. Compare v2.46 control and corrected candidate; preserve ordinary controller route and menu-first hardware configuration."
+}

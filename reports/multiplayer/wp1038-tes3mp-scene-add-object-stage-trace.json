@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1038",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior Scene::addObjectToScene stage trace",
+  "status": "accepted_diagnostic_rendering_insertion_bad_alloc",
+  "source_checkpoint": "478d6ef+WP1038",
+  "verification": "reports/runtime/wp1038-owned-goty-tes3mp-scene-add-object-stage-trace-rpcs3-0001/scene-add-object-stage-trace-verification.json",
+  "verification_sha256": "4fdf23db514fdc5ee7f5a86f14ee01065722c3ef5a65c978c7ff4b704fe142d3",
+  "decision": "docs/adr/0217-localize-exterior-actor-failure-to-rendering-insertion.md",
+  "objective": "Identify which Scene::addObjectToScene operation throws for the settled exterior TES3MP remote actor without changing memory or renderer policy.",
+  "target_control": {
+    "source_stage_work_package": "WP-1035",
+    "source_stage_result_sha256": "0682cc692c9e07e565cfa1873a8b4e8f601fc394aedd6ff46232433cd7227aca",
+    "source_stage_manifest_sha256": "276e62b6bd0820a152051631aa7a7e8c1811c8d45ff25fe3f72c9f049a0d7f61",
+    "source_eboot_sha256": "ac1f71abee60fb4bc07c0340e0a4dd7eeb8cf441fd63a2462c0057be45ea16f3",
+    "trace_stage_result_sha256": "278ce390c5a66659118254abf251e50e5d04f9875106ceec6242defd41f021ac",
+    "trace_stage_manifest_sha256": "b39b095c1224c7a413ea2a1bb3b15ad33ae004d11cabc27e98abceb338d41957",
+    "trace_eboot_sha256": "414827cf9545fb28a8288fe581ad98b4139429c88b119019b0ca332ba198fff0",
+    "linked_elf_sha256": "cfd863739789d69060c97d5ded3246904f4942d11b14e09dbd5a95b28e72f567",
+    "linked_elf_imports": 640,
+    "overlay_sha256": "db3cc55abb0482f51bec42b0a220f54790c47fcf75d9911b39f1234ab4814b01",
+    "only_payload_changes_from_wp1035": [
+      "replace USRDIR/EBOOT.BIN with the trace-only WP1038 image",
+      "add USRDIR/openmw/wp1038-scene-add-object-trace.enabled"
+    ],
+    "production_policy_changed": false,
+    "diagnostic_trace_only": true
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1038-owned-goty-tes3mp-scene-add-object-stage-trace-rpcs3-0001",
+    "result_sha256": "14b1996ea256feb0b0694d0b88fdd9e25f734f00a22b1803ea8de0c09c25167f",
+    "tty_sha256": "cfa3dac031e3c8a0f7dc651b1d39bc75fd3027858d74764ad2ae20a14bf2cebb",
+    "frame_sha256": "37044db84972825ee61eac8a44b6da587191725c5a21192d9c4df3ec87ce8178",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 370.445,
+    "visible_world_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 342,
+    "world_region_nonblack_pixels": 2069,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "anchor_sha256": "e0498aa8b68faf2d47a66d94719c153b263bb777729c3538346d4455237b3368",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "trace": {
+    "target_ref_id": "player",
+    "records": 2,
+    "sequence": [
+      "before:rendering",
+      "exception:rendering"
+    ],
+    "throwing_stage": "rendering",
+    "exception": "std::bad_alloc",
+    "total_memory_bytes": 223346688,
+    "available_before_bytes": 4300800,
+    "available_at_exception_bytes": 3514368,
+    "available_delta_bytes": -786432,
+    "rendering_stage_completed": false,
+    "physics_navigation_entered": false,
+    "scale_entered": false
+  },
+  "rendering_stage_scope": {
+    "broad_first_add_object_overload": true,
+    "ordered_substeps": [
+      "duplicate guard",
+      "corrected model lookup",
+      "direct node rotation",
+      "insertObjectRendering or paged-node assignment",
+      "node rotation",
+      "mechanics registration for animated references",
+      "water ripple emitter for actors",
+      "looping particle restoration",
+      "physics object insertion when the model is nonempty",
+      "Lua objectAddedToScene notification"
+    ],
+    "exact_substep_identified": false,
+    "native_rsx_submission_reached": false
+  },
+  "actor": {
+    "guid": "166633186212708352",
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 78,
+    "stats_updates": 2,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0
+  },
+  "validation": {
+    "formal_verifier": "11/11 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed",
+    "linked_import_table": "640 imports passed",
+    "focused_python_tests": "467/467 passed (WP971-WP1038 content evidence)",
+    "affected_remote_actor_contract_tests": "20/20 passed (WP896-WP897 contract and evidence)",
+    "compiled_host_tests": "33/33 passed with unlimited WSL stack",
+    "host_stack_note": "The established unlimited-stack WSL configuration avoids the unrelated default-stack osg_resource_lowering_test failure.",
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_exterior_actor_throwing_stage_identified": true,
+    "tes3mp_current_image_exterior_actor_render_substep_identified": false,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1039",
+    "objective": "Trace the ordered substeps inside the first addObject overload for the remote player and identify the exact allocation site before changing policy.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

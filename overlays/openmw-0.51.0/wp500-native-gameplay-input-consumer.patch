@@ -1,0 +1,391 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -128,5 +128,9 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     set_property(SOURCE mwrender/renderingmanager.cpp APPEND PROPERTY
+         INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
++    target_include_directories(openmw-lib PRIVATE
++        "${OPENMW_PS3_OVERLAY_ROOT}")
++    target_compile_definitions(openmw-lib PRIVATE
++        OPENMW_PS3_NATIVE_GAMEPLAY_INPUT=1)
+     target_compile_options(openmw-lib PRIVATE
+         -mminimal-toc
+         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_legacy_gl_state_header}>")
+@@ -207,7 +211,8 @@ if(BUILD_OPENMW)
+         target_compile_definitions(openmw PRIVATE
+             OPENMW_PS3_NATIVE_RSX_SINK=1
+             OPENMW_PS3_NATIVE_FRAME_LIFECYCLE=1
+-            OPENMW_PS3_NATIVE_PREGAME_HANDOFF=1)
++            OPENMW_PS3_NATIVE_PREGAME_HANDOFF=1
++            OPENMW_PS3_NATIVE_GAMEPLAY_INPUT=1)
+         target_sources(openmw PRIVATE
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/NewlibFilesystem.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3CpuDisplay.cpp"
+@@ -215,16 +220,21 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3MenuPad.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameSavedata.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/HandPresentation.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/InputRouter.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MotionCombat.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MoveTracking.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwInputAdapter.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGameInput.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePage.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePageRenderer.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3MoveHardware.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3OpenMwInputRuntime.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/TrackingSpace.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
+         set_property(SOURCE engine.cpp APPEND PROPERTY
+             INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
+         target_link_options(openmw PRIVATE "-Wl,--no-toc-sort")
+         message(STATUS
+-            "Cell OpenMW native pre-game handoff wired; WP-495 validation active")
++            "Cell OpenMW gameplay input consumer wired; WP-500 validation active")
+     endif()
+
+diff --git a/apps/openmw/mwinput/bindingsmanager.cpp b/apps/openmw/mwinput/bindingsmanager.cpp
+index ac5d9b5..5e3df79 100644
+--- a/apps/openmw/mwinput/bindingsmanager.cpp
++++ b/apps/openmw/mwinput/bindingsmanager.cpp
+@@ -237,9 +237,36 @@ namespace MWInput
+ 
+     float BindingsManager::getActionValue(int id) const
+     {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (id >= 0 && id < A_Last
++            && mNativeActionAuthoritative[static_cast<std::size_t>(id)])
++            return mNativeActionValues[static_cast<std::size_t>(id)];
++#endif
+         return mInputBinder->getChannel(id)->getValue();
+     }
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    void BindingsManager::setNativeActionValue(int action, float value,
++        bool authoritative, bool notify)
++    {
++        if (action < 0 || action >= A_Last || value < 0.0F || value > 1.0F)
++            return;
++        const float previousValue = getActionValue(action);
++        const std::size_t index = static_cast<std::size_t>(action);
++        mNativeActionValues[index] = value;
++        mNativeActionAuthoritative[index] = authoritative;
++        const float currentValue = getActionValue(action);
++        if (notify && currentValue != previousValue)
++            actionValueChanged(action, currentValue, previousValue);
++    }
++
++    void BindingsManager::clearNativeActionValues()
++    {
++        mNativeActionValues.fill(0.0F);
++        mNativeActionAuthoritative.fill(false);
++    }
++#endif
++
+     bool BindingsManager::actionIsActive(int id) const
+     {
+         return getActionValue(id) == 1.0;
+diff --git a/apps/openmw/mwinput/bindingsmanager.hpp b/apps/openmw/mwinput/bindingsmanager.hpp
+index 40c2076..c088257 100644
+--- a/apps/openmw/mwinput/bindingsmanager.hpp
++++ b/apps/openmw/mwinput/bindingsmanager.hpp
+@@ -1,6 +1,7 @@
+ #ifndef MWINPUT_MWBINDINGSMANAGER_H
+ #define MWINPUT_MWBINDINGSMANAGER_H
+ 
++#include <array>
+ #include <filesystem>
+ #include <memory>
+ #include <string>
+@@ -8,6 +9,8 @@
+ 
+ #include <components/sdlutil/events.hpp>
+ 
++#include "actions.hpp"
++
+ namespace MWInput
+ {
+     class BindingsListener;
+@@ -45,6 +48,12 @@ namespace MWInput
+         bool actionIsActive(int id) const;
+         float getActionValue(int id) const; // returns value in range [0, 1]
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        void setNativeActionValue(int action, float value,
++            bool authoritative, bool notify = true);
++        void clearNativeActionValues();
++#endif
++
+         SDL_GameController* getControllerOrNull() const;
+ 
+         void mousePressed(const SDL_MouseButtonEvent& evt, Uint8 deviceID);
+@@ -76,6 +85,10 @@ namespace MWInput
+         std::filesystem::path mUserFile;
+ 
+         bool mDragDrop;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        std::array<float, A_Last> mNativeActionValues {};
++        std::array<bool, A_Last> mNativeActionAuthoritative {};
++#endif
+     };
+ }
+ #endif
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index fa24130..46a7dbe 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -22,8 +22,65 @@
+ #include "mousemanager.hpp"
+ #include "sensormanager.hpp"
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/Ps3OpenMwInputRuntime.hpp>
++
++#include "../mwworld/player.hpp"
++
++#include <array>
++#include <cstdio>
++#include <stdexcept>
++#endif
++
+ namespace MWInput
+ {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    namespace
++    {
++        using OpenMWPS3::Input::OpenMwActionChannel;
++        using OpenMWPS3::Input::OpenMwActionChannelCount;
++
++        constexpr const char* Ps3InputMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp500_input_consumer.txt";
++        constexpr std::array<int, OpenMwActionChannelCount> Ps3ActionMap {
++            A_GameMenu,
++            A_Activate,
++            A_Use,
++            A_Jump,
++            A_Sneak,
++            A_MoveForwardBackward,
++            A_MoveLeftRight,
++            A_LookUpDown,
++            A_LookLeftRight,
++        };
++
++        constexpr float neutralValue(OpenMwActionChannel channel)
++        {
++            return channel >= OpenMwActionChannel::MoveForwardBackward
++                ? 0.5F : 0.0F;
++        }
++
++        bool writePs3InputMarker(
++            const OpenMWPS3::Input::GameplayConfigurationBinding& binding,
++            OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus status)
++        {
++            std::FILE* const file = std::fopen(Ps3InputMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_GAMEPLAY_INPUT_CONSUMER_READY schema=1 "
++                "profile=%u generation=%u status=%u native_channels=%u\n",
++                static_cast<unsigned int>(binding.configuration.profile),
++                binding.generation, static_cast<unsigned int>(status),
++                binding.configuration.profile
++                        != OpenMWPS3::Input::InputProfile::DualShock3
++                    ? 1U : 0U) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++    }
++#endif
++
+     InputManager::InputManager(SDL_Window* window, osg::ref_ptr<osgViewer::Viewer> viewer,
+         osg::ref_ptr<osgViewer::ScreenCaptureHandler> screenCaptureHandler, const std::filesystem::path& userFile,
+         bool userFileExists, const std::filesystem::path& userControllerBindingsFile,
+@@ -45,6 +102,41 @@ namespace MWInput
+         mInputWrapper->setMouseEventCallback(mMouseManager.get());
+         mInputWrapper->setControllerEventCallback(mControllerManager.get());
+         mInputWrapper->setSensorEventCallback(mSensorManager.get());
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        const OpenMWPS3::Input::GameplayConfigurationBinding binding
++            = OpenMWPS3::Input::gameplayConfigurationBinding();
++        mPs3InputRuntime
++            = std::make_unique<OpenMWPS3::Input::Ps3OpenMwInputRuntime>();
++        const OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus status
++            = mPs3InputRuntime->start(binding);
++        if (status
++                != OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready
++            || !writePs3InputMarker(binding, status))
++        {
++            throw std::runtime_error(
++                "PS3 gameplay input consumer failed to start");
++        }
++        if (binding.configuration.profile
++            != OpenMWPS3::Input::InputProfile::DualShock3)
++        {
++            for (std::size_t index = 0; index < Ps3ActionMap.size(); ++index)
++            {
++                const OpenMwActionChannel channel
++                    = static_cast<OpenMwActionChannel>(index);
++                mBindingsManager->setNativeActionValue(Ps3ActionMap[index],
++                    neutralValue(channel), true, false);
++            }
++        }
++        std::printf(
++            "OPENMW_PS3_GAMEPLAY_INPUT_CONSUMER_START schema=1 profile=%u "
++            "generation=%u native_channels=%u\n",
++            static_cast<unsigned int>(binding.configuration.profile),
++            binding.generation,
++            binding.configuration.profile
++                    != OpenMWPS3::Input::InputProfile::DualShock3
++                ? 1U : 0U);
++        std::fflush(stdout);
++#endif
+     }
+ 
+     void InputManager::clear()
+@@ -53,7 +145,73 @@ namespace MWInput
+         mControlSwitch->clear();
+     }
+ 
+-    InputManager::~InputManager() {}
++    InputManager::~InputManager()
++    {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (mPs3InputRuntime)
++            mPs3InputRuntime->stop();
++        mBindingsManager->clearNativeActionValues();
++#endif
++    }
++
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    void InputManager::updatePs3GameplayInput(bool disableControls)
++    {
++        if (!mPs3InputRuntime)
++            return;
++        const OpenMWPS3::Input::Ps3OpenMwInputRuntimeFrame frame
++            = mPs3InputRuntime->update();
++        if (!frame.sampleReady)
++            return;
++        for (std::size_t index = 0; index < Ps3ActionMap.size(); ++index)
++        {
++            const OpenMwActionChannel channel
++                = static_cast<OpenMwActionChannel>(index);
++            const float value = disableControls
++                ? neutralValue(channel) : frame.actions.values[index];
++            mBindingsManager->setNativeActionValue(Ps3ActionMap[index], value,
++                frame.actions.authoritative[index]);
++        }
++        if (!disableControls && frame.actions.joystickActivity)
++            mControllerManager->setJoystickLastUsed(true);
++        if (!disableControls && frame.actions.snapYawRadians != 0.0F
++            && !MWBase::Environment::get().getWindowManager()->isGuiMode()
++            && mControlSwitch->get("playerlooking"))
++        {
++            MWBase::Environment::get().getWorld()->getPlayer().yaw(
++                frame.actions.snapYawRadians);
++        }
++        if (!mPs3InputSampleObserved
++            && frame.status
++                == OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready)
++        {
++            mPs3InputSampleObserved = true;
++            std::printf(
++                "OPENMW_PS3_GAMEPLAY_INPUT_SAMPLE schema=1 profile=%u "
++                "generation=%u route=%u tracking=%u transform=%u\n",
++                static_cast<unsigned int>(mPs3InputRuntime->profile()),
++                frame.bindingGeneration,
++                static_cast<unsigned int>(frame.actions.status),
++                static_cast<unsigned int>(frame.trackingStatus),
++                static_cast<unsigned int>(frame.transformStatus));
++            std::fflush(stdout);
++        }
++        if (!mPs3InputFailureReported
++            && frame.status
++                != OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready)
++        {
++            mPs3InputFailureReported = true;
++            std::printf(
++                "OPENMW_PS3_GAMEPLAY_INPUT_FAIL schema=1 status=%u "
++                "route=%u tracking=%u transform=%u\n",
++                static_cast<unsigned int>(frame.status),
++                static_cast<unsigned int>(frame.actions.status),
++                static_cast<unsigned int>(frame.trackingStatus),
++                static_cast<unsigned int>(frame.transformStatus));
++            std::fflush(stdout);
++        }
++    }
++#endif
+ 
+     void InputManager::update(float dt, bool disableControls, bool disableEvents)
+     {
+@@ -64,11 +222,17 @@ namespace MWInput
+ 
+         if (disableControls)
+         {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++            updatePs3GameplayInput(true);
++#endif
+             mMouseManager->updateCursorMode();
+             return;
+         }
+ 
+         mBindingsManager->update(dt);
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        updatePs3GameplayInput(false);
++#endif
+ 
+         mMouseManager->updateCursorMode();
+ 
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+index 611679a..4668b71 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -29,6 +29,13 @@ namespace SDLUtil
+     class InputWrapper;
+ }
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++namespace OpenMWPS3::Input
++{
++    class Ps3OpenMwInputRuntime;
++}
++#endif
++
+ struct SDL_Window;
+ 
+ namespace MWInput
+@@ -110,6 +117,9 @@ namespace MWInput
+         bool mControlsDisabled;
+ 
+         void saveBindings() override;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        void updatePs3GameplayInput(bool disableControls);
++#endif
+ 
+         std::unique_ptr<SDLUtil::InputWrapper> mInputWrapper;
+         std::unique_ptr<BindingsManager> mBindingsManager;
+@@ -120,6 +130,12 @@ namespace MWInput
+         std::unique_ptr<ControllerManager> mControllerManager;
+         std::unique_ptr<SensorManager> mSensorManager;
+         std::unique_ptr<GyroManager> mGyroManager;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        std::unique_ptr<OpenMWPS3::Input::Ps3OpenMwInputRuntime>
++            mPs3InputRuntime;
++        bool mPs3InputSampleObserved = false;
++        bool mPs3InputFailureReported = false;
++#endif
+     };
+ }
+ #endif
+
+Unhandled exception. System.Management.Automation.PipelineStoppedException: The pipeline has been stopped.
+   at System.Management.Automation.Runspaces.AsyncResult.EndInvoke()
+   at System.Management.Automation.PowerShell.EndInvoke(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Microsoft.WinGet.CommandNotFound.WinGetCommandNotFoundFeedbackPredictor.WarmUp()
+   at System.Threading.Tasks.Task.<>c.<ThrowAsync>b__124_1(Object state)
+   at System.Threading.QueueUserWorkItemCallback.Execute()
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback()

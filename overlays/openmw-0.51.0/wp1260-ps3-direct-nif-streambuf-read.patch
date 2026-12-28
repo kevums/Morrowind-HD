@@ -1,0 +1,48 @@
+diff --git a/components/nif/nifstream.hpp b/components/nif/nifstream.hpp
+index f4b3e09..356e77d 100644
+--- a/components/nif/nifstream.hpp
++++ b/components/nif/nifstream.hpp
+@@ -43,7 +43,21 @@ namespace Nif
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
++#if defined(__PSL1GHT__)
++        const std::streamsize ps3RequestedBytes
++            = static_cast<std::streamsize>(numInstances * sizeof(T));
++        std::streamsize ps3ReadBytes = 0;
++        if (pIStream->good())
++        {
++            std::streambuf* ps3Buffer = pIStream->rdbuf();
++            if (ps3Buffer != nullptr)
++                ps3ReadBytes = ps3Buffer->sgetn(reinterpret_cast<char*>(dest), ps3RequestedBytes);
++        }
++        if (ps3ReadBytes != ps3RequestedBytes)
++            pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++#else
+         pIStream->read((char*)dest, numInstances * sizeof(T));
++#endif
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
+@@ -64,7 +78,21 @@ namespace Nif
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
++#if defined(__PSL1GHT__)
++        const std::streamsize ps3RequestedBytes
++            = static_cast<std::streamsize>(numInstances * sizeof(T));
++        std::streamsize ps3ReadBytes = 0;
++        if (pIStream->good())
++        {
++            std::streambuf* ps3Buffer = pIStream->rdbuf();
++            if (ps3Buffer != nullptr)
++                ps3ReadBytes = ps3Buffer->sgetn(reinterpret_cast<char*>(dest), ps3RequestedBytes);
++        }
++        if (ps3ReadBytes != ps3RequestedBytes)
++            pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++#else
+         pIStream->read((char*)dest, numInstances * sizeof(T));
++#endif
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));

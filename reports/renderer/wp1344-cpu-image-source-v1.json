@@ -1,0 +1,30 @@
+{
+  "work_package": "WP-1344",
+  "baseline_sha256": "25354b49e87fc550e476732d83a886967d6f82d5634f74bd647edede5a63fb84",
+  "before_snapshot_root": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-source-v1/before",
+  "candidate_snapshot_root": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-source-v1/candidate",
+  "source_sha256": {
+    "platform/ps3/osg/CpuImageMemoryCensus.hpp": "18029296d7d0e6cdfc33237df279e0b9a3f7f3abcfeaa2ce606ff4c378888a75"
+  },
+  "engine_before_sha256": {
+    "components/resource/imagemanager.cpp": "734238cf32500897ab0c2e7b7b1ba4edfe58540031e4e761bf3a7b66ed285afa",
+    "apps/openmw/mwworld/scene.cpp": "56eca6d8f0ff2b9460145c29685eecfd4f3db8f2805563ef2cc8861f21f26207"
+  },
+  "engine_candidate_sha256": {
+    "components/resource/imagemanager.cpp": "94000d789fd1a009419d942eaaba7a65d302ce12140cd394b7024639c15b25c7",
+    "apps/openmw/mwworld/scene.cpp": "e47bed879ed3b2c7ea0ef79615c85222c3e1a99156d56b3ce135bb3c42fc5935"
+  },
+  "targets": {
+    "components/resource/imagemanager.cpp": "components/CMakeFiles/components.dir/resource/imagemanager.cpp.obj",
+    "apps/openmw/mwworld/scene.cpp": "apps/openmw/CMakeFiles/openmw-lib.dir/mwworld/scene.cpp.obj"
+  },
+  "patch": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/overlays/openmw-0.51.0/wp1344-ps3-cpu-image-census.patch",
+  "patch_sha256": "93918fe9c3190d62769982338412b5170efca1a354a98aae95c9d925461ac684",
+  "host_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-host-v1/cpu-image": "19db3dc05795c21ecea49948c85e84af12736c571ea51198f17d200295850a5f",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-host-v1/cpu-image.log": "7ff1847d77d07718764d628e22fc693fe6db36ac725423fb65df68de32977b48",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-host-v1/cpu-image.o": "167e6270cb20ca69037d6f52ae5356464b675c04ec98d4fb4be381392824077f",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1344-cpu-image-host-v1/cpu-image.o.d": "e58003d8a2f444bd5aefa320337f8b7609e719365f4484d9952c2af47b1cad24"
+  },
+  "diagnostic_only": true
+}

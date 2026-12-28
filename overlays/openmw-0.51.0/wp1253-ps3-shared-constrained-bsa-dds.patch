@@ -1,0 +1,291 @@
+diff --git a/components/bsa/bsafile.hpp b/components/bsa/bsafile.hpp
+--- a/components/bsa/bsafile.hpp
++++ b/components/bsa/bsafile.hpp
+@@ -26,12 +26,20 @@
+ #include <cstdint>
+ #include <filesystem>
+ #include <iosfwd>
++#include <memory>
+ #include <string>
+ #include <vector>
+ 
+ #include <components/files/conversion.hpp>
+ #include <components/files/istreamptr.hpp>
+ 
++#if defined(__PSL1GHT__)
++namespace Files
++{
++    class SharedFileReader;
++}
++#endif
++
+ namespace Bsa
+ {
+@@ -92,6 +100,10 @@ namespace Bsa
+         /// Used for error messages
+         std::filesystem::path mFilepath;
+ 
++#if defined(__PSL1GHT__)
++        std::shared_ptr<Files::SharedFileReader> mPs3DdsArchiveReader;
++#endif
++
+         /// Error handling
+         [[noreturn]] void fail(const std::string& msg) const;
+ 
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -40,6 +40,27 @@
+ 
+ using namespace Bsa;
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
++
++    bool isBoundedPs3Dds(const BSAFile::FileStruct& file)
++    {
++        const std::string_view name = file.name();
++        if (file.mFileSize == 0 || file.mFileSize > sPs3SharedDdsLimit || name.size() < 4)
++            return false;
++
++        const std::size_t extension = name.size() - 4;
++        const auto asciiLower = [](char value) {
++            return value >= 'A' && value <= 'Z' ? static_cast<char>(value + ('a' - 'A')) : value;
++        };
++        return name[extension] == '.' && asciiLower(name[extension + 1]) == 'd'
++            && asciiLower(name[extension + 2]) == 'd' && asciiLower(name[extension + 3]) == 's';
++    }
++}
++#endif
++
+ /// Error handling
+ [[noreturn]] void BSAFile::fail(const std::string& msg) const
+ {
+@@ -281,6 +302,9 @@ void BSAFile::open(const std::filesystem::path& file)
+         close();
+ 
+     mFilepath = file;
++#if defined(__PSL1GHT__)
++    mPs3DdsArchiveReader = std::make_shared<Files::SharedFileReader>(mFilepath);
++#endif
+     if (std::filesystem::exists(file))
+     {
+         std::ifstream input(mFilepath, std::ios_base::binary);
+@@ -300,6 +324,9 @@ void BSAFile::open(const std::filesystem::path& file)
+ /// Close the archive, write the updated headers to the file
+ void Bsa::BSAFile::close()
+ {
++#if defined(__PSL1GHT__)
++    mPs3DdsArchiveReader.reset();
++#endif
+     if (mHasChanged)
+         writeHeader();
+ 
+@@ -311,6 +338,10 @@ void Bsa::BSAFile::close()
+ 
+ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+ {
++#if defined(__PSL1GHT__)
++    if (isBoundedPs3Dds(*file))
++        return Files::openConstrainedFileStream(mPs3DdsArchiveReader, file->mOffset, file->mFileSize);
++#endif
+     return Files::openConstrainedFileStream(mFilepath, file->mOffset, file->mFileSize);
+ }
+ 
+diff --git a/components/files/constrainedfilestream.hpp b/components/files/constrainedfilestream.hpp
+--- a/components/files/constrainedfilestream.hpp
++++ b/components/files/constrainedfilestream.hpp
+@@ -21,6 +21,15 @@ namespace Files
+         return std::make_unique<ConstrainedFileStream>(
+             std::make_unique<ConstrainedFileStreamBuf>(filename, start, length));
+     }
++
++#if defined(__PSL1GHT__)
++    inline IStreamPtr openConstrainedFileStream(std::shared_ptr<SharedFileReader> file, std::size_t start = 0,
++        std::size_t length = std::numeric_limits<std::size_t>::max())
++    {
++        return std::make_unique<ConstrainedFileStream>(
++            std::make_unique<ConstrainedFileStreamBuf>(std::move(file), start, length));
++    }
++#endif
+ }
+ 
+ #endif
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -2,16 +2,41 @@
+ #define OPENMW_CONSTRAINEDFILESTREAMBUF_H
+ 
+ #include <filesystem>
++#include <memory>
+ #include <streambuf>
+ 
+ #include <components/platform/file.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <mutex>
++#endif
++
+ namespace Files
+ {
++#if defined(__PSL1GHT__)
++    class SharedFileReader final
++    {
++    public:
++        explicit SharedFileReader(std::filesystem::path path);
++
++        std::size_t size();
++        std::size_t readAt(std::size_t position, void* destination, std::size_t count);
++
++    private:
++        void ensureOpen();
++
++        std::filesystem::path mPath;
++        std::mutex mMutex;
++        Platform::File::ScopedHandle mFile;
++        std::size_t mPosition = 0;
++    };
++#endif
++
+     /// A file streambuf constrained to a specific region in the file, specified by the 'start' and 'length' parameters.
+     class ConstrainedFileStreamBuf final : public std::streambuf
+     {
+     public:
+         ConstrainedFileStreamBuf(const std::filesystem::path& fname, std::size_t start, std::size_t length);
++
++#if defined(__PSL1GHT__)
++        ConstrainedFileStreamBuf(std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length);
++#endif
+ 
+         int_type underflow() final;
+@@ -28,6 +53,7 @@ namespace Files
+         std::size_t mSize;
+ #if defined(__PSL1GHT__)
+         std::size_t mFilePosition;
++        std::shared_ptr<SharedFileReader> mSharedFile;
+ #endif
+         Platform::File::ScopedHandle mFile;
+         char mBuffer[8192]{ 0 };
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -9,6 +9,43 @@ namespace Files
+ {
+     namespace File = Platform::File;
+ 
++#if defined(__PSL1GHT__)
++    SharedFileReader::SharedFileReader(std::filesystem::path path)
++        : mPath(std::move(path))
++    {
++    }
++
++    void SharedFileReader::ensureOpen()
++    {
++        if (mFile == File::Handle::Invalid)
++        {
++            mFile = File::ScopedHandle(File::open(mPath));
++            mPosition = 0;
++        }
++    }
++
++    std::size_t SharedFileReader::size()
++    {
++        std::lock_guard<std::mutex> lock(mMutex);
++        ensureOpen();
++        const std::size_t result = File::size(mFile);
++        mPosition = File::tell(mFile);
++        return result;
++    }
++
++    std::size_t SharedFileReader::readAt(std::size_t position, void* destination, std::size_t count)
++    {
++        std::lock_guard<std::mutex> lock(mMutex);
++        ensureOpen();
++        if (mPosition != position)
++        {
++            File::seek(mFile, position);
++            mPosition = position;
++        }
++        const std::size_t result = File::read(mFile, destination, count);
++        mPosition += result;
++        return result;
++    }
++#endif
++
+     ConstrainedFileStreamBuf::ConstrainedFileStreamBuf(
+         const std::filesystem::path& fname, std::size_t start, std::size_t length)
+         : mOrigin(start)
+@@ -25,6 +62,20 @@ namespace Files
+         setg(nullptr, nullptr, nullptr);
+     }
+ 
++#if defined(__PSL1GHT__)
++    ConstrainedFileStreamBuf::ConstrainedFileStreamBuf(
++        std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length)
++        : mOrigin(start)
++        , mSize(length)
++        , mFilePosition(start)
++        , mSharedFile(std::move(file))
++    {
++        if (length == std::numeric_limits<std::size_t>::max())
++            mSize = mSharedFile->size() - start;
++        setg(nullptr, nullptr, nullptr);
++    }
++#endif
++
+     std::streambuf::int_type ConstrainedFileStreamBuf::underflow()
+     {
+         if (gptr() == egptr())
+@@ -32,7 +83,9 @@ namespace Files
+ #if defined(__PSL1GHT__)
+             const std::size_t end = mOrigin + mSize;
+             const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
+-            const std::size_t got = File::read(mFile, mBuffer, toRead);
++            const std::size_t got = mSharedFile != nullptr
++                ? mSharedFile->readAt(mFilePosition, mBuffer, toRead)
++                : File::read(mFile, mBuffer, toRead);
+             mFilePosition += got;
+ #else
+             const std::size_t toRead = std::min((mOrigin + mSize) - (File::tell(mFile)), sizeof(mBuffer));
+@@ -84,7 +137,9 @@ namespace Files
+ 
+             const std::size_t directRequest
+                 = std::min(rangeRemaining, static_cast<std::size_t>(requested));
+-            const std::size_t got = File::read(mFile, destination + copied, directRequest);
++            const std::size_t got = mSharedFile != nullptr
++                ? mSharedFile->readAt(mFilePosition, destination + copied, directRequest)
++                : File::read(mFile, destination + copied, directRequest);
+             mFilePosition += got;
+             copied += static_cast<std::streamsize>(got);
+             if (got == 0)
+@@ -127,9 +182,13 @@ namespace Files
+         if (newPos > mSize)
+             return traits_type::eof();
+ 
+-        File::seek(mFile, mOrigin + newPos);
+ #if defined(__PSL1GHT__)
++        if (mSharedFile == nullptr)
++            File::seek(mFile, mOrigin + newPos);
+         mFilePosition = mOrigin + newPos;
++#else
++        File::seek(mFile, mOrigin + newPos);
+ #endif
+ 
+         // Clear read pointers so underflow() gets called on the next read attempt.
+@@ -145,9 +204,13 @@ namespace Files
+         if (static_cast<std::size_t>(pos) > mSize)
+             return traits_type::eof();
+ 
+-        File::seek(mFile, mOrigin + pos);
+ #if defined(__PSL1GHT__)
++        if (mSharedFile == nullptr)
++            File::seek(mFile, mOrigin + pos);
+         mFilePosition = mOrigin + static_cast<std::size_t>(pos);
++#else
++        File::seek(mFile, mOrigin + pos);
+ #endif
+ 
+         // Clear read pointers so underflow() gets called on the next read attempt.

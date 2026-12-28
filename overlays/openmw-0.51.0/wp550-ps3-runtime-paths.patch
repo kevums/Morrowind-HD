@@ -1,0 +1,59 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -237,15 +237,15 @@ endif()
+ if (APPLE)
+     set(OPENMW_RESOURCE_FILES "../Resources/resources" CACHE PATH "location of OpenMW resources files")
+ elseif(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+-    set(BINDIR "USRDIR" CACHE PATH "PS3 executable staging directory")
+-    set(LIBDIR "USRDIR" CACHE PATH "PS3 library staging directory")
+-    set(DATAROOTDIR "USRDIR" CACHE PATH "PS3 data staging directory")
+-    set(GLOBAL_DATA_PATH "USRDIR" CACHE PATH "PS3 global data staging directory")
+-    set(DATADIR "USRDIR" CACHE PATH "PS3 OpenMW data staging directory")
+-    set(ICONDIR "USRDIR" CACHE PATH "PS3 icon staging directory")
+-    set(LICDIR "USRDIR/licenses" CACHE PATH "PS3 license staging directory")
+-    set(GLOBAL_CONFIG_PATH "USRDIR" CACHE PATH "PS3 config staging directory")
+-    set(SYSCONFDIR "USRDIR" CACHE PATH "PS3 OpenMW config staging directory")
+-    set(OPENMW_RESOURCE_FILES "USRDIR/resources" CACHE PATH "location of OpenMW resources files")
++    set(BINDIR "/app_home" CACHE PATH "PS3 executable runtime directory" FORCE)
++    set(LIBDIR "/app_home" CACHE PATH "PS3 library runtime directory" FORCE)
++    set(DATAROOTDIR "/app_home" CACHE PATH "PS3 data runtime directory" FORCE)
++    set(GLOBAL_DATA_PATH "/app_home" CACHE PATH "PS3 global data runtime directory" FORCE)
++    set(DATADIR "/app_home/openmw" CACHE PATH "PS3 OpenMW data runtime directory" FORCE)
++    set(ICONDIR "/app_home/openmw" CACHE PATH "PS3 icon runtime directory" FORCE)
++    set(LICDIR "/app_home/openmw/licenses" CACHE PATH "PS3 license runtime directory" FORCE)
++    set(GLOBAL_CONFIG_PATH "/app_home" CACHE PATH "PS3 config runtime directory" FORCE)
++    set(SYSCONFDIR "/app_home/openmw" CACHE PATH "PS3 OpenMW config runtime directory" FORCE)
++    set(OPENMW_RESOURCE_FILES "/app_home/openmw/resources" CACHE PATH "location of OpenMW resources files" FORCE)
+ elseif(UNIX)
+     # Paths
+     SET(BINDIR "${CMAKE_INSTALL_PREFIX}/bin" CACHE PATH "Where to install binaries")
+diff --git a/components/files/ps3path.hpp b/components/files/ps3path.hpp
+--- a/components/files/ps3path.hpp
++++ b/components/files/ps3path.hpp
+@@ -29,14 +29,14 @@ namespace Files
+ 
+         std::filesystem::path getGlobalConfigPath() const
+         {
+-            return std::filesystem::path(GLOBAL_CONFIG_PATH) / mName;
++            return root() / mName;
+         }
+ 
+         std::filesystem::path getLocalPath() const { return root(); }
+ 
+         std::filesystem::path getGlobalDataPath() const
+         {
+-            return std::filesystem::path(GLOBAL_DATA_PATH) / mName;
++            return root() / mName;
+         }
+ 
+         std::filesystem::path getCachePath() const
+@@ -52,7 +52,7 @@ namespace Files
+     private:
+         static std::filesystem::path root()
+         {
+-            return "USRDIR";
++            return "/app_home";
+         }
+ 
+         std::string mName;

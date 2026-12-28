@@ -1,0 +1,42 @@
+diff --git a/components/misc/compression.cpp b/components/misc/compression.cpp
+index b32a29f..3c547ee 100644
+--- a/components/misc/compression.cpp
++++ b/components/misc/compression.cpp
+@@ -1,5 +1,9 @@
+ #include "compression.hpp"
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/spu/SpuLz4Runtime.hpp>
++#endif
++
+ #include <lz4.h>
+ 
+ #include <cstddef>
+@@ -30,9 +34,24 @@ namespace Misc
+         std::size_t originalSize;
+         std::memcpy(&originalSize, data.data(), sizeof(originalSize));
+         std::vector<std::byte> result(originalSize);
+-        const int size = LZ4_decompress_safe(reinterpret_cast<const char*>(data.data()) + sizeof(originalSize),
+-            reinterpret_cast<char*>(result.data()), static_cast<int>(data.size() - sizeof(originalSize)),
+-            static_cast<int>(result.size()));
++        int size = -1;
++#if defined(__PSL1GHT__)
++        std::size_t spuDecodedBytes = 0;
++        const OpenMWPS3::Spu::SpuLz4Result spuResult
++            = OpenMWPS3::Spu::trySpuLz4Decompress(data.data() + sizeof(originalSize),
++                data.size() - sizeof(originalSize), result.data(), result.size(), spuDecodedBytes);
++        if (spuResult == OpenMWPS3::Spu::SpuLz4Result::Decoded)
++            size = static_cast<int>(spuDecodedBytes);
++        else
++        {
++            OpenMWPS3::Spu::recordSpuLz4PpuFallback(spuResult);
++#endif
++            size = LZ4_decompress_safe(reinterpret_cast<const char*>(data.data()) + sizeof(originalSize),
++                reinterpret_cast<char*>(result.data()), static_cast<int>(data.size() - sizeof(originalSize)),
++                static_cast<int>(result.size()));
++#if defined(__PSL1GHT__)
++        }
++#endif
+         if (size < 0)
+             throw std::runtime_error("Failed to decompress");
+         if (originalSize != static_cast<std::size_t>(size))

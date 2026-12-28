@@ -1,0 +1,165 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -16,6 +16,7 @@
+ #include <platform/ps3/world/CellLoadTrace.hpp>
+ #include <platform/ps3/world/ExteriorTransitionRecovery.hpp>
+ #include <platform/ps3/world/ExteriorHeapBudget.hpp>
++#include <platform/ps3/world/ExteriorStreamingPolicy.hpp>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <platform/ps3/world/NearbyReferenceCensus.hpp>
+@@ -157,7 +158,7 @@
+         bool written = false;
+         if (size > 0 && static_cast<std::size_t>(size) < sizeof(line))
+         {
+-            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1433_exterior_transition.txt", opened ? "ab" : "wb"))
++            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1434_exterior_transition.txt", opened ? "ab" : "wb"))
+             {
+                 opened = true;
+                 std::setvbuf(file, nullptr, _IONBF, 0);
+@@ -209,7 +210,7 @@
+     constexpr std::size_t ps3ExteriorMinimumInitialReferences = 8;
+     constexpr std::size_t ps3ExteriorMaximumInitialReferences = 20;
+     constexpr float ps3ExteriorResidencyUpdateDistance = 256.0F;
+-    constexpr float ps3ExteriorResidencyUpdateSeconds = 0.25F;
++    constexpr float ps3ExteriorResidencyUpdateSeconds = OpenMWPS3::World::ExteriorStreamingPolicy::UpdateSeconds;
+     constexpr std::uint32_t ps3ExteriorActivationMemoryFloorBytes = 8u * 1024u * 1024u;
+     constexpr unsigned int ps3ExteriorActivationsPerUpdate = 8;
+     constexpr unsigned int ps3PopulatedExteriorActivationsPerUpdate = 8;
+@@ -918,7 +919,7 @@
+ 
+     void Scene::updatePs3ExteriorReferenceResidency(float duration)
+     {
+-        if (mPs3ExteriorReferences.empty())
++        if (mPs3ExteriorReferences.empty() || !mCurrentCell || !mCurrentCell->isExterior())
+             return;
+         if (mPs3ChargenWorldSuspended)
+         {
+@@ -1196,7 +1197,7 @@
+                     std::fflush(stdout);
+                 }
+                 if (!wideSeydaNeenSettling && !stationaryLocalSettling
+-                    && !cameraViewRebalance && !stationaryNearOnly)
++                    && !cameraViewRebalance && !stationaryNearOnly && !stationaryLocalCandidate)
+                 {
+                     reportPs3ExteriorTransition("stationary_complete", residents,
+                         static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+@@ -1272,7 +1273,7 @@
+         std::size_t nativeTextureResidents = 0;
+         std::size_t unrefsFlushed = 0;
+         int allocatorTrimResult = 0;
+-        if (retired != 0)
++        const auto reclaimRetired = [&]()
+         {
+             const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
+                 = OpenMWPS3::OSG::clearNativeWorldResourceCache();
+@@ -1281,7 +1282,9 @@
+             unrefsFlushed = mRendering.flushUnrefQueueAndWait();
+             mRendering.getResourceSystem()->clearCache();
+             allocatorTrimResult = malloc_trim(0);
+-        }
++        };
++        if (retired != 0)
++            reclaimRetired();
+ 
+         struct ActivationCandidate
+         {
+@@ -1343,6 +1346,9 @@
+         Ps3ExteriorHeapBackend heapBackend;
+         OpenMWPS3::World::ExteriorHeapBudget<Ps3ExteriorHeapBackend> heapBudget(heapBackend);
+         unsigned int heapAdmitted = 0;
++        unsigned int pressureRetired = 0;
++        using Streaming = OpenMWPS3::World::ExteriorStreamingPolicy;
++        const auto batchStarted = std::chrono::steady_clock::now();
+         for (const ActivationCandidate& candidate : candidates)
+         {
+             if (activated >= activationBudget)
+@@ -1387,8 +1393,51 @@
+                 {
+                     static unsigned int rejectedReports = 0;
+                     if (rejectedReports++ < 16)
+-                        std::printf("OPENMW_PS3_WP1433_BUDGET_REJECT schema=1 reason=%u kernel=%u\n",
++                        std::printf("OPENMW_PS3_WP1434_BUDGET_REJECT schema=1 reason=%u kernel=%u\n",
+                             static_cast<unsigned int>(heapBudget.rejection()), availableBeforeActivation);
++                }
++            }
++            if (!admitted && !distantCandidate && pressureRetired == 0)
++            {
++                // Reuse the resident budget for the closest missing reference.
++                // Do not remove actors, the tutorial collision skeleton, or
++                // similarly near objects. Retired references remain registered.
++                for (unsigned int count = 0; count < Streaming::ReplacementBatch; ++count)
++                {
++                    auto* farthest = static_cast<Ps3ExteriorReferenceResidency*>(nullptr);
++                    float farthestSquared = 0.0F;
++                    for (auto& resident : mPs3ExteriorReferences)
++                    {
++                        if (!resident.mResident || !mActiveCells.contains(resident.mCell))
++                            continue;
++                        const float d = distanceSquared(resident.mPtr);
++                        if (d > farthestSquared && Streaming::canReplace(d, candidate.distanceSquared,
++                            resident.mPtr.getClass().isActor(), ps3ExteriorCollisionSkeleton(resident.mPtr)))
++                        {
++                            farthest = &resident;
++                            farthestSquared = d;
++                        }
++                    }
++                    if (!farthest)
++                        break;
++                    std::printf("OPENMW_PS3_WP1434_STREAM_REPLACE schema=1 id=%s distance=%.3f "
++                        "pending_distance=%.3f player_x=%.3f player_y=%.3f\n",
++                        ps3ReferenceIdText(farthest->mPtr), static_cast<double>(std::sqrt(farthestSquared)),
++                        static_cast<double>(std::sqrt(candidate.distanceSquared)),
++                        static_cast<double>(position.x()), static_cast<double>(position.y()));
++                    removeObjectFromScene(farthest->mPtr);
++                    ++pressureRetired;
++                    ++retired;
++                }
++                if (pressureRetired != 0)
++                {
++                    reclaimRetired();
++                    // Same WP1433 memory floor; eviction never grants admission.
++                    admitted = heapBudget.admit(activationMemoryFloor);
++                    if (admitted)
++                        ++heapAdmitted;
++                    reportPs3ExteriorTransition("stream_replace", 0, pressureRetired,
++                        admitted ? 1U : 0U, static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
+                 }
+             }
+             if (!admitted)
+@@ -1411,18 +1460,21 @@
+                 availableBeforeActivation, candidate.visibleScenery ? 1U : 0U,
+                 populatedExterior ? 1U : 0U);
+             ++activated;
+-            // Resample after each actual object under memory pressure.
+-            if (heapAdmitted != 0 && activated >= heapBudget.PressureBatch)
++            // Every object is admitted independently. Stop the batch between
++            // insertions when the wall-clock budget or pressure cap is reached.
++            const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
++                std::chrono::steady_clock::now() - batchStarted).count();
++            if (Streaming::batchComplete(activated, heapAdmitted != 0, elapsed))
+                 break;
+         }
+         if (heapAdmitted != 0)
+         {
+             reportPs3ExteriorTransition("heap_budget", 0, 0, heapAdmitted,
+                 static_cast<unsigned int>(candidates.size()), ps3ExteriorActivationMemoryFloorBytes);
+-            std::printf("OPENMW_PS3_WP1433_BUDGET_ADMISSION schema=1 activated=%u "
++            std::printf("OPENMW_PS3_WP1434_BUDGET_ADMISSION schema=1 activated=%u "
+                 "heap_credit=%u kernel_minimum=%u batch_limit=%u player_x=%.3f player_y=%.3f\n",
+                 heapAdmitted, heapBudget.creditBytes(), heapBudget.KernelMinimum,
+-                heapBudget.PressureBatch,
++                Streaming::PressureBatch,
+                 static_cast<double>(position.x()), static_cast<double>(position.y()));
+         }
+ 
+@@ -1916,8 +1968,7 @@
+         Ps3SceneInsertMemoryInfo memoryAfterMusicSuspend {};
+         const bool trimDepartedCellResources
+             = departingInterior
+-            || (ps3ExteriorActiveGridRadius == 0
+-                && departedExteriorCellUnloaded);
++            || departedExteriorCellUnloaded;
+         if (trimDepartedCellResources)
+         {
+             const s32 beforeMusicSuspendResult

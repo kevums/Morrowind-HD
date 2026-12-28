@@ -1,0 +1,200 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -40,6 +40,30 @@ namespace NifOsg
+         std::uint32_t mNodeCount = 0;
+         std::uint32_t mGeometryCount = 0;
+         std::uint32_t mPropertyCount = 0;
++        std::uint32_t mArrayCount = 0;
++        std::uint64_t mArrayBytes = 0;
++        std::uint64_t mArrayUs = 0;
++        std::uint32_t mVertexArrayCount = 0;
++        std::uint64_t mVertexArrayBytes = 0;
++        std::uint64_t mVertexArrayUs = 0;
++        std::uint32_t mNormalArrayCount = 0;
++        std::uint64_t mNormalArrayBytes = 0;
++        std::uint64_t mNormalArrayUs = 0;
++        std::uint32_t mColorArrayCount = 0;
++        std::uint64_t mColorArrayBytes = 0;
++        std::uint64_t mColorArrayUs = 0;
++        std::uint32_t mUvArrayCount = 0;
++        std::uint64_t mUvArrayBytes = 0;
++        std::uint64_t mUvArrayUs = 0;
++        std::uint32_t mSmallArrayCount = 0;
++        std::uint64_t mSmallArrayBytes = 0;
++        std::uint64_t mSmallArrayUs = 0;
++        std::uint32_t mMediumArrayCount = 0;
++        std::uint64_t mMediumArrayBytes = 0;
++        std::uint64_t mMediumArrayUs = 0;
++        std::uint32_t mLargeArrayCount = 0;
++        std::uint64_t mLargeArrayBytes = 0;
++        std::uint64_t mLargeArrayUs = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -112,6 +112,81 @@ namespace
+         std::uint64_t* mOutput;
+         Clock::time_point mStart;
+     };
++
++    enum class Ps3OsgArrayKind
++    {
++        Vertex,
++        Normal,
++        Color,
++        Uv
++    };
++
++    void recordPs3OsgArrayConstruction(
++        NifOsg::LoadTiming& timing, Ps3OsgArrayKind kind, std::uint64_t bytes, std::uint64_t elapsedUs)
++    {
++        ++timing.mArrayCount;
++        timing.mArrayBytes += bytes;
++        timing.mArrayUs += elapsedUs;
++        switch (kind)
++        {
++            case Ps3OsgArrayKind::Vertex:
++                ++timing.mVertexArrayCount;
++                timing.mVertexArrayBytes += bytes;
++                timing.mVertexArrayUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Normal:
++                ++timing.mNormalArrayCount;
++                timing.mNormalArrayBytes += bytes;
++                timing.mNormalArrayUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Color:
++                ++timing.mColorArrayCount;
++                timing.mColorArrayBytes += bytes;
++                timing.mColorArrayUs += elapsedUs;
++                break;
++            case Ps3OsgArrayKind::Uv:
++                ++timing.mUvArrayCount;
++                timing.mUvArrayBytes += bytes;
++                timing.mUvArrayUs += elapsedUs;
++                break;
++        }
++        if (bytes <= 256)
++        {
++            ++timing.mSmallArrayCount;
++            timing.mSmallArrayBytes += bytes;
++            timing.mSmallArrayUs += elapsedUs;
++        }
++        else if (bytes <= 2048)
++        {
++            ++timing.mMediumArrayCount;
++            timing.mMediumArrayBytes += bytes;
++            timing.mMediumArrayUs += elapsedUs;
++        }
++        else
++        {
++            ++timing.mLargeArrayCount;
++            timing.mLargeArrayBytes += bytes;
++            timing.mLargeArrayUs += elapsedUs;
++        }
++    }
++
++    template <class Array, class Values>
++    Array* makePs3ProfiledOsgArray(
++        const Values& values, NifOsg::LoadTiming* timing, Ps3OsgArrayKind kind)
++    {
++        if (timing == nullptr)
++            return new Array(static_cast<unsigned>(values.size()), values.data());
++
++        using Clock = std::chrono::steady_clock;
++        const Clock::time_point start = Clock::now();
++        Array* result = new Array(static_cast<unsigned>(values.size()), values.data());
++        const std::uint64_t elapsedUs = static_cast<std::uint64_t>(
++            std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count());
++        const std::uint64_t bytes
++            = static_cast<std::uint64_t>(values.size()) * sizeof(typename Array::ElementDataType);
++        recordPs3OsgArrayConstruction(*timing, kind, bytes, elapsedUs);
++        return result;
++    }
+ #endif
+ 
+     struct DisableOptimizer : osg::NodeVisitor
+@@ -1656,13 +1730,30 @@ namespace NifOsg
+             const auto& normals = niGeometryData->mNormals;
+             const auto& colors = niGeometryData->mColors;
+ 
++#if defined(__PSL1GHT__)
++            geometry->setVertexArray(
++                makePs3ProfiledOsgArray<osg::Vec3Array>(vertices, mPs3Timing, Ps3OsgArrayKind::Vertex));
++#else
+             geometry->setVertexArray(new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
++#endif
+             if (!normals.empty())
++#if defined(__PSL1GHT__)
++                geometry->setNormalArray(
++                    makePs3ProfiledOsgArray<osg::Vec3Array>(normals, mPs3Timing, Ps3OsgArrayKind::Normal),
++                    osg::Array::BIND_PER_VERTEX);
++#else
+                 geometry->setNormalArray(new osg::Vec3Array(static_cast<unsigned>(normals.size()), normals.data()),
+                     osg::Array::BIND_PER_VERTEX);
++#endif
+             if (!colors.empty())
++#if defined(__PSL1GHT__)
++                geometry->setColorArray(
++                    makePs3ProfiledOsgArray<osg::Vec4Array>(colors, mPs3Timing, Ps3OsgArrayKind::Color),
++                    osg::Array::BIND_PER_VERTEX);
++#else
+                 geometry->setColorArray(new osg::Vec4Array(static_cast<unsigned>(colors.size()), colors.data()),
+                     osg::Array::BIND_PER_VERTEX);
++#endif
+ 
+             const auto& uvlist = niGeometryData->mUVList;
+             int textureStage = 0;
+@@ -1680,9 +1771,16 @@ namespace NifOsg
+                     uvSet = 0;
+                 }
+ 
++#if defined(__PSL1GHT__)
++                geometry->setTexCoordArray(textureStage,
++                    makePs3ProfiledOsgArray<osg::Vec2Array>(
++                        uvlist[uvSet], mPs3Timing, Ps3OsgArrayKind::Uv),
++                    osg::Array::BIND_PER_VERTEX);
++#else
+                 geometry->setTexCoordArray(textureStage,
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+                     osg::Array::BIND_PER_VERTEX);
++#endif
+             }
+ 
+             // osg::Material properties are handled here for two reasons:
+@@ -3121,6 +3218,32 @@ namespace NifOsg
+                 static_cast<unsigned long long>(timing->mGeometryUs),
+                 static_cast<unsigned long long>(accountedUs),
+                 static_cast<unsigned long long>(residualUs));
++            std::printf(
++                "OPENMW_PS3_WP1281_OSG_ARRAY_PROFILE schema=1 "
++                "arrays=%u bytes=%llu array_us=%llu "
++                "small_count=%u small_bytes=%llu small_us=%llu "
++                "medium_count=%u medium_bytes=%llu medium_us=%llu "
++                "large_count=%u large_bytes=%llu large_us=%llu "
++                "vertex_count=%u vertex_bytes=%llu vertex_us=%llu "
++                "normal_count=%u normal_bytes=%llu normal_us=%llu "
++                "color_count=%u color_bytes=%llu color_us=%llu "
++                "uv_count=%u uv_bytes=%llu uv_us=%llu\n",
++                timing->mArrayCount, static_cast<unsigned long long>(timing->mArrayBytes),
++                static_cast<unsigned long long>(timing->mArrayUs), timing->mSmallArrayCount,
++                static_cast<unsigned long long>(timing->mSmallArrayBytes),
++                static_cast<unsigned long long>(timing->mSmallArrayUs), timing->mMediumArrayCount,
++                static_cast<unsigned long long>(timing->mMediumArrayBytes),
++                static_cast<unsigned long long>(timing->mMediumArrayUs), timing->mLargeArrayCount,
++                static_cast<unsigned long long>(timing->mLargeArrayBytes),
++                static_cast<unsigned long long>(timing->mLargeArrayUs), timing->mVertexArrayCount,
++                static_cast<unsigned long long>(timing->mVertexArrayBytes),
++                static_cast<unsigned long long>(timing->mVertexArrayUs), timing->mNormalArrayCount,
++                static_cast<unsigned long long>(timing->mNormalArrayBytes),
++                static_cast<unsigned long long>(timing->mNormalArrayUs), timing->mColorArrayCount,
++                static_cast<unsigned long long>(timing->mColorArrayBytes),
++                static_cast<unsigned long long>(timing->mColorArrayUs), timing->mUvArrayCount,
++                static_cast<unsigned long long>(timing->mUvArrayBytes),
++                static_cast<unsigned long long>(timing->mUvArrayUs));
+         }
+ #endif
+         return result;

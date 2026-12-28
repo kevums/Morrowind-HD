@@ -1,0 +1,12 @@
+void main(
+    float4 position : POSITION,
+    float2 texcoord : TEXCOORD0,
+    float4 color : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 uv : TEXCOORD0,
+    out float4 vertexColor : COLOR0)
+{
+    clipPosition = position;
+    uv = texcoord;
+    vertexColor = color;
+}

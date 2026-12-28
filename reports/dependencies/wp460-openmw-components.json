@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-460",
+  "status": "cell_openmw_component_graph_compiles_to_native_mygui_renderer_boundary",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "cell_compile_surface": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "compile_definitions": [
+      "__PSL1GHT__=1",
+      "INCLUDE_NP=1",
+      "_GLIBCXX11_USE_C99_STDIO=1",
+      "_GLIBCXX_HAS_GTHREADS=1",
+      "_GLIBCXX_USE_PTHREAD_RWLOCK_T=1",
+      "_GLIBCXX_USE_SCHED_YIELD=1"
+    ],
+    "forced_header": "overlays/lua-5.4.8/lua-ps3-cxx-limits.hpp",
+    "runtime_libraries": [
+      "WP-395 gthread supplement",
+      "WP-395 pthread",
+      "rt",
+      "lv2"
+    ],
+    "scoped_bullet_memory_include": true,
+    "ps3_usrdir_path_policy": true,
+    "colored_terminal_output_disabled": true
+  },
+  "pinned_dependencies_accepted_in_graph": [
+    "ICU 70.1 uc/i18n/data",
+    "Bullet 3.17 double precision",
+    "OpenSceneGraph 3.6.5 plus required static plugins",
+    "MyGUI 3.4.3",
+    "OpenAL Soft 1.23.1",
+    "Lua 5.4.8",
+    "SQLite 3.41.1 plus native Cell VFS",
+    "Boost 1.75.0",
+    "FFmpeg 6.1.6"
+  ],
+  "fresh_acceptance": {
+    "work_root": "/home/kevums/.cache/openmw-ps3/wp460-final",
+    "configure_complete": true,
+    "generate_complete": true,
+    "configure_seconds": 210.0,
+    "generate_seconds": 0.1,
+    "generated_target_steps": 442,
+    "successful_component_objects": 364,
+    "component_compile_attempts": 365,
+    "minimum_successful_object_gate": 300,
+    "missing_header_before_boundary": false,
+    "final_hardened_classifier_replayed_against_log": true,
+    "components_archive_produced": false,
+    "engine_executable_produced": false,
+    "configure_log": {
+      "bytes": 5694,
+      "sha256": "5ecba517fe088afac4fafa9f0d5dced6a4352490cafcc0a6fc22a5c47220b9df"
+    },
+    "components_log": {
+      "bytes": 43343,
+      "sha256": "d3e3311609f354adcb100d7247d10da3123b0828921d49a06deccb31879c0bde"
+    }
+  },
+  "compiled_subsystems": [
+    "Lua and localization",
+    "BSA, VFS, and resources",
+    "shader and scene utilities",
+    "NIF, OSG, and Bullet loading",
+    "ESM3 and ESM4 records",
+    "stereo management",
+    "files, paths, and configuration",
+    "Morrowind compiler and interpreter",
+    "terrain",
+    "non-draw MyGUI platform units"
+  ],
+  "gnu_newlib_link_check": {
+    "compile_link_surface_passed": true,
+    "runtime_executed": false,
+    "encoded_success_conditions": [
+      "strnlen(\"cell\") == 4",
+      "std::to_string(1.25f) == \"1.250000\""
+    ],
+    "elf_bytes": 2350072,
+    "elf_sha256": "d50a7279467bded366b7abd76e7c67f7a49dc86185e06f4775fc8570cacd891b",
+    "text_bytes": 353589,
+    "data_bytes": 9480,
+    "bss_bytes": 265408,
+    "total_size_bytes": 628477,
+    "runtime_certificate": false
+  },
+  "tracked_artifacts": {
+    "openmw_overlay": {
+      "path": "overlays/openmw-0.51.0/wp460-cell-engine-compile-surface.patch",
+      "bytes": 9015,
+      "sha256": "c44e330665e7ccf40b1fe8620c7eaa92c5bfc8db364d8dc2e0540352d487dfd7"
+    },
+    "bullet_memory_header": {
+      "path": "platform/ps3/compat/bullet-memory/include/memory.h",
+      "bytes": 157,
+      "sha256": "1063f67415e59b763d8104df469f5bc3a2b65acf6c9d6a683edaf716a043f97f"
+    },
+    "wrapper": {
+      "path": "scripts/probe-openmw-components-wp460.sh",
+      "bytes": 362,
+      "sha256": "f4bb25613d752173f5e5de50d26231dc3c856a4f9eb4331700ad193ae9f5571e"
+    },
+    "cumulative_probe": {
+      "path": "scripts/probe-openmw-boost-wp435.sh",
+      "bytes": 23178,
+      "sha256": "3509c70f7e619460a6647046bad1ac6aec2de6945c9ce02c985737fa66f4714c"
+    }
+  },
+  "accepted_boundary": {
+    "source": "components/myguiplatform/myguirendermanager.cpp",
+    "classification": "legacy desktop OpenGL client-state UI draw path requires native RSX UI packets",
+    "missing_apis": [
+      "glEnableClientState",
+      "glDisableClientState",
+      "glVertexPointer",
+      "glColorPointer",
+      "glTexCoordPointer",
+      "GL_TEXTURE_COORD_ARRAY",
+      "GL_COLOR_ARRAY"
+    ],
+    "header_or_noop_shim_allowed": false,
+    "next_direction": "implement explicit MyGUI vertex, colour, UV, texture, blend, scissor, and triangle submission packets in the native RSX renderer"
+  },
+  "reproduction": [
+    "scripts/probe-openmw-components-wp460.sh"
+  ],
+  "rpcs3_test_required_now": false,
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "complete components archive",
+    "full OpenMW link or executable",
+    "runtime or gameplay correctness",
+    "final engine memory footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo",
+    "Move camera tracking",
+    "CECHA/B offload",
+    "physical-console timing"
+  ]
+}

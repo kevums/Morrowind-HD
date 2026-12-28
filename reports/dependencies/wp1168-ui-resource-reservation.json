@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1168-UI-RESOURCE-RESERVATION",
+  "source_physical_milestone": {
+    "tag": "wp1166-v1.97-physical-menu-gameplay-baseline",
+    "installer": "artifacts/milestones/wp1166-v1.97-physical-menu-gameplay-baseline/openmw-ps3-wp1166-v1.97-physical-menu-gameplay-milestone.gnpdrm.pkg",
+    "installer_bytes": 26479024,
+    "installer_sha256": "47467c599b8b5c5255eaf1ed557ffedbce7f9c76c844e1fcc649be333c17b30d",
+    "unchanged": true
+  },
+  "physical_input": {
+    "failure": "Native UI packet rejected with status 9",
+    "status_9": "BackendRejected",
+    "correctly_rendered_geometry_confirmed": false,
+    "stable_gameplay_confirmed": false
+  },
+  "implementation": {
+    "backend_geometry_slots": 512,
+    "backend_texture_slots": 256,
+    "reserved_ui_geometry_slots": 64,
+    "reserved_ui_texture_slots": 129,
+    "maximum_world_geometry_slots": 448,
+    "maximum_world_texture_slots": 127,
+    "world_capacity_recovery": "deterministic round-robin eviction and one retry",
+    "recovery_rejection_reason": "ResidentSlots",
+    "exact_ui_stages": [
+      "GeometryUploadRejected",
+      "DummyTextureUploadRejected",
+      "TextureUploadRejected",
+      "DrawRejected"
+    ]
+  },
+  "cell_image": {
+    "raw_openmw_sha256": "b6ac5c70a123363ba34e465626cb109985e77c0144eadf3a21889db7eb83be4a",
+    "linked_elf_sha256": "c043a0fe97217df394e5e087869f7dd9c0bde4ab3118234bef0f52283ee0b7f9",
+    "eboot_bytes": 18475808,
+    "eboot_sha256": "4514f5f7e4c7ecddb72c9d5fb5a3403d03ee1372f292f599cdae86fe52a8ca56",
+    "linked_imports": 585,
+    "inline_savres_branches": 0,
+    "tes3mp_symbols_present": false
+  },
+  "host_validation": {
+    "osg_resource_lowering_test_passed": true,
+    "compiled_host_tests": 33,
+    "compiled_host_tests_passed": 33,
+    "focused_python_tests": 27,
+    "focused_python_tests_passed": 27,
+    "cell_rsx_library_built": true,
+    "full_cell_openmw_linked": true
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1168-ui-resource-stress-rpcs3-0002",
+    "result_sha256": "9bb25943f553b7f924e996931984686ab813665adb8aeb895b68fef4c49de034",
+    "tty_sha256": "c242209b47a1598c6ec6b050d09d9101df4b5565ca716086b7499969ed47d320",
+    "ppu_decoder": "Interpreter (static)",
+    "cell": "Unknown Shipwreck, Cabin",
+    "native_world_draws": 15,
+    "movement_displacement": 40.636215,
+    "inventory_opened_after_world": true,
+    "process_alive_after_120_second_grace": true,
+    "ui_rejection_lines": 0,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "open_gates": {
+    "physical_status_9_repair_confirmed": false,
+    "physical_magenta_rendering_repaired": false,
+    "single_player_stable_gameplay": false,
+    "single_player_correct_visible_world": false,
+    "tes3mp": "parked"
+  },
+  "physical_package_created": false
+}

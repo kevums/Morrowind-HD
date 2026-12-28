@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1153-DIRECT-FPRINTF-TRACE",
+  "status": "implementation_complete_rpcs3_gate_passed",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "physical_input": {
+    "evidence": "reports/runtime/wp1152-v1.90-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "wp1151_image_confirmed": true,
+    "first_post_handoff_record_observed": false,
+    "engine_trace_classification": "stale_wp1148",
+    "shared_prewrite_boundary": "std::snprintf"
+  },
+  "implementation": {
+    "parse_options_variant": 1153,
+    "primary_trace": "/dev_hdd0/tmp/openmw_ps3_wp942_engine_trace.txt",
+    "secondary_trace": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "trace_writer": "direct_fprintf_fflush_fclose",
+    "trace_line_builder": "none",
+    "trace_destinations_preexisting_on_physical_ps3": true,
+    "raw_lv2_trace_writer": false,
+    "mirrored_categories": [
+      "engine",
+      "parse_options",
+      "settings",
+      "exception"
+    ],
+    "dedicated_parse_settings_exception_files": false,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "cell_image": {
+    "bytes": 94441616,
+    "sha256": "82cdea51301e7b79d6fc3bee52332e048ae9ceaab4e46bada76dd94341399a77",
+    "opd_size_hex": "0x2805f0",
+    "development_app_home_references": 0,
+    "inline_savres_branch_count": 0
+  },
+  "linked_elf": {
+    "bytes": 55846232,
+    "sha256": "3a8a5f570ce9da3b6380613d69b9024f9a8edac8e26907ff7ff1d0524f50da23"
+  },
+  "eboot": {
+    "bytes": 18473536,
+    "sha256": "97bb634e3793e0a68e3cef17a2284a34a0de9489138e10def9403c1c199fe3b9"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1153-direct-fprintf-rpcs3-0001",
+    "result_sha256": "dac07f07bf38fd9af876b4b052c2c73a99ac6db653ca7164c2148a3511860419",
+    "installed_title_layout": true,
+    "static_ppu_interpreter": true,
+    "preexisting_trace_files_exercised": true,
+    "primary_trace_passed": true,
+    "secondary_trace_passed": true,
+    "engine_loop_observed": true,
+    "required_content_loaded": true,
+    "exception_absent": true,
+    "dedicated_traces_absent": true,
+    "passed": true,
+    "is_not_physical_proof": true
+  },
+  "adr": "docs/adr/0310-remove-buffer-formatting-from-the-physical-engine-trace-boundary.md",
+  "hardware_gate": "WP-1154 v1.91 pending"
+}

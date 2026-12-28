@@ -1,0 +1,213 @@
+{
+  "candidate_accepted": false,
+  "causal_result": {
+    "candidate_foreground_tree_preserved": false,
+    "candidate_release_safe": false,
+    "candidate_visible_cloud_texture_restored": false,
+    "candidate_world_geometry_preserved": false,
+    "missing_environment_geometry_owner": false,
+    "next_boundary": "leave WP1141 as the release sky path and return to the single-player world/interaction audit; any future cloud repair must first preserve the exact control landmark set",
+    "wp1141_release_atmosphere_retained": true
+  },
+  "checks": {
+    "broad_parent_timeout_not_misreported": true,
+    "candidate_clean_sky_has_no_attributable_cloud_edges": true,
+    "candidate_marker_exact_and_exclusive": true,
+    "cell_nativepack_pinned": true,
+    "complete_late_frames_pinned": true,
+    "diagnostic_claim_boundaries_preserved": true,
+    "foreground_tree_regression_is_material": true,
+    "no_fatal_or_allocation_failure": true,
+    "one_geometry_upload_is_lost_with_candidate": true,
+    "same_pinned_executable": true,
+    "stage_manifests_pinned": true,
+    "stages_differ_only_by_candidate_sentinel": true,
+    "targeted_single_player_routes_pass": true,
+    "world_draw_count_matches": true
+  },
+  "checks_passed": 14,
+  "checks_total": 14,
+  "classification": "the per-fragment gradient composite remains visually cloudless and coincides with a material foreground-tree regression, so it is rejected",
+  "completion_claimed": false,
+  "diagnostic_sentinel_retained": true,
+  "hardware_test_requested": false,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "release_behavior_promoted": false,
+  "remaining_gaps": [
+    "visible cloud texture remains effectively invisible",
+    "ordinary New Game completion and sustained single-player gameplay remain uncertified",
+    "broad world completeness remains open",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "runs": [
+    {
+      "broad_parent_gate_passed": false,
+      "evidence": "reports\\runtime\\wp1180-cloud-gradient-control-rpcs3-0003",
+      "frame": {
+        "clean_sky": {
+          "bounds": [
+            1000,
+            0,
+            1280,
+            260
+          ],
+          "dark_pixels_max_channel_below_80": 0,
+          "dominant_color_pixels": 859,
+          "horizontal_edge_rgb_sum": 4991,
+          "horizontal_edges_at_least_rgb_sum_18": 0,
+          "horizontal_edges_at_least_rgb_sum_6": 0,
+          "mean_rgb": [
+            176.659,
+            194.944,
+            219.177
+          ],
+          "pixels": 72800,
+          "unique_colors": 173
+        },
+        "foreground_tree_zone": {
+          "bounds": [
+            480,
+            0,
+            1000,
+            330
+          ],
+          "dark_pixels_max_channel_below_80": 26147,
+          "dominant_color_pixels": 5144,
+          "horizontal_edge_rgb_sum": 1805558,
+          "horizontal_edges_at_least_rgb_sum_18": 7487,
+          "horizontal_edges_at_least_rgb_sum_6": 18825,
+          "mean_rgb": [
+            157.544,
+            171.667,
+            189.38
+          ],
+          "pixels": 171600,
+          "unique_colors": 3271
+        },
+        "height": 720,
+        "sha256": "a02cdfcdc4758d332b8090a33db37e0ca0f47bf563c054f03c368f63588f410e",
+        "upper_scene": {
+          "bounds": [
+            0,
+            0,
+            1280,
+            330
+          ],
+          "dark_pixels_max_channel_below_80": 38260,
+          "dominant_color_pixels": 13264,
+          "horizontal_edge_rgb_sum": 2482000,
+          "horizontal_edges_at_least_rgb_sum_18": 10606,
+          "horizontal_edges_at_least_rgb_sum_6": 26533,
+          "mean_rgb": [
+            169.528,
+            183.56,
+            201.832
+          ],
+          "pixels": 422400,
+          "unique_colors": 5031
+        },
+        "width": 1280
+      },
+      "geometry_uploads": 213,
+      "simulation_fps_average": 37.85105454545456,
+      "targeted_gate_passed": true,
+      "variant": "control",
+      "world_draws": 469
+    },
+    {
+      "broad_parent_gate_passed": false,
+      "evidence": "reports\\runtime\\wp1180-cloud-gradient-candidate-rpcs3-0001",
+      "frame": {
+        "clean_sky": {
+          "bounds": [
+            1000,
+            0,
+            1280,
+            260
+          ],
+          "dark_pixels_max_channel_below_80": 0,
+          "dominant_color_pixels": 1651,
+          "horizontal_edge_rgb_sum": 6325,
+          "horizontal_edges_at_least_rgb_sum_18": 0,
+          "horizontal_edges_at_least_rgb_sum_6": 0,
+          "mean_rgb": [
+            185.216,
+            199.92,
+            219.707
+          ],
+          "pixels": 72800,
+          "unique_colors": 217
+        },
+        "foreground_tree_zone": {
+          "bounds": [
+            480,
+            0,
+            1000,
+            330
+          ],
+          "dark_pixels_max_channel_below_80": 315,
+          "dominant_color_pixels": 13710,
+          "horizontal_edge_rgb_sum": 13352,
+          "horizontal_edges_at_least_rgb_sum_18": 12,
+          "horizontal_edges_at_least_rgb_sum_6": 37,
+          "mean_rgb": [
+            185.921,
+            200.175,
+            219.395
+          ],
+          "pixels": 171600,
+          "unique_colors": 322
+        },
+        "height": 720,
+        "sha256": "1ec6d7cdf91cb0cff9ce0cc28115aa5f3f29bfaced122745118dd75a85acea23",
+        "upper_scene": {
+          "bounds": [
+            0,
+            0,
+            1280,
+            330
+          ],
+          "dark_pixels_max_channel_below_80": 12248,
+          "dominant_color_pixels": 17460,
+          "horizontal_edge_rgb_sum": 684819,
+          "horizontal_edges_at_least_rgb_sum_18": 3007,
+          "horizontal_edges_at_least_rgb_sum_6": 7745,
+          "mean_rgb": [
+            185.447,
+            197.757,
+            214.4
+          ],
+          "pixels": 422400,
+          "unique_colors": 2815
+        },
+        "width": 1280
+      },
+      "geometry_uploads": 212,
+      "simulation_fps_average": 38.435272727272725,
+      "targeted_gate_passed": true,
+      "variant": "candidate",
+      "world_draws": 469
+    }
+  ],
+  "schema_version": 1,
+  "validation": {
+    "compiled_host_ctest": 30,
+    "compiled_host_ctest_passed": 30,
+    "compiled_host_note": "current-source CMake refresh with the optional three live-OSG tests disabled because their pinned static OSG build is absent",
+    "eboot_sha256": "05da0aafde2e5b73c0da6926ea3f3ca67112c5a31ec171a100a3932696238a33",
+    "focused_python_tests": 341,
+    "focused_python_tests_passed": 341,
+    "linked_elf_sha256": "73b8115c74c18cdc928f49692ac326e6e64849a120b50752473054f5e395bb1c",
+    "nativepack_sha256sums_sha256": "07c438fa3562fae509322f4137786b12af6dc97dbbcb73857a9148575d2b3a01",
+    "raw_openmw_sha256": "f8fa3b4805a8dbb2ec7d23581d9a088719e0f52853ee52cfc35886817345a900"
+  },
+  "visual_inspection": {
+    "candidate_attributable_cloud_shapes_present": false,
+    "candidate_large_foreground_tree_present": false,
+    "candidate_smooth_atmosphere_gradient_present": true,
+    "control_large_foreground_tree_present": true
+  },
+  "work_package": "WP-1180"
+}

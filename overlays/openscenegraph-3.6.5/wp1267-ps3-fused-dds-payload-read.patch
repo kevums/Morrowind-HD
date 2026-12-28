@@ -1,0 +1,49 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -1125,6 +1125,39 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+         gPs3DdsReadTiming.allocUs = ps3DdsElapsedUs(ps3AfterLayout, ps3AfterAlloc);
+ #endif
+ 
++#if defined(__PSL1GHT__)
++    // A constrained BSA stream can satisfy the full remaining DDS payload in one
++    // exact request. Preserve the original partial-mipmap fallback by accepting
++    // a short combined read only when the complete base level was returned.
++    const unsigned int requestedPayloadBytes = sizeWithMipmaps;
++    _istream.read((char*)imageData, requestedPayloadBytes);
++    const std::streamsize receivedPayloadBytes = _istream.gcount();
++    if (ps3DdsTiming)
++    {
++        std::printf(
++            "OPENMW_PS3_WP1267_FUSED_DDS_PAYLOAD schema=1 sample=%u request=%u "
++            "base_bytes=%u mip_bytes=%u requested=%u returned=%u base_complete=%u complete=%u\n",
++            gPs3DdsReadTiming.sample, gPs3DdsReadTiming.request, size,
++            requestedPayloadBytes - size, requestedPayloadBytes,
++            static_cast<unsigned>(receivedPayloadBytes),
++            receivedPayloadBytes >= static_cast<std::streamsize>(size) ? 1u : 0u,
++            receivedPayloadBytes == static_cast<std::streamsize>(requestedPayloadBytes) ? 1u : 0u);
++    }
++    if (receivedPayloadBytes < static_cast<std::streamsize>(size))
++    {
++        delete [] imageData;
++        OSG_WARN << "ReadDDSFile warning: couldn't read imageData" << std::endl;
++        return NULL;
++    }
++    if (receivedPayloadBytes < static_cast<std::streamsize>(requestedPayloadBytes))
++    {
++        sizeWithMipmaps = size;
++        mipmap_offsets.resize(0);
++        OSG_WARN << "ReadDDSFile warning: couldn't read mipmapData" << std::endl;
++    }
++#else
+     // Read pixels in two chunks. First main image, next mipmaps.
+     if ( !_istream.read( (char*)imageData, size ) )
+     {
+@@ -1142,6 +1175,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+         // if mipmaps read failed we leave some not used overhead memory allocated past main image
+         // this memory will not be used but it will not cause leak in worst meaning of this word.
+     }
++#endif
+ 
+ #if defined(__PSL1GHT__)
+     const Ps3DdsClock::time_point ps3AfterPayload

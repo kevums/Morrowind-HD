@@ -1,0 +1,37 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -1235,6 +1235,10 @@ void OMW::Engine::go()
+     MWWorld::DateTimeManager& timeManager = *mWorld->getTimeManager();
+     Misc::FrameRateLimiter frameRateLimiter = Misc::makeFrameRateLimiter(mEnvironment.getFrameRateLimit());
+     const std::chrono::steady_clock::duration maxSimulationInterval(std::chrono::milliseconds(200));
++#if defined(__PSL1GHT__)
++    bool wp899AutosavePending
++        = std::filesystem::exists("/app_home/openmw/wp899-autosave-mipmap.enabled");
++#endif
+     while (!mViewer->done() && !mStateManager->hasQuitRequest())
+     {
+         const double dt = std::chrono::duration_cast<std::chrono::duration<double>>(
+@@ -1251,6 +1255,22 @@ void OMW::Engine::go()
+             std::this_thread::sleep_for(std::chrono::milliseconds(5));
+             continue;
+         }
++#if defined(__PSL1GHT__)
++        if (wp899AutosavePending
++            && mStateManager->getState() == MWState::StateManager::State_Running)
++        {
++            // Exercise the real single-player save/loading-screen path once,
++            // after the first completed world frame, only in the staged gate.
++            wp899AutosavePending = false;
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP899_AUTOSAVE schema=1 stage=requested frame=%u\n",
++                frameNumber);
++            mStateManager->quickSave("Autosave");
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP899_AUTOSAVE schema=1 stage=complete frame=%u\n",
++                frameNumber);
++        }
++#endif
+         timeManager.updateIsPaused();
+         if (!timeManager.isPaused())
+         {

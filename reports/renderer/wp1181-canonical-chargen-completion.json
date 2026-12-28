@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1181",
+  "classification": "canonical single-player chargen completes and immediate ordinary controller movement is functional in RPCS3",
+  "passed": true,
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "hardware_test_requested": false,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_parked": true,
+  "authoritative_run": {
+    "evidence": "reports\\runtime\\wp1181-canonical-chargen-completion-rpcs3-0037",
+    "eboot_sha256": "9f3a24c564f2ba1ef8cc4fa8bfa52383b61f14b02b0aac2d7ce818804de74df6",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "max_llvm_compile_threads": 2,
+    "elapsed_seconds": 550.818,
+    "authentic_new_game_clicked": true,
+    "new_game_started": true,
+    "required_content_loaded": true,
+    "native_world_active": true,
+    "chargen_route_ordered": true,
+    "completion_marker_observed": true,
+    "ready_marker_observed": true,
+    "failure_lines": 0,
+    "fatal_lines": 0,
+    "gate_passed": true
+  },
+  "chargen_result": {
+    "cell": "Seyda Neen, Census and Excise Office",
+    "class": "Acrobat",
+    "birthsign": "Elfborn",
+    "post_review_message_confirm_attempts": 2,
+    "post_review_displacement": 61.100098,
+    "post_review_input_functional": true
+  },
+  "route_constraints": {
+    "ordinary_controller_route": true,
+    "direct_class_setter": false,
+    "direct_birthsign_setter": false,
+    "direct_gui_callback": false,
+    "direct_position_write": false,
+    "direct_teleport": false,
+    "console": false,
+    "modal_registration_idempotent": true,
+    "message_confirm_attempt_limit": 8
+  },
+  "remaining_gaps": [
+    "combine post-chargen movement with an independently classified final visible framebuffer",
+    "exercise stable post-chargen UI interaction without native UI rejection",
+    "save, reload, and sustain representative single-player gameplay",
+    "certify physical PS3 New Game, visible world, input stability, and performance",
+    "retain TES3MP as a separate later visible-world and session/network gate"
+  ]
+}

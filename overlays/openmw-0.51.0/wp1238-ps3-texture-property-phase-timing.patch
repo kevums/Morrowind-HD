@@ -1,0 +1,170 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -40,6 +40,13 @@ namespace NifOsg
+         std::uint64_t mPropertyFogUs = 0;
+         std::uint64_t mPropertyBethesdaUs = 0;
+         std::uint64_t mPropertyOtherUs = 0;
++        std::uint64_t mTextureObjectUs = 0;
++        std::uint64_t mTextureBindUs = 0;
++        std::uint64_t mTextureTypeUs = 0;
++        std::uint64_t mTextureTypeBindUs = 0;
++        std::uint64_t mTextureBookkeepingUs = 0;
++        std::uint64_t mTextureClearUs = 0;
++        std::uint64_t mTextureControllersUs = 0;
+         std::uint64_t mEffectUs = 0;
+         std::uint64_t mFinalizeUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+@@ -63,6 +70,9 @@ namespace NifOsg
+         std::uint32_t mPropertyFogCount = 0;
+         std::uint32_t mPropertyBethesdaCount = 0;
+         std::uint32_t mPropertyOtherCount = 0;
++        std::uint32_t mTextureAttachCount = 0;
++        std::uint32_t mTextureTypeCount = 0;
++        std::uint32_t mTexturePropertyCount = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1096,25 +1096,60 @@ namespace NifOsg
+ #endif
+         }
+ 
+-        static osg::ref_ptr<osg::Texture2D> attachTexture(const std::string& name, osg::ref_ptr<osg::Image> image,
+-            bool wrapS, bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
+-            std::vector<unsigned int>& boundTextures)
++        osg::ref_ptr<osg::Texture2D> attachTexture(const std::string& name, osg::ref_ptr<osg::Image> image, bool wrapS,
++            bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
++            std::vector<unsigned int>& boundTextures) const
+         {
++#if defined(__PSL1GHT__)
++            using Ps3TextureClock = std::chrono::steady_clock;
++            const Ps3TextureClock::time_point ps3TextureStart
++                = mPs3Timing != nullptr ? Ps3TextureClock::now() : Ps3TextureClock::time_point{};
++#endif
+             osg::ref_ptr<osg::Texture2D> texture2d = new osg::Texture2D(image);
+             if (image)
+                 texture2d->setTextureSize(image->s(), image->t());
+             texture2d->setWrap(osg::Texture::WRAP_S, wrapS ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
+             texture2d->setWrap(osg::Texture::WRAP_T, wrapT ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
++#if defined(__PSL1GHT__)
++            const Ps3TextureClock::time_point ps3AfterTextureObject
++                = mPs3Timing != nullptr ? Ps3TextureClock::now() : Ps3TextureClock::time_point{};
++            Ps3TextureClock::time_point ps3AfterTextureBind = ps3AfterTextureObject;
++            Ps3TextureClock::time_point ps3AfterTextureType = ps3AfterTextureObject;
++            Ps3TextureClock::time_point ps3AfterTextureTypeBind = ps3AfterTextureObject;
++#endif
+             auto texUnit = static_cast<unsigned int>(boundTextures.size());
+             if (stateset)
+             {
+                 stateset->setTextureAttributeAndModes(texUnit, texture2d, osg::StateAttribute::ON);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterTextureBind = Ps3TextureClock::now();
++#endif
+                 osg::ref_ptr<SceneUtil::TextureType> textureType = new SceneUtil::TextureType(name);
+                 textureType = shareAttribute(textureType);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterTextureType = Ps3TextureClock::now();
++#endif
+                 stateset->setTextureAttributeAndModes(texUnit, textureType, osg::StateAttribute::ON);
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    ps3AfterTextureTypeBind = Ps3TextureClock::now();
++#endif
+             }
+             boundTextures.emplace_back(uvSet);
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++            {
++                const Ps3TextureClock::time_point ps3TextureEnd = Ps3TextureClock::now();
++                const auto elapsedUs = [](Ps3TextureClock::time_point begin, Ps3TextureClock::time_point end) {
++                    return static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                mPs3Timing->mTextureObjectUs += elapsedUs(ps3TextureStart, ps3AfterTextureObject);
++                mPs3Timing->mTextureBindUs += elapsedUs(ps3AfterTextureObject, ps3AfterTextureBind);
++                mPs3Timing->mTextureTypeUs += elapsedUs(ps3AfterTextureBind, ps3AfterTextureType);
++                mPs3Timing->mTextureTypeBindUs += elapsedUs(ps3AfterTextureType, ps3AfterTextureTypeBind);
++                mPs3Timing->mTextureBookkeepingUs += elapsedUs(ps3AfterTextureTypeBind, ps3TextureEnd);
++                ++mPs3Timing->mTextureAttachCount;
++                if (stateset != nullptr)
++                    ++mPs3Timing->mTextureTypeCount;
++            }
++#endif
+             return texture2d;
+         }
+ 
+@@ -2094,8 +2129,19 @@ namespace NifOsg
+             osg::StateSet* stateset, SceneUtil::CompositeStateSetUpdater* composite,
+             std::vector<unsigned int>& boundTextures, int animflags) const
+         {
++#if defined(__PSL1GHT__)
++            using Ps3TexturePropertyClock = std::chrono::steady_clock;
++            const Ps3TexturePropertyClock::time_point ps3TextureClearStart
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mTexturePropertyCount;
++#endif
+             // overriding a parent NiTexturingProperty, so remove what was previously bound
+             clearBoundTextures(stateset, boundTextures);
++#if defined(__PSL1GHT__)
++            const Ps3TexturePropertyClock::time_point ps3TextureClearEnd
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++#endif
+ 
+             // If this loop is changed such that the base texture isn't guaranteed to end up in texture unit 0, the
+             // shadow casting shader will need to be updated accordingly.
+@@ -2169,7 +2215,22 @@ namespace NifOsg
+                     }
+                 }
+             }
++#if defined(__PSL1GHT__)
++            const Ps3TexturePropertyClock::time_point ps3TextureControllersStart
++                = mPs3Timing != nullptr ? Ps3TexturePropertyClock::now() : Ps3TexturePropertyClock::time_point{};
++#endif
+             handleTextureControllers(texprop, composite, stateset, animflags);
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++            {
++                const Ps3TexturePropertyClock::time_point ps3TextureControllersEnd
++                    = Ps3TexturePropertyClock::now();
++                const auto elapsedUs = [](Ps3TexturePropertyClock::time_point begin,
++                                           Ps3TexturePropertyClock::time_point end) {
++                    return static_cast<std::uint64_t>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                mPs3Timing->mTextureClearUs += elapsedUs(ps3TextureClearStart, ps3TextureClearEnd);
++                mPs3Timing->mTextureControllersUs += elapsedUs(ps3TextureControllersStart, ps3TextureControllersEnd);
++            }
++#endif
+         }
+ 
+         static Bgsm::MaterialFilePtr getShaderMaterial(
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -920,6 +920,24 @@ namespace Resource
+                     static_cast<unsigned long long>(ps3OsgTiming.mImagePostProcessUs),
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageCacheInsertUs),
+                     static_cast<unsigned long long>(ps3ImageResidualUs));
++                std::printf(
++                    "OPENMW_PS3_WP1238_TEXTURE_PROPERTY_PHASE schema=1 sample=%u "
++                    "setup_us=%llu/%llu/%llu/%llu/%llu/%llu/%llu "
++                    "counts=%u/%u/%u\n",
++                    ps3DistantSample,
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureObjectUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureBindUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureTypeUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureTypeBindUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureBookkeepingUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureClearUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mTextureControllersUs),
++                    ps3OsgTiming.mTextureAttachCount, ps3OsgTiming.mTextureTypeCount,
++                    ps3OsgTiming.mTexturePropertyCount);
+             }
+             return loaded;
+ #else

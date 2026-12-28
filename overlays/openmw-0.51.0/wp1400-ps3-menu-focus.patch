@@ -1,0 +1,18 @@
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -241,10 +241,14 @@
+             if (visible.empty())
+                 return;
+ 
++            // Modal closure, pause restoration and keyboard input can change
++            // MyGUI focus after updateMenu seeds the PS3 navigation name.
++            // Follow the same focused widget that Cross/Space activates.
++            const MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+             std::size_t next = direction > 0 ? 0 : visible.size() - 1;
+             for (std::size_t i = 0; i < visible.size(); ++i)
+             {
+-                if (visible[i].first == mPs3ControllerFocus)
++                if (visible[i].second == focus)
+                 {
+                     next = direction > 0 ? (i + 1) % visible.size()
+                                          : (i + visible.size() - 1) % visible.size();

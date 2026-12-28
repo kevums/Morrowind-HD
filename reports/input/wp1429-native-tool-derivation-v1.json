@@ -1,0 +1,41 @@
+{
+  "work_package": "WP-1429",
+  "derivations": [
+    {
+      "source": "tools/compile_bullet_sweep_trace_wp1427.py",
+      "source_sha256": "66b5139a83afe960becd81a1874f4fed3287906890bf1edc1b7691d800306c9d",
+      "target": "tools/compile_epa_heap_trace_wp1429.py",
+      "target_sha256": "1dff01b143647e2a78917b0c8568221304ce0cb8a32245fa3fb84720df1f3090"
+    },
+    {
+      "source": "tools/audit_bullet_sweep_trace_wp1427.py",
+      "source_sha256": "c5e116c85f768f5b73a36248ae6653d7ce4a982194d00bfcf794f40a7eff09be",
+      "target": "tools/audit_epa_heap_trace_wp1429.py",
+      "target_sha256": "3fe3e14568c91c3696f709f6634d8de94c685d8cc520e5021d5173bf8eec6c87"
+    },
+    {
+      "source": "tools/build_bullet_sweep_trace_wp1427.py",
+      "source_sha256": "bbead384b3a4f665c7c74da5a2d01bbaa20c8f10baf34e677949b795b2322e33",
+      "target": "tools/build_epa_heap_trace_wp1429.py",
+      "target_sha256": "f6836e975a922e7b000b0a83642346d66997e18724131a2e4256f65b66b0aa8c"
+    },
+    {
+      "source": "tools/prepare_bullet_sweep_native_wp1427.py",
+      "source_sha256": "e2553301634e26961180a073d3f49a8d10c437fb9ef0c75f476951d0ad894893",
+      "target": "tools/prepare_epa_heap_native_wp1429.py",
+      "target_sha256": "bc951e940adf9cfe44a9b9f93314b9e406cd7c8102d21a0cf569aa055b0dea21"
+    },
+    {
+      "source": "scripts/link-bullet-sweep-wp1427.sh",
+      "source_sha256": "7a34ec4446fce91d64f145e60b16663383841256ab9a1662d7366bb4c75d9f95",
+      "target": "scripts/link-epa-heap-wp1429.sh",
+      "target_sha256": "d9f5f9873839e14f63e9c2fca0e21d24339c6a7f2bfb6a454a671e2a4d0e2061"
+    },
+    {
+      "source": "scripts/finish-bullet-sweep-native-wp1427.sh",
+      "source_sha256": "2f680d89174303972a20a0928c1464d49fba8e3d8e181d8b49595c145925e480",
+      "target": "scripts/finish-epa-heap-native-wp1429.sh",
+      "target_sha256": "1185626de619f82a277cc60435e1f6a1712ac7d5a7527d6dfc4631444e71528a"
+    }
+  ]
+}

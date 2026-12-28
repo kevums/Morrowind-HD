@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-955",
+  "status": "single_player_physical_package_ready",
+  "date": "2026-08-23",
+  "source_checkpoint": "68c2a16",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-954",
+    "report": "reports/dependencies/wp954-direct-default-settings.json",
+    "rpcs3_evidence": "reports/runtime/wp954-owned-goty-direct-default-settings-rpcs3-0001",
+    "exact_eboot_sha256": "a7fde53baa96a1df9520578d95184270039ce3264930b7618b1af8eaf0a890f2",
+    "exact_config_sha256": "bdcbaaf5a5e3e5726c1ad564cd4e22204b73d20be2836d6a2c324bcc0f811d5f",
+    "expected_scene": "Unknown Shipwreck, Cabin",
+    "rpcs3_is_not_physical_proof": true
+  },
+  "package": {
+    "instructions": "docs/wp955-hardware-single-player-direct-default-settings-check.md",
+    "title": "OpenMW PS3 WP955 SP DIRECT DEFAULTS",
+    "version": "01.84",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "bytes": 26612496,
+    "sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd",
+    "raw_package_sha256": "b21a0a28460bca951aef2a7b3c79f12decfd8a4a4c0c47b527d6374c5ea10b58",
+    "payload_manifest_sha256": "aa46205fe4892954fa0e69af57f025a1398ae338ef99c18c33feabefc1cd7941",
+    "param_sfo_sha256": "ef3bbf8d5972310c39721bd4b87e5bf213664ba160b46721cd7192f66c6502c7",
+    "package_verification_sha256": "ce85a3f582740a7db00761bc206ae2b768af323ffa9912b6953d067d2629436a",
+    "package_contents_sha256": "cea8ecfbc806a55489056bf7d87ea5801a23e35244fc0592d5c349e899e895ff",
+    "files": 374,
+    "directories": 63,
+    "items": 437,
+    "raw_inventory_verified": true,
+    "variant_sentinel": "USRDIR/openmw/wp954-direct-defaults.enabled",
+    "requires_installed_wp620_owner_content": true,
+    "bethesda_game_data_included": false,
+    "all_four_owner_icons_included": true,
+    "only_single_player_requested": true
+  },
+  "durable_evidence": {
+    "defaults_settings_trace": "/dev_hdd0/tmp/openmw_ps3_wp954_defaults_settings_trace.txt",
+    "parse_options_trace": "/dev_hdd0/tmp/openmw_ps3_wp954_parse_options_trace.txt",
+    "exception_trace": "/dev_hdd0/tmp/openmw_ps3_wp954_exception.txt",
+    "runtime_log": "/dev_hdd0/tmp/openmw-wp954.log"
+  },
+  "verification": {
+    "focused_product_audit_tests_passed": 4,
+    "focused_physical_package_tests_passed": 7,
+    "broad_renderer_python_tests_passed": 854,
+    "json_validation_passed": true,
+    "package_script_syntax_passed": true,
+    "strict_sha256_manifest_passed": true,
+    "raw_inventory_verified": true
+  },
+  "tes3mp_server_check": {
+    "checked_after_host_restart": true,
+    "windows_server_process_found": false,
+    "wsl_server_process_found": false,
+    "listen_port_25560_or_25565_found": false,
+    "action_taken": "none"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

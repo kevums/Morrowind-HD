@@ -1,0 +1,62 @@
+{
+  "work_package": "WP-1429",
+  "derivations": [
+    {
+      "source": "scripts/run-main-stack-rpcs3-wp1428.ps1",
+      "source_sha256": "fb5685af4446fa85d53e249259acf89d2f052eca58f36791abf280222124cffc",
+      "target": "scripts/run-epa-heap-rpcs3-wp1429.ps1",
+      "target_sha256": "a643a0771dc863dd871a71eaa4cc2691222688e46d221faaf071ff1b393d11e2"
+    },
+    {
+      "source": "scripts/wp1428-new-game-pad.py",
+      "source_sha256": "2077fd82107864cb4ec467d754cdf49dd19d4da87fe6af61851c32946e59d882",
+      "target": "scripts/wp1429-new-game-pad.py",
+      "target_sha256": "352bc1d2f2734b5c6b507380a0a524aac52582a1a318e286332a01d9a0c100fd"
+    },
+    {
+      "source": "tests/fixtures/wp1428-new-game-loader-sequence.json",
+      "source_sha256": "67fba1aaeb5071b1395f1248d18f7488a114e6b7ebedf189c12c698fc28a52c3",
+      "target": "tests/fixtures/wp1429-new-game-loader-sequence.json",
+      "target_sha256": "67fba1aaeb5071b1395f1248d18f7488a114e6b7ebedf189c12c698fc28a52c3"
+    },
+    {
+      "source": "tools/prepare_main_stack_selection_wp1428.py",
+      "source_sha256": "4b660db682d1b5425067efcf2b4363b35cd9401b950c8a316b408802ed31aba2",
+      "target": "tools/prepare_epa_heap_selection_wp1429.py",
+      "target_sha256": "e54fb4c8c22925b85553dbbcec31ca7ba0f5c33718cde3d079f80bf0f02a2812"
+    },
+    {
+      "source": "scripts/close-main-stack-wp1428.ps1",
+      "source_sha256": "26c66ec582767c1cab95ad42791043265aa0f79183386edf77b85a44e5c5dd15",
+      "target": "scripts/close-epa-heap-wp1429.ps1",
+      "target_sha256": "842f661d8246c575f211b2540576c746e248ad983a0b04b4ab1bc820b0da9d04"
+    },
+    {
+      "source": "scripts/invoke-main-stack-wp1428.ps1",
+      "source_sha256": "a4d8e5e3692dc987bde9fe38fb532e7d2fee8d534ae8e2f5d0b22c242e91d10f",
+      "target": "scripts/invoke-epa-heap-wp1429.ps1",
+      "target_sha256": "c48463b3af87fdb14b925bd942ff2640a8886befb989f7a2368e4535cdcedb6a"
+    },
+    {
+      "source": "scripts/invoke-main-stack-wp1428.ps1",
+      "source_sha256": "a4d8e5e3692dc987bde9fe38fb532e7d2fee8d534ae8e2f5d0b22c242e91d10f",
+      "target": "scripts/invoke-epa-heap-64k-wp1429.ps1",
+      "target_sha256": "4f786efb9da3ea32d55e65b030037dca9ce5d46f5e2ddc01e79e69981c1a5a3f"
+    },
+    {
+      "source": "tools/review_main_stack_runtime_v2_wp1428.py",
+      "source_sha256": "7ede01fc657a1b567704d2b0770290df3cb2567d9d8678d7fe8085c5f1803a01",
+      "target": "tools/review_epa_heap_runtime_wp1429.py",
+      "target_sha256": "e7619ac6262feff6da97f674d63fe296cb05a0e7effcdea8feed3c6e7397209e"
+    },
+    {
+      "source": "tools/review_main_stack_runtime_v2_wp1428.py",
+      "source_sha256": "7ede01fc657a1b567704d2b0770290df3cb2567d9d8678d7fe8085c5f1803a01",
+      "target": "tools/review_epa_heap_64k_wp1429.py",
+      "target_sha256": "4b96c119dc718c60e4ecd078f4627b643fdef9b8ccfb78674861335d6c1e2998"
+    }
+  ],
+  "deliverable_process_header_absent": true,
+  "private_stress_stack_bytes": 65536,
+  "guest_reads_while_running": false
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-415",
+  "tested_on": "2026-08-14",
+  "status": "host_ppu_and_rpcs3_double_precision_collision_runtime_validated_engine_integration_and_performance_gate_open",
+  "bullet": {
+    "version": "3.17",
+    "archive_url": "https://github.com/bulletphysics/bullet3/archive/refs/tags/3.17.tar.gz",
+    "archive_bytes": 131995187,
+    "archive_sha256": "baa642c906576d4d98d041d0acb80d85dd6eff6e3c16a009b1abf1ccd2bc0a61",
+    "archive_sha512": "a5105bf5f1dd365a64a350755c7d2c97942f74897a18dcdb3651e6732fd55cc1030a096f5808cf50575281f05e3ac09aa50a48d271a47b94cd61f5167a72b7cc",
+    "openmw_fallback_identity_matched": true,
+    "source_modified": false,
+    "license": "Zlib",
+    "license_bytes": 1022,
+    "license_sha256": "885cd516a8420acb7c3e0b1a7119913b686495001ae564e3229740460e8cff59"
+  },
+  "target_build": {
+    "target": "powerpc64-ps3-elf",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "static": true,
+    "big_endian": true,
+    "optimization": "-O2",
+    "cxx_standard": "gnu++20",
+    "function_and_data_sections": true,
+    "link_gc_sections": true,
+    "double_precision": true,
+    "threadsafe": true,
+    "libraries": ["BulletCollision", "LinearMath"],
+    "disabled": [
+      "OpenMP",
+      "TBB",
+      "Bullet3",
+      "pybullet",
+      "demos",
+      "examples",
+      "extras",
+      "unit tests",
+      "enet",
+      "clsocket",
+      "EGL",
+      "graphical benchmark",
+      "install"
+    ],
+    "pthread_runtime": "WP-395 pinned pthread-embedded runtime",
+    "gthread_runtime": "WP-395 bounded libstdc++ supplement"
+  },
+  "compatibility": {
+    "memory_header": {
+      "path": "platform/ps3/compat/include/memory.h",
+      "bytes": 157,
+      "sha256": "1063f67415e59b763d8104df469f5bc3a2b65acf6c9d6a683edaf716a043f97f"
+    },
+    "openmw_discovery_overlay": {
+      "path": "overlays/openmw-0.51.0/wp415-cell-bullet-discovery.patch",
+      "bytes": 3610,
+      "sha256": "d273625e07dc96a1a1a57a18533f2deff8ee3638aabef317cfeb7ee7fc953d9f",
+      "zero_fuzz_required": true,
+      "restricted_to_native_rsx_dependency_audit": true,
+      "desktop_discovery_unchanged": true
+    }
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/BulletContract.cpp",
+      "bytes": 16598,
+      "sha256": "fe33e1fcf47d2b6939e7451cff69940acd769fae8abd31dd5333f7dba726ffc3"
+    },
+    "header": {
+      "path": "platform/ps3/deps/BulletContract.hpp",
+      "bytes": 894,
+      "sha256": "fd9270fd3d49e2c5280d228a65d24bd7c4af032feebd2276231518e867dc9d3c"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "version": 317,
+    "bt_scalar_bytes": 8,
+    "threadsafe_compile_mode": true,
+    "shapes_and_aabb_passed": true,
+    "box_ray_fraction_q6": 300000,
+    "capsule_ray_fraction_q6": 300000,
+    "triangle_mesh_floor_ray_fraction_q6": 500000,
+    "sphere_box_contact_distance_q6": -500000,
+    "swept_sphere_box_fraction_q6": 312500,
+    "workers_created": 4,
+    "workers_joined": 4,
+    "iterations_per_worker": 64,
+    "concurrent_query_iterations": 256,
+    "api_errors": 0,
+    "semantic_hash_host": "e0243f1ad22b6c7e",
+    "semantic_hash_ppu": "e0243f1ad22b6c7e",
+    "shared_world_safety_claimed": false
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_bullet_collision": {"bytes": 2448518, "sha256": "a0d608793e8791acff81214e7a8294807f89d4ef37891f39f619e70f38f56ae4"},
+    "host_linear_math": {"bytes": 300928, "sha256": "76be934da92a793ad601af067e57d4d265c5c24576e9ea9087119050dc097bc6"},
+    "host_contract": {"bytes": 682264, "sha256": "c066645dca73da80071ed189e522ae6ff427c447c5912539ddb99e3c504b5061"},
+    "ppu_bullet_collision": {"bytes": 2685272, "sha256": "4d2db3e25fb5c3e127287327e07329c548b01c48bd59924b5614b696b77bcabb"},
+    "ppu_linear_math": {"bytes": 324582, "sha256": "91032fe7f1dec4296e39e14ee652c02e6c526764b8372eddae1d2f0f8d740199"},
+    "ppu_contract_elf": {
+      "bytes": 2999528,
+      "sha256": "51f4afb31d7bcedd39c8cb3d525e9f8b8554ff64698120c736a7ef1d0a5830f8",
+      "text_bytes": 702731,
+      "data_bytes": 22732,
+      "bss_bytes": 268008,
+      "total_size_bytes": 993471
+    },
+    "packaged_linked_elf": {"bytes": 792880, "sha256": "f3d810b6939b6ce6d6a57a764856874bfb06b3de17af304bbc2b989a5e43ec4a"},
+    "eboot": {"bytes": 345120, "sha256": "af2ea5a7187a680181f8ac9ae4ff5bc2ef6542e6566dae3411a222acae6a147e"}
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "timeout_seconds": 120,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory_ignored": "reports/runtime/wp415-rpcs3-20260814-183759",
+    "tty": {"bytes": 367, "sha256": "f11ba6b3bb09f9ddb4ae5a0a653c6b493acf9573ad5da36074cf36cbffba3c99"},
+    "log": {"bytes": 316645, "sha256": "3bc96b8cf8df150a68080c5a766f7e5844f5e686631089e6e33e3ba8162976fa"},
+    "result": {"bytes": 344, "sha256": "1945b912bcf5333b0f2536fbeac4e6b1fa362e1d943ae417f982708460e73a19"},
+    "guest_result": {"bytes": 334, "sha256": "bd6b9e7f62ee1b4686142642d15243582df9382f133b9aaee97d192f739333f3"},
+    "post_success_or_unrelated_runtime_noise": [
+      "_sys_process_get_paramsfo CELL_ENOENT at startup",
+      "standard-descriptor CELL_EBADF",
+      "shared-memory cleanup CELL_EINVAL and CELL_ESRCH after success"
+    ]
+  },
+  "openmw_configure_audit": {
+    "native_rsx_overlay": true,
+    "icu_found": true,
+    "ffmpeg_components_found": ["AVCODEC", "AVFORMAT", "AVUTIL", "SWSCALE", "SWRESAMPLE"],
+    "bullet_version": "3.17-float64",
+    "bullet_collision_found": true,
+    "linear_math_found": true,
+    "bullet_precision_try_compile_passed": true,
+    "next_blocker": "OpenSceneGraph 3.6.5 core, OpenThreads, and required animation, database, GUI-event, effects, particle, text, utility, shadow, simulation, and viewer components"
+  },
+  "regression": {
+    "host_release_ctest": "14/14 passed",
+    "host_asan_ubsan_ctest": "14/14 passed",
+    "ppu_cxx20_probe_built": true,
+    "ppu_move_probe_built": true,
+    "ppu_pregame_probe_built": true
+  },
+  "decision": {
+    "collision_runtime_correctness_passed": true,
+    "openmw_bullet_discovery_passed": true,
+    "engine_physics_integration_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "WP-420 port the minimal OpenSceneGraph and OpenThreads front end, then continue the real OpenMW configure"
+  },
+  "reproduction": [
+    "scripts/test-bullet-wp415.sh",
+    "scripts/package-bullet-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind bullet"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "full OpenMW physics integration",
+    "exhaustive NIF collision content",
+    "actor movement correctness",
+    "terrain streaming correctness",
+    "unlocked shared-world safety",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

@@ -1,0 +1,117 @@
+--- a/platform/ps3/rsx/RsxRenderDevice.cpp
++++ b/platform/ps3/rsx/RsxRenderDevice.cpp
+@@ -1,6 +1,8 @@
+ #include "RsxRenderDevice.hpp"
+ #include "../renderer/RenderWorkTiming.hpp"
+ #include "RsxReadbackTransfer.h"
++#include "../renderer/SavePreview.hpp"
++#include "../renderer/SavePreviewMemory.hpp"
+ 
+ #include "../renderer/NativeUiBackendBinding.hpp"
+ #include "../renderer/NativeWorldBackendBinding.hpp"
+@@ -1219,6 +1221,9 @@
+         Renderer::installNativeUiBackend(&mNativeWorld);
+         Renderer::installNativeWorldBackend(&mNativeWorld, this);
+         Renderer::installNativeFrameLifecycle(this);
++        Renderer::nativeSavePreviewBinding() = { this,
++            [](void* owner, std::span<unsigned char> rgb, std::uint32_t width, std::uint32_t height)
++            { return static_cast<RsxRenderDevice*>(owner)->captureSavePreview(rgb, width, height); } };
+         recordInitialization("initialize", "complete", true);
+         return true;
+     }
+@@ -4108,7 +4113,56 @@
+             && rsxAddressToOffset(mShadowVertices, &mShadowVertexOffset) == 0;
+     }
+ 
+-    bool RsxRenderDevice::initializeReadback()
++    bool RsxRenderDevice::captureSavePreview(std::span<unsigned char> rgb,
++        std::uint32_t width, std::uint32_t height)
++    {
++        if (!Renderer::validSavePreview(rgb, width, height) || !mInitialized
++            || !mGameFrameActive || mGameShadowCascadeActive || mContext == nullptr)
++            return false;
++        const bool hadReadback = mReadbackBuffer != nullptr;
++        // The caller already owns the bounded RGB destination. Preserve the
++        // existing reserve plus one mapped tile and space for JPEG encoding.
++        if (!Renderer::canAllocateSavePreview("capture",
++                (hadReadback ? 0U : IoMappingAlignment) + 2U * 1024U * 1024U))
++            return false;
++        if (!initializeReadback(true))
++        {
++            if (!hadReadback)
++                releaseReadback();
++            return false;
++        }
++        const auto sourceOffset = mStereoActive ? mEyeTargets[0].colorOffset
++                                               : mFrameBuffers[mRenderIndex].offset;
++        const auto sourcePitch = mStereoActive ? mEyeTargets[0].colorPitch : mColorPitch;
++        const auto sourceWidth = mStereoActive ? mEyeTargets[0].width : mWidth;
++        const auto sourceHeight = mStereoActive ? mEyeTargets[0].height : mHeight;
++        const auto rowsPerTile = mReadbackPitch == 0 ? 0U
++            : static_cast<std::uint32_t>(mReadbackBytes / mReadbackPitch);
++        bool complete = sourceWidth != 0 && sourceHeight != 0 && rowsPerTile != 0
++            && mReadbackPitch / sizeof(std::uint32_t) >= sourceWidth
++            && sourcePitch / sizeof(std::uint32_t) >= sourceWidth;
++        for (std::uint32_t y = 0; complete && y < sourceHeight;)
++        {
++            const auto rows = std::min(rowsPerTile, sourceHeight - y);
++            transferSurfaceToReadback(sourceOffset, sourcePitch, sourceWidth, rows, y);
++            // Do not read, reuse or unmap a tile before the GPU fence completes.
++            waitForIdle();
++            flushReadbackCache();
++            complete = Renderer::copySavePreviewBand(
++                { mReadbackBuffer, mReadbackBytes / sizeof(std::uint32_t) },
++                mReadbackPitch / sizeof(std::uint32_t), sourceWidth, sourceHeight,
++                y, rows, rgb, width, height);
++            y += rows;
++        }
++        if (!hadReadback)
++            complete = releaseReadback() && complete;
++        std::printf("OPENMW_PS3_SAVE_PREVIEW_CAPTURE schema=1 source=%ux%u output=%ux%u "
++            "left_eye=%u completed=%u existing_readback=%u\n", sourceWidth, sourceHeight,
++            width, height, mStereoActive ? 1U : 0U, complete ? 1U : 0U, hadReadback ? 1U : 0U);
++        return complete;
++    }
++
++    bool RsxRenderDevice::initializeReadback(bool bounded)
+     {
+         if (mReadbackBuffer != nullptr)
+             return mReadbackMapped;
+@@ -4116,7 +4170,7 @@
+         // A deliberately different destination pitch prevents librsx from
+         // collapsing the 2D copy into one multi-megabyte transfer row.
+         mReadbackPitch = mColorPitch + 128;
+-        if (mNativeWorldReadbackRequested)
++        if (bounded || mNativeWorldReadbackRequested)
+         {
+             // The owner-world certification streams framebuffer bands through one LV2 page. A full-frame
+             // reservation starves GOTY startup; standalone renderer probes retain their original full buffer.
+@@ -8009,6 +8063,8 @@
+ 
+     void RsxRenderDevice::shutdown()
+     {
++        if (Renderer::nativeSavePreviewBinding().owner == this)
++            Renderer::nativeSavePreviewBinding() = {};
+         if (mActivePreview)
+             static_cast<void>(endPreview(mActivePreview->frameOwner, false));
+         if (mLocalMapActive)
+--- a/platform/ps3/rsx/RsxRenderDevice.hpp
++++ b/platform/ps3/rsx/RsxRenderDevice.hpp
+@@ -4,6 +4,7 @@
+ #include <array>
+ #include <cstddef>
+ #include <cstdint>
++#include <span>
+ 
+ #include <rsx/rsx.h>
+ 
+@@ -804,7 +805,8 @@
+         bool initializeRenderTargets();
+         bool initializeCompositionGeometry();
+         bool initializeUploadArena();
+-        bool initializeReadback();
++        bool captureSavePreview(std::span<unsigned char> rgb, std::uint32_t width, std::uint32_t height);
++        bool initializeReadback(bool bounded = false);
+         bool releaseReadback();
+         bool allocateRenderTarget(RenderTarget& target, std::uint32_t width, std::uint32_t height);
+         void freeRenderTarget(RenderTarget& target);

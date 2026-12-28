@@ -1,0 +1,18 @@
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+index 61dde0b..01f159d 100644
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -398,6 +398,13 @@ namespace MWRender
+ 
+     void RenderingManager::preloadCommonAssets()
+     {
++#ifdef __PSL1GHT__
++        // Preloading is a latency optimization. Retaining the complete sky,
++        // water, and base-animation set exhausts PS3 main memory before the
++        // first game frame, so load these assets on demand instead.
++        return;
++#endif
++
+         osg::ref_ptr<PreloadCommonAssetsWorkItem> workItem(new PreloadCommonAssetsWorkItem(mResourceSystem));
+         mSky->listAssetsToPreload(workItem->mModels, workItem->mTextures);
+         mWater->listAssetsToPreload(workItem->mTextures);

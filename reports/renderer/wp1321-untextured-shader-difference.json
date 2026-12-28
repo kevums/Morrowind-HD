@@ -1,0 +1,62 @@
+{
+  "work_package": "WP-1321",
+  "capture": "reports/renderer/wp1321-untextured-shader-source.json",
+  "capture_sha256": "2afb111897a2c50f2f296801ad5cf3d2854d4fd28f8e5ae1d1d4ccceea8c5226",
+  "known_worldlit_capture": "reports/renderer/wp1318-particle-shader-source-comparison.json",
+  "known_worldlit_capture_sha256": "d9655bba91c7940067197777762f93a9f0f72ccc5ca068a9baeb3e68d5139893",
+  "known_worldlit_sha256": "99b24394b9a2c70a688fe202f4397baaf37743c25c493a53acc7d4c0941d52f2",
+  "captured_untextured_sha256": "bb3a6146118341ad331946d657b8ade3224881c42371f3af3c4ad63311e37c29",
+  "all_four_attached_stages_checked": true,
+  "effective_defines_empty": true,
+  "only_four_diffuse_map_conditionals_differ": true,
+  "stages": [
+    {
+      "index": 0,
+      "stage": "GL_VERTEX_SHADER",
+      "byte_count": 12556,
+      "differences": [
+        {
+          "line": 23,
+          "before": "#if 1",
+          "after": "#if 0"
+        },
+        {
+          "line": 540,
+          "before": "#if 1",
+          "after": "#if 0"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "stage": "GL_FRAGMENT_SHADER",
+      "byte_count": 22691,
+      "differences": [
+        {
+          "line": 14,
+          "before": "#if 1",
+          "after": "#if 0"
+        },
+        {
+          "line": 906,
+          "before": "#if 1",
+          "after": "#if 0"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stage": "GL_VERTEX_SHADER",
+      "byte_count": 369,
+      "differences": []
+    },
+    {
+      "index": 3,
+      "stage": "GL_FRAGMENT_SHADER",
+      "byte_count": 1115,
+      "differences": []
+    }
+  ],
+  "shader_mapping_implemented": false,
+  "native_missing_uv_support_implemented": false
+}

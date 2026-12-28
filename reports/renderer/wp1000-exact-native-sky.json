@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1000",
+  "date": "2026-08-25",
+  "title": "Exact native atmosphere and cloud sky",
+  "status": "accepted_rpcs3_exact_live_sky_submissions",
+  "source_checkpoint": "e0cc8a2+WP1000",
+  "verification": "reports/runtime/wp1000-sky-native-rpcs3-0002/sky-native-verification.json",
+  "verification_sha256": "889e01b154d9ca1da78d67f2d8c969caca1bba90a8e7112475f13e22df7edfcf",
+  "decision": "docs/adr/0179-implement-exact-native-atmosphere-and-cloud-sky.md",
+  "objective": "Map and lower the exact captured atmosphere/cloud active paths, then prove their production RSX backend submissions without widening the fail-closed boundary.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to exterior grid (16,4)",
+    "program_sha256": "3d675dd734cb156d2489dc298242ae03b8a4bcd79fc1f835850152bcef28c47a",
+    "program_id": 8,
+    "supported_sky_passes": [0, 2],
+    "other_sky_passes_fail_closed": true,
+    "release_diagnostic_sentinels_default": false,
+    "rendering_behavior_changed": true,
+    "owner_content_changed": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "finite_shader_mapping": true,
+    "dedicated_native_sky_backend": true,
+    "stereo_eye_routing_shared": true,
+    "atmosphere_constant_uv_scope": "only sky pass 0 with a valid 1x1 texture",
+    "non_sky_missing_uv_fail_closed": true,
+    "unsupported_sky_pass_fail_closed": true,
+    "missing_or_nonfinite_cloud_opacity_fail_closed": true,
+    "native_submission_trace_boundary": "after backend submit returns success"
+  },
+  "validation": {
+    "offline_shader_compile": "passed",
+    "full_cell_openmw_build": "passed",
+    "compiled_host_tests": "33/33 passed",
+    "focused_python_tests": "15/15 passed",
+    "formal_runtime_verifier": "11/11 passed"
+  },
+  "shader_pack": {
+    "manifest": "reports/shaders/wp120-shader-pack.json",
+    "manifest_bytes": 95515,
+    "manifest_sha256": "25ba49555c2acd0ba80c6557213d887ad48e7f9b454df295f593fbfa958efcad",
+    "programs": 9,
+    "artifacts": 16,
+    "embedded_bytes": 27744,
+    "runtime_fnv1a64": "0x8e393eaa7869ecb7",
+    "unknown_permutation_rejected": true,
+    "fragment": {
+      "source": "platform/ps3/shader_pack/sources/sky.fcg",
+      "source_sha256": "93ec3d9c88d360d33f6d266e656c9f9680577880961e2ad4b7905dc111fc2746",
+      "container_bytes": 384,
+      "container_sha256": "085224f09a7da4bfa9df8d11812cf41b6761e40006809a654b5c5b96b3882170",
+      "dump_sha256": "60abc3f2b54e1c384f263a751f43e4228d2818ebe53a888d1fecff8e8aab0c8b"
+    },
+    "vertex": {
+      "source": "platform/ps3/shader_pack/sources/sky.vcg",
+      "source_sha256": "eb5006257941f32a3f394bb7f0c3adbb803ccb5374f05dd3d04656e89f228de2",
+      "container_bytes": 704,
+      "container_sha256": "e04153f20359baf8f1a7ca3fd8e45bb80d27bc5c7916f786011605e1063ab089",
+      "dump_sha256": "aed9ca8d4e82cf501b9a2b3168b228f9ed3ec0bae4b2a1d7be5ad3eb959d2c76"
+    },
+    "compact_probe": {
+      "evidence": "reports/runtime/wp1000-shader-pack-probe-rpcs3-0003",
+      "shader_pack_passed": true,
+      "frontend_comparison_passed": true,
+      "native_world_initialization_passed": true,
+      "legacy_gl_probe": "timed_out_after_begin_without_guest_failure",
+      "tty_sha256": "547d7e535ddc8cbc9dd3867567105645fc9e8e2b6890198547bd1f5e80fd7396"
+    }
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1000-sky-nativepack-v2",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "f439ee40066b65fe72f1b499632aec7bcd41c1682062992e6f63c6d1d3d4807e",
+    "eboot_bytes": 18723456,
+    "eboot_sha256": "c0a1405142fd907ee049524b8a7cd1dd6909d4f25ce05efa7a5df5b0b2ae7fe1",
+    "import_count_total": 640,
+    "all_import_counts_nonzero": true,
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp1000-owned-goty-sky-native-rpcs3-v2",
+    "stage_files": 382,
+    "payload_manifest_sha256": "d044760f29046a2e8ad9f694200b8b449eefdc76b2fa9d4407496670a3976584",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp1000-sky-native-rpcs3-0002",
+    "elapsed_seconds": 231.352,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 11,
+    "readback_world_region_nonblack_pixels": 682182,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "tty_sha256": "1af126c15a175bd8225a087c2730267752d3c8d6d36bc2ed55f548554976b855",
+    "frame_sha256": "03e429c11dfb5a07fa7b45d0cee0555d419e7ea49043be73cc39bc7f09c052b9",
+    "leaf_trace_sha256": "d3016c026f2d046de80032349a9bd796bb5ab0d0c0b173542c35b0951ad8375e",
+    "native_trace_sha256": "43f1ce00d40df1f5c68e6144b72120a63056a2dcc8a1047ce88732700339ef03",
+    "formal_verifier_passed": true,
+    "formal_checks": "11/11",
+    "physical_ps3_evidence": false
+  },
+  "live_submissions": [
+    {
+      "kind": "atmosphere",
+      "pass": 0,
+      "opacity": 1.0,
+      "vertices": 32,
+      "indices": 138,
+      "texcoords_present": false,
+      "lowered_constant_uv": true,
+      "texture": [1, 1],
+      "texture_bytes": 4,
+      "depth": "LEQUAL,tested,writes_disabled",
+      "blend": "SRC_ALPHA,ONE_MINUS_SRC_ALPHA",
+      "backend_returned_success": true
+    },
+    {
+      "kind": "clouds",
+      "pass": 2,
+      "opacity": 1.0,
+      "vertices": 65,
+      "indices": 336,
+      "texcoords_present": true,
+      "lowered_constant_uv": false,
+      "texture": [512, 512],
+      "texture_bytes": 1048576,
+      "depth": "LEQUAL,tested,writes_disabled",
+      "blend": "SRC_ALPHA,ONE_MINUS_SRC_ALPHA",
+      "backend_returned_success": true
+    }
+  ],
+  "claims": {
+    "exact_live_program_mapping_and_contract_lowering": true,
+    "production_rsx_backend_submission_returned_success": true,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1001",
+    "objective": "Run a paired same-build sky-enabled versus sky-suppressed exterior readback and classify the sky-region pixel contribution.",
+    "behavior_change": false,
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1000_hardware_package_created": false,
+    "wp1000_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

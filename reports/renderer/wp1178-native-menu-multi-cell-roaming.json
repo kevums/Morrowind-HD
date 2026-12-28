@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1178-NATIVE-MENU-MULTI-CELL-ROAMING",
+  "classification": "the exact WP1175 single-player image can leave and re-enter the shipwreck exterior cell through OpenMW controller-axis movement while retaining populated native framebuffers in RPCS3",
+  "source_checkpoint": "86a12e7",
+  "implementation": {
+    "cell_image_changed": false,
+    "eboot_sha256": "31f3c1af4c4a0e175aa819afd62088f8c803229758961758455d87da7e36fc22",
+    "stage_only_change": "enable the existing WP965 multi-cell roaming sentinel on top of WP1177",
+    "authentic_title_menu_load": true,
+    "controller_title_input": "host ViGEm Xbox pad",
+    "hatch_activation_input": "existing diagnostic SDL controller button routed through OpenMW action 9",
+    "roaming_input": "existing diagnostic SDL left-stick X axis routed through OpenMW movement",
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false,
+    "tes3mp_session_layer_compiled": false
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1178-native-menu-multi-cell-roaming-rpcs3-0001",
+    "ppu_decoder": "Interpreter (static)",
+    "route": "authentic title Load, cabin hatch, Azura's Coast 16,4 to 15,4 and back to 16,4",
+    "route_ordered": true,
+    "outbound": {
+      "cell": "15,4",
+      "x": 129200.828125,
+      "y": 36581.386719,
+      "z": 446.431885,
+      "displacement": 3515.837841,
+      "width": 1280,
+      "height": 720,
+      "nonblack_pixels": 899470,
+      "world_region_nonblack_pixels": 679763,
+      "depth_different_pixels": 677198,
+      "readback_passed": true
+    },
+    "return": {
+      "cell": "16,4",
+      "x": 131593.9375,
+      "y": 37321.4375,
+      "z": -121.480103,
+      "displacement": 2568.495993,
+      "width": 1280,
+      "height": 720,
+      "nonblack_pixels": 917540,
+      "world_region_nonblack_pixels": 691199,
+      "depth_different_pixels": 434433,
+      "readback_passed": true
+    },
+    "readbacks_varied": true,
+    "fatal_or_native_ui_rejection_lines": 0,
+    "base_runner_exit_code": 1,
+    "base_runner_note": "the generic runner reports incomplete because RPCS3 was deliberately stopped after the endpoint evidence; the WP1178 wrapper independently validated the ordered route, captures, and zero-fatal boundary",
+    "gate_passed": true
+  },
+  "visual_inspection": {
+    "performed": true,
+    "outbound_visible": [
+      "textured rocks",
+      "textured terrain",
+      "native HUD"
+    ],
+    "return_visible": [
+      "ground-cover foliage and plants",
+      "textured terrain",
+      "shoreline and water",
+      "ship geometry edge",
+      "native HUD"
+    ],
+    "buildings_visible": false,
+    "foliage_visible": true,
+    "flat_grey_distant_background_visible": true,
+    "broad_world_complete": false,
+    "blank_beyond_bridge_concern_closed": false,
+    "blank_beyond_bridge_concern_narrowed": "the world is not wholly blank beyond the shipwreck corridor because a second exterior cell and the return view contain terrain, rocks, water, and foliage; buildings and a correct distant background remain unproved"
+  },
+  "evidence_hashes": {
+    "tty_sha256": "18523573e1b0383d1d68bde03c6e479df2699ffc7b540bc1758903f03f41250e",
+    "result_sha256": "bce7a9705eeb6290b715fe0a25db474c67756b1819226d8a6c8c254321f82463",
+    "outbound_frame_ppm_sha256": "57b01a6e6e980358777739f5f31bda94bc619bd9868ed37f89d9180ae7911883",
+    "return_frame_ppm_sha256": "66db326710c3771f5e63fbe0af3ee899160358549589a9b235112590f23f15ea",
+    "outbound_readback_trace_sha256": "fbc54f22cadf6e9168078cbac7c4aaf00cc3699c680ef1ba2d39d3cecc2b2ce3",
+    "return_readback_trace_sha256": "c7c48d702886b51c6f3f66166f143c04c3e1a3cfd671eeace71aa7ff899c8457",
+    "outbound_ready_sha256": "c246bcc2085eab29019f77f7a0cc73c108c36413d0e3507f1a75d061efa514eb",
+    "return_ready_sha256": "1df56c4ca9f3730bf3efa78cbde13b670bb9f6e5937ba8a0bdf50183b1f4faf6",
+    "stage_result_sha256": "6c68f22271f4b4764fabf9d4554d44223be75f95b29a289f9e0332156a6d5fc3",
+    "payload_manifest_sha256": "3e6d5ae79241e8bb6c842480baa690f23e7fe291f57487a645a97ff1c60daf5b"
+  },
+  "gate_status": {
+    "authentic_load_to_correct_cabin_in_rpcs3": "passed by WP1176",
+    "cabin_hatch_to_populated_immediate_exterior_in_rpcs3": "passed by WP1177",
+    "controller_multi_cell_roaming_with_terrain_and_foliage_in_rpcs3": "passed",
+    "structure_bearing_exterior_view_in_rpcs3": "open",
+    "correct_distant_sky_and_background_in_rpcs3": "open",
+    "broad_world_complete": "open",
+    "physical_correct_world": "open",
+    "physical_status_9_repair": "open",
+    "physical_stable_single_player": "open",
+    "tes3mp_start_to_visible_world": "parked"
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1179",
+    "name": "controller-reached structure-bearing exterior view on the current single-player image",
+    "method": "continue from the authentic Load and hatch route using ordinary movement and camera actions, then retain a settled direct framebuffer that must show an attributable exterior structure; separately retain the flat-grey background as an explicit renderer defect if it remains",
+    "hardware_test_policy": "do not request hardware while this visibility question remains directly answerable in RPCS3"
+  },
+  "evidence_boundary": {
+    "physical_ps3_evidence": false,
+    "physical_correct_geometry_confirmed": false,
+    "physical_new_game_repaired": false,
+    "physical_status_9_repaired": false,
+    "stable_gameplay_confirmed": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

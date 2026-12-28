@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1127",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1126-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1127-camera-visible-far-rebalance.json",
+        "reports/renderer/wp1127-camera-visible-far-residency-audit.json",
+        "reports/runtime/wp1127-base-morrowind-camera-visible-far-rebalance-v1-rpcs3-0001"
+      ],
+      "progress": "Capture-time scene residency rises from 168 to 189, closes two near omissions, and closes all 15 camera-visible far omissions without changing content classes or world scope.",
+      "gap": "The broad pale exterior band remains, so scene residency is not yet producing complete native RSX-visible world geometry."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1127-camera-visible-far-rebalance.json"
+      ],
+      "progress": "All 39 eligible scenery references from 2048 to 4096 units inside the final camera view are resident.",
+      "gap": "The panorama retains 109,945 classified pale-band pixels, so distant landscape/geometry visibility is not closed by residency alone."
+    },
+    {
+      "id": "REQ-PERFORMANCE",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1127-camera-visible-far-rebalance.json"
+      ],
+      "progress": "Camera rebalancing remains above the unchanged 8 MiB activation floor, averages 40.56 simulated FPS in RPCS3, and records no fatal, ENOMEM, or bad allocation.",
+      "gap": "The route performs 131 far-reference exchanges during the test camera turn; physical-PS3 frame pacing and requested 60/30 FPS mode targets remain unverified."
+    }
+  ],
+  "production_policy_promoted": true,
+  "next_independently_testable_gap": "Trace flora_bc_tree_02 refnum 266883 from scene insertion through native geometry upload and RSX draw submission at the accepted marsh camera.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

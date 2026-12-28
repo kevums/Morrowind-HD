@@ -1,0 +1,11 @@
+void main(
+    float4 fragmentPosition : WPOS,
+    out float4 color : COLOR0)
+{
+    float depth = fragmentPosition.z;
+    color = float4(
+        saturate((depth - 0.99) * 100.0),
+        saturate((depth - 1.0) * 4096.0 + 0.5),
+        saturate((depth - 1.0) * 262144.0 + 0.5),
+        1.0);
+}

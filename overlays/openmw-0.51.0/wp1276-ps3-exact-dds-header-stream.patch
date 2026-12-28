@@ -1,0 +1,43 @@
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -16,6 +16,7 @@ namespace Files
+     {
+         constexpr std::size_t sPs3DefaultStreamBufferBytes = 8192;
+         constexpr std::size_t sPs3SmallDdsStreamBufferBytes = 16384;
++        constexpr std::size_t sPs3ExactDdsHeaderBytes = 128;
+         std::atomic<std::uint32_t> sPs3SharedReaderOpens{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderCalls{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderSeeks{ 0 };
+@@ -24,6 +25,7 @@ namespace Files
+         std::atomic<std::uint32_t> sPs3DdsStreamIds{ 0 };
+         std::atomic<std::uint32_t> sPs3DdsLogicalOperations{ 0 };
+         std::atomic<bool> sPs3SmallDdsStreamBufferReported{ false };
++        std::atomic<bool> sPs3ExactDdsHeaderReported{ false };
+         std::atomic<bool> sPs3SharedBsaUnbufferedReported{ false };
+     }
+ 
+@@ -161,6 +163,12 @@ namespace Files
+                     static_cast<unsigned>(sPs3SmallDdsStreamBufferBytes),
+                     static_cast<unsigned>(sPs3DefaultStreamBufferBytes));
+             }
++            if (!sPs3ExactDdsHeaderReported.exchange(true))
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1276_EXACT_DDS_HEADER_STREAM schema=1 bytes=%u\n",
++                    static_cast<unsigned>(sPs3ExactDdsHeaderBytes));
++            }
+             if (mPs3StreamId <= 256u)
+             {
+                 std::printf(
+@@ -280,7 +288,9 @@ namespace Files
+                 break;
+ 
+             const std::streamsize requested = count - copied;
+-            const std::size_t bufferBytes = mPs3Route == 1u && mSize <= sPs3SmallDdsStreamBufferBytes
++            const std::size_t bufferBytes = mPs3Route == 1u && mPs3StreamOperation == 0u
++                ? sPs3ExactDdsHeaderBytes
++                : mPs3Route == 1u && mSize <= sPs3SmallDdsStreamBufferBytes
+                 ? sPs3SmallDdsStreamBufferBytes
+                 : sPs3DefaultStreamBufferBytes;
+             if (requested < static_cast<std::streamsize>(bufferBytes))

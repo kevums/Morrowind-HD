@@ -1,0 +1,319 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+index f332415..7e5e5cd 100644
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -218,6 +218,9 @@ if(BUILD_OPENMW)
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameSavedata.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/HandPresentation.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwArcDashRuntime.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwArcDashMovement.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/ArcDash.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/GameplaySidebandBinding.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/InputRouter.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MotionCombat.cpp"
+@@ -233,8 +236,29 @@ if(BUILD_OPENMW)
+         set_property(SOURCE engine.cpp APPEND PROPERTY
+             INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
++        set_property(SOURCE
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/ArcDash.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwArcDashMovement.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/OpenMwArcDashRuntime.cpp"
++            APPEND PROPERTY COMPILE_OPTIONS
++                "-fno-align-functions"
++                "-fno-align-jumps"
++                "-fno-align-labels"
++                "-fno-align-loops"
++                "-freorder-blocks-algorithm=simple"
++                "-fno-schedule-insns"
++                "-fno-tree-loop-vectorize"
++                "-fno-tree-slp-vectorize"
++                "-fno-unroll-loops"
++                "-fno-web")
+-        target_link_options(openmw PRIVATE "-Wl,--no-toc-sort")
++        target_link_options(openmw PRIVATE
++            "-Wl,--no-toc-sort"
++            "-Wl,--undefined=asin"
++            "-Wl,--undefined=acos"
++            "-Wl,--undefined=atan"
++            "-Wl,--undefined=atan2"
++            "-Wl,-lm")
+         message(STATUS
+-            "Cell OpenMW native Move interaction bridge wired; WP-505 validation active")
++            "Cell OpenMW continuous ArcDash bridge wired; WP-510 validation active")
+     endif()
+ 
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+index 63b0be7..3935f80 100644
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -81,6 +81,7 @@
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+ #include "mwmechanics/actorutil.hpp"
+ #include "mwrender/npcanimation.hpp"
++#include <platform/ps3/input/OpenMwArcDashRuntime.hpp>
+ #endif
+ 
+ #include "mwclass/classes.hpp"
+@@ -292,6 +293,17 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+             }
+         }
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (mStateManager->getState() == MWBase::StateManager::State_Running)
++        {
++            OpenMWPS3::Input::updateOpenMwArcDash(frametime, paused);
++        }
++        else
++        {
++            OpenMWPS3::Input::clearOpenMwArcDash();
++        }
++#endif
++
+         // update physics
+         {
+             ScopedProfile<UserStatsType::Physics> profile(frameStart, frameNumber, *timer, *stats);
+diff --git a/apps/openmw/mwphysics/raycasting.hpp b/apps/openmw/mwphysics/raycasting.hpp
+index 484f1fd..20cd698 100644
+--- a/apps/openmw/mwphysics/raycasting.hpp
++++ b/apps/openmw/mwphysics/raycasting.hpp
+@@ -10,10 +10,11 @@ namespace MWPhysics
+     class RayCastingResult
+     {
+     public:
+-        bool mHit;
+-        osg::Vec3f mHitPos;
+-        osg::Vec3f mHitNormal;
+-        MWWorld::Ptr mHitObject;
++        bool mHit = false;
++        osg::Vec3f mHitPos {};
++        osg::Vec3f mHitNormal {};
++        MWWorld::Ptr mHitObject {};
++        int mCollisionGroup = 0;
+     };
+ 
+     class RayCastingInterface
+diff --git a/apps/openmw/mwphysics/physicssystem.hpp b/apps/openmw/mwphysics/physicssystem.hpp
+index dbb622a..7945327 100644
+--- a/apps/openmw/mwphysics/physicssystem.hpp
++++ b/apps/openmw/mwphysics/physicssystem.hpp
+@@ -62,5 +62,15 @@ namespace MWPhysics
+     using ActorMap = std::unordered_map<const MWWorld::LiveCellRefBase*, std::shared_ptr<Actor>>;
+ 
++    struct ActorShapeCastResult
++    {
++        bool mHit = false;
++        float mFraction = 1.0f;
++        osg::Vec3f mHitPos {};
++        osg::Vec3f mHitNormal {};
++        MWWorld::Ptr mHitObject {};
++        int mCollisionGroup = 0;
++    };
++
+     struct ContactPoint
+     {
+         MWWorld::Ptr mObject;
+@@ -219,6 +229,16 @@ namespace MWPhysics
+         RayCastingResult castSphere(const osg::Vec3f& from, const osg::Vec3f& to, float radius,
+             int mask = CollisionType_Default, int group = 0xff) const override;
+ 
++        /// Sweep the actor's actual convex collision shape from one shape
++        /// centre to another while ignoring that actor's live collision body.
++        ActorShapeCastResult castActorShape(const MWWorld::ConstPtr& actor,
++            const osg::Vec3f& fromCentre, const osg::Vec3f& toCentre,
++            int mask = CollisionType_Default) const;
++
++        /// Test the actor's actual convex shape at a proposed shape centre.
++        bool isActorShapeClear(const MWWorld::ConstPtr& actor,
++            const osg::Vec3f& centre, int mask = CollisionType_Default) const;
++
+         /// Return true if actor1 can see actor2.
+         bool getLineOfSight(const MWWorld::ConstPtr& actor1, const MWWorld::ConstPtr& actor2) const override;
+ 
+diff --git a/apps/openmw/mwphysics/physicssystem.cpp b/apps/openmw/mwphysics/physicssystem.cpp
+index 4bce17b..121db86 100644
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -40,6 +40,7 @@
+ #include "../mwworld/class.hpp"
+ 
+ #include "actor.hpp"
++#include "actorconvexcallback.hpp"
+ #include "collisiontype.hpp"
+ 
+ #include "closestnotmerayresultcallback.hpp"
+@@ -78,6 +79,71 @@ namespace
+             ptr.getClass().getCreatureStats(ptr).setFatigue(fatigue);
+         }
+         ptr.getClass().getMovementSettings(ptr).mPosition[2] = 0;
+     }
++
++    int collisionGroup(const btCollisionObject* object)
++    {
++        const btBroadphaseProxy* const handle
++            = object == nullptr ? nullptr : object->getBroadphaseHandle();
++        return handle == nullptr ? 0 : handle->m_collisionFilterGroup;
++    }
++
++    class ArcDashActorConvexCallback final
++        : public MWPhysics::ActorConvexCallback
++    {
++    public:
++        ArcDashActorConvexCallback(const btCollisionObject* probe,
++            const btCollisionObject* actor, const btVector3& motion,
++            const btCollisionWorld* world)
++            : MWPhysics::ActorConvexCallback(
++                  probe, motion, btScalar(0.0), world)
++            , mActor(actor)
++        {
++        }
++
++        btScalar addSingleResult(
++            btCollisionWorld::LocalConvexResult& result,
++            bool normalInWorldSpace) override
++        {
++            if (result.m_hitCollisionObject == mActor)
++                return btScalar(1.0);
++            return MWPhysics::ActorConvexCallback::addSingleResult(
++                result, normalInWorldSpace);
++        }
++
++    private:
++        const btCollisionObject* mActor;
++    };
++
++    class ArcDashContactCallback final
++        : public btCollisionWorld::ContactResultCallback
++    {
++    public:
++        explicit ArcDashContactCallback(const btCollisionObject* actor)
++            : mActor(actor)
++        {
++        }
++
++        bool needsCollision(btBroadphaseProxy* proxy) const override
++        {
++            if (proxy != nullptr && proxy->m_clientObject == mActor)
++                return false;
++            return ContactResultCallback::needsCollision(proxy);
++        }
++
++        btScalar addSingleResult(btManifoldPoint& point,
++            const btCollisionObjectWrapper*, int, int,
++            const btCollisionObjectWrapper*, int, int) override
++        {
++            if (point.getDistance() <= btScalar(0.0))
++                mBlocked = true;
++            return btScalar(1.0);
++        }
++
++        bool mBlocked = false;
++
++    private:
++        const btCollisionObject* mActor;
++    };
+ 
+ }
+@@ -245,5 +311,6 @@ namespace MWPhysics
+         if (resultCallback.hasHit())
+         {
++            result.mCollisionGroup = collisionGroup(resultCallback.m_collisionObject);
+             result.mHitPos = Misc::Convert::toOsg(resultCallback.m_hitPointWorld);
+             result.mHitNormal = Misc::Convert::toOsg(resultCallback.m_hitNormalWorld);
+             if (PtrHolder* ptrHolder = static_cast<PtrHolder*>(resultCallback.m_collisionObject->getUserPointer()))
+@@ -271,5 +338,6 @@ namespace MWPhysics
+         if (result.mHit)
+         {
++            result.mCollisionGroup = collisionGroup(callback.m_hitCollisionObject);
+             result.mHitPos = Misc::Convert::toOsg(callback.m_hitPointWorld);
+             result.mHitNormal = Misc::Convert::toOsg(callback.m_hitNormalWorld);
+             if (auto* ptrHolder = static_cast<PtrHolder*>(callback.m_hitCollisionObject->getUserPointer()))
+@@ -279,6 +347,87 @@ namespace MWPhysics
+         return result;
+     }
+ 
++    ActorShapeCastResult PhysicsSystem::castActorShape(
++        const MWWorld::ConstPtr& actor, const osg::Vec3f& fromCentre,
++        const osg::Vec3f& toCentre, int mask) const
++    {
++        ActorShapeCastResult result;
++        const Actor* const physicsActor = getActor(actor);
++        if (physicsActor == nullptr || fromCentre == toCentre)
++            return result;
++        const btCollisionObject* const actorObject
++            = physicsActor->getCollisionObject();
++        const btBroadphaseProxy* const actorHandle
++            = actorObject->getBroadphaseHandle();
++        if (actorHandle == nullptr)
++            return result;
++
++        btCollisionObject probe;
++        probe.setCollisionShape(physicsActor->getConvexShape());
++        probe.setUserPointer(actorObject->getUserPointer());
++        btTransform fromTransform = actorObject->getWorldTransform();
++        btTransform toTransform = fromTransform;
++        fromTransform.setOrigin(Misc::Convert::toBullet(fromCentre));
++        toTransform.setOrigin(Misc::Convert::toBullet(toCentre));
++        probe.setWorldTransform(fromTransform);
++
++        ArcDashActorConvexCallback callback(&probe, actorObject,
++            Misc::Convert::toBullet(fromCentre - toCentre),
++            mCollisionWorld.get());
++        callback.m_collisionFilterGroup
++            = actorHandle->m_collisionFilterGroup;
++        callback.m_collisionFilterMask
++            = actorHandle->m_collisionFilterMask & mask;
++        mTaskScheduler->convexSweepTest(physicsActor->getConvexShape(),
++            fromTransform, toTransform, callback);
++
++        result.mHit = callback.hasHit();
++        result.mFraction = static_cast<float>(callback.m_closestHitFraction);
++        if (result.mHit)
++        {
++            result.mCollisionGroup
++                = collisionGroup(callback.m_hitCollisionObject);
++            result.mHitPos
++                = Misc::Convert::toOsg(callback.m_hitPointWorld);
++            result.mHitNormal
++                = Misc::Convert::toOsg(callback.m_hitNormalWorld);
++            if (auto* ptrHolder = static_cast<PtrHolder*>(
++                    callback.m_hitCollisionObject->getUserPointer()))
++                result.mHitObject = ptrHolder->getPtr();
++        }
++        return result;
++    }
++
++    bool PhysicsSystem::isActorShapeClear(
++        const MWWorld::ConstPtr& actor, const osg::Vec3f& centre,
++        int mask) const
++    {
++        const Actor* const physicsActor = getActor(actor);
++        if (physicsActor == nullptr)
++            return false;
++        const btCollisionObject* const actorObject
++            = physicsActor->getCollisionObject();
++        const btBroadphaseProxy* const actorHandle
++            = actorObject->getBroadphaseHandle();
++        if (actorHandle == nullptr)
++            return false;
++
++        btCollisionObject probe;
++        probe.setCollisionShape(physicsActor->getConvexShape());
++        probe.setUserPointer(actorObject->getUserPointer());
++        btTransform transform = actorObject->getWorldTransform();
++        transform.setOrigin(Misc::Convert::toBullet(centre));
++        probe.setWorldTransform(transform);
++
++        ArcDashContactCallback callback(actorObject);
++        callback.m_collisionFilterGroup
++            = actorHandle->m_collisionFilterGroup;
++        callback.m_collisionFilterMask
++            = actorHandle->m_collisionFilterMask & mask;
++        mTaskScheduler->contactTest(&probe, callback);
++        return !callback.mBlocked;
++    }
++
+     bool PhysicsSystem::getLineOfSight(const MWWorld::ConstPtr& actor1, const MWWorld::ConstPtr& actor2) const
+     {
+         if (actor1 == actor2)

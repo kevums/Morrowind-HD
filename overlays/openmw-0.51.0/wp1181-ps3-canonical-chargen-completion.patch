@@ -1,0 +1,824 @@
+diff --git a/apps/openmw/mwgui/charactercreation.cpp b/apps/openmw/mwgui/charactercreation.cpp
+index 5b291d12e..1fa82294d 100644
+--- a/apps/openmw/mwgui/charactercreation.cpp
++++ b/apps/openmw/mwgui/charactercreation.cpp
+@@ -216,6 +216,11 @@ namespace MWGui
+                     mPickClassDialog->eventDone += MyGUI::newDelegate(this, &CharacterCreation::onPickClassDialogDone);
+                     mPickClassDialog->eventBack += MyGUI::newDelegate(this, &CharacterCreation::onPickClassDialogBack);
+                     mPickClassDialog->setVisible(true);
++#if defined(__PSL1GHT__)
++                    std::fprintf(stderr,
++                        "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=class_list_visible "
++                        "creation_stage=%d\n", static_cast<int>(mCreationStage));
++#endif
+                     if (mCreationStage < CSE_RaceChosen)
+                         mCreationStage = CSE_RaceChosen;
+                     break;
+@@ -229,6 +234,11 @@ namespace MWGui
+                     mBirthSignDialog->eventDone += MyGUI::newDelegate(this, &CharacterCreation::onBirthSignDialogDone);
+                     mBirthSignDialog->eventBack += MyGUI::newDelegate(this, &CharacterCreation::onBirthSignDialogBack);
+                     mBirthSignDialog->setVisible(true);
++#if defined(__PSL1GHT__)
++                    std::fprintf(stderr,
++                        "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=birthsign_visible "
++                        "creation_stage=%d\n", static_cast<int>(mCreationStage));
++#endif
+                     if (mCreationStage < CSE_ClassChosen)
+                         mCreationStage = CSE_ClassChosen;
+                     break;
+@@ -301,6 +311,11 @@ namespace MWGui
+                     mReviewDialog->eventActivateDialog
+                         += MyGUI::newDelegate(this, &CharacterCreation::onReviewActivateDialog);
+                     mReviewDialog->setVisible(true);
++#if defined(__PSL1GHT__)
++                    std::fprintf(stderr,
++                        "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=review_visible "
++                        "creation_stage=%d\n", static_cast<int>(mCreationStage));
++#endif
+                     if (mCreationStage < CSE_BirthSignChosen)
+                         mCreationStage = CSE_BirthSignChosen;
+                     break;
+@@ -321,6 +336,10 @@ namespace MWGui
+     {
+         MWBase::Environment::get().getWindowManager()->removeDialog(std::move(mReviewDialog));
+         MWBase::Environment::get().getWindowManager()->popGuiMode();
++#if defined(__PSL1GHT__)
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=review_accepted\n");
++#endif
+     }
+ 
+     void CharacterCreation::onReviewDialogBack()
+@@ -373,7 +392,19 @@ namespace MWGui
+ 
+     void CharacterCreation::onPickClassDialogDone(WindowBase* parWindow)
+     {
++#if defined(__PSL1GHT__)
++        const bool continuingDirectlyToBirth
++            = mCreationStage >= CSE_ClassChosen;
++#endif
+         selectPickedClass();
+ 
+         handleDialogDone(CSE_ClassChosen, GM_Birth);
++#if defined(__PSL1GHT__)
++        const std::string classId = mPlayerClass.mId.getRefIdString();
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=class_committed "
++            "class=%s creation_stage=%d next_mode=%s\n",
++            classId.c_str(), static_cast<int>(mCreationStage),
++            continuingDirectlyToBirth ? "birthsign" : "world");
++#endif
+     }
+@@ -389,6 +420,11 @@ namespace MWGui
+ 
+     void CharacterCreation::onClassChoice(int index)
+     {
++#if defined(__PSL1GHT__)
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=class_method_selected "
++            "method=%d ordinary_controller_route=1\n", index);
++#endif
+         MWBase::Environment::get().getWindowManager()->removeDialog(std::move(mClassChoiceDialog));
+ 
+         MWBase::Environment::get().getWindowManager()->popGuiMode();
+@@ -488,7 +524,19 @@ namespace MWGui
+ 
+     void CharacterCreation::onBirthSignDialogDone(WindowBase* parWindow)
+     {
++#if defined(__PSL1GHT__)
++        const bool continuingDirectlyToReview
++            = mCreationStage >= CSE_BirthSignChosen;
++#endif
+         selectBirthSign();
+ 
+         handleDialogDone(CSE_BirthSignChosen, GM_Review);
++#if defined(__PSL1GHT__)
++        const std::string birthsignId = mPlayerBirthSignId.getRefIdString();
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP1181_CHARGEN schema=1 stage=birthsign_committed "
++            "birthsign=%s creation_stage=%d next_mode=%s\n",
++            birthsignId.c_str(), static_cast<int>(mCreationStage),
++            continuingDirectlyToReview ? "review" : "world");
++#endif
+     }
+diff --git a/apps/openmw/mwgui/messagebox.cpp b/apps/openmw/mwgui/messagebox.cpp
+--- a/apps/openmw/mwgui/messagebox.cpp
++++ b/apps/openmw/mwgui/messagebox.cpp
+@@ -6,6 +6,8 @@
+ #include <MyGUI_RenderManager.h>
+ #include <MyGUI_UString.h>
+ 
++#include <cstdio>
++
+ #include <components/debug/debuglog.hpp>
+ #include <components/misc/strings/algorithm.hpp>
+ #include <components/settings/values.hpp>
+@@ -430,6 +432,12 @@ namespace MWGui
+             if (button == widget)
+             {
+                 mButtonPressed = index;
++#if defined(__PSL1GHT__)
++                std::fprintf(stderr,
++                    "OPENMW_PS3_WP1181_MESSAGEBOX schema=1 event=activated "
++                    "button=%d immediate=%u\n",
++                    mButtonPressed, mImmediate ? 1U : 0U);
++#endif
+                 mMessageBoxManager.onButtonPressed(mButtonPressed);
+                 if (!mImmediate)
+                     return;
+@@ -452,6 +460,13 @@ namespace MWGui
+     {
+         if (arg.button == SDL_CONTROLLER_BUTTON_A)
+         {
++#if defined(__PSL1GHT__)
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP1181_MESSAGEBOX schema=1 event=controller_a "
++                "buttons=%u focus=%u\n",
++                static_cast<unsigned>(mButtons.size()),
++                static_cast<unsigned>(mControllerFocus));
++#endif
+             if (!mButtons.empty())
+             {
+                 if (mControllerFocus >= mButtons.size())
+diff --git a/apps/openmw/mwgui/windowmanagerimp.cpp b/apps/openmw/mwgui/windowmanagerimp.cpp
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -2164,6 +2164,10 @@ namespace MWGui
+ 
+     void WindowManager::addCurrentModal(WindowModal* input)
+     {
++        if (std::find(mCurrentModals.begin(), mCurrentModals.end(), input)
++            != mCurrentModals.end())
++            return;
++
+         if (mCurrentModals.empty())
+             mKeyboardNavigation->saveFocus(getMode());
+ 
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index a3efc5d77..f51818d96 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -100,6 +100,10 @@ namespace MWInput
+             = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1061-canonical-class-choice.enabled";
+         constexpr const char* Ps3CanonicalClassChoiceReadyMarkerPath
+             = "/dev_hdd0/tmp/openmw_ps3_wp1061_class_choice_ready.txt";
++        constexpr const char* Ps3CanonicalChargenCompletionSentinelPath
++            = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1181-canonical-chargen-completion.enabled";
++        constexpr const char* Ps3CanonicalChargenCompletionReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp1181_chargen_completion_ready.txt";
+         constexpr const char* Ps3PopulatedExteriorSentinelPath
+             = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1090-populated-exterior.enabled";
+         constexpr const char* Ps3WideSeydaNeenReadbackSentinelPath
+@@ -168,6 +172,10 @@ namespace MWInput
+         constexpr float Ps3CanonicalClassDoorFocusTimeoutSeconds = 25.0F;
+         constexpr float Ps3CanonicalClassInteriorTimeoutSeconds = 60.0F;
+         constexpr float Ps3CanonicalClassOfficeReadbackDelaySeconds = 2.0F;
++        constexpr float Ps3CanonicalChargenUiDelaySeconds = 0.5F;
++        constexpr float Ps3CanonicalChargenTransitionTimeoutSeconds = 12.0F;
++        constexpr float Ps3CanonicalChargenMovementSeconds = 0.5F;
++        constexpr float Ps3CanonicalChargenSettleSeconds = 0.5F;
+         constexpr float Ps3PopulatedExteriorReadbackTimeoutSeconds = 8.0F;
+         constexpr float Ps3WideSeydaNeenCaptureTriggerX = -9260.0F;
+         constexpr float Ps3WideSeydaNeenLookTargetX = -10453.0F;
+@@ -343,6 +351,12 @@ namespace MWInput
+                 Ps3CanonicalClassChoiceSentinelPath);
+         }
+ 
++        bool ps3CanonicalChargenCompletionDiagnosticRequested()
++        {
++            return ps3DiagnosticFileExists(
++                Ps3CanonicalChargenCompletionSentinelPath);
++        }
++
+         void sendPs3ControllerAxis(ControllerManager& controllerManager,
+             SDL_GameControllerAxis controllerAxis, Sint16 value)
+         {
+@@ -470,6 +484,30 @@ namespace MWInput
+             return std::fclose(file) == 0 && written;
+         }
+ 
++        bool writePs3CanonicalChargenCompletionReadyMarker(
++            const MWWorld::Cell& cell, const osg::Vec3f& position,
++            std::string_view classId, std::string_view birthsignId,
++            double displacement)
++        {
++            std::FILE* const file = std::fopen(
++                Ps3CanonicalChargenCompletionReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const std::string_view name = cell.getNameId();
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_READY schema=1 "
++                "cell=%.*s class=%.*s birthsign=%.*s "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f "
++                "ordinary_controller_route=1\n",
++                static_cast<int>(name.size()), name.data(),
++                static_cast<int>(classId.size()), classId.data(),
++                static_cast<int>(birthsignId.size()), birthsignId.data(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
+         bool writePs3DoorActivationReadyMarker(
+             const MWWorld::Cell& cell)
+         {
+@@ -756,6 +795,9 @@ namespace MWInput
+         mPs3CanonicalClassChoiceEnabled
+             = mPs3CanonicalRaceSelectionEnabled
+             && ps3CanonicalClassChoiceDiagnosticRequested();
++        mPs3CanonicalChargenCompletionEnabled
++            = mPs3CanonicalClassChoiceEnabled
++            && ps3CanonicalChargenCompletionDiagnosticRequested();
+         mPs3PopulatedExteriorEnabled
+             = mPs3CanonicalClassChoiceEnabled
+             && ps3PopulatedExteriorDiagnosticRequested();
+@@ -787,6 +829,19 @@ namespace MWInput
+                 static_cast<double>(Ps3CanonicalClassNpcY));
+             std::fflush(stdout);
+         }
++        if (mPs3CanonicalChargenCompletionEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_CONFIG schema=1 "
++                "enabled=1 device=1 class_method=pick "
++                "class_choice_buttons=dpad_down,a class_confirm=x "
++                "birthsign_confirm=x review_confirm=x "
++                "post_review_input=left_stick_forward "
++                "direct_class_setter=0 direct_birthsign_setter=0 "
++                "direct_gui_callback=0 direct_position_write=0 "
++                "direct_teleport=0 console=0 physical_payload=0\n");
++            std::fflush(stdout);
++        }
+         if (mPs3PopulatedExteriorEnabled)
+         {
+             std::printf(
+@@ -2410,7 +2464,13 @@ namespace MWInput
+                 && !mPs3CanonicalClassChoiceEnabled
+                 && mPs3CanonicalRaceTraversalStage >= 10)
+             || (mPs3CanonicalClassChoiceEnabled
+-                && mPs3CanonicalRaceTraversalStage >= 17))
++                && !mPs3CanonicalChargenCompletionEnabled
++                && mPs3CanonicalRaceTraversalStage >= 17)
++            || (mPs3CanonicalChargenCompletionEnabled
++                && mPs3CanonicalRaceTraversalStage >= 18)
++            || (mPs3CanonicalChargenCompletionEnabled
++                && mPs3CanonicalRaceTraversalStage == 17
++                && mPs3CanonicalChargenCompletionStage >= 17))
+             return;
+ 
+         const MWBase::Environment& environment = MWBase::Environment::get();
+@@ -2485,7 +2545,8 @@ namespace MWInput
+         }
+ 
+         if (mPs3CanonicalClassChoiceEnabled
+-            && windowManager->containsMode(MWGui::GM_Class))
++            && mPs3CanonicalRaceTraversalStage < 17
++            && windowManager->containsMode(MWGui::GM_Class))
+         {
+             neutralizePs3CanonicalTraversalAxes(*mControllerManager);
+             const bool markerWritten
+@@ -2506,6 +2567,517 @@ namespace MWInput
+             return;
+         }
+ 
++        if (mPs3CanonicalChargenCompletionEnabled
++            && mPs3CanonicalRaceTraversalStage == 17)
++        {
++            if (mPs3CanonicalChargenCompletionStage != 15)
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++            mPs3CanonicalChargenCompletionElapsed += dt;
++
++            if (mPs3CanonicalChargenCompletionStage == 0)
++            {
++                if (!windowManager->containsMode(MWGui::GM_Class))
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenTransitionTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=class_choice reason=mode_timeout mode=%d gui=%u "
++                        "modal=%u controls=%u\n", static_cast<int>(mode),
++                        gui ? 1U : 0U, modal ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalChargenUiDelaySeconds)
++                    return;
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_DPAD_DOWN, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = 1;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_pick_focus_press button=dpad_down\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 1)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_DPAD_DOWN, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = 2;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_pick_focus_release button=dpad_down\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 2)
++            {
++                if (!windowManager->containsMode(MWGui::GM_Class)
++                    || mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenUiDelaySeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_A, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = 3;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_pick_activate_press button=a\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 3)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_A, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = 4;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_pick_activate_release button=a\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 4)
++            {
++                if (!windowManager->containsMode(MWGui::GM_ClassPick))
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenTransitionTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=class_list reason=mode_timeout mode=%d gui=%u "
++                        "modal=%u controls=%u\n", static_cast<int>(mode),
++                        gui ? 1U : 0U, modal ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalChargenUiDelaySeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = 5;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_confirm_press button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 5)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = 6;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=class_confirm_release button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 6)
++            {
++                const ESM::RefId classRef
++                    = player.get<ESM::NPC>()->mBase->mClass;
++                if (!classRef.empty()
++                    && !windowManager->containsMode(MWGui::GM_ClassPick))
++                {
++                    const std::string classId = classRef.getRefIdString();
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_PROGRESS schema=1 "
++                        "stage=class_committed class=%s mode=%d gui=%u "
++                        "controls=%u\n", classId.c_str(),
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 7;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    >= Ps3CanonicalChargenTransitionTimeoutSeconds)
++                {
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=class_commit reason=transition_timeout mode=%d "
++                        "gui=%u modal=%u controls=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                }
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 7)
++            {
++                if (windowManager->containsMode(MWGui::GM_Birth))
++                {
++                    mPs3CanonicalChargenCompletionStage = 8;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_PROGRESS schema=1 "
++                        "stage=birthsign_visible\n");
++                    std::fflush(stdout);
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    >= Ps3CanonicalChargenTransitionTimeoutSeconds)
++                {
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=birthsign_wait reason=mode_timeout mode=%d "
++                        "gui=%u modal=%u controls=%u cell=%.*s\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U,
++                        static_cast<int>(cellName.size()), cellName.data());
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                }
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 8)
++            {
++                if (!windowManager->containsMode(MWGui::GM_Birth)
++                    || mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenUiDelaySeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = 9;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=birthsign_confirm_press button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 9)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = 10;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=birthsign_confirm_release button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 10)
++            {
++                const ESM::RefId& birthsign = world->getPlayer().getBirthSign();
++                if (!birthsign.empty()
++                    && !windowManager->containsMode(MWGui::GM_Birth))
++                {
++                    const std::string birthsignId
++                        = birthsign.getRefIdString();
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_PROGRESS schema=1 "
++                        "stage=birthsign_committed birthsign=%s mode=%d gui=%u "
++                        "controls=%u\n", birthsignId.c_str(),
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 11;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    >= Ps3CanonicalChargenTransitionTimeoutSeconds)
++                {
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=birthsign_commit reason=transition_timeout "
++                        "mode=%d gui=%u modal=%u controls=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                }
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 11)
++            {
++                if (windowManager->containsMode(MWGui::GM_Review))
++                {
++                    mPs3CanonicalChargenCompletionStage = 12;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_PROGRESS schema=1 "
++                        "stage=review_visible\n");
++                    std::fflush(stdout);
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    >= Ps3CanonicalChargenTransitionTimeoutSeconds)
++                {
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=review_wait reason=mode_timeout mode=%d gui=%u "
++                        "modal=%u controls=%u cell=%.*s\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U,
++                        static_cast<int>(cellName.size()), cellName.data());
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                }
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 12)
++            {
++                if (!windowManager->containsMode(MWGui::GM_Review)
++                    || mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenUiDelaySeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = 13;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=review_confirm_press button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 13)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_X, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = 14;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=review_confirm_release button=x\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 14)
++            {
++                if (windowManager->isInteractiveMessageBoxActive())
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenUiDelaySeconds)
++                        return;
++                    sendPs3ControllerButton(*mControllerManager,
++                        SDL_CONTROLLER_BUTTON_A, true);
++                    ++mPs3CanonicalChargenMessageConfirmAttempts;
++                    mPs3CanonicalRaceButtonDown = true;
++                    mPs3CanonicalChargenCompletionStage = -18;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                        "stage=post_review_message_confirm_press button=a "
++                        "mode=%d gui=%u modal=%u message=%u controls=%u "
++                        "attempt=%d\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U,
++                        windowManager->isInteractiveMessageBoxActive() ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U,
++                        mPs3CanonicalChargenMessageConfirmAttempts);
++                    std::fflush(stdout);
++                    return;
++                }
++                if (windowManager->containsMode(MWGui::GM_Review)
++                    || gui || !controlsEnabled)
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenTransitionTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=post_review_world reason=state_timeout mode=%d "
++                        "gui=%u modal=%u controls=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                mPs3CanonicalChargenStartX = position.x();
++                mPs3CanonicalChargenStartY = position.y();
++                mPs3CanonicalChargenStartZ = position.z();
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY, -16000);
++                mPs3CanonicalChargenCompletionStage = 15;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=post_review_move_begin axis=left_y value=-16000 "
++                    "x=%.6f y=%.6f z=%.6f mode=%d gui=%u modal=%u controls=%u\n",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), static_cast<int>(mode),
++                    gui ? 1U : 0U, modal ? 1U : 0U,
++                    controlsEnabled ? 1U : 0U);
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == -18)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_A, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = -19;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=post_review_message_confirm_release button=a\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == -19)
++            {
++                if (windowManager->isInteractiveMessageBoxActive()
++                    && mPs3CanonicalChargenCompletionElapsed
++                        >= Ps3CanonicalChargenUiDelaySeconds
++                    && mPs3CanonicalChargenMessageConfirmAttempts < 8)
++                {
++                    mPs3CanonicalChargenCompletionStage = 14;
++                    mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                    return;
++                }
++                if (windowManager->containsMode(MWGui::GM_Review)
++                    || gui || modal
++                    || windowManager->isInteractiveMessageBoxActive()
++                    || !controlsEnabled)
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3CanonicalChargenTransitionTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_FAIL schema=1 "
++                        "stage=post_review_message_confirm "
++                        "reason=state_timeout mode=%d gui=%u modal=%u message=%u "
++                        "controls=%u attempts=%d\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U,
++                        windowManager->isInteractiveMessageBoxActive() ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U,
++                        mPs3CanonicalChargenMessageConfirmAttempts);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                mPs3CanonicalChargenCompletionStage = 14;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 15)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalChargenMovementSeconds)
++                {
++                    sendPs3ControllerAxis(*mControllerManager,
++                        SDL_CONTROLLER_AXIS_LEFTY, -16000);
++                    return;
++                }
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++                mPs3CanonicalChargenCompletionStage = 16;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_ACTION schema=1 "
++                    "stage=post_review_move_release axis=left_y value=0\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3CanonicalChargenCompletionStage == 16)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalChargenSettleSeconds)
++                    return;
++                const double dx = static_cast<double>(position.x())
++                    - mPs3CanonicalChargenStartX;
++                const double dy = static_cast<double>(position.y())
++                    - mPs3CanonicalChargenStartY;
++                const double dz = static_cast<double>(position.z())
++                    - mPs3CanonicalChargenStartZ;
++                const double displacement
++                    = std::sqrt(dx * dx + dy * dy + dz * dz);
++                const std::string classId
++                    = player.get<ESM::NPC>()->mBase->mClass.getRefIdString();
++                const std::string birthsignId
++                    = world->getPlayer().getBirthSign().getRefIdString();
++                const bool markerWritten
++                    = writePs3CanonicalChargenCompletionReadyMarker(cell,
++                        position, classId, birthsignId, displacement);
++                std::printf(
++                    "OPENMW_PS3_WP1181_CHARGEN_COMPLETION_COMPLETE schema=1 "
++                    "stage=post_review_input cell=%.*s class=%s "
++                    "birthsign=%s x=%.6f y=%.6f z=%.6f "
++                    "displacement=%.6f marker_written=%u "
++                    "ordinary_controller_route=1 direct_class_setter=0 "
++                    "direct_birthsign_setter=0 direct_gui_callback=0 "
++                    "direct_position_write=0 direct_teleport=0 console=0\n",
++                    static_cast<int>(cellName.size()), cellName.data(),
++                    classId.c_str(), birthsignId.c_str(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    markerWritten ? 1U : 0U);
++                std::fflush(stdout);
++                mPs3CanonicalChargenCompletionStage
++                    = markerWritten ? 17 : 99;
++                return;
++            }
++        }
++
+         if (windowManager->containsMode(MWGui::GM_Race))
+         {
+             neutralizePs3CanonicalTraversalAxes(*mControllerManager);
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+index b98456343..9a6ea0e1f 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -208,6 +208,7 @@ namespace MWInput
+         bool mPs3CanonicalRaceTraversalEnabled = false;
+         bool mPs3CanonicalRaceSelectionEnabled = false;
+         bool mPs3CanonicalClassChoiceEnabled = false;
++        bool mPs3CanonicalChargenCompletionEnabled = false;
+         bool mPs3PopulatedExteriorEnabled = false;
+         bool mPs3WideSeydaNeenReadbackEnabled = false;
+         bool mPs3WideExteriorMarshViewEnabled = false;
+@@ -230,6 +231,12 @@ namespace MWInput
+         bool mPs3CanonicalRaceNameModeObserved = false;
+         bool mPs3CanonicalRaceNameCompleteObserved = false;
+         bool mPs3CanonicalRaceButtonDown = false;
++        int mPs3CanonicalChargenCompletionStage = 0;
++        float mPs3CanonicalChargenCompletionElapsed = 0.0F;
++        float mPs3CanonicalChargenStartX = 0.0F;
++        float mPs3CanonicalChargenStartY = 0.0F;
++        float mPs3CanonicalChargenStartZ = 0.0F;
++        int mPs3CanonicalChargenMessageConfirmAttempts = 0;
+         std::size_t mPs3CanonicalRaceWaypoint = 0;
+         std::size_t mPs3CanonicalClassOfficeWaypoint = 0;
+         int mPs3WideSeydaNeenReadbackStage = 0;

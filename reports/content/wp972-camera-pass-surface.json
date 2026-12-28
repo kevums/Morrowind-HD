@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-972",
+  "status": "orthographic_worldlit_main_display_path_proven_candidate_misroute_isolated_physical_gates_open",
+  "date": "2026-08-25",
+  "source_checkpoint": "c966510+WP972",
+  "decision": "docs/adr/0151-prove-orthographic-worldlit-main-display-routing.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "implementation": {
+    "sentinel": "wp972-camera-pass-surface.enabled",
+    "release_default": false,
+    "render_behavior_changed": false,
+    "bridge_record_limit": 128,
+    "bridge_key": "mesh_primitive_set_traversal",
+    "successful_submissions_only": true,
+    "camera_classification": "projection_15_zero_is_perspective",
+    "original_and_selected_program_logged": true,
+    "cascade_match_peek_updates_statistics": false,
+    "frame_graph_admission_begin_end_ensure_logged": true,
+    "backend_shadow_state_logged": true,
+    "actual_rsx_surface_logged": true,
+    "surface_classification_requires_allocated_backing": true
+  },
+  "iterations": [
+    {
+      "evidence": "reports/runtime/wp972-camera-pass-surface-rpcs3-0001",
+      "result": "rejected_trace_bound_reset_with_frame_local_sink",
+      "existing_runtime_gates_passed": true,
+      "bridge_records": 76538
+    },
+    {
+      "evidence": "reports/runtime/wp972-camera-pass-surface-rpcs3-0002",
+      "result": "rejected_first_attempt_not_successful_submission",
+      "existing_runtime_gates_passed": true,
+      "bridge_records": 128,
+      "rsx_records": 128
+    },
+    {
+      "evidence": "reports/runtime/wp972-camera-pass-surface-rpcs3-0003",
+      "result": "accepted",
+      "bridge_records": 128,
+      "rsx_records": 128
+    }
+  ],
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp972-camera-pass-surface-nativepack-v3",
+    "eboot_bytes": 18675408,
+    "eboot_sha256": "7bf06c64c3c2a5bd2a825cea2cf6cbd964207e078ee2b72d508d6a1d9bbd0d18",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "b7c6fab049e65967b80c0b16f73d0e0f0491ea61bb44c87f5aa2448ca8f88005",
+    "canonical_pipeline": [
+      "ppu-strip",
+      "sprxlinker",
+      "make_self_npdrm"
+    ],
+    "linked_elf_osabi": 102,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640,
+    "fnid_bytes": 2560,
+    "fstub_bytes": 2560,
+    "physical_hardware_target": false
+  },
+  "owner_only_stage": {
+    "path": "artifacts/diagnostics/wp972-owned-goty-camera-pass-surface-rpcs3-v3",
+    "files": 380,
+    "payload_manifest_sha256": "ddf1c590813f38668c9b0d357000278cb3eb293ce011935bfd5a5f845ec9a0d5",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "evidence": "reports/runtime/wp972-camera-pass-surface-rpcs3-0003",
+    "formal_verification": "reports/runtime/wp972-camera-pass-surface-rpcs3-0003/camera-pass-surface-verification.json",
+    "passed": true,
+    "session_mode": "SinglePlayer",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "ordinary_controller_door_activation": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "tty_bytes": 338899,
+    "tty_sha256": "a031f22abed3ab3148fe20123d97b98f3304b92d135954ddf01f3e49b0285781",
+    "ordinary_trace_bytes": 148215,
+    "ordinary_trace_sha256": "47611eaaf50d6b9c4b5fb789271d2ec1544278ab2b9c51e9b7d98c0cd53883ae",
+    "ordinary_records": 128,
+    "bridge_records": 128,
+    "rsx_records": 128,
+    "ordinary_geometry_projection_pairs": 60,
+    "rsx_geometry_projection_pairs": 90,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "bad_alloc_observed": false,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "833aa59bf55b79fae3543ba0c5411e1f9b911d0d628df64bb3f8a5b3d38a9c79",
+      "world_region_nonblack_pixels": 552253,
+      "world_region_bright_pixels": 260285,
+      "valid": true,
+      "visual_inspection": "detached and stretched shipwreck/cabin wood and rock geometry remains across the exterior frame"
+    },
+    "correct_exterior_rendering_claimed": false
+  },
+  "camera_pass_surface_result": {
+    "orthographic_records": 121,
+    "perspective_records": 7,
+    "original_program_world_lit": 128,
+    "selected_program_world_lit": 128,
+    "cascade_matches": 0,
+    "shadow_bindings": 0,
+    "frame_graph_records": 0,
+    "backend_shadow_records": 0,
+    "rsx_main_display_records": 128,
+    "rsx_shadow_active_records": 0,
+    "surface_indices": [0, 1],
+    "color_offsets": [244502400, 252796864],
+    "depth_offsets": [240815936],
+    "surface_width": 1280,
+    "surface_height": 720,
+    "source_geometry_projection_pairs_covered_by_rsx": true
+  },
+  "finding": {
+    "orthographic_world_lit_preserved_as_world_lit": true,
+    "orthographic_draws_match_published_cascade": false,
+    "orthographic_draws_have_shadow_bindings": false,
+    "orthographic_draws_enter_frame_graph_shadow_pass": false,
+    "orthographic_draws_submit_with_backend_shadow_state": false,
+    "orthographic_draws_reach_main_display_surface": true,
+    "wp971_shadow_camera_surface_inference_disproved": true,
+    "originating_osg_camera_object_named": false,
+    "malformed_rendering_causally_proven": false,
+    "candidate_main_display_misroute_proven": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp972_hardware_package_created": false,
+    "wp972_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "next_work": {
+    "work_package": "WP-973",
+    "objective": "causally test the unmatched orthographic WorldLit main-display candidate misroute",
+    "first_gate": "on the same owner-only cabin-door route, add a release-disabled A/B guard that suppresses only unmatched orthographic WorldLit submissions while preserving all seven perspective ordinary draws and the accepted terrain paths; require an independently verified 1280x720 comparison frame, exact suppression and retained-submission counts, eighteen or more post-transition world draws, and zero fatal or allocation diagnostics",
+    "hardware_test": false,
+    "cecha_b_deferred": true
+  }
+}

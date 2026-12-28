@@ -1,0 +1,213 @@
+{
+  "work_package": "WP-1408",
+  "derivations": [
+    {
+      "source": "scripts/run-ui-candidate-v3-rpcs3-wp1407.ps1",
+      "source_sha256": "5e523c299805c4d19dea196d2666f6e476b2d141a5cfabe7a9d71dd9965fb449",
+      "output": "scripts/run-uniform-control-mono-rpcs3-wp1408.ps1",
+      "output_sha256": "f21c3bcf2fa43a73dd2f3aa302420e4cf9f9f5289b55262064a04f99ccf2e145",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1407-TIMED-UI",
+          "new": "WP-1408-UNIFORM-RUNTIME",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-candidate-stereo-rpcs3-wp1407.ps1",
+      "source_sha256": "7cb328da19b13f4d7f289241f92dc138d4c96f023f54c38a3c3ab9185210d8e4",
+      "output": "scripts/run-uniform-control-frame-packed-rpcs3-wp1408.ps1",
+      "output_sha256": "55a7a1be97726e943f8260c360984ffda20452153929e62bca0f300dadd14703",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1407-TIMED-UI",
+          "new": "WP-1408-UNIFORM-RUNTIME",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_ui_candidate_selection_wp1407.py",
+      "source_sha256": "cf48dea12ec8fb510e2d89506868c1a8af0b6e0c96ab95a00b9531680b5c57c3",
+      "output": "tools/prepare_uniform_candidate_selection_wp1408.py",
+      "output_sha256": "03436cd62b73374cb0da44e1d0c678040f74c67786a2eca32117a107d5d0e18a",
+      "changes": [
+        {
+          "old": "OPENMWPS3-W1406",
+          "new": "OPENMWPS3-W1408",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-candidate-v3-rpcs3-wp1407.ps1",
+      "source_sha256": "5e523c299805c4d19dea196d2666f6e476b2d141a5cfabe7a9d71dd9965fb449",
+      "output": "scripts/run-uniform-candidate-mono-rpcs3-wp1408.ps1",
+      "output_sha256": "70d467572ec18e3ef47f1f8ab42d8e1b7e490984ec660f09bd8c20496ee20193",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1407-TIMED-UI",
+          "new": "WP-1408-UNIFORM-RUNTIME",
+          "count": 1
+        },
+        {
+          "old": "1406",
+          "new": "1408",
+          "count": 18
+        },
+        {
+          "old": "prepare_ui_candidate_selection_wp1407.py",
+          "new": "prepare_uniform_candidate_selection_wp1408.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-candidate-stereo-rpcs3-wp1407.ps1",
+      "source_sha256": "7cb328da19b13f4d7f289241f92dc138d4c96f023f54c38a3c3ab9185210d8e4",
+      "output": "scripts/run-uniform-candidate-frame-packed-rpcs3-wp1408.ps1",
+      "output_sha256": "9c91cd2f7b8d97203fe93b88735eba8808856b680bfcc5b9dc9eff4df673eff2",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1407-TIMED-UI",
+          "new": "WP-1408-UNIFORM-RUNTIME",
+          "count": 1
+        },
+        {
+          "old": "1406",
+          "new": "1408",
+          "count": 18
+        },
+        {
+          "old": "prepare_ui_candidate_selection_wp1407.py",
+          "new": "prepare_uniform_candidate_selection_wp1408.py",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_timed_ui_runtime_v3_wp1407.py",
+      "source_sha256": "d6e5ab8103540a8d3256e43089539bbd49b059105d5538308913fa176bc3103c",
+      "output": "tools/review_uniform_runtime_mono_wp1408.py",
+      "output_sha256": "e7bf10f1966f1ab10b9d52d41d752fb9aa044d0a407603c800385adafb1a1a80",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "wp1407-runtime-inputs-v3.json",
+          "new": "wp1408-runtime-inputs-v1.json",
+          "count": 1
+        },
+        {
+          "old": "scripts/run-ui-{role}-v3-rpcs3-wp1407.ps1",
+          "new": "scripts/run-uniform-{role}-mono-rpcs3-wp1408.ps1",
+          "count": 1
+        },
+        {
+          "old": "expected = {'control': '036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66',\n                'candidate': 'b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63'}[role]",
+          "new": "expected = {'control': 'b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63', 'candidate': '06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee'}[role]",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1407'",
+          "new": "work_package='WP-1408'",
+          "count": 1
+        },
+        {
+          "old": "WP1407_CLOSED_REVIEW",
+          "new": "WP1408_CLOSED_REVIEW",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_timed_ui_runtime_stereo_wp1407.py",
+      "source_sha256": "45498b3da3dc5b0fc4c591a38d2c3405eb2f77c476190bb1e8bbac5bff0ed7a8",
+      "output": "tools/review_uniform_runtime_frame_packed_wp1408.py",
+      "output_sha256": "38290648a37119a0192881b0dc4d6137e29f1dc2d5533b43333b38f2cd706e28",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-result.json",
+          "new": "wp1408-uniform-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "wp1407-runtime-inputs-stereo.json",
+          "new": "wp1408-runtime-inputs-v1.json",
+          "count": 1
+        },
+        {
+          "old": "scripts/run-ui-{role}-stereo-rpcs3-wp1407.ps1",
+          "new": "scripts/run-uniform-{role}-frame-packed-rpcs3-wp1408.ps1",
+          "count": 1
+        },
+        {
+          "old": "expected = {'control': '036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66',\n                'candidate': 'b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63'}[role]",
+          "new": "expected = {'control': 'b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63', 'candidate': '06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee'}[role]",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1407'",
+          "new": "work_package='WP-1408'",
+          "count": 1
+        },
+        {
+          "old": "WP1407_CLOSED_REVIEW",
+          "new": "WP1408_CLOSED_REVIEW",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-timed-ui-observation-wp1407.ps1",
+      "source_sha256": "94728ca0a0effa39412fefff648398317603c035ae6d054b4a2088fcedeadd69",
+      "output": "scripts/close-uniform-observation-wp1408.ps1",
+      "output_sha256": "5915abb4f0566f36e58bd72f0b5cb50d34fb1147f674815954767fb0a9033f38",
+      "changes": [
+        {
+          "old": "work_package='WP-1407'",
+          "new": "work_package='WP-1408'",
+          "count": 1
+        },
+        {
+          "old": "WP1407_CLOSED",
+          "new": "WP1408_CLOSED",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "control": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1408-uniform-control-payload-v1",
+    "candidate": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1408-uniform-candidate-payload-v1"
+  },
+  "hashes": {
+    "control": "b411f0191e1412f2bb0937d2aa274216c843a709c28c46aabc8f3c453da9aa63",
+    "candidate": "06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee"
+  },
+  "runtime_tested": false
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1278-CURRENT-OSG-GRAPH-PHASE",
+  "decision": "diagnostic_complete_geometry_is_current_dominant_graph_phase",
+  "source_baseline": "WP-1277-DIRECT-SYSFS-SHARED-READ",
+  "runtime_evidence": "reports/runtime/wp1278-current-osg-graph-phase-rpcs3-0001",
+  "scope": "Reprofile the current cumulative 42-model cold-load corpus after the accepted WP1239, WP1253-WP1255, WP1261, WP1266, WP1268, WP1269, WP1271, and WP1277 production changes. Separate NIF-to-OSG loader time into image, property graph, geometry, and residual graph work without changing rendering policy.",
+  "corpus": {
+    "samples": 42,
+    "nodes": 376,
+    "geometries": 184,
+    "properties": 438,
+    "distant_object_instances": 108
+  },
+  "aggregate_us": {
+    "loader": 115967,
+    "image": 37257,
+    "graph_excluding_image": 78710,
+    "property_including_image": 58950,
+    "property_graph_excluding_image": 21693,
+    "geometry": 34781,
+    "accounted_graph": 56474,
+    "residual_graph": 22236
+  },
+  "share_percent": {
+    "image_of_loader": 32.13,
+    "geometry_of_graph": 44.19,
+    "property_excluding_image_of_graph": 27.56,
+    "residual_of_graph": 28.25
+  },
+  "dominant_graph_phase": "geometry",
+  "interpretation": [
+    "Geometry construction is the largest current NIF-to-OSG graph slice at 34.781 ms and 44.19 percent of graph time.",
+    "Property/state construction excluding image work is 21.693 ms; residual node, controller, attachment, and traversal work is 22.236 ms.",
+    "The nested timers intentionally add overhead, so their shares rank targets inside this run; WP1278 absolute time is not a clean performance comparison with WP1277.",
+    "WP1227 already measured the NIF record factory hash lookup at only 6.53 percent of parse time, so that disproven direction was not repeated."
+  ],
+  "prior_geometry_evidence": {
+    "wp1233_array_construction_share_of_geometry_percent": 51.30,
+    "wp1235_array_population_us": 18530,
+    "wp1235_source_bytes_copied": 529584,
+    "wp1236_model_local_reusable_source_bytes_percent": 3.20,
+    "rejected_direction": "Do not add content hashing or model-local immutable-array sharing; measured reusable bytes are too small to justify lookup cost and complexity."
+  },
+  "next_candidate": {
+    "name": "PS3 bulk-copy OSG geometry-array construction",
+    "rationale": "The current graph profile makes geometry the largest phase, while the earlier geometry split found array construction to be its largest subphase. Test a PSL1GHT-only exact bulk-copy path for same-type osg::Vec2f, osg::Vec3f, and osg::Vec4f arrays rather than changing models, bindings, UV selection, or quality.",
+    "required_gates": [
+      "prove source and destination element type, size, layout, count, and byte identity",
+      "preserve every vertex, normal, color, UV stage, primitive, material, model, and 108-instance selection",
+      "compare a clean candidate against the cumulative WP1277 production baseline with repeated RPCS3 runs",
+      "retain the physical-PS3 gate before any new hardware package"
+    ]
+  },
+  "correctness": {
+    "phase_markers": 42,
+    "phase_shape_passed": true,
+    "phase_accounting_passed": true,
+    "inherited_runtime_passed": true,
+    "direct_save_read_observed": true,
+    "visible_water_gate_passed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "stereo_ui_mrt_gate_passed": true,
+    "ps3_controller_ui_observed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "5b691417ea9748d41fba83aea065d4e38c17a02f2ba6ecd7fec1af59b5c17621",
+    "linked_elf_sha256": "c12cd29f65c29e698873c6c7e39876281c364473790e2382bac4b465f01020a6",
+    "eboot_sha256": "265bc9bc10f3dcbb00c3af893ca4492386f77fb19aa50a8e1fb909f7a98f162f",
+    "stage_manifest_sha256": "21ec3e54ef62801e1a3f16a8bb852ecf91e16a693b6911495e97f86c3a110853",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "hardware_baseline_retained": "WP1251 v2.28"
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1210-STEREO-UI-MRT",
+  "status": "rpcs3_half_fixed_ui_submissions_passed_physical_performance_pending",
+  "focus": "reduce stereo fixed-UI CPU and RSX submission cost without merging the perspective eyes",
+  "physical_baseline": {
+    "package": "WP1206 v2.19",
+    "frame_packed_mode_entered": true,
+    "fixed_ui_correct": true,
+    "default_depth_acceptable": true,
+    "land_and_distant_object_streaming_acceptable": false,
+    "overall_frame_rate_acceptable": false,
+    "numeric_frame_rate_measured": false
+  },
+  "optimization": {
+    "scope": "fixed UI packets whose routing plan contains an exact left-eye and right-eye pair",
+    "before": "submit every identical fixed-UI packet separately to the left and right eye surfaces",
+    "after": "bind both eye color buffers as RSX MRT0 and MRT1 and emit one draw with COLOR0 and COLOR1 outputs",
+    "independent_world_eye_targets_preserved": true,
+    "world_terrain_sky_water_shadow_paths_changed": false,
+    "extra_full_size_render_target_allocated": false,
+    "fail_closed_non_pair_route_retained": true
+  },
+  "rpcs3_proof": {
+    "evidence": "reports/runtime/wp1210-stereo-ui-mrt-rpcs3-0002",
+    "logical_left_ui_draws": 2597,
+    "logical_right_ui_draws": 2597,
+    "physical_mrt_ui_draws": 2597,
+    "second_eye_draws_saved": 2597,
+    "legacy_equivalent_physical_draws": 5194,
+    "submission_reduction_fraction": 0.5,
+    "left_world_draws": 6,
+    "right_world_draws": 6,
+    "fixed_ui_overlap_fraction": 0.9992965177629265,
+    "fixed_ui_image_correspondence_passed": true,
+    "distant_instances_accepted": 108,
+    "resolved_model_cache_hits": 185,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_bytes": 12582912,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "performance_claim_boundary": {
+    "hardware_frame_rate_improvement_claimed": false,
+    "hardware_loading_time_improvement_claimed": false,
+    "reason": "RPCS3 static-interpreter wall time and scripted waits do not represent physical RSX or streaming cadence",
+    "expected_effect": "less per-frame fixed-UI command and raster work leaves more PPU and RSX time for world rendering and background streaming"
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1210-stereo-ui-mrt-nativepack-v1/openmw-wp1210-v1-raw.elf",
+    "raw_elf_sha256": "f2951e9540cb2575ab0e6563f280946b93fce1fb045b3d93b14caf48ca6da1d0",
+    "raw_elf_bytes": 94582792,
+    "linked_elf_sha256": "6d313b534a40da4caaa0ae479116988b71e68432b7ce497b15fd4b36ee445f2a",
+    "linked_elf_bytes": 55977320,
+    "opd_size_hex": "280c08",
+    "eboot_sha256": "ac6bfcc99c934307c62b33ac2ad78dfab1566493ebc18fe5c6ce733999f06271",
+    "eboot_bytes": 18515664,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1210-v2.23-stereo-ui-mrt-save-safe/openmw-ps3-wp1210-v2.23-stereo-ui-mrt-save-safe-update.gnpdrm.pkg",
+    "sha256": "855dba857bb1aea8514fc38a8a29e874303acca384ccf3021d79a0e395481e75",
+    "bytes": 26509376,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.23",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true,
+    "display_settings_ui_retained": true
+  },
+  "physical_acceptance": {
+    "status": "pending_wp1210_frame_rate_and_loading_comparison",
+    "compare_against": "WP1209 v2.22 or known WP1206 v2.19 baseline",
+    "requested": [
+      "confirm HUD and menus remain present and fused in both eyes",
+      "compare settled exterior frame cadence",
+      "compare time until nearby land is stable",
+      "compare time until distant objects stop appearing in waves",
+      "confirm water land and distant objects remain visible",
+      "report any right-eye UI transparency or color corruption"
+    ]
+  }
+}

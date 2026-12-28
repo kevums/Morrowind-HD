@@ -1,0 +1,90 @@
+diff --git a/components/files/hash.hpp b/components/files/hash.hpp
+--- a/components/files/hash.hpp
++++ b/components/files/hash.hpp
+@@ -10,5 +10,9 @@ namespace Files
+ {
+     std::array<std::uint64_t, 2> getHash(std::string_view fileName, std::istream& stream);
++
++#if defined(__PSL1GHT__)
++    std::array<std::uint64_t, 2> getHashBytes(std::string_view value);
++#endif
+ }
+ 
+ #endif
+diff --git a/components/files/hash.cpp b/components/files/hash.cpp
+--- a/components/files/hash.cpp
++++ b/components/files/hash.cpp
+@@ -34,4 +34,22 @@ namespace Files
+         }
+         return hash;
+     }
++
++#if defined(__PSL1GHT__)
++    std::array<std::uint64_t, 2> getHashBytes(std::string_view value)
++    {
++        std::array<std::uint64_t, 2> hash{ 0, 0 };
++        while (!value.empty())
++        {
++            constexpr std::size_t blockSize = 4096;
++            const std::size_t count = value.size() < blockSize ? value.size() : blockSize;
++            std::array<std::uint64_t, 2> blockHash{ 0, 0 };
++            MurmurHash3_x64_128(value.data(), static_cast<int>(count), hash.data(), blockHash.data());
++            hash = blockHash;
++            value.remove_prefix(count);
++        }
++        return hash;
++    }
++#endif
+ }
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -31,7 +31,13 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         constexpr std::streamsize sPs3NifPrebufferLimit = 256 * 1024;
+ 
+-        std::size_t prebufferSmallPs3Nif(std::string_view fileName, Files::IStreamPtr& stream)
++        struct Ps3NifPrebuffer
++        {
++            std::size_t mBytes = 0;
++            std::array<std::uint64_t, 2> mHash{ 0, 0 };
++        };
++
++        Ps3NifPrebuffer prebufferSmallPs3Nif(std::string_view fileName, Files::IStreamPtr& stream)
+         {
+             const std::streamsize bytesLeft = Files::getStreamSizeLeft(*stream);
+             if (bytesLeft <= 0 || bytesLeft > sPs3NifPrebufferLimit)
+-                return 0;
++                return {};
+ 
+             std::string bytes(static_cast<std::size_t>(bytesLeft), '\0');
+@@ -43,9 +49,12 @@ namespace Nif
+                     "Failed to prebuffer PS3 NIF stream: " + std::string(fileName));
+             }
+ 
++            Ps3NifPrebuffer result;
++            result.mBytes = static_cast<std::size_t>(bytesLeft);
++            result.mHash = Files::getHashBytes(bytes);
+             stream = std::make_unique<std::istringstream>(
+                 std::move(bytes), std::ios_base::in | std::ios_base::binary);
+-            return static_cast<std::size_t>(bytesLeft);
++            return result;
+         }
+ #endif
+@@ -619,10 +628,13 @@ namespace Nif
+             Log(Debug::Verbose) << "NIF Debug: Reading file: '" << mFilename << "'";
+ 
+ #if defined(__PSL1GHT__)
+-        const std::size_t ps3PrebufferedBytes = prebufferSmallPs3Nif(mFilename, stream);
+-        static_cast<void>(ps3PrebufferedBytes);
++        const Ps3NifPrebuffer ps3Prebuffer = prebufferSmallPs3Nif(mFilename, stream);
++        static_cast<void>(ps3Prebuffer.mBytes);
++        const std::array<std::uint64_t, 2> fileHash = ps3Prebuffer.mBytes != 0
++            ? ps3Prebuffer.mHash
++            : Files::getHash(mFilename, *stream);
++#else
++        const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+ #endif
+-        const std::array<std::uint64_t, 2> fileHash = Files::getHash(mFilename, *stream);
+         mHash.append(reinterpret_cast<const char*>(fileHash.data()), fileHash.size() * sizeof(std::uint64_t));
+ #if defined(__PSL1GHT__)

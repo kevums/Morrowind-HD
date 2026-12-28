@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1227-NIF-FACTORY-LOOKUP-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": false,
+  "source_overlay_reverted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "runtime_evidence": "reports/runtime/wp1227-nif-factory-lookup-timing-rpcs3-0001",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a"
+  },
+  "cold_load_samples": 42,
+  "factory": {
+    "lookups": 980,
+    "lookup_us": 6163,
+    "parse_body_us": 94412,
+    "non_factory_us": 88249,
+    "lookup_share_percent": 6.53,
+    "accounting_passed": true
+  },
+  "dominant_longboat": {
+    "sample": 16,
+    "lookups": 236,
+    "lookup_us": 1128,
+    "parse_body_us": 16537,
+    "lookup_share_percent": 6.82
+  },
+  "aggregate_context_us": {
+    "nif_total": 154477,
+    "nif_hash": 28778,
+    "nif_parse_body": 94412,
+    "osg_convert": 146874,
+    "image": 62566,
+    "osg_graph": 84308
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "minimum_available_bytes": 16687104,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "1c891bb3014b0c42e610f6c85730e422b55973fa8c1ca1a9c51553f991dc33cd",
+  "native_linked_sha256": "a1f9e474740b25ac7a68ec681ef2f3bc4023ccc52140add2abdc63c39591c419",
+  "eboot_sha256": "d9b518fd96c64e483b1a2524bb429950cef74f657e79cea5f43540095df7a0fe",
+  "payload_manifest_sha256": "688b59ffb43c5e528eca4f8b2c34b7a39445197e0a6893a8dad2ec63fa6155e1",
+  "evidence_sha256": {
+    "tty": "8d40eebfba7541a5285177ba3264ef2cb950522f7d4f2d872b3680574a5e4cd1",
+    "result": "62225fb2292dc3c9dd70d5eaaf645292bc2742113f87b4e1d341ebb1817b77a3"
+  },
+  "passed_correctness": true,
+  "finding": "Record-constructor factory lookup is only 6.53% of measured NIF parse-body time, including per-lookup timer overhead. A map replacement is not warranted; focus should move to record decoding/post-processing or unique image misses."
+}

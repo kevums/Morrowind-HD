@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1009",
+  "date": "2026-08-25",
+  "title": "Source sky depth and PS3 depth convention audit",
+  "status": "accepted_source_contract_preserved_depth_surface_census_selected",
+  "source_checkpoint": "93ceaee+WP1009",
+  "decision_record": "docs/adr/0188-preserve-source-sky-depth-contract.md",
+  "objective": "Determine whether depth disable is source-correct before selecting a production cloud repair.",
+  "desktop_contract": {
+    "sky_source": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/sky.cpp",
+    "sky_source_sha256": "be43306e7146077b29d9933422b81bdc775cfd578d057ffff6ac99ee3c64cf32",
+    "state": "SceneUtil::AutoDepth default LEQUAL range 0..1; write mask false; depth test enabled by setAttributeAndModes",
+    "auto_depth_header_sha256": "cedbca176dc4e6f8f5dd56de5bfee4635c7f9671a6a8b8e31e6d3dafdc81ef79",
+    "auto_depth_runtime_sha256": "5d16978ab426260e15ee9cc4c40b76047e31ed6b64752932e89581d6d590b91d",
+    "default_settings_sha256": "054c3655a37a9f295be89374453e97999d51191175dfde670ca39394b4447056",
+    "default_reverse_z_setting": true,
+    "reverse_z_activation_requires_clip_control": true
+  },
+  "live_packet_contract": {
+    "evidence": "reports/runtime/wp1008-cloud-depth-disabled-ab-rpcs3-0001/sky-native-submission.txt",
+    "sky_passes": [0, 2],
+    "cloud_depth_test": true,
+    "cloud_depth_write": false,
+    "cloud_depth_compare": "LessOrEqual",
+    "cloud_depth_range": [0.0, 1.0],
+    "cloud_cpu_ndc_z_range_from_wp1003": [0.922573388, 0.998967469],
+    "interpretation": "the accepted PS3 route carries the standard, not reversed, sky depth contract"
+  },
+  "ps3_contract": {
+    "leaf_bridge_sha256": "2d88cb670626c1c32f5b4da199fc86b4277eac45a958e6666a3add63dc45a211",
+    "rsx_backend_sha256": "c97bb9f236354b0fd1b8cac6b8c838f961c1ed94cf37c8088e2607a9bd6cb460",
+    "render_device_sha256": "7f28bbad84c3e2f02bcbea5ab502585277362352f09262a93b4708fe2e8c076d",
+    "main_depth_clear_command": "rsxSetClearDepthStencil(0xffffffff)",
+    "observed_first_depth_pixel": "ffffff00",
+    "observed_sampled_depth_differences": 108,
+    "viewport_depth_scale": 0.5,
+    "viewport_depth_offset": 0.5,
+    "depth_function": "GCM_LEQUAL",
+    "depth_write": false
+  },
+  "causal_evidence": {
+    "wp1008": "reports/renderer/wp1008-same-submit-cloud-depth-disabled-pixel-ab.json",
+    "depth_disabled_changed_pixels": 306280,
+    "difference_bounds": [0, 0, 1279, 266],
+    "cloud_framebuffer_path_operational": true,
+    "active_depth_path_is_blocker": true
+  },
+  "decision": {
+    "force_depth_off_in_production": false,
+    "flip_to_gequal_without_live_reversed_packet": false,
+    "preserve_source_contract": true,
+    "remaining_contradiction": "projected standard cloud depth should pass max-clear LEQUAL samples but produces zero pixels",
+    "unresolved_alternatives": [
+      "the depth surface has prior non-clear writes over cloud coverage",
+      "the RSX shader/viewport depth differs from the CPU-projected contract",
+      "an RSX depth-coordinate or surface-format convention is mismatched"
+    ]
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1010",
+    "objective": "Capture a pre-cloud depth-surface census and compare its covered-region samples with projected cloud depth.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "claims": {
+    "source_correct_cloud_repair_selected": false,
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "physical_ps3_rendering": false
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

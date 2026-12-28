@@ -1,0 +1,55 @@
+sampler2D diffuseMap;
+sampler2D shadowTexture0;
+sampler2D shadowTexture1;
+sampler2D shadowTexture2;
+
+float3 fogColor;
+float fogStart;
+float fogScale;
+float maximumShadowMapDistance;
+float shadowFadeStart;
+float shadowDepthBias;
+float shadowCompareSign;
+float shadowContribution;
+float alphaRef;
+float alphaTestEnabled;
+float3 ambientFloor;
+
+float shadowSample(sampler2D shadowTexture, float4 coordinate)
+{
+    float3 projected = coordinate.xyz / max(coordinate.w, 0.0001);
+    float inBounds = step(0.0, projected.x) * step(projected.x, 1.0)
+        * step(0.0, projected.y) * step(projected.y, 1.0)
+        * step(0.0, projected.z) * step(projected.z, 1.0);
+    float storedDepth = tex2D(shadowTexture, projected.xy).r;
+    float comparison = step(-shadowDepthBias, (storedDepth - projected.z) * shadowCompareSign);
+    return lerp(1.0, comparison, inBounds);
+}
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float3 viewPosition : TEXCOORD1,
+    float4 shadowCoord0 : TEXCOORD2,
+    float4 shadowCoord1 : TEXCOORD3,
+    float4 shadowCoord2 : TEXCOORD4,
+    float4 lighting : COLOR0,
+    float4 specularLighting : COLOR1,
+    out float4 color : COLOR0)
+{
+    float4 diffuse = tex2D(diffuseMap, diffuseMapUV);
+    float threshold = lerp(-1.0, alphaRef, alphaTestEnabled);
+    clip(diffuse.a * lighting.a - threshold);
+
+    float shadowing = min(shadowSample(shadowTexture0, shadowCoord0),
+        min(shadowSample(shadowTexture1, shadowCoord1), shadowSample(shadowTexture2, shadowCoord2)));
+    float viewDistance = -viewPosition.z;
+    float shadowFade = saturate((viewDistance - shadowFadeStart)
+        / max(maximumShadowMapDistance - shadowFadeStart, 0.0001));
+    shadowing = lerp(shadowing, 1.0, shadowFade);
+    shadowing = lerp(1.0, shadowing, shadowContribution);
+    float3 effectiveLighting = max(lighting.xyz, ambientFloor);
+    color = float4(diffuse.xyz * effectiveLighting * shadowing + specularLighting.xyz * shadowing,
+        diffuse.a * lighting.a);
+    float fogAmount = saturate((abs(viewPosition.z) - fogStart) * fogScale);
+    color.xyz = lerp(color.xyz, fogColor, fogAmount);
+}

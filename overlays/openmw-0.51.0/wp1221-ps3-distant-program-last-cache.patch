@@ -1,0 +1,94 @@
+diff --git a/components/shader/shadervisitor.hpp b/components/shader/shadervisitor.hpp
+--- a/components/shader/shadervisitor.hpp
++++ b/components/shader/shadervisitor.hpp
+@@ -29,6 +29,8 @@ namespace Shader
+             unsigned int stateSetCalls = 0;
+             unsigned int programCalls = 0;
+             unsigned int uniquePrograms = 0;
++            unsigned int programCacheHits = 0;
++            unsigned int programCacheMisses = 0;
+             unsigned int adjustGeometryCalls = 0;
+         };
+ #endif
+@@ -65,6 +67,7 @@ namespace Shader
+ #if defined(__PSL1GHT__)
+         void setPs3TimingEnabled(bool value) { mPs3TimingEnabled = value; }
+         const Ps3Timing& getPs3Timing() const { return mPs3Timing; }
++        void setPs3DistantProgramCacheEnabled(bool value) { mPs3DistantProgramCacheEnabled = value; }
+ #endif
+ 
+         void apply(osg::Node& node) override;
+@@ -143,8 +146,12 @@ namespace Shader
+ 
+ #if defined(__PSL1GHT__)
+         bool mPs3TimingEnabled = false;
++        bool mPs3DistantProgramCacheEnabled = false;
+         Ps3Timing mPs3Timing {};
+         std::vector<const osg::Program*> mPs3Programs;
++        std::string mPs3LastShaderPrefix;
++        std::map<std::string, std::string> mPs3LastDefines;
++        osg::ref_ptr<osg::Program> mPs3LastProgram;
+ #endif
+     };
+ 
+diff --git a/components/shader/shadervisitor.cpp b/components/shader/shadervisitor.cpp
+--- a/components/shader/shadervisitor.cpp
++++ b/components/shader/shadervisitor.cpp
+@@ -759,13 +759,36 @@ namespace Shader
+ #if defined(__PSL1GHT__)
+         const Ps3ShaderTimePoint ps3ProgramStart = mPs3TimingEnabled ? Ps3ShaderClock::now() : Ps3ShaderTimePoint{};
+ #endif
+-        auto program = mShaderManager.getProgram(shaderPrefix, defineMap, mProgramTemplate);
++        osg::ref_ptr<osg::Program> program;
++#if defined(__PSL1GHT__)
++        bool ps3ProgramCacheHit = false;
++        if (mPs3DistantProgramCacheEnabled && mPs3LastProgram
++            && shaderPrefix == mPs3LastShaderPrefix && defineMap == mPs3LastDefines)
++        {
++            program = mPs3LastProgram;
++            ps3ProgramCacheHit = true;
++        }
++        else
++#endif
++            program = mShaderManager.getProgram(shaderPrefix, defineMap, mProgramTemplate);
+ #if defined(__PSL1GHT__)
++        if (mPs3DistantProgramCacheEnabled && !ps3ProgramCacheHit)
++        {
++            mPs3LastShaderPrefix = shaderPrefix;
++            mPs3LastDefines = defineMap;
++            mPs3LastProgram = program;
++        }
+         if (mPs3TimingEnabled)
+         {
+             mPs3Timing.getProgramUs += ps3ShaderElapsedUs(ps3ProgramStart, Ps3ShaderClock::now());
+             ++mPs3Timing.programCalls;
++            if (ps3ProgramCacheHit)
++                ++mPs3Timing.programCacheHits;
++            else
++                ++mPs3Timing.programCacheMisses;
+             if (std::find(mPs3Programs.begin(), mPs3Programs.end(), program.get()) == mPs3Programs.end())
+             {
+                 mPs3Programs.push_back(program.get());
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1015,6 +1015,7 @@ namespace Resource
+             osg::ref_ptr<Shader::ShaderVisitor> shaderVisitor(createShaderVisitor());
+ #if defined(__PSL1GHT__)
+             shaderVisitor->setPs3TimingEnabled(ps3TraceColdLoad);
++            shaderVisitor->setPs3DistantProgramCacheEnabled(ps3DistantTrace);
+ #endif
+             loaded->accept(*shaderVisitor);
+ #if defined(__PSL1GHT__)
+@@ -1038,6 +1039,13 @@ namespace Resource
+                     timing.stateSetCalls, timing.programCalls, timing.uniquePrograms,
+                     timing.adjustGeometryCalls);
++                std::printf(
++                    "OPENMW_PS3_WP1221_DISTANT_PROGRAM_CACHE schema=1 sample=%u "
++                    "requests=%u hits=%u misses=%u unique_programs=%u\n",
++                    ps3ColdIndex + 1, timing.programCalls,
++                    timing.programCacheHits, timing.programCacheMisses,
++                    timing.uniquePrograms);
+             }
+ #endif
+ 

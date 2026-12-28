@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-620",
+  "status": "owner_only_goty_supplement_verified_and_physical_content_backed_handoff_failure_observed",
+  "date": "2026-08-20",
+  "distribution": {
+    "owner_only": true,
+    "redistributable": false,
+    "artifact_tracked_by_git": false,
+    "contains_bethesda_content": true,
+    "certified_vanilla_plus_profile_complete": false
+  },
+  "owned_source": {
+    "reference_audit": "reports/content/wp515-local-goty-content-audit.json",
+    "files": 7212,
+    "bytes": 967009633,
+    "tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "required_goty_files_individually_pinned": true,
+    "source_paths_included": false
+  },
+  "profile": {
+    "path": "config/content-profile-goty-hardware-v1.json",
+    "id": "openmw-ps3-goty-hardware-v1",
+    "sha256": "844cdf0551c98408d6f758b6dcc65199ab0a45b78d4343564a5c4822ddeebd06",
+    "fallback_archives": ["Morrowind.bsa", "Tribunal.bsa", "Bloodmoon.bsa"],
+    "content_order": ["Morrowind.esm", "Tribunal.esm", "Bloodmoon.esm"]
+  },
+  "runtime_layout": {
+    "owned_data": "/app_home/userdata/openmw/owned-goty-v1/content",
+    "owned_user_config": "/app_home/config/openmw/openmw.cfg",
+    "free_runtime_config": "/app_home/openmw/openmw.cfg",
+    "sfo_title": "OpenMW PS3 Game Shell",
+    "replaces_eboot": false
+  },
+  "raw_package_verification": {
+    "verified": true,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "items": 7347,
+    "files": 7216,
+    "directories": 131,
+    "bytes": 969249696,
+    "sha256": "149a4cc872f8579eb956e606b7b1a524bd0a4964a46dc72430d0c4afaf04d217",
+    "six_required_esm_bsa_paths_present": true,
+    "eboot_absent": true,
+    "evidence": "artifacts/owned-content/wp620-owned-goty-hardware-supplement/PACKAGE-VERIFICATION.json"
+  },
+  "installed_layout_verification": {
+    "verified": true,
+    "evidence": "artifacts/owned-content/wp620-owned-goty-hardware-supplement/INSTALLED-LAYOUT-VERIFICATION.json",
+    "evidence_sha256": "251417ee13f7df11f7562ce22ecb56734a7d49d536b8ffaf71b738658c7e6ee2",
+    "engine_eboot_bytes": 18316080,
+    "engine_eboot_sha256": "1ec87d1861e7cbc1f93314b734085bae73bc9e4653d5fbc92e7b742e6903e73a",
+    "engine_eboot_preserved": true,
+    "global_config_composes_user_config": true,
+    "free_runtime_resources_preserved": true,
+    "six_core_paths_resolve_at_pinned_sizes_and_hashes": true,
+    "engine_path_collisions": ["/PARAM.SFO"],
+    "unexpected_engine_path_collisions": []
+  },
+  "finalized_package": {
+    "path": "artifacts/owned-content/wp620-owned-goty-hardware-supplement/openmw-ps3-wp620-owned-goty-hardware-supplement.gnpdrm.pkg",
+    "bytes": 969249696,
+    "sha256": "e5decc9f88669dd62065d1a314908fa7adc7c0b8f5090490728b5f6a70a719d0"
+  },
+  "reproducibility": {
+    "builder": "scripts/package-owned-goty-hardware-wp620.sh",
+    "builder_sha256": "9b2064742faa9eff5e25c772ef7548872781b82f28b57dce8d61ebff0371b618",
+    "content_tool_sha256": "8b30ba95e4ca1d849d9f3cf1aae00680d8f0401eb1c56bd75ccced04364c865d",
+    "optimizer_sha256": "a746aa2d058380da766b6d8d55f947a6f60dfe9e3471dca400f022e9be454a0a",
+    "raw_verifier_sha256": "80022e9a9d85f1c2bdbc3ef035b0813ef53798989ceba2c84a96fcd4fee63552",
+    "installed_layout_verifier_sha256": "bbc9545555f217638e9737b23ee29ecc406ec470444fdbfe9a39d9f73d80e3dc",
+    "optimized_packager_exactness_proved_on_wp615_package": true,
+    "payload_hashes_recorded": true,
+    "inventory_recorded": true,
+    "temporary_stage_removed": true,
+    "retained_sha256sums_self_check_passed": true
+  },
+  "hardware_acceptance": {
+    "install_order": [
+      "existing OMWP00010 base",
+      "WP-615 v1.16 engine update",
+      "WP-620 owner-only GOTY supplement"
+    ],
+    "first_check": "leave video filter off, select Start Game, confirm persistent OpenMW title menu",
+    "test_performed": true,
+    "owner_config_retrieved_and_exact": true,
+    "startup_trace_latest_sequences": [1, 2, 3, 4, 5, 6],
+    "result": "returned_to_xmb_inside_renderer_handoff_before_openmw_engine_start",
+    "prior_no_content_ambiguity_removed": true,
+    "title_menu_confirmed": false,
+    "physical_evidence": "reports/runtime/wp620-physical-console-content-backed-handoff-20260820/result.json",
+    "next_diagnostic": "WP-625 v1.17 handoff-stage trace",
+    "failure_logs": [
+      "/dev_hdd0/game/OMWP00010/USRDIR/config/openmw/openmw.log",
+      "/dev_hdd0/tmp/openmw_ps3_wp530_startup_trace.txt"
+    ]
+  },
+  "missing_certified_profile_components": [
+    "patch_for_purists",
+    "morrowind_optimization_patch",
+    "project_atlas",
+    "expansion_delay"
+  ],
+  "content_profile_successor": "config/content-profile-v2.json",
+  "modern_gamepad_ui_provider": "OpenMW 0.51 engine with WP-630 PS3 controller-menu default",
+  "claims_not_made": [
+    "physical-console title menu",
+    "live gameplay",
+    "certified Vanilla+ content profile",
+    "physical-console presentation-filter acceptance",
+    "XMB OSK acceptance",
+    "performance targets"
+  ]
+}

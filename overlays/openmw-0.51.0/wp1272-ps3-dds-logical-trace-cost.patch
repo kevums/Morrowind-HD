@@ -1,0 +1,81 @@
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -43,6 +43,7 @@ namespace Files
+         ConstrainedFileStreamBuf(
+             std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length, unsigned route);
++        ~ConstrainedFileStreamBuf() override;
+ #endif
+ 
+         int_type underflow() final;
+@@ -68,6 +69,11 @@ namespace Files
+         unsigned mPs3Route = 0;
+         unsigned mPs3StreamId = 0;
+         unsigned mPs3StreamOperation = 0;
++        unsigned mPs3HeaderCoreUs = 0;
++        unsigned mPs3HeaderTraceUs = 0;
++        unsigned mPs3HeaderRequested = 0;
++        unsigned mPs3HeaderReturned = 0;
++        bool mPs3HeaderTraceCaptured = false;
+ #endif
+         Platform::File::ScopedHandle mFile;
+ #if defined(__PSL1GHT__)
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -162,6 +162,17 @@ namespace Files
+         setg(nullptr, nullptr, nullptr);
+     }
++
++    ConstrainedFileStreamBuf::~ConstrainedFileStreamBuf()
++    {
++        if (mPs3Route == 1u && mPs3StreamId <= 256u && mPs3HeaderTraceCaptured)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1272_DDS_LOGICAL_TRACE_COST schema=1 stream=%u operation=1 "
++                "requested=%u returned=%u core_us=%u trace_us=%u\n",
++                mPs3StreamId, mPs3HeaderRequested, mPs3HeaderReturned,
++                mPs3HeaderCoreUs, mPs3HeaderTraceUs);
++        }
++    }
+ #endif
+ 
+     std::streambuf::int_type ConstrainedFileStreamBuf::underflow()
+@@ -197,6 +208,8 @@ namespace Files
+         if (count <= 0)
+             return 0;
+ 
++        using Ps3LogicalTraceClock = std::chrono::steady_clock;
++        const Ps3LogicalTraceClock::time_point traceStart = Ps3LogicalTraceClock::now();
+         const std::size_t initialBuffered
+             = gptr() != nullptr ? static_cast<std::size_t>(egptr() - gptr()) : 0;
+         const std::size_t initialPosition = mFilePosition - mOrigin - initialBuffered;
+@@ -239,12 +252,31 @@ namespace Files
+             const std::uint32_t sequence = ++sPs3DdsLogicalOperations;
+             const unsigned operation = ++mPs3StreamOperation;
+             if (sequence <= 1024u)
+             {
++                const Ps3LogicalTraceClock::time_point beforeTrace = Ps3LogicalTraceClock::now();
+                 std::printf(
+                     "OPENMW_PS3_WP1265_DDS_LOGICAL_READ schema=1 sequence=%u stream=%u operation=%u "
+                     "position=%llu requested=%u buffered=%u returned=%u\n",
+                     sequence, mPs3StreamId, operation, static_cast<unsigned long long>(initialPosition),
+                     static_cast<unsigned>(count), static_cast<unsigned>(initialBuffered),
+                     static_cast<unsigned>(copied));
++                const Ps3LogicalTraceClock::time_point afterTrace = Ps3LogicalTraceClock::now();
++                if (operation == 1u)
++                {
++                    const auto elapsedUs = [](Ps3LogicalTraceClock::time_point begin,
++                                               Ps3LogicalTraceClock::time_point end) {
++                        return static_cast<unsigned>(std::chrono::duration_cast<std::chrono::microseconds>(
++                            end - begin).count());
++                    };
++                    mPs3HeaderCoreUs = elapsedUs(traceStart, beforeTrace);
++                    mPs3HeaderTraceUs = elapsedUs(beforeTrace, afterTrace);
++                    mPs3HeaderRequested = static_cast<unsigned>(count);
++                    mPs3HeaderReturned = static_cast<unsigned>(copied);
++                    mPs3HeaderTraceCaptured = true;
++                }
+             }
+         }
+         return copied;

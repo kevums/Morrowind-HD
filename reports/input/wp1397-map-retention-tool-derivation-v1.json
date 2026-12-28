@@ -1,0 +1,114 @@
+{
+  "work_package": "WP-1397",
+  "derivations": [
+    {
+      "source": "scripts/wp1394-vgamepad-ui.py",
+      "source_sha256": "aee771786196cb01c84d424648a20f2775f9053c9e8d927d5b913ce129f78667",
+      "output": "scripts/wp1397-vgamepad-ui.py",
+      "output_sha256": "1b4fdde18c2a756341decece16909461748468e366ac822b46e942616f8b1d7d",
+      "changes": [
+        {
+          "old": "WP1394",
+          "new": "WP1397",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_save_preview_selection_wp1393.py",
+      "source_sha256": "06463bf4dea882f61327e6e5ffe87a00d01963a519cb4fe89dc494506aab28a0",
+      "output": "tools/prepare_map_retention_selection_wp1397.py",
+      "output_sha256": "24c06d1e4821c8b1efaf286322dc0e292c4169feb3e73c0dc5fbfef4229cab7a",
+      "changes": [
+        {
+          "old": "1392",
+          "new": "1396",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-interior-preview-rpcs3-wp1394.ps1",
+      "source_sha256": "2d9f9c4f334290530c35295eaaa3dcd8b2bee1711226dd3966e7a4ea8b2750d2",
+      "output": "scripts/run-map-retention-rpcs3-wp1397.ps1",
+      "output_sha256": "48e5b46ba70a9239ac09be0cadceb275eefc0d25d3fc49ae390525ed3ab08a9a",
+      "changes": [
+        {
+          "old": "    bounded_legacy_preview_decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 '\n    interior_transition_observed = $tty -match 'Changing to interior'\n    native_save_capture_admitted = $tty -match 'SAVE_PREVIEW_CAPTURE schema=1 source=1280x720 output=518x266 '\n    native_save_image_captured = $tty -match 'SAVE_PREVIEW_IMAGE schema=1 width=518 height=266 captured=1'\n    new_preview_decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 bytes=(?!14069(?:\\s|$))[1-9][0-9]*'\n",
+          "new": "    interior_loaded = $tty -match 'Changing to interior'\n    two_inplace_map_restores = [regex]::Matches($tty, 'GLOBAL_MAP_RESTORE schema=2 mode=inplace result=0 [^\\r\\n]*complete_decodes=2 [^\\r\\n]*width=954 height=864').Count -eq 2\n    no_map_restore_failure = $tty -notmatch 'GLOBAL_MAP_RESTORE schema=2 mode=inplace result=[1-9]|GLOBAL_MAP_RESTORE_POLICY schema=1 [^\\r\\n]*skip_image=1|GLOBAL_MAP_RESTORE_POLICY schema=2 [^\\r\\n]*reject_full_decode=1'\n",
+          "count": 1
+        },
+        {
+          "old": "WP1394",
+          "new": "WP1397",
+          "count": 4
+        },
+        {
+          "old": "WP-1394",
+          "new": "WP-1397",
+          "count": 3
+        },
+        {
+          "old": "wp1394-vgamepad-ui.py",
+          "new": "wp1397-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "wp1394-interior-preview-result.json",
+          "new": "wp1397-map-retention-result.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1397-INTERIOR-PREVIEW-RPCS3",
+          "new": "WP-1397-MAP-RETENTION-RPCS3",
+          "count": 1
+        },
+        {
+          "old": "1392",
+          "new": "1396",
+          "count": 13
+        },
+        {
+          "old": "prepare_save_preview_selection_wp1393.py",
+          "new": "prepare_map_retention_selection_wp1397.py",
+          "count": 1
+        },
+        {
+          "old": "Day_2___17_Last_Seed_2_p_m_.omwsave",
+          "new": "Day_2___17_Last_Seed_5_p_m_.omwsave",
+          "count": 1
+        },
+        {
+          "old": "'MENU_ACTION schema=1 phase=click name=savegame').Count -eq 1",
+          "new": "'MENU_ACTION schema=1 phase=click name=savegame').Count -ge 2",
+          "count": 1
+        },
+        {
+          "old": "ordinary_save_completed = [regex]::Matches($tty, \"'[^\\r\\n]+' is saved in [0-9.]+ms\").Count -eq 1",
+          "new": "ordinary_save_completed = [regex]::Matches($tty, \"'[^\\r\\n]+' is saved in [0-9.]+ms\").Count -eq 2",
+          "count": 1
+        },
+        {
+          "old": "two_save_files = @(Get-ChildItem -LiteralPath (Split-Path -Parent $saveCopy) -Filter '*.omwsave').Count -eq 2",
+          "new": "three_save_files = @(Get-ChildItem -LiteralPath (Split-Path -Parent $saveCopy) -Filter '*.omwsave').Count -eq 3",
+          "count": 1
+        },
+        {
+          "old": "$result = [ordered]@{ work_package='WP-1397-MAP-RETENTION-RPCS3';",
+          "new": "$preview = [ordered]@{\n    admitted = $tty -match 'SAVE_PREVIEW_CAPTURE schema=1 source=1280x720 output=518x266 '\n    captured = $tty -match 'SAVE_PREVIEW_IMAGE schema=1 width=518 height=266 captured=1'\n    decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 '\n    skipped = $tty -match 'SAVE_SCREENSHOT_POLICY schema=1 [^\\r\\n]*skip=1'\n}\n$result = [ordered]@{ work_package='WP-1397-MAP-RETENTION-RPCS3';",
+          "count": 1
+        },
+        {
+          "old": "retained_legacy_files=$legacy; elapsed_seconds=$base.elapsed_seconds;",
+          "new": "retained_legacy_files=$legacy; preview_observations=$preview; map_pixels_verified=$false; elapsed_seconds=$base.elapsed_seconds;",
+          "count": 1
+        },
+        {
+          "old": "# The native session, interior transition and admitted preview capture are all required.",
+          "new": "# Native session and two map restores are required; closed save-pixel comparison is a separate gate.",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

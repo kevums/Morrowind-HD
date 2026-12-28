@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "selected_on": "2026-08-20",
+  "engine_policy": {
+    "baseline": "OpenMW 0.51.0",
+    "baseline_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+    "replace_with_tes3mp_openmw_0_47": false,
+    "port_policy": "map audited multiplayer contracts forward into the pinned 0.51 engine"
+  },
+  "tes3mp": {
+    "version": "0.8.1",
+    "protocol_version": 10,
+    "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "tree": "10351534e00fefb9d0c344578019d9f7283afc60",
+    "connection_password": {
+      "format": "TES3MP_VERSION + decimal(TES3MP_PROTO_VERSION) + full_commit_hash",
+      "locked_value": "0.8.11068954091c54d0596037c4fb54d2812313b7582a1"
+    },
+    "application_handshake": {
+      "message": "ID_SYSTEM_HANDSHAKE",
+      "delivery": "HIGH_PRIORITY/RELIABLE_ORDERED/CHANNEL_SYSTEM",
+      "fields": ["packet_id:u8", "guid:u64", "player_name:compressed_RakString", "server_password:compressed_RakString"],
+      "maximum_player_name_bytes": 256,
+      "maximum_server_password_bytes": 256
+    },
+    "pre_init": {
+      "message": "ID_GAME_PREINIT",
+      "maximum_plugins": 1000,
+      "maximum_plugin_name_bytes": 256,
+      "maximum_hashes_per_plugin": 50
+    }
+  },
+  "tes3mp_vr": {
+    "commit": "d017fd1545fbc4d78b91bf88d4a08cd5bf5c1532",
+    "tree": "234bdbdb7c7cfe130885729ca8325d3501892ff3",
+    "advertised_protocol_version": 10,
+    "wire_layout_diverges_without_a_protocol_increment": true,
+    "divergent_packet_families": ["ID_GAME_SETTINGS", "ID_PLAYER_CAST", "ID_ACTOR_CAST", "ID_PLAYER_ATTACK", "ID_ACTOR_ATTACK"],
+    "policy": "standard_0.8.1_wire_by_default; VR extensions require an explicit VR endpoint profile"
+  },
+  "crabnet": {
+    "commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+    "tree": "ec4c8b2fe3f86c32a7ba6091799c9f70a829456d",
+    "protocol_version": 7,
+    "ipv6": false,
+    "security_extension": false
+  }
+}

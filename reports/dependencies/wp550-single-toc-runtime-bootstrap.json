@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-550",
+  "status": "single_toc_free_runtime_bootstrap_reaches_owned_content_boundary",
+  "date": "2026-08-16",
+  "implementation": {
+    "temp_path_overlay": {
+      "path": "overlays/openmw-0.51.0/wp550-ps3-temp-directory.patch",
+      "bytes": 814,
+      "sha256": "65d28bb333d58457e00c8623e8a4b044929793abb1769fac6b6dd6c2081210b9"
+    },
+    "runtime_path_overlay": {
+      "path": "overlays/openmw-0.51.0/wp550-ps3-runtime-paths.patch",
+      "bytes": 2954,
+      "sha256": "0b27de6ff1c28ed169ae6e0d2c8f0dbf63d944962d05657249c9eb9514bb1751"
+    },
+    "archive_toc_auditor": {
+      "path": "tools/audit_ppu_archive_toc.py",
+      "bytes": 2418,
+      "sha256": "0d237e3657b8cab89108ae8861abb274776cc5064379dd84815c81cde72d5190"
+    },
+    "runtime_verifier": {
+      "path": "scripts/verify-openmw-runtime-wp550.sh",
+      "bytes": 3585,
+      "sha256": "4c8567b95ee523e96a1de1468ba7ba97eaaa5e53780fd768f0ef59d54ec3e965"
+    },
+    "runtime_packager": {
+      "path": "scripts/package-openmw-runtime-wp550.sh",
+      "bytes": 6155,
+      "sha256": "a08d8fb4df75aeb030ab522fc737facb2249e175411c32d0ef61b48070e42db3"
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp550.ps1",
+      "bytes": 5624,
+      "sha256": "8020a48ec8c6d14b01e25becbf3746ee72ec680ab49915047d24f81962be8400"
+    }
+  },
+  "minimal_toc_archives": {
+    "max_global_toc_section_bytes": 8,
+    "sqlite": {
+      "version": "3.41.1",
+      "bytes": 1874106,
+      "sha256": "44d443e001fdf825a6a59154aec22275329e0d9c1dd619eaf2a3852e05587fad",
+      "toc_sections": 1,
+      "toc_total_bytes": 8,
+      "toc1_total_bytes": 8528
+    },
+    "libpng": {
+      "version": "1.4.4",
+      "bytes": 372718,
+      "sha256": "c22833fcbe30b62c3192486c7f64b671249b84cf9ed6537e5f0d56ed5aabac3e",
+      "toc_sections": 14,
+      "toc_total_bytes": 112,
+      "toc1_total_bytes": 3440
+    },
+    "ffmpeg": {
+      "version": "6.1.6",
+      "archives": {
+        "libavformat.a": {
+          "bytes": 550184,
+          "sha256": "d83ec3e657a69665cb1250d2b04aab896f7469aa3ea3fba9109ce45fc91e4057",
+          "toc_sections": 24,
+          "toc_total_bytes": 192,
+          "toc1_total_bytes": 5096
+        },
+        "libavcodec.a": {
+          "bytes": 682818,
+          "sha256": "df2e2c792099118cbde004e55940fdab6c312e607d7ff82699d4ea9c4d504e32",
+          "toc_sections": 38,
+          "toc_total_bytes": 304,
+          "toc1_total_bytes": 4928
+        },
+        "libavutil.a": {
+          "bytes": 1191622,
+          "sha256": "b83b6077ce31d4bfd7449d862e72bc56ad0bc94dabf4f22e89060fff6e958e85",
+          "toc_sections": 60,
+          "toc_total_bytes": 480,
+          "toc1_total_bytes": 6976
+        },
+        "libswscale.a": {
+          "bytes": 706128,
+          "sha256": "765579f6cfa96ac21215354e10a75267d614f7e6b1934e35efb8dab64995dac9",
+          "toc_sections": 14,
+          "toc_total_bytes": 112,
+          "toc1_total_bytes": 6400
+        },
+        "libswresample.a": {
+          "bytes": 179958,
+          "sha256": "17222d7b9a516232e5063c939a9ba34f545d14662e8ddac1038cd892f24e1ac8",
+          "toc_sections": 9,
+          "toc_total_bytes": 72,
+          "toc1_total_bytes": 1528
+        }
+      }
+    }
+  },
+  "link": {
+    "flags": ["--no-multi-toc", "--no-toc-sort", "--gc-sections"],
+    "diagnostic_debug_elf": {
+      "bytes": 978951832,
+      "sha256": "43136256502eb3343a47af433af60ca86a30f484f3604ea9c3d284fc5bbe1230",
+      "noop_rebuild_sha256": "43136256502eb3343a47af433af60ca86a30f484f3604ea9c3d284fc5bbe1230",
+      "got_bytes": 51504,
+      "single_toc_margin_bytes": 14032
+    },
+    "production_debug_elf": {
+      "pregame_automation": false,
+      "bytes": 978951584,
+      "sha256": "f16250744449bc2134fa9776922d89748b169e9863c39462e5dd75ea33548147",
+      "got_bytes": 51504
+    }
+  },
+  "diagnostic_v082": {
+    "rolling_package": {
+      "label": "wp550-v0.82-single-toc-runtime",
+      "runtime_files": 351,
+      "resource_files": 349,
+      "payload_files": 353,
+      "contains_proprietary_content": false,
+      "runtime_elf": {
+        "bytes": 55583576,
+        "sha256": "69ee4d76f20fc944425c116ed49e59e214457be42d7668a949e3c5ff86692c2d"
+      },
+      "eboot": {
+        "bytes": 18315088,
+        "sha256": "8963371fa0383f96bb8538508bf832146c51fed7c78cac773f1b76aca757b478",
+        "ppu_executable_hash": "PPU-53944c7878d93ca0edff2c5e31eb3b1b43cadb8e"
+      },
+      "raw_package": {
+        "bytes": 20736208,
+        "sha256": "ec70dee8fff77cc7c47c0f5be115c427c2a1d1f3c6a5e110bcdfa52be5b62040"
+      },
+      "finalized_package": {
+        "bytes": 20736208,
+        "sha256": "24301f6b02a25d55e5e0cd0c6671065b8c3da8fd792e14c0e15ff7a8e8a06bfe"
+      }
+    }
+  },
+  "controlled_run": {
+    "version": "0.0.42-19745-2dc6cf01 Alpha | master",
+    "decoder": "Interpreter (static)",
+    "evidence_directory": "reports/runtime/wp550-runtime-bootstrap-rpcs3-0042-static",
+    "elapsed_seconds": 20.141,
+    "guest_exit_status": 0,
+    "startup_stage_trace": [
+      "main_entered",
+      "game_shell_begin",
+      "pregame_enter",
+      "pregame_return",
+      "pregame_ready",
+      "renderer_handoff"
+    ],
+    "schema5_all_readiness_fields": true,
+    "config_path_observed": true,
+    "defaults_path_observed": true,
+    "resource_path_observed": true,
+    "runtime_files_observed": true,
+    "abi_stability_observed": true,
+    "content_required_boundary_observed": true,
+    "clean_content_boundary_observed": true,
+    "emulator_fault_observed": false,
+    "hard_startup_error_observed": false,
+    "rsx_cell_enomem_observed": false,
+    "engine_running_observed": false,
+    "runtime_bootstrap_gate_passed": true,
+    "strict_shell_gate_passed": false
+  },
+  "runtime_evidence_sha256": {
+    "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+    "guest-entry-marker.txt": "c01702ffbd28630563504ecf2851c1a36eda8fbc0aec9429beefffc30250143b",
+    "guest-native-frame-marker.txt": "38ab0648f3d59e2b871a78432d3ac00d2603ae7a73c9e2d7a53a8291c5cd94e8",
+    "guest-native-pregame-marker.txt": "edfb110db297e783af199d0d827d1e280afd487515de76d783248d9e58d215b6",
+    "guest-native-rsx-marker.txt": "ad6c3ec3df12d1e051b59d4a318e179aeacdd0e158959be1348f4fd005c8a45d",
+    "guest-startup-trace.txt": "493b11d38b2725e31ea6ba73a438ea1dd7a5fba1d423a9a740d74d9fb02056a6",
+    "result.json": "d92eef74314b331f12ea5be6ac9cc6a2a6accbfd8b695773f4a9212ffbe75faf",
+    "result.txt": "4f2cdb7cf9966deec7a044e8548543439e4a99f844010439823d601de337cade",
+    "RPCS3.log": "0c766cb5188f8b025be783be7d99f94ff6481aec63443d0c141650a916677985",
+    "TTY.log": "38457003a466c572742624e52634374981d70761d263fc7243e221d29842e36d"
+  },
+  "verification": {
+    "deterministic_noop_rebuild": true,
+    "archive_member_toc_audit_passed": true,
+    "stale_archive_negative_gate_passed": true,
+    "single_toc_link_passed": true,
+    "runtime_packaging_passed": true,
+    "powershell_parser_passed": true,
+    "production_pregame_automation_disabled": true,
+    "renderer_evidence_tests_passed": 113,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_policy_verified": true,
+    "donor_import_policy_passed": true
+  },
+  "evidence_boundary": {
+    "complete_feature_graph_linked": true,
+    "single_ppu_toc_linked": true,
+    "cross_toc_newlib_fault_observed": false,
+    "free_runtime_payload_loaded": true,
+    "owned_content_loaded": false,
+    "engine_running_observed": false,
+    "first_game_frame_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false
+  },
+  "next_actions": {
+    "runtime": "mount the external hash-locked user-owned GOTY tree without adding it to Git or the engine package",
+    "success_evidence": "require content-file opens, sustained engine execution, and the first native frame without emulator or engine faults",
+    "content": "supply and review the five still-missing required Vanilla+ mod sources before a certified release content stage",
+    "production_rule": "keep OPENMW_PS3_PREGAME_AUTOMATION disabled outside diagnostic packages"
+  }
+}

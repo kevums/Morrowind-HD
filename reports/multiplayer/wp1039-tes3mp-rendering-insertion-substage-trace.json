@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1039",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior rendering-insertion substage trace",
+  "status": "accepted_diagnostic_insert_object_rendering_bad_alloc",
+  "source_checkpoint": "74b5051+WP1039",
+  "verification": "reports/runtime/wp1039-owned-goty-tes3mp-rendering-insertion-substage-trace-rpcs3-0001/rendering-insertion-substage-trace-verification.json",
+  "verification_sha256": "c78aae54ed3f82b9c14d8bdbbdf61beacfa436dcbd99e336964296c6d209076d",
+  "decision": "docs/adr/0218-localize-exterior-actor-failure-to-insert-npc.md",
+  "objective": "Identify the exact throwing substep inside the broad rendering-oriented addObject overload without changing memory or renderer policy.",
+  "target_control": {
+    "source_stage_work_package": "WP-1038",
+    "source_stage_result_sha256": "278ce390c5a66659118254abf251e50e5d04f9875106ceec6242defd41f021ac",
+    "source_stage_manifest_sha256": "b39b095c1224c7a413ea2a1bb3b15ad33ae004d11cabc27e98abceb338d41957",
+    "source_eboot_sha256": "414827cf9545fb28a8288fe581ad98b4139429c88b119019b0ca332ba198fff0",
+    "trace_stage_result_sha256": "3d81e743d2c5295c20eb9ce3355cf210bd860a3bed0d728f52d2ebaf71dd9c8d",
+    "trace_stage_manifest_sha256": "3c79800d193a8848b5e27b189f97d12c40506aa68045c1bfdf3c28687599ffc0",
+    "trace_eboot_sha256": "fd466ce2e0b081c0011b55646f70cbc405ca298e06920601976bb72625fb60ce",
+    "linked_elf_sha256": "d932578fa0e42660af15afb9e7e1b73d223f07606e8fffa01eba05bbdadf079a",
+    "linked_elf_imports": 640,
+    "overlay_sha256": "bfa7ef3dbc5ec7e42ade54fd2cc08a9ffccc04093efbf2e19e9393dac328d07e",
+    "only_payload_changes_from_wp1038": [
+      "replace USRDIR/EBOOT.BIN with the trace-only WP1039 image",
+      "add USRDIR/openmw/wp1039-rendering-insertion-substage-trace.enabled"
+    ],
+    "production_policy_changed": false,
+    "diagnostic_trace_only": true
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1039-owned-goty-tes3mp-rendering-insertion-substage-trace-rpcs3-0001",
+    "result_sha256": "a93502d9387b2ecee7890af6042e2dbbe691337de472bf2399bd92ab970b32dc",
+    "tty_sha256": "0cf0c56e6e50f518f850d0f92abe9a247e26ab42b2d1f9b5e32ca21eb68343fd",
+    "frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 367.807,
+    "visible_world_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 341,
+    "world_region_nonblack_pixels": 2069,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "trace": {
+    "target_ref_id": "player",
+    "outer_sequence": [
+      "before:rendering",
+      "exception:rendering"
+    ],
+    "substage_sequence": [
+      "before:duplicate_guard",
+      "before:corrected_model_lookup",
+      "before:direct_node_rotation",
+      "before:rendering_insertion",
+      "exception:rendering_insertion"
+    ],
+    "throwing_substage": "rendering_insertion",
+    "resolved_call": "Npc::insertObjectRendering -> Objects::insertNPC",
+    "exception": "std::bad_alloc",
+    "total_memory_bytes": 223346688,
+    "available_before_bytes": 4300800,
+    "available_at_exception_bytes": 3514368,
+    "available_delta_bytes": -786432,
+    "node_rotation_entered": false,
+    "mechanics_registration_entered": false,
+    "ripple_emitter_entered": false,
+    "looping_particles_entered": false,
+    "physics_object_insertion_entered": false,
+    "lua_notification_entered": false
+  },
+  "branch_proof": {
+    "remote_actor_construction": "MWWorld::ManualRef(world.getStore(), entry.recordId, 1)",
+    "manual_ref_initialization": "CellRef::blank",
+    "blank_refnum_content_file": -1,
+    "has_content_file": false,
+    "paged_reference_branch_selected": false,
+    "insert_object_rendering_selected": true,
+    "npc_route": "Npc::insertObjectRendering calls renderingInterface.getObjects().insertNPC(ptr)",
+    "objects_insert_npc_exact_substep_identified": false
+  },
+  "actor": {
+    "guid": "562949953421312000",
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 71,
+    "stats_updates": 1,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0
+  },
+  "validation": {
+    "formal_verifier": "13/13 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed",
+    "linked_import_table": "640 imports passed",
+    "focused_python_tests": "476/476 passed for WP971-WP1039",
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed with unlimited WSL stack",
+    "compiled_host_test_environment": "The existing large osg_resource_lowering test requires an unlimited WSL stack; all 33 tests passed under that established control.",
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_exterior_actor_insert_object_rendering_failure": true,
+    "tes3mp_current_image_exterior_actor_objects_insert_npc_substep_identified": false,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1040",
+    "objective": "Trace insertBegin, actor mask, NpcAnimation construction, object-map insertion, and listener attachment inside Objects::insertNPC.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

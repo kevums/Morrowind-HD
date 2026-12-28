@@ -1,0 +1,26 @@
+{
+  "work_package": "WP-1367",
+  "closed_and_audited": true,
+  "elapsed_seconds": 133.283,
+  "native_preview_rendering_accepted": false,
+  "process_survived": false,
+  "observed_failure": "Opening inventory raised MyGUI Native UI packet rejected with status 8 backend reason 0 after its preview remained unpublished.",
+  "root_cause": "CharacterPreview has an independent RTT scene without native world-bin routing. CLOSED TTY shows legacy glDrawElements rejection and no native preview leaf or shader records.",
+  "corrective_candidate": "wp1367-preview-native-source-v4",
+  "correction": "Route the persistent preview group, and skip an unpublished valid preview texture without upload, draw or fatal UI rejection.",
+  "world_before_menu_inspected": true,
+  "captures_pixel_hash_verified": true,
+  "png_conversion_lossless": true,
+  "observations": [
+    "Nearby textured buildings, terrain, two NPCs and minimap are visible in the pre-menu capture.",
+    "No inventory or post-menu capture was produced; those checks failed."
+  ],
+  "all_411_payloads_and_6_owner_files_unchanged": true,
+  "input_and_config_restored": true,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1367-preview-assessment-v1.json": "57125e63a8fbf499366026891cbd6479f9c72ef297ab851d529d5ef9ea0ef644",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1367-preview-rpcs3-0001\\openmw_ps3_wp1324_later_1.png": "5ee73cdf910177c987171fb99086ca0bf672792a0b73fbaa3c1bf06befa43156"
+  }
+}

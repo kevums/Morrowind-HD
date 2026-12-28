@@ -1,0 +1,184 @@
+{
+  "work_package": "WP-1315",
+  "build_attempt": "native-v2",
+  "build_exit_code": 0,
+  "finalizer_exit_code": 0,
+  "completed_ninja_steps": 277,
+  "completed_link_marker": true,
+  "build_log": "artifacts/wp1315-transparent-traversal-build-v2.log",
+  "finalizer_log": "artifacts/wp1315-transparent-traversal-finalize-v2.log",
+  "native_root": "artifacts/diagnostics/wp1315-transparent-traversal-nativepack-v2",
+  "files": [
+    {
+      "name": "openmw-wp1315-v2-raw.elf",
+      "bytes": 94591600,
+      "sha256": "0bf6f80ce6da2f49a98baa827092e362377541eb19329e5a78080db8f91471a8"
+    },
+    {
+      "name": "openmw-wp1315-v2-linked.elf",
+      "bytes": 55977336,
+      "sha256": "fce77cd664de3099edb985a66cceb83d01447c7d90e273c44b49efac06bb0bc6"
+    },
+    {
+      "name": "EBOOT.BIN",
+      "bytes": 18549248,
+      "sha256": "167c3a37d6aee1bbddf2383c8726f9c6e3b6d9b3eb19e385e2c0d804d7813766"
+    }
+  ],
+  "original_input_restoration": {
+    "files": [
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/source/OpenSceneGraph-a827840baf0786d72e11ac16d5338a4ee25779db/src/osg/Geometry.cpp",
+        "expected_sha256": "367261ace0f3ebf633a80e4a5c688c052dd9b18af31bb292427702db0888626a",
+        "actual_sha256": "367261ace0f3ebf633a80e4a5c688c052dd9b18af31bb292427702db0888626a",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/src/osg/CMakeFiles/osg.dir/Geometry.cpp.obj",
+        "expected_sha256": "b55237409e84f860a94194716d2f7f2fc310406253fc6261010d2e7e81c55e37",
+        "actual_sha256": "b55237409e84f860a94194716d2f7f2fc310406253fc6261010d2e7e81c55e37",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/lib/libosg.a",
+        "expected_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "actual_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/prefix-ppu/lib/libosg.a",
+        "expected_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "actual_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/.ninja_deps",
+        "expected_sha256": "6941f55f31baad0be6b05338b88fe4e696d94ccd60827f661cd1561663be65dc",
+        "actual_sha256": "6941f55f31baad0be6b05338b88fe4e696d94ccd60827f661cd1561663be65dc",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/.ninja_log",
+        "expected_sha256": "ac92bd6634da56c6bfe6c526556ebb801f42fa87043102c5640886718c6e4d3e",
+        "actual_sha256": "ac92bd6634da56c6bfe6c526556ebb801f42fa87043102c5640886718c6e4d3e",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp1064-minsizerel/build/openmw",
+        "expected_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+        "actual_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/esm3/infoorder.hpp",
+        "expected_sha256": "b96b720e170a4902cd3eb100634e0238ad6d235cdf8525fa41e6744886e2834e",
+        "actual_sha256": "b96b720e170a4902cd3eb100634e0238ad6d235cdf8525fa41e6744886e2834e",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwscript/dialogueextensions.cpp",
+        "expected_sha256": "fcd4a48ed4803e723340139a0e16c3817d2fac037c3fa35c10408a10ab6f7437",
+        "actual_sha256": "fcd4a48ed4803e723340139a0e16c3817d2fac037c3fa35c10408a10ab6f7437",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/terrain/material.cpp",
+        "expected_sha256": "92e0c54acb2b1c48ee38109b6301b9372d30c957a32641ff1f607b745c371efa",
+        "actual_sha256": "92e0c54acb2b1c48ee38109b6301b9372d30c957a32641ff1f607b745c371efa",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/sceneutil/stateupdater.cpp",
+        "expected_sha256": "0c4e1623c3fd207a726cfde8b715a72344aaa5ad4796ff917141b24a47415aee",
+        "actual_sha256": "0c4e1623c3fd207a726cfde8b715a72344aaa5ad4796ff917141b24a47415aee",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/sdl2-psl1ght-wp1054-source-v2/src/joystick/psl1ght/SDL_sysjoystick.c",
+        "expected_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f",
+        "actual_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp1054-sdl2-canonical-name-v2/prefix-ppu/lib/libSDL2.a",
+        "expected_sha256": "03775cd2b1e5524d92386353895ed75905e71f9a27169e43dedbb5eb9bc78de7",
+        "actual_sha256": "03775cd2b1e5524d92386353895ed75905e71f9a27169e43dedbb5eb9bc78de7",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/resource/objectcache.hpp",
+        "expected_sha256": "19d06ae59a0ffc4d24181820c22cae61ff734abb707b57f4321cc4ff6d1fdfbf",
+        "actual_sha256": "19d06ae59a0ffc4d24181820c22cae61ff734abb707b57f4321cc4ff6d1fdfbf",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwworld/scene.cpp",
+        "expected_sha256": "c8c5fefe9b59bd8e2caabca0a7734848a43d09f8138d2b4495f26a1870380185",
+        "actual_sha256": "c8c5fefe9b59bd8e2caabca0a7734848a43d09f8138d2b4495f26a1870380185",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "openmw_compilation_objects_advanced_to_candidate": true
+  },
+  "transparent_source_restoration": [
+    {
+      "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.hpp",
+      "expected_sha256": "57a51a1e223ae4ccb5581b192fbb7fafa8744a75e9aae746cfee98967fd3c775",
+      "actual_sha256": "57a51a1e223ae4ccb5581b192fbb7fafa8744a75e9aae746cfee98967fd3c775",
+      "passed": true
+    },
+    {
+      "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.cpp",
+      "expected_sha256": "aa21ccc570cacd847efacf299422d6bf568ff6dafef1f2bd55968556538de030",
+      "actual_sha256": "aa21ccc570cacd847efacf299422d6bf568ff6dafef1f2bd55968556538de030",
+      "passed": true
+    }
+  ],
+  "inline_savres_passed": true,
+  "import_table": {
+    "bytes": 55977336,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1315-transparent-traversal-nativepack-v2/openmw-wp1315-v2-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "prior_interrupted_attempt": "reports/renderer/wp1315-interrupted-build-recovery.json",
+  "openmw_compilation_objects_advanced_to_candidate": true,
+  "runtime_acceptance_separate": true,
+  "physical_ps3_evidence": false
+}

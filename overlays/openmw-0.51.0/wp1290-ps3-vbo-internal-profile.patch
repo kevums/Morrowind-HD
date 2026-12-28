@@ -1,0 +1,179 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -95,6 +95,8 @@ namespace NifOsg
+         std::uint64_t mArraySetterClockProbeUs = 0;
+         std::uint32_t mOsgSetterInternalPhaseCount[7] = {};
+         std::uint64_t mOsgSetterInternalPhaseUs[7] = {};
++        std::uint32_t mVboInternalPhaseCount[8] = {};
++        std::uint64_t mVboInternalPhaseUs[8] = {};
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -9,6 +9,9 @@ extern "C" void openmw_ps3_wp1289_osg_setter_profile_begin();
+ extern "C" void openmw_ps3_wp1289_osg_setter_profile_end(
+     std::uint64_t* phaseUs, std::uint32_t* phaseCounts);
++extern "C" void openmw_ps3_wp1290_vbo_profile_begin();
++extern "C" void openmw_ps3_wp1290_vbo_profile_end(
++    std::uint64_t* phaseUs, std::uint32_t* phaseCounts);
+ #endif
+ #include <mutex>
+ #include <string_view>
+@@ -158,6 +161,41 @@ namespace
+         }
+     }
+ 
++    enum Ps3VboInternalPhase
++    {
++        Ps3VboGuard = 0,
++        Ps3VboCollection = 1,
++        Ps3VboScan = 2,
++        Ps3VboConstruction = 3,
++        Ps3VboAttachment = 4,
++        Ps3VboInternalClockProbe = 5,
++        Ps3VboOuter = 6,
++        Ps3VboOuterClockProbe = 7,
++        Ps3VboInternalSlotCount = 8
++    };
++
++    void beginPs3VboInternalProfile(NifOsg::LoadTiming* timing)
++    {
++        if (timing != nullptr)
++            openmw_ps3_wp1290_vbo_profile_begin();
++    }
++
++    void recordPs3VboInternalProfile(NifOsg::LoadTiming* timing)
++    {
++        if (timing == nullptr)
++            return;
++        std::uint64_t phaseUs[Ps3VboInternalSlotCount] = {};
++        std::uint32_t phaseCounts[Ps3VboInternalSlotCount] = {};
++        openmw_ps3_wp1290_vbo_profile_end(phaseUs, phaseCounts);
++        for (unsigned int i = 0; i < Ps3VboInternalSlotCount; ++i)
++        {
++            timing->mVboInternalPhaseUs[i] += phaseUs[i];
++            timing->mVboInternalPhaseCount[i] += phaseCounts[i];
++        }
++    }
++
+     void recordPs3OsgArraySetter(
+         NifOsg::LoadTiming& timing, Ps3OsgArrayKind kind, std::uint64_t elapsedUs)
+     {
+@@ -1857,10 +1895,12 @@ namespace NifOsg
+                 = makePs3ProfiledOsgArray<osg::Vec3Array>(vertices, mPs3Timing, Ps3OsgArrayKind::Vertex);
+             {
+                 beginPs3OsgSetterInternalProfile(mPs3Timing);
++                beginPs3VboInternalProfile(mPs3Timing);
+                 Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Vertex);
+                 geometry->setVertexArray(vertexArray);
+             }
++            recordPs3VboInternalProfile(mPs3Timing);
+             recordPs3OsgSetterInternalProfile(mPs3Timing);
+             recordPs3OsgArraySetterClockProbe(mPs3Timing);
+ #else
+@@ -1873,11 +1913,13 @@ namespace NifOsg
+                     = makePs3ProfiledOsgArray<osg::Vec3Array>(normals, mPs3Timing, Ps3OsgArrayKind::Normal);
+                 {
+                     beginPs3OsgSetterInternalProfile(mPs3Timing);
++                    beginPs3VboInternalProfile(mPs3Timing);
+                     Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Normal);
+                     geometry->setNormalArray(
+                         normalArray, osg::Array::BIND_PER_VERTEX);
+                 }
++                recordPs3VboInternalProfile(mPs3Timing);
+                 recordPs3OsgSetterInternalProfile(mPs3Timing);
+                 recordPs3OsgArraySetterClockProbe(mPs3Timing);
+             }
+@@ -1891,11 +1933,13 @@ namespace NifOsg
+                     = makePs3ProfiledOsgArray<osg::Vec4Array>(colors, mPs3Timing, Ps3OsgArrayKind::Color);
+                 {
+                     beginPs3OsgSetterInternalProfile(mPs3Timing);
++                    beginPs3VboInternalProfile(mPs3Timing);
+                     Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Color);
+                     geometry->setColorArray(
+                         colorArray, osg::Array::BIND_PER_VERTEX);
+                 }
++                recordPs3VboInternalProfile(mPs3Timing);
+                 recordPs3OsgSetterInternalProfile(mPs3Timing);
+                 recordPs3OsgArraySetterClockProbe(mPs3Timing);
+             }
+@@ -1921,9 +1965,11 @@ namespace NifOsg
+                     = makePs3ProfiledOsgArray<osg::Vec2Array>(uvlist[uvSet], mPs3Timing, Ps3OsgArrayKind::Uv);
+                 {
+                     beginPs3OsgSetterInternalProfile(mPs3Timing);
++                    beginPs3VboInternalProfile(mPs3Timing);
+                     Ps3OsgArraySetterTimer setterTimer(mPs3Timing, Ps3OsgArrayKind::Uv);
+                     geometry->setTexCoordArray(textureStage, uvArray, osg::Array::BIND_PER_VERTEX);
+                 }
++                recordPs3VboInternalProfile(mPs3Timing);
+                 recordPs3OsgSetterInternalProfile(mPs3Timing);
+                 recordPs3OsgArraySetterClockProbe(mPs3Timing);
+ #else
+@@ -3558,6 +3604,65 @@ namespace NifOsg
+                 static_cast<unsigned long long>(semanticSetterUs),
+                 static_cast<unsigned long long>(adjustedPhaseUs),
+                 static_cast<unsigned long long>(unattributedUs));
++            std::uint64_t vboInternalPhaseUs = 0;
++            std::uint32_t vboInternalPhaseCount = 0;
++            for (unsigned int i = 0; i < Ps3VboInternalClockProbe; ++i)
++            {
++                vboInternalPhaseUs += timing->mVboInternalPhaseUs[i];
++                vboInternalPhaseCount += timing->mVboInternalPhaseCount[i];
++            }
++            const std::uint64_t vboInternalProbeUs
++                = timing->mVboInternalPhaseUs[Ps3VboInternalClockProbe];
++            const std::uint64_t vboInternalInstrumentationUs = vboInternalProbeUs * 4;
++            const std::uint64_t vboOuterUs = timing->mVboInternalPhaseUs[Ps3VboOuter];
++            const std::uint64_t vboOuterProbeUs
++                = timing->mVboInternalPhaseUs[Ps3VboOuterClockProbe];
++            const std::uint64_t vboOuterClockAdjustedUs = vboOuterUs > vboOuterProbeUs
++                ? vboOuterUs - vboOuterProbeUs : 0;
++            const std::uint64_t vboSemanticUs
++                = vboOuterClockAdjustedUs > vboInternalInstrumentationUs
++                ? vboOuterClockAdjustedUs - vboInternalInstrumentationUs : 0;
++            const std::uint64_t vboAdjustedPhaseUs = vboInternalPhaseUs > vboInternalProbeUs
++                ? vboInternalPhaseUs - vboInternalProbeUs : 0;
++            const std::int64_t vboSignedUnattributedUs
++                = static_cast<std::int64_t>(vboSemanticUs)
++                - static_cast<std::int64_t>(vboAdjustedPhaseUs);
++            const std::uint64_t vboUnattributedUs = vboSignedUnattributedUs > 0
++                ? static_cast<std::uint64_t>(vboSignedUnattributedUs) : 0;
++            std::printf(
++                "OPENMW_PS3_WP1290_VBO_INTERNAL_PROFILE schema=1 "
++                "parent_vbo_count=%u parent_vbo_us=%llu calls=%u outer_us=%llu "
++                "outer_probes=%u outer_probe_us=%llu internal_phases=%u internal_phase_us=%llu "
++                "internal_probes=%u internal_probe_us=%llu guard_count=%u guard_us=%llu "
++                "collection_count=%u collection_us=%llu scan_count=%u scan_us=%llu "
++                "construction_count=%u construction_us=%llu attachment_count=%u attachment_us=%llu "
++                "instrumentation_us=%llu semantic_us=%llu adjusted_phase_us=%llu "
++                "signed_unattributed_us=%lld unattributed_us=%llu\n",
++                timing->mOsgSetterInternalPhaseCount[Ps3OsgVbo],
++                static_cast<unsigned long long>(timing->mOsgSetterInternalPhaseUs[Ps3OsgVbo]),
++                timing->mVboInternalPhaseCount[Ps3VboOuter],
++                static_cast<unsigned long long>(vboOuterUs),
++                timing->mVboInternalPhaseCount[Ps3VboOuterClockProbe],
++                static_cast<unsigned long long>(vboOuterProbeUs), vboInternalPhaseCount,
++                static_cast<unsigned long long>(vboInternalPhaseUs),
++                timing->mVboInternalPhaseCount[Ps3VboInternalClockProbe],
++                static_cast<unsigned long long>(vboInternalProbeUs),
++                timing->mVboInternalPhaseCount[Ps3VboGuard],
++                static_cast<unsigned long long>(timing->mVboInternalPhaseUs[Ps3VboGuard]),
++                timing->mVboInternalPhaseCount[Ps3VboCollection],
++                static_cast<unsigned long long>(timing->mVboInternalPhaseUs[Ps3VboCollection]),
++                timing->mVboInternalPhaseCount[Ps3VboScan],
++                static_cast<unsigned long long>(timing->mVboInternalPhaseUs[Ps3VboScan]),
++                timing->mVboInternalPhaseCount[Ps3VboConstruction],
++                static_cast<unsigned long long>(timing->mVboInternalPhaseUs[Ps3VboConstruction]),
++                timing->mVboInternalPhaseCount[Ps3VboAttachment],
++                static_cast<unsigned long long>(timing->mVboInternalPhaseUs[Ps3VboAttachment]),
++                static_cast<unsigned long long>(vboInternalInstrumentationUs),
++                static_cast<unsigned long long>(vboSemanticUs),
++                static_cast<unsigned long long>(vboAdjustedPhaseUs),
++                static_cast<long long>(vboSignedUnattributedUs),
++                static_cast<unsigned long long>(vboUnattributedUs));
+         }
+ #endif
+         return result;

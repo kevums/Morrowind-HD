@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-515",
+  "status": "deterministic_content_pipeline_complete_local_goty_audited_required_mod_profile_incomplete",
+  "date": "2026-08-16",
+  "tool": {
+    "path": "tools/ps3_content_tool.py",
+    "sha256": "8b30ba95e4ca1d849d9f3cf1aae00680d8f0401eb1c56bd75ccced04364c865d",
+    "commands": [
+      "audit",
+      "stage",
+      "verify"
+    ],
+    "source_paths_in_audit": false,
+    "hash_algorithm": "SHA-256",
+    "unicode_normalization": "NFC",
+    "case_collision_key": "Unicode casefold",
+    "blocked_installer_or_archive_payloads": true,
+    "symbolic_links_rejected": true
+  },
+  "certified_profile": {
+    "path": "config/content-profile-v1.json",
+    "id": "openmw-ps3-certified-content-v1",
+    "sha256": "bb76aa2ce796ece8197dc61b45f5f61dc09f0f978ca40c08918f824afd354d00",
+    "layout_version": 1,
+    "all_components_user_supplied_only": true,
+    "base_content_order": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "fallback_archives": [
+      "Morrowind.bsa",
+      "Tribunal.bsa",
+      "Bloodmoon.bsa"
+    ],
+    "required_mod_components": [
+      "modern_gamepad_ui",
+      "patch_for_purists",
+      "morrowind_optimization_patch",
+      "project_atlas",
+      "expansion_delay"
+    ],
+    "required_mod_content_mode": "review_required",
+    "guessed_mod_versions_or_plugin_names": false
+  },
+  "lock_contract": {
+    "component_file_count_locked": true,
+    "component_byte_count_locked": true,
+    "component_tree_sha256_locked": true,
+    "profile_sha256_locked": true,
+    "source_change_after_lock_rejected": true,
+    "incomplete_lock_rejected_for_stage": true,
+    "unreviewed_content_order_rejected_for_stage": true
+  },
+  "stage_contract": {
+    "layer_order_explicit": true,
+    "later_layer_override_recorded": true,
+    "within_layer_ambiguous_collision_rejected": true,
+    "new_destination_required": true,
+    "uuid_temporary_sibling": true,
+    "copy_hash_verified": true,
+    "atomic_final_rename": true,
+    "openmw_cfg_generated": true,
+    "exact_archive_and_content_order_generated": true,
+    "existing_destination_replaced": false
+  },
+  "verify_contract": {
+    "missing_file_rejected": true,
+    "changed_size_rejected": true,
+    "changed_hash_rejected": true,
+    "unmanifested_file_rejected": true,
+    "unsafe_manifest_path_rejected": true,
+    "symbolic_file_or_directory_rejected": true,
+    "changed_openmw_cfg_rejected": true
+  },
+  "local_goty_audit": {
+    "path": "reports/content/wp515-local-goty-content-audit.json",
+    "sha256": "44186ecbcc4e89a7212b0e0dbda50b7087c046c160ff2ff0f708b8293cb7b7b5",
+    "source_path_included": false,
+    "files": 7212,
+    "bytes": 967009633,
+    "tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "required_goty_files_present": 6,
+    "required_goty_files_expected": 6,
+    "morrowind_master_and_archive_present": true,
+    "tribunal_master_and_archive_present": true,
+    "bloodmoon_master_and_archive_present": true,
+    "release_ready": false,
+    "missing_required_components": [
+      "modern_gamepad_ui",
+      "patch_for_purists",
+      "morrowind_optimization_patch",
+      "project_atlas",
+      "expansion_delay"
+    ]
+  },
+  "verification": {
+    "content_pipeline_tests": 11,
+    "content_pipeline_tests_passed": 11,
+    "renderer_evidence_tests": 106,
+    "renderer_evidence_tests_passed": 106,
+    "python_compile_passed": true,
+    "no_assets_policy_passed": true,
+    "workflow_gate_added": true,
+    "real_source_scan_read_only": true,
+    "real_incomplete_stage_refusal_passed": true,
+    "destination_absent_after_refusal": true
+  },
+  "evidence_boundary": {
+    "host_pipeline_implemented": true,
+    "synthetic_complete_profile_staged_and_verified": true,
+    "real_goty_source_audited": true,
+    "real_required_mod_sources_audited": false,
+    "real_complete_content_lock": false,
+    "real_complete_content_stage": false,
+    "content_transferred_to_ps3": false,
+    "openmw_loaded_goty_content_on_ps3": false,
+    "expansion_smoke_suite_passed": false,
+    "required_mod_profile_runtime_tested": false,
+    "tamriel_rebuilt_profile_runtime_tested": false,
+    "bethesda_or_mod_payloads_tracked": false
+  }
+}

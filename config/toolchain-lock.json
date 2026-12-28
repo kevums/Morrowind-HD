@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "selected_on": "2026-08-13",
+  "status": "candidate_under_WP_010_validation",
+  "source": {
+    "repository": "https://github.com/ps3dev/ps3toolchain.git",
+    "pull_request": 121,
+    "commit": "da9c7f75fad22e45b61fbdd286ae5de5d8ac28ce",
+    "merged_upstream": false
+  },
+  "distribution": {
+    "release_repository": "https://github.com/humbertodias/ps3toolchain",
+    "release_tag": "0.1.0+2024-04-08.da9c7f75",
+    "release_id": 150140736,
+    "published_at": "2024-04-08T04:14:33Z",
+    "asset_id": 160871333,
+    "asset_name": "ps3dev-ubuntu-latest-x86_64-2024-04-08.tar.gz",
+    "url": "https://github.com/humbertodias/ps3toolchain/releases/download/0.1.0%2B2024-04-08.da9c7f75/ps3dev-ubuntu-latest-x86_64-2024-04-08.tar.gz",
+    "bytes": 918903586,
+    "sha256": "78a5e8a481b974df7b003077616cd0d6de79467f73207da1ad5509b2cfd65fa3",
+    "archive_root": "ps3dev/"
+  },
+  "components": {
+    "ppu_gcc": {
+      "version": "13.2.0"
+    },
+    "ppu_binutils": {
+      "version": "2.42"
+    },
+    "spu_gcc": {
+      "version": "9.5.0"
+    },
+    "spu_binutils": {
+      "version": "2.22"
+    },
+    "newlib": {
+      "version": "1.20.0",
+      "patch": "patches/newlib-1.20.0-PS3.patch at ps3toolchain source commit"
+    },
+    "libstdcxx": {
+      "release": 13,
+      "header_date": 20230727
+    },
+    "psl1ght": {
+      "repository": "https://github.com/ps3dev/PSL1GHT.git",
+      "commit": "e965e3d895e13f4d6118e14556e7791967060ce6",
+      "selection_note": "The toolchain recipe fetched mutable master. This is the last master commit before the release timestamp; installed base_rules, ppu_rules, and all core ppu/include files exactly match this commit. Extra installed include trees come from bundled port libraries."
+    }
+  },
+  "fingerprints": {
+    "ppu/bin/ppu-g++": "e111c870a4a54926c14168a274858a8108d5dd42ac8ad346c379d5f2714727ff",
+    "ppu/bin/ppu-ld": "8a727f00513e58dbac1e6ec1825b468822b02f1243e2f73628fe365e623060c9",
+    "ppu/powerpc64-ps3-elf/lib/libc.a": "ce492949bbc15bcff810cd0cf6b2175c222cdf0a9fa00f9f4ba761a462047d46",
+    "ppu/powerpc64-ps3-elf/lib/libstdc++.a": "fef14bffb43b3c5a46a4471abd0d871b4e702511b5c34a5203aad44336158f50",
+    "ppu/lib/liblv2.a": "a546a17fad4b292437e1f85532448d519572021065abdc45e084df7da5bfe2a5",
+    "ppu/lib/librt.a": "31359e3ccede2ee3a708d06b93220b3df2f965f3289c739d5044b52a055b5f86",
+    "ppu/lib/libnet.a": "717dbb1808683e29c5153aa81522f34fae0392cef9021636f3b673f75de7003e",
+    "ppu/lib/libsysmodule.a": "15cbb797d8b135a8d91e0026404ca2cddfe51408d286deb78cd2d3b3f448890b",
+    "ppu/lib/libsysutil.a": "8dba218c68e6426f293dca2d5f451278dafb76e4dabbd9e22d4265bffb6a4a89",
+    "base_rules": "8840e050b8333e3f4e77466903365b1efb44d48a94776344e0aa8e7505acdc86",
+    "ppu_rules": "67d8670a17eea40a5f3bfc29e2f68c897a466a24f0e6a478f89073d68bf6fc37",
+    "bin/sprxlinker": "b01afd4264399d9353a59efe2ceabe57e746fe7a8b175546b4ff6690bc69e8c6",
+    "bin/make_self": "b449be15508907b4eb094ea846ee0eaa9ed7afc509d19791c4af62d9f334a10e",
+    "bin/make_self_npdrm": "9d8eb736eac97afcbdad71aafce52a3b239da7a3ba376e12d35b4a6d45310958",
+    "bin/fself": "a6ff93ffa8c0dff2fc8fa64b87c830f2677114b5d896e65e5918ce7248308e10",
+    "bin/package_finalize": "571fa10c06ae8166ef08223c33bc7e1114249518b01e9c26b8dc6b103ac12b73"
+  },
+  "host_environment": {
+    "validated_on": "Ubuntu 24.04 under WSL2",
+    "container_base": "ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea",
+    "cmake": "3.28.3",
+    "python": "3.12.3",
+    "ninja": "1.11.1"
+  },
+  "host_packaging_tools": {
+    "source_commit": "e965e3d895e13f4d6118e14556e7791967060ce6",
+    "reason": "The published archive contains pkg.py plus a Python 3.10 extension but no pkg/sfo launchers; rebuild pkgcrypt for the pinned host Python ABI.",
+    "python_abi": "cpython-312-x86_64-linux-gnu",
+    "fingerprints": {
+      "Struct.py": "0287a2fce23a7ca18d135fa9766f079fe749fb84075bc33ebf6f01cd501e4918",
+      "fself.py": "531f06b44fc9375fde6f9697cf23bc1163d1d6de35f162a7432f7f4d73de2069",
+      "pkg.py": "d92491a3fff4253de2b95970e4d6279264b717b8abbe918d0d92207ce65fb290",
+      "sfo.py": "a0f52e77014e913bd5641eab61d397227f2485ccd1c7aba6c293eb6a987e9faf",
+      "pkgcrypt.cpython-312-x86_64-linux-gnu.so": "c7d36027f0f7309652bf6e65cf600d201431a79535a6081934d33564109406ba"
+    }
+  }
+}

@@ -1,0 +1,184 @@
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -452,7 +452,8 @@ namespace NifOsg
+         }
+ 
+         void applyNodeProperties(const Nif::NiAVObject* nifNode, osg::Node* applyTo,
+-            SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            std::vector<unsigned int>& boundTextures, int animflags)
+         {
+             bool hasStencilProperty = false;
+ 
+@@ -656,6 +657,14 @@ namespace NifOsg
+             return node;
+         }
+ 
++        static void addCompositeController(osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            SceneUtil::StateSetUpdater* controller)
++        {
++            if (!composite)
++                composite = new SceneUtil::CompositeStateSetUpdater;
++            composite->addController(controller);
++        }
++
+         osg::ref_ptr<osg::Node> handleNode(
+             const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode, HandleNodeArgs args)
+         {
+@@ -785,7 +794,10 @@ namespace NifOsg
+                 node->setDataVariance(osg::Object::DYNAMIC);
+             }
+ 
+-            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite = new SceneUtil::CompositeStateSetUpdater;
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite;
++#if !defined(__PSL1GHT__)
++            composite = new SceneUtil::CompositeStateSetUpdater;
++#endif
+ 
+             applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
+ 
+@@ -827,7 +839,7 @@ namespace NifOsg
+             if (!extraData.empty())
+                 handleExtraData(extraData, node);
+ 
+-            if (composite->getNumControllers() > 0)
++            if (composite && composite->getNumControllers() > 0)
+             {
+                 osg::Callback* cb = composite;
+                 if (composite->getNumControllers() == 1)
+@@ -906,8 +918,8 @@ namespace NifOsg
+         }
+ 
+         static void handleMeshControllers(const Nif::NiAVObject* nifNode, osg::Node* node,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
+-            int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            const std::vector<unsigned int>& boundTextures, int animflags)
+         {
+             for (Nif::NiTimeControllerPtr ctrl = nifNode->mController; !ctrl.empty(); ctrl = ctrl->mNext)
+             {
+@@ -928,7 +940,7 @@ namespace NifOsg
+ 
+                     osg::ref_ptr<UVController> uvctrl = new UVController(niuvctrl->mData.getPtr(), texUnits);
+                     setupController(niuvctrl, uvctrl, animflags);
+-                    composite->addController(uvctrl);
++                    addCompositeController(composite, uvctrl);
+                 }
+             }
+         }
+@@ -1016,7 +1028,8 @@ namespace NifOsg
+         }
+ 
+         void handleMaterialControllers(const Nif::NiProperty* materialProperty,
+-            SceneUtil::CompositeStateSetUpdater* composite, int animflags, const osg::Material* baseMaterial) const
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite, int animflags,
++            const osg::Material* baseMaterial) const
+         {
+             for (Nif::NiTimeControllerPtr ctrl = materialProperty->mController; !ctrl.empty(); ctrl = ctrl->mNext)
+             {
+@@ -1037,7 +1050,7 @@ namespace NifOsg
+                     }
+                     osg::ref_ptr<AlphaController> osgctrl = new AlphaController(alphactrl, baseMaterial);
+                     setupController(alphactrl, osgctrl, animflags);
+-                    composite->addController(osgctrl);
++                    addCompositeController(composite, osgctrl);
+                 }
+                 else if (ctrl->mRecordType == Nif::RC_NiMaterialColorController)
+                 {
+@@ -1058,7 +1071,7 @@ namespace NifOsg
+                     }
+                     osg::ref_ptr<MaterialColorController> osgctrl = new MaterialColorController(matctrl, baseMaterial);
+                     setupController(matctrl, osgctrl, animflags);
+-                    composite->addController(osgctrl);
++                    addCompositeController(composite, osgctrl);
+                 }
+                 else
+                     Log(Debug::Info) << "Unexpected material controller " << ctrl->mRecordType << " in " << mFilename;
+@@ -1141,7 +1154,8 @@ namespace NifOsg
+         }
+ 
+         void handleTextureControllers(const Nif::NiProperty* texProperty,
+-            SceneUtil::CompositeStateSetUpdater* composite, osg::StateSet* stateset, int animflags) const
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite, osg::StateSet* stateset,
++            int animflags) const
+         {
+             for (Nif::NiTimeControllerPtr ctrl = texProperty->mController; !ctrl.empty(); ctrl = ctrl->mNext)
+             {
+@@ -1185,7 +1199,7 @@ namespace NifOsg
+                     }
+                     osg::ref_ptr<FlipController> callback(new FlipController(flipctrl, textures));
+                     setupController(ctrl.getPtr(), callback, animflags);
+-                    composite->addController(callback);
++                    addCompositeController(composite, callback);
+                 }
+                 else
+                     Log(Debug::Info) << "Unexpected texture controller " << ctrl->mRecordName << " in " << mFilename;
+@@ -1388,7 +1402,7 @@ namespace NifOsg
+         }
+ 
+         void handleParticleSystem(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+-            SceneUtil::CompositeStateSetUpdater* composite, int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite, int animflags)
+         {
+             osg::ref_ptr<ParticleSystem> partsys(new ParticleSystem);
+             partsys->setSortMode(osgParticle::ParticleSystem::SORT_BACK_TO_FRONT);
+@@ -1490,7 +1504,7 @@ namespace NifOsg
+         }
+ 
+         void handleNiGeometryData(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Geometry* geometry,
+-            osg::Node* parentNode, SceneUtil::CompositeStateSetUpdater* composite,
++            osg::Node* parentNode, osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
+             const std::vector<unsigned int>& boundTextures, int animflags)
+         {
+             const Nif::NiGeometry* niGeometry = static_cast<const Nif::NiGeometry*>(nifNode);
+@@ -1611,8 +1625,8 @@ namespace NifOsg
+         }
+ 
+         void handleNiGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
+-            int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            const std::vector<unsigned int>& boundTextures, int animflags)
+         {
+             assert(isTypeNiGeometry(nifNode->mRecordType));
+ 
+@@ -1694,8 +1708,8 @@ namespace NifOsg
+         }
+ 
+         void handleBSGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
+-            int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            const std::vector<unsigned int>& boundTextures, int animflags)
+         {
+             assert(isTypeBSGeometry(nifNode->mRecordType));
+ 
+@@ -2090,7 +2104,7 @@ namespace NifOsg
+         }
+ 
+         void handleTextureProperty(const Nif::NiTexturingProperty* texprop, const std::string& nodeName,
+-            osg::StateSet* stateset, SceneUtil::CompositeStateSetUpdater* composite,
++            osg::StateSet* stateset, osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
+             std::vector<unsigned int>& boundTextures, int animflags) const
+         {
+             // overriding a parent NiTexturingProperty, so remove what was previously bound
+@@ -2416,8 +2430,8 @@ namespace NifOsg
+         }
+ 
+         void handleProperty(const Nif::NiProperty* property, osg::Node* node,
+-            SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags,
+-            bool hasStencilProperty)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite,
++            std::vector<unsigned int>& boundTextures, int animflags, bool hasStencilProperty)
+         {
+             switch (property->mRecordType)
+             {
+@@ -2720,7 +2734,7 @@ namespace NifOsg
+         }
+ 
+         void applyDrawableProperties(osg::Node* node, const std::vector<const Nif::NiProperty*>& properties,
+-            SceneUtil::CompositeStateSetUpdater* composite, bool hasVertexColors, int animflags)
++            osg::ref_ptr<SceneUtil::CompositeStateSetUpdater>& composite, bool hasVertexColors, int animflags)
+         {
+             // Specular lighting is enabled by default, but there's a quirk...

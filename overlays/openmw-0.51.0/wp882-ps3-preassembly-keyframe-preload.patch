@@ -1,0 +1,47 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+index 25dbbf8..7929c0c 100644
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -33,6 +33,7 @@
+ #include <components/esm3/loadbody.hpp>
+ #include <components/esm3/loadmgef.hpp>
+ #include <components/esm3/loadrace.hpp>
++#include <components/resource/keyframemanager.hpp>
+ #include <components/resource/resourcesystem.hpp>
+ #include <components/resource/scenemanager.hpp>
+ #include <components/sceneutil/depth.hpp>
+@@ -638,6 +639,25 @@ namespace MWRender
+         }
+         reportPs3NpcRebuildMemory("custom_model_path_ready");
+ 
++        bool ps3BaseKeyframesPreloaded = false;
++#if defined(__PSL1GHT__)
++        if (sPs3NpcRebuildTelemetryActive && !base.empty())
++        {
++            constexpr VFS::Path::ExtensionView kf("kf");
++            constexpr VFS::Path::ExtensionView nif("nif");
++            VFS::Path::Normalized kfname(base);
++            if (kfname.extension() == nif)
++                kfname.changeExtension(kf);
++
++            // Parse the replacement KF while the obsolete view graph has been
++            // released and before the new skeleton and parts fragment that space.
++            reportPs3NpcRebuildMemory("base_keyframes_preload_before");
++            mResourceSystem->getKeyframeManager()->get(kfname);
++            ps3BaseKeyframesPreloaded = true;
++            reportPs3NpcRebuildMemory("base_keyframes_preload_ready");
++        }
++#endif
++
+         reportPs3NpcRebuildMemory("object_root_before");
+         setObjectRoot(smodel, true, true, false);
+         reportPs3NpcRebuildMemory("object_root_ready");
+@@ -651,7 +671,7 @@ namespace MWRender
+         reportPs3NpcRebuildMemory("update_parts_ready");
+ 
+ #if defined(__PSL1GHT__)
+-        if (sPs3NpcRebuildTelemetryActive)
++        if (sPs3NpcRebuildTelemetryActive && !ps3BaseKeyframesPreloaded)
+         {
+             // The live skeleton and body parts retain their instances. Release the
+             // templates repopulated during assembly before the large base KF load.

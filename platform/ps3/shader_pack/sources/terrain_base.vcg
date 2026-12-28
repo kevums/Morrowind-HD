@@ -1,0 +1,111 @@
+float4x4 modelViewProjection;
+float4x4 modelView;
+float4x4 textureMatrix;
+
+float4 lightPosition[8];
+float4 lightAmbient[8];
+float4 lightDiffuse[8];
+float4 lightSpecular[8];
+float4 lightAttenuation[8];
+float pointLightCount;
+
+float4 materialEmission;
+float4 materialSpecular;
+float materialShininess;
+float3 globalAmbient;
+
+float attenuation(float4 coefficients, float distanceToLight)
+{
+    float denominator = coefficients.x + coefficients.y * distanceToLight
+        + coefficients.z * distanceToLight * distanceToLight;
+    float radialFade = saturate(2.0 - distanceToLight / max(coefficients.w, 0.0001));
+    radialFade = radialFade * radialFade * (3.0 - 2.0 * radialFade);
+    return radialFade / max(denominator, 0.0001);
+}
+
+float specularTerm(float3 normal, float3 viewDirection, float3 lightDirection)
+{
+    float3 halfVector = normalize(lightDirection - viewDirection);
+    return pow(saturate(dot(normal, halfVector)), max(materialShininess, 0.0001));
+}
+
+void accumulatePointPrimary(
+    float3 viewPosition,
+    float3 viewNormal,
+    float4 pointPosition,
+    float4 pointAmbient,
+    float4 pointDiffuse,
+    float4 pointAttenuation,
+    float active,
+    inout float3 diffuseLighting,
+    inout float3 ambientLighting)
+{
+    float3 delta = pointPosition.xyz - viewPosition;
+    float distanceToLight = length(delta);
+    float3 direction = delta / max(distanceToLight, 0.0001);
+    float influence = attenuation(pointAttenuation, distanceToLight) * active;
+    diffuseLighting += pointDiffuse.xyz
+        * saturate(dot(viewNormal, direction)) * influence;
+    ambientLighting += pointAmbient.xyz * influence;
+}
+
+void main(
+    float4 position : POSITION,
+    float3 normal : NORMAL,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float3 viewPositionOut : TEXCOORD1,
+    out float4 lightingOut : COLOR0,
+    out float4 specularOut : COLOR1)
+{
+    float4 viewPosition = mul(modelView, position);
+    float3 viewNormal = normalize(mul((float3x3)modelView, normal));
+    float3 viewDirection = normalize(viewPosition.xyz);
+
+    clipPosition = mul(modelViewProjection, position);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    viewPositionOut = viewPosition.xyz;
+
+    float3 sunDirection = normalize(lightPosition[0].xyz);
+    float3 diffuseLighting = lightDiffuse[0].xyz
+        * saturate(dot(viewNormal, sunDirection));
+    float3 ambientLighting = globalAmbient;
+    float3 specularLighting = lightSpecular[0].xyz
+        * specularTerm(viewNormal, viewDirection, sunDirection);
+
+    // The pinned PS3 Cg compiler emits unsupported BRA/ARL control flow for
+    // the bounded source loop. Literal primary-light calls preserve all eight
+    // slots without vertex branching. Point-light specular is intentionally
+    // excluded here; slot-zero directional specular remains active.
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[1],
+        lightAmbient[1], lightDiffuse[1], lightAttenuation[1],
+        saturate(pointLightCount - 1.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[2],
+        lightAmbient[2], lightDiffuse[2], lightAttenuation[2],
+        saturate(pointLightCount - 2.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[3],
+        lightAmbient[3], lightDiffuse[3], lightAttenuation[3],
+        saturate(pointLightCount - 3.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[4],
+        lightAmbient[4], lightDiffuse[4], lightAttenuation[4],
+        saturate(pointLightCount - 4.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[5],
+        lightAmbient[5], lightDiffuse[5], lightAttenuation[5],
+        saturate(pointLightCount - 5.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[6],
+        lightAmbient[6], lightDiffuse[6], lightAttenuation[6],
+        saturate(pointLightCount - 6.0), diffuseLighting, ambientLighting);
+    accumulatePointPrimary(viewPosition.xyz, viewNormal, lightPosition[7],
+        lightAmbient[7], lightDiffuse[7], lightAttenuation[7],
+        saturate(pointLightCount - 7.0), diffuseLighting, ambientLighting);
+
+    // The captured permutation fixes colorMode=AmbientAndDiffuse, so terrain
+    // vertex color replaces both material ambient and diffuse. Texture alpha
+    // is intentionally ignored by the opaque base pass.
+    float3 terrainLighting = vertexColor.xyz
+        * (diffuseLighting + ambientLighting) + materialEmission.xyz;
+    lightingOut = float4(saturate(terrainLighting), vertexColor.a);
+    specularOut = float4(materialSpecular.xyz * specularLighting, 0.0);
+}

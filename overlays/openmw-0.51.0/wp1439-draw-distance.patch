@@ -1,0 +1,216 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1,3 +1,6 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#endif
+ #include "scene.hpp"
+ 
+ #include <atomic>
+@@ -270,7 +273,7 @@
+                 "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1117-wide-horizon-visible-scenery.enabled",
+                 "rb");
+             if (wideScenerySentinel == nullptr)
+-                return 0;
++                return 1; // Ordinary gameplay follows the distance slider too.
+             static_cast<void>(std::fclose(wideScenerySentinel));
+             return 1;
+         }();
+@@ -576,6 +579,9 @@
+         Loading::Listener* mLoadingListener;
+ 
+         std::vector<MWWorld::Ptr> mToInsert;
++#if defined(__PSL1GHT__)
++        std::vector<MWWorld::Ptr> mFailed;
++#endif
+ #if defined(__PSL1GHT__)
+         std::vector<MWWorld::Ptr> mDeferred;
+ #endif
+@@ -757,6 +763,9 @@
+                 catch (const std::exception& e)
+                 {
+                     event = "exception";
++#if defined(__PSL1GHT__)
++                    mFailed.push_back(ptr);
++#endif
+                     Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+                 }
+             }
+@@ -880,6 +889,8 @@
+             if (reference.mPtr.mRef == ptr.mRef)
+             {
+                 reference.mResident = resident;
++                if (resident)
++                    reference.mRetry.reset();
+                 return;
+             }
+         }
+@@ -920,6 +931,8 @@
+ 
+     void Scene::updatePs3ExteriorReferenceResidency(float duration)
+     {
++        for (auto& reference : mPs3ExteriorReferences)
++            reference.mRetry.update(duration);
+         if (mPs3ExteriorReferences.empty() || !mCurrentCell || !mCurrentCell->isExterior())
+             return;
+         if (mPs3ChargenWorldSuspended)
+@@ -930,6 +943,14 @@
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++        const float requestedRetirementRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
++            Settings::camera().mViewingDistance, mPs3DistantObjectActivationRadius) + 512.f;
++        if (requestedRetirementRadius != mPs3DistantObjectRetirementRadius)
++        {
++            mPs3DistantObjectRetirementRadius = requestedRetirementRadius;
++            mPs3ExteriorResidencyPositionInitialized = false;
++            mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
++        }
+         mPs3ExteriorResidencyElapsed += duration;
+         const osg::Vec3f wakeMoved = position - mPs3ExteriorResidencyLastPosition;
+         if (mPs3ExteriorResidencyPositionInitialized
+@@ -955,14 +976,11 @@
+             ? ps3WideHorizonVisibleSceneryMode() : 0;
+         const bool wideHorizonVisibleScenery = wideHorizonMode == 1;
+         const bool distantStructureTier = wideHorizonMode == 2;
+-        const float activationRadius = wideHorizonVisibleScenery
+-            ? ps3DistantStructureActivationRadius
+-            : (distantStructureTier ? mPs3DistantObjectActivationRadius
+-                : ps3ExteriorReferenceActivationRadius);
+-        const float retirementRadius = wideHorizonVisibleScenery
+-            ? ps3DistantStructureRetirementRadius
+-            : (distantStructureTier ? mPs3DistantObjectRetirementRadius
+-                : ps3ExteriorReferenceRetirementRadius);
++        const float activationRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
++            Settings::camera().mViewingDistance,
++            wideHorizonVisibleScenery || distantStructureTier
++                ? mPs3DistantObjectActivationRadius : ps3ExteriorReferenceActivationRadius);
++        const float retirementRadius = activationRadius + 512.f;
+         const unsigned int stationaryResidentTarget = wideHorizonVisibleScenery
+             ? ps3WideHorizonVisibleSceneryResidentTarget
+             : (distantStructureTier
+@@ -1312,7 +1330,7 @@
+         for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
+         {
+             const Ps3ExteriorReferenceResidency& reference = mPs3ExteriorReferences[index];
+-            if (reference.mResident || !mActiveCells.contains(reference.mCell)
++            if (reference.mResident || !reference.mRetry.ready() || !mActiveCells.contains(reference.mCell)
+                 || reference.mPtr.mRef->isDeleted()
+                 || !reference.mPtr.getRefData().isEnabled())
+                 continue;
+@@ -1456,7 +1474,14 @@
+                 = mPs3ExteriorReferences[candidate.index];
+             addObjectToScene(reference.mPtr);
+             if (!reference.mResident)
+-                break;
++            {
++                reference.mRetry.failed();
++                const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
++                    std::chrono::steady_clock::now() - batchStarted).count();
++                if (elapsed >= Streaming::BatchMicroseconds)
++                    break;
++                continue;
++            }
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=activate id=%s "
+                 "distance=%.3f player_x=%.3f player_y=%.3f available_before=%u "
+@@ -2703,7 +2728,11 @@
+                 for (const Ptr& ptr : references)
+                 {
+                     const bool eligible = !ptr.mRef->isDeleted() && ptr.getRefData().isEnabled();
+-                    mPs3ExteriorReferences.push_back({ &cell, ptr, resident && eligible });
++                    const bool failed = std::find(insertVisitor.mFailed.begin(),
++                        insertVisitor.mFailed.end(), ptr) != insertVisitor.mFailed.end();
++                    if (failed)
++                        removeObjectFromScene(ptr);
++                    mPs3ExteriorReferences.push_back({ &cell, ptr, resident && eligible && !failed, {} });
+                 }
+             };
+             registerReferences(insertVisitor.mToInsert, true);
+@@ -2740,6 +2769,10 @@
+         catch (std::exception& e)
+         {
+             Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
++#if defined(__PSL1GHT__)
++            // Remove partial render/physics state before a subsequent retry.
++            removeObjectFromScene(ptr);
++#endif
+         }
+ #if defined(__PSL1GHT__)
+         setPs3ExteriorReferenceResident(ptr, inserted);
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -1,3 +1,6 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#endif
+ #ifndef GAME_MWWORLD_SCENE_H
+ #define GAME_MWWORLD_SCENE_H
+ 
+@@ -111,6 +114,7 @@
+             CellStore* mCell = nullptr;
+             Ptr mPtr;
+             bool mResident = false;
++            OpenMWPS3::World::ExteriorInsertRetry mRetry;
+         };
+ 
+         int mHalfGridSize = 0;
+--- a/apps/openmw/mwgui/settingswindow.cpp
++++ b/apps/openmw/mwgui/settingswindow.cpp
+@@ -1,3 +1,6 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#endif
+ #include "settingswindow.hpp"
+ 
+ #include <array>
+@@ -261,6 +264,23 @@
+         getWidget(unusedSlider, widgetName);
+         unusedSlider->setVisible(false);
+ 
++#if defined(__PSL1GHT__)
++        // Both stock sliders bind to the same persisted Camera setting.
++        // Do not advertise a camera distance the bounded streamer cannot fill.
++        for (const char* name : {"RenderingDistanceSlider", "LargeRenderingDistanceSlider"})
++        {
++            MyGUI::ScrollBar* slider;
++            getWidget(slider, name);
++            slider->setUserString("SettingMin", "2048");
++            slider->setUserString("SettingMax", "4096");
++            slider->setUserString("SettingValueType", "Float");
++            slider->setUserString("SettingLabelCaption", "ViewDistanceValue");
++            slider->setScrollRange(2049);
++            slider->setScrollPage(128);
++        }
++        Settings::camera().mViewingDistance.set(
++            OpenMWPS3::World::ExteriorDrawDistance::bounded(Settings::camera().mViewingDistance));
++#endif
+         configureWidgets(mMainWidget, true);
+ 
+         setTitle("#{OMWEngine:SettingsWindow}");
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1,3 +1,9 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#endif
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/CombinedLoadPerformanceTelemetry.hpp>
++#endif
+ #include "renderingmanager.hpp"
+ 
+ #include <cstdlib>
+@@ -739,6 +745,13 @@
+ 
+         float fogStart = mFog->getFogStart(isUnderwater);
+         float fogEnd = mFog->getFogEnd(isUnderwater);
++#if defined(__PSL1GHT__)
++        if (!isUnderwater && MWBase::Environment::get().getWorld()->isCellExterior())
++            OpenMWPS3::World::ExteriorDrawDistance::constrainFog(
++                OpenMWPS3::World::ExteriorDrawDistance::activation(Settings::camera().mViewingDistance,
++                    4096.f * OpenMWPS3::Renderer::combinedLoadQualityDirectives().distantObjectPercent / 100.f),
++                fogStart, fogEnd);
++#endif
+         osg::Vec4f fogColor = mFog->getFogColor(isUnderwater);
+ 
+         OPENMW_PS3_RENDERING_STAGE("fog_state");

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1197",
+  "focus": "keep the PS3-button UI baseline while making water, land, and distant-object rendering safe across every graphics preset",
+  "controller_ui_baseline": {
+    "work_package": "WP-1193",
+    "playstation_face_glyphs": true,
+    "playstation_binding_names": true,
+    "bindings_unchanged": true,
+    "observed_in_all_wp1197_rpc_tests": true
+  },
+  "renderer_baseline": {
+    "compact_water_grid": true,
+    "shared_water_frame_count": 32,
+    "distant_terrain": true,
+    "minimum_terrain_chunk_cells": 1.0,
+    "terrain_base_resources_submitted_per_preset": 9,
+    "object_paging": true,
+    "object_paging_active_grid": false,
+    "memory_floor_bytes": 12582912
+  },
+  "adaptive_object_paging_budgets": {
+    "field_order": [
+      "candidate_refs",
+      "instances",
+      "templates",
+      "vertex_instances"
+    ],
+    "cell1": [
+      48,
+      16,
+      10,
+      32768
+    ],
+    "cell2": [
+      32,
+      8,
+      8,
+      16384
+    ],
+    "coarse": [
+      8,
+      2,
+      4,
+      8192
+    ],
+    "desktop_behavior_unchanged": true
+  },
+  "rpcs3": {
+    "eboot_sha256": "1a319e265a23c9cd6063adb5103e12b18884af0031857209ee7404043160a6d5",
+    "ppu_decoder": "Interpreter (static)",
+    "all_presets_passed": true,
+    "all_pregame_records_restored": true,
+    "all_cell_enomem_lines": 0,
+    "all_fatal_lines": 0,
+    "performance_claimed": false,
+    "physical_ps3_proof": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1197-performance-adaptive-rpcs3-0002",
+        "effective_viewing_distance": 9459.307,
+        "object_chunk_markers": 0,
+        "paged_instances": 0,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 23830528,
+        "passed": true
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1197-balanced-adaptive-rpcs3-0002",
+        "effective_viewing_distance": 14188.96,
+        "object_chunk_markers": 8,
+        "object_chunks_with_output": 8,
+        "paged_instances": 108,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 20029440,
+        "passed": true
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1197-quality-adaptive-rpcs3-0003",
+        "effective_viewing_distance": 18918.613,
+        "object_chunk_markers": 13,
+        "object_chunks_with_output": 11,
+        "paged_instances": 140,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 13082624,
+        "passed": true
+      }
+    },
+    "quality_regression_recovery": {
+      "unsafe_control_evidence": "reports/runtime/wp1197-quality-renderer-preset-rpcs3-0001",
+      "unsafe_control_minimum_available_bytes": 106496,
+      "unsafe_control_std_bad_alloc": true,
+      "final_minimum_available_bytes": 13082624,
+      "recovered_bytes": 12976128,
+      "final_std_bad_alloc": false
+    },
+    "visual_baseline": {
+      "evidence": "reports/runtime/wp1196-ps3-distant-objects-rpcs3-0002",
+      "land_present": true,
+      "water_present": true,
+      "distant_objects_present": true,
+      "water_land_order_correct": true,
+      "wp1197_change_scope": "object-paging budgets only"
+    }
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1197-v2.10-adaptive-object-paging-save-safe/openmw-ps3-wp1197-v2.10-adaptive-object-paging-save-safe-update.gnpdrm.pkg",
+    "bytes": 26481696,
+    "sha256": "2fdfaca21a040cb2a26615b40dd1f61f8da5666565e2fbe86901569b5c928268",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.10",
+    "files": 399,
+    "directories": 63,
+    "items": 462,
+    "package_inventory_verified": true,
+    "existing_save_files_preserved": true,
+    "save_fixture_included": false,
+    "bethesda_game_data_included": false,
+    "physical_ps3_evidence": false,
+    "hardware_test_requested": true
+  },
+  "next_renderer_work": [
+    "validate 02.10 on physical PS3 at 720p",
+    "inspect water, land, and distant silhouettes across several exterior cells",
+    "measure frame time and memory for all three presets on hardware",
+    "tune water shaders and distant-object presentation from hardware evidence"
+  ]
+}

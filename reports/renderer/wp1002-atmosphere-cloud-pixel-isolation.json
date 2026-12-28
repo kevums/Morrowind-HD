@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1002",
+  "date": "2026-08-25",
+  "title": "Atmosphere and cloud pixel isolation",
+  "status": "accepted_rpcs3_atmosphere_pixels_cloud_background_absent",
+  "source_checkpoint": "e328836+WP1002",
+  "verification": "reports/runtime/wp1002-full-sky-rpcs3-0001/sky-pass-ab-verification.json",
+  "verification_sha256": "2ac7c0b6baf2e1ddff8c0656d1b747bdc1dacc53b016be017b1f73f5daba830c",
+  "decision": "docs/adr/0181-isolate-atmosphere-and-cloud-pixel-contributions.md",
+  "objective": "Partition the proved native sky framebuffer contribution into pass 0 atmosphere and pass 2 cloud effects without changing the default renderer.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1002-suppress-clouds.enabled",
+    "release_default": false,
+    "scope": "omit only validated sky pass 2 after mapping and exact contract checks but before backend submission",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "compiled_host_tests": "33/33 passed",
+    "focused_python_tests": "33/33 passed",
+    "formal_runtime_verifier": "10/10 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1002-sky-pass-filter-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "df44f3873fd1f89a1faff627a4b64cc51c36e0ef77f1714641f200696b004edf",
+    "eboot_bytes": 18723792,
+    "eboot_sha256": "d35c8d7460284d0cc971a063f9996587e70140d4b7ddca5f4080d2a932b9a513",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "pair_stage": {
+    "path": "artifacts/diagnostics/wp1002-owned-goty-sky-pass-ab-rpcs3-v1",
+    "result_sha256": "4e795109753d4175b874fc90858db92877b627599eb5a12144f431d4f2bdc3ca",
+    "normalized_common_payload_files": 381,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_hashes_match": true,
+    "manifest_sha256": {
+      "full-sky": "5aa0b20801ea8ae71604953737560d49b1cd5e8ef1c1e3428bcd3095abd628a2",
+      "atmosphere-only": "99b2a18391a9698ae224aec62d442bafe761d05f56fa7cc1fe2e7dafa7cb5c80",
+      "no-sky": "6e42e12afd08f8cfe946999792847a55f2be7a810d3238cb77bd0dd5f55d6cd4"
+    },
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "runs": {
+    "full-sky": {
+      "evidence": "reports/runtime/wp1002-full-sky-rpcs3-0001",
+      "elapsed_seconds": 233.95,
+      "native_passes": [0, 2],
+      "frame_sha256": "6ae011e1d6b3c7fc9cc71c59ce907e302b84efc10d08ef957f6e1fcb280a78df",
+      "tty_sha256": "294af89e9c4baf1b7141b0b23fb42b20f17d9153e6007e8c47c151c5c162f733"
+    },
+    "atmosphere-only": {
+      "evidence": "reports/runtime/wp1002-atmosphere-only-rpcs3-0001",
+      "elapsed_seconds": 227.298,
+      "native_passes": [0],
+      "frame_sha256": "ea976f50243ce6661c3154d28fe19178999493638219f1e37889ff728a54fd6c",
+      "tty_sha256": "49a5fc02bb3cfc72a2b5b8578e97d73ec0f5d95296d530c40e1a179309171ae8"
+    },
+    "no-sky": {
+      "evidence": "reports/runtime/wp1002-no-sky-rpcs3-0001",
+      "elapsed_seconds": 227.578,
+      "native_passes": [],
+      "frame_sha256": "5da26906eced1190bbc0638fa0a49eae6c7deb03bb76a4ba0bbe04da542eb89c",
+      "tty_sha256": "6132c88bd3e6f75065f4cd17a284208969dc147d6830957b003c6428d21a988e"
+    },
+    "all_routes_passed": true,
+    "all_destination_grid": [16, 4],
+    "all_post_transition_frame_world_draws": 11,
+    "all_fatal_lines": 0,
+    "all_cell_enomem_lines": 0
+  },
+  "pixel_partition": {
+    "frame": [1280, 720],
+    "frame_pixels": 921600,
+    "fixed_sky_roi": [0, 0, 300, 100],
+    "fixed_sky_roi_pixels": 30000,
+    "full_sky_roi_rgb": [206, 227, 255],
+    "atmosphere_only_roi_rgb": [206, 227, 255],
+    "no_sky_roi_rgb": [245, 235, 224],
+    "atmosphere_changed_pixels": 897862,
+    "exact_atmosphere_background_pixels": 477615,
+    "cloud_changed_pixels_on_atmosphere_background": 0,
+    "full_vs_atmosphere_only_changed_pixels_total": 6906,
+    "full_vs_atmosphere_only_large_delta_pixels": 1,
+    "full_vs_atmosphere_only_mean_absolute_channel_delta": 0.0025166377314814817,
+    "yellow_sliver_pixels": {"full-sky": 0, "atmosphere-only": 0, "no-sky": 0}
+  },
+  "claims": {
+    "atmosphere_background_contribution": true,
+    "cloud_native_submission": true,
+    "cloud_background_contribution_observed": false,
+    "cloud_correctness": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1003",
+    "objective": "Capture the live cloud texture alpha distribution, transformed clip/depth coverage, and sampled UV range before changing shader or raster behavior.",
+    "behavior_change": false,
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1002_hardware_package_created": false,
+    "wp1002_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

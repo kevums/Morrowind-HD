@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1059",
+  "status": "canonical_race_commit_collision_continuity_and_low_memory_cloud_policy_passed_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "5e49a45+WP1059",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_race_commit_collision_memory_and_performance_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "problem": {
+    "first_attempt": "ordinary controller X committed Dark Elf, but the diagnostic incorrectly expected GM_Class and the race preview retired the dock collision skeleton",
+    "canonical_flow_correction": "first-time Morrowind race selection sets creation stage 2 and returns to the world; class choice occurs later through the authored chargen sequence",
+    "collision_failure": "RaceDialog close cleared suspension without restoring retired dock objects, leaving only two actor residents and allowing the player and guard to fall",
+    "performance_failure": "with 1024000 bytes available, the native cloud path repeatedly attempted a 1048576-byte allocation and produced three gate-visible CELL_ENOMEM lines"
+  },
+  "decision": {
+    "race_acceptance_route": "SDL_CONTROLLER_BUTTON_X through RaceDialog::onControllerButtonEvent",
+    "direct_race_setter": false,
+    "direct_gui_callback": false,
+    "console_used": false,
+    "direct_teleport": false,
+    "first_time_destination": "world",
+    "expected_creation_stage": 2,
+    "collision_skeleton_references_preserved_during_race_dialog": 17,
+    "nonessential_reference_retired_during_race_dialog": 1,
+    "resident_references_during_race_dialog": 19,
+    "chargen_scene_preloader_skipped": true,
+    "low_memory_cloud_suppression": {
+      "enabled": true,
+      "available_memory_floor_bytes": 2097152,
+      "avoided_cloud_texture_allocation_bytes": 1048576,
+      "decision_cached_for_session": true,
+      "atmosphere_preserved": true,
+      "world_geometry_preserved": true,
+      "cloud_pass_optional_under_low_memory": true
+    }
+  },
+  "implementation_files": {
+    "openmw_overlay": {
+      "path": "overlays/openmw-0.51.0/wp1059-ps3-canonical-race-selection.patch",
+      "sha256": "d93e86093d41a000ad1e527ef953fe718eea26cc3b18e412e2beb5aace0d9069"
+    },
+    "native_resource_sink": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.cpp",
+      "sha256": "17c5ee1a0bd8a8ae0fe8e41c6c856039faed4bbba6343765ed1e37cc39d7949c"
+    },
+    "stage_tool_sha256": "11c9494dec7387e9fffa560e33d1bae738fa71ba64df0ea30cf5dfe0051f8e66",
+    "wp1059_runner_sha256": "d92d3e8b520a9f7a16ab360455cc10dd4f88c87b6fc06e59556a01d9d405d903",
+    "wp1055_runner_sha256": "c1528f713ed41f3ba9960a078e3ab23e12b0e03b2636c0d9bb80c03e46b58815",
+    "native_packager_sha256": "8250f93b0c0676f26f8e468b302ff1e7aed2be6e14aa758f70771898f67de4d2"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1059-owned-goty-canonical-race-selection-rpcs3-v3",
+    "files": 375,
+    "payload_manifest_sha256": "11d45a3c0c0cd62a871ab9061233e608c5ff74fa5832048b476ba341e0c16c87",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false,
+    "rpcs3_only": true
+  },
+  "cell_image": {
+    "native_pack": "artifacts/diagnostics/wp1059-canonical-race-selection-nativepack-v4",
+    "raw_openmw_sha256": "38b0b7a1c8f3a78aeb651fba4d3f2651dc5de0b496283fae296962aae4cb6f52",
+    "linked_elf_sha256": "3e51ed3d3a9b13a1d0fdaac85682c4b4f2bd6686a00aa946cec278026d0ed153",
+    "eboot_bytes": 18752816,
+    "eboot_sha256": "1c499adc41195efbdbb32ff62f8677a587191e01c963cb9e96855cd081b16260",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "rejected_runtime_iterations": [
+    {
+      "evidence": "reports/runtime/wp1059-owned-goty-canonical-race-selection-rpcs3-0001",
+      "result_sha256": "85dc5d775d76390e915c3f843fd287506d488e549364ef44dc40b7ac84daf164",
+      "tty_sha256": "aaf5b392b57b2530c8ea559d290220f1f8f261b7b03d706600d12375eed22618",
+      "result": "race committed but the diagnostic expected an immediate class screen and collision was lost after RaceDialog close",
+      "selected_race": "Dark Elf",
+      "accepted": false
+    },
+    {
+      "evidence": "reports/runtime/wp1059-owned-goty-canonical-race-selection-rpcs3-0002",
+      "result_sha256": "0a43661f114823cd062db1bb84614463aa930cf9b93a0b65b3c1fa567119e4f6",
+      "tty_sha256": "213f7dc7a19235449743391ef11b4ed8c0e399226f5a459230e5954a4032477d",
+      "result": "race commit and collision continuity passed, but repeated one-megabyte cloud allocation attempts caused CELL_ENOMEM and failed the inherited world gate",
+      "selected_race": "Dark Elf",
+      "terminal_player_z": 113.251526,
+      "collision_skeleton_preserved": 17,
+      "cell_enomem_lines": 3,
+      "fatal_lines": 3,
+      "simulation_fps_average": 37.2881875,
+      "accepted": false
+    }
+  ],
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1059-owned-goty-canonical-race-selection-rpcs3-0003",
+    "result_sha256": "7fea52898053560dd6f211083160631ad584d6f6b5d4baf8e78bbfe59f20fe7a",
+    "tty_sha256": "336a2ccb9592470bc481ac67a53690aafa1bd2fc35f6b720cd1590d2e2b43978",
+    "base_visible_world_gate": true,
+    "owned_goty_native_world_gate": true,
+    "single_player_session_visible_world_gate": true,
+    "canonical_race_traversal_gate": true,
+    "canonical_race_selection_gate": true,
+    "selected_race": "Dark Elf",
+    "ordinary_controller_press_count": 1,
+    "ordinary_controller_release_count": 1,
+    "race_stage_advance_count": 1,
+    "returned_to_world_after_race": true,
+    "class_choice_reached": false,
+    "character_creation_complete": false,
+    "terminal_player_z": 112.327072,
+    "dock_collision_minimum_player_z": 50.0,
+    "collision_skeleton_preserved": 17,
+    "chargen_scene_preloader_skipped": true,
+    "low_memory_cloud_policy_count": 1,
+    "cloud_policy_available_bytes": 1679360,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc_count": 0,
+    "fatal_lines": 0,
+    "simulation_fps_min": 20.631,
+    "simulation_fps_max": 60.001,
+    "simulation_fps_average": 37.9162121212121,
+    "native_world_readback_passed": true,
+    "gate_passed": true
+  },
+  "performance_comparison": {
+    "metric": "instrumented RPCS3 simulation FPS; not physical-PS3 frame rate or display FPS",
+    "pre_cloud_policy_run": "reports/runtime/wp1059-owned-goty-canonical-race-selection-rpcs3-0002",
+    "pre_cloud_policy_average": 37.2881875,
+    "accepted_average": 37.9162121212121,
+    "relative_gain_percent": 1.6842455032498371,
+    "wp1058_collision_safe_average": 37.60909375,
+    "relative_gain_vs_wp1058_percent": 0.8166066783040105,
+    "stronger_result": "the one-megabyte low-memory allocation changed from repeated failure to one cached suppression decision and zero CELL_ENOMEM lines",
+    "comparison_limit": "route timing, emulator scheduling, and diagnostic logging vary; physical performance remains unmeasured"
+  },
+  "open_gates": {
+    "race_selection_reached": true,
+    "race_selected": true,
+    "world_resumed_after_race": true,
+    "class_choice_reached": false,
+    "class_selected": false,
+    "birthsign_selected": false,
+    "character_creation_complete": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_boundary": "continue the authored dock/guard chargen sequence from committed race to visible class choice"
+  },
+  "validation": {
+    "focused_python_tests": "138/138 passed",
+    "openmw_cell_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "overlay_reverse_check": "passed",
+    "accepted_rpcs3_gate": "passed",
+    "tes3mp_server_preserved_pid": 5456,
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

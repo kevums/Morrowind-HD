@@ -1,0 +1,24 @@
+{
+  "work_package": "WP-1335",
+  "baseline": "WP-1334",
+  "sample_count": 19,
+  "sampled_totals": {
+    "geometry_uploads": 554,
+    "geometry_invalidations": 420,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3713372
+  },
+  "non_capacity_geometry_invalidations": 420,
+  "observations": [
+    "Geometry capacity eviction is zero in all 19 selected callbacks.",
+    "ensureGeometry invalidates a matching geometry/primitive cache entry when source array identities or modified counts differ.",
+    "The counters do not identify which arrays changed or whether the changes are animation, material-pass differences or unnecessary invalidation."
+  ],
+  "optimization_not_yet_selected": true,
+  "physical_ps3_evidence": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1334-texture-assessment.json": "f23ea720755b1c17954dcd6d7e795ecd7845280087f8826102abc620e7731379",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\platform\\ps3\\osg\\OsgNativeResourceSink.cpp": "237068522a7406cd422a3d704b8cca01b426b3d1b105982b9d174f54ac63acf2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\platform\\ps3\\osg\\OsgNativeResourceSink.hpp": "ff0f000ca2a3a48865508e0c8f8a1e9b6e1e96a7cf2ebe24119e853047ac0c8f"
+  }
+}

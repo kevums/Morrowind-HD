@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-740",
+  "status": "stock_server_postload_transition_linked_and_focused_rpcs3_passed_hardware_actor_test_ready",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "tes3mp_protocol": 10,
+    "crabnet_protocol": 7,
+    "loaded_message_id": 140,
+    "loaded_payload": "header_only_guid",
+    "base_info_channel": "CHANNEL_PLAYER",
+    "loaded_channel": "CHANNEL_SYSTEM",
+    "reliability": "RELIABLE_ORDERED"
+  },
+  "implementation": {
+    "openmw_ready_gate": "chargenstate == -1",
+    "gate_matches_openmw_save_eligibility": true,
+    "real_local_identity_fields": [
+      "name",
+      "model",
+      "race",
+      "hair",
+      "head",
+      "flags",
+      "birthsign"
+    ],
+    "base_info_precedes_loaded": true,
+    "base_info_sent_once": true,
+    "loaded_sent_once": true,
+    "loaded_retry_does_not_duplicate_base_info": true,
+    "position_and_cell_blocked_before_loaded": true,
+    "connection_rebind_resets_loaded_state": true,
+    "game_shell_loaded_stats_marker": true
+  },
+  "tests": {
+    "windows_live_peers": {
+      "passed": true,
+      "initial_empty_base_info": true,
+      "real_local_base_info": true,
+      "header_only_loaded": true,
+      "preload_position_and_cell_gated": true,
+      "remote_introduction_after_loaded_only": true,
+      "transport_identity_cell_disconnect": true,
+      "actor_motion_policy": true
+    },
+    "focused_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp740-rpcs3-20260821-050559",
+      "guest_failures": 0,
+      "preload_gate_marker": true,
+      "local_base_info_marker": true,
+      "loaded_marker": true,
+      "remote_introduction_after_loaded_only": true,
+      "openmw_character_generation_executed": false,
+      "openmw_actor_instantiated": false
+    },
+    "cumulative_openmw_cell_link": {
+      "passed": true,
+      "player_loaded_bridge_symbol_present": true,
+      "session_loaded_symbol_present": true,
+      "loaded_writer_symbol_present": true,
+      "remote_actor_update_symbol_present": true,
+      "motion_step_symbol_present": true,
+      "text_bytes": 53626279,
+      "data_bytes": 2747122,
+      "bss_bytes": 1654808,
+      "got_bytes": 52568,
+      "single_toc_limit_bytes": 65536,
+      "raw_elf_sha256": "6b04a35bca05a65c9552b75fcd5756b1998378e8373942c8e7b444e016d19070"
+    },
+    "cumulative_full_game_rpcs3": {
+      "passed": false,
+      "status": "known_pre_application_entry_stall"
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "two_peer_stock_server_actor_test_ready"
+    }
+  },
+  "artifacts": {
+    "focused_raw_elf_sha256": "5aa17b168ef971ae9855de7d34307dcaabc88701dcc8853ad83809e7e4a5d381",
+    "focused_linked_elf_sha256": "73042d40b1d2c55b104c7e91be4a1817a6c7d3794bc3c9e31451cc383aa0f825",
+    "focused_eboot_sha256": "d50257f3d0c41a0bcb06cdf6b42ff7ad404ddd31ed3b9d71d8c3301393d14ec1",
+    "cumulative_openmw_raw_elf_sha256": "6b04a35bca05a65c9552b75fcd5756b1998378e8373942c8e7b444e016d19070"
+  },
+  "next_work_package": "WP-745 package and execute a physical-PS3 two-peer stock-server admission and remote-actor test",
+  "claims_not_made": [
+    "the focused probe executed OpenMW character generation",
+    "an OpenMW remote NPC was instantiated or rendered in RPCS3",
+    "a stock TES3MP server process was used instead of the exact focused admission peer",
+    "equipment, stats, combat, animation flags, or mechanics synchronize",
+    "the cumulative full game reached application entry in RPCS3",
+    "physical PS3 actor rendering or networking passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

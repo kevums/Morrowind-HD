@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Create the owner-safe WP937 physical single-player RSX-fix stage."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import stage_minimal_content_rpcs3_wp770 as stage_wp770
+import stage_owned_goty_native_world_rpcs3_wp805 as stage_wp860
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ICONS_ROOT = ROOT.parent / "ICONS"
+SOURCE_ROOT = ROOT / (
+    "artifacts/diagnostics/wp936-owned-goty-physical-rsx-init-fix-rpcs3"
+)
+SOURCE_STAGE = SOURCE_ROOT / "stage"
+SOURCE_MANIFEST = SOURCE_ROOT / "PAYLOAD-SHA256SUMS"
+SOURCE_MANIFEST_SHA256 = (
+    "d18c32125fce17ea446facd4be8c75d5a24279578557ceadeb2131942df462c6"
+)
+EBOOT_SHA256 = "f94e77a2c27b1595d86ba5d2a1f3fae5d7e7a224bb98829b021175eca17d48f5"
+CONFIG_SHA256 = "1f4db18ff7035b4f2744c3c0f1388cac8eef771510c5efd3dacbbbd03c920369"
+CONTENT_TREE_SHA256 = "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a"
+SESSION_SELECTOR = Path("USRDIR/openmw/session-mode.txt")
+EXPECTED_SENTINELS = {
+    Path("USRDIR/openmw/wp800-native-world-readback.enabled"),
+    Path("USRDIR/openmw/wp810-content-memory.enabled"),
+    Path("USRDIR/openmw/wp894-single-player.enabled"),
+}
+CONTENT_EXTENSIONS = {".esm", ".esp", ".omwaddon", ".omwgame", ".bsa", ".ba2"}
+BRANDING_ASSETS = {
+    "ICON0.PNG": (32753, "16ae17996eded75bfbdc2027eb04c37823d418be44b649a7680a4511c50e98eb"),
+    "ICON1.PAM": (1302528, "1939bbb8cf760c424e74b28b46bdf03da72edb7a9a10eae5d38a37a25202bdfe"),
+    "PIC1.PNG": (3483303, "40f280c80c650e17c8d483fbfe44ad44bf5d41a16351f9115f427b076cf00bfa"),
+    "SND0.AT3": (742032, "6e7cc57f8e126031262cd3cc10461a5e0ba6a85bb27d670233be31a58bbe8fe1"),
+}
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def manifest_for(stage: Path) -> list[tuple[str, Path]]:
+    return [
+        (sha256_file(path), path.relative_to(stage))
+        for path in sorted(item for item in stage.rglob("*") if item.is_file())
+    ]
+
+
+def build_stage(host_tools: Path, output_root: Path, force: bool) -> dict[str, object]:
+    output_root = stage_wp770.validate_output_root(output_root)
+    source_stage = SOURCE_STAGE.resolve(strict=True)
+    source_manifest = SOURCE_MANIFEST.resolve(strict=True)
+    host_tools = host_tools.resolve(strict=True)
+    if sha256_file(source_manifest) != SOURCE_MANIFEST_SHA256:
+        raise ValueError("WP-936 source manifest drifted")
+    source_entries = stage_wp770.parse_manifest(source_manifest)
+    if len(source_entries) != 369:
+        raise ValueError("WP-936 source file count drifted")
+    if sha256_file(source_stage / "USRDIR/EBOOT.BIN") != EBOOT_SHA256:
+        raise ValueError("WP-936 repaired EBOOT drifted")
+    if sha256_file(source_stage / "USRDIR/openmw/openmw.cfg") != CONFIG_SHA256:
+        raise ValueError("WP-936 owner-cabin config drifted")
+
+    building = output_root.parent / f".{output_root.name}.building"
+    if output_root.exists() and not force:
+        raise FileExistsError(f"output already exists: {output_root}")
+    for path in (building, output_root if force else None):
+        if path is not None and path.exists():
+            stage_wp860._remove_output_tree(path)
+    stage = building / "stage"
+    stage.mkdir(parents=True)
+    try:
+        for expected_hash, relative in source_entries:
+            if relative == Path("PARAM.SFO"):
+                continue
+            source = source_stage / relative
+            if sha256_file(source) != expected_hash:
+                raise ValueError(f"WP-936 source file drifted: {relative}")
+            destination = stage / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(host_tools / "sfo.py"),
+                "--title",
+                "OpenMW PS3 WP937 SP RSX FIX",
+                "--appid",
+                "OMWP00010",
+                "-f",
+                str(ROOT / "config/param-openmw-wp937-single-player-rsx-fix.xml"),
+                str(stage / "PARAM.SFO"),
+            ],
+            check=True,
+        )
+        branding: list[dict[str, object]] = []
+        for name, (expected_bytes, expected_hash) in BRANDING_ASSETS.items():
+            source = (ICONS_ROOT / name).resolve(strict=True)
+            if source.stat().st_size != expected_bytes or sha256_file(source) != expected_hash:
+                raise ValueError(f"owner-provided branding asset drifted: {name}")
+            shutil.copy2(source, stage / name)
+            branding.append({"path": name, "bytes": expected_bytes, "sha256": expected_hash})
+
+        selector = stage / SESSION_SELECTOR
+        if selector.read_bytes() != b"single-player\n":
+            raise AssertionError("WP-937 explicit single-player selector drifted")
+        enabled_sentinels = {
+            path.relative_to(stage) for path in stage.rglob("*.enabled") if path.is_file()
+        }
+        if enabled_sentinels != EXPECTED_SENTINELS:
+            raise AssertionError(
+                "WP-937 sentinel set drifted: "
+                + ", ".join(str(path) for path in sorted(enabled_sentinels))
+            )
+        if any(
+            path.suffix.casefold() in CONTENT_EXTENSIONS
+            for path in stage.rglob("*")
+            if path.is_file()
+        ):
+            raise AssertionError("WP-937 hardware update contains game or mod content")
+        if any(path.is_symlink() for path in stage.rglob("*")):
+            raise AssertionError("WP-937 hardware update contains a symlink")
+
+        entries = manifest_for(stage)
+        manifest_path = building / "PAYLOAD-SHA256SUMS"
+        manifest_path.write_text(
+            "".join(f"{digest}  ./{relative.as_posix()}\n" for digest, relative in entries),
+            encoding="utf-8",
+            newline="\n",
+        )
+        result: dict[str, object] = {
+            "schema_version": 1,
+            "work_package": "WP-937",
+            "source_checkpoint": "15ceca4",
+            "source_work_package": "WP-936",
+            "automatic_session_mode": "SinglePlayer",
+            "explicit_session_selector": "single-player",
+            "expected_scene": "Unknown Shipwreck, Cabin",
+            "title": "OpenMW PS3 WP937 SP RSX FIX",
+            "title_id": "OMWP00010",
+            "version": "01.74",
+            "stage": "stage",
+            "stage_files": len(entries),
+            "payload_manifest_sha256": sha256_file(manifest_path),
+            "eboot_bytes": (stage / "USRDIR/EBOOT.BIN").stat().st_size,
+            "eboot_sha256": EBOOT_SHA256,
+            "config_sha256": CONFIG_SHA256,
+            "owned_content_tree_sha256": CONTENT_TREE_SHA256,
+            "requires_installed_wp620_owner_content": True,
+            "owned_content_included": False,
+            "bethesda_game_data_included": False,
+            "owner_provided_branding_assets_included": True,
+            "owner_provided_branding_assets": branding,
+            "distributable": False,
+            "diagnostic_draw_or_shader_sentinel_present": False,
+            "mono_eye_targets_skipped": True,
+            "mono_local_rsx_bytes_avoided": 14745600,
+            "durable_rsx_initialization_trace": (
+                "/dev_hdd0/tmp/openmw_ps3_wp936_rsx_init_trace.txt"
+            ),
+            "automatic_input_profile": "DualShock3",
+            "automatic_display_profile": "720p60",
+            "automatic_presentation_filter": "OFF",
+            "physical_hardware_target": True,
+            "rpcs3_exact_runtime_and_config_evidence": (
+                "reports/runtime/wp936-owned-goty-physical-rsx-init-fix-rpcs3-0002"
+            ),
+            "rpcs3_is_not_physical_proof": True,
+        }
+        (building / "result.json").write_text(
+            json.dumps(result, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        os.replace(building, output_root)
+        return result
+    except BaseException:
+        if building.exists():
+            stage_wp860._remove_output_tree(building)
+        raise
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host-tools", type=Path, required=True)
+    parser.add_argument(
+        "--output-root",
+        type=Path,
+        default=ROOT / "artifacts/diagnostics/wp937-single-player-rsx-fix-hardware-rpcs3",
+    )
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(build_stage(args.host_tools, args.output_root, args.force), sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

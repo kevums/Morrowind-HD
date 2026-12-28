@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-960",
+  "status": "representative_owner_expansion_save_reload_passed_in_rpcs3_physical_gates_unchanged",
+  "date": "2026-08-24",
+  "source_checkpoint": "0b88f68+WP960",
+  "decision": "docs/adr/0139-bound-ps3-expansion-save-reload-memory.md",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-CONTENT-GOTY"],
+  "completion_claimed": false,
+  "target": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "master": "Tribunal.esm",
+    "cell": "Mournhold Temple",
+    "cell_flags": 5,
+    "record_bytes": 421,
+    "placed_references": 5,
+    "transition": "OpenMW console coc executed by sentinel-gated engine automation",
+    "direct_target_start": false,
+    "save_description": "WP960 Expansion Reload"
+  },
+  "root_causes": [
+    {
+      "boundary": "ESM3 writer endianness",
+      "finding": "Typed arithmetic, enum, and aggregate values were written in PPU host byte order, producing invalid big-endian record and subrecord sizes.",
+      "resolution": "Convert supported typed values to little endian and serialize composite fields through endian-safe scalar members."
+    },
+    {
+      "boundary": "nested save screenshot traversal",
+      "finding": "LightListCallback reused raw pointers when a nested cull traversal kept the same traversal number after LightManager replaced its vector storage.",
+      "resolution": "Track light-storage generation and rebuild the callback list when the generation changes."
+    },
+    {
+      "boundary": "optional low-memory save/load work",
+      "finding": "Heavy-cell diagnostics separately exhausted memory in thumbnail capture, global-map overlay decode, and immediate cleanup/load reconstruction.",
+      "resolution": "Below an 8 MiB reserve, omit the optional thumbnail and global-map PNG overlay and split cleanup from load across frames."
+    }
+  ],
+  "implemented_policies": {
+    "esm3_little_endian_typed_writer": {
+      "release_default": true,
+      "effect": "PS3 saves use the ESM3 little-endian wire format for typed scalar and supported array data."
+    },
+    "nested_light_collection_generation": {
+      "release_default": true,
+      "effect": "Screenshot cull traversal cannot retain raw pointers into replaced LightManager storage."
+    },
+    "low_memory_optional_thumbnail": {
+      "release_default": true,
+      "reserve_bytes": 8388608,
+      "effect": "An empty thumbnail remains a valid save profile when memory is below reserve."
+    },
+    "low_memory_global_map_overlay": {
+      "release_default": true,
+      "reserve_bytes": 8388608,
+      "effect": "Global-map bounds and markers load while optional PNG overlay reconstruction is skipped below reserve."
+    },
+    "low_memory_two_phase_load": {
+      "release_default": true,
+      "reserve_bytes": 8388608,
+      "effect": "Cleanup and requested load are separated by one frame below reserve."
+    },
+    "diagnostic_only": {
+      "transition_save_reload_automation_release_default": false,
+      "per_record_save_load_memory_telemetry_release_default": false
+    }
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp960-expansion-save-reload-nativepack-v19",
+    "native_wsl_packaging": true,
+    "eboot_bytes": 18632688,
+    "eboot_sha256": "0f081b029a7c486e2bc6a9a1bbcedcac82a90f2313444eb38ce56eca17d7153d",
+    "linked_elf_bytes": 56699656,
+    "linked_elf_sha256": "5df1225845d6e42992386e03b10da3d4caee1df44dd3ed604434a4d596cb8d9f",
+    "physical_hardware_target": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp960-owned-goty-expansion-save-reload-rpcs3",
+    "files": 373,
+    "result_sha256": "06578c667a86fa07225c9d1f0d79e62e6ed0e9be4a1dfea82e54daad068c376c",
+    "payload_manifest_sha256": "2ddb52028addba89de2dd2dba0ef33c968dd729104c803dad0a0cef147a2319c",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "accepted_evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0009",
+    "elapsed_seconds": 236.457,
+    "initial_cell_loads": 1,
+    "target_cell_loads": 2,
+    "marker_sequence": [
+      "transition_requested",
+      "transition_complete",
+      "save_requested",
+      "save_complete",
+      "reload_requested",
+      "reload_complete"
+    ],
+    "save_frame": 155,
+    "save_bytes": 34974,
+    "reload_requested_frame": 165,
+    "reload_complete_frame": 166,
+    "exact_save_load_observed": true,
+    "save_screenshot_policy": {
+      "available_bytes": 14196736,
+      "reserve_bytes": 8388608,
+      "skipped": false
+    },
+    "load_defer_policy": {
+      "available_bytes": 11706368,
+      "reserve_bytes": 8388608,
+      "deferred": false
+    },
+    "global_map_restore_policy": {
+      "available_bytes": 11706368,
+      "reserve_bytes": 8388608,
+      "image_skipped": false,
+      "compressed_bytes": 3275,
+      "markers": 0
+    },
+    "std_bad_alloc_observed": false,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0,
+    "native_world_presented": true,
+    "world_draws": 27,
+    "draws": 3347,
+    "geometry_uploads": 355,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_different_pixels": 18593,
+    "readback_nonblack_pixels": 6761,
+    "readback_world_region_nonblack_pixels": 106,
+    "readback_image_sha256": "2339b423c903c1ddac92b5b456143fc36232259f81fe1ed0c6a1d27bfc3d9a76",
+    "independent_readback_verification": true,
+    "result_sha256": "860266d69f66dc3eb2cd97e941e4cfd145227f0b7b51945af0c223bc00fb9830",
+    "tty_sha256": "7bf1d317ebaedab7981ab5c59c551d4c8ba55d5be7977b1a48e0b646dda85df5",
+    "rpcs3_log_sha256": "dff17f210fc53c119fafa09719b491b25aff603539d1eb5affbd0b63a47df148",
+    "gate_passed": true
+  },
+  "rejected_and_intermediate_evidence": [
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0001",
+      "finding": "The initial console-transition invocation was wrong and the first PPU save exposed big-endian ESM3 record sizes."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0002",
+      "finding": "The corrected heavy-cell transition rendered, then nested screenshot traversal exposed stale LightListCallback pointers."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0003",
+      "finding": "Light-generation invalidation fixed the pointer failure; optional thumbnail allocation then failed under the heavy-cell reserve."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0004",
+      "finding": "The thumbnail fallback wrote and reopened a 31,504-byte save; load reconstruction then reached another allocation boundary."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0005",
+      "finding": "Sentinel-gated per-record telemetry isolated the next heavy-cell failure to global-map image restoration."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0006",
+      "finding": "Skipping the optional global-map overlay moved the heavy-cell boundary to player reconstruction."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0007",
+      "finding": "Two-phase cleanup/load reached a second heavy-cell activation, but insufficient memory remained for all assets."
+    },
+    {
+      "evidence": "reports/runtime/wp960-owned-expansion-save-reload-rpcs3-0008",
+      "finding": "Retaining the entire 163-reference stress scene left about 40 KiB and could not reconstruct post-record state; this separated WP959 stress capacity from representative persistence."
+    }
+  ],
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp959-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp960-product-requirements-audit.json",
+    "REQ-CONTENT-GOTY": "remains_partial_but_representative_owner_expansion_transition_and_save_reload_now_pass_in_rpcs3",
+    "remaining_gaps": [
+      "physical expansion gameplay",
+      "ordinary controller-driven door travel and quest progression",
+      "sustained representative performance"
+    ]
+  },
+  "verification": {
+    "focused_wp960_python_tests_passed": 8,
+    "affected_regression_tests_passed": 15,
+    "broad_content_python_tests_passed": 163,
+    "broad_renderer_python_tests_passed": 871,
+    "full_ps3_openmw_incremental_build_passed": true,
+    "overlay_reverse_check_passed": true,
+    "overlay_forward_check_passed": true,
+    "powershell_parse_errors": 0,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "historical_visible_geometry_report": "wooden doors maybe; exact package and scene remain unconfirmed",
+    "wp951_wp953_single_player_physical_result": "all three returned to XMB after Start Game",
+    "wp951_wp953_tes3mp_physical_result": "not tested after the single-player failure",
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp960_hardware_package_created": false,
+    "wp960_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

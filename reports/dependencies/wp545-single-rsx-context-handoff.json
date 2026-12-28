@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-545",
+  "status": "single_rsx_context_complete_shell_ready_post_shell_newlib_toc_fault",
+  "date": "2026-08-16",
+  "implementation": {
+    "rsx_context_header": {
+      "path": "platform/ps3/rsx/RsxContext.hpp",
+      "bytes": 832,
+      "sha256": "9ada68f9d5d22a3d451c3e337388aa5dcd4970bf8e92785042213fe7b440fe2c"
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp545.ps1",
+      "bytes": 9628,
+      "sha256": "186ff94f313c97387a4ebbf448446e6075b5a0660984d55e328cee297b291ebc"
+    },
+    "command_buffer_bytes": 1048576,
+    "host_memory_bytes": 33554432,
+    "handoff": [
+      "Ps3CpuDisplay::releaseRsxContext",
+      "Ps3PreGameRuntimeResult::rsxContext",
+      "RsxRenderDevice::adoptRsxContext",
+      "RsxRenderDevice::initialize without a second rsxInit"
+    ],
+    "complete_marker_rule": "write the legacy entry marker only after the native device, sink, native marker, frame lifecycle, and frame marker are ready",
+    "shell_status_schema": 5
+  },
+  "production_build": {
+    "pregame_automation": false,
+    "debug_elf": {
+      "bytes": 979022104,
+      "sha256": "637bdc26c2eb1c6ed9cad00f3b449f9cb0c147aef0114c03d368e6e08292375e"
+    }
+  },
+  "diagnostic_v078": {
+    "debug_elf": {
+      "bytes": 979022352,
+      "sha256": "9a002e789ca053838d67d26df3b548d61c3154b3c72f1dbb436af798ab4f9de0",
+      "noop_rebuild_sha256": "9a002e789ca053838d67d26df3b548d61c3154b3c72f1dbb436af798ab4f9de0"
+    },
+    "loadable": {
+      "text_bytes": 53229679,
+      "data_bytes": 2353546,
+      "bss_bytes": 1623096
+    },
+    "elf_text_section_bytes": 39521536,
+    "rsx_runtime_archive": {
+      "bytes": 812612,
+      "sha256": "899f5f55e6382339fff1c42e4411b1ed087be34d5a227ad413724a0cb10ddc90"
+    },
+    "rolling_package": {
+      "label": "wp545-v0.78-single-rsx-context-diagnostic",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 55649112,
+        "sha256": "f6d5114f7d83748eadedf85d518806907fc6656b9beec68b37e049add60a0ef9"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 18336416,
+        "sha256": "b9f3c2371c023ff11e34100060aa882e9b432d37d8db1391b983de057d77a4c5",
+        "ppu_executable_hash": "PPU-e6cab8238e7168803e7b534fe0bc85c87791e9f4"
+      },
+      "raw_package": {
+        "bytes": 18338032,
+        "sha256": "042993f1c80a5480bcb655d915e3cff2400c617b4b1fdd12cb9e2c67f16b03a8"
+      },
+      "finalized_package": {
+        "bytes": 18338032,
+        "sha256": "e7913bc6666e94c34428933118f01a5fc0880f28649fd86dae74aa7c7303e03e"
+      }
+    }
+  },
+  "controlled_runs": {
+    "common": {
+      "artifact": "v0.78 exact diagnostic packaged EBOOT",
+      "decoder": "Interpreter (static)",
+      "startup_stage_trace": [
+        "main_entered",
+        "game_shell_begin",
+        "pregame_enter",
+        "pregame_return",
+        "pregame_ready",
+        "renderer_handoff"
+      ],
+      "rsx_memory_allocations": 1,
+      "rsx_cell_enomem_observed": false,
+      "schema5_all_readiness_fields": true,
+      "native_marker_files_observed": true,
+      "surface": "1280x720",
+      "complete_shell_readiness_observed": true,
+      "post_shell_stability_observed": false,
+      "fatal_lines": 1
+    },
+    "rpcs3_0030": {
+      "version": "0.0.30-16148-f64d6bc6 Alpha | master",
+      "evidence_directory": "reports/runtime/wp545-single-rsx-context-rpcs3-0030-static-post-shell",
+      "pregame_handoff_seconds": 17.667049,
+      "complete_shell_seconds": 17.834538,
+      "fatal_seconds": 18.093415,
+      "elapsed_seconds": 24.766
+    },
+    "rpcs3_0042": {
+      "version": "0.0.42-19745-2dc6cf01 Alpha | master",
+      "evidence_directory": "reports/runtime/wp545-single-rsx-context-rpcs3-0042-static-post-shell",
+      "pregame_handoff_seconds": 17.960501,
+      "complete_shell_seconds": 18.142387,
+      "fatal_seconds": 18.44435,
+      "elapsed_seconds": 25.935
+    }
+  },
+  "post_shell_failure_localization": {
+    "fault": "Access violation reading location 0x8 through a null malloc-lock argument",
+    "fault_address": "0x0259f990",
+    "symbol": "__libc_lock_acquire_recursive",
+    "call_chain": [
+      "std::string::~basic_string",
+      "operator delete(void*, unsigned long)",
+      "free",
+      "_free_r",
+      "__malloc_lock",
+      "__libc_lock_acquire_recursive"
+    ],
+    "runtime_r2": "0x031f1400",
+    "newlib_descriptor_toc": "0x031e1600",
+    "compiled_toc_offset": -19160,
+    "wrong_runtime_slot": "0x031ec928",
+    "valid_got_slot": "0x031dcb28",
+    "valid_got_value": "0x104cd2d8",
+    "classification": "cross-TOC direct-call handoff defect after complete shell readiness; not an RSX allocation or handoff failure",
+    "observed_on_both_rpcs3_versions": true
+  },
+  "runtime_evidence_sha256": {
+    "wp545-single-rsx-context-rpcs3-0030-static-post-shell": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "guest-entry-marker.txt": "c01702ffbd28630563504ecf2851c1a36eda8fbc0aec9429beefffc30250143b",
+      "guest-native-frame-marker.txt": "38ab0648f3d59e2b871a78432d3ac00d2603ae7a73c9e2d7a53a8291c5cd94e8",
+      "guest-native-pregame-marker.txt": "edfb110db297e783af199d0d827d1e280afd487515de76d783248d9e58d215b6",
+      "guest-native-rsx-marker.txt": "ad6c3ec3df12d1e051b59d4a318e179aeacdd0e158959be1348f4fd005c8a45d",
+      "guest-startup-trace.txt": "493b11d38b2725e31ea6ba73a438ea1dd7a5fba1d423a9a740d74d9fb02056a6",
+      "result.json": "9069a89dc1b65061ec6e216699be19d94616873c135dacead894f49cb47e8b4f",
+      "result.txt": "4c8d331c028188ff6780625ffc93e7474f1e51648da5740b505d8f3a15e24f0d",
+      "RPCS3.log": "b409f920a4265b03ab753f4e13e893e770ad3472179d9826ceb03d08c201e9db",
+      "TTY.log": "58b5bd2c21692f571be9ce00717168d13a64265db509308402acca8b48a9062e"
+    },
+    "wp545-single-rsx-context-rpcs3-0042-static-post-shell": {
+      "config-override.yml": "91e2d13183c9a92a6d2441c6a66a97573af933dd050a2f7df548ad07cfc7ec0e",
+      "guest-entry-marker.txt": "c01702ffbd28630563504ecf2851c1a36eda8fbc0aec9429beefffc30250143b",
+      "guest-native-frame-marker.txt": "38ab0648f3d59e2b871a78432d3ac00d2603ae7a73c9e2d7a53a8291c5cd94e8",
+      "guest-native-pregame-marker.txt": "edfb110db297e783af199d0d827d1e280afd487515de76d783248d9e58d215b6",
+      "guest-native-rsx-marker.txt": "ad6c3ec3df12d1e051b59d4a318e179aeacdd0e158959be1348f4fd005c8a45d",
+      "guest-startup-trace.txt": "493b11d38b2725e31ea6ba73a438ea1dd7a5fba1d423a9a740d74d9fb02056a6",
+      "result.json": "faae8804c819a4196106eabd81c5b763e0b9a2f41eb7a34bbefaba3b090e2c63",
+      "result.txt": "c9fc8cf9b9449ac626dd92ea6b242722ab50553431a83f0ae83b4a9442d7c69b",
+      "RPCS3.log": "575e6cfae0bb8967337e79ad9341de7dc78896b05657dcf84756dd8b414307f4",
+      "TTY.log": "58b5bd2c21692f571be9ce00717168d13a64265db509308402acca8b48a9062e"
+    }
+  },
+  "verification": {
+    "deterministic_noop_rebuild": true,
+    "powershell_parser_passed": true,
+    "single_rsx_allocation_observed_on_both_versions": true,
+    "complete_schema5_readiness_observed_on_both_versions": true,
+    "strict_post_shell_gate_rejected_both_runs": true,
+    "diagnostic_build_option_restored_off": true,
+    "renderer_evidence_tests_passed": 112,
+    "content_pipeline_tests_passed": 9,
+    "no_assets_policy_passed": true,
+    "donor_policy_verified": true,
+    "donor_import_policy_passed": true,
+    "staged_diff_check_passed": true
+  },
+  "evidence_boundary": {
+    "complete_feature_graph_linked": true,
+    "exact_diagnostic_self_accepted_by_rpcs3": true,
+    "single_process_rsx_context_transferred": true,
+    "native_rsx_device_initialized": true,
+    "native_rsx_sink_installed": true,
+    "native_frame_lifecycle_installed": true,
+    "complete_game_shell_readiness_observed": true,
+    "post_shell_stability_observed": false,
+    "live_gameplay_observed": false,
+    "physical_console_entry_proved": false
+  },
+  "next_actions": {
+    "runtime": "repair or avoid invalid cross-TOC calls into Newlib and libstdc++ after the shell-ready boundary",
+    "success_evidence": "require schema-5 readiness plus zero fatal lines for the complete post-shell stability gate",
+    "production_rule": "leave OPENMW_PS3_PREGAME_AUTOMATION disabled outside diagnostic packages"
+  }
+}

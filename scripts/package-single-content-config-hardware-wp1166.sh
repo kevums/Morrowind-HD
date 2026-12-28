@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="${OPENMW_PS3_REPO_ROOT_OVERRIDE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+export OPENMW_PS3_REPO_ROOT_OVERRIDE="$(realpath "${root}")"
+export OPENMW_PS3_PHYSICAL_WORK_PACKAGE="WP1166"
+export OPENMW_PS3_PHYSICAL_LABEL="wp1166-v1.97-single-content-config-hardware"
+export OPENMW_PS3_PHYSICAL_TESTED_ROOT="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/artifacts/diagnostics/wp1166-single-content-config-hardware"
+export OPENMW_PS3_PHYSICAL_MANIFEST_SHA256="d90aafae781e7652474d3dfbf9b4c28d31be160e54c35f80780f81686de2f1cb"
+export OPENMW_PS3_PHYSICAL_SFO_SHA256="83a55128d827b41510d2a24a631ee1bbcda616ed9295c70f763f1f3b3e9b3bcf"
+export OPENMW_PS3_PHYSICAL_EBOOT_SHA256="5e82d8941c736bce880f9a4ac3f7b60e3298c74550278449371a99913146ab28"
+export OPENMW_PS3_PHYSICAL_CONFIG_SHA256="3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3"
+export OPENMW_PS3_PHYSICAL_EBOOT_BYTES="18475136"
+export OPENMW_PS3_PHYSICAL_CONFIG_BYTES="29785"
+export OPENMW_PS3_PHYSICAL_MANAGED_CONFIG_SHA256="01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+export OPENMW_PS3_PHYSICAL_EXPECTED_FILES="386"
+export OPENMW_PS3_PHYSICAL_EXPECTED_DIRECTORIES="67"
+export OPENMW_PS3_PHYSICAL_EXPECTED_ITEMS="453"
+export OPENMW_PS3_PHYSICAL_NATIVE_MENU_MODE="1"
+export OPENMW_PS3_PHYSICAL_EXPECTED_CONFIG_LINE="skip-menu=false"
+export OPENMW_PS3_PHYSICAL_RUNTIME_ROOT="/dev_hdd0/game/OMWP00010/USRDIR"
+export OPENMW_PS3_PHYSICAL_STAGE_TOOL="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/tools/stage_single_content_config_hardware_wp1166.py"
+export OPENMW_PS3_PHYSICAL_PACKAGE_SCRIPT="${OPENMW_PS3_REPO_ROOT_OVERRIDE}/scripts/package-single-content-config-hardware-wp1166.sh"
+
+managed_config="${OPENMW_PS3_PHYSICAL_TESTED_ROOT}/stage/USRDIR/config/openmw/openmw.cfg"
+[[ "$(stat -c %s "${managed_config}")" == "1" ]]
+[[ "$(sha256sum "${managed_config}" | awk '{print $1}')" == \
+  "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b" ]]
+
+exec "${OPENMW_PS3_REPO_ROOT_OVERRIDE}/scripts/package-physical-video-handoff-wp939.sh"

@@ -1,0 +1,219 @@
+diff --git a/components/sceneutil/optimizer.hpp b/components/sceneutil/optimizer.hpp
+--- a/components/sceneutil/optimizer.hpp
++++ b/components/sceneutil/optimizer.hpp
+@@ -71,6 +71,18 @@ class Optimizer
+ 
+     public:
+ 
++#if defined(__PSL1GHT__)
++        struct Ps3Timing
++        {
++            unsigned long long totalUs = 0;
++            unsigned long long flattenUs = 0;
++            unsigned long long shareUs = 0;
++            unsigned long long redundantUs = 0;
++            unsigned long long mergeUs = 0;
++            unsigned int flattenPasses = 0;
++        };
++#endif
++
+         Optimizer() : _mergeAlphaBlending(false), _sharedStateManager(nullptr), _sharedStateMutex(nullptr) {}
+         virtual ~Optimizer() {}
+ 
+@@ -128,6 +140,11 @@ class Optimizer
+         void setMergeAlphaBlending(bool merge) { _mergeAlphaBlending = merge; }
+         void setViewPoint(const osg::Vec3f& viewPoint) { _viewPoint = viewPoint; }
+ 
++#if defined(__PSL1GHT__)
++        void setPs3TimingEnabled(bool value) { _ps3TimingEnabled = value; }
++        const Ps3Timing& getPs3Timing() const { return _ps3Timing; }
++#endif
++
+         void setSharedStateManager(osgDB::SharedStateManager* sharedStateManager, std::mutex* sharedStateMutex) { _sharedStateMutex = sharedStateMutex; _sharedStateManager = sharedStateManager; }
+ 
+         /** Reset internal data to initial state - the getPermissibleOptionsMap is cleared.*/
+@@ -266,10 +283,14 @@ class Optimizer
+         typedef std::map<const osg::Object*,unsigned int> PermissibleOptimizationsMap;
+         PermissibleOptimizationsMap _permissibleOptimizationsMap;
+ 
+         osg::Vec3f _viewPoint;
+         bool _mergeAlphaBlending;
++#if defined(__PSL1GHT__)
++        bool _ps3TimingEnabled = false;
++        Ps3Timing _ps3Timing {};
++#endif
+ 
+         osgDB::SharedStateManager* _sharedStateManager;
+         mutable std::mutex* _sharedStateMutex;
+diff --git a/components/sceneutil/optimizer.cpp b/components/sceneutil/optimizer.cpp
+--- a/components/sceneutil/optimizer.cpp
++++ b/components/sceneutil/optimizer.cpp
+@@ -25,6 +25,7 @@
+ #include <osgUtil/MeshOptimizers>
+ 
+ #include <algorithm>
++#include <chrono>
+ #include <numeric>
+ 
+ #include <iterator>
+@@ -42,6 +43,16 @@ namespace SceneUtil
+ {
+ 
++#if defined(__PSL1GHT__)
++using Ps3OptimizerClock = std::chrono::steady_clock;
++using Ps3OptimizerTimePoint = Ps3OptimizerClock::time_point;
++unsigned long long ps3OptimizerElapsedUs(Ps3OptimizerTimePoint begin, Ps3OptimizerTimePoint end)
++{
++    return static_cast<unsigned long long>(
++        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++}
++#endif
++
+ void Optimizer::reset()
+ {
+ }
+@@ -49,6 +60,12 @@ void Optimizer::reset()
+ void Optimizer::optimize(osg::Node* node, unsigned int options)
+ {
++#if defined(__PSL1GHT__)
++    const Ps3OptimizerTimePoint ps3TotalStart
++        = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++    if (_ps3TimingEnabled)
++        _ps3Timing = {};
++#endif
+     StatsVisitor stats;
+ 
+     if (osg::getNotifyLevel()>=osg::INFO)
+@@ -61,6 +78,10 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+ 
+     if (options & FLATTEN_STATIC_TRANSFORMS)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3OptimizerTimePoint ps3StageStart
++            = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++#endif
+         OSG_INFO<<"Optimizer::optimize() doing FLATTEN_STATIC_TRANSFORMS"<<std::endl;
+ 
+         int i=0;
+@@ -73,17 +94,33 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+             result = fstv.removeTransforms(node);
+             ++i;
+         } while (result);
++#if defined(__PSL1GHT__)
++        if (_ps3TimingEnabled)
++            _ps3Timing.flattenPasses = static_cast<unsigned int>(i);
++#endif
+ 
+         // now combine any adjacent static transforms.
+         CombineStaticTransformsVisitor cstv(this);
+         node->accept(cstv);
+         cstv.removeTransforms(node);
++#if defined(__PSL1GHT__)
++        if (_ps3TimingEnabled)
++            _ps3Timing.flattenUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
++#endif
+     }
+ 
+     if (options & SHARE_DUPLICATE_STATE && _sharedStateManager)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3OptimizerTimePoint ps3StageStart
++            = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++#endif
+         if (_sharedStateMutex) _sharedStateMutex->lock();
+         _sharedStateManager->share(node);
+         if (_sharedStateMutex) _sharedStateMutex->unlock();
++#if defined(__PSL1GHT__)
++        if (_ps3TimingEnabled)
++            _ps3Timing.shareUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
++#endif
+     }
+ 
+     if (options & REMOVE_REDUNDANT_NODES)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3OptimizerTimePoint ps3StageStart
++            = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++#endif
+         OSG_INFO<<"Optimizer::optimize() doing REMOVE_REDUNDANT_NODES"<<std::endl;
+ 
+         RemoveEmptyNodesVisitor renv(this);
+@@ -95,10 +132,18 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+ 
+         MergeGroupsVisitor mgrp(this);
+         node->accept(mgrp);
++#if defined(__PSL1GHT__)
++        if (_ps3TimingEnabled)
++            _ps3Timing.redundantUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
++#endif
+     }
+ 
+     if (options & MERGE_GEOMETRY)
+     {
++#if defined(__PSL1GHT__)
++        const Ps3OptimizerTimePoint ps3StageStart
++            = _ps3TimingEnabled ? Ps3OptimizerClock::now() : Ps3OptimizerTimePoint{};
++#endif
+         OSG_INFO<<"Optimizer::optimize() doing MERGE_GEOMETRY"<<std::endl;
+ 
+         osg::Timer_t startTick = osg::Timer::instance()->tick();
+@@ -111,6 +156,10 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+         osg::Timer_t endTick = osg::Timer::instance()->tick();
+ 
+         OSG_INFO<<"MERGE_GEOMETRY took "<<osg::Timer::instance()->delta_s(startTick,endTick)<<std::endl;
++#if defined(__PSL1GHT__)
++        if (_ps3TimingEnabled)
++            _ps3Timing.mergeUs += ps3OptimizerElapsedUs(ps3StageStart, Ps3OptimizerClock::now());
++#endif
+     }
+ 
+     if (options & VERTEX_POSTTRANSFORM)
+@@ -145,9 +194,13 @@ void Optimizer::optimize(osg::Node* node, unsigned int options)
+         stats.print(osg::notify(osg::NOTICE));
+     }
++#if defined(__PSL1GHT__)
++    if (_ps3TimingEnabled)
++        _ps3Timing.totalUs = ps3OptimizerElapsedUs(ps3TotalStart, Ps3OptimizerClock::now());
++#endif
+ }
+ 
+ 
+ 
+ 
+ ////////////////////////////////////////////////////////////////////////////
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1051,6 +1051,9 @@ namespace Resource
+             if (optimizeTemplate)
+             {
+                 SceneUtil::Optimizer optimizer;
++#if defined(__PSL1GHT__)
++                optimizer.setPs3TimingEnabled(ps3TraceColdLoad);
++#endif
+                 optimizer.setSharedStateManager(mSharedStateManager, &mSharedStateMutex);
+                 optimizer.setIsOperationPermissibleForObjectCallback(new CanOptimizeCallback);
+ 
+@@ -1058,6 +1061,21 @@ namespace Resource
+                     = getOptimizationOptions() | SceneUtil::Optimizer::SHARE_DUPLICATE_STATE;
+ 
+                 optimizer.optimize(loaded, options);
++#if defined(__PSL1GHT__)
++                if (ps3TraceColdLoad)
++                {
++                    const SceneUtil::Optimizer::Ps3Timing& timing = optimizer.getPs3Timing();
++                    const unsigned long long accountedUs
++                        = timing.flattenUs + timing.shareUs + timing.redundantUs + timing.mergeUs;
++                    std::printf(
++                        "OPENMW_PS3_WP1222_TEMPLATE_OPTIMIZER_PHASE schema=1 sample=%u "
++                        "total_us=%llu flatten_us=%llu share_us=%llu redundant_us=%llu "
++                        "merge_us=%llu residual_us=%llu flatten_passes=%u\n",
++                        ps3ColdIndex + 1, timing.totalUs, timing.flattenUs, timing.shareUs,
++                        timing.redundantUs, timing.mergeUs,
++                        timing.totalUs > accountedUs ? timing.totalUs - accountedUs : 0,
++                        timing.flattenPasses);
++                }
++#endif
+             }
+             else
+                 shareState(loaded);

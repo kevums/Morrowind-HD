@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1150-HARDWARE",
+  "status": "physical_package_ready",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-1149-DURABLE-ENGINE-TRACE",
+    "report": "reports/dependencies/wp1149-durable-engine-trace-diagnostics.json",
+    "adr": "docs/adr/0308-mirror-early-failures-into-the-surviving-engine-trace.md",
+    "rpcs3_evidence": "reports/runtime/wp1149-durable-engine-trace-rpcs3-0001",
+    "rpcs3_gate_passed": true,
+    "rpcs3_is_not_physical_proof": true
+  },
+  "package": {
+    "instructions": "docs/wp1150-hardware-durable-engine-trace-check.md",
+    "title": "OpenMW PS3 WP1150 DURABLE TRACE",
+    "version": "01.89",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp1150-v1.89-durable-engine-trace-hardware/openmw-ps3-wp1150-v1.89-durable-engine-trace-hardware-update.gnpdrm.pkg",
+    "bytes": 26477216,
+    "sha256": "af478a55d45c272c4bed51b6404a8ae298c47db446bae7955c527fb7ea00f2db",
+    "raw_package_sha256": "e08e4125a38e6eb27df81c5b4d0bbbfcf243e302595d257d5c5e1566806feacd",
+    "payload_manifest_sha256": "2d47595941e829c756c68e65bca713958eef7b24532cc19dae5dedd1ac6c3fb1",
+    "param_sfo_sha256": "cb4607f3fbec830fb99198f5b2cd10315d74c3912f55e13abbbab2d91a59d124",
+    "package_verification_sha256": "3b71688d14a0c16c31d80dee434a5b3b912c4a3d81ad5b41feb39a0b341abadc",
+    "package_contents_sha256": "14849be39b0edfae96a670c5d0ffc70221327129dd51116873c0f5d7428d4ab7",
+    "eboot_sha256": "d2a1aceda68b630507cadd769a9da27e64bbe06e24f43b1e86541a29541f2671",
+    "config_sha256": "3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3",
+    "files": 385,
+    "directories": 67,
+    "items": 452,
+    "raw_inventory_verified": true,
+    "all_four_iteration_icons_included": true,
+    "bethesda_game_data_included": false,
+    "requires_installed_wp620_owner_content": true,
+    "tes3mp_session_layer_compiled": false,
+    "only_single_player_requested": true
+  },
+  "hardware_boundary": {
+    "wp1148_v1_88_result": "black_then_return_to_xmb",
+    "wp1150_v1_89_result": "pending",
+    "single_player_physical_main_menu": "pending",
+    "single_player_physical_load_to_cabin": "pending",
+    "single_player_broad_world_complete": false,
+    "tes3mp_physical_start_to_visible_world": "open_not_tested_and_parked"
+  },
+  "trace_instruction": {
+    "do_not_delete_or_rename_tmp_files": true,
+    "required_if_xmb": "/dev_hdd0/tmp/openmw_ps3_wp942_engine_trace.txt"
+  },
+  "pause_boundary": {
+    "requested_by_user_after_package_handoff": true,
+    "next_feature_work_started": false,
+    "resume_from": "physical WP1150 v1.89 result"
+  }
+}

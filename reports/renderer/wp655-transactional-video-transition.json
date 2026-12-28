@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-655",
+  "status": "source_integrated_rpcs3_ordinary_transition_passed_physical_handoff_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_compile_rpcs3_runtime",
+  "transition_policy": {
+    "planning_precedes_allocation": true,
+    "allocation_precedes_registration_and_configuration": true,
+    "ordinary_transition_capacity": "union_of_incoming_and_target_when_not_reusing_adopted",
+    "framepacked_bridge": [1280, 720],
+    "bridge_adopted_source_requires_incoming_and_720p_capacity": true,
+    "bridge_runtime_source_uses_union_capacity": true,
+    "target_registration_precedes_target_configuration": true,
+    "adopted_buffers_retained_until_final_confirmation": true,
+    "partial_failure_prefers_exact_adopted_restore_when_runtime_cannot_fit_incoming": true
+  },
+  "policy_matrix": {
+    "720p_to_1080p": {
+      "runtime_pitch": 7680,
+      "runtime_capacity_height": 1080,
+      "requires_720p_bridge": false
+    },
+    "1080p_to_720p_with_adopted_1080p_pair": {
+      "reuses_adopted": true,
+      "runtime_pitch": 7680,
+      "runtime_capacity_height": 1080
+    },
+    "1080p_to_framepacked_with_adopted_1080p_pair": {
+      "bridge_source": "adopted",
+      "runtime_pitch": 5120,
+      "runtime_capacity_height": 1470
+    },
+    "1080p_to_framepacked_without_adopted_pair": {
+      "bridge_source": "runtime",
+      "runtime_pitch": 7680,
+      "runtime_capacity_height": 1470
+    },
+    "480p_to_framepacked_without_adopted_pair": {
+      "bridge_source": "runtime",
+      "runtime_pitch": 5120,
+      "runtime_capacity_height": 1470
+    }
+  },
+  "source_identity": {
+    "transition_policy": {
+      "path": "platform/ps3/renderer/VideoModeTransitionPolicy.hpp",
+      "bytes": 3842,
+      "sha256": "4b3ef4691ad83bf87d2216571ecb0ac8e50c75e615fb03a13e2064c76abda1ee"
+    },
+    "restore_policy_unchanged": {
+      "path": "platform/ps3/renderer/VideoModeRestorePolicy.hpp",
+      "bytes": 2868,
+      "sha256": "1277c31fb6761a4db78fa27f9099f6e18fdebe62c11efbc2ff873ead2ebeb90c"
+    },
+    "rsx_device_header_sha256": "cc31d2faf955a5b5baf8409a298d86706f0aacf0ee7cc192e7079b14188cb695",
+    "rsx_device_source_sha256": "9b240e5f40660a6dfe26d277c980d7f9d5c6cadce3b0d32592cb428e0ee7463a",
+    "rsx_cmake_sha256": "f929dbbf84f42da7df037ce2969db1eaecdbfb430e9cef35036a6a3815d963b0",
+    "host_policy_test_sha256": "99995c12e4f24637964027e0a63cc7961d90bfaaebf438658f2914add6508700"
+  },
+  "verification": {
+    "host_release_full": {"passed": 23, "failed": 0},
+    "host_release_osg_full": {"passed": 26, "failed": 0},
+    "host_asan_ubsan_full": {"passed": 23, "failed": 0},
+    "renderer_evidence_python": {"passed": 198, "failed": 0},
+    "content_python": {"passed": 22, "failed": 0},
+    "cell_gcc13": {
+      "rsx_probe_linked": true,
+      "cadence_probe_linked": true,
+      "cadence_probe_elf_bytes": 1642336,
+      "cadence_probe_elf_sha256": "a477eca15a30769f34c9c660d4380b687619cbb27bad22bbc5341da88e1ac131",
+      "sprxlinker_processed_elf_bytes": 465000,
+      "sprxlinker_processed_elf_sha256": "2c606e16e30af5a5eb636e9573b95146dfca7efa3779c75aed95711a68f4b148",
+      "npdrm_eboot_bytes": 156640,
+      "npdrm_eboot_sha256": "a28d3f4f96505d9b00e25163367453dff6d54678405bb540142d1c6e1ac3ace8"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_evidence_directory_ignored": "reports/runtime/wp655-transactional-video-transition-rpcs3-0042-final",
+    "runner_result": {
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "exit_code": 0
+    },
+    "runtime_result": {
+      "passed": true,
+      "startup_mode": [1280, 720],
+      "target_mode": [1920, 1080],
+      "planned_pitch_bytes": 7680,
+      "planned_capacity_height": 1080,
+      "transition_phase": "complete",
+      "frames_presented": 4,
+      "target_presentations_per_second": 30,
+      "overruns": 0,
+      "missed_slots": 0,
+      "restore_target": "original",
+      "restore_source": "runtime",
+      "restored_mode": [1280, 720],
+      "restore_pitch_bytes": 7680
+    },
+    "evidence_hashes": {
+      "result.txt": "7f70e204cc1cd85996155cc2b76b236327450fd3ad0dc98fa5d27579dfaff3fb",
+      "TTY.log": "bb624cb6d22fbdab75c6ab9c205589ecf548d84f092cb05e7e47520b72ecb9e0",
+      "RPCS3.log": "d28689f6f38c78086d1ee1077c0a557e2c5e1e67ccfb75bea5856c5394cdd21d"
+    }
+  },
+  "physical_observation": {
+    "attachment": "openmw_ps3_wp530_startup_trace.txt",
+    "attachment_bytes": 990,
+    "attachment_sha256": "bc56c42de2fe3db49e5369c8643b2f20163bcb4522417d44568953b1e4c82ee1",
+    "launch_sequences": [[1, 2, 3, 4, 5, 6], [1, 2, 3, 4], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]],
+    "latest_coarse_stage": "renderer_handoff",
+    "is_wp625_handoff_trace": false,
+    "localizes_exact_failure_call": false
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+    "bytes": 20738448,
+    "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3",
+    "unchanged": true,
+    "required_trace": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "wp625_handoff_trace_pending": true,
+    "wp655_game_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical video-mode transition passed",
+    "physical frame-packed output passed",
+    "physical 720p60 sustained",
+    "physical 1080p30 sustained",
+    "physical frame-packed 30 stereo pairs sustained"
+  ]
+}

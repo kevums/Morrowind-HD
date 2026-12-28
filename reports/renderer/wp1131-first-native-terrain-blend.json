@@ -1,0 +1,71 @@
+{
+  "candidate": {
+    "evidence": "reports\\runtime\\wp1131-base-morrowind-first-terrain-blend-rpcs3-0001",
+    "frame": {
+      "height": 720,
+      "lower_pale": 16470,
+      "nonblack": 920867,
+      "pale": 51985,
+      "sha256": "b0af78d0fcaa25e87a5317f16e024258a9b2e573f9b3b2b409ce6db84f28afb6",
+      "width": 1280,
+      "world_nonblack": 690724
+    },
+    "simulation_fps_average": 40.478862068965505,
+    "terrain_blend_leaves": 77,
+    "terrain_blend_rejected": 46,
+    "terrain_blend_submitted": 31
+  },
+  "checks": {
+    "cabin_world_draw_count_preserved": true,
+    "candidate_accepts_31_first_layers": true,
+    "candidate_frame_differs_from_control": true,
+    "candidate_reaches_exterior": true,
+    "candidate_reaches_new_game": true,
+    "claim_boundary_preserved": true,
+    "compressed_residency_retained": true,
+    "control_readback_matches_ppm": true,
+    "control_rejects_all_blend_leaves": true,
+    "deeper_layers_remain_disabled": true,
+    "first_layer_config_enabled": true,
+    "late_candidate_frame_is_populated": true,
+    "late_readback_matches_ppm": true,
+    "no_fatal_or_allocation_error": true,
+    "resource_contract_matches_census": true,
+    "same_4096_view_distance": true,
+    "same_eboot_as_wp1130": true,
+    "simulation_fps_not_regressed": true,
+    "stage_adds_only_first_blend_marker": true,
+    "terrain_base_count_preserved": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "control": {
+    "evidence": "reports\\runtime\\wp1130-base-morrowind-compressed-view-distance-4096-rpcs3-0001",
+    "frame": {
+      "height": 720,
+      "lower_pale": 16441,
+      "nonblack": 920845,
+      "pale": 51902,
+      "sha256": "f53c8eb299faa4b6f768c0bbcc89c49932710a2088433b1cc84c9650b789cce3",
+      "width": 1280,
+      "world_nonblack": 690715
+    },
+    "simulation_fps_average": 40.334327586206896,
+    "terrain_blend_leaves": 77,
+    "terrain_blend_submitted": 0
+  },
+  "decision": "retain the first reviewed terrain-blend layer and test the remaining deeper layers cumulatively",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "remaining_gaps": [
+    "46 second/third terrain-blend leaves remain rejected",
+    "the pale far horizon is unchanged because blend passes only shade existing terrain",
+    "sky native route still reports zero leaves",
+    "physical single-player start-to-visible-world remains unproven",
+    "TES3MP start-to-visible-world remains a separate parked gate"
+  ],
+  "runner_note": "The inherited runner latches the first cabin readback and times out; the WP961 late door-transition readback is the steady exterior panorama.",
+  "same_executable_ab": true,
+  "schema_version": 1,
+  "work_package": "WP-1131"
+}

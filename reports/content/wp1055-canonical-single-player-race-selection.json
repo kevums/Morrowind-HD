@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1055",
+  "supporting_work_package": "WP-1056",
+  "status": "canonical_single_player_race_selection_and_bounded_memory_passed_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "67b4035+WP1055+WP1056",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_implementation_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "canonical_route": {
+    "first_cell": "Imperial Prison Ship",
+    "name_committed": true,
+    "name_stage_advanced": true,
+    "controller_only_movement": true,
+    "direct_position_write": false,
+    "direct_teleport": false,
+    "console_used": false,
+    "hatch_ref_id": "chargen_shipdoor",
+    "exterior_cell": "Seyda Neen",
+    "dock_guard_ref_id": "chargen dock guard",
+    "dock_guard_script": "CharGenRaceNPC",
+    "dock_guard_script_goal": [-8914.0, -73093.0, 126.0],
+    "dock_guard_script_trigger_distance": 108.0,
+    "dock_guard_refresh_seconds": 0.5,
+    "race_dialog_visible": true,
+    "race_selected": false,
+    "character_creation_complete": false,
+    "script_basis": "owned Morrowind.esm source text"
+  },
+  "performance_and_memory_implementation": {
+    "startup_sentinel_paths_cached": 32,
+    "startup_sentinel_cached_flags": 28,
+    "dynamic_sentinel_paths": 3,
+    "osk_container_early_reserve_bytes": 2097152,
+    "osk_container_destroyed_after_use": true,
+    "later_osk_container_recreated_on_demand": true,
+    "legacy_sun_occlusion_queries_enabled": false,
+    "legacy_sun_flash_enabled": false,
+    "legacy_sun_glare_enabled": false,
+    "sun_disc_enabled": true,
+    "music_start_minimum_available_bytes": 8388608,
+    "spatial_sound_minimum_available_bytes": 8388608,
+    "low_memory_audio_retry_seconds": 2.0,
+    "exterior_initial_reference_minimum": 8,
+    "exterior_initial_reference_maximum": 16,
+    "exterior_nearby_actor_priority": true,
+    "exterior_actor_corridor_priority": true,
+    "race_preview_width": 256,
+    "race_preview_height": 256,
+    "chargen_world_suspension_enabled": true,
+    "chargen_world_suspension_preserves_actors": true,
+    "race_preview_minimum_available_bytes": 6291456,
+    "low_memory_race_preview_model_enabled": false,
+    "low_memory_race_selection_controls_enabled": true
+  },
+  "implementation_files": {
+    "canonical_route_overlay": {
+      "path": "overlays/openmw-0.51.0/wp1055-ps3-canonical-race-traversal.patch",
+      "sha256": "01153c534d807834c71f7330ee3b8e9bafd7411455e04df18fd730c9dd31746d"
+    },
+    "exterior_residency_overlay": {
+      "path": "overlays/openmw-0.51.0/wp1055-ps3-low-memory-exterior-residency.patch",
+      "sha256": "7c697dc104f1fe9e5d62cde5f2ce043a9e6343f9df5bd683aa83f67cfa2fca18"
+    },
+    "music_deferral_overlay_sha256": "1ac37c837c493c08326e663da2049bc7f28710e64c26b69102806d25a1b520bc",
+    "spatial_sound_deferral_overlay_sha256": "34ab8a4c07f1407f6fe2df2aef4742b89240c27d3d6837b2ed5811880a7913df",
+    "sun_query_bypass_overlay_sha256": "44b09c885754641f8a3b6c4644409d46b273f00c3ef7d9274c7bccd57fb6c891",
+    "race_preview_size_overlay_sha256": "6fe6f31b4d4f6844884de28192967f5113e9875a019bc50b17be61a7a0032c36",
+    "chargen_world_suspension_overlay_sha256": "33bf88f48c2077e7dc79ff83f5f951b557c0ee2e1f92cb4f2bdb7da7466f257e",
+    "race_preview_fallback_overlay_sha256": "c3e8851ced6e8862567e3da05c18343408578bc0909de7804b3e96e9d99a591f",
+    "race_preview_memory_floor_overlay_sha256": "11dddb99a24cd784c39b1fb3708fd99c8ed5ef80095d48833122e02e18573f10",
+    "osk_release_overlay_sha256": "f05ecde5a1c1e917c2cf70df67f7c440d7f8b681b2c440ba58393989f6dd6ebf"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1055-owned-goty-canonical-race-traversal-rpcs3-v25",
+    "files": 374,
+    "result_sha256": "49e6bac008d32450c86142578e4e00dc1bf1ff6021ee37c0ad425770585955e7",
+    "payload_manifest_sha256": "45a28ac14fd05bc52fb0f03e43438e4b95c5a2d179fd8f63fd150097ce676701",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false
+  },
+  "cell_image": {
+    "raw_openmw_sha256": "4d2fd7ba70a3b8a429ff56681094b34f0d80f1eeaffa860e5fe87f0393c1b870",
+    "linked_elf_sha256": "5f669abdc2727f17326b0350a6e3560d6f11ef214e61a84b6d87d78f1a714db5",
+    "eboot_bytes": 18754032,
+    "eboot_sha256": "051cd25c2deffaf57f619b9dc3f7f0198b254758fea6a14390c707ecf2b4eef5",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0030",
+    "result_sha256": "306ff1d1817767737ff7df1ddb18df8015de7bc29ab10a5643555ea662e8c0b1",
+    "tty_sha256": "21aa00bce7ec4f57e673e9724edd4bf9accb3d43f64bce812cf3113989412187",
+    "base_visible_world_gate": true,
+    "current_world_presentation_gate": true,
+    "route_gate": true,
+    "race_selection_reached": true,
+    "dock_guard_acquired_count": 1,
+    "dock_guard_state_count": 11,
+    "simulation_fps_min": 18.71,
+    "simulation_fps_max": 60.017,
+    "simulation_fps_average": 39.09622857142856,
+    "startup_sentinel_cache_count": 1,
+    "osk_post_use_release_count": 1,
+    "exterior_reference_cap_count": 1,
+    "exterior_reference_trace_count": 16,
+    "chargen_world_suspend_count": 1,
+    "race_preview_deferred_count": 1,
+    "race_preview_fallback_count": 1,
+    "race_preview_model_rendered": false,
+    "race_selection_controls_functional": true,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0,
+    "gate_passed": true
+  },
+  "rejected_runtime_iterations": [
+    {
+      "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0026",
+      "result": "fixed endpoint overshot the vanilla moving-guard condition",
+      "simulation_fps_average": 42.34264814814815
+    },
+    {
+      "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0027",
+      "result": "12-unit endpoint hold stopped outside the actual scripted interaction"
+    },
+    {
+      "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0028",
+      "result": "precision speed was incorrectly applied to the full dock crossing",
+      "simulation_fps_average": 44.17165789473684
+    },
+    {
+      "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0029",
+      "result": "precise static endpoint proved position alone does not drive CharGenRaceNPC",
+      "simulation_fps_average": 41.762425
+    }
+  ],
+  "known_limitations": {
+    "dock_walkable_surface_continuity_passed": false,
+    "accepted_player_z_at_race_dialog": -123.865578,
+    "accepted_guard_z_at_race_dialog": -129.038803,
+    "interpretation": "the script/UI gate passes, but the diagnostic route falls below the intended dock surface; collision-critical exterior residency remains an explicit open gate",
+    "race_preview_3d_head_rendered": false
+  },
+  "open_gates": {
+    "race_selection_reached": true,
+    "race_selected": false,
+    "character_creation_complete": false,
+    "dock_walkable_geometry_and_collision": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_boundary": "preserve collision-critical prison-ship dock surfaces while retaining the bounded exterior performance gain, then continue race selection and character creation"
+  },
+  "validation": {
+    "focused_python_tests": "57/57 passed",
+    "openmw_cell_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "accepted_rpcs3_gate": "passed",
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

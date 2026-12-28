@@ -1,0 +1,27 @@
+{
+  "work_package": "WP-1357",
+  "captures_pixel_hash_verified": true,
+  "png_conversion_lossless": true,
+  "visually_inspected_ordinals": [
+    1,
+    2,
+    3
+  ],
+  "world_before": "Buildings, ground, NPC and equipped dagger visible.",
+  "menu": "Map tab visible, Local toggle confirms global mode. Panel black except player marker.",
+  "world_after": "Buildings, ground, NPCs and equipped dagger visible again.",
+  "map_rendering_accepted": false,
+  "menu_performance_fixed": false,
+  "physical_ps3_evidence": false,
+  "source_inference": "The 18x18 image-less overlay matches the global cell update size. OSG Texture2D::copyTexImage2D removes its image and replaces dimensions with the copied rectangle; the legacy overlay camera remains a probable detachment path.",
+  "quad_limit": "Quad records capture each array/texture pair once, often before tab movement. Recorded offscreen bounds do not establish bounds at the later captured Map frame.",
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1357-ui-observation-runtime-review.json": "c565092de3411fa9ace0e0571e2265f3abbfacc385ca8cf9dfcc6f6eaff1e42d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "10154781e59404a6c346456d14694f6a3643a12def240f96dd44f173f0325114",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_1.png": "98b9b0e63004b2c3734ef0757550e4e2b9f3eac87bed3f5e04bad46a9dd97c37",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "88f1494a05fe14241bf71206f97789f39cd99e65b4f0956c86f06579f6066c05",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_2.png": "b8aaa68a02e38f264598cb542dca418ebdad42629233116fc31d12418d17484d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "b8490a3d34c041d9603694b58a56dd95551fbed6e0abbe77de74b9716fcb1b65",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1357-ui-observation-rpcs3-0001\\openmw_ps3_wp1324_later_3.png": "2e9117fae691e5d71b0c3a535a23627def47d1597f27eeda253389a8561f05c8"
+  }
+}

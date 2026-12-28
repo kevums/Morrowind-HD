@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1285-PRE-RSX-CURSOR-FREEZE-ISOLATION",
+  "status": "physical_hardware_rejected_black_screen_console_freeze",
+  "focus": "split the WP1216 RSX fixed-UI cursor layer from the retained WP1215 program-front-cache baseline after WP1284 reproduced the black-screen console freeze",
+  "trigger": {
+    "failed_package": "WP-1284-SBS-FREEZE-ISOLATION",
+    "user_report": "wp1284 same issue",
+    "interpreted_issue": "black screen/console freeze",
+    "wp1284_runtime_stability_passed": false,
+    "sbs_entry_separately_confirmed": false
+  },
+  "isolation_baseline": {
+    "source_work_package": "WP-1215-PROGRAM-FRONT-CACHE",
+    "exact_wp1215_raw_elf_sha256": "5dce1d8a477bdd483998cdb7d32225e70cae16e7fef4e7c10079154b1f529e1b",
+    "exact_wp1215_eboot_sha256": "7deaabc54a8f124248a237a079bc6c69bb8a53c1dce3746debe05d0c1fe6e3f8",
+    "eboot_bytes": 18519936,
+    "program_front_cache_included": true,
+    "wp1214_mygui_cursor_toggle_included": true,
+    "wp1216_rsx_cursor_packet_included": false,
+    "post_wp1216_loading_changes_included": false,
+    "settings_changes": false,
+    "save_format_changes": false,
+    "payload_delta_from_wp1284": [
+      "EBOOT replaced by the exact WP1215 pre-RSX-cursor executable",
+      "PARAM.SFO title and version advanced to WP1285 v2.31"
+    ]
+  },
+  "expected_cursor_behavior": {
+    "visible_on_physical_ps3": false,
+    "reason": "WP1215 contains the WP1214 MyGUI pointer toggle, which the physical WP1214 test already established does not produce a software cursor.",
+    "cursor_visibility_is_not_this_gate": true,
+    "primary_gate": "whether the application reaches the pre-game/menu/world without a black-screen console freeze"
+  },
+  "video_request": {
+    "requested_profile": "1080p30_side_by_side",
+    "display_profile": 4,
+    "retained_frame_packed_sentinel": true,
+    "side_by_side_sentinel": true,
+    "side_by_side_precedes_retained_frame_packed": true,
+    "saved_selection_precedes_request_sentinels": true
+  },
+  "test_precondition": {
+    "required_for_sbs_confirmation": true,
+    "action": "Before first WP1285 boot, delete only the PS3 saved-data entry titled OpenMW PS3 with subtitle Control profile (directory OPENMWPS3-INPUT), if present.",
+    "morrowind_game_saves_must_be_preserved": true,
+    "cursor_absence_is_expected": true
+  },
+  "retained": {
+    "stereo_ui_mrt": true,
+    "display_settings_ui": true,
+    "stereo_depth_scaler": true,
+    "playstation_controller_ui": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "water_culling": true,
+    "existing_owner_content": true,
+    "existing_morrowind_saves": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1285-v2.31-pre-rsx-cursor-freeze-isolation-save-safe/openmw-ps3-wp1285-v2.31-pre-rsx-cursor-freeze-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "2d985c200890677507b9cb8085e36826efb56e20858a516b5068ceca478f62f7",
+    "bytes": 26513840,
+    "raw_package_sha256": "219a64c4abbf7a950af47206e0a4cdf8840943199e2e88d832b216dc2450d2ab",
+    "payload_manifest_sha256": "0239c6e4ae83a2463f4b280ccf3146a9442da59e2ca2414e472548b7998a8e14",
+    "param_sfo_sha256": "1891a12d5529047d4e751d47a41b6679cfdcb6d1472b94b8fc305fdd31cc5879",
+    "sbs_sentinel_sha256": "1f5a9672af4b099d3330ff3a69551b01234e18cb7d4e2382c7101d43241670f4",
+    "package_verification_sha256": "17162e876d7f3aaa4a34416937929698888648fe25cc6ef4abbb568ad1511009",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.31",
+    "files": 407,
+    "directories": 63,
+    "items": 470,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_hardware_result": {
+    "tested": true,
+    "user_report": "1285 same shit",
+    "interpreted_issue": "black screen/console freeze",
+    "runtime_stability_passed": false,
+    "cursor_visibility": "not_relevant_and_not_reported",
+    "package_accepted_as_baseline": false,
+    "result_source": "physical PS3 user test"
+  },
+  "physical_interpretation": {
+    "if_wp1285_boots": "The WP1216 RSX fixed-UI cursor layer is implicated. Repair or replace that cursor path on top of the otherwise bootable WP1215 baseline.",
+    "if_wp1285_freezes": "The failure predates the RSX cursor layer. The next exact split is WP1214 versus WP1215, isolating the program-front-cache layer.",
+    "if_wp1285_boots_without_cursor": "This is the expected successful isolation result, because the pre-RSX MyGUI cursor was already physically known to be invisible.",
+    "performance_claimed": false,
+    "rolling_baseline_promoted": false,
+    "physical_ps3_evidence": true,
+    "observed_outcome": "The exact WP1215 pre-RSX-cursor executable reproduced the freeze, clearing the WP1216 RSX fixed-UI cursor layer as the cause.",
+    "rsx_cursor_layer_cleared": true,
+    "next_split": "Replace only the WP1215 executable with the exact physically booted WP1214 executable, retaining the current payload and video request, to isolate the program-front-cache layer."
+  }
+}

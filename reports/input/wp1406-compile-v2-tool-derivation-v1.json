@@ -1,0 +1,19 @@
+{
+  "work_package": "WP-1406",
+  "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_reuse_current_wp1406.py",
+  "source_sha256": "2d7aae364d3f2480d8a84b5551a3575985c2540a84f6500b66cf2efb3c4fbb97",
+  "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_ui_reuse_current_v2_wp1406.py",
+  "output_sha256": "ba79963684bf297f177d789564c55deaedd04e268de39f120bc6db6f4e5cacb7",
+  "changes": [
+    {
+      "old": "                for p,source in controls.items(): shutil.copyfile(source,p)",
+      "new": "                for p,source in controls.items():\n                    if Path(p).resolve()!=source.resolve(): shutil.copyfile(source,p)",
+      "count": 1
+    }
+  ],
+  "failed_attempt": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1406-ui-reuse-current-native-objects-v1/compiler-result.json",
+  "failed_attempt_sha256": "58d9085aa2b767b87991bb2fbc1b7d9e46166612249653517a237c106b1b5a95",
+  "failed_attempt_restored": true,
+  "baseline_sha256": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+  "native_compile_executed": false
+}

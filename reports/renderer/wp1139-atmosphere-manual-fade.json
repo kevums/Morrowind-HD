@@ -1,0 +1,227 @@
+{
+  "candidate_accepted": true,
+  "causal_result": {
+    "flat_atmosphere_owner": "ineffective pass-0 source-alpha blend on X8",
+    "fog_colored_clear_is_normal_desktop_behavior": true,
+    "manual_atmosphere_fade_effective": true,
+    "missing_environment_geometry_owner": false,
+    "next_boundary": "promote the exact OpenMW atmosphere alpha formula as the ordinary PS3 pass-0 path, then repeat the no-sentinel single-player capture",
+    "world_geometry_and_depth_preserved": true
+  },
+  "checks": {
+    "candidate_adds_only_manual_fade_sentinel": true,
+    "candidate_marker_is_exclusive_and_exact": true,
+    "candidate_produces_material_gradient": true,
+    "control_reproduces_flat_atmosphere": true,
+    "frames_are_complete_and_pinned": true,
+    "hard_seam_is_removed": true,
+    "locked_desktop_contract_requires_gradient": true,
+    "no_fatal_allocation_or_cadence_regression": true,
+    "ordinary_single_player_route_repeated": true,
+    "release_and_claim_boundaries_preserved": true,
+    "same_current_executable": true,
+    "same_eboot_stage_pair": true,
+    "stage_payloads_pinned": true,
+    "world_draw_accounting_preserved": true
+  },
+  "checks_passed": 14,
+  "checks_total": 14,
+  "classification": "manual pass-0 composition restores the desktop-required atmosphere-to-fog gradient and removes the hard X8 seam",
+  "completion_claimed": false,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "release_behavior_promoted": false,
+  "remaining_gaps": [
+    "visible cloud texture remains effectively invisible",
+    "release-default atmosphere fade requires a no-sentinel verification",
+    "broad world completeness remains open",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "runs": [
+    {
+      "evidence": "reports\\runtime\\wp1139-atmosphere-control-rpcs3-0001",
+      "frame": {
+        "clean_sky_crop": [
+          1000,
+          0,
+          1280,
+          300
+        ],
+        "clean_sky_dominant_fraction": 0.9974761904761905,
+        "clean_sky_unique_colors": 2,
+        "height": 720,
+        "seam_absolute_delta": [
+          128,
+          75,
+          9
+        ],
+        "seam_after": [
+          245,
+          235,
+          224
+        ],
+        "seam_before": [
+          117,
+          160,
+          215
+        ],
+        "sha256": "39e9a02182af74ee0a0b9695c6a36545da803eed752e9020ff085fd7a242e910",
+        "vertical_samples_y_0_to_320_step_32": [
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            117,
+            160,
+            215
+          ],
+          [
+            245,
+            235,
+            224
+          ]
+        ],
+        "width": 1280
+      },
+      "geometry_uploads": 213,
+      "simulation_fps_average": 41.0820652173913,
+      "world_draws": 469
+    },
+    {
+      "evidence": "reports\\runtime\\wp1139-atmosphere-manual-fade-rpcs3-0001",
+      "frame": {
+        "clean_sky_crop": [
+          1000,
+          0,
+          1280,
+          300
+        ],
+        "clean_sky_dominant_fraction": 0.010214285714285714,
+        "clean_sky_unique_colors": 209,
+        "height": 720,
+        "seam_absolute_delta": [
+          0,
+          0,
+          0
+        ],
+        "seam_after": [
+          245,
+          235,
+          224
+        ],
+        "seam_before": [
+          245,
+          235,
+          224
+        ],
+        "sha256": "004e4d1d3770dfb23bd99a0bd0865063d7ab71eb55630ab6654a5658464fcd4c",
+        "vertical_samples_y_0_to_320_step_32": [
+          [
+            135,
+            170,
+            216
+          ],
+          [
+            145,
+            177,
+            217
+          ],
+          [
+            156,
+            183,
+            218
+          ],
+          [
+            167,
+            189,
+            219
+          ],
+          [
+            178,
+            196,
+            219
+          ],
+          [
+            189,
+            202,
+            220
+          ],
+          [
+            201,
+            209,
+            221
+          ],
+          [
+            212,
+            216,
+            222
+          ],
+          [
+            224,
+            223,
+            223
+          ],
+          [
+            236,
+            230,
+            223
+          ],
+          [
+            245,
+            235,
+            224
+          ]
+        ],
+        "width": 1280
+      },
+      "geometry_uploads": 206,
+      "simulation_fps_average": 41.806804347826095,
+      "world_draws": 469
+    }
+  ],
+  "schema_version": 1,
+  "work_package": "WP-1139"
+}

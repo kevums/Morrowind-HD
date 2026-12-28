@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-100",
+  "checkpoint": "render_targets_v0.4",
+  "status": "emulator_tested",
+  "scope_status": "wp100_complete",
+  "implementation": {
+    "backend": "original direct librsx RsxRenderDevice",
+    "offscreen_color_target": {
+      "dimensions": "256x256",
+      "color_format": "X8R8G8B8 linear",
+      "depth_format": "Z24S8 linear",
+      "allocation_bytes": 524288
+    },
+    "shadow_depth_target": {
+      "dimensions": "256x256",
+      "depth_format": "Z24S8 linear",
+      "sample_format": "DEPTH24_D8 linear",
+      "allocation_bytes": 524288
+    },
+    "eye_targets": {
+      "count": 2,
+      "dimensions_each": "1280x720",
+      "color_format": "X8R8G8B8 linear",
+      "depth_format": "Z24S8 linear",
+      "allocation_bytes_each": 7372800,
+      "allocation_bytes_combined": 14745600,
+      "composition_probe": "side-by-side into the active display surface"
+    },
+    "total_probe_target_bytes": 15794176,
+    "pitch_alignment_bytes": 64,
+    "donor_code_imported": false,
+    "donor_generated_microcode_imported": false
+  },
+  "runtime_result": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "render_targets": {
+      "frames_presented": 3,
+      "allocated": true,
+      "color_rtt_passed": true,
+      "depth_write_passed": true,
+      "depth_sample_passed": true,
+      "independent_eyes_passed": true,
+      "offscreen_dimensions": "256x256",
+      "eye_allocation_bytes": 14745600,
+      "color_rtt": {
+        "clear": "0x10401020",
+        "draw": "0x107f5150",
+        "sample_fnv1a64": "0x1b57fcf0c22c62bc"
+      },
+      "depth": {
+        "raw_near": "0x3fffffff",
+        "raw_far": "0xbfffffff",
+        "raw_clear": "0xffffffff",
+        "sampled_near": "0x10404040",
+        "sampled_far": "0x10bfbfbf",
+        "sample_fnv1a64": "0x435a2958fe80f01b"
+      },
+      "eyes": {
+        "left_clear": "0x10602020",
+        "left_draw": "0x10805150",
+        "right_clear": "0x10202060",
+        "right_draw": "0x10805150",
+        "sample_fnv1a64": "0x3734b0b30f3940d3"
+      }
+    },
+    "regression_chain": {
+      "clear_triangle_passed": true,
+      "texture_index_passed": true,
+      "state_matrix_passed": true
+    }
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "executable_sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f",
+    "launch_mode": "--no-gui",
+    "write_color_buffers_during_probe": true,
+    "configuration_restored_after_probe": true,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp100-rpcs3-20260813-175332",
+      "rpcs3_log": {
+        "bytes": 336777,
+        "sha256": "d5c437d74acb3f9f0a69d89ef134b124fdb87a08e7ed57627866c1ab1e5e1c2e"
+      },
+      "tty_log": {
+        "bytes": 1507,
+        "sha256": "01e2ace7c918389e25e83bec15f6436ec91bd54fb9dd0018da8b3b9be564f287"
+      }
+    }
+  },
+  "build_artifacts": {
+    "clean_rebuild_match": true,
+    "elf": {
+      "bytes": 1509072,
+      "sha256": "ea83e55e6af0696fdaad970ab1bd202e4ae00d4c15e473c0c0549f8c39d20cb9"
+    },
+    "linker_map": {
+      "bytes": 711035,
+      "sha256": "315c0642306b8517e16624ed1eb5fbe5e59b4b4aa5eebcea3106583729b4ffec"
+    }
+  },
+  "rolling_update": {
+    "version": "v0.4",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "hash_scope": "tested_package_instance; NPDRM encryption is not byte-reproducible across packaging runs",
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "0726fa456b329990924a4d0148aca35a09b74350eea5b4618d45f9576b91e034"
+    },
+    "eboot": {
+      "bytes": 119888,
+      "sha256": "80068c978801eaf8e2dc02c561027c90020455ebfe7ca889912491655404c1f5"
+    },
+    "raw_package": {
+      "bytes": 121520,
+      "sha256": "8c6288ec76543b1405e46d10890eb77fcf09037dfcf8a23068fb38245cf1d567"
+    },
+    "final_package": {
+      "bytes": 121520,
+      "sha256": "516ed356800e3c057ea48aee4f11a7b57514eb5fec45c3a28b23d573d04abc38"
+    }
+  },
+  "validated_capabilities": [
+    "linear X8R8G8B8 offscreen render targets",
+    "linear Z24S8 depth targets",
+    "render-to-texture color sampling",
+    "raw Z24 readback at near, far, and clear depths",
+    "DEPTH24_D8 depth-texture sampling",
+    "two independent full-resolution color/depth eye targets",
+    "eye-target composition hooks",
+    "render-target state restore",
+    "local-to-main target readback"
+  ],
+  "wp100_evidence_chain": [
+    "reports/rsx/wp100-clear-triangle.json",
+    "reports/rsx/wp100-texture-index-state.json",
+    "reports/rsx/wp100-render-targets.json"
+  ],
+  "remaining_wp100_capabilities": [],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "first_hardware_gate": "HDMI mode negotiation and 720p frame-packed stereoscopic output"
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "work_package": "WP-1302",
+  "decision": "A8 main-display activation confirmed; dark terrain persists. Reject promotion. The original analyzer incorrectly expected identical console and file markers; preserve its failure and use v2 for the corrected marker contract.",
+  "executable_unchanged_from_wp1301": true,
+  "eboot_sha256": "030568d046e0ad3a8b5d7d11621cfc4d6a228652edc96d5061569956dc5585dd",
+  "verified_candidate_payloads": 410,
+  "only_added_payload": "USRDIR/openmw/wp1025-main-display-a8.enabled",
+  "runtime": {
+    "path": "reports/runtime/wp1302-terrain-a8-surface-rpcs3-0001",
+    "elapsed_seconds": 317.618,
+    "base_runner_passed": true,
+    "session_finished": false,
+    "session_ready": false,
+    "nearby_checks_passed": true,
+    "check_count": 34,
+    "minimum_available_bytes": 22454272,
+    "exterior_update_samples": 95,
+    "exterior_observed_span_seconds": 191.12259699999998,
+    "faults": []
+  },
+  "surface_checks": {
+    "sixteen_distinct_main_frames": true,
+    "all_twenty_one_blend_draws_submitted": false,
+    "other_nearby_draw_categories_retained": false,
+    "no_lowering_skips": false,
+    "no_new_rejection_count": true,
+    "no_extra_texture_unit_rejections": true,
+    "bounded_valid_depth_routes": true,
+    "rejection_details_after_terrain_readiness": true,
+    "census_submission_accounting_valid": true,
+    "ten_weighted_base_draws_replace_unweighted_base": false,
+    "weighted_base_source_contract": true,
+    "nearby_capture_audit_revalidated": true,
+    "ordinary_a8_surface_observed": true,
+    "prior_a8_trace_restored": true,
+    "pinned_wp1301_control": true,
+    "only_selector_payload_added": true,
+    "all_control_and_candidate_payloads_verify": true,
+    "same_executable": true
+  },
+  "original_analysis_preserved": true,
+  "census": {
+    "main_frame_range": [
+      258,
+      273
+    ],
+    "first_main_pass": {
+      "terrain_base": "6",
+      "terrain_weighted_base": "6",
+      "terrain_blend": "0",
+      "skipped": "1",
+      "rejected": "2"
+    },
+    "remaining_samples": 15,
+    "remaining_samples_all_expected_layers": true,
+    "capture": [
+      {
+        "schema": "1",
+        "frame": "265",
+        "main_terrain_frames": "8",
+        "buffer": "0",
+        "captured": "1"
+      }
+    ],
+    "median_instrumented_callback_us": 26252.0
+  },
+  "visual_review": {
+    "path": "artifacts/diagnostics/wp1302-nearby-readback.png",
+    "ground": "Dark terrain with fog gradient; meaningful diffuse terrain texture contribution is still missing.",
+    "other_visible": "Rock texture, water, platform/rails, sky and HUD are visible.",
+    "obvious_scanline_corruption_in_this_capture": false,
+    "intermittent_a8_corruption_ruled_out": false,
+    "shader_sampling_or_fragment_alpha_validated": false
+  },
+  "evidence_sha256": {
+    "wp1302-terrain-surface-result.json": "e39763900c5e3e49a118a1e5a198b9a83c5e7e263d44c4bc66bcb0f94d498cea",
+    "wp1302-terrain-surface-result-v2.json": "0564ebd56d1a94ea48d0cf78af87e03b57ba8c98d33f38d6ae990fed5366b5d4",
+    "wp1302-nearby-result.json": "55f289a6b6420e765ef76b24b48a915310d49fdc3f76fc56f920b3ccc518e775",
+    "wp1302-a8-trace-audit.json": "1f3f5e420dc2036225f0d91c7b163f98af90c9ac0f7ab5e106916f57d30bfeaa",
+    "openmw_ps3_wp1025_main_display_a8.txt": "674062c2ddc195a7351a98d902bf3560097e184e63a525ed56577ff8aeedd57e",
+    "openmw_ps3_wp1298_nearby_frame.ppm": "337176bf09831bfa07c770663b2988f8ca3cb5c783a2efa2adc96eddc4d3ea62",
+    "TTY.log": "c822ab571ab89cd9063ad36a8c9cae5a74b2b99340ffc7b1f9abf7416d9b0647",
+    "RPCS3.log": "82b74299e70d14c95182745684041760897f38bce1c7357250c784421b4e540f"
+  },
+  "physical_ps3_evidence": false,
+  "frame_cost_validated": false,
+  "production_baseline_promoted": false,
+  "limits": "A8 is observed at the main-display binding; no per-terrain-draw hardware-state readback. Mono only. Weather differs between runs; not an FPS A/B."
+}

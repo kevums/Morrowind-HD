@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1109",
+  "date": "2026-08-29",
+  "status": "cull_only_atmosphere_repair_rejected",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "cull_only_production_repair_does_not_restore_atmosphere",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "source": {
+    "checkpoint": "79e3212",
+    "production_renderer_checkpoint": "8ec219a",
+    "stage": "artifacts/diagnostics/wp1109-owned-base-morrowind-atmosphere-cull-repair-rpcs3-v1",
+    "stage_result_sha256": "c948c498145ef0dda8713938f9fb8fccad36974209c265abf5c67e520da13afc",
+    "payload_manifest_sha256": "f45a60933cb8746a2205eed8bb2c84faa048d04974282800e094c97dc2ddfe55",
+    "stage_files": 387,
+    "raw_openmw_sha256": "6f0382231334dda390d9d7c8e6514e101f39049629f8c966a3ed66fab018a1c1",
+    "linked_elf_sha256": "2e5717740fb154420dc2fc9bd0794391abc73ec2e5c7db7b7f57c301adc83b73",
+    "eboot_sha256": "20cfa80fbe491736d86d76424f5bbbab1f354f39d4bb54f0443ea01b16e0b87c",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1109-base-morrowind-atmosphere-cull-repair-rpcs3-0001",
+    "result_sha256": "a587bc3622c5bf61b7c6680ae7d93b27e757c3f09fc94f7e7db8b379152a714e",
+    "tty_sha256": "0b9021cf0269a0d466522a0ea697ce92ccdc9ad10b307aa62e05ae3335c69196",
+    "formal_verification": "reports/runtime/wp1109-base-morrowind-atmosphere-cull-repair-rpcs3-0001/atmosphere-cull-repair-verification.json",
+    "formal_verification_sha256": "dc54529efcb0345ce37e94b37bbf096bd88118c336c34a39e9b42a2d2c4a896e",
+    "formal_checks_passed": 5,
+    "formal_checks_total": 5,
+    "wp1061_gate_passed": true,
+    "wp1109_panorama_gate_passed": true,
+    "world_draws": 469,
+    "geometry_uploads": 222,
+    "simulation_fps_average": 34.9020784313725,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "timed_out": false
+  },
+  "repair": {
+    "runtime_marker_count": 1,
+    "release_default": true,
+    "sky_pass": 0,
+    "source_cull_mode": "back",
+    "applied_cull_mode": "none",
+    "source_blend_mode": "alpha",
+    "cloud_pass_affected": false,
+    "non_sky_cull_affected": false
+  },
+  "panorama": {
+    "ppm_sha256": "29a2458ed0cfb7d3d48ccf40c0e0c641365a9c5c356cb92d6c00cd729aaf3fb2",
+    "png_sha256": "8889feafac815aca15eef90bd9fc30e50ced9380ae8af73f963c26ae54e619dc",
+    "terrain_visible": true,
+    "buildings_visible": true,
+    "dock_visible": true,
+    "npc_visible": true,
+    "atmosphere_visible": false,
+    "blank_background_rgb": [245, 235, 224],
+    "blank_background_pixels": 48766,
+    "wp1108_sky_blue_pixels": 0,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "world_content_loader_failure": false,
+    "cull_disable_is_required": true,
+    "cull_only_repair_accepted": false,
+    "production_alpha_blend_is_remaining_discriminator": true,
+    "next_work": "Make atmosphere pass 0 two-sided and opaque while preserving cloud alpha blending and all non-sky raster state, then rerun the ordinary panorama.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

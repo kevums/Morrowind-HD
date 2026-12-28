@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1040",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior Objects::insertNPC substage trace",
+  "status": "accepted_diagnostic_npc_animation_new_expression_bad_alloc",
+  "source_checkpoint": "d113c22+WP1040",
+  "verification": "reports/runtime/wp1040-owned-goty-tes3mp-objects-insert-npc-substage-trace-rpcs3-0001/objects-insert-npc-substage-trace-verification.json",
+  "verification_sha256": "0d4d84884bb46bca4707efd0c49923b3644be23827cf6218e4aba743569aa9db",
+  "decision": "docs/adr/0219-localize-exterior-actor-failure-to-npc-animation-new-expression.md",
+  "objective": "Identify the exact throwing substage within Objects::insertNPC without changing production memory or renderer policy.",
+  "target_control": {
+    "source_stage_work_package": "WP-1039",
+    "source_stage_result_sha256": "3d81e743d2c5295c20eb9ce3355cf210bd860a3bed0d728f52d2ebaf71dd9c8d",
+    "source_stage_manifest_sha256": "3c79800d193a8848b5e27b189f97d12c40506aa68045c1bfdf3c28687599ffc0",
+    "source_eboot_sha256": "fd466ce2e0b081c0011b55646f70cbc405ca298e06920601976bb72625fb60ce",
+    "trace_stage_result_sha256": "6c65d1b86462fae5aa9b57300e6e9c6c2ed42c5755e7cd596b99ba382daa71a5",
+    "trace_stage_manifest_sha256": "3f8056843d66e7b875e8f6f8a4d5736c2960e830fe56ccb3e7c6763ff8725e8b",
+    "trace_eboot_sha256": "97da14fc084c8ab05994f40fea08b4282a9206999cab6e00ac3733f83a2d6f67",
+    "linked_elf_sha256": "efb263d096cc3cc2ae92f03af16d825ebd881b5e4901337d75ae71ea6eea0ac5",
+    "linked_elf_imports": 640,
+    "overlay_sha256": "3cabd5880377a8de4bb3c16343407055bcac2c5a110f64c3a7b7d522b7b609ed",
+    "only_payload_changes_from_wp1039": [
+      "replace USRDIR/EBOOT.BIN with the trace-only WP1040 image",
+      "add USRDIR/openmw/wp1040-objects-insert-npc-substage-trace.enabled"
+    ],
+    "production_policy_changed": false,
+    "diagnostic_trace_only": true
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1040-owned-goty-tes3mp-objects-insert-npc-substage-trace-rpcs3-0001",
+    "result_sha256": "fc9a177a7a10da9998d79c9b88b6c0a710bbccdfaf4669d8590f1b50105b3a9c",
+    "tty_sha256": "698ef78955b0b9e785f844e8feb65744d762f3b7556c2f4b8ea1f20b8d3024d6",
+    "frame_sha256": "f559cad4f3b914b00ff6e32a6ba491b28a1d9b5b9eac62d842790ee2b338c55c",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 369.307,
+    "existing_visible_world_diagnostic_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 346,
+    "world_region_nonblack_pixels": 1856,
+    "visually_correct_cabin_or_exterior_claimed": false,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "trace": {
+    "target_ref_id": "player",
+    "outer_sequence": [
+      "before:rendering",
+      "exception:rendering"
+    ],
+    "rendering_insertion_sequence": [
+      "before:duplicate_guard",
+      "before:corrected_model_lookup",
+      "before:direct_node_rotation",
+      "before:rendering_insertion",
+      "exception:rendering_insertion"
+    ],
+    "objects_insert_npc_sequence": [
+      "before:insert_begin",
+      "before:actor_mask",
+      "before:type_branch",
+      "before:npc_animation_construction",
+      "exception:npc_animation_construction"
+    ],
+    "throwing_substage": "npc_animation_construction",
+    "resolved_expression": "new NpcAnimation(ptr, baseNode, mResourceSystem)",
+    "exception": "std::bad_alloc",
+    "total_memory_bytes": 223346688,
+    "available_before_bytes": 3645440,
+    "available_at_exception_bytes": 2859008,
+    "available_delta_bytes": -786432,
+    "insert_begin_completed": true,
+    "actor_mask_assignment_completed": true,
+    "npc_type_branch_selected": true,
+    "object_map_insertion_entered": false,
+    "inventory_listener_entered": false,
+    "container_listener_entered": false
+  },
+  "new_expression_scope": {
+    "raw_object_allocation_identified": false,
+    "animation_base_constructor_identified": false,
+    "actor_animation_base_constructor_identified": false,
+    "npc_member_initialization_identified": false,
+    "npc_constructor_body_substep_identified": false,
+    "includes": [
+      "raw storage allocation for NpcAnimation",
+      "Animation base construction",
+      "ActorAnimation base construction",
+      "NpcAnimation member initialization",
+      "NpcAnimation constructor body"
+    ]
+  },
+  "memory_comparison": {
+    "wp1039_available_before_bytes": 4300800,
+    "wp1040_available_before_bytes": 3645440,
+    "absolute_boundary_shift_bytes": -655360,
+    "wp1039_available_delta_bytes": -786432,
+    "wp1040_available_delta_bytes": -786432,
+    "interpretation": "The additional diagnostic image shifts both absolute measurements down by 655360 bytes while preserving the 786432-byte failure delta. Absolute free-memory values are target-specific instrumentation evidence, not production thresholds."
+  },
+  "actor": {
+    "guid": "1107885508333142016",
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 80,
+    "stats_updates": 1,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0
+  },
+  "validation": {
+    "formal_verifier": "13/13 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed",
+    "linked_import_table": "640 imports passed",
+    "focused_python_tests": "485/485 passed for WP971-WP1040",
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed with unlimited WSL stack",
+    "compiled_host_test_environment": "The existing large osg_resource_lowering test requires an unlimited WSL stack; all 33 tests passed under that established control.",
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_exterior_actor_npc_animation_new_expression_failure": true,
+    "tes3mp_current_image_exterior_actor_constructor_layer_identified": false,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1041",
+    "objective": "Separate raw NpcAnimation allocation from Animation, ActorAnimation, member-initialization, and NpcAnimation-body construction layers, then trace the reached layer's ordered allocations.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

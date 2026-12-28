@@ -1,0 +1,20 @@
+{
+  "work_package": "WP-1333",
+  "scope": "OS file-handle exclusion between independent PowerShell processes; no emulator launched",
+  "script_sha256": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+  "test_lock": "artifacts/diagnostics/wp1333-shared-lock-test-v1/slot.lock",
+  "owner_runner_pid": 9136,
+  "owner_hold_seconds": 20,
+  "owner_acquisition_observed": true,
+  "second_process_denied": true,
+  "contender_action_ran": false,
+  "owner_release_observed": true,
+  "owner_exit_code": 0,
+  "next_owner_runner_pid": 24416,
+  "reacquisition_passed": true,
+  "passed": true,
+  "protocol": "ReadWrite handle with FileShare.Read; close to release; never delete lock; contents are advisory",
+  "production_lock": "F:\\DEV\\.cache\\ps3-rpcs3-shared.lock",
+  "production_run_owner_pid": 10436,
+  "production_run_complete": false
+}

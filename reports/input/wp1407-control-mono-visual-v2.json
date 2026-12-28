@@ -1,0 +1,26 @@
+{
+  "work_package": "WP-1407",
+  "role": "control",
+  "observed_after_runtime_closure": true,
+  "images": [
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0002\\openmw_ps3_wp1324_later_3.verified.png",
+      "sha256": "92001aff491d8841031690f498a45f9e44f286288fac96510b9fa4bb658d50bd",
+      "visually_inspected": true
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0002\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+      "sha256": "fe63394c8980be9b2bde87ee6ca398b981efd03b5488aae4e42631128ab31f45",
+      "visually_inspected": true
+    }
+  ],
+  "observations": [
+    "The scheduled native readback at 132 seconds shows world and HUD, before inventory.",
+    "The third automatic later native readback shows the modern inventory, textured character, clothes and equipped dagger.",
+    "Only the press at 140 seconds was followed by a logged inventory action. The reason earlier presses did not open inventory is not established."
+  ],
+  "inventory_seen_in_native_image": true,
+  "world_recovery_accepted": false,
+  "missing_post_menu_timing_preserved": true,
+  "hardware_fps_verified": false
+}

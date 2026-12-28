@@ -1,0 +1,97 @@
+{
+  "work_package": "WP-1407",
+  "derivations": [
+    {
+      "source": "tests/fixtures/wp1407-timed-menu-sequence-v3.json",
+      "source_sha256": "8b9e5dafcdd977d5c16077c534cf14747127aa807953b5b963ab561c026185ac",
+      "output": "tests/fixtures/wp1407-timed-menu-sequence-stereo.json",
+      "output_sha256": "c43e1acaa903b361846fa3e4d4ad98c6829a12ab26fa40f4094978f5c2fd9b2b",
+      "changes": [
+        {
+          "old": "\"at_seconds\": 190",
+          "new": "\"at_seconds\": 240",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1407-timed-ui-pad-v3.py",
+      "source_sha256": "72e34326243b1214752dd2e0e8cfa206666fa06197ad639f5cf28418f43b3242",
+      "output": "scripts/wp1407-timed-ui-pad-stereo.py",
+      "output_sha256": "d3de722f7234dd55de540a9cbecaf016ce314e7665440ebe91ab4cd60ba8391d",
+      "changes": [
+        {
+          "old": "'at_seconds': 190",
+          "new": "'at_seconds': 240",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-control-v3-rpcs3-wp1407.ps1",
+      "source_sha256": "278bd768b8bdabbda3073eb0bec173d599c5899a24694ae55a6b068b53bbca65",
+      "output": "scripts/run-ui-control-stereo-rpcs3-wp1407.ps1",
+      "output_sha256": "a169c16f095c9a0dec7537ce4af4c20b4df4b79cda5935bf08ffacff58981081",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-pad-v3.py",
+          "new": "wp1407-timed-ui-pad-stereo.py",
+          "count": 2
+        },
+        {
+          "old": "wp1407-timed-menu-sequence-v3.json",
+          "new": "wp1407-timed-menu-sequence-stereo.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-ui-candidate-v3-rpcs3-wp1407.ps1",
+      "source_sha256": "5e523c299805c4d19dea196d2666f6e476b2d141a5cfabe7a9d71dd9965fb449",
+      "output": "scripts/run-ui-candidate-stereo-rpcs3-wp1407.ps1",
+      "output_sha256": "7cb328da19b13f4d7f289241f92dc138d4c96f023f54c38a3c3ab9185210d8e4",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-pad-v3.py",
+          "new": "wp1407-timed-ui-pad-stereo.py",
+          "count": 2
+        },
+        {
+          "old": "wp1407-timed-menu-sequence-v3.json",
+          "new": "wp1407-timed-menu-sequence-stereo.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_timed_ui_runtime_v3_wp1407.py",
+      "source_sha256": "d6e5ab8103540a8d3256e43089539bbd49b059105d5538308913fa176bc3103c",
+      "output": "tools/review_timed_ui_runtime_stereo_wp1407.py",
+      "output_sha256": "45498b3da3dc5b0fc4c591a38d2c3405eb2f77c476190bb1e8bbac5bff0ed7a8",
+      "changes": [
+        {
+          "old": "wp1407-runtime-inputs-v3.json",
+          "new": "wp1407-runtime-inputs-stereo.json",
+          "count": 1
+        },
+        {
+          "old": "run-ui-{role}-v3-rpcs3-wp1407.ps1",
+          "new": "run-ui-{role}-stereo-rpcs3-wp1407.ps1",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-ui-pad-v3.py",
+          "new": "wp1407-timed-ui-pad-stereo.py",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-menu-sequence-v3.json",
+          "new": "wp1407-timed-menu-sequence-stereo.json",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "executable_changed": false,
+  "only_schedule_change": "finish 190 -> 240 seconds"
+}

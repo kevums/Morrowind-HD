@@ -1,0 +1,15 @@
+--- a/libavutil/tx.c
++++ b/libavutil/tx.c
+@@ -736,7 +736,11 @@
+                             FF_TX_PRESHUFFLE |
+                             FF_TX_ASM_CALL;
+ 
+-    if (len > FF_TX_OPENMW_PS3_MAX_LEN)
++    /* 44.1 kHz stereo Bink RDFT uses a 4096-point inverse real transform.
++     * Its subtransform is a 2048-point FFT: retain the original table cap. */
++    if (len > FF_TX_OPENMW_PS3_MAX_LEN
++        && !(type == AV_TX_FLOAT_RDFT && inv
++             && len == 2 * FF_TX_OPENMW_PS3_MAX_LEN))
+         return AVERROR(EINVAL);
+ 
+     /* Unaligned codelets are compatible with the aligned flag */

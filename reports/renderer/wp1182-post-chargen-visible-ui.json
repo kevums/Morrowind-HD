@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1182",
+  "classification": "post-chargen movement, ordinary inventory interaction, and a final isolated native framebuffer pass in RPCS3",
+  "passed": true,
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "hardware_test_requested": false,
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_parked": true,
+  "authoritative_run": {
+    "evidence": "reports\\runtime\\wp1182-post-chargen-visible-ui-rpcs3-0010",
+    "eboot_sha256": "4b111e5f449abe9be9814798f13185ca47e99804bd685a20a1f420d54083dd1f",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "max_llvm_compile_threads": 2,
+    "elapsed_seconds": 435.003,
+    "wp1181_gate_passed": true,
+    "ui_route_ordered": true,
+    "inventory_opened": true,
+    "inventory_closed": true,
+    "isolated_renderer_config_observed": true,
+    "isolated_renderer_capture_observed": true,
+    "legacy_wp961_readback_inactive": true,
+    "failure_lines": 0,
+    "fatal_lines": 0,
+    "gate_passed": true
+  },
+  "gameplay_result": {
+    "cell": "Seyda Neen, Census and Excise Office",
+    "class": "Acrobat",
+    "birthsign": "Elfborn",
+    "post_review_displacement": 57.281342,
+    "ordinary_controller_route": true
+  },
+  "frame_result": {
+    "width": 1280,
+    "height": 720,
+    "nonblack_pixels": 917998,
+    "world_region_nonblack_pixels": 688336,
+    "independent_valid": true,
+    "independent_passed": true,
+    "sha256": "3a0cf4dda9fc25d8c6f92ba080640a9efa4c021b7f9a44a1338346e64f8a17be"
+  },
+  "remaining_gaps": [
+    "save and reload through ordinary controller-visible engine UI",
+    "sustain representative single-player gameplay after reload",
+    "certify physical PS3 New Game, visible world, input stability, and performance",
+    "retain TES3MP as a separate later visible-world and session/network gate"
+  ]
+}

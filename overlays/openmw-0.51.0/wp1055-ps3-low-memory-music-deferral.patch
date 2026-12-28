@@ -1,0 +1,89 @@
+diff --git a/apps/openmw/mwsound/soundmanagerimp.cpp b/apps/openmw/mwsound/soundmanagerimp.cpp
+--- a/apps/openmw/mwsound/soundmanagerimp.cpp
++++ b/apps/openmw/mwsound/soundmanagerimp.cpp
+@@ -64,5 +64,8 @@ namespace MWSound
+         constexpr std::uint32_t sPs3RegionSoundReserveBytes
+             = 24u * 1024u * 1024u;
++        constexpr std::uint32_t sPs3MusicStartReserveBytes
++            = 8u * 1024u * 1024u;
++        constexpr float sPs3MusicRetrySeconds = 2.0f;
+ #endif
+ 
+         WaterSoundUpdaterSettings makeWaterSoundUpdaterSettings()
+@@ -347,6 +350,18 @@ namespace MWSound
+             // the same frame. Let that persistent first-person setup claim memory first.
+-            mNextMusic = filename;
+-            mMusicStartDeferred = true;
+-            std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=queued\n");
++            // Playlist selection can choose a different candidate every frame while
++            // memory is below the reserve. Hold one normal candidate so this path does
++            // not allocate, query memory, and log every frame. A scripted request may
++            // still replace the pending normal track without resetting the retry clock.
++            if (!mMusicStartDeferred)
++            {
++                mNextMusic = filename;
++                mMusicStartDeferred = true;
++                mPs3MusicRetrySeconds = 0.0f;
++                mPs3MusicDeferReported = false;
++                std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=queued\n");
++            }
++            else if (mMusicType == MusicType::MWScript
++                && mNextMusic.value() != filename.value())
++                mNextMusic = filename;
+ #else
+             streamMusicFull(filename);
+@@ -1151,5 +1156,42 @@ namespace MWSound
+     void SoundManager::updateMusic(float duration)
+     {
++#if defined(__PSL1GHT__)
++        if (mMusicStartDeferred && !mMusic)
++        {
++            mPs3MusicRetrySeconds -= duration;
++            if (mPs3MusicRetrySeconds > 0.0f)
++                return;
++
++            mPs3MusicRetrySeconds = sPs3MusicRetrySeconds;
++            Ps3RegionSoundMemoryInfo memoryInfo {};
++            const s32 memoryResult = queryPs3RegionSoundMemory(&memoryInfo);
++            if (memoryResult == 0
++                && memoryInfo.available < sPs3MusicStartReserveBytes)
++            {
++                if (!mPs3MusicDeferReported)
++                {
++                    std::printf(
++                        "OPENMW_PS3_MUSIC_MEMORY_POLICY schema=1 result=defer "
++                        "available=%u reserve=%u retry_seconds=%.1f\n",
++                        memoryInfo.available, sPs3MusicStartReserveBytes,
++                        static_cast<double>(sPs3MusicRetrySeconds));
++                    std::fflush(stdout);
++                    mPs3MusicDeferReported = true;
++                }
++                return;
++            }
++
++            std::printf(
++                "OPENMW_PS3_MUSIC_MEMORY_POLICY schema=1 result=start "
++                "query_result=%d available=%u reserve=%u\n",
++                static_cast<int>(memoryResult), memoryInfo.available,
++                sPs3MusicStartReserveBytes);
++            std::fflush(stdout);
++            mMusicStartDeferred = false;
++            mPs3MusicRetrySeconds = 0.0f;
++            mPs3MusicDeferReported = false;
++        }
++#endif
+         if (!mMusic || !mMusic->updateFade(duration) || !mOutput->isStreamPlaying(mMusic.get()))
+         {
+             stopMusic();
+diff --git a/apps/openmw/mwsound/soundmanagerimp.hpp b/apps/openmw/mwsound/soundmanagerimp.hpp
+--- a/apps/openmw/mwsound/soundmanagerimp.hpp
++++ b/apps/openmw/mwsound/soundmanagerimp.hpp
+@@ -104,6 +104,8 @@ namespace MWSound
+         MusicType mSuspendedMusicType = MusicType::Normal;
+ #ifdef __PSL1GHT__
+         bool mMusicStartDeferred = false;
++        float mPs3MusicRetrySeconds = 0.0f;
++        bool mPs3MusicDeferReported = false;
+ #endif
+         bool mPlaybackPaused;
+ 

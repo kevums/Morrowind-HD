@@ -1,0 +1,85 @@
+{
+  "work_package": "WP-1396",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "tools/isolate_map_save_memory_wp1395.py",
+      "source_sha256": "7ed2d48ac0cfa9812052d6607d3589db86a29e5ae60b56fda89fd93b9fb4ea4d",
+      "output": "tools/isolate_map_restore_wp1396.py",
+      "output_sha256": "161d5b69883eedb372c9f965ac98a39be6591ca3f44ba4613f75368d299c4fdd",
+      "changes": [
+        {
+          "old": "1395",
+          "new": "1396",
+          "count": 10
+        },
+        {
+          "old": "map_save_memory",
+          "new": "map_restore",
+          "count": 1
+        },
+        {
+          "old": "map-save-memory",
+          "new": "map-restore",
+          "count": 2
+        },
+        {
+          "old": "map-save memory candidate",
+          "new": "map-restore candidate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_map_save_isolation_wp1395.py",
+      "source_sha256": "9e29c06bed3396d849d01620cf8c4076547d9dbbfcb6128ed2bd8105c9d319d0",
+      "output": "tools/verify_map_restore_isolation_wp1396.py",
+      "output_sha256": "1c30b94af80aea111fd7a26d156eef94b7abe9224414c29243abcbe0ac20d6e0",
+      "changes": [
+        {
+          "old": "1395",
+          "new": "1396",
+          "count": 9
+        },
+        {
+          "old": "map-save-memory",
+          "new": "map-restore",
+          "count": 3
+        },
+        {
+          "old": "MAP_SAVE_MEMORY",
+          "new": "MAP_RESTORE",
+          "count": 1
+        },
+        {
+          "old": "MAP-SAVE-MEMORY",
+          "new": "MAP-RESTORE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-map-save-memory-wp1395.sh",
+      "source_sha256": "823ae6a6efa3b6c6e1ef91251eca7b6dbbf00ede44aaef1fca08fd11f6775014",
+      "output": "scripts/isolate-map-restore-wp1396.sh",
+      "output_sha256": "7fa9314d8a471f4bb641ddc818c9ae384ad8be7b40f10b5d9b459b7f62b1fe3b",
+      "changes": [
+        {
+          "old": "1395",
+          "new": "1396",
+          "count": 3
+        },
+        {
+          "old": "map_save_memory",
+          "new": "map_restore",
+          "count": 1
+        },
+        {
+          "old": "map-save-memory",
+          "new": "map-restore",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

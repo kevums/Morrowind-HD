@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1300",
+  "decision": "Accept scoped restoration of 21 terrain blend submissions; terrain visual correctness and complete nearby rendering remain unaccepted.",
+  "build": {
+    "raw_sha256": "7ed2d3b7f62b07ad81fd2b9f4ce0ae3c6781553036a580cd028724eadb4efc3f",
+    "linked_sha256": "355ab88ac9b1432df13b7bb9ff54bf4f14b78519c18a46c1611b894f72a98ad4",
+    "eboot_sha256": "c7a4c287d6fc531d0096c79291fee9fb51748183137aadd64b62fcdbc33c81fd",
+    "opd_size_hex": "281058",
+    "restoration_checks_passed": 14,
+    "inline_savres_branches": 0,
+    "linked_imports": 585,
+    "build_jobs": 4
+  },
+  "fixture": {
+    "camera_distance": 4096,
+    "full_goty": true,
+    "quality": "Balanced",
+    "display": "mono 720p",
+    "distant_terrain": false,
+    "object_paging": false,
+    "unchanged_config_from": "WP1297",
+    "verified_payloads_after_run": 409,
+    "owner_content_shared": true,
+    "stage_result_sha256": "d48b77894d095976626c8e63c9470b08de0872e9b2e27365a996863ee0310de1",
+    "manifest_sha256": "5252ca795d683486d2856d89ef46c99b58bff51a2150142e6df222233675fb1b"
+  },
+  "runtime": {
+    "path": "reports\\runtime\\wp1300-terrain-global-depth-routing-rpcs3-0001",
+    "elapsed_seconds": 318.385,
+    "checks": {
+      "emulator_log_present": true,
+      "no_runtime_faults": true,
+      "memory_floor_12mib": true,
+      "all_master_loads_in_order": true,
+      "all_archives_opened_in_order": true,
+      "mono_720p_boot": true,
+      "mono_viewport": true,
+      "no_object_paging_activity": true,
+      "exterior_updates_continue": true,
+      "nearby_fixture_identity": true,
+      "exact_image": true,
+      "settings_identity": true,
+      "short_view_distance": true,
+      "distant_terrain_disabled": true,
+      "object_paging_disabled": true,
+      "groundcover_disabled": true,
+      "standard_linear_fog_configured": true,
+      "full_goty_config_identity": true,
+      "pregame_record_restored": true,
+      "requested_record_written": true,
+      "inherited_nearby_runtime_passed": true,
+      "world_ready_before_input": true,
+      "native_world_submitted": true,
+      "water_resources_prepared": true,
+      "controller_ui_prepared": true,
+      "frame_readback_present": true,
+      "render_pass_census_present_and_bounded": true,
+      "census_sample_sequence_complete": true,
+      "submission_categories_reconcile": true,
+      "census_finish_succeeded": true,
+      "exterior_capture_after_main_terrain": true,
+      "main_camera_far_plane_matches_short_distance": true,
+      "late_frame_pixels_complete_720p": true,
+      "late_frame_capture_marker_succeeded": true
+    },
+    "terrain_routing_checks": {
+      "sixteen_distinct_main_frames": true,
+      "all_twenty_one_blend_draws_submitted": true,
+      "other_nearby_draw_categories_retained": true,
+      "no_lowering_skips": true,
+      "no_new_rejection_count": true,
+      "no_extra_texture_unit_rejections": true,
+      "bounded_valid_depth_routes": true,
+      "rejection_details_after_terrain_readiness": true,
+      "census_submission_accounting_valid": true,
+      "nearby_capture_audit_revalidated": true
+    },
+    "diagnostic_passed": true,
+    "minimum_available_bytes": 22716416,
+    "exterior_update_samples": 94,
+    "exterior_observed_span_seconds": 189.20143199999998,
+    "faults": [],
+    "generic_final_session_summary_passed": true,
+    "pregame_record_restored": true,
+    "evidence_sha256": {
+      "wp1300-nearby-result.json": "846c634182d1363471950fda9edffc4e0267eda1aaf98f9a933c3ee2169a56b3",
+      "wp1300-terrain-routing-result.json": "803733ba90175039da436a5939d7cae9e8136c94f1414e12286c8f0f8e29ea25",
+      "result.json": "3bf00fb07c80b32826fc09f1a134700473f971ee1cc023d564cc0cbfcf562e39",
+      "TTY.log": "42ed2dee9f931dc1fbce93e8a4b525655118f0cf42f8c1a2abab06c95ac022e7",
+      "RPCS3.log": "f092a36b6f4377b9e203236e5e186466fd3708f5da686dba14f687759a5f5eef",
+      "wp1297-record-audit.json": "a530d0ab3d92e38901d0d8feecad1f63f590dbff809e3c8ac99a4c5528fcb43b",
+      "openmw_ps3_wp1298_nearby_readback.txt": "131bbe220a23431789c267eeb06328a9def877eea49d0ecd8206d7cf138781f9",
+      "openmw_ps3_wp1298_nearby_frame.ppm": "6cf492c3337bcdcec36736297945093108571011e3f575ba0a27b41232f5fe30"
+    }
+  },
+  "census": {
+    "pass_rows": 18,
+    "main_rows": 16,
+    "main_frame_range": [
+      248,
+      263
+    ],
+    "main_submission_range": [
+      45,
+      48
+    ],
+    "main_terrain_base": 10,
+    "main_terrain_blend": 21,
+    "main_water": 1,
+    "main_sky": 3,
+    "main_other_range": [
+      10,
+      13
+    ],
+    "main_rejections_per_callback": {
+      "ExtraTextureUnit": 0,
+      "UnsupportedDrawable": 1,
+      "UnsupportedBinCallback": 2
+    },
+    "main_far": 4096,
+    "main_fog_start": 0.0,
+    "main_fog_scale": 0.000244141,
+    "median_instrumented_callback_us": 29819.0,
+    "offscreen_rows": 2,
+    "repeat_fingerprints_per_main_callback": 1,
+    "capture": [
+      {
+        "schema": "1",
+        "frame": "255",
+        "main_terrain_frames": "8",
+        "buffer": "0",
+        "captured": "1"
+      }
+    ],
+    "normalization_records": [
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "249",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      }
+    ],
+    "rejection_detail_count": 32
+  },
+  "visual_review": {
+    "png": "artifacts/diagnostics/wp1300-nearby-readback.png",
+    "png_sha256": "5832f3baf949dd731192c13e281524b110be6e36d295188bd409e319631f0818",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "observed": "Coast terrain and large textured rock, water/horizon, wooden platform and rails, sky and fixed HUD are present. Terrain transitions remain suspect, with pale angular patches. No actor/equipment animation is established. Minimap panel remains dark with a player marker.",
+    "terrain_present": true,
+    "water_present": true,
+    "fixed_hud_present": true,
+    "terrain_blending_correct": false,
+    "buildings_actors_hands_effects_validated": false,
+    "minimap_scene_validated": false
+  },
+  "interpretation": {
+    "restored_draws": "The 21 added draws are required material layers previously rejected, not established duplicate objects. This is a correctness repair, not an FPS optimization.",
+    "source_weighting": "Pinned material.cpp disables the first blendmap and GL blending under the old wp968 base-opaque sentinel. Native terrain_base ignores blend weights, while restored terrain_blend adds weighted color. This is not the original weighted base plus additive layers equation. Correct before accepting terrain visuals.",
+    "weather_not_pinned": "Fog start is now 0 versus WP1299 1146.88; these runs are not a controlled weather/FPS A/B.",
+    "timing_scope": "Instrumented CPU callback, not whole-frame or physical hardware FPS.",
+    "unsupported_callbacks": "Exterior details confirm TransparentDepthBinCallback, DepthClearCallback and DebugCustomDraw. They need separate behavior-specific handling.",
+    "fingerprint_scope": "One possible repeat per callback is inconclusive; the fingerprint omits some shader-specific values."
+  },
+  "verification": {
+    "terrain_extraction_cases_passed": 7,
+    "full_bridge_regression_passed": true,
+    "configured_ppu_syntax_units_passed": 2,
+    "routing_audit_tests_passed": 6,
+    "previous_runtime_rejected_as_control": true
+  },
+  "all_nearby_categories_validated": false,
+  "frame_cost_validated": false,
+  "physical_ps3_evidence": false,
+  "production_baseline_promoted": false
+}

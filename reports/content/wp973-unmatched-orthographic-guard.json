@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-973",
+  "status": "unmatched_orthographic_worldlit_causal_candidate_disproved_physical_gates_open",
+  "date": "2026-08-25",
+  "source_checkpoint": "bbd974c+WP973",
+  "decision": "docs/adr/0152-disprove-unmatched-orthographic-worldlit-causality.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "implementation": {
+    "sentinel": "wp973-unmatched-orthographic-worldlit-guard.enabled",
+    "release_default": false,
+    "release_behavior_changed": false,
+    "diagnostic_behavior_changed": true,
+    "decision_record_limit": 128,
+    "decision_key": "mesh_primitive_set_traversal",
+    "suppression_contract": {
+      "selected_program": "world_lit",
+      "projection": "orthographic",
+      "shadow_active": false,
+      "exact_cascade_match": false,
+      "shadow_binding_count": 0,
+      "suppression_before_prepare_emit_submit": true
+    },
+    "perspective_worldlit_retained": true,
+    "wp972_cascade_lookup_release_overhead_removed": true
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp973-unmatched-orthographic-guard-nativepack-v1",
+    "eboot_bytes": 18676400,
+    "eboot_sha256": "8ce055958fbc4c65eccf6c99c45042443ae552d42540ae5a2e93bd6b17b3dec3",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "1810e7df0d58c504b504fbf88d719eefa0267fc47dd0ee53635e05716ee6e247",
+    "canonical_pipeline": [
+      "ppu-strip",
+      "sprxlinker",
+      "make_self_npdrm"
+    ],
+    "linked_elf_osabi": 102,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640,
+    "fnid_bytes": 2560,
+    "fstub_bytes": 2560,
+    "physical_hardware_target": false
+  },
+  "owner_only_stage": {
+    "path": "artifacts/diagnostics/wp973-owned-goty-unmatched-orthographic-guard-rpcs3-v1",
+    "files": 381,
+    "payload_manifest_sha256": "25738eea1fa2adf743a6435f4991e507f2c92cfaad8835709b6dcdae6702e881",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "evidence": "reports/runtime/wp973-unmatched-orthographic-guard-rpcs3-0001",
+    "formal_verification": "reports/runtime/wp973-unmatched-orthographic-guard-rpcs3-0001/unmatched-orthographic-guard-verification.json",
+    "passed": true,
+    "session_mode": "SinglePlayer",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "ordinary_controller_door_activation": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "tty_bytes": 375449,
+    "tty_sha256": "b4f4415f84cb1539e0397429a0340e297105fef411f83ebe0f7e5e7eebc8e8b0",
+    "ordinary_trace_bytes": 147894,
+    "ordinary_trace_sha256": "ecf679421689e7ac93a6fdfd6e8974dec3bf5278c428e0c9a82871ca9fd9f259",
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "bad_alloc_observed": false,
+    "guard_frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "7336e4946bf73d4c5addc09d725cdc8d04fdc71393b2511e4a4c8f5fc2ffd548",
+      "world_region_nonblack_pixels": 545005,
+      "world_region_bright_pixels": 6,
+      "valid": true,
+      "visual_inspection": "the same detached and stretched shipwreck/cabin wood and rock silhouettes remain across the exterior frame"
+    },
+    "correct_exterior_rendering_claimed": false
+  },
+  "causal_ab": {
+    "baseline_evidence": "reports/runtime/wp972-camera-pass-surface-rpcs3-0003",
+    "baseline_frame_sha256": "833aa59bf55b79fae3543ba0c5411e1f9b911d0d628df64bb3f8a5b3d38a9c79",
+    "guard_decisions": 128,
+    "orthographic_suppressed": 121,
+    "perspective_retained_in_initial_decision_set": 7,
+    "retained_perspective_source_records": 128,
+    "retained_perspective_bridge_records": 128,
+    "retained_perspective_rsx_records": 128,
+    "orthographic_rsx_records_after_guard": 0,
+    "frame_graph_shadow_records": 0,
+    "backend_shadow_records": 0,
+    "terrain_base_submissions": 16,
+    "first_terrain_blend_submissions": 15,
+    "frame_pixels": 921600,
+    "identical_rgb_pixels": 325845,
+    "different_rgb_pixels": 595755,
+    "silhouette_rgb_sum_threshold": 320,
+    "silhouette_pixels": 659072,
+    "silhouette_different_pixels": 0,
+    "exact_cream_to_gray_pixels": 260249
+  },
+  "finding": {
+    "wp972_candidate_main_display_misroute_was_testable": true,
+    "guard_executed_exact_candidate_contract": true,
+    "background_clear_or_fog_result_changed_under_guard": true,
+    "orthographic_worldlit_causes_detached_geometry": false,
+    "malformed_silhouette_repaired": false,
+    "wp972_causal_candidate_supported": false,
+    "production_suppression_adopted": false,
+    "retained_perspective_or_environment_paths_require_further_isolation": true
+  },
+  "validation": {
+    "ps3_openmw_build": "passed",
+    "host_osg_build": "passed",
+    "host_ctest_passed": 32,
+    "host_ctest_failed": 0,
+    "focused_content_tests_passed": 131,
+    "graphics_quality_tests_passed": 8,
+    "formal_verifier_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp973_hardware_package_created": false,
+    "wp973_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "next_work": {
+    "work_package": "WP-974",
+    "objective": "census the remaining rejected terrain-blend permutations before extending the finite native mapper",
+    "first_gate": "on the same owner-only cabin-door route, record a bounded exact census of the seventeen bridge-rejected terrain-blend leaves and the one emitted but finite-mapper-rejected leaf, including shader hashes, texture-unit roles, blend and depth state, material state, and both texture matrices; require zero diagnostic submissions, preserve the accepted sixteen terrain-base and fifteen first-layer blend submissions, and select one exact follow-on permutation for an independent implementation gate",
+    "hardware_test": false,
+    "cecha_b_deferred": true
+  }
+}

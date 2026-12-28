@@ -1,0 +1,128 @@
+{
+  "candidate_accepted": false,
+  "causal_result": {
+    "material_emission_alpha_usable_for_atmosphere_fade": false,
+    "missing_environment_geometry_owner": false,
+    "next_boundary": "normalize atmosphere material alpha to one on PS3 and promote the already-proven pass-color fade without a sentinel",
+    "vertex_pass_color_alpha_path_already_proven": true,
+    "world_geometry_and_depth_preserved": true
+  },
+  "checks": {
+    "claim_boundaries_preserved": true,
+    "effective_atmosphere_alpha_is_zero": true,
+    "exact_executable_and_stage_pinned": true,
+    "frame_complete_and_pinned": true,
+    "no_enable_sentinel_and_candidate_rejected": true,
+    "no_fatal_allocation_or_material_cadence_failure": true,
+    "ordinary_single_player_route_completed": true,
+    "release_candidate_marker_exact": true,
+    "world_geometry_and_depth_preserved": true,
+    "wp1139_control_proves_vertex_alpha_path": true,
+    "zero_seam_is_not_sufficient_for_acceptance": true
+  },
+  "checks_passed": 11,
+  "checks_total": 11,
+  "classification": "the current PS3 atmosphere material emission alpha is effectively zero, so the exact-alpha candidate collapses the sky to fog clear",
+  "completion_claimed": false,
+  "evidence": "reports\\runtime\\wp1140-atmosphere-fade-release-rpcs3-0001",
+  "frame": {
+    "clean_sky_crop": [
+      1000,
+      0,
+      1280,
+      300
+    ],
+    "clean_sky_dominant_fraction": 0.99725,
+    "clean_sky_unique_colors": 2,
+    "height": 720,
+    "seam_absolute_delta": [
+      0,
+      0,
+      0
+    ],
+    "seam_after": [
+      245,
+      235,
+      224
+    ],
+    "seam_before": [
+      245,
+      235,
+      224
+    ],
+    "sha256": "84adeab5bd8d933a8919dd927c98e1a1f7cf3d395d449c91de5ee607ef645828",
+    "vertical_samples_y_0_to_320_step_32": [
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ],
+      [
+        245,
+        235,
+        224
+      ]
+    ],
+    "width": 1280
+  },
+  "geometry_uploads": 211,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "release_behavior_promoted": false,
+  "remaining_gaps": [
+    "release-default atmosphere fade remains open after WP1140 rejection",
+    "visible cloud texture remains effectively invisible",
+    "broad world completeness remains open",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "schema_version": 1,
+  "simulation_fps_average": 40.60334482758622,
+  "work_package": "WP-1140",
+  "world_draws": 469
+}

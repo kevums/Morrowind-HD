@@ -1,0 +1,484 @@
+diff --git a/components/files/memorystream.hpp b/components/files/memorystream.hpp
+index 964e3b6..3d5bcf3 100644
+--- a/components/files/memorystream.hpp
++++ b/components/files/memorystream.hpp
+@@ -36,6 +36,17 @@ namespace Files
+         char* bufferEnd;
+     };
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3LittleEndianMemBuf : MemBuf
++    {
++        using MemBuf::MemBuf;
++
++        bool readLittleEndian16(void* destination, std::size_t count);
++        bool readLittleEndian32(void* destination, std::size_t count);
++        bool readLittleEndian64(void* destination, std::size_t count);
++    };
++#endif
++
+     /// @brief A variant of std::istream that reads from a constant in-memory buffer.
+     struct IMemStream : virtual MemBuf, std::istream
+     {
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+index 3bd4e43..16655c8 100644
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -2,6 +2,9 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/files/hash.hpp>
++#if defined(__PSL1GHT__)
++#include <components/files/memorystream.hpp>
++#endif
+ #include <components/files/utils.hpp>
+ 
+ #include <algorithm>
+@@ -16,6 +19,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <cstring>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -31,6 +35,68 @@
+ #include "property.hpp"
+ #include "texture.hpp"
+ 
++#if defined(__PSL1GHT__)
++namespace Files
++{
++    bool Ps3LittleEndianMemBuf::readLittleEndian16(void* destination, std::size_t count)
++    {
++        constexpr std::size_t elementSize = 2;
++        const std::size_t available = static_cast<std::size_t>(bufferEnd - gptr());
++        if (count > available / elementSize)
++            return false;
++        const auto* source = reinterpret_cast<const unsigned char*>(gptr());
++        auto* output = static_cast<unsigned char*>(destination);
++        for (std::size_t element = 0; element < count; ++element)
++        {
++            std::uint16_t value;
++            std::memcpy(&value, source + element * elementSize, elementSize);
++            value = __builtin_bswap16(value);
++            std::memcpy(output + element * elementSize, &value, elementSize);
++        }
++        setg(bufferStart, gptr() + count * elementSize, bufferEnd);
++        return true;
++    }
++
++    bool Ps3LittleEndianMemBuf::readLittleEndian32(void* destination, std::size_t count)
++    {
++        constexpr std::size_t elementSize = 4;
++        const std::size_t available = static_cast<std::size_t>(bufferEnd - gptr());
++        if (count > available / elementSize)
++            return false;
++        const auto* source = reinterpret_cast<const unsigned char*>(gptr());
++        auto* output = static_cast<unsigned char*>(destination);
++        for (std::size_t element = 0; element < count; ++element)
++        {
++            std::uint32_t value;
++            std::memcpy(&value, source + element * elementSize, elementSize);
++            value = __builtin_bswap32(value);
++            std::memcpy(output + element * elementSize, &value, elementSize);
++        }
++        setg(bufferStart, gptr() + count * elementSize, bufferEnd);
++        return true;
++    }
++
++    bool Ps3LittleEndianMemBuf::readLittleEndian64(void* destination, std::size_t count)
++    {
++        constexpr std::size_t elementSize = 8;
++        const std::size_t available = static_cast<std::size_t>(bufferEnd - gptr());
++        if (count > available / elementSize)
++            return false;
++        const auto* source = reinterpret_cast<const unsigned char*>(gptr());
++        auto* output = static_cast<unsigned char*>(destination);
++        for (std::size_t element = 0; element < count; ++element)
++        {
++            std::uint64_t value;
++            std::memcpy(&value, source + element * elementSize, elementSize);
++            value = __builtin_bswap64(value);
++            std::memcpy(output + element * elementSize, &value, elementSize);
++        }
++        setg(bufferStart, gptr() + count * elementSize, bufferEnd);
++        return true;
++    }
++}
++#endif
++
+ namespace Nif
+ {
+     namespace
+@@ -38,6 +104,20 @@ namespace Nif
+ #if defined(__PSL1GHT__)
+         constexpr std::streamsize sPs3NifPrebufferLimit = 256 * 1024;
+ 
++        class Ps3NifMemoryInputStream final
++            : private std::string
++            , public Files::Ps3LittleEndianMemBuf
++            , public std::istream
++        {
++        public:
++            explicit Ps3NifMemoryInputStream(std::string&& bytes)
++                : std::string(std::move(bytes))
++                , Files::Ps3LittleEndianMemBuf(this->data(), this->size())
++                , std::istream(static_cast<std::streambuf*>(this))
++            {
++            }
++        };
++
+         struct Ps3NifPrebuffer
+         {
+             std::size_t mBytes = 0;
+@@ -61,8 +141,7 @@ namespace Nif
+             Ps3NifPrebuffer result;
+             result.mBytes = static_cast<std::size_t>(bytesLeft);
+             result.mHash = Files::getHashBytes(bytes);
+-            stream = std::make_unique<std::istringstream>(
+-                std::move(bytes), std::ios_base::in | std::ios_base::binary);
++            stream = std::make_unique<Ps3NifMemoryInputStream>(std::move(bytes));
+             return result;
+         }
+ #endif
+@@ -940,10 +1019,13 @@ namespace Nif
+             timing->mTriShapeDataMatchGroupsUs = ps3TriShape.mMatchGroupsUs;
+             timing->mBufferVectorCalls = sPs3NifBufferTiming.mVectorCalls;
+             timing->mBufferReadCalls = sPs3NifBufferTiming.mReadCalls;
++            timing->mBufferFusedCalls = sPs3NifBufferTiming.mFusedCalls;
+             timing->mBufferVectorElements = sPs3NifBufferTiming.mVectorElements;
+             timing->mBufferPrimitiveElements = sPs3NifBufferTiming.mPrimitiveElements;
++            timing->mBufferFusedElements = sPs3NifBufferTiming.mFusedElements;
+             timing->mBufferVectorBytes = sPs3NifBufferTiming.mVectorBytes;
+             timing->mBufferReadBytes = sPs3NifBufferTiming.mReadBytes;
++            timing->mBufferFusedBytes = sPs3NifBufferTiming.mFusedBytes;
+             timing->mBufferResizeUs = sPs3NifBufferTiming.mResizeUs;
+             timing->mBufferStreamUs = sPs3NifBufferTiming.mStreamUs;
+             timing->mBufferEndianUs = sPs3NifBufferTiming.mEndianUs;
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+index 038dad8..cb1cc4e 100644
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -58,10 +58,13 @@ namespace Nif
+         static constexpr std::size_t sBufferTimingTagCount = 5;
+         std::array<std::uint32_t, sBufferTimingTagCount> mBufferVectorCalls{};
+         std::array<std::uint32_t, sBufferTimingTagCount> mBufferReadCalls{};
++        std::array<std::uint32_t, sBufferTimingTagCount> mBufferFusedCalls{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferVectorElements{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferPrimitiveElements{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferFusedElements{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferVectorBytes{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferReadBytes{};
++        std::array<std::uint64_t, sBufferTimingTagCount> mBufferFusedBytes{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferResizeUs{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferStreamUs{};
+         std::array<std::uint64_t, sBufferTimingTagCount> mBufferEndianUs{};
+diff --git a/components/nif/nifstream.cpp b/components/nif/nifstream.cpp
+index 0b32205..2c6acac 100644
+--- a/components/nif/nifstream.cpp
++++ b/components/nif/nifstream.cpp
+@@ -27,12 +27,12 @@ namespace
+     // This one should be used if the type can be read contiguously as an array of a different type
+     // (e.g. osg::VecXf can be read as a float array of X elements)
+     template <class elementType, size_t numElements, class T>
+-    void readAlignedRange(Files::IStreamPtr& stream, T* dest, size_t size)
++    void readAlignedRange(Nif::NIFStream& stream, T* dest, size_t size)
+     {
+         static_assert(std::is_standard_layout_v<T>);
+         static_assert(std::alignment_of_v<T> == std::alignment_of_v<elementType>);
+         static_assert(sizeof(T) == sizeof(elementType) * numElements);
+-        Nif::readDynamicBufferOfType(stream, reinterpret_cast<elementType*>(dest), size * numElements);
++        stream.read(reinterpret_cast<elementType*>(dest), size * numElements);
+     }
+ 
+ }
+@@ -104,25 +104,25 @@ namespace Nif
+     template <>
+     void NIFStream::read<osg::Vec2f>(osg::Vec2f& vec)
+     {
+-        readBufferOfType(mStream, vec._v);
++        read(vec._v, 2);
+     }
+ 
+     template <>
+     void NIFStream::read<osg::Vec3f>(osg::Vec3f& vec)
+     {
+-        readBufferOfType(mStream, vec._v);
++        read(vec._v, 3);
+     }
+ 
+     template <>
+     void NIFStream::read<osg::Vec4f>(osg::Vec4f& vec)
+     {
+-        readBufferOfType(mStream, vec._v);
++        read(vec._v, 4);
+     }
+ 
+     template <>
+     void NIFStream::read<Matrix3>(Matrix3& mat)
+     {
+-        readBufferOfType<9>(mStream, reinterpret_cast<float*>(&mat.mValues));
++        read(reinterpret_cast<float*>(&mat.mValues), 9);
+     }
+ 
+     template <>
+@@ -188,25 +188,25 @@ namespace Nif
+     template <>
+     void NIFStream::read<osg::Vec2f>(osg::Vec2f* dest, size_t size)
+     {
+-        readAlignedRange<float, 2>(mStream, dest, size);
++        readAlignedRange<float, 2>(*this, dest, size);
+     }
+ 
+     template <>
+     void NIFStream::read<osg::Vec3f>(osg::Vec3f* dest, size_t size)
+     {
+-        readAlignedRange<float, 3>(mStream, dest, size);
++        readAlignedRange<float, 3>(*this, dest, size);
+     }
+ 
+     template <>
+     void NIFStream::read<osg::Vec4f>(osg::Vec4f* dest, size_t size)
+     {
+-        readAlignedRange<float, 4>(mStream, dest, size);
++        readAlignedRange<float, 4>(*this, dest, size);
+     }
+ 
+     template <>
+     void NIFStream::read<Matrix3>(Matrix3* dest, size_t size)
+     {
+-        readAlignedRange<float, 9>(mStream, dest, size);
++        readAlignedRange<float, 9>(*this, dest, size);
+     }
+ 
+     template <>
+diff --git a/components/nif/nifstream.hpp b/components/nif/nifstream.hpp
+index 350e6ad..89d0a29 100644
+--- a/components/nif/nifstream.hpp
++++ b/components/nif/nifstream.hpp
+@@ -19,6 +19,9 @@
+ #include <vector>
+ 
+ #include <components/files/istreamptr.hpp>
++#if defined(__PSL1GHT__)
++#include <components/files/memorystream.hpp>
++#endif
+ #include <components/files/utils.hpp>
+ #include <components/misc/endianness.hpp>
+ #include <components/misc/float16.hpp>
+@@ -59,10 +62,13 @@ namespace Nif
+     {
+         std::array<std::uint32_t, sPs3NifBufferTimingTagCount> mVectorCalls{};
+         std::array<std::uint32_t, sPs3NifBufferTimingTagCount> mReadCalls{};
++        std::array<std::uint32_t, sPs3NifBufferTimingTagCount> mFusedCalls{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mVectorElements{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mPrimitiveElements{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mFusedElements{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mVectorBytes{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mReadBytes{};
++        std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mFusedBytes{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mResizeUs{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mStreamUs{};
+         std::array<std::uint64_t, sPs3NifBufferTimingTagCount> mEndianUs{};
+@@ -74,34 +80,64 @@ namespace Nif
+ #endif
+ 
+     template <std::size_t numInstances, typename T>
+-    inline void readBufferOfType(Files::IStreamPtr& pIStream, T* dest)
++    inline void readBufferOfType(
++        Files::IStreamPtr& pIStream, T* dest, std::streambuf* ps3LittleEndianBuffer = nullptr)
+     {
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
+-        pIStream->read((char*)dest, numInstances * sizeof(T));
++#if defined(__PSL1GHT__)
++        bool ps3FusedRead = false;
++        if constexpr (Misc::IS_BIG_ENDIAN && sizeof(T) > 1)
++        {
++            if (ps3LittleEndianBuffer != nullptr)
++            {
++                ps3FusedRead = true;
++                auto* ps3Buffer = static_cast<Files::Ps3LittleEndianMemBuf*>(ps3LittleEndianBuffer);
++                bool ps3ReadSucceeded = false;
++                if constexpr (sizeof(T) == 2)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian16(dest, numInstances);
++                else if constexpr (sizeof(T) == 4)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian32(dest, numInstances);
++                else if constexpr (sizeof(T) == 8)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian64(dest, numInstances);
++                if (!ps3ReadSucceeded)
++                    pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++            }
++        }
++        if (!ps3FusedRead)
++#else
++        static_cast<void>(ps3LittleEndianBuffer);
++#endif
++            pIStream->read((char*)dest, numInstances * sizeof(T));
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
+         if constexpr (Misc::IS_BIG_ENDIAN)
++#if defined(__PSL1GHT__)
++            if (!ps3FusedRead)
++#endif
+             for (std::size_t i = 0; i < numInstances; i++)
+                 Misc::swapEndiannessInplace(dest[i]);
+     }
+ 
+     template <std::size_t numInstances, typename T>
+-    inline void readBufferOfType(Files::IStreamPtr& pIStream, T (&dest)[numInstances])
++    inline void readBufferOfType(Files::IStreamPtr& pIStream, T (&dest)[numInstances],
++        std::streambuf* ps3LittleEndianBuffer = nullptr)
+     {
+-        readBufferOfType<numInstances>(pIStream, static_cast<T*>(dest));
++        readBufferOfType<numInstances>(pIStream, static_cast<T*>(dest), ps3LittleEndianBuffer);
+     }
+ 
+     template <typename T>
+-    inline void readDynamicBufferOfType(Files::IStreamPtr& pIStream, T* dest, std::size_t numInstances)
++    inline void readDynamicBufferOfType(Files::IStreamPtr& pIStream, T* dest, std::size_t numInstances,
++        std::streambuf* ps3LittleEndianBuffer = nullptr)
+     {
+         static_assert(
+             std::is_arithmetic_v<T> || std::is_same_v<T, Misc::float16_t>, "Buffer element type is not arithmetic");
+         static_assert(!std::is_same_v<T, bool>, "Buffer element type is boolean");
+ #if defined(__PSL1GHT__)
+         constexpr bool ps3TrackType = std::is_same_v<T, float> || std::is_same_v<T, unsigned short>;
++        bool ps3FusedRead = false;
+         bool ps3Trace = false;
+         std::chrono::steady_clock::time_point ps3BeforeStream{};
+         if constexpr (ps3TrackType)
+@@ -111,7 +147,29 @@ namespace Nif
+                 ps3BeforeStream = std::chrono::steady_clock::now();
+         }
+ #endif
+-        pIStream->read((char*)dest, numInstances * sizeof(T));
++#if defined(__PSL1GHT__)
++        if constexpr (Misc::IS_BIG_ENDIAN && sizeof(T) > 1)
++        {
++            if (ps3LittleEndianBuffer != nullptr)
++            {
++                ps3FusedRead = true;
++                auto* ps3Buffer = static_cast<Files::Ps3LittleEndianMemBuf*>(ps3LittleEndianBuffer);
++                bool ps3ReadSucceeded = false;
++                if constexpr (sizeof(T) == 2)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian16(dest, numInstances);
++                else if constexpr (sizeof(T) == 4)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian32(dest, numInstances);
++                else if constexpr (sizeof(T) == 8)
++                    ps3ReadSucceeded = ps3Buffer->readLittleEndian64(dest, numInstances);
++                if (!ps3ReadSucceeded)
++                    pIStream->setstate(std::ios::eofbit | std::ios::failbit);
++            }
++        }
++        if (!ps3FusedRead)
++#else
++        static_cast<void>(ps3LittleEndianBuffer);
++#endif
++            pIStream->read((char*)dest, numInstances * sizeof(T));
+         if (pIStream->fail())
+             throw std::runtime_error(std::format("Failed to read typed ({}) dynamic buffer of {} instances: {}",
+                 typeid(T).name(), numInstances, std::generic_category().message(errno)));
+@@ -124,6 +182,9 @@ namespace Nif
+         }
+ #endif
+         if constexpr (Misc::IS_BIG_ENDIAN)
++#if defined(__PSL1GHT__)
++            if (!ps3FusedRead)
++#endif
+             for (std::size_t i = 0; i < numInstances; i++)
+                 Misc::swapEndiannessInplace(dest[i]);
+ #if defined(__PSL1GHT__)
+@@ -136,6 +197,12 @@ namespace Nif
+                 ++sPs3NifBufferTiming.mReadCalls[ps3Index];
+                 sPs3NifBufferTiming.mPrimitiveElements[ps3Index] += numInstances;
+                 sPs3NifBufferTiming.mReadBytes[ps3Index] += numInstances * sizeof(T);
++                if (ps3FusedRead)
++                {
++                    ++sPs3NifBufferTiming.mFusedCalls[ps3Index];
++                    sPs3NifBufferTiming.mFusedElements[ps3Index] += numInstances;
++                    sPs3NifBufferTiming.mFusedBytes[ps3Index] += numInstances * sizeof(T);
++                }
+                 sPs3NifBufferTiming.mStreamUs[ps3Index] += static_cast<std::uint64_t>(
+                     std::chrono::duration_cast<std::chrono::microseconds>(
+                         ps3AfterStream - ps3BeforeStream).count());
+@@ -156,6 +223,9 @@ namespace Nif
+     {
+         const Reader& mReader;
+         Files::IStreamPtr mStream;
++#if defined(__PSL1GHT__)
++        std::streambuf* mPs3LittleEndianBuffer;
++#endif
+         const ToUTF8::StatelessUtf8Encoder* mEncoder;
+         std::string mBuffer;
+         std::size_t mStreamSize;
+@@ -165,6 +235,9 @@ namespace Nif
+             const Reader& reader, Files::IStreamPtr&& stream, const ToUTF8::StatelessUtf8Encoder* encoder)
+             : mReader(reader)
+             , mStream(std::move(stream))
++#if defined(__PSL1GHT__)
++            , mPs3LittleEndianBuffer(dynamic_cast<Files::Ps3LittleEndianMemBuf*>(mStream->rdbuf()))
++#endif
+             , mEncoder(encoder)
+             , mStreamSize(static_cast<std::size_t>(Files::getStreamSizeLeft(*mStream)))
+         {
+@@ -188,21 +261,33 @@ namespace Nif
+         template <class T>
+         void read(T& data)
+         {
+-            readBufferOfType<1>(mStream, &data);
++            readBufferOfType<1>(mStream, &data
++#if defined(__PSL1GHT__)
++                , mPs3LittleEndianBuffer
++#endif
++            );
+         }
+ 
+         /// Read multiple instances of type into an array
+         template <class T, size_t size>
+         void readArray(std::array<T, size>& arr)
+         {
+-            readBufferOfType<size>(mStream, arr.data());
++            readBufferOfType<size>(mStream, arr.data()
++#if defined(__PSL1GHT__)
++                , mPs3LittleEndianBuffer
++#endif
++            );
+         }
+ 
+         /// Read instances of type into a dynamic buffer
+         template <class T>
+         void read(T* dest, size_t size)
+         {
+-            readDynamicBufferOfType<T>(mStream, dest, size);
++            readDynamicBufferOfType<T>(mStream, dest, size
++#if defined(__PSL1GHT__)
++                , mPs3LittleEndianBuffer
++#endif
++            );
+         }
+ 
+         /// Read multiple instances of type into a vector
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+index 4d4dcaf..bbf0e05 100644
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1000,6 +1000,15 @@ namespace Resource
+                         static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferStreamUs[ps3BufferIndex]),
+                         static_cast<unsigned long long>(ps3NifTiming.mReader.mBufferEndianUs[ps3BufferIndex]),
+                         static_cast<unsigned long long>(ps3BufferResidualUs));
++                    std::printf(
++                        "OPENMW_PS3_WP1261_NIF_FUSED_LE_READ schema=1 sample=%u tag=%s "
++                        "calls=%u elements=%llu bytes=%llu\n",
++                        ps3DistantSample, ps3BufferNames[ps3BufferIndex],
++                        ps3NifTiming.mReader.mBufferFusedCalls[ps3BufferIndex],
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mBufferFusedElements[ps3BufferIndex]),
++                        static_cast<unsigned long long>(
++                            ps3NifTiming.mReader.mBufferFusedBytes[ps3BufferIndex]));
+                 }
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs

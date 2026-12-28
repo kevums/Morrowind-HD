@@ -1,0 +1,112 @@
+{
+  "work_package": "WP-1341",
+  "diagnostic_trace_valid": true,
+  "requests": 2,
+  "ended_requests": 2,
+  "record_limit_reached": false,
+  "unique_callers": 2,
+  "allocations": [
+    {
+      "id": 1,
+      "kind": "malloc",
+      "frame": 190,
+      "terrain_frames": 2,
+      "bytes": 5116608,
+      "count": 1,
+      "alignment": 0,
+      "caller": 31917588,
+      "caller_hex": "0x1e70614",
+      "ended": true,
+      "result_hex": "0x48cc3f20",
+      "next_completed_engine_sample_from_tty_order": 3
+    },
+    {
+      "id": 2,
+      "kind": "malloc",
+      "frame": 190,
+      "terrain_frames": 2,
+      "bytes": 5116608,
+      "count": 1,
+      "alignment": 0,
+      "caller": 31917704,
+      "caller_hex": "0x1e70688",
+      "ended": true,
+      "result_hex": "0x0",
+      "next_completed_engine_sample_from_tty_order": 3
+    }
+  ],
+  "resolutions": {
+    "0x1e70614": {
+      "return_address": "0x1e70614",
+      "callsite": "0x1e70610",
+      "addr2line": [
+        "osg::gluScaleImage(osg::PixelStorageModes*, unsigned int, int, int, unsigned int, void const*, int, int, unsigned int, void*)",
+        "??:?"
+      ],
+      "callsite_disassembly": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1341-large-alloc-nativepack-v1/openmw-wp1341-v1-raw.elf:     file format elf64-powerpc\n\n\nDisassembly of section .text:\n\n0000000001e70604 <._ZN3osg13gluScaleImageEPNS_17PixelStorageModesEjiijPKviijPv+0x25c>:\n 1e70604:\tf9 01 01 38 \tstd     r8,312(r1)\n 1e70608:\t7c 63 b9 d2 \tmulld   r3,r3,r23\n 1e7060c:\tf8 e1 01 30 \tstd     r7,304(r1)\n 1e70610:\t4a 1a 00 39 \tbl      10648 <.__wrap_malloc>\n 1e70614:\t60 00 00 00 \tnop\n 1e70618:\t7f 8a ae 76 \tsradi   r10,r28,53"
+    },
+    "0x1e70688": {
+      "return_address": "0x1e70688",
+      "callsite": "0x1e70684",
+      "addr2line": [
+        "osg::gluScaleImage(osg::PixelStorageModes*, unsigned int, int, int, unsigned int, void const*, int, int, unsigned int, void*)",
+        "??:?"
+      ],
+      "callsite_disassembly": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1341-large-alloc-nativepack-v1/openmw-wp1341-v1-raw.elf:     file format elf64-powerpc\n\n\nDisassembly of section .text:\n\n0000000001e70678 <._ZN3osg13gluScaleImageEPNS_17PixelStorageModesEjiijPKviijPv+0x2d0>:\n 1e70678:\tf9 01 01 38 \tstd     r8,312(r1)\n 1e7067c:\t7c 69 b9 d2 \tmulld   r3,r9,r23\n 1e70680:\tf8 e1 01 30 \tstd     r7,304(r1)\n 1e70684:\t4a 19 ff c5 \tbl      10648 <.__wrap_malloc>\n 1e70688:\t60 00 00 00 \tnop\n 1e7068c:\t2c 36 00 00 \tcmpdi   r22,0"
+    }
+  },
+  "following_engine_records": [
+    {
+      "schema": 1,
+      "sample": 3,
+      "frame": 190,
+      "end_frame": 190,
+      "simulation_seconds": 0.2,
+      "monotonic": 1,
+      "caught_exception": 0,
+      "total_us": 184444,
+      "prelude_us": 2,
+      "input_us": 1961,
+      "sound_us": 1126,
+      "lua_sync_us": 6170,
+      "state_us": 15,
+      "scripts_us": 3088,
+      "mechanics_us": 9291,
+      "gameplay_input_us": 8,
+      "physics_us": 51894,
+      "world_us": 2325,
+      "tes3mp_us": 0,
+      "gui_us": 390,
+      "resources_us": 5,
+      "events_us": 105,
+      "update_us": 9177,
+      "tracked_hands_us": 7,
+      "focus_us": 1233,
+      "lua_start_us": 2,
+      "rendering_us": 96033,
+      "lua_finish_us": 1612,
+      "preceding_allocation_ids": [
+        1,
+        2
+      ]
+    }
+  ],
+  "engine_association": "TTY order, not equality of RSX and OSG frame counters",
+  "rpc_memory_or_fatal_lines": [
+    "\u00b7E 0:02:04.090573 {PPU[0x1000000] Thread (main_thread) [liblv2: 0x03446908]} SYS: 'sys_mmapper_allocate_shared_memory' failed with 0x80010004 : CELL_ENOMEM [1]"
+  ],
+  "nested_records_may_describe_one_allocation": true,
+  "request_bytes_are_not_summed": true,
+  "production_baseline": "WP-1339",
+  "hardware_package_promoted": false,
+  "performance_improvement_claimed": false,
+  "checked_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1341-large-alloc-nativepack-v1/candidate-identity.json": "3c9554d5ddb3e9bc286d94189706e8544d34a56432454f424443887995786b93",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1341-large-alloc-rpcs3-0001/wp1310-runner-result.json": "98138004afaf8a3be8a34a5ac5a861f7e4409f8d492f9842c3f29a1b09306e50",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1341-large-alloc-rpcs3-0001/post-run-payload-audit.json": "2dafb0b9242e19bae84b415078464667fb58abd51b60335ca7c9403e3777feea",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1341-large-alloc-nativepack-v1/openmw-wp1341-v1-raw.elf": "97bbcb8f4e63c92491e4c69a127240419f223f9eb348e332dae91f579703bad0",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1341-large-alloc-nativepack-v1/EBOOT.BIN": "e5b67c5bf802ec829613a70c449aca4f62464bd7ccb0e36a0b0fd7b790f854dc",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1341-large-alloc-rpcs3-0001/TTY.log": "cb275cdbb8c5e9ffcbd50b1385af9c405ccc18eee92bde259111d2756fbae753",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1341-large-alloc-rpcs3-0001/RPCS3.log": "fa43d7d0a846534414e7f50a0fd4fcaf2e4257a7ca7b289267b8b68b53c471b1"
+  }
+}

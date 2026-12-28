@@ -1,0 +1,42 @@
+{
+  "work_package": "WP-1315",
+  "purpose": "Select an original game asset for an in-view ordinary-alpha fixture",
+  "archive": "Morrowind.bsa",
+  "archive_entry": "meshes\\n\\ingred_raw_glass_01.nif",
+  "archive_entry_index": 5165,
+  "archive_offset": 127439461,
+  "bytes": 5848,
+  "sha256": "8707c2401259bf45e2971ea369d9ce1a5881025ab9bdf077543ccdb75e9c947b",
+  "existing_cache_matches_archive": true,
+  "nif_version": "4.0.0.2",
+  "esm_records": [
+    {
+      "record_type": "INGR",
+      "id": "ingred_raw_glass_01",
+      "model": "n\\Ingred_Raw_Glass_01.nif",
+      "display_name": "Raw Glass"
+    }
+  ],
+  "alpha_properties": [
+    {
+      "type_string_offset": 477,
+      "name": "",
+      "flags_offset": 508,
+      "flags": 237,
+      "source_factor_code": 6,
+      "destination_factor_code": 7,
+      "alpha_blending": true,
+      "alpha_testing": false,
+      "no_sorter": false,
+      "threshold": 0
+    }
+  ],
+  "inspection_scope": "Locate length-prefixed NiAlphaProperty type strings and read the TES3 property layout from upstream components/nif/base.cpp and property.cpp; this is not a full graph parser or proof of visibility.",
+  "blend_codes_source": "upstream/openmw/components/nif/property.hpp",
+  "expected_gl_factors": [
+    "SRC_ALPHA",
+    "ONE_MINUS_SRC_ALPHA"
+  ],
+  "runtime_required": true,
+  "game_data_extracted_or_modified": false
+}

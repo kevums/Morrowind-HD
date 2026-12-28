@@ -1,0 +1,119 @@
+{
+  "work_package": "WP-1385",
+  "passed": true,
+  "offline_only": true,
+  "original_runtime_result_modified": false,
+  "original_tools_modified": false,
+  "sources_sha256": {
+    "tools/assess_controller_new_game_wp1385.py": "33c88c36632dc11036572733220d9544e9a9326c8c42851c0108ee905a3f19ff",
+    "tools/package_controller_hardware_wp1385.py": "e8cb8fb2372492215c4b9a1344e0c6fcd65797a2bce375d442d5690ded74473b",
+    "tools/audit_controller_hardware_wp1385.py": "528e92893b60efe476a4ee33c93e4899360148671755f2408819c8b54c3531c2"
+  },
+  "outputs_sha256": {
+    "tools/assess_controller_new_game_retry_wp1385.py": "515f58a4c567f72740d43ddb4fc1fe30084b800b3197bd1f51be60820cf55d5f",
+    "tools/package_controller_hardware_retry_wp1385.py": "9c9c865a60a49c9492db6ea1fb339e399acf3b54c62ac8730daf0aec1a67318a",
+    "tools/audit_controller_hardware_retry_wp1385.py": "7dc57d8545d1faed5ab71ecc36da6ecb288846a737e9459f84d8031516450477"
+  },
+  "replacements": [
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "    assert not failures, failures",
+      "new": "    assert failures == ['controller_helper_completed'], failures\n    assert not scoped['passed'] and len(scoped['checks']) == 50",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "bootstrap=0 commands=7 captured=1 finished=1",
+      "new": "bootstrap=0 commands=8 captured=1 finished=1",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "range(1, 8)",
+      "new": "range(1, 9)",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "glob('*.json'))) == 14",
+      "new": "glob('*.json'))) == 16",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "['button']*5 + ['capture','finish']",
+      "new": "['button']*6 + ['capture','finish']",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "commands[:5]",
+      "new": "commands[:6]",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "    assert actions == ['a','a','start','a','a']",
+      "new": "    assert actions == ['a','a','start','a','a','a']\n    assert [c['duration_ms'] for c in commands[:6]] == [500,200,200,250,1200,1200]\n    assert commands[4]['note'] == 'Retry visible name confirmation after shorter press left dialog open'\n    assert commands[5]['note'] == 'Dismiss observed movement tutorial with longer Cross pulse'",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_controller_new_game_wp1385.py",
+      "target": "tools/assess_controller_new_game_retry_wp1385.py",
+      "old": "        generic_session_gate_passed=",
+      "new": "        original_checks_passed=49,helper_completion_rechecked=True,observed_retry_included=True,\n        helper_command_count=8,original_runner_result_preserved=True,\n        review_note='Original helper-count check expected seven commands. One observed name-confirm retry made eight; all receipts and helper completion are verified here.',\n        generic_session_gate_passed=",
+      "count": 1
+    },
+    {
+      "source": "tools/package_controller_hardware_wp1385.py",
+      "target": "tools/package_controller_hardware_retry_wp1385.py",
+      "old": "    assert runtime['passed'] and all(runtime['checks'].values())",
+      "new": "    assert not runtime['passed'] and len(runtime['checks']) == 50\n    assert [k for k,v in runtime['checks'].items() if not v] == ['controller_helper_completed']\n    assert not review['original_runner_passed'] and review['original_checks_passed'] == 49\n    assert review['original_failed_checks'] == ['controller_helper_completed']\n    assert review['helper_completion_rechecked'] and review['observed_retry_included']\n    assert review['helper_command_count'] == 8 and review['original_runner_result_preserved']",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_hardware_wp1385.py",
+      "target": "tools/audit_controller_hardware_retry_wp1385.py",
+      "old": "    assert runtime['passed'] and all(runtime['checks'].values()) and len(runtime['checks']) == 50",
+      "new": "    assert not runtime['passed'] and len(runtime['checks']) == 50\n    assert [k for k,v in runtime['checks'].items() if not v] == ['controller_helper_completed']\n    assert not review['original_runner_passed'] and review['original_checks_passed'] == 49\n    assert review['original_failed_checks'] == ['controller_helper_completed']\n    assert review['helper_completion_rechecked'] and review['observed_retry_included']\n    assert review['helper_command_count'] == 8 and review['original_runner_result_preserved']",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_hardware_wp1385.py",
+      "target": "tools/audit_controller_hardware_retry_wp1385.py",
+      "old": "tools/package_controller_hardware_wp1385.py",
+      "new": "tools/package_controller_hardware_retry_wp1385.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_hardware_wp1385.py",
+      "target": "tools/audit_controller_hardware_retry_wp1385.py",
+      "old": "tools/audit_controller_hardware_wp1385.py",
+      "new": "tools/audit_controller_hardware_retry_wp1385.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_hardware_wp1385.py",
+      "target": "tools/audit_controller_hardware_retry_wp1385.py",
+      "old": "tools/assess_controller_new_game_wp1385.py",
+      "new": "tools/assess_controller_new_game_retry_wp1385.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_hardware_wp1385.py",
+      "target": "tools/audit_controller_hardware_retry_wp1385.py",
+      "old": "emulator_checks_passed=50,",
+      "new": "original_emulator_checks_passed=49,original_emulator_checks_total=50,\n        helper_completion_rechecked_with_observed_retry=True,original_runner_passed=False,",
+      "count": 1
+    }
+  ],
+  "generated_tools_reconstructed": 3,
+  "deriver_sha256": "a09af7c1fad74e45cc4d36bef7f50273593316008ddcad68621f179cf7f33e9e"
+}

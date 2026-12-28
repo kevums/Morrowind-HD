@@ -1,0 +1,191 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -18,6 +18,15 @@ option(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT
+     "Advance target dependency discovery past desktop OpenGL; configure audit only" OFF)
+ set(OPENMW_PS3_OVERLAY_ROOT "" CACHE PATH "OpenMW PS3 integration repository")
+ 
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    # PSL1GHT has no separate libdl; dynamic loader entry points are not part of
++    # the Cell runtime contract. Its GNU linker does support archive rescans.
++    set(CMAKE_DL_LIBS "")
++    set(CMAKE_CXX_LINK_GROUP_USING_RESCAN
++        "LINKER:--start-group" "LINKER:--end-group")
++    set(CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED TRUE)
++endif()
++
+ option(OPENMW_GL4ES_MANUAL_INIT "Manually initialize gl4es. This is more reliable on platforms without a windowing system. Requires gl4es to be configured with -DNOEGL=ON -DNO_LOADER=ON -DNO_INIT_CONSTRUCTOR=ON." OFF)
+ if(OPENMW_GL4ES_MANUAL_INIT)
+     add_compile_definitions(OPENMW_GL4ES_MANUAL_INIT)
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -123,6 +123,18 @@ add_library(openmw-lib STATIC
+     ${OPENMW_SOURCES}
+ )
+ 
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    set(_openmw_ps3_legacy_gl_state_header
++        "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/legacy-gl-state-tokens.hpp")
++    if(NOT EXISTS "${_openmw_ps3_legacy_gl_state_header}")
++        message(FATAL_ERROR
++            "Missing Cell legacy GL state-token metadata header: ${_openmw_ps3_legacy_gl_state_header}")
++    endif()
++    target_compile_options(openmw-lib PRIVATE
++        -mminimal-toc
++        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${_openmw_ps3_legacy_gl_state_header}>")
++endif()
++
+ if (MSVC)
+     # these TUs take a lot of memory for codegen
+     # in CI, they often go over the 8GB memory limit if another cl.exe is running at the same time
+@@ -155,6 +167,22 @@ if(BUILD_OPENMW)
+ 
+     target_link_libraries(openmw openmw-lib)
+ 
++    if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++        target_compile_options(openmw PRIVATE -mminimal-toc)
++        target_include_directories(openmw PRIVATE "${OPENMW_PS3_OVERLAY_ROOT}")
++        if(NOT DEFINED ENV{PS3DEV} OR NOT EXISTS "$ENV{PS3DEV}/ppu/lib")
++            message(FATAL_ERROR "PS3DEV must identify a PSL1GHT SDK with ppu/lib")
++        endif()
++        target_link_directories(openmw PRIVATE "$ENV{PS3DEV}/ppu/lib")
++        target_link_libraries(openmw sysfs)
++        target_sources(openmw PRIVATE
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/NewlibFilesystem.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/LegacyGlRsxBoundary.cpp")
++        message(STATUS
++            "Cell OpenMW game shell wired; WP-470 validation active")
++    endif()
++
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang
+     # NOTE: it's unclear whether the broken behavior is spec-compliant
+     if (CMAKE_CXX_COMPILER_ID STREQUAL Clang)
+@@ -168,6 +195,16 @@ include_directories(
+     ${FFmpeg_INCLUDE_DIRS}
+ )
+ 
++set(OPENMW_FFMPEG_LINK_LIBRARIES ${FFmpeg_LIBRARIES})
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    set(OPENMW_FFMPEG_LINK_LIBRARIES
++        ${FFmpeg_AVFORMAT_LIBRARY}
++        ${FFmpeg_AVCODEC_LIBRARY}
++        ${FFmpeg_SWSCALE_LIBRARY}
++        ${FFmpeg_SWRESAMPLE_LIBRARY}
++        ${FFmpeg_AVUTIL_LIBRARY})
++endif()
++
+ target_link_libraries(openmw-lib
+     # CMake's built-in OSG finder does not use pkgconfig, so we have to
+     # manually ensure the order is correct for inter-library dependencies.
+@@ -182,7 +219,7 @@ target_link_libraries(openmw-lib
+     ${OSG_LIBRARIES}
+     Boost::program_options
+     ${OPENAL_LIBRARY}
+-    ${FFmpeg_LIBRARIES}
++    ${OPENMW_FFMPEG_LINK_LIBRARIES}
+     ${MyGUI_LIBRARIES}
+     SDL2::SDL2
+     ${RecastNavigation_LIBRARIES}
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -13,6 +13,10 @@
+ #include "engine.hpp"
+ #include "options.hpp"
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ #include <boost/program_options/variables_map.hpp>
+ 
+ #if defined(_WIN32)
+@@ -241,7 +245,16 @@ int main(int argc, char** argv)
+ int main(int argc, char** argv)
+ #endif
+ {
+-    return Debug::wrapApplication(&runApplication, argc, argv, "OpenMW");
++#if defined(__PSL1GHT__)
++    if (!OpenMWPS3::GameShell::begin())
++        return 70;
++#endif
++    const int result
++        = Debug::wrapApplication(&runApplication, argc, argv, "OpenMW");
++#if defined(__PSL1GHT__)
++    OpenMWPS3::GameShell::end(result);
++#endif
++    return result;
+ }
+ 
+ // Platform specific for Windows when there is no console built into the executable.
+diff --git a/apps/openmw/mwworld/duration.hpp b/apps/openmw/mwworld/duration.hpp
+--- a/apps/openmw/mwworld/duration.hpp
++++ b/apps/openmw/mwworld/duration.hpp
+@@ -6,7 +6,7 @@
+ 
+ namespace MWWorld
+ {
+-    inline const double maxFloatHour = static_cast<double>(std::nextafter(24.0f, 0.0f));
++    inline const double maxFloatHour = static_cast<double>(std::nextafterf(24.0f, 0.0f));
+ 
+     class Duration
+     {
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -627,6 +627,19 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+ 
+ add_library(components STATIC ${COMPONENT_FILES})
+ 
++set(OPENMW_SQLITE_LINK_LIBRARIES
++    SQLite3::SQLite3
++    ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY})
++set(OPENMW_ICU_LINK_LIBRARIES ${ICU_LIBRARIES})
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    set(OPENMW_SQLITE_LINK_LIBRARIES
++        "$<LINK_GROUP:RESCAN,SQLite3::SQLite3,openmw_ps3_sqlite_vfs>")
++    set(OPENMW_ICU_LINK_LIBRARIES
++        ICU::i18n
++        ICU::uc
++        ICU::data)
++endif()
++
+ if (ANDROID)
+     set_property(TARGET components PROPERTY POSITION_INDEPENDENT_CODE ON)
+ endif()
+@@ -667,10 +680,9 @@ target_link_libraries(components
+     RecastNavigation::Recast
+ 
+     Base64
+-    SQLite3::SQLite3
+-    ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY}
++    ${OPENMW_SQLITE_LINK_LIBRARIES}
+     smhasher
+-    ${ICU_LIBRARIES}
++    ${OPENMW_ICU_LINK_LIBRARIES}
+     ZLIB::ZLIB
+     )
+ 
+@@ -684,6 +696,7 @@ target_link_libraries(components ${BULLET_LIBRARIES})
+ target_link_libraries(components ${OPENMW_PS3_ENGINE_RUNTIME_LIBRARIES})
+ 
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    target_compile_options(components PRIVATE -mminimal-toc)
+     target_sources(components PRIVATE
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgMyGuiBridge.cpp"
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/osg/OsgResourceLowering.cpp")
+diff --git a/components/sdlutil/sdlcursormanager.cpp b/components/sdlutil/sdlcursormanager.cpp
+--- a/components/sdlutil/sdlcursormanager.cpp
++++ b/components/sdlutil/sdlcursormanager.cpp
+@@ -18,7 +18,8 @@
+ 
+ #include "imagetosurface.hpp"
+ 
+-#if defined(OSG_LIBRARY_STATIC) && (!defined(ANDROID) || OSG_VERSION_GREATER_THAN(3, 6, 5))
++#if defined(OSG_LIBRARY_STATIC) && !defined(__PSL1GHT__) \
++    && (!defined(ANDROID) || OSG_VERSION_GREATER_THAN(3, 6, 5))
+ // Sets the default windowing system interface according to the OS.
+ // Necessary for OpenSceneGraph to do some things, like decompression.
+ USE_GRAPHICSWINDOW()

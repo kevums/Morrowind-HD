@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-984",
+  "date": "2026-08-25",
+  "title": "Prove the native ordinary WorldLit matrix convention",
+  "status": "accepted_rpcs3_native_raster_convention_proved_simple_matrix_mismatch_rejected_rendering_still_malformed",
+  "source_checkpoint": "a5ce635+WP984",
+  "accepted_evidence": "reports/runtime/wp984-matrix-convention-anchor-rpcs3-0001",
+  "decision": "docs/adr/0163-prove-native-worldlit-matrix-convention.md",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4), followed by the retained two-cycle A_TogglePOV diagnostic route",
+    "sentinel": "wp984-matrix-convention-anchor.enabled",
+    "release_default": false,
+    "source_draw_submitted_first": true,
+    "diagnostic_submission": "one known triangle after each qualifying normal perspective WorldLit source draw",
+    "source_geometry_suppressed": false,
+    "hardware_target": false
+  },
+  "static_convention_chain": {
+    "osg_vector_convention": "row vector v * modelView * projection",
+    "bridge": "copyMatrix transposes each OSG matrix into the finite Cg column-vector ABI",
+    "backend": "modelViewProjection = projection * modelView",
+    "shader": "clipPosition = mul(modelViewProjection, position)",
+    "upload": "rsxSetVertexProgramParameter receives four raw float4 rows without another matrix transpose",
+    "psl1ght_primary_source": "/home/kevums/.cache/openmw-ps3/PSL1GHT-e965e3d8/ppu/librsx/commands_impl.h",
+    "psl1ght_sample_cross_check": "/home/kevums/.cache/openmw-ps3/PSL1GHT-e965e3d8/samples/graphics/rsxtest",
+    "static_chain_consistent": true,
+    "static_chain_alone_treated_as_runtime_proof": false
+  },
+  "anchor": {
+    "vertex_program": "world_lit",
+    "fragment_program": "diagnostic_constant_magenta",
+    "vertices": [[-0.25, -0.22, 0.0, 1.0], [0.25, -0.22, 0.0, 1.0], [0.0, 0.28, 0.0, 1.0]],
+    "depth_test": false,
+    "depth_write": false,
+    "cull": "none",
+    "candidate_regions": {
+      "projection_times_model_view": "upper_center",
+      "model_view_times_projection": "lower_left",
+      "transpose_projection_times_model_view": "lower_right",
+      "transpose_model_view_times_projection": "upper_right"
+    },
+    "candidates_non_overlapping": true
+  },
+  "native_package": {
+    "path": "artifacts/diagnostics/wp984-matrix-convention-anchor-nativepack-v1",
+    "eboot_bytes": 18697680,
+    "eboot_sha256": "bfcc2bf010a7c2cacd30551452dd3a0c740435053e3a7b2caf3078351eb6d5a9",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "dd8cfa07d66c5712c105178fbcca0c2efb60c34f949915aa424ef20f185f54d3",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16]
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp984-owned-goty-matrix-convention-anchor-rpcs3-v1",
+    "stage_files": 382,
+    "payload_manifest_sha256": "9e9ab7873d08f13f47b562c6855e6fc13f196571552895c08e699a8d8b3ed5bc",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp984-matrix-convention-anchor-rpcs3-0001",
+    "decoder": "Recompiler (LLVM)",
+    "elapsed_seconds": 390.653,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "post_transition_frame_draws": 98,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "cpu_native_mvp_bit_identical": true,
+    "mvp_constant_index": 0,
+    "mvp_constant_type": 11,
+    "mvp_constant_count": 4,
+    "program_constant_start": 0,
+    "matrix_product_max_abs_error": 4.4749200345250983e-08,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "831592a6e978a0320e07f9b1203570c3d3d4be8b14435516fe457fe908199aab",
+      "exact_magenta_pixels": 12945,
+      "magenta_bbox": {"min_x": 422, "max_x": 727, "min_y": 174, "max_y": 284},
+      "projection_times_model_view_coverage": 1.0,
+      "all_three_alternative_coverages": 0.0,
+      "visual_inspection": "The upper-center anchor is exact. The source exterior still shows recognizable but detached/stretched shipwreck and rock geometry over a largely black lower terrain region."
+    },
+    "formal_verification": "reports/runtime/wp984-matrix-convention-anchor-rpcs3-0001/verification.json",
+    "formal_verifier_passed": true,
+    "physical_ps3_evidence": false
+  },
+  "finding": {
+    "native_raster_convention": "projection_times_model_view",
+    "osg_to_cg_transpose_correct": true,
+    "backend_multiplication_order_correct": true,
+    "raw_vertex_constant_row_upload_correct": true,
+    "simple_row_column_major_cause_rejected": true,
+    "simple_matrix_multiplication_order_cause_rejected": true,
+    "source_exterior_rendering_correct": false,
+    "malformed_exterior_repaired": false,
+    "production_matrix_change_adopted": false
+  },
+  "validation": {
+    "formal_verifier": "tools/verify_owned_goty_matrix_convention_anchor_rpcs3_wp984.py",
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_content_python_tests": "360/360 passed",
+    "wp984_contract_tests": "9/9 passed",
+    "python_compile": "passed",
+    "powershell_parse": "passed",
+    "git_diff_check": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_rsx_runtime_rebuilt": true,
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-985",
+    "objective": "Map surviving malformed source geometry to native raster pixels without changing production matrices.",
+    "first_gate": "On the same owner-only route, retain each ordinary draw, use the production WorldLit position path to produce a release-disabled per-identity contribution atlas, and compare stable native pixel bounds with CPU-predicted clip/screen bounds. Identify the rock, black-region, and detached-wood contributors before another suppression or repair A/B.",
+    "behavior_change": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp984_hardware_package_created": false,
+    "wp984_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

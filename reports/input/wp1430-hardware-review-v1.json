@@ -1,0 +1,169 @@
+{
+  "work_package": "WP-1430",
+  "baseline": "WP1429 v2.60",
+  "user_acceptance": "New Game works on physical PS3; scenery missing after tutorial exit",
+  "checks": {
+    "new_game_started": true,
+    "ship_loaded": true,
+    "office_loaded_twice": true,
+    "three_exterior_grids": true,
+    "chargen_completed": true,
+    "save_write_completed": true,
+    "normal_engine_quit": true,
+    "no_residency_telemetry": true,
+    "no_suspension_telemetry": true
+  },
+  "cell_load_events": [
+    {
+      "line": 134,
+      "text": "[22:38:02.739 I] Loading cell Imperial Prison Ship"
+    },
+    {
+      "line": 153,
+      "text": "[22:40:33.767 I] Loading cell Seyda Neen (-2, -9)"
+    },
+    {
+      "line": 154,
+      "text": "[22:40:35.434 I] Loading cell Bitter Coast Region (-2, -8)"
+    },
+    {
+      "line": 155,
+      "text": "[22:40:35.481 I] Loading cell Bitter Coast Region (-1, -9)"
+    },
+    {
+      "line": 156,
+      "text": "[22:40:35.556 I] Loading cell Bitter Coast Region (-3, -9)"
+    },
+    {
+      "line": 157,
+      "text": "[22:40:35.632 I] Loading cell Seyda Neen (-2, -10)"
+    },
+    {
+      "line": 159,
+      "text": "[22:40:35.658 I] Loading cell Ascadian Isles Region (-1, -8)"
+    },
+    {
+      "line": 160,
+      "text": "[22:40:35.718 I] Loading cell Bitter Coast Region (-3, -8)"
+    },
+    {
+      "line": 161,
+      "text": "[22:40:35.754 I] Loading cell Bitter Coast Region (-1, -10)"
+    },
+    {
+      "line": 162,
+      "text": "[22:40:35.773 I] Loading cell Bitter Coast Region (-3, -10)"
+    },
+    {
+      "line": 235,
+      "text": "[22:43:10.886 I] Loading cell Seyda Neen, Census and Excise Office"
+    },
+    {
+      "line": 275,
+      "text": "[22:44:22.480 I] Loading cell Seyda Neen (-2, -9)"
+    },
+    {
+      "line": 276,
+      "text": "[22:44:23.840 I] Loading cell Bitter Coast Region (-2, -8)"
+    },
+    {
+      "line": 277,
+      "text": "[22:44:23.909 I] Loading cell Bitter Coast Region (-1, -9)"
+    },
+    {
+      "line": 278,
+      "text": "[22:44:23.963 I] Loading cell Bitter Coast Region (-3, -9)"
+    },
+    {
+      "line": 279,
+      "text": "[22:44:23.992 I] Loading cell Seyda Neen (-2, -10)"
+    },
+    {
+      "line": 280,
+      "text": "[22:44:24.016 I] Loading cell Ascadian Isles Region (-1, -8)"
+    },
+    {
+      "line": 281,
+      "text": "[22:44:24.080 I] Loading cell Bitter Coast Region (-3, -8)"
+    },
+    {
+      "line": 282,
+      "text": "[22:44:24.110 I] Loading cell Bitter Coast Region (-1, -10)"
+    },
+    {
+      "line": 283,
+      "text": "[22:44:24.129 I] Loading cell Bitter Coast Region (-3, -10)"
+    },
+    {
+      "line": 307,
+      "text": "[22:44:39.310 I] Loading cell Seyda Neen, Census and Excise Office"
+    },
+    {
+      "line": 332,
+      "text": "[22:45:35.318 I] Loading cell Seyda Neen (-2, -9)"
+    },
+    {
+      "line": 333,
+      "text": "[22:45:36.583 I] Loading cell Bitter Coast Region (-2, -8)"
+    },
+    {
+      "line": 334,
+      "text": "[22:45:36.634 I] Loading cell Bitter Coast Region (-1, -9)"
+    },
+    {
+      "line": 335,
+      "text": "[22:45:36.689 I] Loading cell Bitter Coast Region (-3, -9)"
+    },
+    {
+      "line": 336,
+      "text": "[22:45:36.718 I] Loading cell Seyda Neen (-2, -10)"
+    },
+    {
+      "line": 337,
+      "text": "[22:45:36.743 I] Loading cell Ascadian Isles Region (-1, -8)"
+    },
+    {
+      "line": 338,
+      "text": "[22:45:36.783 I] Loading cell Bitter Coast Region (-3, -8)"
+    },
+    {
+      "line": 339,
+      "text": "[22:45:36.813 I] Loading cell Bitter Coast Region (-1, -10)"
+    },
+    {
+      "line": 340,
+      "text": "[22:45:36.833 I] Loading cell Bitter Coast Region (-3, -10)"
+    }
+  ],
+  "initial_cell_trace_records": 1575,
+  "initial_cell_trace_exterior_coverage": false,
+  "native_readback_visual": "Jiub and ship interior; not the failed exterior",
+  "initial_cell_end_kernel_free": 23044096,
+  "exterior_kernel_free": null,
+  "exterior_malloc_free": null,
+  "exterior_residents": null,
+  "exterior_suspension_state": null,
+  "missing_scenery_root_cause_established": false,
+  "hardware_fps_measured": false,
+  "input_binding_shutdown_error": "Cannot rename input_v3.xml.new over input_v3.xml; separate from scenery issue",
+  "priority": [
+    "reliable nearby exterior scenery",
+    "framerate and texture pop-in",
+    "stereo"
+  ],
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp795_native_world_present_trace.txt": "9663357f061bd2661a6cec5594e23aadf2b614c7ad767eae9a6db0dbc746b79e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp800_native_world_draw.txt": "de439fce275dd164689f1621cc3a471e581ed8912554f02cdcdc6b63891e5164",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp800_native_world_frame.ppm": "5da4aadf756874bf8435561963d3fda0c323cf0f87ea1a0769f8897efe97c7f8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1429_combined_load.txt": "be8f5adb54a8a46c53cefdf9a3e7e880b2de0ef44458e7209e40e8c25854d0fb",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp800_native_world_readback.txt": "84b8ab5209bcee24b7489539f33869f215bb09145372ec8dc65a75f6aa1a890a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp1429_installed_runtime_root.txt": "81a4e6438bbeb87a6178a1896739ef701a8ef22c1ae270c9ab5f19eb93208fb2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw-wp1159.log": "a35532d041bd0a273b6c28e7b68f661ed7150b5a17718cd201564c37009b5b47",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1402_cell_load_trace.txt": "5e20cef440e39869f530b9d7bb7a31466a0586ee9043849dcba5d39ef01bc60f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1412_startup_scripts.txt": "f865d26853c5ae06aa98d687c4f12a0c955352e5dd124654384871e12d85870f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1375_new_game_trace.txt": "8fa3ad4389c7a08676b8f685e15b54558198275a9ad242b27919058d95aaa788",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1413_reference_cache.txt": "ee14a3eae37cc27b61581dd564d13695ff211f09216d798bce9bf7c298e21892",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_w1429_bullet_sweep.txt": "2d2de4ddedfd2c458913baedc9a9aa561c4852ca8df7f643afc421b4df4446f8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\hardware\\wp1430-exterior-missing-20260926\\openmw_ps3_wp790_native_world_active.txt": "af5853b7ca5f69500325fd56461dd8e4f1447a5d8b233c9cccd86ba3a9ba9728"
+  }
+}

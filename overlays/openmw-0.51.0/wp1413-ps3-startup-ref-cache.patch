@@ -1,0 +1,90 @@
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -1,3 +1,12 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/StartupReferenceCache.hpp>
++#define PS3_REF_CACHE_BEGIN { OpenMWPS3::World::StartupReferenceCache::Scope ps3RefCache(OpenMWPS3::World::startupReferenceCache());
++#define PS3_REF_CACHE_END }
++#else
++#define PS3_REF_CACHE_BEGIN
++#define PS3_REF_CACHE_END
++#endif
++
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
+ #endif
+@@ -472,12 +481,14 @@
+         else
+         {
+             OPENMW_PS3_NEW_GAME_STAGE("startup_scripts_begin");
++            PS3_REF_CACHE_BEGIN
+             PS3_STARTUP_BEGIN
+             for (int i = 0; i < 5; ++i)
+                 PS3_STARTUP_PASS_BEGIN(i)
+                 MWBase::Environment::get().getScriptManager()->getGlobalScripts().run();
+                 PS3_STARTUP_PASS_END
+             PS3_STARTUP_END
++            PS3_REF_CACHE_END
+             OPENMW_PS3_NEW_GAME_STAGE("startup_scripts_end");
+             if (!getPlayerPtr().isInCell())
+             {
+--- a/apps/openmw/mwworld/worldmodel.cpp
++++ b/apps/openmw/mwworld/worldmodel.cpp
+@@ -9,6 +9,7 @@
+ #include <cstdint>
+ #include <cstdio>
+ #include <ppu-lv2.h>
++#include <platform/ps3/world/StartupReferenceCache.hpp>
+ #endif
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -96,6 +97,13 @@
+         bool containsRefIdWithoutCaching(
+             const ESM::Cell& cell, ESM::ReadersCache& readers, const ESM::RefId& id)
+         {
++            const auto* stringId = id.getIf<ESM::StringRefId>();
++            OpenMWPS3::World::StartupReferenceCache::Probe filter(
++                OpenMWPS3::World::startupReferenceCache(), &cell, cell.mContextList.data(),
++                cell.mContextList.size(), stringId ? std::string_view(stringId->getValue()) : std::string_view(),
++                stringId != nullptr);
++            if (!filter.definitelyAbsent())
++            {
+             for (std::size_t context = 0; context < cell.mContextList.size(); ++context)
+             {
+                 try
+@@ -121,9 +129,13 @@
+                 }
+                 catch (const std::exception& e)
+                 {
++                    filter.failed();
+                     Log(Debug::Error) << "An error occurred probing references for cell " << cell.getDescription()
+                                       << ": " << e.what();
+                 }
++            }
++
++            filter.complete();
+             }
+ 
+             for (const auto& [ref, deleted] : cell.mLeasedRefs)
+--- a/components/esm3/loadcell.cpp
++++ b/components/esm3/loadcell.cpp
+@@ -1,3 +1,10 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/world/StartupReferenceCache.hpp>
++#define PS3_REF_NAME(view) OpenMWPS3::World::startupReferenceCache().observe(view)
++#else
++#define PS3_REF_NAME(view) view
++#endif
++
+ #include "loadcell.hpp"
+ 
+ #include <limits>
+@@ -341,7 +348,7 @@
+ 
+         refNum = esm.getFormId();
+         if (esm.isNextSub("NAME"))
+-            matches = id == esm.getHStringView();
++            matches = id == PS3_REF_NAME(esm.getHStringView());
+         skipLoadCellRefData(esm, deleted);
+         adjustRefNum(refNum, esm);
+ 

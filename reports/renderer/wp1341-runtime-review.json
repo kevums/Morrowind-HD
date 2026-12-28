@@ -1,0 +1,86 @@
+{
+  "work_package": "WP-1341",
+  "diagnostic_question_answered": true,
+  "production_candidate_accepted": false,
+  "rejection_reason": "One CELL_ENOMEM; diagnostic-only executable is not promoted",
+  "elapsed_seconds": 337.65,
+  "allocator_caller_confirmed": "osg::gluScaleImage(PixelStorageModes*, ...)",
+  "calls_observed": 2,
+  "request_bytes_each": 5116608,
+  "second_result_null": true,
+  "trace_limit_reached": false,
+  "kernel_region_request_bytes": 5111808,
+  "global_map_from_staged_save": {
+    "bounds_minx_maxx_miny_maxy": [
+      -18,
+      23,
+      -19,
+      27
+    ],
+    "width": 756,
+    "height": 846,
+    "bit_depth": 8,
+    "png_color_type": 6,
+    "rgba_bytes": 2558304,
+    "glu_ushort_buffer_bytes": 5116608
+  },
+  "higher_level_global_map_call_confirmed": false,
+  "next_investigation": "Confirm image-copy dimensions, type, offsets and caller; test a bounded direct row copy where semantics match",
+  "renderer_checks": {
+    "expected_executable": true,
+    "closed_and_restored": true,
+    "staged_payloads_unchanged": true,
+    "no_fatal_or_enomem": false,
+    "sixteen_primary_samples": true,
+    "same_camera_and_fog": true,
+    "nearby_terrain_water_sky": true,
+    "no_lowering_skips": true,
+    "opaque_snapshot_route_observed": true,
+    "extraction_did_not_abort": true,
+    "later_capture_joins": true
+  },
+  "nonempty_hand_rows": 32,
+  "images": [
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-1.png",
+      "viewed": true,
+      "actors_visible": 1,
+      "buildings_ground_hud_visible": true,
+      "hand_and_dagger_visible": false
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-2.png",
+      "viewed": true,
+      "actors_visible": 1,
+      "buildings_ground_hud_visible": true,
+      "hand_and_dagger_visible": true
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-3.png",
+      "viewed": true,
+      "actors_visible": 1,
+      "buildings_ground_hud_visible": true,
+      "hand_and_dagger_visible": true
+    }
+  ],
+  "production_baseline": "WP1339",
+  "no_production_source_changes": true,
+  "hardware_package": "WP1312 v2.37",
+  "hardware_package_promoted": false,
+  "physical_ps3_evidence": false,
+  "full_nearby_parity_proven": false,
+  "performance_improvement_claimed": false,
+  "shared_lease_released": true,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1341-large-alloc-caller-resolution.json": "132f1333fb45d54cd1addf8a82a371ba158b00d3ffb66ccffb9e1d653156ce5a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1341-large-alloc-routing.json": "20220d01ef64f343a33bdd017613d11a81f0238723ab59f5e5a3b941ef97d10a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1341-large-alloc-rpcs3-0001\\wp1310-runner-result.json": "98138004afaf8a3be8a34a5ac5a861f7e4409f8d492f9842c3f29a1b09306e50",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1341-large-alloc-rpcs3-0001\\post-run-payload-audit.json": "2dafb0b9242e19bae84b415078464667fb58abd51b60335ca7c9403e3777feea",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1341-large-alloc-rpcs3-0001\\TTY.log": "cb275cdbb8c5e9ffcbd50b1385af9c405ccc18eee92bde259111d2756fbae753",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1341-large-alloc-rpcs3-0001\\RPCS3.log": "fa43d7d0a846534414e7f50a0fd4fcaf2e4257a7ca7b289267b8b68b53c471b1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-rpcs3-v1\\stage\\USRDIR\\userdata\\openmw\\saves\\player\\Autosave.omwsave": "07c8dd42e2d728a291f64bb39e1dcbd0e08f607b64c4056d86c68d6236f00974",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-1.png": "9928719400d9ba33849a18b838f3ef9bd5d1b98f028655894569997c458d4b95",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-2.png": "6ef88dd202804da75ac0f62788884d95c96090357b32aca064825c1b4202ff5f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1341-large-alloc-review-v1\\later-3.png": "ac74410f0f6c74ff9271e6ef88b223916ffb462247de9fe12884f33b2934926e"
+  }
+}

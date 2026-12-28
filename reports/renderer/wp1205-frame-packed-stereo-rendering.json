@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1205-FRAME-PACKED-STEREO-RENDERING",
+  "status": "rpcs3_two_eye_rendering_passed_physical_frame_packed_pending",
+  "focus": "render_independent_world_images_for_both_frame_packed_eyes",
+  "root_cause": {
+    "symptom": "right eye retained clear color while right-eye UI rendered",
+    "cause": "native UI program bind left cached world program state valid before the next eye traversal",
+    "fix": "invalidate cached world vertex fragment and constant state whenever native UI programs bind"
+  },
+  "stereo_route": {
+    "eye_uniform": "openmwPs3StereoEye",
+    "right_eye_viewport_translation": true,
+    "eye_offset_per_camera": "0.5 * configured_interocular_distance",
+    "depth_step": 10,
+    "depth_scale": 1.0,
+    "fixed_ui_routed_to_both_eyes": true,
+    "head_tracking": false
+  },
+  "frame_packed_request": {
+    "display_profile": 2,
+    "surface": [1280, 1470],
+    "eye_surface": [1280, 720],
+    "left_eye_y": 0,
+    "blanking": {"y": 720, "height": 30},
+    "right_eye_y": 750,
+    "target_stereo_pairs_per_second": 30,
+    "safe_unavailable_fallback": "1280x720_mono"
+  },
+  "rpcs3_two_eye_proof": {
+    "presentation": "1920x1080_side_by_side_diagnostic",
+    "evidence": "reports/runtime/wp1205-1080p-sbs-stereo-rpcs3-0013",
+    "frame_sha256": "65ad80af932ad2a87069a9bbba2b42387f2ed698986416bb1ce8bf4f2b081f45",
+    "surface": [1920, 1080],
+    "eye_surface": [960, 1080],
+    "left_world_draws": 6,
+    "right_world_draws": 6,
+    "left_ui_draws": 2765,
+    "right_ui_draws": 2765,
+    "left_unique_colors": 2414,
+    "right_unique_colors": 849,
+    "left_dominant_fraction": 0.0248485725308642,
+    "right_dominant_fraction": 0.02404224537037037,
+    "eye_difference_fraction": 0.9597945601851852,
+    "image_gate_passed": true,
+    "paged_instances": 108,
+    "minimum_available_bytes": 19243008,
+    "water_uv_drift_observed": true,
+    "distant_terrain_enabled": true,
+    "ps3_controller_ui_observed": true,
+    "fatal_lines": 0,
+    "passed": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1205-1080p-sbs-stereo-nativepack-v14/openmw-wp1205-v14-raw.elf",
+    "raw_elf_sha256": "96050fcd67ae7158e201f559597cccb0eae5dcaa79ff3913d12e16f5eecb6a33",
+    "opd_size_hex": "280ab8",
+    "eboot": "artifacts/diagnostics/wp1205-1080p-sbs-stereo-nativepack-v14/EBOOT.BIN",
+    "eboot_sha256": "ac246c5097d421e805a42799a4be2e6fd07df96539b43f129a2fb586bf72d8b7",
+    "eboot_bytes": 18511968,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1205-v2.18-frame-packed-stereo-rendering-save-safe/openmw-ps3-wp1205-v2.18-frame-packed-stereo-rendering-save-safe-update.gnpdrm.pkg",
+    "sha256": "c544cb00ee9590886dddc46c67c45629fd5b7d74bc9a8054a6d3ea9846decb18",
+    "bytes": 26503152,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.18",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_acceptance": {
+    "status": "pending",
+    "requires_3d_capable_hdmi_display": true,
+    "expected_supported_result": "display switches to 720p frame-packed 3D and both eyes show independently offset world geometry",
+    "expected_unsupported_result": "OpenMW remains bootable in ordinary 1280x720 mono",
+    "evidence_requested": [
+      "whether the TV reports a 720p frame-packed 3D mode",
+      "whether both eyes show the world with comfortable depth",
+      "whether the HUD and menus fuse and remain readable",
+      "whether land water and distant objects remain present"
+    ]
+  }
+}

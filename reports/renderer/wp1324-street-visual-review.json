@@ -1,0 +1,66 @@
+{
+  "work_package": "WP-1324",
+  "assessment": "reports\\renderer\\wp1324-later-scene-assessment.json",
+  "assessment_sha256": "e377a1a3c2cf6a652e091252c709b04bd927c79f98f6195f7662e0e0e9ef1038",
+  "images": [
+    {
+      "ordinal": 0,
+      "frame": 191,
+      "path": "artifacts\\diagnostics\\wp1324-street-capture-0.png",
+      "sha256": "32f6fd269e2474c83639564da018556a98f84d88423a57179b2d675e1041b0c3",
+      "viewed": true,
+      "right_facade_visible": false,
+      "chimney_smoke_visible": false
+    },
+    {
+      "ordinal": 1,
+      "frame": 231,
+      "path": "artifacts\\diagnostics\\wp1324-street-capture-1.png",
+      "sha256": "3c9827b64f5baccb5667f15ec58ecd8f231cebbd3020cb41d7ac3ab9cef54cc4",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    },
+    {
+      "ordinal": 2,
+      "frame": 295,
+      "path": "artifacts\\diagnostics\\wp1324-street-capture-2.png",
+      "sha256": "e0f4f3c3954e1b1293e1aedde7d1cde08f61b3cb8eda1429b978e2be5722984b",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    },
+    {
+      "ordinal": 3,
+      "frame": 391,
+      "path": "artifacts\\diagnostics\\wp1324-street-capture-3.png",
+      "sha256": "b3678300d7abb322b39b2919b4bb6dbd92ec7cd6ac6414ffa657b8b18c3158de",
+      "viewed": true,
+      "right_facade_visible": true,
+      "chimney_smoke_visible": true
+    }
+  ],
+  "observed_early_isolated_door_is_surrounded_by_building_in_all_three_later_images": true,
+  "left_facade_terrain_actors_sky_and_hud_present": true,
+  "chimney_smoke_visible_in_all_three_later_images": true,
+  "independent_flame_appearance_proven": false,
+  "untextured_shape_separately_identified_in_image": false,
+  "all_nearby_buildings_verified": false,
+  "loading_complete_proven": false,
+  "settled_visibility_proven": false,
+  "preceding_and_following_residency_counts": [
+    88,
+    88,
+    88
+  ],
+  "residency_records_are_tty_neighbors_not_frame_identified": true,
+  "first_to_second_capture_updates": 32,
+  "second_to_third_capture_updates": 48,
+  "all_those_80_updates_memory_blocked_with_no_activations_or_retirements": true,
+  "first_two_later_native_draws": 139,
+  "third_later_native_draws": 166,
+  "changed_draw_count_is_not_new_residency_proof": true,
+  "description": "The visible right-hand facade and chimney smoke are present after the early image. Actor positions change. These samples precede the later retirement and final 109-resident state; they do not show complete loading or establish FPS.",
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

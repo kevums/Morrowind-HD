@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-300",
+  "status": "software_contract_complete_native_device_adapter_pending",
+  "profiles": {
+    "dualshock3": {
+      "priority": 1,
+      "required_devices": ["DualShock3"],
+      "tracked_hands": 0,
+      "locomotion": "sticks",
+      "fixed_ui_panes": true,
+      "head_tracking": false
+    },
+    "move_navigation": {
+      "priority": 2,
+      "required_devices": ["PlayStationMove", "NavigationController", "PlayStationEye"],
+      "tracked_hands": 1,
+      "tracked_hand_selectable": true,
+      "locomotion": "navigation_analog_nub",
+      "fixed_ui_panes": true,
+      "head_tracking": false
+    },
+    "dual_move": {
+      "priority": 3,
+      "required_devices": ["PlayStationMove", "PlayStationMove", "PlayStationEye"],
+      "tracked_hands": 2,
+      "locomotion": "continuous_arcdash_only",
+      "conventional_locomotion_bindings_rejected": true,
+      "instant_teleport": false,
+      "teleport_blackout": false,
+      "fixed_ui_panes": true,
+      "head_tracking": false
+    }
+  },
+  "interfaces": {
+    "gameplay_intent": [
+      "locomotion_axes", "look_delta", "activate", "attack_start",
+      "attack_release", "block", "jump", "crouch", "menu",
+      "ArcDash_aim", "ArcDash_commit"
+    ],
+    "hand_pose": [
+      "position_metres", "orientation", "linear_velocity",
+      "angular_velocity", "confidence", "tracking_status",
+      "sample_timestamp", "buttons"
+    ],
+    "tracking_status": [
+      "unavailable", "inertial_only", "optical_predicted",
+      "optical_tracked", "lost"
+    ]
+  },
+  "bindings": {
+    "data_driven": true,
+    "remappable": true,
+    "profile_locked_after_start": true,
+    "silent_profile_fallback": false,
+    "look_modes": ["clutch", "snap", "smooth"]
+  },
+  "tracking_degradation": {
+    "gesture_confidence_default": 0.7,
+    "low_confidence_gesture_attacks_suppressed": true,
+    "button_attack_fallback_retained": true
+  },
+  "navigation_transport": {
+    "preferred": "pad_API_Sony_VID_0x054c_PID_0x042f",
+    "fallback": "GEM_external_port_accessory",
+    "gameplay_transport_independent": true,
+    "basis": "pinned_PSL1GHT_io_pad_header_and_PS_Move_API_device_identity"
+  },
+  "record_replay": {
+    "magic": "OMI3",
+    "schema": 1,
+    "header_bytes": 16,
+    "frame_bytes": 200,
+    "maximum_frames": 36000,
+    "wire_endian": "little",
+    "raw_struct_serialization": false,
+    "monotonic_timestamps": true,
+    "semantic_validation_on_decode": true,
+    "deterministic_replay_tested": true
+  },
+  "verification": {
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "new_input_tests": "2/2",
+    "ps3_gcc": "13.2.0",
+    "ps3_warnings_as_errors": true,
+    "ps3_compile_and_link": true,
+    "ps3_probe_bytes": 1653779
+  },
+  "evidence_boundary": {
+    "gameplay_contract": true,
+    "profile_routing": true,
+    "trace_codec": true,
+    "native_GEM_camera_lifecycle": false,
+    "physical_Move_tracking": false,
+    "motion_combat": false,
+    "ArcDash_collision_traversal": false,
+    "pregame_options_ui": false,
+    "dual_Move_plus_framepacked_30fps": false
+  },
+  "provenance": {
+    "implementation": "original",
+    "local_Quake_Move_code_reused": false,
+    "policy": "docs/adr/0007-quake-donor-boundary.md"
+  }
+}

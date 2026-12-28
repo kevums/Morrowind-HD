@@ -1,0 +1,31 @@
+{
+  "work_package": "WP-1430",
+  "derivations": [
+    {
+      "source": "tools/package_epa_heap_wp1429.py",
+      "source_sha256": "35b92f5b042b229d1b8b9bc8ee7d1336d9760a4f8b1199c12d4b85e77ef7c137",
+      "target": "tools/package_exterior_recovery_wp1430.py",
+      "target_sha256": "c4f5ced2a7b74d858a897eff3ddb55dd1ae355b27be4bbf9858bcd831e602047"
+    },
+    {
+      "source": "tools/audit_epa_heap_package_wp1429.py",
+      "source_sha256": "b18e3837c7767605afd4b5857e3257e933bfb5fdf7f25577c9017bbd715ec6d9",
+      "target": "tools/audit_exterior_recovery_package_wp1430.py",
+      "target_sha256": "667417d3ec770bb2fef5691d363b83140512ea14a6759873623d51bcf79dc77c"
+    },
+    {
+      "source": "config/param-openmw-wp1429-epa-heap.xml",
+      "source_sha256": "3e2237ab18cb30a1d78e30a0448aaada98582339472744feb4d4ae23b965fcde",
+      "target": "config/param-openmw-wp1430-exterior-recovery.xml",
+      "target_sha256": "13facb2b50c90503f63b3607d9760e6862994fa016552ee6fbc226b2eada99a5"
+    },
+    {
+      "source": "scripts/package-epa-heap-wp1429.sh",
+      "source_sha256": "96ad94de95688eeaed482a6cfad2e8ecf04ec51b73b0b27a3ae26d63fcbc5b7a",
+      "target": "scripts/package-exterior-recovery-wp1430.sh",
+      "target_sha256": "1661ec10e7d2aece99a5e346e74b03bc1bb4b86a98c83eab92bf07a6155b46d3"
+    }
+  ],
+  "no_emulator_restarted": true,
+  "hardware_testing_delegated_to_user": true
+}

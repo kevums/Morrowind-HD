@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-765",
+  "status": "exact_rpcs3_passed_eboot_repackaged_for_physical_ps3_validation",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "847ace1",
+    "work_package": "WP-760",
+    "evidence": "reports/runtime/wp760-early-pthread-init-handoff-rpcs3-interpreter-20260821-083804",
+    "session_ready": true,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "peaceful_shutdown_observed": true,
+    "fatal_lines": 0
+  },
+  "implementation": {
+    "param_template": {
+      "path": "config/param-openmw-wp765-hardware.xml",
+      "bytes": 750,
+      "sha256": "f3eec29caff9ea24bf0999c8ac501d27ffd6512ef0e8a449b6d591812ca5223c"
+    },
+    "packager": {
+      "path": "scripts/package-hardware-validation-wp765.sh",
+      "bytes": 6567,
+      "sha256": "a9253123117439931f92e240246f72d85f9e8fa0411d02ca707374a6859e6a3a",
+      "exact_eboot_hash_gate": true,
+      "tested_payload_manifest_hash_check": true,
+      "runtime_created_files_excluded": true,
+      "prohibited_content_gate": true,
+      "raw_package_inventory_gate": true
+    },
+    "raw_package_verifier": {
+      "path": "tools/verify_ps3_raw_pkg.py",
+      "bytes": 12408,
+      "sha256": "93ffedac87a1ad1142d45be7eeba721b57153f939f7c4557e15c6dcddcaa9bfd",
+      "decrypted_file_prefix_hash_gate": true,
+      "negative_mismatch_test_passed": true
+    },
+    "hardware_procedure": "docs/wp765-hardware-early-pthread-handoff-check.md"
+  },
+  "package": {
+    "path": "artifacts/updates/wp765-v1.21-early-pthread-init-hardware/openmw-ps3-wp765-v1.21-early-pthread-init-hardware-update.gnpdrm.pkg",
+    "title_id": "OMWP00010",
+    "xmb_title": "OpenMW PS3 WP765 HW Check",
+    "version": "01.21",
+    "bytes": 20983184,
+    "sha256": "d43aa8670ef89d5f86a47a177fa77ae2e7c1f71393d77c8b0440cb9d3b247f4b",
+    "raw_package_sha256": "913cfb656d5e80eb8b4ce7f960f28708ae2b32c374b21eb1eb6f1fc0d8ce7c3b",
+    "package_verification_sha256": "975b53d6c7588bf46d68b6bb0560f0153372b80ba7255b18f5eb013487ac8d02",
+    "build_sums_sha256": "5735086034d443f009e61668e5df497ea3229afc8e1a28ec5c2e16f80e9bb870",
+    "items": 412,
+    "files": 353,
+    "directories": 59,
+    "owned_game_or_mod_content": false,
+    "runtime_created_openmw_log_excluded": true
+  },
+  "exact_eboot": {
+    "bytes": 18562048,
+    "sha256": "2e1188928bc2fd931f28f1178f66f6f0277f611c266027fb7fa07d93b23bce7c",
+    "byte_identical_to_rpcs3_passed_eboot": true
+  },
+  "verification": {
+    "toolchain_lock_passed": true,
+    "bash_parser_passed": true,
+    "tested_manifest_files": 353,
+    "tested_manifest_hashes_passed": true,
+    "stage_files": 353,
+    "raw_inventory_verified": true,
+    "decrypted_eboot_prefix_bytes": 18562048,
+    "decrypted_eboot_prefix_sha256_verified": true,
+    "wrong_eboot_prefix_hash_rejected": true,
+    "expected_paths_present": true,
+    "prohibited_paths_absent": true,
+    "package_finalized": true,
+    "physical_run_completed": false
+  },
+  "claims_not_made": [
+    "the package has run on physical PS3 hardware",
+    "the physical black-screen/XMB handoff symptom is fixed",
+    "owned Morrowind content reaches a title menu or world",
+    "a physical gameplay frame renders",
+    "TES3MP reaches post-load gameplay on physical hardware"
+  ],
+  "next_work_package": "Run docs/wp765-hardware-early-pthread-handoff-check.md on physical PS3; use the returned exact trace boundary to select the next renderer or owned-content runtime implementation"
+}

@@ -1,0 +1,482 @@
+{
+  "work_package": "WP-1338",
+  "scope": "Bounded non-overlapping leaf phase timing in the native game",
+  "previous_goal_turn_classification": "progress: host validation and candidate source snapshots completed before pause",
+  "resumed_host_evidence_files_rehashed": 56,
+  "source_sha256": {
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "e2217d1f71d03354e1557c041a98d18a40b773a2ae9c7e416c9210e8ca968b92",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "83cf69f6a800ac1ffc449e09cca3af0d4f5e1dcc8895258d29481300235bc9a0",
+    "platform/ps3/osg/OsgPrimitiveValidationCache.hpp": "356fd54d35410888b3acb7dcb89fe2a4bf8c6089993ebb16d9a377810526872b",
+    "platform/ps3/osg/OsgLeafPhaseTiming.hpp": "4068f18884f0089a9f8f0789361012c416d0f7c9ea70b406f80db22be663831a",
+    "tests/renderer/test_leaf_phases_wp1338.cpp": "5974f8a0569f77474bb16fe7540fd4e5bcf847b15467e99374f79abb270c855e",
+    "scripts/check-leaf-phases-wp1338.sh": "aec10eabc4b085808fd74023524db627cd3a2dcae5449f2bf5f9a80ee6f3c7bc",
+    "tools/build_leaf_phases_wp1338.py": "91222732737b2b1a77aeee2b988f7822d3a9658969874a62ff5ac0816f431947",
+    "tools/audit_leaf_phases_wp1338.py": "192c424d2ab6c2136020ae146c840310b4142a0b89d5effab9f38f7dfe813915",
+    "tools/assess_leaf_phases_wp1338.py": "d248369d323a7e667e0ad1224ab477d0911625cf84207ab534d754fd6150927a",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1338-leaf-phases-source-v1.json": "db2a9bcf4c4aa7cf3260538148d3e82be9f23d5831131439c0f3ac9d732fc34d",
+    "reports/renderer/wp1338-leaf-phases-host-check.json": "7a43b24409f9059d787bc8648e5615799ff7c34a6fbe8dba42f0f1b0fd3f1f9e",
+    "reports/renderer/wp1338-native-candidate-verification.json": "ad487a35f7be76ff3fffa95a84ce728c9d15a0ff8effd78cd804c51b0854179c",
+    "reports/renderer/wp1338-leaf-phases-routing.json": "c6e6743a346c68430d787d3d790c9c6c059c4fc372eb7b576b4f798dfd7c5e3a",
+    "reports/renderer/wp1338-leaf-phases-assessment.json": "b34757e31b12f0de4339c69e55de1bf12fa4d27c4a934fea7e5cae77d7200275",
+    "reports/renderer/wp1338-native-build-v1.log": "6562a13a0d93aaf35334001f003cd25588f454ca7e87a21564a1af5816614186",
+    "reports/renderer/wp1338-finalize-v1.log": "ef6b590873b5d1dc6787f17a276390d336f4a2191abf2db436688b813b07aec2",
+    "reports/renderer/wp1338-native-audit-v1.log": "7b1bc4bbf3671301000e947dd28a304d8594cb42509cc19630113faafe50e810",
+    "artifacts/diagnostics/wp1338-leaf-phases-nativepack-v1/candidate-identity.json": "caa4ca035dc2446ffde8b0d1a5f2deca4763deb4be1062d88b82fe6110c21d8c",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/wp1310-runner-result.json": "e3301025f0bca30c24d51a376825f2bd1b4daa0d3f369cba0e7bdbdeef188dad",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/result.json": "e4a8c1a64ab44de1da80d4783180248fa7f4f50189a88bb59cbcc2dabac85b80",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/post-run-payload-audit.json": "ab1f66b367840065d903e14251c17839b9af19e3dba60fb6cf00a39e2ebb1fd4",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/TTY.log": "d4051d3e5d59fab248d39803ddf1797b2b7e42e6312d83df0f7431099d278767"
+  },
+  "captures_sha256": {
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/openmw_ps3_wp1324_later_1.ppm": "03e468aa071c2b4117412e4891e9903a39a4be7f234ba4ce741fac4be9243982",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/openmw_ps3_wp1324_later_2.ppm": "cc3e963ebd2c69dd49568666a2000252b936a34863356daa9172f8b32cfff390",
+    "reports/runtime/wp1338-leaf-phases-rpcs3-0001/openmw_ps3_wp1324_later_3.ppm": "13511cee84f10c019ac22126c6a905e338212b3bfb8d003885aefd22b6350e8a",
+    "artifacts/diagnostics/wp1338-leaf-phases-review-v1/later-1.png": "2ec3bfce64b81012d9a4b397f68894d45b829a95aa8c330164f155a913596485",
+    "artifacts/diagnostics/wp1338-leaf-phases-review-v1/later-2.png": "741a39bca52fb3c60ee38c1e60b1ed21853fe12c5e1bff6eaf7af9549023b603",
+    "artifacts/diagnostics/wp1338-leaf-phases-review-v1/later-3.png": "b770d0089d06c60e3a6a7540d166ff8ea37702820f3d98674caa4c1a2b815f6c"
+  },
+  "timing_assessment_passed": true,
+  "leaf_phase_accounting_passed": true,
+  "phase_count": 12,
+  "measured_frames": 256,
+  "frame_span": [
+    191,
+    446
+  ],
+  "capture_frames": [
+    198,
+    238,
+    302,
+    398
+  ],
+  "ordinary_frames": 252,
+  "mono_partition_nonnegative": true,
+  "ordinary_detailed_render_summary": {
+    "geometry_ensure": {
+      "total_us": 470305,
+      "share": 0.011228826974187296,
+      "median_us": 1738.0,
+      "min_us": 797,
+      "max_us": 7399
+    },
+    "texture_ensure": {
+      "total_us": 119822,
+      "share": 0.002860825433922816,
+      "median_us": 386.0,
+      "min_us": 282,
+      "max_us": 16385
+    },
+    "hand_targets": {
+      "total_us": 6529,
+      "share": 0.00015588397170871848,
+      "median_us": 28.0,
+      "min_us": 5,
+      "max_us": 56
+    },
+    "ui_submit": {
+      "total_us": 1093719,
+      "share": 0.02611322739367252,
+      "median_us": 4053.0,
+      "min_us": 3057,
+      "max_us": 8124
+    },
+    "flip_wait": {
+      "total_us": 212538,
+      "share": 0.005074478109821965,
+      "median_us": 810.0,
+      "min_us": 605,
+      "max_us": 7673
+    },
+    "idle_wait": {
+      "total_us": 0,
+      "share": 0.0,
+      "median_us": 0.0,
+      "min_us": 0,
+      "max_us": 0
+    },
+    "cadence": {
+      "total_us": 903,
+      "share": 2.155969159947508e-05,
+      "median_us": 3.0,
+      "min_us": 2,
+      "max_us": 8
+    },
+    "shader_route": {
+      "total_us": 700459,
+      "share": 0.016723898137405,
+      "median_us": 2720.5,
+      "min_us": 1843,
+      "max_us": 9123
+    },
+    "resource_other": {
+      "total_us": 4184815,
+      "share": 0.09991508394336357,
+      "median_us": 16510.0,
+      "min_us": 12612,
+      "max_us": 24859
+    },
+    "frame_begin_other": {
+      "total_us": 35071,
+      "share": 0.0008373421307698677,
+      "median_us": 119.0,
+      "min_us": 66,
+      "max_us": 331
+    },
+    "frame_present_other": {
+      "total_us": 139118,
+      "share": 0.003321529541457114,
+      "median_us": 509.0,
+      "min_us": 431,
+      "max_us": 955
+    },
+    "viewer_unattributed": {
+      "total_us": 5901144,
+      "share": 0.14089351575204073,
+      "median_us": 22085.5,
+      "min_us": 15861,
+      "max_us": 117196
+    },
+    "entry": {
+      "total_us": 46109,
+      "share": 0.001100881306711181,
+      "median_us": 179.5,
+      "min_us": 128,
+      "max_us": 388
+    },
+    "state_enter": {
+      "total_us": 954634,
+      "share": 0.022792485747921698,
+      "median_us": 3723.5,
+      "min_us": 2581,
+      "max_us": 5202
+    },
+    "route": {
+      "total_us": 632333,
+      "share": 0.015097347140831534,
+      "median_us": 2485.5,
+      "min_us": 1828,
+      "max_us": 4235
+    },
+    "geometry": {
+      "total_us": 335717,
+      "share": 0.008015454025139509,
+      "median_us": 1305.5,
+      "min_us": 899,
+      "max_us": 1764
+    },
+    "bindings": {
+      "total_us": 11821308,
+      "share": 0.28224114593843586,
+      "median_us": 46814.5,
+      "min_us": 34357,
+      "max_us": 64741
+    },
+    "raster": {
+      "total_us": 345333,
+      "share": 0.008245042058827827,
+      "median_us": 1355.0,
+      "min_us": 1065,
+      "max_us": 2112
+    },
+    "lighting": {
+      "total_us": 8200684,
+      "share": 0.1957964761292909,
+      "median_us": 32583.5,
+      "min_us": 22409,
+      "max_us": 45544
+    },
+    "view": {
+      "total_us": 3120201,
+      "share": 0.07449675668701411,
+      "median_us": 12273.0,
+      "min_us": 8453,
+      "max_us": 22464
+    },
+    "indices": {
+      "total_us": 587449,
+      "share": 0.014025713477763052,
+      "median_us": 2285.5,
+      "min_us": 1699,
+      "max_us": 4270
+    },
+    "draw_prepare": {
+      "total_us": 1220224,
+      "share": 0.02913361364593342,
+      "median_us": 4773.5,
+      "min_us": 3618,
+      "max_us": 14680
+    },
+    "state_exit": {
+      "total_us": 702819,
+      "share": 0.016780244618218688,
+      "median_us": 2767.5,
+      "min_us": 2068,
+      "max_us": 6534
+    },
+    "sink_wrapper": {
+      "total_us": 211298,
+      "share": 0.005044872331767315,
+      "median_us": 723.5,
+      "min_us": 581,
+      "max_us": 3875
+    },
+    "world_outside_leaves": {
+      "total_us": 841184,
+      "share": 0.020083795812195843,
+      "median_us": 3173.0,
+      "min_us": 1636,
+      "max_us": 6382
+    }
+  },
+  "ordinary_leaf_summary": {
+    "entry": {
+      "total_us": 46109,
+      "share": 0.001370109685438458,
+      "median_us": 179.5,
+      "min_us": 128,
+      "max_us": 388
+    },
+    "state_enter": {
+      "total_us": 954634,
+      "share": 0.028366550769889975,
+      "median_us": 3723.5,
+      "min_us": 2581,
+      "max_us": 5202
+    },
+    "route": {
+      "total_us": 632333,
+      "share": 0.018789511108945247,
+      "median_us": 2485.5,
+      "min_us": 1828,
+      "max_us": 4235
+    },
+    "geometry": {
+      "total_us": 335717,
+      "share": 0.009975690500039967,
+      "median_us": 1305.5,
+      "min_us": 899,
+      "max_us": 1764
+    },
+    "bindings": {
+      "total_us": 11821308,
+      "share": 0.3512652320664323,
+      "median_us": 46814.5,
+      "min_us": 34357,
+      "max_us": 64741
+    },
+    "raster": {
+      "total_us": 345333,
+      "share": 0.010261425925557245,
+      "median_us": 1355.0,
+      "min_us": 1065,
+      "max_us": 2112
+    },
+    "lighting": {
+      "total_us": 8200684,
+      "share": 0.2436799014426727,
+      "median_us": 32583.5,
+      "min_us": 22409,
+      "max_us": 45544
+    },
+    "view": {
+      "total_us": 3120201,
+      "share": 0.09271547009509558,
+      "median_us": 12273.0,
+      "min_us": 8453,
+      "max_us": 22464
+    },
+    "indices": {
+      "total_us": 587449,
+      "share": 0.01745580178709442,
+      "median_us": 2285.5,
+      "min_us": 1699,
+      "max_us": 4270
+    },
+    "draw_prepare": {
+      "total_us": 1220224,
+      "share": 0.03625844674151374,
+      "median_us": 4773.5,
+      "min_us": 3618,
+      "max_us": 14680
+    },
+    "sink_emit": {
+      "total_us": 5686699,
+      "share": 0.16897788670483405,
+      "median_us": 22156.0,
+      "min_us": 17721,
+      "max_us": 52410
+    },
+    "state_exit": {
+      "total_us": 702819,
+      "share": 0.020883973172486317,
+      "median_us": 2767.5,
+      "min_us": 2068,
+      "max_us": 6534
+    }
+  },
+  "ordinary_leaf_entries": {
+    "entry": 50594,
+    "state_enter": 50594,
+    "route": 50594,
+    "geometry": 50342,
+    "bindings": 50342,
+    "raster": 50342,
+    "lighting": 50342,
+    "view": 50342,
+    "indices": 50342,
+    "draw_prepare": 100684,
+    "sink_emit": 50342,
+    "state_exit": 50594
+  },
+  "bindings_lighting_view_share": 0.5525343787547409,
+  "state_entry_exit_share": 0.03957273036614038,
+  "index_validation_totals": {
+    "requests": 3657,
+    "hits": 3425,
+    "scans": 232,
+    "requested_indices": 2700993,
+    "scanned_indices": 84009,
+    "rejected": 0,
+    "replacements": 140
+  },
+  "index_scan_reduction": 0.9688969945497823,
+  "validation_cache_bytes": 12408,
+  "sampled_resource_totals": {
+    "geometry_uploads": 567,
+    "geometry_invalidations": 433,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3763188,
+    "texture_uploads": 76,
+    "texture_evictions": 0,
+    "texture_staging_bytes": 2670400
+  },
+  "early_ranges": {
+    "leaves": [
+      151,
+      229
+    ],
+    "rejected": [
+      1,
+      1
+    ],
+    "submitted": [
+      150,
+      228
+    ],
+    "source_triangles": [
+      44663,
+      50016
+    ],
+    "callback_us": [
+      100614,
+      186363
+    ]
+  },
+  "late_scene_joins": [
+    {
+      "scene_sample": 1,
+      "frame": 238,
+      "engine_sample": 48,
+      "rendering_us": 422102,
+      "scene_callback_us": 124937
+    },
+    {
+      "scene_sample": 2,
+      "frame": 302,
+      "engine_sample": 112,
+      "rendering_us": 435842,
+      "scene_callback_us": 147598
+    },
+    {
+      "scene_sample": 3,
+      "frame": 398,
+      "engine_sample": 208,
+      "rendering_us": 419446,
+      "scene_callback_us": 134660
+    }
+  ],
+  "final_residency": {
+    "schema": "1",
+    "activation_radius": "3072.0",
+    "retirement_radius": "3584.0",
+    "activated": "0",
+    "retired": "0",
+    "residents": "102",
+    "dormant": "1747",
+    "memory_blocked": "1",
+    "before_activation_available": "8036352",
+    "after_result": "0",
+    "after_available": "8036352",
+    "native_geometry_cleared": "0",
+    "native_textures_cleared": "0",
+    "unrefs_flushed": "0",
+    "allocator_trim_result": "0",
+    "player_x": "-11299.898",
+    "player_y": "-70951.289"
+  },
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "images_reviewed": 3,
+    "first": "Holstered; two visible actors, buildings, terrain, chimney smoke and HUD.",
+    "second": "Drawn dagger and blue-gray hand; one full actor and part of the other at the left edge; buildings, terrain, smoke and HUD retained.",
+    "third": "Drawn angled dagger and hand; two visible actors, buildings, terrain, smoke and HUD retained.",
+    "full_visual_parity": false
+  },
+  "nonempty_hand_records": 32,
+  "matching_color_and_depth_leaves": 7,
+  "scene_and_hands_passed": true,
+  "native_consumers_rebuilt": 2,
+  "native_consumers_retained": 30,
+  "native_files_audited": 2070,
+  "native_source_restored": 40,
+  "native_imports": 585,
+  "native_build_session": 99166,
+  "native_build_exit_code": 0,
+  "finalize_audit_session": 56092,
+  "finalize_audit_exit_code": 0,
+  "elapsed_seconds": 331.793,
+  "runtime_closed": true,
+  "input_state_restored": true,
+  "payloads_verified": 410,
+  "owner_files_verified": 6,
+  "shared_runner_pid": 23636,
+  "shared_runner_session": 20435,
+  "shared_runner_terminal_exit": 0,
+  "shared_lock_held_through_cleanup": true,
+  "shared_lock_released": true,
+  "mag_release_notification_sent": true,
+  "prior_host_report_is_a_historical_paused_checkpoint": true,
+  "performance_optimization": false,
+  "causal_wall_time_gain_established": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false,
+  "frame_rate_targets_proven": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "limits": [
+    "CPU wall time includes synchronous waits, diagnostic work and OS scheduling.",
+    "Engine timing output is outside its own total and inside the outer loop engine bucket.",
+    "Loop timing output is outside the loop total; neither total is displayed FPS.",
+    "Rendering includes all viewer traversals, native drawing and waits within that call.",
+    "The simulation interval may be capped at 200 ms; it is not measured frame duration.",
+    "RPCS3 uses the static interpreter; no physical PS3 timings or speedup are established.",
+    "Renderer counters are inclusive; summing nested raw categories double-counts time.",
+    "The mono partition subtracts source-nested work; nonnegative arithmetic is required before interpreting it.",
+    "Viewer unattributed time includes work outside the named scopes and is not a pure cull-time measurement.",
+    "The native swap hook begins the next native frame before engine rendering returns; frame_begin includes that work.",
+    "Per-scope clocks and atomic accounting add diagnostic overhead; they do not add GPU waits.",
+    "Leaf phases are mutually exclusive CPU wall intervals including per-mark clock overhead.",
+    "Sink emission includes census and nested shader/resource work; detailed partitions subtract that work.",
+    "World time outside leaves includes bin traversal, callback setup/finish and diagnostic reporting.",
+    "Cache counters compare actual scanned indices to indices requested by the same candidate draw calls.",
+    "Before/after wall times have different actor activity and loading and do not establish whole-frame speedup."
+  ],
+  "rendering_share_of_ordinary_engine_wall_time": 0.7303673215917846,
+  "rendering_median_us": 164778.0,
+  "limiter_median_us": 2.0,
+  "next_work": "Investigate uniform lookup shared by bindings, lighting and view resolution (55.25% of measured rendering wall time). The current resolvedUniform takes const char* and passes it to the OSG string-key lookup inside the StateSet loop; evaluate reusing the query string while preserving every live value and OVERRIDE/PROTECTED rule. Measure actual avoided work and native costs before claiming a gain. Nearby completeness and the memory floor remain open; distant land follows nearby correctness/performance."
+}

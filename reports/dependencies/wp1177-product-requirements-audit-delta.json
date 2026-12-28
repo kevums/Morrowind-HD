@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1177",
+  "checkpoint": "authentic Load through the cabin hatch reaches a populated immediate exterior framebuffer on the current single-player image in RPCS3",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "the current shared engine transitions from a loaded interior to an exterior cell grid",
+      "the immediate exterior submits attributable land, water, shipwreck, rock, sky, and HUD pixels"
+    ],
+    "REQ-CONTENT-GOTY": [
+      "owned base Morrowind.esm supplies the destination and eight neighboring cells",
+      "the TES3MP session layer remains absent"
+    ],
+    "REQ-GAMEPAD": [
+      "WP1176 proves an ordinary host-controller hatch activation",
+      "WP1177 retains and captures the existing OpenMW SDL controller action-9 route"
+    ]
+  },
+  "open_gates": {
+    "buildings_and_foliage_beyond_shipwreck_corridor": true,
+    "broad_world_complete": true,
+    "physical_correct_world": true,
+    "physical_status_9_repair": true,
+    "new_game_complete": true,
+    "dialogue_inventory_combat_and_quest_progression": true,
+    "single_player_performance_targets": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1178",
+    "name": "ordinary controller roam to populated Seyda Neen scenery",
+    "acceptance": [
+      "authentic title-menu Load and hatch route",
+      "movement and camera changes come through normal controller actions",
+      "a direct native framebuffer after settling contains structures and foliage attributable to owned Morrowind.esm",
+      "the result does not rely on a direct position write or teleport",
+      "zero nonrecoverable fatal and native UI rejection lines",
+      "no broad physical claim from RPCS3"
+    ],
+    "hardware_test_policy": "RPCS3 first; no hardware package or request yet"
+  }
+}

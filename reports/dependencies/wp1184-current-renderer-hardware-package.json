@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1184-HARDWARE",
+  "title": "OpenMW PS3 WP1184 CURRENT RENDERER",
+  "title_id": "OMWP00010",
+  "version": "02.02",
+  "package": "artifacts/updates/wp1184-v2.02-current-renderer-hardware-save-safe/openmw-ps3-wp1184-v2.02-current-renderer-hardware-save-safe-update.gnpdrm.pkg",
+  "package_bytes": 26472784,
+  "package_sha256": "4f4dabf4aa901ff823babfb9b979c98d70c6ff61c59ef3ad49a59885dc2a9d73",
+  "raw_package_sha256": "669e719896adcf11c6cccd4d3b282f8848235d3fafd972c6fe78efaa7b21ccea",
+  "payload_manifest_sha256": "61ff61038bd1ce457ed694d6af5668d2d837e98a2ac5043d828d1c88b9eccca9",
+  "package_verification_sha256": "68cdb4a9f06bb2ace7d01d44d6ce90c52af3e9a4d5e6906a9952c3c43428fc5c",
+  "package_contents_sha256": "d5a5ccba4e9039f67dc902e364b1565ee3f183ec73982df6f9a71afcba009e6d",
+  "sfo_sha256": "2a5b6c010f17314bf11b51b18bbef91a3f320f13a1d5fb65cb39fae6c68c59d0",
+  "eboot_bytes": 18484512,
+  "eboot_sha256": "4b111e5f449abe9be9814798f13185ca47e99804bd685a20a1f420d54083dd1f",
+  "config_bytes": 29837,
+  "config_sha256": "1448259e98321df59f7ef0695db174ef8fd2567815d79d41b10fdded74bf0231",
+  "package_inventory": {
+    "files": 391,
+    "directories": 63,
+    "items": 454,
+    "verified": true
+  },
+  "renderer_baseline": {
+    "production_renderer_sentinels": 15,
+    "canonical_route_sentinels": 6,
+    "terrain_base_opaque_enabled": true,
+    "terrain_blend_first_layer_enabled": true,
+    "terrain_blend_second_layer_enabled": true,
+    "terrain_blend_third_write_normals_enabled": true,
+    "bounded_simple_water_preserved": true,
+    "candidate_viewing_distance": 4096,
+    "compressed_texture_residency_enabled": true,
+    "rejected_cloud_gradient_candidate_present": false
+  },
+  "runtime": {
+    "single_player_first": true,
+    "tes3mp_session_layer_compiled": false,
+    "openmw_main_menu_authoritative": true,
+    "canonical_new_game_route_armed": true,
+    "rpcs3_evidence": "reports/runtime/wp1183-ordinary-save-reload-rpcs3-0020-v8",
+    "rpcs3_renderer_boundary_passed": true,
+    "physical_hardware_result": "pending"
+  },
+  "content_policy": {
+    "bethesda_game_data_included": false,
+    "uses_already_installed_owner_content": true,
+    "save_files_included": false,
+    "existing_save_files_preserved": true,
+    "distributable": false
+  },
+  "instructions": "docs/wp1184-hardware-current-renderer-check.md"
+}

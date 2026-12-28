@@ -1,0 +1,140 @@
+diff --git a/components/resource/scenemanager.hpp b/components/resource/scenemanager.hpp
+--- a/components/resource/scenemanager.hpp
++++ b/components/resource/scenemanager.hpp
+@@ -152,7 +152,8 @@ namespace Resource
+         /// @note If the given filename does not exist or fails to load, an error marker mesh will be used instead.
+         ///  If even the error marker mesh can not be found, an exception is thrown.
+         /// @note Thread safe.
+-        osg::ref_ptr<const osg::Node> getTemplate(VFS::Path::NormalizedView path, bool compile = true);
++        osg::ref_ptr<const osg::Node> getTemplate(
++            VFS::Path::NormalizedView path, bool compile = true, bool ps3DistantTrace = false);
+ 
+         /// Clone osg::Node safely.
+         /// @note Thread safe.
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -1,5 +1,8 @@
+ #include "scenemanager.hpp"
+ 
++#include <atomic>
++#include <chrono>
++#include <cstdio>
+ #include <cstdlib>
+ #include <filesystem>
+ 
+@@ -965,13 +968,26 @@ namespace Resource
+         return static_cast<osg::Node*>(mErrorMarker->clone(osg::CopyOp::DEEP_COPY_ALL));
+     }
+ 
+-    osg::ref_ptr<const osg::Node> SceneManager::getTemplate(VFS::Path::NormalizedView path, bool compile)
++    osg::ref_ptr<const osg::Node> SceneManager::getTemplate(
++        VFS::Path::NormalizedView path, bool compile, bool ps3DistantTrace)
+     {
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(path);
+         if (obj)
+             return osg::ref_ptr<const osg::Node>(static_cast<osg::Node*>(obj.get()));
+         else
+         {
++#if defined(__PSL1GHT__)
++            using Ps3ColdClock = std::chrono::steady_clock;
++            using Ps3ColdTimePoint = Ps3ColdClock::time_point;
++            static std::atomic<unsigned int> sPs3DistantColdLoadCount{ 0 };
++            const unsigned int ps3ColdIndex = ps3DistantTrace
++                ? sPs3DistantColdLoadCount.fetch_add(1, std::memory_order_relaxed) : 64;
++            const bool ps3TraceColdLoad = ps3ColdIndex < 64;
++            const auto ps3ColdNow = [&]() {
++                return ps3TraceColdLoad ? Ps3ColdClock::now() : Ps3ColdTimePoint{};
++            };
++            const Ps3ColdTimePoint ps3ColdStart = ps3ColdNow();
++#endif
+             osg::ref_ptr<osg::Node> loaded;
+             try
+             {
+@@ -982,6 +998,9 @@ namespace Resource
+                 Log(Debug::Error) << "Failed to load '" << path << "': " << e.what() << ", using marker_error instead";
+                 loaded = cloneErrorMarker();
+             }
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterLoad = ps3ColdNow();
++#endif
+ 
+             // set filtering settings
+             SetFilterSettingsVisitor setFilterSettingsVisitor(mMinFilter, mMagFilter, mMaxAnisotropy);
+@@ -989,11 +1008,18 @@ namespace Resource
+             SetFilterSettingsControllerVisitor setFilterSettingsControllerVisitor(
+                 mMinFilter, mMagFilter, mMaxAnisotropy);
+             loaded->accept(setFilterSettingsControllerVisitor);
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterFilters = ps3ColdNow();
++#endif
+ 
+             osg::ref_ptr<Shader::ShaderVisitor> shaderVisitor(createShaderVisitor());
+             loaded->accept(*shaderVisitor);
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterShader = ps3ColdNow();
++#endif
+ 
+-            if (canOptimize(path.value()))
++            const bool optimizeTemplate = canOptimize(path.value());
++            if (optimizeTemplate)
+             {
+                 SceneUtil::Optimizer optimizer;
+                 optimizer.setSharedStateManager(mSharedStateManager, &mSharedStateMutex);
+@@ -1006,13 +1032,44 @@ namespace Resource
+             }
+             else
+                 shareState(loaded);
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterOptimize = ps3ColdNow();
++#endif
+ 
+             if (compile && mIncrementalCompileOperation)
+                 mIncrementalCompileOperation->add(loaded);
+             else
+                 loaded->getBound();
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterBound = ps3ColdNow();
++#endif
+ 
+             mCache->addEntryToObjectCache(path.value(), loaded);
++#if defined(__PSL1GHT__)
++            const Ps3ColdTimePoint ps3AfterCache = ps3ColdNow();
++            if (ps3TraceColdLoad)
++            {
++                const auto ps3ElapsedUs = [](Ps3ColdTimePoint begin, Ps3ColdTimePoint end) {
++                    return static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++                };
++                std::printf(
++                    "OPENMW_PS3_WP1219_DISTANT_TEMPLATE_COLD_LOAD schema=1 sample=%u "
++                    "total_us=%llu load_us=%llu filters_us=%llu shader_us=%llu "
++                    "optimize_us=%llu bound_us=%llu cache_insert_us=%llu "
++                    "optimized=%d compile=%d path_bytes=%u\n",
++                    ps3ColdIndex + 1, ps3ElapsedUs(ps3ColdStart, ps3AfterCache),
++                    ps3ElapsedUs(ps3ColdStart, ps3AfterLoad),
++                    ps3ElapsedUs(ps3AfterLoad, ps3AfterFilters),
++                    ps3ElapsedUs(ps3AfterFilters, ps3AfterShader),
++                    ps3ElapsedUs(ps3AfterShader, ps3AfterOptimize),
++                    ps3ElapsedUs(ps3AfterOptimize, ps3AfterBound),
++                    ps3ElapsedUs(ps3AfterBound, ps3AfterCache),
++                    optimizeTemplate ? 1 : 0, compile ? 1 : 0,
++                    static_cast<unsigned int>(path.value().size()));
++                std::fflush(stdout);
++            }
++#endif
+             return loaded;
+         }
+     }
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -1241,7 +1241,7 @@ namespace MWRender
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+             const Ps3ChunkTimePoint ps3TemplateStart = ps3Now();
+ #endif
+-            osg::ref_ptr<const osg::Node> cnode = mSceneManager->getTemplate(model, false);
++            osg::ref_ptr<const osg::Node> cnode = mSceneManager->getTemplate(model, false, !activeGrid);
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+             if (ps3TraceChunk)
+                 ps3TemplateUs += static_cast<unsigned long long>(

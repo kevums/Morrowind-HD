@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1167-MILESTONE",
+  "milestone": "WP1166-v1.97-physical-menu-gameplay-baseline",
+  "established": "2026-08-30",
+  "source_commit": "fb62dea",
+  "source_package": "artifacts/updates/wp1166-v1.97-single-content-config-hardware/openmw-ps3-wp1166-v1.97-single-content-config-hardware-update.gnpdrm.pkg",
+  "milestone_installer": "artifacts/milestones/wp1166-v1.97-physical-menu-gameplay-baseline/openmw-ps3-wp1166-v1.97-physical-menu-gameplay-milestone.gnpdrm.pkg",
+  "installer_bytes": 26479024,
+  "installer_sha256": "47467c599b8b5c5255eaf1ed557ffedbce7f9c76c844e1fcc649be333c17b30d",
+  "installer_byte_identical_to_source": true,
+  "physical_evidence": {
+    "new_game": "reports/runtime/wp1166-v1.97-hardware-new-game-magenta-0001",
+    "load_input_crash": "reports/runtime/wp1166-v1.97-hardware-load-input-crash-0002",
+    "native_openmw_menu_visible": true,
+    "title_audio_working": true,
+    "new_game_reached_imperial_prison_ship_load": true,
+    "load_route_reached_gameplay_loop": true,
+    "physical_controller_interaction_before_crash": true
+  },
+  "open_defects": {
+    "magenta_rendering": true,
+    "native_ui_backend_rejected_status_9": true,
+    "status_9_name": "BackendRejected",
+    "stable_single_player_gameplay": false,
+    "correctly_rendered_in_game_geometry_observed": false,
+    "performance_accepted": false
+  },
+  "gates": {
+    "single_player_native_menu": "physical_pass",
+    "single_player_title_audio": "physical_pass",
+    "single_player_new_game_complete": "physical_fail",
+    "single_player_load_stable_gameplay": "physical_fail",
+    "single_player_correct_visible_world": "open",
+    "tes3mp": "parked_not_tested"
+  }
+}

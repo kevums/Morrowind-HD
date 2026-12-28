@@ -1,0 +1,55 @@
+diff --git a/components/nif/niffile.hpp b/components/nif/niffile.hpp
+--- a/components/nif/niffile.hpp
++++ b/components/nif/niffile.hpp
+@@ -22,6 +22,8 @@ namespace Nif
+     struct ReaderTiming
+     {
+         std::uint64_t mHashUs = 0;
+         std::uint64_t mBodyUs = 0;
++        std::uint64_t mFactoryLookupUs = 0;
++        std::uint32_t mFactoryLookups = 0;
+         std::uint32_t mRecordCount = 0;
+     };
+diff --git a/components/nif/niffile.cpp b/components/nif/niffile.cpp
+--- a/components/nif/niffile.cpp
++++ b/components/nif/niffile.cpp
+@@ -755,8 +755,20 @@ namespace Nif
+             if (hasRecordSeparators && !rec.starts_with("bhk") && nif.get<int32_t>())
+                 throw Nif::Exception("Non-zero separator precedes " + rec + ", index " + std::to_string(i), mFilename);
+ 
++#if defined(__PSL1GHT__)
++            const Ps3ReaderClock::time_point ps3FactoryStart
++                = timing != nullptr ? Ps3ReaderClock::now() : Ps3ReaderClock::time_point{};
++#endif
+             const auto entry = factories.find(rec);
++#if defined(__PSL1GHT__)
++            if (timing != nullptr)
++            {
++                const Ps3ReaderClock::time_point ps3FactoryEnd = Ps3ReaderClock::now();
++                timing->mFactoryLookupUs += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(ps3FactoryEnd - ps3FactoryStart).count());
++                ++timing->mFactoryLookups;
++            }
++#endif
+ 
+             if (entry == factories.end())
+                 throw Nif::Exception("Unknown record type " + rec, mFilename);
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -873,6 +873,15 @@ namespace Resource
+                     ps3OsgTiming.mImageHits, ps3OsgTiming.mImageMisses,
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs));
++                const std::uint64_t ps3ParseNonFactoryUs
++                    = ps3NifTiming.mReader.mBodyUs > ps3NifTiming.mReader.mFactoryLookupUs
++                    ? ps3NifTiming.mReader.mBodyUs - ps3NifTiming.mReader.mFactoryLookupUs : 0;
++                std::printf(
++                    "OPENMW_PS3_WP1227_NIF_FACTORY_LOOKUP schema=1 sample=%u "
++                    "lookups=%u lookup_us=%llu parse_body_us=%llu non_factory_us=%llu\n",
++                    ps3DistantSample, ps3NifTiming.mReader.mFactoryLookups,
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mFactoryLookupUs),
++                    static_cast<unsigned long long>(ps3NifTiming.mReader.mBodyUs),
++                    static_cast<unsigned long long>(ps3ParseNonFactoryUs));
+             }
+             return loaded;

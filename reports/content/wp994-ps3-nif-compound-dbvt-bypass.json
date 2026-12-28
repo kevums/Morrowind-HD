@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-994",
+  "date": "2026-08-25",
+  "title": "Repair PS3 NIF compound queries with Bullet's existing linear child fallback",
+  "status": "accepted_production_collision_repair_rpcs3_implementation_evidence",
+  "source_checkpoint": "f797e8c+WP994",
+  "verification": "reports/runtime/wp994-compound-dbvt-rpcs3-0001/compound-dbvt-verification.json",
+  "verification_sha256": "303129714a7201bb4a4e2624e3f353770438872daa151210718f15954bc570fe",
+  "decision": "docs/adr/0173-disable-ps3-nif-compound-dbvt-after-runtime-ab.md",
+  "objective": "Repair the proved Bullet compound dynamic-tree miss without changing owner geometry, transforms, collision filters, player placement code, Bullet itself, or non-PS3 behavior.",
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp994-ps3-disable-nif-compound-dbvt.patch",
+    "platform_guard": "__PSL1GHT__",
+    "ps3_enable_dynamic_aabb_tree": false,
+    "other_platforms_enable_dynamic_aabb_tree": true,
+    "loader_constructor": "components/nifbullet/bulletnifloader.cpp",
+    "runtime_instance_copy_constructor": "components/resource/bulletshape.cpp",
+    "nif_collision_and_avoid_compounds_changed": true,
+    "bullet_source_changed": false,
+    "mesh_changed": false,
+    "transform_changed": false,
+    "filter_changed": false,
+    "placement_algorithm_changed": false,
+    "production_collision_behavior_changed": true,
+    "fallback_complexity": "linear in compound child count"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp994-nif-compound-dbvt-bypass-nativepack-v1",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "85fe3628b8c8d0ed16cb6ff3037f52e20fc43f0b6022cdec216d2eba5246e075",
+    "eboot_bytes": 18716000,
+    "eboot_sha256": "203f6962e86c655008d6348a491cc5938328b33137bf8cf16276a2a6cd5ea313",
+    "import_count_total": 640,
+    "all_import_counts_nonzero": true,
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp994-owned-goty-compound-dbvt-rpcs3-v1",
+    "stage_files": 382,
+    "payload_manifest_sha256": "353236a6247043d354e7d417a08431109f3f8208dd9eb80c5d94eb7a64ba9ec4",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "enabled_ab_sentinels": [
+      "wp992-collision-query-trace.enabled",
+      "wp993-compound-child-trace.enabled"
+    ],
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp994-compound-dbvt-rpcs3-0001",
+    "elapsed_seconds": 363.481,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 11,
+    "readback_world_region_nonblack_pixels": 682197,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "tty_sha256": "6c115f572912d73225837cdfa474e75c5075c20d1a9e694fab901cb72bc934e9",
+    "frame_sha256": "88f8d92ffe5651b1f2fc8a39203fc1e38e163d26cd02904fe2f5576345e357c8",
+    "formal_verifier_passed": true,
+    "formal_checks": "13/13",
+    "physical_ps3_evidence": false
+  },
+  "before_after": {
+    "dynamic_tree": {"wp993_before": true, "wp994_after": false},
+    "children": {"before": 22, "after": 22},
+    "triangles": {"before": 530, "after": 530},
+    "candidate_keys": [[211, 14], [233, 51]],
+    "local_vertex_max_absolute_error": 0.0000304,
+    "world_vertex_max_absolute_error": 0.00002983908780151978,
+    "compound_rays": {
+      "before_direct_down": false,
+      "before_direct_up": false,
+      "after_global_world_short": {"hit": true, "id": "ex_de_shipwreck", "z": 319.013918},
+      "after_global_all_short": {"hit": true, "id": "ex_de_shipwreck", "z": 319.013918},
+      "after_direct_down": {"hit": true, "id": "ex_de_shipwreck", "z": 319.013918},
+      "after_direct_up": {"hit": true, "id": "ex_de_shipwreck", "z": 289.412449},
+      "after_global_world_full": {"hit": true, "id": "ex_de_shipwreck", "z": 319.013918}
+    },
+    "actor_sweeps": {
+      "before_direct_target": false,
+      "after_direct_target": {"hit": true, "id": "ex_de_shipwreck", "z": 330.934229},
+      "after_global_actor": {"hit": true, "id": "ex_de_shipwreck", "z": 330.934229}
+    },
+    "movement_solver": {
+      "before": [132578.84375, 37549.382812, -83.133606],
+      "after": [132578.84375, 37549.382812, 331.934204]
+    }
+  },
+  "finding": {
+    "classification": "ps3_nif_compound_linear_fallback_repairs_shipwreck_queries_and_placement",
+    "compound_dynamic_tree_was_cause": true,
+    "owner_geometry_was_cause": false,
+    "child_narrowphase_was_cause": false,
+    "proxy_filter_or_bounds_were_cause": false,
+    "production_repair_adopted": true,
+    "correct_exterior_rendering_claimed": false,
+    "representative_performance_certified": false
+  },
+  "visual_observation": {
+    "supported_camera_frame_contains_shipwreck_geometry": true,
+    "visible_elements": ["deck planks", "railings", "shipwreck structure", "nearby rock geometry", "HUD"],
+    "lighting_sky_and_large_dark_surfaces_still_abnormal": true,
+    "formal_render_correctness_gate_closed": false,
+    "observation_is_rpcs3_only": true
+  },
+  "selected_follow_on": {
+    "work_package": "WP-995",
+    "objective": "Re-run the exterior render/identity census from the now-supported shipwreck camera and isolate the next visible defect without changing content or camera placement.",
+    "behavior_change": false,
+    "first_gate": "separate correctly placed shipwreck/rock geometry from sky, terrain, lighting, and remaining transformed-object anomalies in the accepted WP994 frame and draw census",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp994_hardware_package_created": false,
+    "wp994_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

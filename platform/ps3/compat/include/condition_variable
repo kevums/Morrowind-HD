@@ -1,0 +1,148 @@
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <limits>
+#include <mutex>
+
+extern "C" {
+#include <sys/cond.h>
+}
+
+namespace std
+{
+enum class cv_status
+{
+    no_timeout,
+    timeout
+};
+
+class condition_variable
+{
+public:
+    using native_handle_type = sys_cond_t;
+
+    condition_variable() noexcept = default;
+
+    ~condition_variable()
+    {
+        if (mCondition != uninitialized)
+            static_cast<void>(sysCondDestroy(mCondition));
+    }
+
+    condition_variable(const condition_variable&) = delete;
+    condition_variable& operator=(const condition_variable&) = delete;
+
+    void notify_one() noexcept
+    {
+        if (mCondition != uninitialized)
+            static_cast<void>(sysCondSignal(mCondition));
+    }
+
+    void notify_all() noexcept
+    {
+        if (mCondition != uninitialized)
+            static_cast<void>(sysCondBroadcast(mCondition));
+    }
+
+    void wait(unique_lock<mutex>& lock)
+    {
+        ensure(lock);
+        const int result = sysCondWait(mCondition, 0);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysCondWait", result);
+    }
+
+    template <class Predicate>
+    void wait(unique_lock<mutex>& lock, Predicate predicate)
+    {
+        while (!predicate())
+            wait(lock);
+    }
+
+    template <class Rep, class Period>
+    cv_status wait_for(unique_lock<mutex>& lock, const chrono::duration<Rep, Period>& duration)
+    {
+        if (duration <= duration.zero())
+            return cv_status::timeout;
+        const auto rounded = chrono::duration_cast<chrono::microseconds>(duration);
+        const auto microseconds = rounded.count() > 0 ? rounded.count() : 1;
+        return waitMicroseconds(lock, static_cast<uint64_t>(microseconds));
+    }
+
+    template <class Rep, class Period, class Predicate>
+    bool wait_for(unique_lock<mutex>& lock, const chrono::duration<Rep, Period>& duration,
+                  Predicate predicate)
+    {
+        const auto deadline = chrono::steady_clock::now() + duration;
+        while (!predicate())
+        {
+            if (wait_until(lock, deadline) == cv_status::timeout)
+                return predicate();
+        }
+        return true;
+    }
+
+    template <class Clock, class Duration>
+    cv_status wait_until(unique_lock<mutex>& lock,
+                         const chrono::time_point<Clock, Duration>& deadline)
+    {
+        const auto now = Clock::now();
+        if (deadline <= now)
+            return cv_status::timeout;
+        return wait_for(lock, deadline - now);
+    }
+
+    template <class Clock, class Duration, class Predicate>
+    bool wait_until(unique_lock<mutex>& lock,
+                    const chrono::time_point<Clock, Duration>& deadline, Predicate predicate)
+    {
+        while (!predicate())
+        {
+            if (wait_until(lock, deadline) == cv_status::timeout)
+                return predicate();
+        }
+        return true;
+    }
+
+    native_handle_type native_handle()
+    {
+        return mCondition;
+    }
+
+private:
+    static constexpr sys_cond_t uninitialized = numeric_limits<sys_cond_t>::max();
+
+    void ensure(unique_lock<mutex>& lock)
+    {
+        if (!lock.owns_lock() || lock.mutex() == nullptr)
+            openmw_ps3_mutex_detail::fail("condition_variable without owned mutex", EPERM);
+        const sys_mutex_t mutexHandle = lock.mutex()->native_handle();
+        if (mCondition != uninitialized)
+        {
+            if (mMutex != mutexHandle)
+                openmw_ps3_mutex_detail::fail("condition_variable used with multiple mutexes", EINVAL);
+            return;
+        }
+
+        sys_cond_attr_t attributes{};
+        sysCondAttrInitialize(attributes);
+        sys_cond_t condition = uninitialized;
+        const int result = sysCondCreate(&condition, mutexHandle, &attributes);
+        if (result != 0)
+            openmw_ps3_mutex_detail::fail("sysCondCreate", result);
+        mMutex = mutexHandle;
+        mCondition = condition;
+    }
+
+    cv_status waitMicroseconds(unique_lock<mutex>& lock, uint64_t microseconds)
+    {
+        ensure(lock);
+        const int result = sysCondWait(mCondition, microseconds);
+        return result == 0 ? cv_status::no_timeout : cv_status::timeout;
+    }
+
+    sys_cond_t mCondition = uninitialized;
+    sys_mutex_t mMutex = -1;
+};
+}

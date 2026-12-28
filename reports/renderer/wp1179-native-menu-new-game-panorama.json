@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1179-NATIVE-MENU-NEW-GAME-PANORAMA",
+  "classification": "the rebuilt single-player image can select authentic title-menu New Game and follow ordinary OpenMW controller input through the prison ship, dock race selection, and a direct structure-bearing Seyda Neen framebuffer in RPCS3",
+  "source_checkpoint": "d8c8195",
+  "implementation": {
+    "cell_image_changed": true,
+    "raw_cell_sha256": "29759cb71c3ea2d470549a1451a0af71bdd128538e373e4fa2f4388e3579317d",
+    "linked_cell_sha256": "677d49b7fc2400836644efc76e5e14fa98e6208ad727d4f3d267bf6d706dd847",
+    "eboot_sha256": "563fc8c6afae7c558ff129e27651a7191bd02768660ebffee88623dd68de592d",
+    "cell_changes": [
+      "ordinary-controller dock-departure waypoint around the ship collision boundary",
+      "right-stick panorama yaw magnitude tapered to 7200 below the coarse-turn band"
+    ],
+    "stage_changes": [
+      "enable the existing WP961 native-world frame readback",
+      "enable canonical name, ship/dock traversal, race selection, class-route, populated-exterior, and panorama sentinels"
+    ],
+    "title_menu_input": "host ViGEm D-pad Up followed by Cross after the second native-menu focus seed",
+    "canonical_route_input": "diagnostic-generated SDL controller axes and buttons",
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false,
+    "tes3mp_session_layer_compiled": false
+  },
+  "runtime": {
+    "accepted_evidence": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0008",
+    "ppu_decoder": "Interpreter (static)",
+    "route": "authentic New Game, Imperial Prison Ship, ordinary controller hatch and dock departure, race acceptance, controller walk and camera aim to Seyda Neen",
+    "route_ordered": true,
+    "capture": {
+      "x": -9284.826172,
+      "y": -72899.6875,
+      "z": 92.262573,
+      "ready_yaw": -0.825638,
+      "complete_yaw": -0.87537,
+      "target_x": -10453.0,
+      "target_y": -71858.0,
+      "width": 1280,
+      "height": 720,
+      "nonblack_pixels": 920496,
+      "world_region_nonblack_pixels": 690369,
+      "bright_pixels": 11716,
+      "depth_different_pixels": 921586,
+      "readback_passed": true
+    },
+    "maximum_exterior_residents": 126,
+    "fatal_or_native_ui_rejection_lines": 0,
+    "base_runner_exit_code": 1,
+    "base_runner_note": "the generic runner reports incomplete because RPCS3 was deliberately stopped immediately after the accepted capture; the WP1179 wrapper independently passed the ordered route, no-shortcut, capture, residency, and zero-fatal gates",
+    "gate_passed": true
+  },
+  "negative_iterations": [
+    {
+      "evidence": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0004",
+      "result": "the dock-departure repair cleared collision and reached the panorama trigger, but a fixed 10000 right-stick magnitude oscillated past the target yaw"
+    },
+    {
+      "evidence": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0005",
+      "result": "4000 was below the effective camera-response threshold; yaw remained at -0.715624"
+    },
+    {
+      "evidence": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0006",
+      "result": "7200 converged to target yaw, but the stage had not armed the existing WP961 readback"
+    },
+    {
+      "evidence": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0007",
+      "result": "the readback was armed, but an overlong host Cross pulse polluted the opening route and caused a stairs timeout"
+    }
+  ],
+  "visual_inspection": {
+    "performed": true,
+    "frame": "reports/runtime/wp1179-native-menu-new-game-panorama-rpcs3-0008/panorama-frame.ppm",
+    "visible": [
+      "central plaster, timber, and stone building with an arched doorway",
+      "additional stone and timber structures to the left and right",
+      "wooden dock, posts, ropes, and stairs",
+      "textured ground and rocks",
+      "an NPC in front of the central door"
+    ],
+    "buildings_visible": true,
+    "flat_pale_sky_or_background_visible": true,
+    "blank_beyond_bridge_concern_closed": true,
+    "broad_world_complete": false,
+    "correct_exterior_rendering_complete": false
+  },
+  "evidence_hashes": {
+    "tty_sha256": "518a0468778f23b034fbba38c99aa62206f457ae989e18bbe499b5ef6feffb1d",
+    "result_sha256": "5d45399f76021b75460a3d26e01f4bed4df405d62ec61eaeaa093a30069ae248",
+    "frame_ppm_sha256": "b73475dfa8142d1e8cf22a8d5e2b61f5147afae7c9da305b513336d17b16cbd9",
+    "readback_trace_sha256": "0d39be2c9d2406287acf0e79d17427f5a0e8528ccd57b706ebc6102d1802fd8a",
+    "ready_sha256": "b21857ff1d98aac13af273c502251d5591e0f0dea467be4519730982a1aecce3",
+    "race_traversal_ready_sha256": "0cfdc1237250415dbea2517aeaa2556b7bbd4384953712b8d6bda282b28f7a90",
+    "race_selection_ready_sha256": "5e8e2a488e232e491616e154a54634259f5b8d826321453a813f5ef2fffbef39",
+    "stage_result_sha256": "1ffc53fd58e9d1aa051cac46706afc00b7c059d28b6408b1dd4e9f5e06ea7482",
+    "payload_manifest_sha256": "58e61f36b6aadb36b9abbdcf969d0ec36032ea21141ae1ea852cff08a9b8d04d",
+    "autostart_helper_sha256": "9f7510a5ac3f786f81a63861471dc5acceefcb06905c7767286d6d2b6c3494c4"
+  },
+  "gate_status": {
+    "authentic_new_game_to_structure_bearing_exterior_in_rpcs3": "passed for the bounded diagnostic controller route",
+    "ordinary_user_new_game_chargen_completion": "open",
+    "correct_distant_sky_and_background_in_rpcs3": "open",
+    "broad_world_complete": "open",
+    "physical_new_game": "open; WP1166 failed on hardware",
+    "physical_load_game_stability": "open; WP1166 reached the ship then crashed after input",
+    "physical_status_9_repair": "open",
+    "physical_stable_single_player": "open",
+    "tes3mp_start_to_visible_world": "parked"
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1180",
+    "name": "correct the pale or blank distant sky/background in the accepted Seyda Neen panorama",
+    "method": "reuse the exact accepted New Game route and frame position, census the sky and atmosphere submissions in the direct RSX frame, then compare a bounded repaired readback without changing world placement",
+    "hardware_test_policy": "do not request hardware while the accepted RPCS3 readback can answer the renderer question"
+  },
+  "evidence_boundary": {
+    "physical_ps3_evidence": false,
+    "physical_new_game_repaired": false,
+    "physical_correct_world_confirmed": false,
+    "stable_gameplay_confirmed": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

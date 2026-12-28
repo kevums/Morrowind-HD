@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-981",
+  "status": "accepted_observation_only_perspective_worldlit_census_rendering_still_malformed",
+  "date": "2026-08-25",
+  "source_checkpoint": "972d2c4+WP981",
+  "purpose": "Observe successful perspective ordinary WorldLit submissions deeply enough to distinguish the initial shipwreck cabin from the post-door exterior and select the next independently testable causal candidate.",
+  "implementation": {
+    "sentinel": "wp981-perspective-worldlit-census.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp981_perspective_worldlit_census.txt",
+    "record_limit": 256,
+    "trace_position": "after successful backend submission",
+    "scope": "perspective WorldLit packets with ordinary environment route only",
+    "unique_key": "phase plus process-local mesh and primitive identity",
+    "phase_boundary": "first new mesh and primitive identity after the seven known initial-cabin shapes",
+    "captured_state": [
+      "geometry and index byte bounds",
+      "object, view, clip, and NDC bounds",
+      "full projection, model-view, MVP, and texture matrices",
+      "texture format, dimensions, first texel, mip, filtering, wrap, and LOD",
+      "depth, cull, blend, alpha, light, shadow, material, ambient, and fog state"
+    ],
+    "diagnostic_submissions": 0,
+    "rendering_behavior_changed": false
+  },
+  "rejected_iteration": {
+    "evidence": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0001",
+    "reason": "The v1 uniqueness key included traversal order, which changes across perspective frames; repeated geometry filled the 256-record ceiling and prevented a complete dedicated census.",
+    "trace_records": 256,
+    "tty_sha256": "20e5c9a72a4ec8119e9dfd8ecf63a04db7987cb505d82607e7cf9cfc955dcad0",
+    "trace_sha256": "203cff42b14aea84e11ad96ce523165c2ee2ed1c23f3388161d5efbd1fed498f",
+    "frame_sha256": "a95ff19f46446632194ef14c1c8cb9676c000311bf913d7d7f4c7c57d679752d",
+    "eboot_sha256": "669b862e4010b5dd052ec87d03196933c4c8631a2d2da70f02572f32f86b72ff",
+    "linked_elf_sha256": "80375113bedbc2b92236a4a5b360950cc076dd2b0ba812a6d7b12eefdd6c087f"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp981-perspective-worldlit-census-nativepack-v2",
+    "eboot_bytes": 18690560,
+    "eboot_sha256": "1e114f1d7579f340f0dc814d9a536c23db8858ce3dd8724e160359f1838858d9",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "5ec51bd7e2f1969accc19264235db56c0c4c4d391aa88af68d23323e83a52d19",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp981-owned-goty-perspective-worldlit-census-rpcs3-v2",
+    "files": 381,
+    "payload_manifest_sha256": "b04b5041e43361a4a647aaad689051666192f4ed6de0d557206288bc9631c7ea",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)"
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0002",
+    "elapsed_seconds": 372.186,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "records": 60,
+    "initial_cabin_records": 7,
+    "post_door_exterior_records": 53,
+    "initial_cabin_shapes_match_wp971": true,
+    "process_local_addresses_used_as_cross_run_identity": false,
+    "referenced_vertices": 40203,
+    "finite_clip_vertices": 40203,
+    "positive_w": 31170,
+    "negative_w": 9033,
+    "near_zero_w": 0,
+    "inside_clip": 22731,
+    "mixed_w_records": 20,
+    "initial_cabin_mixed_w_records": 4,
+    "post_door_exterior_mixed_w_records": 16,
+    "largest_ndc_record": {
+      "ordinal": 30,
+      "phase": "post_door_exterior",
+      "phase_ordinal": 23,
+      "max_absolute_ndc": 2223.591796875
+    },
+    "trace_sha256": "ce21b9978e974435eb92e6b8c2287fb9b778b38058cd9375bc0ebdbbcc4996e6",
+    "tty_sha256": "4197431aacdaef573e023f652f7265a3af5536f68adc0f9e4f0c3888c4effb61",
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "b45b350b02bf3a6e9e89fe80c2c617ad0a299a0c140ad1d3aba977d9f73553a4",
+      "world_region_nonblack_pixels": 552255,
+      "visual_inspection": "Recognizable coast, shipwreck wood, and rock remain severely detached and stretched across cream sky and black lower terrain."
+    },
+    "wp979_frame_comparison": {
+      "baseline_sha256": "43a00ff1b1f40d3b246815becb83cddd5528840cd29b109ccfb8f0b93888df55",
+      "different_pixels": 3439,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0
+    },
+    "formal_verification": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0002/perspective-worldlit-census-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "finding": {
+    "observation_only": true,
+    "malformed_exterior_repaired": false,
+    "mixed_w_perspective_worldlit_causality_proved": false,
+    "selected_candidate": "sixteen post-door perspective ordinary WorldLit identities whose referenced vertices contain both positive and negative clip-space W",
+    "reason": "All 40,203 referenced clip results are finite and none has near-zero W, but the camera-plane-straddling exterior set is small, exact, and independently suppressible while preserving the cabin, same-side exterior geometry, and every terrain/environment route."
+  },
+  "selected_follow_on": {
+    "work_package": "WP-982",
+    "objective": "Causally test the sixteen post-door mixed-W perspective ordinary WorldLit identities in RPCS3.",
+    "first_gate": "Under a release-disabled diagnostic, retain the entire cabin, every same-side exterior WorldLit packet, and all terrain/environment submissions; suppress only the sixteen unique post-door mixed-W identities before submission, complete ordinary door travel without fatal or allocation failure, and compare an independent frame against WP981."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "194/194 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp981_hardware_package_created": false,
+    "wp981_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

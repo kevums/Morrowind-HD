@@ -1,0 +1,47 @@
+diff --git a/apps/openmw/mwgui/mainmenu.cpp b/apps/openmw/mwgui/mainmenu.cpp
+index fd3e22f..5d8a4e1 100644
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -132,6 +132,9 @@ namespace MWGui
+ 
+         showBackground(isMainMenu);
+ 
++        // Focus assignment only sticks after the menu widget is visible.
++        Layout::setVisible(visible);
++
+         if (visible)
+         {
+             if (isMainMenu)
+@@ -144,8 +147,6 @@ namespace MWGui
+             else
+                 MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["return"]);
+         }
+-
+-        Layout::setVisible(visible);
+     }
+ 
+     void MainMenu::onNewGameConfirmed()
+diff --git a/apps/openmw/mwgui/savegamedialog.cpp b/apps/openmw/mwgui/savegamedialog.cpp
+index 334b45d..7e0b529 100644
+--- a/apps/openmw/mwgui/savegamedialog.cpp
++++ b/apps/openmw/mwgui/savegamedialog.cpp
+@@ -69,6 +69,7 @@ namespace MWGui
+ 
+         mControllerButtons.mA = "#{Interface:Select}";
+         mControllerButtons.mB = "#{Interface:Cancel}";
++        mDisableGamepadCursor = Settings::gui().mControllerMenus;
+     }
+ 
+     void SaveGameDialog::onSlotActivated(MyGUI::ListBox* sender, size_t pos)
+@@ -558,6 +559,11 @@ namespace MWGui
+ 
+     bool SaveGameDialog::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=save_controller button="
++                            << static_cast<int>(arg.button) << " ok_focus=" << mOkButtonFocus;
++#endif
++
+         if (arg.button == SDL_CONTROLLER_BUTTON_A)
+         {
+             if (mOkButtonFocus)

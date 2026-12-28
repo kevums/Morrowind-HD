@@ -1,0 +1,102 @@
+{
+  "sources_sha256": {
+    "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1": "64e82bd97212247c5ec519066b1fc570ba299c0a2f3e87c3a0eddd58a5af283a",
+    "tools/assess_main_scene_new_game_wp1381.py": "08c5c51709d0537ff35eaf09f91a0382408f91af3a1ad0eeb06e1367d214ebc2"
+  },
+  "outputs_sha256": {
+    "scripts/run-chargen-observation-rpcs3-wp1382.ps1": "cc736752419b666746808b6987eb25c89385dce090d1b16a8a7b0978903a8106",
+    "tools/assess_chargen_observation_wp1382.py": "bd65fe8bede22a4670254e46650ba3094b2467440604703214d940cc9e78a7e2"
+  },
+  "replacements": [
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "[ValidateRange(600,1200)][int] $ObservationSeconds = 900",
+      "new": "[ValidateRange(600,3600)][int] $ObservationSeconds = 3600",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "WP1381-",
+      "new": "WP1382-",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "WP1381 externally requested",
+      "new": "WP1382 externally requested",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "WP-1381",
+      "new": "WP-1382",
+      "count": 3
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "commands=7 captured=1 finished=1",
+      "new": "commands=[0-9]+ captured=1 finished=1",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "movement_requested=$false;",
+      "new": "movement_requested=@(Get-ChildItem -LiteralPath $commands -Filter '*.json' | Where-Object { $_.Name -match '^[0-9]{4}\\.json$' } | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json } | Where-Object { $_.kind -eq 'axes' -and ($_.axes[0] -ne 0 -or $_.axes[1] -ne 0) }).Count -gt 0;",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "wp1381-new-game-result.json",
+      "new": "wp1382-chargen-result.json",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "wp1381-new-game-result.json",
+      "new": "wp1382-chargen-result.json",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "new": "scripts/run-chargen-observation-rpcs3-wp1382.ps1",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "assert 'WP1373_VGAMEPAD_DONE bootstrap=0 commands=7 captured=1 finished=1' in helper",
+      "new": "command_count = len(list((evidence/'commands').glob('[0-9][0-9][0-9][0-9].json')))\n    assert command_count >= 8\n    assert f'WP1373_VGAMEPAD_DONE bootstrap=0 commands={command_count} captured=1 finished=1' in helper",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "range(1, 8)",
+      "new": "range(1, command_count+1)",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "== 14\n    assert [c['kind'] for c in commands] == ['button']*5 + ['capture','finish']",
+      "new": "== command_count*2\n    assert [c['kind'] for c in commands[:5]] == ['button']*5\n    assert [c['kind'] for c in commands[-2:]] == ['capture','finish']\n    assert all(c['kind'] in {'button','axes','trigger'} for c in commands[5:-2])\n    assert scoped['movement_requested'] and any(c['kind']=='axes' and any(c['axes'][:2]) for c in commands)",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "work_package='WP-1381'",
+      "new": "work_package='WP-1382'",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "    watch(__file__)\n",
+      "new": "    chargen = records(tty, 'OPENMW_PS3_WP1054_CHARGEN') + records(tty, 'OPENMW_PS3_WP1059_CHARGEN') + records(tty, 'OPENMW_PS3_WP1181_CHARGEN')\n    observed_stages = {r.get('stage') for r in chargen}\n    milestones = {name: name in observed_stages for name in (\n        'race_dialog_visible', 'race_stage_advanced', 'class_choice_visible',\n        'class_list_visible', 'class_committed', 'birthsign_visible',\n        'birthsign_committed', 'review_visible', 'review_accepted')}\n    loaded_cells = re.findall(r'Loading cell ([^\\r\\n]+)', tty)\n    watch(__file__)\n",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "name_entry_verified=True,controller_actions=actions,",
+      "new": "name_entry_verified=True,chargen_records=chargen,observed_chargen_milestones=milestones,loaded_cells=loaded_cells,movement_input_requested=True,movement_visually_verified=False,controller_actions=actions,",
+      "count": 1
+    }
+  ]
+}

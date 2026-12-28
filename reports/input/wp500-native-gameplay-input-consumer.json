@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-500",
+  "status": "production_openmw_gameplay_input_consumer_linked_host_and_shared_probe_passed_complete_shell_packaged_rpcs3_pre_main_loader_boundary",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "player_reference": {
+    "move_confirmation_requires_reference_pose": true,
+    "reference_instruction": "hold primary Move at the configured shoulder and point forward",
+    "move_publication_requires_valid_calibration": true,
+    "ds3_requires_calibration": false,
+    "calibration_published_with_configuration": true,
+    "calibration_recaptured_each_boot": true,
+    "calibration_persisted_to_savedata": false,
+    "savedata_record_bytes": 16,
+    "failed_reference_aborts_unpublished_commit": true,
+    "automatic_ds3_fallback": false
+  },
+  "production_consumer": {
+    "binding": "platform/ps3/input/GameplayConfigurationBinding.hpp",
+    "runtime": "platform/ps3/input/Ps3OpenMwInputRuntime.cpp",
+    "adapter": "platform/ps3/input/OpenMwInputAdapter.cpp",
+    "input_manager_consumes_binding": true,
+    "normal_openmw_action_readers_receive_values": true,
+    "channels": [
+      "game_menu",
+      "activate",
+      "use",
+      "jump",
+      "sneak",
+      "move_forward_backward",
+      "move_left_right",
+      "look_up_down",
+      "look_left_right"
+    ],
+    "action_value_range": [0.0, 1.0],
+    "axis_neutral_value": 0.5,
+    "ds3_uses_standard_sdl_path": true,
+    "move_channels_authoritative": true,
+    "move_restarts_eye_gem_tracking": true,
+    "camera_samples_transformed_to_player_space": true,
+    "move_pointing_populates_look_axes": true,
+    "no_frame_preserves_previous_sample": true,
+    "device_loss_neutralizes_move_channels": true,
+    "tracking_transform_and_route_failures_neutralize": true,
+    "disabled_controls_neutralize": true,
+    "snap_turn_applied_to_player_yaw": true,
+    "startup_failure_fails_input_construction": true,
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp500_input_consumer.txt",
+    "tty_start": "OPENMW_PS3_GAMEPLAY_INPUT_CONSUMER_START",
+    "first_sample_and_failure_telemetry": true,
+    "overlay": {
+      "path": "overlays/openmw-0.51.0/wp500-native-gameplay-input-consumer.patch",
+      "bytes": 15999,
+      "sha256": "11a70b96e7b1119deff1c033dd828fffd677706cf5e37faa2a88e384d26e40d7",
+      "reverse_apply_check": true
+    }
+  },
+  "host_gate": {
+    "configured_tests": 20,
+    "configured_tests_passed": 20,
+    "new_test": "openmw_input_adapter",
+    "action_mapping_tested": true,
+    "held_and_release_semantics_tested": true,
+    "player_reference_transform_tested": true,
+    "move_publication_without_calibration_rejected": true,
+    "neutral_failure_policy_tested": true,
+    "renderer_evidence_tests": 99,
+    "renderer_evidence_tests_passed": 99
+  },
+  "cell_gate": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "complete_rebuild_steps": 390,
+    "production_mwinput_compiled": true,
+    "native_runtime_compiled": true,
+    "complete_openmw_target_linked": true,
+    "linked_symbols": [
+      "MWInput::InputManager::updatePs3GameplayInput(bool)",
+      "OpenMWPS3::Input::OpenMwInputAdapter::update(OpenMWPS3::Input::MotionRoutedInput const&)",
+      "OpenMWPS3::Input::Ps3OpenMwInputRuntime::start(OpenMWPS3::Input::GameplayConfigurationBinding const&)",
+      "OpenMWPS3::Input::Ps3OpenMwInputRuntime::update()"
+    ],
+    "pregame_probe_debug_elf": {
+      "bytes": 2619936,
+      "sha256": "df78307352f1ba50047411ad4ed54867b4aa7d31b7bf7c0c52174a8dfcb2816e"
+    },
+    "complete_debug_elf": {
+      "bytes": 1081309272,
+      "sha256": "1042f8dc760064b392ed5ba4279f0c69df7991fd1cd0825a31550209da55d08d"
+    }
+  },
+  "rpcs3_probe": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "probe_schema": 2,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "exit_code": 0,
+    "selected_profile": "dualshock3",
+    "frames_presented": 61,
+    "render_fnv1a64": "f80679e5cb95faab",
+    "load_status": "ready",
+    "load_bytes": 16,
+    "save_status": "ready",
+    "save_bytes": 16,
+    "handoff_ready": true,
+    "handoff_configuration_valid": true,
+    "display_presented": true,
+    "player_space_reference_gate_satisfied": true,
+    "move_reference_pose_executed": false,
+    "openmw_runtime_bound": true,
+    "binding_generation": 1,
+    "evidence": {
+      "directory": "reports/runtime/wp500-pregame-reference-rpcs3-certified",
+      "result_sha256": "96830a8fe6a6c31d31b367f407c010c64f021438f43fed6b3f977076e1cefc61",
+      "guest_result_sha256": "0f596ab6333f9e2b3b9425d169485d7f81bd8289bf6db2a1264ef7bcc3dda8cd",
+      "tty_sha256": "e3b4720558b508501c281cd8c033123e989e3e39cbd9dd0df5c34805a90b98b3",
+      "rpcs3_log_sha256": "da6c814407609cbc186d225953cf0a853fe6f983f1fc76c65b72b613d069e285"
+    }
+  },
+  "rolling_baselines": {
+    "probe": {
+      "label": "wp500-v0.68-pregame-reference-probe",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "stripped_elf": {
+        "bytes": 465144,
+        "sha256": "c18235331eaeb1526fd27ef73f49ea6b8c4bb249b6cde27d4eecdcf27baefc43"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "51568ce99675b82f2ee89ccca757e954ad0f73e50182c353d143a3eb3c27d9e1"
+      },
+      "eboot": {
+        "bytes": 136336,
+        "sha256": "26ac1ef17db1e58e5315add2d3ffd7ad17e14b930686d3b31310493f95e64068"
+      },
+      "finalized_package": {
+        "bytes": 137968,
+        "sha256": "a192c5808a9a0227e29aa36fe8ec981622e0b825c194922c88c1d5355a16cf4d"
+      }
+    },
+    "game_shell": {
+      "label": "wp500-v0.69-gameplay-input-consumer",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "stripped_elf": {
+        "bytes": 61284712,
+        "sha256": "fe80f8b70faf2b9de98dfee4bcf90f7ba3db3fe84711b039e4b13f1d6e2b7991"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 20027024,
+        "sha256": "25cc457b3f061abf06ec031d7c18b35db2e233c7705f2f667f7515142d74fe5b"
+      },
+      "finalized_package": {
+        "bytes": 20028656,
+        "sha256": "5820bf5dd4aa2c5308c3727c5d45dc1c9fc4ae85e6e1d7961f882b8badce469d"
+      }
+    }
+  },
+  "rpcs3_game_shell": {
+    "exact_final_self_accepted": true,
+    "elapsed_seconds": 601.226,
+    "opd_read_seconds": 2.573048,
+    "cell_process_elf_seconds": 489.989241,
+    "loader_boundary_seconds": 490.052266,
+    "loader_boundary_observed": true,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "production_input_marker_observed": false,
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a gameplay input consumer failure",
+    "evidence": {
+      "directory": "reports/runtime/wp500-gameplay-input-consumer-rpcs3-cold-final",
+      "result_json_sha256": "6c8f13f43692106128c4a218f3d70a6e30e409835a0bb02fe14c0f6b6a460c32",
+      "result_txt_sha256": "c06589135100a037506e637b18fe7a1957808a24a31d6f0d2e40bbbbabedb385",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "40ed7d2b6a7a446f863553699159dfa9bc18237bc61ac743b7162d23e5cbe6ea"
+    }
+  },
+  "evidence_boundary": {
+    "production_input_manager_consumes_binding": true,
+    "portable_action_adapter_executed": true,
+    "complete_shell_linked_and_packaged": true,
+    "shared_native_pregame_runtime_executed_in_packaged_probe": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_input_marker_observed": false,
+    "physical_move_reference_capture": false,
+    "tracked_hands_rendered_in_openmw": false,
+    "motion_attack_type_applied_to_mechanics": false,
+    "motion_block_applied_to_mechanics": false,
+    "arcdash_collision_adapter_integrated": false,
+    "physical_controller_usability": false,
+    "dual_move_plus_framepacked_30fps": false,
+    "physical_console": false
+  }
+}

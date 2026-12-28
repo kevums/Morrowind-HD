@@ -1,0 +1,34 @@
+{
+  "first_accepted": 1,
+  "second_accepted": 1,
+  "stale_submissions": 0,
+  "capacity": 2,
+  "capacity_evictions": 1,
+  "submitted": 2,
+  "resource_status": 0,
+  "additional_cases_passed": 10,
+  "control_bug_reproduced": 0,
+  "schema_version": 1,
+  "work_package": "WP-1305-HOST-TEXTURE-LIFETIME-PROBE",
+  "expected_control_bug": false,
+  "source_sink_sha256": "0faf1e3c4b38d595c605c2f4a17012d69aa7343cd84452645db230075d29db75",
+  "physical_ps3_evidence": false,
+  "runtime_cause_confirmed": false,
+  "change": "Protect the diffuse handle selected for the current draw while loading its blend texture under backend slot pressure.",
+  "host_resource_lowering_ctest_passed": true,
+  "ppu_syntax_units_passed": [
+    "OsgNativeResourceSink",
+    "OsgNativeWorldBridge"
+  ],
+  "memory_and_slot_budgets_changed": false,
+  "full_ps3_build_completed": false,
+  "rpcs3_candidate_test_completed": false,
+  "production_baseline_promoted": false,
+  "control_report": "reports/renderer/wp1305-texture-lifetime-control.json",
+  "evidence_sha256": {
+    "fixed_probe_result": "1151bfcf26be111737d5eca5e27c07a70c613471365d33f3d8a0d8153f0f99c7",
+    "resource_ppu_log": "74b73d410d54d29ef5ac0e7f6bfb5f99f1f68a75fe237b005e306bac7890c842",
+    "bridge_ppu_log": "958cf70c9467e3f4df954db202903d7a71fd307d2d5c52344d72bbd59149c1e0",
+    "probe_source": "4d99d6d40d9ddeb87a8670553c21ff66ef4757dd2a644a71b35d7cc70c4fb8b0"
+  }
+}

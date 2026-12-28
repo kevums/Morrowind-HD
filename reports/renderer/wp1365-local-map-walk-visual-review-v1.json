@@ -1,0 +1,72 @@
+{
+  "work_package": "WP-1365",
+  "closed_and_audited": true,
+  "elapsed_seconds": 322.358,
+  "short_right_strafe_map_update_accepted": true,
+  "full_map_behavior_accepted": false,
+  "captures_pixel_hash_verified": true,
+  "png_conversion_lossless": true,
+  "visually_inspected_ordinals": [
+    1,
+    2,
+    3
+  ],
+  "pngs": [
+    {
+      "ordinal": 1,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-local-map-walk-rpcs3-0001\\openmw_ps3_wp1324_later_1.png",
+      "sha256": "c633ddb2a298d3df565e7cf0303efb2e6adc1448731e49965c7092037c036fa6",
+      "pixel_fnv": "d9bfddddfb4a1f6c"
+    },
+    {
+      "ordinal": 2,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-local-map-walk-rpcs3-0001\\openmw_ps3_wp1324_later_2.png",
+      "sha256": "532e1e51ea92af6b6665890a9202819b4efda7c1c8ffc56079ac2c98a5066994",
+      "pixel_fnv": "3846a0ba2f2bbe50"
+    },
+    {
+      "ordinal": 3,
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1365-local-map-walk-rpcs3-0001\\openmw_ps3_wp1324_later_3.png",
+      "sha256": "568484e6494ae55a7c23dc67d233c6e99cbfa4d63245356989b0cf8445c2f063",
+      "pixel_fnv": "293da0849712144c"
+    }
+  ],
+  "map_comparison_rectangle": [
+    256,
+    80,
+    1020,
+    620
+  ],
+  "changed_map_pixels": 4084,
+  "brighter_than_16_pixels_gained": 230,
+  "brighter_than_16_pixels_lost": 37,
+  "changed_pixel_bounds": [
+    628,
+    325,
+    715,
+    412
+  ],
+  "observations": [
+    "Ordinary external left-stick input strafes right for three seconds; the world viewpoint shifts accordingly.",
+    "Local map marker shifts right relative to the stationary door markers, and the visible explored patch expands.",
+    "Local map and HUD minimap retain terrain/building detail after movement.",
+    "Nearby buildings, terrain, NPCs and weapon remain visible after menu closure.",
+    "All twelve local captures publish on attempt one; the queued global cell publishes successfully."
+  ],
+  "limitations": [
+    "The movement is short and remains in one cell; cell-crossing, rotation, panning/zoom and save/reload remain unverified.",
+    "The pending=zu logging defect remains. The inherited session and all-log-checks gates remain false.",
+    "Stereo, physical PS3 FPS, full ordinary New Game and actor preview remain open."
+  ],
+  "all_411_payloads_and_6_owner_files_unchanged": true,
+  "input_and_config_restored": true,
+  "physical_ps3_evidence": false,
+  "production_baseline_promoted": false,
+  "hardware_package_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1365-local-map-walk-assessment-v1.json": "a7731922ede879c9832eae5430ef657e9901cfb3e6f2fcd870067715df14b3a4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1365-local-map-walk-log-review-v1.json": "0bb417307bdd9ee4ec5b3c9a24544d927c973a401d1ca9808d51dfb4b333f09e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1364-local-map-rpcs3-0003\\openmw_ps3_wp1324_later_2.png": "ab512efbde22c5cd61e0e4ea135743f482c32935afbf861a3ddbfc22fef76af0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1364-runtime-review-v3.json": "61aec042f86181714172d69f2e321088e5a06d40ba0a1c3326b53e275ca0c749"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1299",
+  "decision": "Capture/nearby smoke diagnostic passes; terrain blend draws remain rejected and nearby rendering is not accepted.",
+  "build": {
+    "raw_sha256": "0156b69771b3662ba05cd79dceace632e1e7b824fb15264c395218c30386660f",
+    "linked_sha256": "9f8da2d9a11b8ca3876a07546eb34e88b4f67023f06bc103100e2b9ad4cf2b58",
+    "eboot_sha256": "1ab88c37a611b759b32e32261afd8e30bafa16d7c54e2acce201e29cee367b53",
+    "opd_size_hex": "281040",
+    "restoration_checks_passed": 13,
+    "inline_savres_branches": 0,
+    "linked_imports": 585,
+    "first_compile_failure_preserved": "artifacts/wp1299-build-compile-failure.log"
+  },
+  "fixture": {
+    "camera_distance": 4096,
+    "full_goty": true,
+    "quality": "Balanced",
+    "display": "mono 720p",
+    "distant_terrain": false,
+    "object_paging": false,
+    "unchanged_config_from": "WP1297",
+    "verified_payloads_after_run": 409,
+    "owner_content_shared": true,
+    "stage_result_sha256": "09a4fb11eb4d73cc26c1cc310db358886d42c144b86034d2e4230faa81b4c632",
+    "manifest_sha256": "b11f038ef4dc17847ee384d1d4d0559ca8e35c1ef3afa38e73f78da22a96fc54"
+  },
+  "runtime": {
+    "path": "reports\\runtime\\wp1299-primary-scene-capture-rpcs3-0001",
+    "elapsed_seconds": 321.923,
+    "checks": {
+      "emulator_log_present": true,
+      "no_runtime_faults": true,
+      "memory_floor_12mib": true,
+      "all_master_loads_in_order": true,
+      "all_archives_opened_in_order": true,
+      "mono_720p_boot": true,
+      "mono_viewport": true,
+      "no_object_paging_activity": true,
+      "exterior_updates_continue": true,
+      "nearby_fixture_identity": true,
+      "exact_image": true,
+      "settings_identity": true,
+      "short_view_distance": true,
+      "distant_terrain_disabled": true,
+      "object_paging_disabled": true,
+      "groundcover_disabled": true,
+      "standard_linear_fog_configured": true,
+      "full_goty_config_identity": true,
+      "pregame_record_restored": true,
+      "requested_record_written": true,
+      "inherited_nearby_runtime_passed": true,
+      "world_ready_before_input": true,
+      "native_world_submitted": true,
+      "water_resources_prepared": true,
+      "controller_ui_prepared": true,
+      "frame_readback_present": true,
+      "render_pass_census_present_and_bounded": true,
+      "census_sample_sequence_complete": true,
+      "submission_categories_reconcile": true,
+      "census_finish_succeeded": true,
+      "exterior_capture_after_main_terrain": true,
+      "main_camera_far_plane_matches_short_distance": true,
+      "late_frame_pixels_complete_720p": true,
+      "late_frame_capture_marker_succeeded": true
+    },
+    "diagnostic_passed": true,
+    "minimum_available_bytes": 21536768,
+    "exterior_update_samples": 96,
+    "exterior_observed_span_seconds": 192.281236,
+    "faults": [],
+    "generic_final_session_summary_passed": false,
+    "pregame_record_restored": true,
+    "evidence_sha256": {
+      "wp1299-nearby-result.json": "0968b9b30782555e84a63dde99d1b8aa2f551368e9159dedea503aa3da60e03e",
+      "result.json": "f02c65422b9fe73844cf5ac1b1f80fba31821ffd2a138d326143e3c92a62bb13",
+      "TTY.log": "18d2f3b3bee4eec806b266d4ab9f4bba95c7cc7ffa3fa8fa8cbadb90a6f39e04",
+      "RPCS3.log": "50b413c0aee492e1c9e749142c1157a06e2eb5e66ede503ebf3299f1c0ddad14",
+      "wp1297-record-audit.json": "a530d0ab3d92e38901d0d8feecad1f63f590dbff809e3c8ac99a4c5528fcb43b",
+      "openmw_ps3_wp1298_nearby_readback.txt": "8f63af9920f6432742a94b0439c4664540ab5d4602e94afebfd0605cb7c03a55",
+      "openmw_ps3_wp1298_nearby_frame.ppm": "07d8e0d5e1bf8de8f9cacdfe639fa13aca02cc1c64f31fa84d3b683e391aabec"
+    }
+  },
+  "census": {
+    "pass_rows": 18,
+    "main_rows": 16,
+    "main_frame_range": [
+      261,
+      276
+    ],
+    "main_submission_range": [
+      24,
+      27
+    ],
+    "main_terrain_base": 10,
+    "main_terrain_blend": 0,
+    "main_water": 1,
+    "main_sky": 3,
+    "main_other_range": [
+      10,
+      13
+    ],
+    "main_rejections_per_callback": {
+      "ExtraTextureUnit": 21,
+      "UnsupportedDrawable": 1,
+      "UnsupportedBinCallback": 2
+    },
+    "main_far": 4096,
+    "main_fog_start": 1146.88,
+    "main_fog_scale": 0.000339084,
+    "median_instrumented_callback_us": 13858.5,
+    "offscreen_rows": 2,
+    "repeat_fingerprints_per_main_callback": 1,
+    "capture": {
+      "schema": "1",
+      "frame": "268",
+      "main_terrain_frames": "8",
+      "buffer": "1",
+      "captured": "1"
+    }
+  },
+  "rejection_detail_limit": {
+    "rows": 32,
+    "first_frame": 154,
+    "last_frame": 164,
+    "consumed_in_cabin": true,
+    "terrain_details_collected": false,
+    "observed_types": [
+      {
+        "reason": "6",
+        "class": "DebugCustomDraw",
+        "callback_rtti": "N9OpenMWPS33OSG12_GLOBAL__N_123NativeWorldDrawCallbackE",
+        "count": 11
+      },
+      {
+        "reason": "31",
+        "class": "Geometry",
+        "callback_rtti": "N9OpenMWPS33OSG12_GLOBAL__N_123NativeWorldDrawCallbackE",
+        "count": 1
+      },
+      {
+        "reason": "2",
+        "class": "none",
+        "callback_rtti": "N8MWRender27TransparentDepthBinCallbackE",
+        "count": 10
+      },
+      {
+        "reason": "2",
+        "class": "none",
+        "callback_rtti": "N8MWRender18DepthClearCallbackE",
+        "count": 10
+      }
+    ],
+    "next": "Require main terrain readiness before collecting leaf details; do not call cabin details an exterior rejection trace."
+  },
+  "visual_review": {
+    "png": "artifacts/diagnostics/wp1299-nearby-readback.png",
+    "png_sha256": "029a7217c7f88b191d586bbc7cb35bdaab0fdc5c0fe392827e5472e45cd5f4d1",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "observed": "Main exterior coast: textured terrain and large nearby rock, water/horizon, wooden platform and railings, sky gradient, crosshair, fixed HUD. Terrain has abrupt angular material boundaries consistent with the measured missing blend draws. Minimap panel is dark with a player marker. No visible actor/equipment animation is established by this still image.",
+    "terrain_present": true,
+    "water_present": true,
+    "fixed_hud_present": true,
+    "terrain_blending_correct": false,
+    "buildings_actors_hands_effects_validated": false,
+    "minimap_scene_validated": false
+  },
+  "interpretation": {
+    "weather_not_pinned": "Fog start differs from WP1298 despite identical settings/save; not a controlled FPS/visual-weather A/B. Far plane remains 4096.",
+    "rejection_scope": "Source plus the actual host extractor reproduce the exact strict two-unit terrain rejection with inherited unit 15. Runtime does not yet directly identify the terrain leaf texture bindings because the detail budget expired in the cabin.",
+    "timing_scope": "Instrumented callback costs, not whole-frame or physical hardware FPS.",
+    "unsupported_callbacks": "Cabin RTTI identifies TransparentDepthBinCallback and DepthClearCallback; DebugCustomDraw is also rejected. Translate required behavior rather than broadly admit custom callbacks.",
+    "fingerprint_scope": "One possible repeat per main callback is not proof of redundant draw work; key omits some shader-specific values."
+  },
+  "verification": {
+    "python_tests_passed": 15,
+    "host_capture_policy_passed": true,
+    "ppu_bridge_syntax_passed": true
+  },
+  "next": [
+    "Route explicitly identified unused view-depth binding separately from terrain material units; keep unknown extra textures rejected.",
+    "Gate rejection details on main-terrain readiness and retain bounded observation.",
+    "Verify restored terrain blends in the same nearby fixture and inspect image.",
+    "Resolve required transparent/first-person callback behavior, then populated settlement/actors/effects/animation and whole-frame costs."
+  ],
+  "all_nearby_render_categories_validated": false,
+  "frame_cost_validated": false,
+  "full_expansion_gameplay_validated": false,
+  "physical_ps3_evidence": false,
+  "hardware_fps_claim": false,
+  "production_baseline_promoted": false
+}

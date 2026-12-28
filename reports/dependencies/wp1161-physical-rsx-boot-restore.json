@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1161-PHYSICAL-RSX-BOOT",
+  "status": "passed_in_rpcs3_pending_physical",
+  "physical_predecessor": {
+    "package": "WP1160 v1.94",
+    "evidence": "reports/runtime/wp1160-v1.94-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "boundary": "Ps3CpuDisplay::initialize returned DisplayFailure before the first frame"
+  },
+  "decision": "docs/adr/0314-restore-the-pre-wp962-rsx-boot-profile.md",
+  "implementation": {
+    "command_buffer_bytes": 1048576,
+    "host_memory_bytes": 2097152,
+    "host_allocator": "sysMemoryAllocate with 1 MiB pages",
+    "single_process_lifetime_context": true,
+    "gate_snapshot_schema": 2,
+    "gate_snapshot_path": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "new_fields": [
+      "display_stage",
+      "native_result",
+      "command_bytes",
+      "host_bytes"
+    ],
+    "tes3mp_session_layer_compiled": false
+  },
+  "image": {
+    "raw_openmw_bytes": 94441800,
+    "raw_openmw_sha256": "595d0fd5c9d56e867800840393c5f6ce623e029deaca7f57a2b877687eab28c5",
+    "rsx_archive_bytes": 1252858,
+    "rsx_archive_sha256": "386f31c3597034452f0361580504d8430509ac6817b41bbbde2aa25346f81a25",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "d8764d54fbdbd93748a96b863b311a8472927a1253c825c2caf847f7fde5cda6",
+    "eboot_bytes": 18473808,
+    "eboot_sha256": "5221b965c2f2c098fc94a9bc53c742ae98ceb78fb5dadebd639d11d170da2144",
+    "linked_imports": 585,
+    "inline_savres_branches": 0
+  },
+  "rpcs3": {
+    "rejected_stale_archive_control": "reports/runtime/wp1161-physical-rsx-boot-rpcs3-0001",
+    "accepted_evidence": "reports/runtime/wp1161-physical-rsx-boot-rpcs3-0002",
+    "ppu_decoder": "Interpreter (static)",
+    "display_ready": true,
+    "first_frame_presented": true,
+    "context_adopted": true,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "morrowind_content_loaded": true,
+    "engine_loop_observed": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "verification": {
+    "focused_python_tests_passed": 23,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "exact_cell_build_passed": true,
+    "linked_import_gate_passed": true,
+    "raw_package_inventory_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_main_menu": "open_pending_wp1162_v1_95",
+    "single_player_load_to_shipwreck_cabin": "open_pending_wp1162_v1_95",
+    "single_player_broad_world": "open_blank_or_malformed_beyond_known_geometry",
+    "tes3mp_start_to_visible_world": "open_not_tested_and_parked"
+  }
+}

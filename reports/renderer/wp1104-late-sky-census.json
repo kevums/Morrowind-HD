@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1104",
+  "date": "2026-08-29",
+  "status": "blank_background_localized_after_native_sky_submission",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "atmosphere_raster_or_output_not_surviving_to_seyda_neen_panorama",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "source": {
+    "checkpoint": "8ec219a",
+    "work_package": "WP-1103",
+    "stage": "artifacts/diagnostics/wp1103-owned-base-morrowind-terrain-branch-free-lighting-rpcs3-v2",
+    "result_sha256": "0bb1b3b8f79c86c6d65195d10ca89de4a97fe38bccee46abc48fb2a50b313837",
+    "payload_manifest_sha256": "4b2004ddc89f44c2de06aa93a85d8b64649d3a62db7db219e8e8f6467bf0cd7f",
+    "eboot_sha256": "31bd39d9b9991022229933fa2723e2590b0ca0ab50605c19bd01686efe13faa1"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1104-owned-base-morrowind-late-sky-census-rpcs3-v1",
+    "payload_manifest_sha256": "4b44bb5198abacf916bd91e44c202fd27959e62515267c0b49b0723a36d4663d",
+    "stage_files": 396,
+    "registered_content": ["Morrowind.esm"],
+    "source_eboot_reused": true,
+    "trace_sentinels_added": 9,
+    "routing_changed": false,
+    "shader_changed": false,
+    "depth_blend_cull_changed": false,
+    "cloud_front_face_compensation_enabled": false,
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001",
+    "result_sha256": "953d6d716882232610cf46eb29cae4db4ab6162a7a7ee1e2266191cf0f21dbc2",
+    "tty_sha256": "d507f2eef9828327d12f48d39fe7a386bfe4cfa7421e552bcd13279e62ed6c53",
+    "target_panorama_captured": true,
+    "wp1061_gate_passed": true,
+    "morrowind_loaded": true,
+    "world_draws": 469,
+    "geometry_uploads": 212,
+    "simulation_fps_average": 33.65631372549019,
+    "simulation_fps_min": 16.526,
+    "simulation_fps_max": 59.363,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "wrapper_timed_out_after_target_capture": true,
+    "trace_io_is_not_a_production_performance_result": true
+  },
+  "sky_lifecycle": {
+    "trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp996-sky-lifecycle.txt",
+    "trace_sha256": "4fed9b48e92b202aad16d578ece7df57631ea51a4f9074b26bc04e73ec6e3a03",
+    "create_end_count": 1,
+    "created_and_enabled_records": 3,
+    "enabled_before_panorama": true,
+    "disabled_only_after_later_interior_entry": true
+  },
+  "sky_traversal": {
+    "render_bin_trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp997-render-bin-invocations.txt",
+    "render_bin_trace_sha256": "12dbd3efe8c4e880e121bb38544f1afcf08be6c2f65340c581f95f48f939ec19",
+    "render_bin_invocations": 7486,
+    "sky_leaf_invocations": 1913,
+    "sky_draw_invocations": 1912,
+    "sky_rejection_invocations": 1,
+    "rejection_trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp998-sky-rejections.txt",
+    "rejection_trace_sha256": "8222839a9a3deb21ea9b731ffad85ce7f7ada1bd8478abb4ef2e2d9529287b14",
+    "successful_three_leaf_invocations": 1912,
+    "initial_unsupported_pass1_rejections": 1
+  },
+  "native_sky": {
+    "leaf_contract_trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp999-sky-leaf-contract.txt",
+    "leaf_contract_trace_sha256": "bbba74b0dccaacc3b740e8a07d28e35e9c789b08e138da95dd848ab1cdf5671e",
+    "native_trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp1000-sky-native.txt",
+    "native_trace_sha256": "0584d18c2c9b0acd08bd9d700ae255f4ec8787089dfe9dfdacd85db0df7e86bb",
+    "exact_leaf_contracts": 2,
+    "successful_native_draw_records": 2,
+    "passes": [0, 2],
+    "atmosphere_emission": [0.458823532, 0.627451003, 0.843137264, 1.0],
+    "transform_trace": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-wp979-environment-transform-census.txt",
+    "transform_trace_sha256": "ce4907c381264155a9aef486c77569593e8a9d48def12756fffc154f8ff05d54",
+    "submitted_sky_transform_records": 25,
+    "repeated_immediately_before_panorama": true
+  },
+  "cloud_observation": {
+    "contract_trace_sha256": "0a39aa21443e5544a4866277645999d691f4cea2b767569f13c7f07ba4b721ad",
+    "raster_trace_sha256": "08cdb56e78d684c817f247d4aa99bde50764569fdc6338962ef94353e89d2977",
+    "front_face_trace_sha256": "3bf5ebb537b12090627013a553eef57fb3037658a3e3fad9e68e0beccbf9720e",
+    "source_triangles": 112,
+    "clip_visible_triangles": 23,
+    "source_back_face_cull": true,
+    "cpu_raster_candidates": 0,
+    "known_prior_boundary": "WP1005-WP1017 reject front-face-only and cull-disable-only production repairs; later RSX state ordering is material.",
+    "new_cloud_repair_selected": false
+  },
+  "panorama": {
+    "ppm": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-late-sky-census-panorama-frame.ppm",
+    "ppm_sha256": "56791a572e0296cdeb66ce5db60fd699b2fbfcb00d5059d849fae8cf89679a43",
+    "png": "reports/runtime/wp1104-base-morrowind-late-sky-census-rpcs3-0001/guest-late-sky-census-panorama-frame.png",
+    "png_sha256": "5122344ad3afa7c7621120b84795c50e36965083595075de4919d1538234c1ca",
+    "production_textured_land_visible": true,
+    "buildings_visible": true,
+    "dock_visible": true,
+    "npc_visible": true,
+    "dominant_background_rgb": [245, 235, 224],
+    "dominant_background_pixels": 51420,
+    "matches_wp1001_sky_suppressed_dominant_rgb": true,
+    "wp1001_enabled_atmosphere_dominant_rgb": [206, 227, 255],
+    "atmosphere_background_visible": false,
+    "foliage_established": false,
+    "broad_world_complete": false
+  },
+  "decision": {
+    "world_content_loader_failure": false,
+    "sky_lifecycle_failure": false,
+    "sky_traversal_failure": false,
+    "sky_lowering_failure": false,
+    "native_sky_submission_failure": false,
+    "remaining_gap": "Measure atmosphere pass-0 raster candidates and immediate framebuffer contribution at the canonical Seyda Neen panorama.",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open_on_physical_ps3",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

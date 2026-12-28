@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-690",
+  "status": "tes3mp_pregame_session_mode_handoff_passed_rpcs3",
+  "date": "2026-08-21",
+  "selection": {
+    "default": "single_player",
+    "modes": ["single_player", "tes3mp_standard"],
+    "tes3mp_vr_exposed": false,
+    "record_version": 3,
+    "record_size": 16,
+    "session_byte": 10,
+    "session_mask": "0x02",
+    "rpcs3_record_hex": "4f4d50490300100000150320fa9e2c68",
+    "crc_protected": true,
+    "migrates_versions": [1, 2]
+  },
+  "tests": {
+    "host": {
+      "pregame_input": "passed",
+      "pregame_page": "passed"
+    },
+    "cell": {
+      "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+      "linked": true,
+      "openmw_0_51_game_shell_linked": true,
+      "text_bytes": 329879,
+      "data_bytes": 12516,
+      "bss_bytes": 265256
+    },
+    "rpcs3": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "headless": true,
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "frames_presented": 91,
+      "saved_bytes": 16,
+      "runtime_bound": true,
+      "session_mode": 1,
+      "evidence": "reports/runtime/wp690-pregame-session-rpcs3-20260821"
+    }
+  },
+  "artifacts": {
+    "raw_elf_sha256": "b32cdcf983e087e0d75fcf20dfc3a3fad455e57c2d8252c9742584fc657bc533",
+    "linked_elf_sha256": "090737c2fb6803f1f2aee9cc2147eb0a5efcb0214d3f6a8011142def831d90eb",
+    "eboot_sha256": "1bf9819f39a87296d884d852cf470c0a353e770c706a52d53395e6eda5c0f605"
+  },
+  "claims_not_made": [
+    "game-shell TES3MP connection starts from this selection",
+    "server endpoint editing is implemented",
+    "TES3MP gameplay synchronization is integrated",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

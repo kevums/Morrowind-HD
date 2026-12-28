@@ -1,0 +1,26 @@
+--- a/apps/openmw/mwrender/globalmap.cpp
++++ b/apps/openmw/mwrender/globalmap.cpp
+@@ -781,13 +781,18 @@
+             return;
+ #if defined(__PSL1GHT__)
+         if (auto* update = dynamic_cast<Ps3GlobalMapUpdate*>(mNativePublicationCallback.get())) update->publishReady();
+-#endif
++        // GlobalMap::write runs on the save thread after publishing ready map
++        // pixels. Encode there from the authoritative image, so neither a full
++        // image clone nor a PNG worker overlaps the optional save screenshot.
++        // The existing synchronous write path also sees updates made after
++        // this preparation call. No map pixels or image dimensions are dropped.
++        std::printf("OPENMW_PS3_MAP_SAVE_STORAGE schema=1 deferred_encode=1 clone_bytes=0 "
++            "source_bytes=%u width=%d height=%d\n", mOverlayImage->getTotalSizeInBytes(),
++            mOverlayImage->s(), mOverlayImage->t());
++#else
+         // Use deep copy to avoid any sychronization
+-#if defined(__PSL1GHT__)
+-        mWritePng = new WritePng(new osg::Image(*mOverlayImage, osg::CopyOp::DEEP_COPY_ALL), *mOverlayImage);
+-#else
+         mWritePng = new WritePng(new osg::Image(*mOverlayImage, osg::CopyOp::DEEP_COPY_ALL));
+-#endif
+         mWorkQueue->addWorkItem(mWritePng, /*front=*/true);
++#endif
+     }
+ }

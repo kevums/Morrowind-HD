@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1142-HARDWARE",
+  "status": "current_native_menu_load_physical_package_ready",
+  "date": "2026-08-30",
+  "source_checkpoint": "2864106",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-1142",
+    "report": "reports/content/wp1142-native-menu-load-current-renderer.json",
+    "rpcs3_evidence": "reports/runtime/wp1142-base-morrowind-native-menu-load-rpcs3-0002",
+    "exact_eboot_sha256": "e8217e05f677c87e73b38dd0154a7daaf9d762dab66341ba9ed1c84946110709",
+    "exact_config_sha256": "2115d2ee69de7d3bfecda4c454661937ad9a962f44db862fae322dbe1ef383b1",
+    "fixture_save_sha256": "07c8dd42e2d728a291f64bb39e1dcbd0e08f607b64c4056d86c68d6236f00974",
+    "expected_loaded_cell": "Unknown Shipwreck, Cabin",
+    "rpcs3_is_not_physical_proof": true
+  },
+  "sdoj_video_audit": {
+    "new_display_change_required": false,
+    "already_incorporated_by": "WP1065",
+    "adr": "docs/adr/0241-adopt-sdoj-conservative-scanout-before-openmw-menu.md",
+    "shared_invariants": [
+      "one RSX context",
+      "read the active video state and resolution",
+      "wait for RSX idle before blocking videoConfigure",
+      "confirm the configured state",
+      "register two cleared display buffers",
+      "enable VSYNC and complete one black ownership flip",
+      "present with gcmSetFlip, rsxFlushBuffer, and gcmSetWaitFlip"
+    ],
+    "excluded_sdoj_specifics": [
+      "360x640 portrait geometry",
+      "SDOJ shaders and frontend assets",
+      "SDOJ game-specific composition policy"
+    ]
+  },
+  "owner_data_install": {
+    "package_path": "artifacts/owned-content/wp620-owned-goty-hardware-supplement/openmw-ps3-wp620-owned-goty-hardware-supplement.gnpdrm.pkg",
+    "bytes": 969249696,
+    "sha256": "e5decc9f88669dd62065d1a314908fa7adc7c0b8f5090490728b5f6a70a719d0",
+    "title_id": "OMWP00010",
+    "install_before_v1_85_if_missing": true,
+    "complete_owned_tree_files": 7212,
+    "complete_owned_tree_bytes": 967009633,
+    "current_v1_85_registered_content": [
+      "Morrowind.esm"
+    ],
+    "expansion_files_present_but_not_registered_this_iteration": [
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ]
+  },
+  "package": {
+    "instructions": "docs/wp1142-hardware-current-native-menu-load-check.md",
+    "title": "OpenMW PS3 WP1142 NATIVE MENU LOAD",
+    "version": "01.85",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp1142-v1.85-current-native-menu-load-hardware/openmw-ps3-wp1142-v1.85-current-native-menu-load-hardware-update.gnpdrm.pkg",
+    "bytes": 26475904,
+    "sha256": "ceb759419d36dac26c6bfd12c3ebb743f5ac0970b2c80487455f25a0031c2af5",
+    "raw_package_sha256": "9403aed26e9d0c77a5ac5a65ecd42cdee1235f659aa31779960f13f410085c63",
+    "payload_manifest_sha256": "e427d98c62dabd106572f4d8efdf1ec4b47901e34d0bebcde9a466d237b1adb2",
+    "param_sfo_sha256": "87702eb6f53174a3ab247655417b26a77b208431a2c607a4cd23be3ec9fe4a15",
+    "package_verification_sha256": "b65dda6d18486e463a97f9078e56aad43e024aee033bc0f25359de757e4856d2",
+    "package_contents_sha256": "395b54bbd65ac6c3d92e16df4d3e07524c00a643d24ff03268451fcd4b216ae7",
+    "files": 385,
+    "directories": 67,
+    "items": 452,
+    "raw_inventory_verified": true,
+    "fixture_save_prefix_verified": true,
+    "legacy_selector_absent": true,
+    "wp810_route_sentinel_absent": true,
+    "requires_installed_wp620_owner_content": true,
+    "bethesda_game_data_included": false,
+    "all_four_iteration_icons_included": true,
+    "only_single_player_requested": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_native_menu": "pending_wp1142_v1_85",
+    "single_player_physical_load_to_cabin": "pending_wp1142_v1_85",
+    "single_player_broad_world_complete": false,
+    "tes3mp_physical_start_to_visible_world": "open_not_tested_and_parked",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  },
+  "pause_boundary": {
+    "requested_by_user_after_package_build": true,
+    "next_feature_work_started": false,
+    "resume_from": "physical WP1142 v1.85 result or WP1143 ordinary UI Save gate"
+  }
+}

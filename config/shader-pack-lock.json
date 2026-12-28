@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1000",
+  "toolchain_lock": "config/shader-toolchain-lock.json",
+  "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+  "compiler_internal_arguments": {
+    "vertex": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+    "fragment": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all"
+  },
+  "embedded_artifact_bytes": 27744,
+  "embedded_artifact_fnv1a64": "0x8e393eaa7869ecb7",
+  "runtime_reflection_totals": {
+    "vertex_ucode_bytes": 5664,
+    "fragment_ucode_bytes": 8912,
+    "vertex_constants": 230,
+    "fragment_constants": 38,
+    "vertex_attributes": 24,
+    "fragment_samplers": 42
+  },
+  "artifacts": [
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/fullscreen_copy.fcg",
+      "source_sha256": "a55fae1d6ba36777c1b35288f7638da7ec37356279a35752557302950686fb96",
+      "microcode_bytes": 96,
+      "microcode_sha256": "eb90266eb424dbc184dc58655e0eb5240925f97885747bd5e7d563cfb51503a4",
+      "dump_sha256": "c7cf094c6c44ba04ec87796056ef1ba8c883731f674bb292d686d7c8b6c588b0"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ripple_blobber.fcg",
+      "source_sha256": "2cb5b13dd185c323e621def096c9030c77bac59ed511c8167cc5bd89f1c945e1",
+      "microcode_bytes": 6720,
+      "microcode_sha256": "e096e680300bc629e8ee01166b1a33cba2ccdead9943bb0426210ea264aa2e92",
+      "dump_sha256": "82e6699bbd51731ef0de17855232195cd610097570bc5137cca9b8e6a0973614"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ripple_simulate.fcg",
+      "source_sha256": "93959de7596d180b4d10f0906f216fca4a1bab9385f2d9a7237545a58402ba61",
+      "microcode_bytes": 1152,
+      "microcode_sha256": "d93c1d535e8852ac50607bcffd8fecedb1f40e185c0827463548aec0e6372b42",
+      "dump_sha256": "6eb24c4d0ea8cd6c9fcab9b8cae1ec25fa21aa8f51013cc806bcc91a094504bb"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/shadow_alpha.fcg",
+      "source_sha256": "3ad427d07a3be93488e2d8e0ac34600b207ef5186bb2dd8c08db2e4a560cea8c",
+      "microcode_bytes": 288,
+      "microcode_sha256": "6899ea917fe833a856ad9ed521f83d93bc64b31d2e88d9052ce71fb84b2004e4",
+      "dump_sha256": "f5bd760219fd1ca8e69c6748155358265c9158fb4029b511a20c34de4baa0587"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/sky.fcg",
+      "source_sha256": "51f4681ac39086e7ce18a12dc45665663b7a96ceb4db644cdf8556fbd4f50716",
+      "microcode_bytes": 1392,
+      "microcode_sha256": "13131d2cc135a2bca9181614b0ebc3e52c84c4434092a9fb1c1230c90ab4d7bc",
+      "dump_sha256": "139c91f7f0fe257a930a57b36ccdf24eb98781f7dedbc763e14ebccf380b999c"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/terrain_base.fcg",
+      "source_sha256": "51b4b4b13fe084f1761433312a40f05dda2e8057d68e400cd939c7e3ceb0c13c",
+      "microcode_bytes": 480,
+      "microcode_sha256": "604ff07042cae5a904a6ede4072bef6027175cb8affa45beecb3128c23e6868f",
+      "dump_sha256": "dc1fe08086697bf4631f500797ce0a56c520912897005e706f72039c62037dfb"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/terrain_blend.fcg",
+      "source_sha256": "fabfdc94822565b627c27aed601a35ffa26dacb9584343d19d17a63736b4b010",
+      "microcode_bytes": 544,
+      "microcode_sha256": "98e99986df7de48055b227b798f616438a83301699820c4952badb29f1e9de9c",
+      "dump_sha256": "5d56d0411aaf14a2d2f0a778e4a12c5a809720e73c0e0aaffa24c2a637212a15"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ui_textured.fcg",
+      "source_sha256": "6a2f80dfa8ff181fa6527fc1d0a5d3e9273855dc1363258f686da143744fbbbc",
+      "microcode_bytes": 144,
+      "microcode_sha256": "8202047bd65ce1381adbb7a64e46f2d5eb8c078121f3b99e6d8c0285cac86d93",
+      "dump_sha256": "c067d556a8d205f336fd3f6cd695562aab09907d2bff12a172d0ab0d60d8b56c"
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/world_lit.fcg",
+      "source_sha256": "3cb90d0fd1923da816fee58357dfd6d29bbd145a668230182e214c805385ff40",
+      "microcode_bytes": 2608,
+      "microcode_sha256": "db73cb70295f3efd00f0c39f621f4c3e981acd77f426a2fc5d397d2061755b44",
+      "dump_sha256": "3bbeeff2d122087fcbb6e6a4397e401522b1cdcbb9678ad4620e34bb164d05bc"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/fullscreen.vcg",
+      "source_sha256": "ef790cc2f8ab894fa62f75535571540e631ec8c78987782e14bda97e88dfb6a6",
+      "microcode_bytes": 192,
+      "microcode_sha256": "fb000ff1155890a97ebf97b60ece5b0a074156b394e10767e639138cd1b76bec",
+      "dump_sha256": "cf579a6ea7c2dc07200b7285cdb37a99820cb2009b19cf626faa86be009a8602"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/shadow_alpha.vcg",
+      "source_sha256": "243332ddd93876f6a094c987ed0c43b8d04132df346d028d21fd786e037c1a18",
+      "microcode_bytes": 672,
+      "microcode_sha256": "4949f88e6df6545a6ce9ed6594db830bf4c0cd9bfcf6f58b0c68811501dde255",
+      "dump_sha256": "c3480f92afe8275eadb6f98910490818be27088d22faf22e3e7b70376cd8c625"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/sky.vcg",
+      "source_sha256": "f0f42968d1e5eb618bc86bd510c0ed9ba5e1575a0db464f5a3301fa4e9d8afe1",
+      "microcode_bytes": 896,
+      "microcode_sha256": "77a5e00b60b9a1e79d569d0a0ac0c69110fb6fa971ece240dc2accb1b7fea5b7",
+      "dump_sha256": "bb049039a32b1324b6da1c3f3d40cb5dfc9f59d42d90b22241f3625450759155"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/terrain_base.vcg",
+      "source_sha256": "d50adda602006ad85f873d3ddfbd842e294762e7764a6152fe7988b20096a944",
+      "microcode_bytes": 4128,
+      "microcode_sha256": "142aed971cc8cc0f2c634b6044d5d06cb4bbc20e39f940be8bbb957c7b29e25c",
+      "dump_sha256": "9221598a51da8e9214e744eec2aa77a3f95936cee2a8268eb1f38c3b7aa5eea9"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/terrain_blend.vcg",
+      "source_sha256": "83c30336380a192e3efa5ff005f1b92354eff7aae152869cacd21b221a613805",
+      "microcode_bytes": 4288,
+      "microcode_sha256": "2133d846e0a60b244589d86ed835dbe53881d741076a14ddf9be498d98af59f1",
+      "dump_sha256": "1d9d0b768a8b8ad97fe04368fc26fa5df16ca0c4231af411bfe7e799873b64bb"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/ui_textured.vcg",
+      "source_sha256": "95f7f79228855b05d22f2f6c0f1984c716a89ddd2dbc90ec60869092c23780ac",
+      "microcode_bytes": 368,
+      "microcode_sha256": "dbf8f434ada7f5c9733ef8482f5aa6c41a9edf4631a7f4a958a4931bb2a41b70",
+      "dump_sha256": "50c40c4f69a756dbbc5161376ee051a140648dda652ac42f1aa348f5dfd1d8a2"
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/world_lit.vcg",
+      "source_sha256": "7b07413549a5600561f42318484ffc57f7e1a98c85430555ec8f5f3a092570dd",
+      "microcode_bytes": 4976,
+      "microcode_sha256": "dbe018a3fc9c8d61af60a1e7ac71dbbadf1ffc9c47e04150546c24854e2a6ef0",
+      "dump_sha256": "b696ed1a54f7369a5392ee1564bf2363270edb176a45bd4059c6de5b0381ccd1"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+diff --git a/apps/openmw/mwgui/mainmenu.cpp b/apps/openmw/mwgui/mainmenu.cpp
+index 5d8a4e1..da0bd97 100644
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -435,5 +435,15 @@ namespace MWGui
+         }
+         else
+             mButtonBox->setCoord(mWidth / 2 - maxwidth / 2, mHeight / 2 - curH / 2, maxwidth, curH);
++
++#ifdef __PSL1GHT__
++        if (state == MWBase::StateManager::State_Running
++            && MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
++            && mButtons["return"]->getVisible())
++        {
++            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["return"]);
++            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus_reset name=return";
++        }
++#endif
+     }
+ }
+diff --git a/apps/openmw/mwgui/savegamedialog.cpp b/apps/openmw/mwgui/savegamedialog.cpp
+index 7e0b529..08049f1 100644
+--- a/apps/openmw/mwgui/savegamedialog.cpp
++++ b/apps/openmw/mwgui/savegamedialog.cpp
+@@ -178,7 +178,9 @@ namespace MWGui
+ 
+             mSaveNameEdit->setCaptionWithReplacing(autoFilename);
+         }
+-        if (mSaving)
++        if (mSaving && Settings::gui().mControllerMenus)
++            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mOkButton);
++        else if (mSaving)
+             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mSaveNameEdit);
+         else
+             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mSaveList);
+@@ -260,6 +262,10 @@ namespace MWGui
+             mCharacterSelection->setCaptionWithReplacing("#{OMWEngine:SelectCharacter}");
+ 
+         fillSaveList();
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=dialog_ready saving=" << mSaving
++                            << " caption_empty=" << mSaveNameEdit->getCaption().empty();
++#endif
+     }
+ 
+     void SaveGameDialog::setLoadOrSave(bool load)

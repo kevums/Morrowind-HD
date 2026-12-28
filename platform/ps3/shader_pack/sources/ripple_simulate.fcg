@@ -1,0 +1,28 @@
+sampler2D imageIn;
+float rippleMapSize;
+
+void main(
+    float4 fragmentPosition : WPOS,
+    out float4 color : COLOR0)
+{
+    float2 uv = fragmentPosition.xy / rippleMapSize;
+    float pixel = 1.0 / rippleMapSize;
+
+    float4 nearSamples = float4(
+        tex2D(imageIn, uv + float2(pixel, 0.0)).r,
+        tex2D(imageIn, uv + float2(-pixel, 0.0)).r,
+        tex2D(imageIn, uv + float2(0.0, pixel)).r,
+        tex2D(imageIn, uv + float2(0.0, -pixel)).r);
+    float4 farSamples = float4(
+        tex2D(imageIn, uv + float2(1.5 * pixel, 0.0)).r,
+        tex2D(imageIn, uv + float2(-1.5 * pixel, 0.0)).r,
+        tex2D(imageIn, uv + float2(0.0, 1.5 * pixel)).r,
+        tex2D(imageIn, uv + float2(0.0, -1.5 * pixel)).r);
+    float4 previous = tex2D(imageIn, uv);
+
+    float neighborSum = dot(nearSamples, 1.0);
+    color = float4(0.0, previous.r, 0.0, 0.0);
+    color.r = 0.28 * neighborSum + 0.84 * previous.r - 0.96 * previous.g;
+    color.ba = 2.0 * (nearSamples.xz - nearSamples.yw)
+        + 0.5 * (farSamples.xz - farSamples.yw);
+}

@@ -1,0 +1,66 @@
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -15,10 +15,13 @@ namespace Files
+ #if defined(__PSL1GHT__)
+     namespace
+     {
++        constexpr std::size_t sPs3DefaultStreamBufferBytes = 8192;
++        constexpr std::size_t sPs3DdsStreamBufferBytes = 16384;
+         std::atomic<std::uint32_t> sPs3SharedReaderOpens{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderCalls{ 0 };
+         std::atomic<std::uint32_t> sPs3SharedReaderSeeks{ 0 };
+         std::atomic<std::uint64_t> sPs3SharedReaderBytes{ 0 };
++        std::atomic<bool> sPs3DdsStreamBufferReported{ false };
+     }
+ 
+     SharedFileReader::SharedFileReader(std::filesystem::path path)
+@@ -129,6 +132,12 @@ namespace Files
+     {
+         if (length == std::numeric_limits<std::size_t>::max())
+             mSize = mSharedFile->size() - start;
++        if (mPs3Route == 1u && !sPs3DdsStreamBufferReported.exchange(true))
++        {
++            std::printf("OPENMW_PS3_WP1264_DDS_STREAM_BUFFER schema=1 bytes=%u\n",
++                static_cast<unsigned>(sPs3DdsStreamBufferBytes));
++        }
+         setg(nullptr, nullptr, nullptr);
+     }
+ #endif
+@@ -139,7 +148,9 @@ namespace Files
+         {
+ #if defined(__PSL1GHT__)
+             const std::size_t end = mOrigin + mSize;
+-            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
++            const std::size_t bufferBytes
++                = mPs3Route == 1u ? sPs3DdsStreamBufferBytes : sPs3DefaultStreamBufferBytes;
++            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, bufferBytes) : 0;
+             const std::size_t got = mSharedFile != nullptr
+                 ? mSharedFile->readAt(mFilePosition, mBuffer, toRead, mPs3Route, 1u)
+                 : File::read(mFile, mBuffer, toRead);
+@@ -184,7 +195,9 @@ namespace Files
+                 break;
+ 
+             const std::streamsize requested = count - copied;
+-            if (requested < static_cast<std::streamsize>(sizeof(mBuffer)))
++            const std::size_t bufferBytes
++                = mPs3Route == 1u ? sPs3DdsStreamBufferBytes : sPs3DefaultStreamBufferBytes;
++            if (requested < static_cast<std::streamsize>(bufferBytes))
+             {
+                 if (traits_type::eq_int_type(underflow(), traits_type::eof()))
+                     break;
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -62,7 +62,11 @@ namespace Files
+         unsigned mPs3Route = 0;
+ #endif
+         Platform::File::ScopedHandle mFile;
++#if defined(__PSL1GHT__)
++        char mBuffer[16384]{ 0 };
++#else
+         char mBuffer[8192]{ 0 };
++#endif
+     };
+ }
+ 

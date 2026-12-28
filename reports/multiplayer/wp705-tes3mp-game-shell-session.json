@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-705",
+  "status": "game_shell_session_linked_combined_runtime_passed_full_image_entry_deferred",
+  "date": "2026-08-21",
+  "configuration": {
+    "path": "/app_home/openmw/openmw.cfg",
+    "keys": [
+      "tes3mp-host",
+      "tes3mp-port",
+      "tes3mp-player-name",
+      "tes3mp-password"
+    ],
+    "maximum_file_bytes": 262144,
+    "heap_buffered": true,
+    "password_logged": false,
+    "host_required_for_tes3mp": true
+  },
+  "game_shell": {
+    "single_player_skips_network": true,
+    "tes3mp_requires_live_session": true,
+    "session_retained_until_shutdown": true,
+    "session_stopped_on_renderer_failure": true,
+    "durable_marker": "/dev_hdd0/tmp/openmw_ps3_wp705_tes3mp_session.txt"
+  },
+  "cell_link": {
+    "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+    "passed": true,
+    "text_bytes": 53557399,
+    "data_bytes": 2708994,
+    "bss_bytes": 1640088,
+    "got_bytes": 52520,
+    "single_toc_limit_bytes": 65536,
+    "symbols": [
+      "OpenMWPS3::GameShell::begin()",
+      "OpenMWPS3::Tes3mp::loadEndpointConfig(char const*, OpenMWPS3::Tes3mp::Endpoint&)",
+      "OpenMWPS3::Tes3mp::Session::start(OpenMWPS3::Tes3mp::Endpoint const&, unsigned int)"
+    ]
+  },
+  "tests": {
+    "endpoint_host_test": {
+      "passed": true,
+      "openmw_sized_config_bytes": 32768
+    },
+    "combined_rpcs3_runtime": {
+      "work_package": "WP-700",
+      "passed": true,
+      "packet_ids_observed": [16, 220, 139, 142]
+    },
+    "full_image_rpcs3_llvm": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "timeout_seconds": 600,
+      "llvm_compilation_observed": true,
+      "guest_tty_bytes": 0,
+      "fatal_lines": 0,
+      "session_ready": false
+    },
+    "full_image_rpcs3_interpreter": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "stopped_seconds": 328.478,
+      "loader_boundary_observed": true,
+      "loader_boundary_seconds": 6.986,
+      "guest_tty_bytes": 0,
+      "fatal_lines": 0,
+      "session_ready": false
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "not_run"
+    }
+  },
+  "artifacts": {
+    "raw_elf_sha256": "ae92558815d85dfe8ffd63e20dd1e505da7d9ae61b05635547b277cb469311d0",
+    "linked_elf_sha256": "a9579968d4ec75128373053e4fc0a9351bf300d9d7b3318386c05742a7249090",
+    "eboot_sha256": "16a6878e9417c43142f5963fd8db73c8ad012217f735a1d82304b7b413c6a878"
+  },
+  "claims_not_made": [
+    "full game-shell session passed RPCS3",
+    "physical PS3 networking passed",
+    "TES3MP gameplay or world-state synchronization passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

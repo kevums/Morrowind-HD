@@ -1,0 +1,17 @@
+diff --git a/apps/openmw/mwsound/openaloutput.cpp b/apps/openmw/mwsound/openaloutput.cpp
+index 5c03569..3eb95ef 100644
+--- a/apps/openmw/mwsound/openaloutput.cpp
++++ b/apps/openmw/mwsound/openaloutput.cpp
+@@ -757,6 +757,11 @@ namespace MWSound
+                          << "  ALC Extensions: " << alcGetString(mDevice, ALC_EXTENSIONS);
+ 
+-        ALC.EXT_EFX = alcIsExtensionPresent(mDevice, "ALC_EXT_EFX");
++#ifdef __PSL1GHT__
++        ALC.EXT_EFX = false;
++        Log(Debug::Info) << "EFX disabled by the PS3 bounded-audio memory profile";
++#else
++        ALC.EXT_EFX = alcIsExtensionPresent(mDevice, "ALC_EXT_EFX");
++#endif
+         ALC.SOFT_HRTF = alcIsExtensionPresent(mDevice, "ALC_SOFT_HRTF");
+ 
+         mContextAttributes.clear();

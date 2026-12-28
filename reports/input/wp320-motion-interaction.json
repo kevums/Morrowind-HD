@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-320",
+  "status": "portable_contract_complete_engine_binding_and_physical_tuning_pending",
+  "coordinate_boundary": {
+    "native_input": "GEM_camera_space_metres",
+    "consumer_space": "calibrated_player_space",
+    "player_axes": {
+      "x": "right",
+      "y": "up",
+      "z": "forward"
+    },
+    "missing_calibration_rejected_for_move_profiles": true,
+    "untransformed_fallback": false,
+    "transformed_fields": [
+      "position",
+      "orientation",
+      "linear_velocity",
+      "angular_velocity"
+    ]
+  },
+  "motion_combat": {
+    "attack_types": ["chop", "slash", "forward_thrust"],
+    "ordinary_input_router_attack_path": true,
+    "parallel_damage_simulation": false,
+    "button_fallback_retained": true,
+    "low_confidence_gesture_suppressed": true,
+    "active_gesture_released_on_confidence_loss": true,
+    "settings": {
+      "activation_speed_metres_per_second": 1.25,
+      "release_speed_metres_per_second": 0.45,
+      "minimum_net_displacement_metres": 0.12,
+      "minimum_duration_us": 60000,
+      "maximum_duration_us": 700000,
+      "refractory_period_us": 180000,
+      "direction_dominance_ratio": 1.25,
+      "maximum_charge_speed_metres_per_second": 4.5
+    },
+    "anti_waggle_uses_net_displacement": true,
+    "backward_z_is_not_thrust": true,
+    "charge_source": "normalized_peak_stroke_velocity"
+  },
+  "presentation": {
+    "dualshock3": ["fixed_left", "fixed_right"],
+    "move_navigation": ["selected_free_motion_hand", "opposite_fixed_hand"],
+    "dual_move": ["free_motion_left", "free_motion_right"],
+    "fixed_ui_panes": true,
+    "head_tracking": false,
+    "tracked_ray_routes": ["world_activate", "spell_aim", "fixed_ui"],
+    "default_controller_local_ray_axis": [0.0, 0.0, -1.0],
+    "authoritative_hand_colliders": false,
+    "authoritative_ray_physics": false
+  },
+  "determinism": {
+    "trace_format": "OMI3_schema_1",
+    "encode_decode_replay_tested": true,
+    "independent_router_outputs_equal": true
+  },
+  "verification": {
+    "release_ctest": "11/11",
+    "asan_ubsan_ctest": "11/11",
+    "ps3_gcc": "13.2.0",
+    "ps3_warnings_as_errors": true,
+    "general_ppu_probe_compile_and_link": true,
+    "native_move_probe_compile_and_link": true,
+    "general_ppu_linked_section_bytes": 1653779,
+    "native_move_linked_section_bytes": 557411,
+    "reproducible_script": "scripts/test-input-wp320.sh"
+  },
+  "evidence_boundary": {
+    "portable_player_space_transform": true,
+    "motion_classifier_policy": true,
+    "ordinary_attack_edge_composition": true,
+    "profile_presentation_contracts": true,
+    "tracked_ray_contracts": true,
+    "physical_player_space_calibration": false,
+    "physical_swing_tuning": false,
+    "rendered_tracked_hands": false,
+    "openmw_combat_adapter": false,
+    "live_activate_spell_ui_adapter": false,
+    "pregame_calibration_ui": false,
+    "continuous_arcdash_collision_traversal": false,
+    "dual_move_plus_framepacked_30fps": false
+  },
+  "provenance": {
+    "implementation": "original",
+    "local_quake_move_code_reused": false
+  }
+}

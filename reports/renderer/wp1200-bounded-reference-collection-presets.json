@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1200-BOUNDED-REFERENCE-COLLECTION",
+  "status": "rpcs3_passed_hardware_package_ready",
+  "focus": "water_and_distant_objects_correct_and_optimal",
+  "controller_ui": {
+    "presentation": "playstation",
+    "face_glyphs": ["cross", "circle", "square", "triangle"],
+    "dpad_glyphs": "psx",
+    "text_labels": ["cross", "circle", "square", "triangle", "select", "start", "l1", "r1", "l2", "r2", "l3", "r3"],
+    "legacy_xbox_presentation": false,
+    "gameplay_bindings_unchanged": true,
+    "rpcs3_runtime_resolved": true
+  },
+  "change": {
+    "scope": "distant_object_reference_collection",
+    "method": "resolve_each_cell_then_feed_exact_global_max_heap",
+    "global_map_materialized": false,
+    "coverage_reduced": false,
+    "active_grid_unchanged": true,
+    "desktop_path_unchanged": true,
+    "candidate_budgets": [8, 32, 48],
+    "esm3_semantics_preserved": [
+      "plugin_context_overrides",
+      "deleted_references",
+      "moved_reference_source_suppression",
+      "leased_reference_destination_resolution"
+    ],
+    "esm4_semantics_preserved": [
+      "disabled_references",
+      "enable_parent_filtering"
+    ]
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1200-bounded-reference-collection-nativepack-v1/openmw-wp1200-v1-raw.elf",
+    "raw_elf_sha256": "8907c9a63d26df61ff8433e04d345c367dadf3b130886ea61e8953e8e79695d5",
+    "opd_size_hex": "2809c8",
+    "eboot": "artifacts/diagnostics/wp1200-bounded-reference-collection-nativepack-v1/EBOOT.BIN",
+    "eboot_sha256": "b2c5a5e4beffdad64e53a2fc8572ace445d1bf60c42fa7e0f84c03993b7568ec",
+    "eboot_bytes": 18501888,
+    "inline_savres_passed": true,
+    "linked_import_table_passed": true,
+    "parked_wp1183_included": false
+  },
+  "rpcs3": {
+    "all_presets_passed": true,
+    "physical_ps3_evidence": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1200-performance-reference-collection-rpcs3-0001",
+        "view_distance": 9459.307,
+        "paged_instances": 0,
+        "collection_markers": 0,
+        "maximum_collected_refs": 0,
+        "maximum_peak_cell_entries": 0,
+        "maximum_collector_capacity": 0,
+        "maximum_resident_entries": 0,
+        "full_map_entries_avoided": 0,
+        "water_sample_divisor": 4,
+        "water_samples_per_32_traversals": 8,
+        "minimum_available_bytes": 22650880
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1200-balanced-reference-collection-rpcs3-0001",
+        "view_distance": 14188.96,
+        "paged_instances": 108,
+        "collection_markers": 8,
+        "maximum_collected_refs": 420,
+        "maximum_peak_cell_entries": 159,
+        "maximum_collector_capacity": 48,
+        "maximum_resident_entries": 159,
+        "full_map_entries_avoided": 524,
+        "water_sample_divisor": 2,
+        "water_samples_per_32_traversals": 16,
+        "minimum_available_bytes": 20029440
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1200-quality-reference-collection-rpcs3-0001",
+        "view_distance": 18918.613,
+        "paged_instances": 140,
+        "collection_markers": 13,
+        "maximum_collected_refs": 1821,
+        "maximum_peak_cell_entries": 214,
+        "maximum_collector_capacity": 48,
+        "maximum_resident_entries": 214,
+        "full_map_entries_avoided": 3633,
+        "water_sample_divisor": 1,
+        "water_samples_per_32_traversals": 32,
+        "minimum_available_bytes": 13082624
+      }
+    },
+    "unchanged_paged_instance_counts_vs_wp1199": true,
+    "ps3_controller_ui_observed_all_presets": true,
+    "direct_save_read_observed_all_presets": true,
+    "pregame_record_restored_all_presets": true,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1200-v2.13-bounded-reference-collection-save-safe/openmw-ps3-wp1200-v2.13-bounded-reference-collection-save-safe-update.gnpdrm.pkg",
+    "sha256": "2d1b076ea95d63ee520ffd11b51791437073bb93c6e8b947bd37156913efec67",
+    "bytes": 26492336,
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.13",
+    "files": 402,
+    "directories": 63,
+    "items": 465,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "physical_hardware_result": "pending"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1060",
+  "status": "bounded_native_resource_cache_lookup_passed_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "e5b21be+WP1060",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_renderer_optimization_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "problem": {
+    "geometry_cache_capacity": 4096,
+    "texture_cache_capacity": 2048,
+    "prior_geometry_miss_behavior": "continued scanning all 4096 slots after locating the first reusable empty entry",
+    "prior_texture_miss_behavior": "continued scanning all 2048 slots after locating the first reusable empty entry",
+    "prior_clear_behavior": "visited both complete capacity arrays",
+    "impact": "avoidable PPU pointer and ref-count checks during native-world extraction and cell transitions"
+  },
+  "decision": {
+    "lookup_scope": "populated cache prefix only",
+    "hole_reuse_preserved": true,
+    "invalidation_preserved": true,
+    "cache_full_failure_preserved": true,
+    "geometry_capacity_reduced": false,
+    "texture_capacity_reduced": false,
+    "geometry_suppressed": false,
+    "textures_suppressed": false,
+    "clear_scope": "populated cache prefixes plus the existing diagnostic resources",
+    "lookup_work_observable": true
+  },
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1060-owned-goty-bounded-resource-cache-rpcs3-0001",
+    "result_sha256": "ff6e66151e6b1dfb3d466f95e922f63584857ff2058077cb44eb6d4bb85e8391",
+    "tty_sha256": "5a78ed8baa52ebcbea72f871486b6aabfed08765647e9863ee0f5d315dd90110",
+    "gate_passed": true,
+    "native_world_present_world_draws": 469,
+    "native_world_present_draws": 1709,
+    "native_world_present_geometry_uploads": 260,
+    "native_world_readback_nonblack_pixels": 392,
+    "native_world_readback_world_region_nonblack_pixels": 106,
+    "selected_race": "Dark Elf",
+    "terminal_player_z": 113.043304,
+    "collision_skeleton_preserved": 17,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc_count": 0,
+    "fatal_lines": 0,
+    "simulation_fps_min": 19.866,
+    "simulation_fps_max": 60.003,
+    "simulation_fps_average": 38.0783939393939
+  },
+  "bounded_lookup_measurement": {
+    "geometry_populated_span": 124,
+    "geometry_lookup_slots": 22016,
+    "geometry_prior_miss_slots_floor": 507904,
+    "geometry_slots_avoided_floor": 485888,
+    "geometry_reduction_against_conservative_floor_percent": 95.6653225806452,
+    "texture_populated_span": 59,
+    "texture_lookup_slots": 9979,
+    "texture_prior_miss_slots_floor": 120832,
+    "texture_slots_avoided_floor": 110853,
+    "texture_reduction_against_conservative_floor_percent": 91.7414261122881,
+    "combined_lookup_slots": 31995,
+    "combined_prior_miss_slots_floor": 628736,
+    "combined_slots_avoided_floor": 596741,
+    "combined_reduction_against_conservative_floor_percent": 94.9112186991042,
+    "floor_explanation": "the prior floor counts only the unavoidable full-capacity scan for each fresh populated slot; prior cache-hit work would add more checks, so avoided work is intentionally understated"
+  },
+  "performance_comparison": {
+    "metric": "instrumented RPCS3 simulation FPS; not physical-PS3 frame rate or display FPS",
+    "wp1059_average": 37.9162121212121,
+    "wp1060_average": 38.0783939393939,
+    "absolute_change": 0.1621818181818,
+    "relative_change_percent": 0.427737395453244,
+    "interpretation": "directionally positive but too small and noisy to certify; the deterministic result is the bounded cache work above"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1060-owned-goty-bounded-resource-cache-rpcs3-v1",
+    "files": 376,
+    "result_sha256": "77d7045f6857e3acb613829aa478c3fb8c38565800c63341f2c19725963d5083",
+    "payload_manifest_sha256": "c08b7465105e62a3c1b781b1df517501ca6ecb734c0d29d547dd8db72fce68bc",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false,
+    "physical_target": false
+  },
+  "cell_image": {
+    "raw_openmw_sha256": "2065cef2d26862a6097bf5da8b6ed26e0c2a24ce80871f0b63de5014f5baae3c",
+    "linked_elf_sha256": "223f4ac1a70ef66b8e608b1a26360ac5953382ce9119415b4f8a3373c8f9facf",
+    "eboot_bytes": 18756624,
+    "eboot_sha256": "00f1e72b904737dfbd0c7d5ffd962794de4fb63e1064fc2e46ba67d18f174c17",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "implementation_files": {
+    "resource_sink_cpp": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.cpp",
+      "sha256": "d606c05c2c74770e6f8a93410ae56d89d7046df7024508d2ad298a20401555cf"
+    },
+    "resource_sink_header": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.hpp",
+      "sha256": "b338c191ead510230953ebf53c7ccf66a38d88bbbe01b799a33f19d64e95393c"
+    },
+    "native_world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "sha256": "0ff2e092ae3ff3615a87ba2dfaf7766baf228227e0a576bc2809d8e2e1347f0f"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-bounded-resource-cache-rpcs3-wp1060.ps1",
+      "sha256": "a1d50ecbe528add11daed916f32c94d1cb1873265c05bbe6aa684cb73dd1ddef"
+    },
+    "stage_tool": {
+      "path": "tools/stage_owned_goty_bounded_resource_cache_wp1060.py",
+      "sha256": "ee5462b953fd993ad576f786d402bc161dd04b3c741053b7dff960609d84b062"
+    }
+  },
+  "validation": {
+    "focused_python_tests": "87/87 passed",
+    "host_osg_resource_lowering_test": "compiled with warnings as errors and passed",
+    "openmw_cell_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "accepted_rpcs3_gate": "passed",
+    "git_diff_check": "passed",
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_performance_claimed": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "open_gates": {
+    "canonical_class_choice_reached": false,
+    "character_creation_complete": false,
+    "representative_physical_ps3_frame_rate": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "product_complete": false
+  }
+}

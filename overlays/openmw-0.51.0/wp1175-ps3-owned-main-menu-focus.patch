@@ -1,0 +1,56 @@
+diff --git a/apps/openmw/mwgui/mainmenu.hpp b/apps/openmw/mwgui/mainmenu.hpp
+index 453a16b..dba74df 100644
+--- a/apps/openmw/mwgui/mainmenu.hpp
++++ b/apps/openmw/mwgui/mainmenu.hpp
+@@ -67,6 +67,10 @@ namespace MWGui
+ 
+         std::map<std::string, Gui::ImageButton*, std::less<>> mButtons;
+ 
++#ifdef __PSL1GHT__
++        std::string mPs3ControllerFocus = "newgame";
++#endif
++
+         void onButtonClicked(MyGUI::Widget* sender);
+         void onNewGameConfirmed();
+         void onExitConfirmed();
+diff --git a/apps/openmw/mwgui/mainmenu.cpp b/apps/openmw/mwgui/mainmenu.cpp
+index da0bd97..54cf5ea 100644
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -234,17 +234,17 @@ namespace MWGui
+             if (visible.empty())
+                 return;
+ 
+-            MyGUI::Widget* current = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+             std::size_t next = direction > 0 ? 0 : visible.size() - 1;
+             for (std::size_t i = 0; i < visible.size(); ++i)
+             {
+-                if (visible[i].second == current)
++                if (visible[i].first == mPs3ControllerFocus)
+                 {
+                     next = direction > 0 ? (i + 1) % visible.size()
+                                          : (i + visible.size() - 1) % visible.size();
+                     break;
+                 }
+             }
++            mPs3ControllerFocus = visible[next].first;
+             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(visible[next].second);
+             Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus name=" << visible[next].first;
+         };
+@@ -441,8 +441,15 @@ namespace MWGui
+             && MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
+             && mButtons["return"]->getVisible())
+         {
++            mPs3ControllerFocus = "return";
+             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["return"]);
+-            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus_reset name=return";
++            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus_seed name=return";
++        }
++        else if (state == MWBase::StateManager::State_NoGame)
++        {
++            mPs3ControllerFocus = mButtons["loadgame"]->getVisible() ? "loadgame" : "newgame";
++            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=focus_seed name="
++                                << mPs3ControllerFocus;
+         }
+ #endif
+     }

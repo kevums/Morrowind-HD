@@ -1,0 +1,107 @@
+{
+  "work_package": "WP-1409",
+  "inspected_only_after_closure": true,
+  "both_weapon_modes_verified": true,
+  "native_framebuffer_images": true,
+  "native_frames_independently_checked": 30,
+  "images_visually_inspected": 12,
+  "all_five_frames_visually_inspected": false,
+  "mono_sheathing_visually_verified": false,
+  "physical_stereo_signaling_verified": false,
+  "physical_depth_accuracy_verified": false,
+  "hardware_fps_verified": false,
+  "runs": [
+    {
+      "kind": "weapon",
+      "mode": "mono",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-mono-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "First-person hand and iron dagger in lower-right, world geometry, NPCs and HUD. Both inspected mono images show the dagger; later-third capture is frame-triggered, so sheathing is not visually established in mono.",
+      "both_eye_regions_inspected": false,
+      "visually_inspected": true
+    },
+    {
+      "kind": "static-control",
+      "mode": "mono",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-mono-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "Character and dagger inventory preview; later restored world and HUD with three fixed NPCs, buildings, ground and fence. Actor placements match the companion executable observation.",
+      "both_eye_regions_inspected": false,
+      "visually_inspected": true
+    },
+    {
+      "kind": "static-candidate",
+      "mode": "mono",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-mono-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "Character and dagger inventory preview; later restored world and HUD with three fixed NPCs, buildings, ground and fence. Actor placements match the companion executable observation.",
+      "both_eye_regions_inspected": false,
+      "visually_inspected": true
+    },
+    {
+      "kind": "weapon",
+      "mode": "frame-packed",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "First-person hand and iron dagger in lower-right, world geometry, NPCs and HUD. The first capture shows the hand and dagger in both eye regions. The later-third shows the sheathed world and HUD in both regions.",
+      "both_eye_regions_inspected": true,
+      "visually_inspected": true
+    },
+    {
+      "kind": "static-control",
+      "mode": "frame-packed",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "Character and dagger inventory preview; later restored world and HUD with three fixed NPCs, buildings, ground and fence. Actor placements match the companion executable observation.",
+      "both_eye_regions_inspected": true,
+      "visually_inspected": true
+    },
+    {
+      "kind": "static-candidate",
+      "mode": "frame-packed",
+      "inspected_images": [
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+        "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png"
+      ],
+      "observed": "Character and dagger inventory preview; later restored world and HUD with three fixed NPCs, buildings, ground and fence. Actor placements match the companion executable observation.",
+      "both_eye_regions_inspected": true,
+      "visually_inspected": true
+    }
+  ],
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-weapon-mono-review-v1.json": "8e5748ff0e04726edf0115935969760d8de390efaac221bd1f145c90b89ba545",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-mono-0001\\host-closure.json": "f81e90fb943648433e18dff3271c69e12086bf36b9d443abf9aec7d54f5002d4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "53f067dbcf13339cca0044e7618cacd9ef22e693a425f3d089e561bf47313e46",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-mono-0001\\openmw_ps3_wp1324_later_3.verified.png": "622f1b099635dc6acaa1b960a54d7471777f1e9dc399b4b4174bebc7fcf3bd85",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-static-control-mono-review-v1.json": "abe6692d5120a3278d06cea0110c91080192cb69f8d27d75b1048eb76d5d21f2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-mono-0001\\host-closure.json": "032c4695800dffdea86eb303a1ec0753b3a49979afd8d4e28d210e946229172e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "3af0bc467bac1cb5aba35669693dafef5ee64b08ea62673b7b0002c30e52e10e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-mono-0001\\openmw_ps3_wp1324_later_3.verified.png": "c55ebf31c02c9b1ce13cfda77ee96ad59f8d1ce69d100488a761024b699453f9",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-static-candidate-mono-review-v1.json": "bf75518234ec851169639b2fc48d12ed154f1934a99fa1deef2f3ca9f74b0675",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-mono-0001\\host-closure.json": "2e90616002e32109783669553ca2fd6649350c858f4e8640f455e4bd20c8a7de",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "e68996b36e457ab83eab906dd3abc9388538a948ed463b62fee2ab9bacba03aa",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-mono-0001\\openmw_ps3_wp1324_later_3.verified.png": "91ac6841b85590262f2bf68c34dec5075b392402f34886212f5dfe2161dd85ca",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-weapon-frame-packed-review-v1.json": "4c39bd5afcc90d0fe5e7e2aa2103d0fcbe3d4d2aaf816ac9576df6601a7da5e0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-frame-packed-0001\\host-closure.json": "e96ab7b869d25761679985b2d7e86b23c492496ac505364d6d955025863477e0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "93c22e37d73faaba3642bce413d5d3327801854e5800fd20f40ff8e37fed0527",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-weapon-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png": "66142f2c8a03b2a2ba2d59ffb2460f55a26a0cee7e240ac85aea4ec47731676e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-static-control-frame-packed-review-v1.json": "e5bccc40a7ea379ae4b5b1f5bd650e417f085670083b465e90c8623579ed1257",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-frame-packed-0001\\host-closure.json": "6a0de87bf5e344ef3fefb5c404899f0139d657a8a8e5b72a616981668bce859b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "b761372d05dc296cb9ba02b444a76ffef6a8c7b470609e5ba123911084e1f2bc",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-control-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png": "1ea94f5ec5811bf2ab45733d43df67f649ee6b4e1c713ea91072549650e1b983",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1409-static-candidate-frame-packed-review-v1.json": "5354849f7e478f1c9065a9a7eb327ba0d9fd1907505609d6ec48943b6df3bba4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-frame-packed-0001\\host-closure.json": "47fb960c52b5876db1e9940a35d35560f9a3817107eb40a43c2d918b55a8aeed",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-frame-packed-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "988a777709b510276182b0788aa02a7b085b2e29299b179194bfba5907c40414",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1409-static-candidate-frame-packed-0001\\openmw_ps3_wp1324_later_3.verified.png": "2dc7ed08c37a236f0adbef0a3ba0b15665874448d5ee6c3ada79713b8812433a"
+  }
+}

@@ -1,0 +1,33 @@
+diff --git a/apps/openmw/mwstate/statemanagerimp.cpp b/apps/openmw/mwstate/statemanagerimp.cpp
+--- a/apps/openmw/mwstate/statemanagerimp.cpp
++++ b/apps/openmw/mwstate/statemanagerimp.cpp
+@@ -759,6 +759,13 @@ void MWState::StateManager::loadGame(const Character* character, const std::files
+         // Since we passed "changeEvent=false" to changeCell, we shouldn't have triggered the cell change flag.
+         // But make sure the flag is cleared anyway in case it was set from an earlier game.
+         MWBase::Environment::get().getWorldScene()->markCellAsUnchanged();
++#if defined(__PSL1GHT__)
++        MWBase::Environment::get().getWorldScene()->armPs3LoadedSaveExteriorSettling();
++        std::printf(
++            "OPENMW_PS3_WP1187_LOADED_SAVE_EXTERIOR_SETTLING "
++            "schema=2 armed=1 source=load_game near_radius=2048\n");
++        std::fflush(stdout);
++#endif
+ 
+         MWBase::Environment::get().getLuaManager()->gameLoaded();
+         for (int actorId : actorIdConverter.mGraveyard)
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -211,6 +211,12 @@ namespace MWWorld
+ 
+ #if defined(__PSL1GHT__)
+         void setPs3ChargenWorldSuspended(bool suspended);
++        void armPs3LoadedSaveExteriorSettling()
++        {
++            mPs3StationaryLocalSettlingArmed = true;
++            mPs3ExteriorResidencyElapsed = 1.0F;
++            mPs3ExteriorResidencyPositionInitialized = false;
++        }
+ #endif
+         void addObjectToScene(const Ptr& ptr);
+         ///< Add an object that already exists in the world model to the scene.

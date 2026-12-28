@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1058",
+  "supporting_work_package": "WP-1057",
+  "status": "collision_safe_bounded_exterior_residency_passed_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "619613b+WP1057+WP1058",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_collision_and_performance_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "problem": {
+    "wp1055_corridor_policy_player_z": -123.865578,
+    "wp1057_radial_policy_player_z": 92.263,
+    "wp1057_radial_policy_guard_z": -120.899551,
+    "interpretation": "corridor-only ordering omitted the near dock end and radial-only ordering omitted the moving guard's far dock supports"
+  },
+  "decision": {
+    "exterior_initial_reference_minimum": 8,
+    "exterior_initial_reference_maximum": 20,
+    "source_exterior_references": 52,
+    "nearby_actor_priority": true,
+    "actor_corridor_priority": false,
+    "all_static_radial_priority": false,
+    "collision_skeleton_priority": true,
+    "collision_skeleton_route_priority": true,
+    "radial_fallback": true,
+    "collision_skeleton_base_ids": [
+      "CharGen_ship_trapdoor",
+      "CharGenCollision - extra",
+      "chargen boat",
+      "chargen_plank",
+      "ex_de_docks_center",
+      "ex_de_docks_end"
+    ],
+    "decorative_clutter_priority": false,
+    "dynamic_residency_preserved": true,
+    "activation_memory_floor_bytes": 8388608
+  },
+  "implementation_files": {
+    "wp1057_radial_iteration": {
+      "path": "overlays/openmw-0.51.0/wp1057-ps3-collision-safe-exterior-residency.patch",
+      "sha256": "777c351cd36971346fb75a5abce41c5b83c2be81b735976e51cadb06c67d994e"
+    },
+    "wp1058_collision_skeleton": {
+      "path": "overlays/openmw-0.51.0/wp1058-ps3-collision-skeleton-residency.patch",
+      "sha256": "f768ffaf126edc720aaafaea5938b817463ab3b6e0b9f11785d54738cf43a55a"
+    },
+    "stage_tool_sha256": "021a4caf28318abc29e9a6e0f4cc3886fdd50af078a0fe2a4273c43f971baab6",
+    "rpcs3_runner_sha256": "aeb716a3debdd89e9fa1af380d091cbd8e4e6eef0da2a9740f1d736ff7c35a12",
+    "native_packager_sha256": "353e148804e7d6bebfbec99a6c038c12a4b78af6e0c335339178dfb7ce4712a7"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1055-owned-goty-canonical-race-traversal-rpcs3-v27",
+    "files": 374,
+    "result_sha256": "2155fc550c71dcb8efb68917a1d788da5a0e94a4cd0bba5b06269830c6968fa7",
+    "payload_manifest_sha256": "fff5954f4e7aedcb4df58207d47d927eabee860085594c1b7e7d3bb9ae7fe8c5",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "explicit_session_selector": "single-player",
+    "network_layer_expected": false
+  },
+  "cell_image": {
+    "raw_openmw_sha256": "308a9a6d45e8c2cb48f0452fc525f3afbbedf2fcc6339abd0a4423464f2c8c03",
+    "linked_elf_sha256": "db02d837cb369f433834163d6cb85ac77ebfdf908430553e690c13b22f514568",
+    "eboot_bytes": 18754416,
+    "eboot_sha256": "2fc13361b19aafc79c70e18efcc79e02933abf8077295d2f4e5449f3e1ddd7ea",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "rejected_runtime_iteration": {
+    "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0031",
+    "result_sha256": "40db997e8dc1927f057ab6a277ba3eef11e096a27fba034ad69f8db7c5de6816",
+    "tty_sha256": "35cc7ef346451aac45cec11c2cf91b0574633938cbe455f20189cc8c5f7264d3",
+    "policy": "two actors then radial distance, maximum 16",
+    "player_z": 92.263,
+    "guard_z": -120.899551,
+    "route_result": "dock_approach_timeout",
+    "simulation_fps_average": 46.4475,
+    "interpretation": "fast but invalid because the moving guard lost collision support"
+  },
+  "accepted_runtime": {
+    "evidence": "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0032",
+    "result_sha256": "2dcc1c196195d9ed350702418c75f8a5915f0dffcdec40d8098de7ed1dc63ca7",
+    "tty_sha256": "10cb454a4198381fcf36e28213474b724e8f38107a8e4592edd8f435130b20b6",
+    "base_visible_world_gate": true,
+    "current_world_presentation_gate": true,
+    "route_gate": true,
+    "race_selection_reached": true,
+    "dock_collision_continuity": true,
+    "terminal_player_z": 112.675079,
+    "dock_collision_minimum_player_z": 50.0,
+    "dock_guard_acquired_count": 1,
+    "dock_guard_state_count": 8,
+    "initial_references_retained": 20,
+    "initial_references_capped": 32,
+    "collision_skeleton_references": 17,
+    "dock_center_references": 3,
+    "dock_end_references": 2,
+    "simulation_fps_min": 20.172,
+    "simulation_fps_max": 60.001,
+    "simulation_fps_average": 37.60909375,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0,
+    "gate_passed": true
+  },
+  "performance_comparison": {
+    "metric": "instrumented RPCS3 simulation FPS; not physical-PS3 frame rate",
+    "full_52_reference_correct_surface_runs": [
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0011",
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0012",
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0013",
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0014",
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0015",
+      "reports/runtime/wp1055-owned-goty-canonical-race-traversal-rpcs3-0016"
+    ],
+    "baseline_average_of_run_averages": 34.6312068965517,
+    "wp1058_average": 37.60909375,
+    "relative_gain_percent": 8.59885380935075,
+    "comparison_limit": "route timing and emulator state vary; this supports optimization direction but does not certify display FPS"
+  },
+  "open_gates": {
+    "race_selection_reached": true,
+    "race_selected": false,
+    "character_creation_complete": false,
+    "dock_walkable_geometry_and_collision_in_rpcs3": true,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_boundary": "select a race through ordinary controller UI and continue canonical single-player character creation"
+  },
+  "validation": {
+    "focused_python_tests": "66/66 passed",
+    "openmw_cell_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "overlay_reverse_checks": "passed",
+    "accepted_rpcs3_gate": "passed",
+    "tes3mp_server_preserved_pid": 5456,
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

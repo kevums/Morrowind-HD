@@ -1,0 +1,201 @@
+{
+  "work_package": "WP-1388",
+  "passed": true,
+  "generated_tools_reconstructed": 3,
+  "derivations": [
+    {
+      "source": "tools/build_tutorial_prompts_wp1386.py",
+      "source_sha256": "138aaecb1a7497c8e510a3e35d4a0d182019aa12f211d623f2fb136440d9bd21",
+      "output": "tools/build_scene_clear_wp1388.py",
+      "output_sha256": "67ddd63816199b457649f635ffcf70f6276e5e73b73c1fd0bf4d27a154072563",
+      "changes": [
+        {
+          "old": "prepare_tutorial_prompts_wp1386",
+          "new": "prepare_scene_clear_wp1388",
+          "count": 1
+        },
+        {
+          "old": "mwscript/interpretercontext.cpp",
+          "new": "mwworld/scene.cpp",
+          "count": 1
+        },
+        {
+          "old": "interpretercontext.cpp.obj",
+          "new": "scene.cpp.obj",
+          "count": 2
+        },
+        {
+          "old": "WP-1386",
+          "new": "WP-1388",
+          "count": 1
+        },
+        {
+          "old": "WP1386",
+          "new": "WP1388",
+          "count": 2
+        },
+        {
+          "old": "openmw-wp1386-v1",
+          "new": "openmw-wp1388-v1",
+          "count": 1
+        },
+        {
+          "old": "tutorial prompt correction",
+          "new": "scene cleanup correction",
+          "count": 1
+        },
+        {
+          "old": "len(current) == 44 and len(previous) == 43",
+          "new": "len(current) == 44 and len(previous) == 44",
+          "count": 1
+        },
+        {
+          "old": "assert set(previous) < set(current)",
+          "new": "assert set(previous) == set(current)",
+          "count": 1
+        },
+        {
+          "old": "    assert {Path(t).name for t in set(current)-set(previous)} == {'scene.cpp.obj'}\n",
+          "new": "",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_tutorial_prompts_wp1386.py",
+      "source_sha256": "799842faac00c6974842e60518d0d67f36375b9f7f6ae3dbf603b3b4136dddb8",
+      "output": "tools/audit_scene_clear_wp1388.py",
+      "output_sha256": "0531ceab1920be60feac900c057069857e2ecf4ca45c6cf861caff6172ff4653",
+      "changes": [
+        {
+          "old": "prepare_tutorial_prompts_wp1386",
+          "new": "prepare_scene_clear_wp1388",
+          "count": 1
+        },
+        {
+          "old": "wp1383-controller-release-native-audit-v1.json",
+          "new": "wp1386-tutorial-prompts-native-audit-v1.json",
+          "count": 1
+        },
+        {
+          "old": "c8ef821fe1147ba3f65a3fb64e02feec01b74310c8aa4aa71d5c6f14caae77b5",
+          "new": "754ca6a1998b93421f3cc2e7255a4f6e43ab91329e4c21418b59691881e73861",
+          "count": 1
+        },
+        {
+          "old": "mwscript/interpretercontext.cpp",
+          "new": "mwworld/scene.cpp",
+          "count": 1
+        },
+        {
+          "old": "WP-1386",
+          "new": "WP-1388",
+          "count": 2
+        },
+        {
+          "old": "WP1386",
+          "new": "WP1388",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1386-v1",
+          "new": "openmw-wp1388-v1",
+          "count": 2
+        },
+        {
+          "old": "link-tutorial-prompts-wp1386.sh",
+          "new": "link-scene-clear-wp1388.sh",
+          "count": 1
+        },
+        {
+          "old": "derive_tutorial_native_wp1386.py",
+          "new": "derive_scene_clear_native_wp1388.py",
+          "count": 1
+        },
+        {
+          "old": "wp1386-native-tool-derivation-v2.json",
+          "new": "wp1388-native-tool-derivation.json",
+          "count": 1
+        },
+        {
+          "old": "actual_message_dispatch_body",
+          "new": "actual_scene_clear_body",
+          "count": 1
+        },
+        {
+          "old": "tutorial prompt correction",
+          "new": "scene cleanup correction",
+          "count": 1
+        },
+        {
+          "old": "len(old)==43 and len(new)==44 and set(new)-set(old)=={target}",
+          "new": "len(old)==44 and len(new)==44 and set(new)==set(old)",
+          "count": 1
+        },
+        {
+          "old": "all(new[t]==u for t,u in old.items())",
+          "new": "all(new[t]==u for t,u in old.items() if t!=target)",
+          "count": 1
+        },
+        {
+          "old": "    assert len(host['variants']['ps3-candidate']['cases'])==14\n    assert all(host['variants']['ps3-candidate']['cases'].values())\n    assert sum(not v for v in host['variants']['ps3-control']['cases'].values())==4",
+          "new": "    assert host['variants']['ps3-control']['exit_code']==1\n    assert host['variants']['ps3-candidate']['exit_code']==0\n    assert host['variants']['desktop-control']==host['variants']['desktop-candidate']",
+          "count": 1
+        },
+        {
+          "old": "assert pairs['control']['sha256']==unit['original_sha256']==compiled['control_archive_member_sha256']",
+          "new": "assert pairs['control']['sha256']==old[target]['candidate_sha256']==compiled['control_shipped_object_sha256']\n    assert unit['original_sha256']==compiled['control_archive_member_sha256']",
+          "count": 1
+        },
+        {
+          "old": "    assert compiled['unchanged_member_in_shipped_archive']\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "    additional=str(SOURCE/'apps/openmw/mwinput/actions.hpp')\n    assert set(b)==set(a)|{additional}",
+          "new": "    assert set(b)==set(a)",
+          "count": 1
+        },
+        {
+          "old": "pairs['candidate']['sha256']==unit['candidate_sha256']!=unit['original_sha256']",
+          "new": "pairs['candidate']['sha256']==unit['candidate_sha256']!=pairs['control']['sha256']",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-tutorial-prompts-wp1386.sh",
+      "source_sha256": "172234608c6177b428689d5ce8e8e1f866283c5dd6518e023e018fe3a3dabf0d",
+      "output": "scripts/link-scene-clear-wp1388.sh",
+      "output_sha256": "81bb4251716cbc14e8ecb787dc989e03979697d38b572c04008923b6c96be066",
+      "changes": [
+        {
+          "old": "openmw-wp1386-v1",
+          "new": "openmw-wp1388-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1386-tutorial-prompts-native-v2",
+          "new": "wp1388-scene-clear-native-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1386-tutorial-prompts-nativepack-v1",
+          "new": "wp1388-scene-clear-nativepack-v1",
+          "count": 4
+        },
+        {
+          "old": "wp1386-tutorial-prompts-link-v1",
+          "new": "wp1388-scene-clear-link-v1",
+          "count": 1
+        },
+        {
+          "old": "build_tutorial_prompts_wp1386.py",
+          "new": "build_scene_clear_wp1388.py",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

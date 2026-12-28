@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "profile_id": "openmw-ps3-goty-hardware-v1",
+  "layout_version": 1,
+  "description": "Owner-only Morrowind GOTY, Tribunal, and Bloodmoon hardware supplement used before the complete certified Vanilla+ layer is available.",
+  "fallback_archives": [
+    "Morrowind.bsa",
+    "Tribunal.bsa",
+    "Bloodmoon.bsa"
+  ],
+  "components": [
+    {
+      "id": "goty",
+      "display_name": "Morrowind GOTY",
+      "kind": "goty",
+      "required": true,
+      "layer": 0,
+      "distribution": "user_supplied_only",
+      "content_mode": "explicit",
+      "content": [
+        "Morrowind.esm",
+        "Tribunal.esm",
+        "Bloodmoon.esm"
+      ]
+    }
+  ]
+}

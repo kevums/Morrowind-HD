@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-780",
+  "status": "legal_empty_cell_world_survival_gate_passed_twice_in_rpcs3",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "9c8e154",
+    "work_package": "WP-775",
+    "prior_boundary": "osg::Material::apply null State::Color dispatch on first world render",
+    "physical_hardware_test_requested": false
+  },
+  "implementation": {
+    "osg_overlay": {
+      "path": "overlays/openscenegraph-3.6.5/wp585-native-osg-state-skip-legacy-apply.patch",
+      "bytes": 4861,
+      "sha256": "d516925ef92c454663a01a9712ab824e483f232dbbd4de11e118c1d68e3817d4",
+      "pristine_apply_fuzz": 0,
+      "pristine_apply_offsets": 0,
+      "material_apply_psl1ght_bypass": true,
+      "vbo_vao_capabilities_disabled_on_psl1ght": true,
+      "vertex_attrib_dispatch_disabled_on_psl1ght": true,
+      "program_and_texture_psl1ght_bypasses_preserved": true,
+      "desktop_behavior_changed": false
+    },
+    "wp770_stage_builder": {
+      "path": "tools/stage_minimal_content_rpcs3_wp770.py",
+      "bytes": 10399,
+      "sha256": "c721a06f9d5160469ab0149f592a9ac3040c6ec6046b80f18c8a2a534f1ca054",
+      "default_wp770_wp775_behavior_preserved": true,
+      "parameterized_eboot_and_source_manifest_gates": true
+    },
+    "wp780_stage_builder": {
+      "path": "tools/stage_material_bypass_rpcs3_wp780.py",
+      "bytes": 2947,
+      "sha256": "72f0a3c5dfe95654934ed4b2ef8b30f984f794a49552b4112710fd93092a0159",
+      "exact_eboot_hash_gate": true,
+      "source_manifest_hash_gate": true,
+      "distributable": false
+    }
+  },
+  "build": {
+    "openscenegraph_source": "OpenSceneGraph 3.6.5 commit a827840baf0786d72e11ac16d5338a4ee25779db",
+    "libosg_sha256": "71da1adab2e8bd623281581471aa96ecbc070a4fb82cf1127f7d2634a249455a",
+    "debug_elf_bytes": 983095000,
+    "debug_elf_sha256": "94465f13ee8cfebd3833355c99a21fad6d0eb4d220d74aa440ba371464c87979",
+    "eboot_bytes": 18561776,
+    "eboot_sha256": "2138f0c8d78ed3de2877b69732e587a73c204e8f436400a31b9b9a469a7a3573",
+    "package": {
+      "path": "artifacts/updates/wp780-v1.22-material-state-bypass-rpcs3/openmw-ps3-wp780-v1.22-material-state-bypass-rpcs3-update.gnpdrm.pkg",
+      "bytes": 20982864,
+      "sha256": "da20196a7feeefbfb2ee3ed6d0b0edaaac19c4df9d39f8248a69e267b09025b5",
+      "runtime_files": 351,
+      "payload_files": 353,
+      "hardware_test_target": false
+    }
+  },
+  "fixture": {
+    "path": "artifacts/diagnostics/wp780-material-bypass-rpcs3/stage/USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+    "bytes": 5207,
+    "sha256": "9f2cd984c43e43d229f2a65f50456927bc4ca540903eae367ad34cd8fad5f7b4",
+    "record_count": 81,
+    "cell_name": "OpenMW PS3 Diagnostic Cell",
+    "cell_references": 0,
+    "cell_geometry": 0,
+    "bethesda_or_third_party_content": false,
+    "wp775_fixture_preserved_exactly": true
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp780-material-bypass-rpcs3",
+    "generated_files": 356,
+    "source_manifest_files": 353,
+    "payload_manifest_sha256": "c46c6968380e1de8838a5fd4b25c18cd16caa4642955e9183ef32df06ef1b7ac",
+    "stage_verification_sha256": "eeb198a85bc2b2321e7644dfc5218f1b41ccae69bd1a31422bcfa83f56ecf36e",
+    "distributable": false
+  },
+  "boundary_progression": [
+    {
+      "attempt": "WP-775",
+      "boundary": "osg::Material::apply(osg::State&) null State::Color dispatch",
+      "fault": "0x01d670ac",
+      "resolution": "PSL1GHT-only Material::apply retained-state bypass"
+    },
+    {
+      "attempt": "WP-780 attempt 01",
+      "boundary": "osg::VertexArrayState::generateVertexArrayObject null extension dispatch",
+      "fault": "0x01e55ee0",
+      "resolution": "PSL1GHT-only VBO and VAO capability reset"
+    },
+    {
+      "attempt": "WP-780 attempt 02",
+      "boundary": "VertexAttribArrayDispatch::enable_and_dispatch null generic-attrib entry",
+      "fault": "0x01e54300",
+      "resolution": "PSL1GHT-only generic vertex-attrib dispatcher bypass"
+    },
+    {
+      "attempt": "WP-780 attempts 03 and 04",
+      "boundary": "30-second legal empty-cell engine-loop survival gate",
+      "resolution": "passed twice with zero fatal lines"
+    }
+  ],
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "test_endpoint": "127.0.0.1:25565",
+    "session_marker": "active=1 connected=1 preinit=1 request=1 response=1 status=ready",
+    "attempts": [
+      {
+        "evidence": "reports/runtime/wp780-material-state-empty-cell-static-interpreter-attempt-03",
+        "elapsed_seconds": 56.864,
+        "session_ready": true,
+        "renderer_handoff_ready": true,
+        "engine_entry_observed": true,
+        "diagnostic_content_loaded": true,
+        "new_game_start_observed": true,
+        "interior_change_observed": true,
+        "cell_activation_observed": true,
+        "process_alive_after_grace": true,
+        "engine_loop_observed": true,
+        "fatal_lines": 0,
+        "passed": true,
+        "evidence_sha256": {
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+          "result.json": "cc0045167e39c3b43c85ee23d45700cf85bd0d76a89fa839dfc00843cf9c458c",
+          "RPCS3.log": "ec2acacd043fd21b57bc63eaed478efc0571acc28fa1c8721890549d17bc0ffd",
+          "TTY.log": "c486aa2b788fe3363e71211f2633038b49e57f95fcf8964033df1a0f0fb5a879"
+        }
+      },
+      {
+        "evidence": "reports/runtime/wp780-material-state-empty-cell-static-interpreter-attempt-04",
+        "elapsed_seconds": 57.89,
+        "session_ready": true,
+        "renderer_handoff_ready": true,
+        "engine_entry_observed": true,
+        "diagnostic_content_loaded": true,
+        "new_game_start_observed": true,
+        "interior_change_observed": true,
+        "cell_activation_observed": true,
+        "process_alive_after_grace": true,
+        "engine_loop_observed": true,
+        "fatal_lines": 0,
+        "passed": true,
+        "evidence_sha256": {
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+          "result.json": "695c73d0a7b878df0ee7fe27ffc02923077c4c5a61596b43b70e0033d51ab75c",
+          "RPCS3.log": "f2bd717265c4689c4f253e21f2a573e8cad8c82899b263f432e18c7788ae4309",
+          "TTY.log": "0190f939b0a734d341c496d80eb4629e501a2cd1c7cb00a6668259fd3d19fab9"
+        }
+      }
+    ]
+  },
+  "remaining_renderer_signals": [
+    "Light::apply(State&) not supported",
+    "Fog::apply(State&) not supported",
+    "LightModel::apply(State&) not supported",
+    "invalid-enumerant legacy GL modes",
+    "invalid-operation at Geometry::drawImplementation"
+  ],
+  "verification": {
+    "python_tests_passed": 18,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "source_manifest_hashes_passed": 353,
+    "exact_eboot_preserved": true,
+    "stable_empty_cell_engine_loop_passed": true,
+    "repeat_count": 2,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "visible world geometry was presented",
+    "legacy OpenGL errors are resolved",
+    "gameplay is interactive or playable",
+    "TES3MP reached post-load gameplay replication",
+    "the package passed on physical PS3 hardware",
+    "the legal fixture replaces user-owned Morrowind content",
+    "the diagnostic stage is distributable"
+  ],
+  "next_work_package": "WP-785 add deterministic legal geometry and a presentation-aware RPCS3 gate before requesting a physical PS3 test."
+}

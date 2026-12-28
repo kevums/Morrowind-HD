@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1260-DIRECT-NIF-STREAMBUF-READ-TIMING",
+  "decision": "rejected_performance_regression",
+  "scope": "Test a PS3-only direct std::streambuf::sgetn route for fixed and dynamic typed NIF reads while preserving the existing bounded shared-BSA stream and short-read failure behavior.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": false,
+  "candidate_accepted": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "production_nif_parser_behavior_changed": false,
+  "control_work_package": "WP-1259-NIF-BUFFER-PHASE-TIMING",
+  "physical_hardware_gate": "WP-1251-V2.28-HARDWARE-FREEZE-ISOLATION-SAVE-SAFE",
+  "runtime_evidence": [
+    "reports/runtime/wp1260-direct-nif-streambuf-read-timing-rpcs3-0001",
+    "reports/runtime/wp1260-direct-nif-streambuf-read-timing-rpcs3-0002",
+    "reports/runtime/wp1260-direct-nif-streambuf-read-timing-rpcs3-0003"
+  ],
+  "control_evidence": [
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0002",
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0003",
+    "reports/runtime/wp1259-v5-nif-buffer-phase-timing-rpcs3-0004"
+  ],
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "restored_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+    "cold_nif_samples_per_run": 42,
+    "buffer_markers_per_run": 210,
+    "direct_route_markers_per_run": 210,
+    "direct_route_calls_per_run": 917,
+    "buffer_bytes_per_run": 642094,
+    "nitrishapedata_records_per_run": 206,
+    "records_per_run": 980,
+    "distant_instances_per_run": 108,
+    "memory_floor_bytes": 12582912
+  },
+  "candidate": {
+    "platform_scope": "__PSL1GHT__ only",
+    "fixed_typed_read": "replace std::istream::read with rdbuf()->sgetn",
+    "dynamic_typed_read": "replace std::istream::read with rdbuf()->sgetn",
+    "non_ps3_route": "unchanged std::istream::read",
+    "short_read_contract": "set eofbit and failbit, then use the existing failure exception",
+    "diagnostic_route_marker": "OPENMW_PS3_WP1260_NIF_DIRECT_READ schema=1",
+    "diagnostic_only": true
+  },
+  "control_runs": [
+    { "evidence_run": 2, "stream_us": 13530, "buffer_parent_us": 34073, "payload_read_us": 64267, "parse_body_us": 98330, "nitrishapedata_outer_us": 38847, "minimum_available_bytes": 17080320, "correctness_passed": true },
+    { "evidence_run": 3, "stream_us": 9759, "buffer_parent_us": 25700, "payload_read_us": 46872, "parse_body_us": 73276, "nitrishapedata_outer_us": 29113, "minimum_available_bytes": 18128896, "correctness_passed": true },
+    { "evidence_run": 4, "stream_us": 9103, "buffer_parent_us": 24996, "payload_read_us": 46915, "parse_body_us": 73045, "nitrishapedata_outer_us": 28521, "minimum_available_bytes": 18128896, "correctness_passed": true }
+  ],
+  "candidate_runs": [
+    {
+      "evidence_run": 1,
+      "parse_body_us": 82558,
+      "payload_read_us": 53435,
+      "nitrishapedata_outer_us": 35678,
+      "buffer_parent_us": 32191,
+      "phase_us": { "resize": 6014, "stream": 12260, "endian": 9737, "residual": 4180 },
+      "stream_change_vs_control_median_percent": 25.63,
+      "minimum_available_bytes": 18128896,
+      "direct_route_markers": 210,
+      "direct_route_calls": 917,
+      "direct_route_bytes": 642094,
+      "correctness_passed": true
+    },
+    {
+      "evidence_run": 2,
+      "parse_body_us": 72555,
+      "payload_read_us": 45799,
+      "nitrishapedata_outer_us": 29124,
+      "buffer_parent_us": 26033,
+      "phase_us": { "resize": 5210, "stream": 9915, "endian": 7098, "residual": 3810 },
+      "stream_change_vs_control_median_percent": 1.60,
+      "minimum_available_bytes": 18128896,
+      "direct_route_markers": 210,
+      "direct_route_calls": 917,
+      "direct_route_bytes": 642094,
+      "correctness_passed": true
+    },
+    {
+      "evidence_run": 3,
+      "parse_body_us": 73967,
+      "payload_read_us": 46828,
+      "nitrishapedata_outer_us": 29972,
+      "buffer_parent_us": 26693,
+      "phase_us": { "resize": 5328, "stream": 9713, "endian": 7558, "residual": 4094 },
+      "stream_change_vs_control_median_percent": -0.47,
+      "minimum_available_bytes": 17735680,
+      "direct_route_markers": 210,
+      "direct_route_calls": 917,
+      "direct_route_bytes": 642094,
+      "correctness_passed": true
+    }
+  ],
+  "median_comparison": {
+    "stream_us": { "control": 9759, "candidate": 9915, "candidate_change_percent": 1.60 },
+    "buffer_parent_us": { "control": 25700, "candidate": 26693, "candidate_change_percent": 3.86 },
+    "payload_read_us": { "control": 46915, "candidate": 46828, "candidate_change_percent": -0.19 },
+    "parse_body_us": { "control": 73276, "candidate": 73967, "candidate_change_percent": 0.94 },
+    "nitrishapedata_outer_us": { "control": 29113, "candidate": 29972, "candidate_change_percent": 2.95 },
+    "minimum_available_bytes": { "control": 18128896, "candidate": 18128896, "candidate_change_percent": 0.0 }
+  },
+  "decision_basis": [
+    "The targeted stream phase regressed from a 9759 microsecond control median to a 9915 microsecond candidate median, a 1.60 percent increase.",
+    "The containing buffer-parent median regressed 3.86 percent, parse-body regressed 0.94 percent, and NiTriShapeData outer time regressed 2.95 percent.",
+    "Payload-read median improved only 0.19 percent, which is below noise and does not offset the targeted and enclosing regressions.",
+    "All three candidate runs preserved exact marker, call, byte, record, distant-instance, fatal-line, and memory-floor contracts, so the rejection is performance-only.",
+    "No production binary or hardware package incorporates WP1260; WP1251 remains the physical-console gate."
+  ],
+  "next_step": "Keep std::istream::read in production. If NIF loading remains the next optimization target, prototype a bounded typed copy-and-big-endian-swap operation inside the constrained BSA stream buffer so copying and conversion can be fused; measure it as a separate diagnostic before any hardware package.",
+  "identity": {
+    "raw_elf_sha256": "0baa274ed2652c105bd8b396da91602eb10a9dacbfbb694cab13673a8027e7ae",
+    "linked_elf_sha256": "2357f85fd3996c84cf3100c7937349b1953ba7a04125ef019a7b327147ac2039",
+    "eboot_sha256": "1a0c472211abba36858326a9231fa5680232d43120093cd736a7294ac6a23287",
+    "payload_manifest_sha256": "fbc1bc3d0a6937600c84c030e3a97ba9879b0832701ec9150758d9d2b7a4b829",
+    "opd_size_hex": "280e78",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true
+  },
+  "evidence_sha256": {
+    "run1_tty": "c56a72d7c8a83c891bdeaacb912a83facef684114cd6be96891c97bcf50886bc",
+    "run1_result": "a08ab277c7fbcbd13e6291e8c8052841f90fe669a1570ba9808a9935ba417edb",
+    "run2_tty": "9ac22c3cdca6fc3d4feffaedd320017e7470be36fbe96be3c6ad734dfcc34c72",
+    "run2_result": "ca3dee786d459c39f498c62db4e674ef64a11ef403a6416b4e2c09272429b6fe",
+    "run3_tty": "9567118bb3ced690ccbe4b2cc24de502af0d723ef85e9866bca657e1c125764f",
+    "run3_result": "e4aff73e9f698ab974f6f9148589d26c3f81de09d23878bc802585036db95f5c"
+  },
+  "passed_correctness": true,
+  "passed_performance": false
+}

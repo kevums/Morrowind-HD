@@ -1,0 +1,146 @@
+diff --git a/apps/openmw/mwinput/actionmanager.cpp b/apps/openmw/mwinput/actionmanager.cpp
+index c1743cfe3..b86ac03bc 100644
+--- a/apps/openmw/mwinput/actionmanager.cpp
++++ b/apps/openmw/mwinput/actionmanager.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include <SDL_keyboard.h>
+ 
++#include <components/debug/debuglog.hpp>
+ #include <components/settings/values.hpp>
+ 
+ #include "../mwbase/environment.hpp"
+@@ -56,6 +57,10 @@ namespace MWInput
+ 
+     void ActionManager::executeAction(int action)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=execute action=" << action;
++#endif
++
+         MWBase::Environment::get().getLuaManager()->inputEvent({ MWBase::LuaManager::InputEvent::Action, action });
+         const auto inputManager = MWBase::Environment::get().getInputManager();
+         const auto windowManager = MWBase::Environment::get().getWindowManager();
+@@ -174,6 +179,12 @@ namespace MWInput
+ 
+     void ActionManager::toggleMainMenu()
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=toggle"
++                            << " gui_mode="
++                            << MWBase::Environment::get().getWindowManager()->isGuiMode();
++#endif
++
+         if (MyGUI::InputManager::getInstance().isModalAny())
+         {
+             MWBase::Environment::get().getWindowManager()->exitCurrentModal();
+diff --git a/apps/openmw/mwgui/mainmenu.cpp b/apps/openmw/mwgui/mainmenu.cpp
+index 9bb8406b5..7f155d70a 100644
+--- a/apps/openmw/mwgui/mainmenu.cpp
++++ b/apps/openmw/mwgui/mainmenu.cpp
+@@ -6,6 +6,7 @@
+ #include <MyGUI_RenderManager.h>
+ #include <MyGUI_TextBox.h>
+ 
++#include <components/debug/debuglog.hpp>
+ #include <components/misc/frameratelimiter.hpp>
+ #include <components/settings/values.hpp>
+ #include <components/vfs/manager.hpp>
+@@ -161,8 +162,12 @@ namespace MWGui
+     void MainMenu::onButtonClicked(MyGUI::Widget* sender)
+     {
+         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
+ 
+         const std::string& name = *sender->getUserData<std::string>();
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=click name=" << name;
++#endif
++
+         winMgr->playSound(ESM::RefId::stringRefId("Menu Click"));
+         if (name == "return")
+             winMgr->removeGuiMode(GM_MainMenu);
+@@ -211,5 +216,10 @@ namespace MWGui
+     bool MainMenu::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=controller button="
++                            << static_cast<int>(arg.button);
++#endif
++
+         if (arg.button == SDL_CONTROLLER_BUTTON_A)
+         {
+             MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Space, 0, false);
+@@ -306,6 +315,15 @@ namespace MWGui
+             && MWBase::Environment::get().getWindowManager()->isSavingAllowed())
+             buttons.emplace_back("savegame");
+ 
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=layout"
++                            << " state=" << static_cast<int>(state)
++                            << " chargen="
++                            << MWBase::Environment::get().getWorld()->getGlobalInt(MWWorld::Globals::sCharGenState)
++                            << " saving_allowed="
++                            << MWBase::Environment::get().getWindowManager()->isSavingAllowed();
++#endif
++
+         if (MWBase::Environment::get().getStateManager()->characterBegin()
+             != MWBase::Environment::get().getStateManager()->characterEnd())
+             buttons.emplace_back("loadgame");
+diff --git a/apps/openmw/mwgui/savegamedialog.cpp b/apps/openmw/mwgui/savegamedialog.cpp
+index 19c8997bb..062290e74 100644
+--- a/apps/openmw/mwgui/savegamedialog.cpp
++++ b/apps/openmw/mwgui/savegamedialog.cpp
+@@ -148,5 +148,10 @@ namespace MWGui
+     void SaveGameDialog::onOpen()
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=dialog_open saving=" << mSaving
++                            << " controller_menus=" << Settings::gui().mControllerMenus;
++#endif
++
+         WindowModal::onOpen();
+ 
+         mSaveNameEdit->setCaption({});
+@@ -260,5 +265,9 @@ namespace MWGui
+     void SaveGameDialog::setLoadOrSave(bool load)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=dialog_mode load=" << load;
++#endif
++
+         mSaving = !load;
+         mSaveNameEdit->setVisible(!load);
+         mCharacterSelection->setUserString("Hidden", load ? "false" : "true");
+@@ -298,5 +307,11 @@ namespace MWGui
+     void SaveGameDialog::accept(bool reallySure)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=dialog_accept saving=" << mSaving
++                            << " really_sure=" << reallySure << " slot=" << (mCurrentSlot != nullptr)
++                            << " caption_empty=" << mSaveNameEdit->getCaption().empty();
++#endif
++
+         if (mSaving)
+         {
+             // If overwriting an existing slot, ask for confirmation first
+@@ -339,6 +354,10 @@ namespace MWGui
+ 
+         if (mSaving)
+         {
++#ifdef __PSL1GHT__
++            Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=save_dispatch";
++#endif
++
+             MWBase::Environment::get().getStateManager()->saveGame(mSaveNameEdit->getCaption(), mCurrentSlot);
+         }
+         else
+@@ -354,5 +373,9 @@ namespace MWGui
+ 
+     void SaveGameDialog::onOkButtonClicked(MyGUI::Widget* /*sender*/)
+     {
++#ifdef __PSL1GHT__
++        Log(Debug::Warning) << "OPENMW_PS3_MENU_ACTION schema=1 phase=dialog_ok";
++#endif
++
+         accept();
+     }

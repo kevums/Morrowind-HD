@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1298",
+  "decision": "Diagnostic identifies nearby rejections, but capture gate fails; do not promote.",
+  "build": {
+    "raw_sha256": "2e58c7aea75ba839c55c8af5351f3ae6822dab4869f2c2099d3c9d25697a2d7a",
+    "linked_sha256": "b788616868f53f1b4a152fe5148df5bc38c280bbb52290faad662526cd0d3cf8",
+    "eboot_sha256": "7e1514535525b79e3ee39423548822928206c9ac9e4cf2ec9356cca3004a8a22",
+    "opd_size_hex": "281010",
+    "restoration_checks_passed": 13,
+    "inline_savres_branches": 0,
+    "linked_imports": 585
+  },
+  "fixture": {
+    "camera_distance": 4096,
+    "full_goty": true,
+    "quality": "Balanced",
+    "display": "mono 720p",
+    "distant_terrain": false,
+    "object_paging": false,
+    "unchanged_config_from": "WP1297",
+    "verified_payloads_after_run": 409,
+    "owner_content_shared": true,
+    "stage_result_sha256": "60cde6ba33da3f9ffe757b1ded1f844a1be720d85ef12be6653e6ea2e7fd56a9",
+    "manifest_sha256": "02f8bf9b6dbfa2e02d30d9a0e81e72d40a64fd747aad89fbb7a085d7dfa5a049"
+  },
+  "runtime": {
+    "path": "reports\\runtime\\wp1298-nearby-render-census-rpcs3-0001",
+    "elapsed_seconds": 317.187,
+    "nearby_smoke_passed": true,
+    "diagnostic_passed": false,
+    "failed_checks": [
+      "exterior_capture_after_main_terrain",
+      "main_camera_far_plane_matches_short_distance",
+      "late_frame_pixels_complete_720p",
+      "late_frame_capture_marker_succeeded"
+    ],
+    "minimum_available_bytes": 22323200,
+    "exterior_update_samples": 87,
+    "exterior_observed_span_seconds": 175.318537,
+    "faults": [],
+    "generic_final_session_summary_passed": false,
+    "pregame_record_restored": true,
+    "evidence_sha256": {
+      "wp1298-nearby-result.json": "428016120412b413ee11200da0f8c2845c3acc864d6a3e0ab3596dbaf6636882",
+      "result.json": "c926fdd7766fa50d0a0cff3b1be03ce6e16a81aa864311509aec044579dc247d",
+      "TTY.log": "fa4ce87ea81ab92ad39a7bb5f9784d615a32e17a886f8078cab0fb57127909c1",
+      "RPCS3.log": "7fb4f65d8e26a0bf88f39d9729d7b833c07e61064029543a2bb3ca95848b0f28",
+      "wp1297-record-audit.json": "a530d0ab3d92e38901d0d8feecad1f63f590dbff809e3c8ac99a4c5528fcb43b"
+    }
+  },
+  "census": {
+    "pass_rows": 96,
+    "sequence_complete": true,
+    "accounting_reconciles": true,
+    "main_scene_rows": 94,
+    "main_frame_range": [
+      "261",
+      "354"
+    ],
+    "main_camera_target_enum": 0,
+    "main_camera_far": 4096,
+    "main_submission_range": [
+      24,
+      27
+    ],
+    "main_terrain_base": 10,
+    "main_terrain_blend": 0,
+    "main_water": 1,
+    "main_sky": 3,
+    "main_other_range": [
+      10,
+      13
+    ],
+    "main_rejections_per_callback": {
+      "UnsupportedBinCallback": 2,
+      "UnsupportedDrawable": 1,
+      "ExtraTextureUnit": 21
+    },
+    "main_source_triangles_range": [
+      12991,
+      13879
+    ],
+    "main_repeat_fingerprints_per_callback": 1,
+    "main_callback_us_median": 18350.5,
+    "offscreen_passes": 2,
+    "offscreen_frame": 260,
+    "offscreen_viewport": "128x128",
+    "offscreen_submissions_each": 157,
+    "offscreen_terrain_base_each": 36,
+    "offscreen_terrain_blend_each": 71,
+    "offscreen_other_each": 50,
+    "offscreen_source_triangles_each": 62750,
+    "offscreen_callback_us": [
+      120771,
+      67891
+    ],
+    "animation_target_warning_lines": 11704
+  },
+  "interpretation": {
+    "capture_failure": "The readiness policy mistakenly requires Camera::FRAME_BUFFER (3). OpenMW assigns the primary SceneCam an intermediate FRAME_BUFFER_OBJECT target (0), so mainTerrainFrames stays zero and no late image is written. Existing capture failure remains preserved.",
+    "far_plane_failure": "The original analyzer excludes SceneCam because target=0; source-tagged census nevertheless measures far=4096.",
+    "earlier_107_terrain_submissions": "Confirmed orthographic 128x128 offscreen callbacks; not the main camera. Native surface binding still needs separate validation.",
+    "draw_rejection_scope": "21 extra-texture-unit leaf rejections every sampled main callback need state/geometry details. Do not discard texture units or declare nearby objects supported.",
+    "timing_scope": "Instrumented OSG callback time, not full frame time or physical PS3 FPS. Two offscreen callbacks occur on the transition frame; no proof of recurring duplication.",
+    "fingerprints": "One possible repeated submission per main callback; no placed-object identity or proof of redundancy.",
+    "sampling_cost": "Logging stops at 96 rows, but the old main-camera readiness bug leaves census observation active thereafter. Fix the independent observation bound."
+  },
+  "verification": {
+    "python_tests_passed": 14,
+    "host_capture_policy_passed": true,
+    "ppu_link_passed": true,
+    "packaging_passed": true
+  },
+  "next": [
+    "Recognize the primary SceneCam independently of intermediate target type; keep maps/reflections excluded.",
+    "Bound census observation itself even if main readiness never occurs.",
+    "Capture a ready main scene and log bounded rejected leaf state details.",
+    "Resolve nearby correctness before populated-town/distant-land efficiency."
+  ],
+  "all_nearby_render_categories_validated": false,
+  "frame_cost_validated": false,
+  "physical_ps3_evidence": false,
+  "hardware_fps_claim": false,
+  "production_baseline_promoted": false
+}

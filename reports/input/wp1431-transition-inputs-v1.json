@@ -1,0 +1,28 @@
+{
+  "work_package": "WP-1431",
+  "base_hardware": "WP1430 v2.61",
+  "user_requested_emulator_test": true,
+  "repeated_transitions_required": true,
+  "generated": [
+    {
+      "source": "scripts/run-exterior-baseline-rpcs3-wp1430.ps1",
+      "target": "scripts/run-transition-reproduction-rpcs3-wp1431.ps1",
+      "source_sha256": "73b777c92562fd714467124931c2315a2046c00b7c54234d7bef79797a6eb1b2",
+      "target_sha256": "a4628b36b1ec598cb69b35e2766df446c6b713b15c6790542bc8c9e8284f5661"
+    },
+    {
+      "source": "tools/prepare_epa_heap_selection_wp1429.py",
+      "target": "tools/prepare_transition_selection_wp1431.py",
+      "source_sha256": "e54fb4c8c22925b85553dbbcec31ca7ba0f5c33718cde3d079f80bf0f02a2812",
+      "target_sha256": "797cb477e90cce3a9cccb3053badf2f5a83f2409b7fbe1b1c5239f0092fae1d3"
+    },
+    {
+      "source": "scripts/invoke-exterior-baseline-wp1430.ps1",
+      "target": "scripts/invoke-transition-reproduction-wp1431.ps1",
+      "source_sha256": "627fc85c137643b53b4eadaaa9f4346a6a6221f4e25c7ce84401dfbee06eebb0",
+      "target_sha256": "49d48e5edc4288afb087a69c72c889ec41ee5a46644e355eaaa6f0f29ca90b9d"
+    }
+  ],
+  "engine_changed": false,
+  "package_created": false
+}

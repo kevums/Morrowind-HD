@@ -1,0 +1,167 @@
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -4,6 +4,10 @@
+ #include <mutex>
+ #include <string_view>
+ 
++#if defined(__PSL1GHT__)
++#include <boost/container/small_vector.hpp>
++#endif
++
+ #include <osg/Array>
+ #include <osg/Geometry>
+ #include <osg/LOD>
+@@ -229,6 +233,12 @@ namespace
+ 
+ namespace NifOsg
+ {
++#if defined(__PSL1GHT__)
++    using BoundTextureList = boost::container::small_vector<unsigned int, 4>;
++#else
++    using BoundTextureList = std::vector<unsigned int>;
++#endif
++
+     bool Loader::sShowMarkers = false;
+ 
+     void Loader::setShowMarkers(bool show)
+@@ -389,7 +399,7 @@ namespace NifOsg
+         {
+             unsigned int mNifVersion;
+             SceneUtil::TextKeyMap* mTextKeys;
+-            std::vector<unsigned int> mBoundTextures = {};
++            BoundTextureList mBoundTextures = {};
+             int mAnimFlags = 0;
+             bool mSkipMeshes = false;
+             bool mHasMarkers = false;
+@@ -452,7 +462,7 @@ namespace NifOsg
+         }
+ 
+         void applyNodeProperties(const Nif::NiAVObject* nifNode, osg::Node* applyTo,
+-            SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags)
++            SceneUtil::CompositeStateSetUpdater* composite, BoundTextureList& boundTextures, int animflags)
+         {
+             bool hasStencilProperty = false;
+ 
+@@ -616,7 +626,7 @@ namespace NifOsg
+             }
+ 
+             const unsigned int uvSet = 0;
+-            std::vector<unsigned int> boundTextures;
++            BoundTextureList boundTextures;
+             boundTextures.resize(3); // Dummy vector for attachNiSourceTexture
+             attachNiSourceTexture("envMap", textureEffect->mTexture.getPtr(), textureEffect->wrapS(),
+                 textureEffect->wrapT(), uvSet, stateset, boundTextures);
+@@ -906,7 +916,7 @@ namespace NifOsg
+         }
+ 
+         static void handleMeshControllers(const Nif::NiAVObject* nifNode, osg::Node* node,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
++            SceneUtil::CompositeStateSetUpdater* composite, const BoundTextureList& boundTextures,
+             int animflags)
+         {
+             for (Nif::NiTimeControllerPtr ctrl = nifNode->mController; !ctrl.empty(); ctrl = ctrl->mNext)
+@@ -1098,7 +1108,7 @@ namespace NifOsg
+ 
+         static osg::ref_ptr<osg::Texture2D> attachTexture(const std::string& name, osg::ref_ptr<osg::Image> image,
+             bool wrapS, bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
+-            std::vector<unsigned int>& boundTextures)
++            BoundTextureList& boundTextures)
+         {
+             osg::ref_ptr<osg::Texture2D> texture2d = new osg::Texture2D(image);
+             if (image)
+@@ -1118,19 +1128,19 @@ namespace NifOsg
+ 
+         osg::ref_ptr<osg::Texture2D> attachExternalTexture(const std::string& name, VFS::Path::NormalizedView path,
+             bool wrapS, bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
+-            std::vector<unsigned int>& boundTextures) const
++            BoundTextureList& boundTextures) const
+         {
+             return attachTexture(name, getTextureImage(path), wrapS, wrapT, uvSet, stateset, boundTextures);
+         }
+ 
+         osg::ref_ptr<osg::Texture2D> attachNiSourceTexture(const std::string& name, const Nif::NiSourceTexture* st,
+             bool wrapS, bool wrapT, unsigned int uvSet, osg::StateSet* stateset,
+-            std::vector<unsigned int>& boundTextures) const
++            BoundTextureList& boundTextures) const
+         {
+             return attachTexture(name, handleSourceTexture(st), wrapS, wrapT, uvSet, stateset, boundTextures);
+         }
+ 
+-        static void clearBoundTextures(osg::StateSet* stateset, std::vector<unsigned int>& boundTextures)
++        static void clearBoundTextures(osg::StateSet* stateset, BoundTextureList& boundTextures)
+         {
+             if (!boundTextures.empty())
+             {
+@@ -1172,7 +1182,7 @@ namespace NifOsg
+                     }
+ 
+                     const unsigned int uvSet = 0;
+-                    std::vector<unsigned int> boundTextures; // Dummy list for attachTexture
++                    BoundTextureList boundTextures; // Dummy list for attachTexture
+                     for (const auto& source : flipctrl->mSources)
+                     {
+                         if (source.empty())
+@@ -1491,7 +1501,7 @@ namespace NifOsg
+ 
+         void handleNiGeometryData(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Geometry* geometry,
+             osg::Node* parentNode, SceneUtil::CompositeStateSetUpdater* composite,
+-            const std::vector<unsigned int>& boundTextures, int animflags)
++            const BoundTextureList& boundTextures, int animflags)
+         {
+             const Nif::NiGeometry* niGeometry = static_cast<const Nif::NiGeometry*>(nifNode);
+             if (niGeometry->mData.empty())
+@@ -1611,7 +1621,7 @@ namespace NifOsg
+         }
+ 
+         void handleNiGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
++            SceneUtil::CompositeStateSetUpdater* composite, const BoundTextureList& boundTextures,
+             int animflags)
+         {
+             assert(isTypeNiGeometry(nifNode->mRecordType));
+@@ -1694,7 +1704,7 @@ namespace NifOsg
+         }
+ 
+         void handleBSGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+-            SceneUtil::CompositeStateSetUpdater* composite, const std::vector<unsigned int>& boundTextures,
++            SceneUtil::CompositeStateSetUpdater* composite, const BoundTextureList& boundTextures,
+             int animflags)
+         {
+             assert(isTypeBSGeometry(nifNode->mRecordType));
+@@ -2091,7 +2101,7 @@ namespace NifOsg
+ 
+         void handleTextureProperty(const Nif::NiTexturingProperty* texprop, const std::string& nodeName,
+             osg::StateSet* stateset, SceneUtil::CompositeStateSetUpdater* composite,
+-            std::vector<unsigned int>& boundTextures, int animflags) const
++            BoundTextureList& boundTextures, int animflags) const
+         {
+             // overriding a parent NiTexturingProperty, so remove what was previously bound
+             clearBoundTextures(stateset, boundTextures);
+@@ -2194,7 +2204,7 @@ namespace NifOsg
+         }
+ 
+         void handleShaderMaterialNodeProperties(
+-            const Bgsm::MaterialFile* material, osg::StateSet* stateset, std::vector<unsigned int>& boundTextures) const
++            const Bgsm::MaterialFile* material, osg::StateSet* stateset, BoundTextureList& boundTextures) const
+         {
+             const unsigned int uvSet = 0;
+             const bool wrapS = material->wrapS();
+@@ -2328,7 +2338,7 @@ namespace NifOsg
+         }
+ 
+         void handleTextureSet(const Nif::BSShaderTextureSet* textureSet, bool wrapS, bool wrapT,
+-            const std::string& nodeName, osg::StateSet* stateset, std::vector<unsigned int>& boundTextures) const
++            const std::string& nodeName, osg::StateSet* stateset, BoundTextureList& boundTextures) const
+         {
+             const unsigned int uvSet = 0;
+ 
+@@ -2416,7 +2426,7 @@ namespace NifOsg
+         }
+ 
+         void handleProperty(const Nif::NiProperty* property, osg::Node* node,
+-            SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags,
++            SceneUtil::CompositeStateSetUpdater* composite, BoundTextureList& boundTextures, int animflags,
+             bool hasStencilProperty)
+         {
+             switch (property->mRecordType)

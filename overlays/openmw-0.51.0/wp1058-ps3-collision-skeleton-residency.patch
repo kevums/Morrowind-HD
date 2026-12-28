@@ -1,0 +1,129 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -8,6 +8,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <cstring>
+ #include <malloc.h>
+ 
+ #include <ppu-lv2.h>
+@@ -85,7 +86,7 @@ namespace
+     constexpr float ps3ExteriorReferenceActivationRadius = 2048.0F;
+     constexpr float ps3ExteriorReferenceRetirementRadius = 2560.0F;
+     constexpr std::size_t ps3ExteriorMinimumInitialReferences = 8;
+-    constexpr std::size_t ps3ExteriorMaximumInitialReferences = 16;
++    constexpr std::size_t ps3ExteriorMaximumInitialReferences = 20;
+     constexpr float ps3ExteriorResidencyUpdateDistance = 256.0F;
+     constexpr float ps3ExteriorResidencyUpdateSeconds = 0.25F;
+     constexpr std::uint32_t ps3ExteriorActivationMemoryFloorBytes = 8u * 1024u * 1024u;
+@@ -94,6 +95,17 @@ namespace
+         return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
+     }
+ 
++    bool ps3ExteriorCollisionSkeleton(const MWWorld::Ptr& ptr)
++    {
++        const char* const id = ps3ReferenceIdText(ptr);
++        return std::strcmp(id, "CharGen_ship_trapdoor") == 0
++            || std::strcmp(id, "CharGenCollision - extra") == 0
++            || std::strcmp(id, "chargen boat") == 0
++            || std::strcmp(id, "chargen_plank") == 0
++            || std::strcmp(id, "ex_de_docks_center") == 0
++            || std::strcmp(id, "ex_de_docks_end") == 0;
++    }
++
+     bool ps3VerticalPlacementTraceEnabled()
+     {
+         static const bool enabled = [] {
+@@ -387,14 +399,56 @@ namespace MWWorld
+         const auto nearbyActor = [&](const MWWorld::Ptr& ptr) {
+             return ptr.getClass().isActor() && distanceSquared(ptr) <= radiusSquared;
+         };
++        std::vector<osg::Vec3f> nearbyActorPositions;
++        for (const MWWorld::Ptr& candidate : mToInsert)
++        {
++            if (nearbyActor(candidate))
++                nearbyActorPositions.push_back(candidate.getRefData().getPosition().asVec3());
++        }
++        const auto routeDistanceSquared = [&](const MWWorld::Ptr& ptr) {
++            const osg::Vec3f point = ptr.getRefData().getPosition().asVec3();
++            float best = distanceSquared(ptr);
++            for (const osg::Vec3f& actorPosition : nearbyActorPositions)
++            {
++                const float segmentX = actorPosition.x() - position.x();
++                const float segmentY = actorPosition.y() - position.y();
++                const float lengthSquared = segmentX * segmentX + segmentY * segmentY;
++                float factor = 0.0F;
++                if (lengthSquared > 0.0F)
++                {
++                    factor = std::clamp(
++                        ((point.x() - position.x()) * segmentX
++                            + (point.y() - position.y()) * segmentY)
++                            / lengthSquared,
++                        0.0F, 1.0F);
++                }
++                const float offsetX = point.x() - (position.x() + factor * segmentX);
++                const float offsetY = point.y() - (position.y() + factor * segmentY);
++                best = std::min(best, offsetX * offsetX + offsetY * offsetY);
++            }
++            return best;
++        };
+         const std::size_t nearbyActors = static_cast<std::size_t>(
+             std::count_if(mToInsert.begin(), mToInsert.end(), nearbyActor));
++        const std::size_t collisionSkeletonReferences = static_cast<std::size_t>(
++            std::count_if(mToInsert.begin(), mToInsert.end(), ps3ExteriorCollisionSkeleton));
+         std::stable_sort(mToInsert.begin(), mToInsert.end(),
+             [&](const MWWorld::Ptr& left, const MWWorld::Ptr& right) {
+                 const bool leftActor = nearbyActor(left);
+                 const bool rightActor = nearbyActor(right);
+                 if (leftActor != rightActor)
+                     return leftActor;
++                const bool leftCollisionSkeleton = ps3ExteriorCollisionSkeleton(left);
++                const bool rightCollisionSkeleton = ps3ExteriorCollisionSkeleton(right);
++                if (leftCollisionSkeleton != rightCollisionSkeleton)
++                    return leftCollisionSkeleton;
++                if (leftCollisionSkeleton)
++                {
++                    const float leftRoute = routeDistanceSquared(left);
++                    const float rightRoute = routeDistanceSquared(right);
++                    if (leftRoute != rightRoute)
++                        return leftRoute < rightRoute;
++                }
+                 return distanceSquared(left) < distanceSquared(right);
+             });
+         const auto firstOutsideRadius = std::find_if(
+@@ -416,12 +470,15 @@ namespace MWWorld
+             const osg::Vec3f retainedPosition = retainedPtr.getRefData().getPosition().asVec3();
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_INITIAL_REFERENCE_RETAINED schema=1 slot=%u id=%s "
+-                "actor=%u within_radius=%u x=%.3f y=%.3f radial_distance_squared=%.3f\n",
++                "actor=%u collision_skeleton=%u within_radius=%u x=%.3f y=%.3f "
++                "route_distance_squared=%.3f radial_distance_squared=%.3f\n",
+                 static_cast<unsigned int>(retainedIndex), ps3ReferenceIdText(retainedPtr),
+                 retainedPtr.getClass().isActor() ? 1u : 0u,
++                ps3ExteriorCollisionSkeleton(retainedPtr) ? 1u : 0u,
+                 distanceSquared(retainedPtr) <= radiusSquared ? 1u : 0u,
+                 static_cast<double>(retainedPosition.x()),
+                 static_cast<double>(retainedPosition.y()),
++                static_cast<double>(routeDistanceSquared(retainedPtr)),
+                 static_cast<double>(distanceSquared(retainedPtr)));
+         }
+         std::fflush(stdout);
+@@ -436,11 +493,13 @@ namespace MWWorld
+         std::fflush(stdout);
+         std::printf(
+             "OPENMW_PS3_EXTERIOR_INITIAL_REFERENCE_FLOOR schema=1 minimum=%u "
+-            "maximum=%u nearby_actors=%u corridor_priority=0 radial_priority=1 "
++            "maximum=%u nearby_actors=%u collision_skeleton=%u skeleton_priority=1 "
++            "route_priority=1 radial_fallback=1 "
+             "radial=%u retained=%u promoted=%u capped=%u\n",
+             static_cast<unsigned int>(minimumRetained),
+             static_cast<unsigned int>(maximumRetained),
+             static_cast<unsigned int>(nearbyActors),
++            static_cast<unsigned int>(collisionSkeletonReferences),
+             static_cast<unsigned int>(radialRetained),
+             static_cast<unsigned int>(retained),
+             static_cast<unsigned int>(retained > radialRetained
+-- 
+2.43.0

@@ -1,0 +1,78 @@
+diff --git a/apps/openmw/mwsound/openaloutput.cpp b/apps/openmw/mwsound/openaloutput.cpp
+--- a/apps/openmw/mwsound/openaloutput.cpp
++++ b/apps/openmw/mwsound/openaloutput.cpp
+@@ -286,6 +286,9 @@ namespace MWSound
+         ALuint mSource;
+ 
+         std::array<ALuint, 6> mBuffers;
++#ifdef __PSL1GHT__
++        std::vector<char> mDecodeBuffer;
++#endif
+         ALint mCurrentBufIdx;
+ 
+         ALenum mFormat;
+@@ -514,6 +517,10 @@ namespace MWSound
+         mFrameSize = static_cast<ALuint>(framesToBytes(1, chans, type));
+         mBufferSize = static_cast<ALuint>(sBufferLength * mSampleRate);
+         mBufferSize *= mFrameSize;
++#ifdef __PSL1GHT__
++        // Allocate while the stream is created, then reuse it in the low-memory render loop.
++        mDecodeBuffer.resize(mBufferSize);
++#endif
+ 
+         if (getLoudnessData)
+             mLoudnessAnalyzer = std::make_unique<Sound_Loudness>(sLoudnessFPS, mSampleRate, chans, type);
+@@ -640,7 +647,11 @@ namespace MWSound
+         alGetSourcei(mSource, AL_BUFFERS_QUEUED, &queued);
+         if (!mIsFinished && (ALuint)queued < mBuffers.size())
+         {
++#ifdef __PSL1GHT__
++            std::vector<char>& data = mDecodeBuffer;
++#else
+             std::vector<char> data(mBufferSize);
++#endif
+             for (; !mIsFinished && (ALuint)queued < mBuffers.size(); ++queued)
+             {
+                 size_t got = mDecoder->read(data.data(), data.size());
+diff --git a/components/myguiplatform/myguirendermanager.cpp b/components/myguiplatform/myguirendermanager.cpp
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -255,7 +255,12 @@ namespace MyGUIPlatform
+ 
+     private:
+         // 2 would be enough in most cases, use 4 to get stereo working
++#if defined(__PSL1GHT__)
++        // The PS3 viewer renders on one thread, so retaining four frame batches only wastes Cell memory.
++        static const int sNumBuffers = 1;
++#else
+         static const int sNumBuffers = 4;
++#endif
+ 
+         // double buffering approach, to avoid the need for synchronization with the draw thread
+         std::vector<Batch> mBatchVector[sNumBuffers];
+@@ -272,8 +277,14 @@ namespace MyGUIPlatform
+ 
+     class OSGVertexBuffer : public MyGUI::IVertexBuffer
+     {
+-        osg::ref_ptr<osg::VertexBufferObject> mBuffer[2];
+-        osg::ref_ptr<osg::UByteArray> mVertexArray[2];
++#if defined(__PSL1GHT__)
++        // Native UI submission completes on the main render thread before the next cull traversal.
++        static constexpr unsigned int sBufferCount = 1;
++#else
++        static constexpr unsigned int sBufferCount = 2;
++#endif
++        osg::ref_ptr<osg::VertexBufferObject> mBuffer[sBufferCount];
++        osg::ref_ptr<osg::UByteArray> mVertexArray[sBufferCount];
+ 
+         size_t mNeedVertexCount;
+ 
+@@ -328,7 +339,7 @@ namespace MyGUIPlatform
+     {
+         if (mUsed)
+         {
+-            mCurrentBuffer = (mCurrentBuffer + 1) % 2;
++            mCurrentBuffer = (mCurrentBuffer + 1) % sBufferCount;
+             mUsed = false;
+         }
+         osg::UByteArray* array = mVertexArray[mCurrentBuffer];

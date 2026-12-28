@@ -1,0 +1,218 @@
+#pragma once
+
+#include <chrono>
+#include <compare>
+#include <cstdint>
+#include <exception>
+#include <functional>
+#include <limits>
+#include <memory>
+#include <system_error>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+extern "C" {
+#include <sys/systime.h>
+#include <sys/thread.h>
+}
+
+#ifndef OPENMW_PS3_STD_THREAD_PRIORITY
+#define OPENMW_PS3_STD_THREAD_PRIORITY 1001
+#endif
+
+#ifndef OPENMW_PS3_STD_THREAD_STACK_SIZE
+#define OPENMW_PS3_STD_THREAD_STACK_SIZE (256 * 1024)
+#endif
+
+namespace std
+{
+class thread
+{
+public:
+    class id
+    {
+    public:
+        id() noexcept = default;
+        explicit id(sys_ppu_thread_t value) noexcept
+            : mValue(value)
+        {
+        }
+
+        friend bool operator==(id, id) = default;
+        friend strong_ordering operator<=>(id left, id right) noexcept
+        {
+            return left.mValue <=> right.mValue;
+        }
+
+    private:
+        sys_ppu_thread_t mValue = 0;
+        friend class thread;
+        friend struct hash<thread::id>;
+    };
+
+    using native_handle_type = sys_ppu_thread_t;
+
+    thread() noexcept = default;
+
+    template <class Function, class... Arguments,
+              enable_if_t<!is_same_v<remove_cvref_t<Function>, thread>, int> = 0>
+    explicit thread(Function&& function, Arguments&&... arguments)
+    {
+        auto invocation = [callable = decay_t<Function>(forward<Function>(function)),
+                           values = tuple<decay_t<Arguments>...>(forward<Arguments>(arguments)...)]() mutable {
+            apply(
+                [&callable](auto&&... unpacked) {
+                    invoke(move(callable), forward<decltype(unpacked)>(unpacked)...);
+                },
+                move(values));
+        };
+        using Invocation = decltype(invocation);
+        unique_ptr<StateBase> state(new State<Invocation>(move(invocation)));
+        static char threadName[] = "stdthrd";
+        const int result = sysThreadCreate(&mHandle, &thread::entry, state.get(),
+                                           OPENMW_PS3_STD_THREAD_PRIORITY,
+                                           OPENMW_PS3_STD_THREAD_STACK_SIZE,
+                                           THREAD_JOINABLE, threadName);
+        if (result != 0)
+            throw system_error(error_code(result < 0 ? -result : result, generic_category()),
+                               "sysThreadCreate");
+        state.release();
+    }
+
+    ~thread()
+    {
+        if (joinable())
+            terminate();
+    }
+
+    thread(const thread&) = delete;
+    thread& operator=(const thread&) = delete;
+
+    thread(thread&& other) noexcept
+        : mHandle(exchange(other.mHandle, 0))
+    {
+    }
+
+    thread& operator=(thread&& other) noexcept
+    {
+        if (joinable())
+            terminate();
+        mHandle = exchange(other.mHandle, 0);
+        return *this;
+    }
+
+    void swap(thread& other) noexcept { std::swap(mHandle, other.mHandle); }
+    bool joinable() const noexcept { return mHandle != 0; }
+    id get_id() const noexcept { return id(mHandle); }
+    native_handle_type native_handle() noexcept { return mHandle; }
+
+    void join()
+    {
+        if (!joinable())
+            throw system_error(make_error_code(errc::invalid_argument), "thread::join");
+        u64 resultValue = 0;
+        const int result = sysThreadJoin(mHandle, &resultValue);
+        if (result != 0)
+            throw system_error(error_code(result < 0 ? -result : result, generic_category()),
+                               "sysThreadJoin");
+        mHandle = 0;
+    }
+
+    void detach()
+    {
+        if (!joinable())
+            throw system_error(make_error_code(errc::invalid_argument), "thread::detach");
+        const int result = sysThreadDetach(mHandle);
+        if (result != 0)
+            throw system_error(error_code(result < 0 ? -result : result, generic_category()),
+                               "sysThreadDetach");
+        mHandle = 0;
+    }
+
+    static unsigned hardware_concurrency() noexcept { return 2; }
+
+private:
+    struct StateBase
+    {
+        virtual ~StateBase() = default;
+        virtual void run() = 0;
+    };
+
+    template <class Invocation>
+    struct State final : StateBase
+    {
+        explicit State(Invocation&& value)
+            : invocation(move(value))
+        {
+        }
+
+        void run() override { invocation(); }
+        Invocation invocation;
+    };
+
+    static void entry(void* opaque) noexcept
+    {
+        unique_ptr<StateBase> state(static_cast<StateBase*>(opaque));
+        try
+        {
+            state->run();
+        }
+        catch (...)
+        {
+            terminate();
+        }
+        state.reset();
+        sysThreadExit(0);
+    }
+
+    native_handle_type mHandle = 0;
+};
+
+inline void swap(thread& left, thread& right) noexcept { left.swap(right); }
+
+namespace this_thread
+{
+inline thread::id get_id() noexcept
+{
+    sys_ppu_thread_t result = 0;
+    static_cast<void>(sysThreadGetId(&result));
+    return thread::id(result);
+}
+
+inline void yield() noexcept { static_cast<void>(sysThreadYield()); }
+
+template <class Rep, class Period>
+void sleep_for(const chrono::duration<Rep, Period>& duration)
+{
+    if (duration <= duration.zero())
+        return;
+    auto remaining = chrono::duration_cast<chrono::microseconds>(duration).count();
+    if (remaining <= 0)
+        remaining = 1;
+    constexpr uint64_t maximum = numeric_limits<uint32_t>::max();
+    while (static_cast<uint64_t>(remaining) > maximum)
+    {
+        static_cast<void>(sysUsleep(static_cast<uint32_t>(maximum)));
+        remaining -= static_cast<decltype(remaining)>(maximum);
+    }
+    static_cast<void>(sysUsleep(static_cast<uint32_t>(remaining)));
+}
+
+template <class Clock, class Duration>
+void sleep_until(const chrono::time_point<Clock, Duration>& deadline)
+{
+    while (Clock::now() < deadline)
+        sleep_for(deadline - Clock::now());
+}
+}
+
+template <>
+struct hash<thread::id>
+{
+    size_t operator()(thread::id value) const noexcept
+    {
+        return hash<uint64_t>{}(value.mValue);
+    }
+};
+}

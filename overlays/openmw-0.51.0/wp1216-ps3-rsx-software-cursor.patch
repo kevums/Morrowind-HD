@@ -1,0 +1,76 @@
+diff --git a/apps/openmw/mwgui/windowmanagerimp.cpp b/apps/openmw/mwgui/windowmanagerimp.cpp
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -55,6 +55,10 @@
+ 
+ #include <components/settings/values.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/NativeUiCursorState.hpp>
++#endif
++
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/inputmanager.hpp"
+ #include "../mwbase/luamanager.hpp"
+@@ -279,12 +283,15 @@
+         onCursorChange(MyGUI::PointerManager::getInstance().getDefaultPointer());
+ #if defined(__PSL1GHT__)
+-        // SDL has no platform cursor plane in the PSL1GHT video backend. Keep
+-        // the MyGUI pointer in the ordinary native-UI batches so menus remain
+-        // usable with a physical mouse and the controller-driven GUI cursor.
++        // SDL has no platform cursor plane in the PSL1GHT video backend. The
++        // MyGUI pointer widget is also outside the batches consumed by the RSX
++        // bridge, so keep it hidden and publish logical visibility to the
++        // explicit fixed-UI cursor packet submitted after every menu frame.
+         mCursorManager->setEnabled(false);
+-        MyGUI::PointerManager::getInstance().setVisible(
+-            mCursorVisible && mCursorActive);
+-        Log(Debug::Info) << "OPENMW_PS3_SOFTWARE_CURSOR schema=1 enabled=1 hardware_cursor=0";
++        MyGUI::PointerManager::getInstance().setVisible(false);
++        OpenMWPS3::Renderer::publishNativeUiCursorState(
++            mCursorVisible, mCursorActive);
++        Log(Debug::Info) << "OPENMW_PS3_SOFTWARE_CURSOR schema=2 enabled=1 "
++                            "renderer=rsx_fixed_ui hardware_cursor=0";
+ #else
+         mCursorManager->setEnabled(true);
+ 
+@@ -1232,8 +1237,8 @@
+     {
+         mCursorVisible = visible;
+ #if defined(__PSL1GHT__)
+-        MyGUI::PointerManager::getInstance().setVisible(
+-            mCursorVisible && mCursorActive);
++        OpenMWPS3::Renderer::publishNativeUiCursorState(
++            mCursorVisible, mCursorActive);
+ #endif
+     }
+ 
+@@ -1241,8 +1246,8 @@
+     {
+         mCursorActive = active;
+ #if defined(__PSL1GHT__)
+-        MyGUI::PointerManager::getInstance().setVisible(
+-            mCursorVisible && mCursorActive);
++        OpenMWPS3::Renderer::publishNativeUiCursorState(
++            mCursorVisible, mCursorActive);
+ #endif
+     }
+ 
+diff --git a/components/myguiplatform/myguirendermanager.cpp b/components/myguiplatform/myguirendermanager.cpp
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -124,6 +124,14 @@
+                         << static_cast<unsigned int>(
+                             mNativeUiBridge.lastBackendRejectReason()));
+             }
++            const bool cursorSubmitted
++                = mNativeUiBridge.submitSoftwareCursor(viewport);
++            MYGUI_PLATFORM_ASSERT(cursorSubmitted,
++                "Native software cursor rejected with status "
++                    << static_cast<unsigned int>(mNativeUiBridge.lastStatus())
++                    << " backend reason "
++                    << static_cast<unsigned int>(
++                        mNativeUiBridge.lastBackendRejectReason()));
+ #else
+             osg::State* state = renderInfo.getState();
+ 

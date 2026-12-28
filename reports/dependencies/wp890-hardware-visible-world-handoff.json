@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-890",
+  "status": "rpcs3_world_gate_passed_but_hardware_candidate_retired_for_automation_crt_instruction_mismatch",
+  "date": "2026-08-22",
+  "source_checkpoint": "b97133ae85bcd78e37eefaa17cb4c22007776ecc",
+  "objective": "obtain the first user-visible in-game geometry result on the physical PS3",
+  "superseded_by": "WP-891 v1.71 automatic filter-off visible-world diagnostic",
+  "post_package_correction": {
+    "actual_pregame_behavior": "automatic DualShock3, TES3MP, 720p60, CRT, then START GAME",
+    "original_instruction_behavior": "manual DualShock3, TES3MP, 720p60, filter OFF, then START GAME",
+    "hardware_candidate_retired": true
+  },
+  "physical_observation_before_wp890": {
+    "in_game_geometry_seen": false,
+    "last_known_boundary": "START GAME returned to black/XMB",
+    "automated_draw_markers_are_not_counted_as_visible_geometry": true
+  },
+  "implementation": {
+    "param_template": "config/param-openmw-wp890-hardware.xml",
+    "stage_tool": "tools/stage_legal_triangle_hardware_wp890.py",
+    "packager": "scripts/package-legal-triangle-hardware-wp890.sh",
+    "hardware_instructions": "docs/wp890-hardware-visible-world-check.md",
+    "generated_world": "OpenMW PS3 Diagnostic Cell",
+    "generated_geometry": "one three-vertex NIF triangle and one 2x2 DDS texture",
+    "geometry_free_skeletons": 2,
+    "geometry_free_empty_kf_containers": 2,
+    "tes3mp_endpoint": "192.168.7.5:25565",
+    "native_world_marker": "/dev_hdd0/tmp/openmw_ps3_wp790_native_world_active.txt",
+    "native_world_marker_name_is_legacy": true
+  },
+  "first_candidate": {
+    "path": "reports/runtime/wp890-hardware-visible-world/legal-triangle-v170-interpreter-01-opengl",
+    "passed": false,
+    "engine_entry_observed": true,
+    "renderer_handoff_ready": true,
+    "new_game_start_observed": true,
+    "new_game_start_failed": true,
+    "failure": "Resource 'meshes/xbase_anim.1st.kf' not found",
+    "resolution": "add generated 165-byte geometry-free KF containers for the first- and third-person preload paths"
+  },
+  "package": {
+    "label": "wp890-v1.70-hardware-visible-world",
+    "path": "artifacts/updates/wp890-v1.70-hardware-visible-world/openmw-ps3-wp890-v1.70-hardware-visible-world-update.gnpdrm.pkg",
+    "bytes": 21016176,
+    "sha256": "45078a84a60ff492b02bf492ae970f31940e1664a4a533dcad1c2b696ce508c9",
+    "raw_package_sha256": "0c75684673a4160edb0305a7edbe0aede18e7d4d3132b7d48829c4233ff38133",
+    "eboot_bytes": 18586800,
+    "eboot_sha256": "343dc3a9130081c5f8d391456c6fcadd2f329a8c7ce74a944b5e0dbe429979fd",
+    "payload_manifest_bytes": 45091,
+    "payload_manifest_sha256": "e8ea22ded02c251218437766b3213eac2b422d1974b2bb3934986a11b841b2e3",
+    "title": "OpenMW PS3 WP890 WORLD HW",
+    "version": "01.70",
+    "title_id": "OMWP00010",
+    "files": 361,
+    "directories": 64,
+    "items": 425,
+    "raw_inventory_verified": true,
+    "base_package_required_first": false,
+    "bethesda_or_third_party_content": false,
+    "only_game_or_mod_file": "USRDIR/smoke/OpenMWPS3Smoke.omwgame"
+  },
+  "passing_runs": [
+    {
+      "path": "reports/runtime/wp890-hardware-visible-world/legal-triangle-v170-interpreter-02-opengl",
+      "input": "RPCS3 diagnostic stage later copied byte-for-byte by the packager",
+      "elapsed_seconds": 87.078,
+      "passed": true,
+      "interior_change_observed": true,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "native_world_presented": true,
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "fatal_lines": 0,
+      "tty_sha256": "f468e18233b397a8429faa6d3110cc2bd737eddb02c92273cab4f9184db6c82b",
+      "result_sha256": "ebe96125f2f0f82b78aa5dab38fe1b061eabb118665ebea1b2e358a3da0881f7"
+    },
+    {
+      "path": "reports/runtime/wp890-hardware-visible-world/final-package-stage-v170-interpreter-03-opengl",
+      "input": "exact final package stage",
+      "elapsed_seconds": 87.977,
+      "passed": true,
+      "interior_change_observed": true,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "native_world_presented": true,
+      "present_stage_sequence": "1,2,3,4",
+      "present_status_sequence": "requested,world_frame_ended,filter_ready,presented",
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "native_world_marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+      "fatal_lines": 0,
+      "tty_sha256": "a559000d40074211555568af314427cd1fbedfb5a38aeb1e7ca361ccc987466c",
+      "result_sha256": "3c9cb0570d6bcaa5d465ff63eacdcfe72d0d8949944903a876c62bb0578308ae"
+    }
+  ],
+  "host_test_control": {
+    "tes3mp_server_running": true,
+    "tes3mp_server_pid": 10988,
+    "rpcs3_renderer_restored_to": "Vulkan",
+    "rpcs3_process_remaining": false
+  },
+  "remaining_boundaries": {
+    "physical_visible_geometry": "pending; no physical geometry claim exists until Kevin sees and reports it",
+    "physical_startup": "pending beyond the prior START GAME black/XMB boundary",
+    "physical_dualshock_input": "not certified by this geometry-first package",
+    "full_goty_gameplay": "not exercised; the package intentionally contains only generated content",
+    "performance": "static-interpreter RPCS3 runs are correctness checks, not frame-rate certification"
+  },
+  "verification": {
+    "focused_tests_passed": 35,
+    "focused_tests_failed": 0,
+    "toolchain_verified": true,
+    "exact_final_package_stage_rpcs3_passed": true,
+    "raw_package_inventory_verified": true,
+    "bethesda_sentinels_absent": true,
+    "hardware_test_needed": false,
+    "hardware_test_superseded": true,
+    "hardware_test_completed": false
+  }
+}

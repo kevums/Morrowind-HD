@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-892",
+  "status": "full_product_audit_complete_port_incomplete_next_gap_selected",
+  "date": "2026-08-22",
+  "source_checkpoint": "0b4095b43de82253d8abb855e91f5e880acf07ed",
+  "requirements": "config/product-requirements-v1.json",
+  "completion_claimed": false,
+  "summary": {
+    "requirements_total": 25,
+    "verified": 1,
+    "partial": 20,
+    "external_sources_missing": 1,
+    "not_implemented": 3
+  },
+  "audit": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": ["reports/dependencies/wp891-auto-filter-off-world-handoff.json", "reports/dependencies/wp889-sdl-gamepad-actions-certification.json"],
+      "gap": "RPCS3 reaches generated and owner-backed gameplay paths, but physical hardware has never displayed in-game geometry and no normal-play release exists."
+    },
+    {
+      "id": "REQ-CONTENT-GOTY",
+      "result": "partial",
+      "evidence": ["reports/content/wp630-local-goty-content-audit-v2.json", "reports/dependencies/wp805-owned-morrowind-native-world-readback.json"],
+      "gap": "All three owner masters are validated and exercised in RPCS3, but expansion gameplay and saves are not release-certified."
+    },
+    {
+      "id": "REQ-DISPLAY-720P60",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp635-display-profile-menu.json", "reports/dependencies/wp891-auto-filter-off-world-handoff.json"],
+      "gap": "The profile and 720p renderer path exist; sustained 60 fps gameplay and visible hardware scanout are unproved."
+    },
+    {
+      "id": "REQ-DISPLAY-1080P30",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp645-presentation-cadence.json", "reports/renderer/wp655-transactional-video-transition.json"],
+      "gap": "A bounded RPCS3 probe passes 1080p cadence and restoration; representative gameplay and physical 30 fps are unproved."
+    },
+    {
+      "id": "REQ-STEREO-FRAMEPACKED",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp400-framepacked-preflight.json", "reports/renderer/wp640-frame-packed-live-routing.json"],
+      "gap": "Layout routing and depth policy exist, but RPCS3 reports the native mode unavailable and physical HDMI configuration has never executed."
+    },
+    {
+      "id": "REQ-STEREO-FRAMESEQUENTIAL",
+      "result": "not_implemented",
+      "evidence": [],
+      "gap": "No display-profile enum policy routing cadence compositor saved selection or test exists."
+    },
+    {
+      "id": "REQ-STEREO-SBS",
+      "result": "not_implemented",
+      "evidence": [],
+      "gap": "No side-by-side eye layout display profile compositor saved selection or test exists."
+    },
+    {
+      "id": "REQ-STEREO-DEPTH",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp400-framepacked-preflight.json", "reports/renderer/wp635-display-profile-menu.json", "reports/renderer/wp640-frame-packed-live-routing.json"],
+      "gap": "The 0.0x through 2.0x control is frame-packed-only and has no physical comfort tuning; it must cover all stereo modes."
+    },
+    {
+      "id": "REQ-VIDEO-FILTERS",
+      "result": "partial",
+      "evidence": ["reports/dependencies/wp615-presentation-filter-handoff.json", "reports/dependencies/wp891-auto-filter-off-world-handoff.json"],
+      "gap": "OFF scanlines and CRT paths exist and RPCS3 traces distinguish them, but visuals and cost are not certified on hardware or across missing stereo modes."
+    },
+    {
+      "id": "REQ-PREGAME-PROFILES",
+      "result": "partial",
+      "evidence": ["reports/input/wp350-native-pregame-shell.json", "reports/input/wp495-native-pregame-handoff.json"],
+      "gap": "Persistent transactional selection is implemented; full device-readiness behavior and all requested display modes are incomplete."
+    },
+    {
+      "id": "REQ-GAMEPAD",
+      "result": "partial",
+      "evidence": ["reports/dependencies/wp889-sdl-gamepad-actions-certification.json", "reports/content/wp630-engine-gamepad-ui-and-content-v2.json"],
+      "gap": "RPCS3 automation proves OpenMW movement and Inventory actions, not raw physical DualShock 3 input or complete menu usability."
+    },
+    {
+      "id": "REQ-MOVE-NAV",
+      "result": "partial",
+      "evidence": ["reports/input/wp310-native-move-tracking.json", "reports/input/wp505-native-move-interaction-bridge.json"],
+      "gap": "Native tracking and one-hand consumers are linked and host-tested; camera poses Navigation Controller movement and rendered hand alignment are not physically proved."
+    },
+    {
+      "id": "REQ-DUAL-MOVE",
+      "result": "partial",
+      "evidence": ["reports/input/wp310-native-move-tracking.json", "reports/input/wp505-native-move-interaction-bridge.json"],
+      "gap": "Two-hand contracts and consumers exist; two optical poses driving two visible in-game hands have never been observed."
+    },
+    {
+      "id": "REQ-ARCDASH",
+      "result": "partial",
+      "evidence": ["reports/input/wp510-continuous-openmw-arcdash-bridge.json"],
+      "gap": "The continuous no-fade no-teleport Bullet/Detour bridge is linked and host-tested but has not executed in live OpenMW gameplay."
+    },
+    {
+      "id": "REQ-MAXIMUM-LOAD",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp665-combined-load-performance.json", "reports/renderer/wp670-combined-quality-consumers.json"],
+      "gap": "Instrumentation and quality consumers exist, but the accepted RPCS3 run is gamepad 1080p30 nonmaximum and no ten-minute dual-Move stereo run exists."
+    },
+    {
+      "id": "REQ-MODERN-GAMEPAD-UI",
+      "result": "partial",
+      "evidence": ["reports/content/wp630-engine-gamepad-ui-and-content-v2.json", "reports/dependencies/wp889-sdl-gamepad-actions-certification.json"],
+      "gap": "OpenMW controller menus are enabled and Inventory opens in RPCS3; full controller-only UI coverage and physical presentation are unproved."
+    },
+    {
+      "id": "REQ-VANILLA-PLUS-CONTENT",
+      "result": "external_sources_missing",
+      "evidence": ["reports/content/wp630-engine-gamepad-ui-and-content-v2.json", "reports/content/wp630-local-goty-content-audit-v2.json"],
+      "gap": "Patch for Purists Morrowind Optimization Patch Project Atlas and Expansion Delay are all absent; no certified profile can be built without user-owned sources."
+    },
+    {
+      "id": "REQ-SCALABLE-GRAPHICS",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp670-combined-quality-consumers.json", "config/shader-pack.json"],
+      "gap": "Adaptive shadow and terrain consumers plus bounded shader paths exist; user settings improved-water certification and per-profile visual/performance gates are missing."
+    },
+    {
+      "id": "REQ-LUA",
+      "result": "partial",
+      "evidence": ["reports/dependencies/wp450-lua-runtime.json", "reports/content/wp565-owned-goty-runtime-bootstrap.md"],
+      "gap": "Pinned Lua and bundled scripts execute in RPCS3, but representative external Lua mods and release gameplay are not certified."
+    },
+    {
+      "id": "REQ-KBM-OSK",
+      "result": "partial",
+      "evidence": ["reports/dependencies/wp610-xmb-osk-text-input.json"],
+      "gap": "Drivers and OSK callbacks are linked; OSK presentation commit cancel keyboard suppression mouse and physical text remain untested."
+    },
+    {
+      "id": "REQ-TES3MP",
+      "result": "partial",
+      "evidence": ["reports/multiplayer/wp750-tes3mp-stock-interoperability.json", "reports/multiplayer/wp755-tes3mp-dynamic-stats.json", "reports/dependencies/wp891-auto-filter-off-world-handoff.json"],
+      "gap": "Stock wire interoperability passes focused RPCS3 tests; cumulative physical multiplayer and visible remote actors are unproved."
+    },
+    {
+      "id": "REQ-TAMRIEL-REBUILT",
+      "result": "partial",
+      "evidence": ["reports/content/wp515-content-profile-pipeline.json"],
+      "gap": "The external-content model is compatible in principle, but no Tamriel Rebuilt profile or runtime test exists."
+    },
+    {
+      "id": "REQ-SPU",
+      "result": "partial",
+      "evidence": ["reports/renderer/wp675-spu-lz4-navmesh.json"],
+      "gap": "A bounded LZ4 SPU worker passes RPCS3 with PPU fallback; GEM coexistence and measurable hardware gameplay benefit are unproved."
+    },
+    {
+      "id": "REQ-CECHA-B",
+      "result": "not_implemented",
+      "evidence": [],
+      "gap": "No detection bridge EE/VU job protocol GS path or hardware experiment exists; ordinary PS3 remains the priority."
+    },
+    {
+      "id": "REQ-ROLLING-BASELINE",
+      "result": "verified",
+      "evidence": ["README.md", "reports/dependencies/wp891-auto-filter-off-world-handoff.json"],
+      "gap": "None for the development-delivery policy; it does not imply product completion."
+    }
+  ],
+  "contradictions_exposed": [
+    "Frame-sequential and side-by-side 3D are explicit requirements but absent from the current profile model.",
+    "WP-665's RPCS3 run validates timing plumbing with gamepad 1080p30, not the required dual-Move frame-packed maximum configuration.",
+    "No physical run has displayed in-game geometry; renderer markers and framebuffer readback do not close that boundary.",
+    "The certified Vanilla+ baseline cannot exist until the four user-owned external sources are supplied and reviewed."
+  ],
+  "next_work": {
+    "work_package": "WP-893",
+    "objective": "extend the display and saved-selection architecture to explicit frame-packed frame-sequential and side-by-side stereo modes before claiming the stereo requirement",
+    "first_gate": "host policy saved-record and fixed-UI routing tests",
+    "later_gates": ["Cell compile and full link", "RPCS3 ordinary-output regression and side-by-side presentation", "physical frame-sequential and HDMI frame-packed acceptance"]
+  }
+}

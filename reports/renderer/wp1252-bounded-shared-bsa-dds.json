@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1252-BOUNDED-SHARED-BSA-DDS",
+  "decision": "rejected_full_payload_prebuffer_design",
+  "scope": "PS3-only bounded uncompressed-BSA DDS reads through one serialized archive descriptor",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "trigger_evidence": "WP1250 measured 42 cold DDS misses spending 14763 of 17588 VFS-open microseconds in repeated fopen calls.",
+  "candidate": {
+    "extension": "dds",
+    "maximum_entry_bytes": 524288,
+    "archive_handle": "one lazily opened descriptor per uncompressed BSAFile instance",
+    "serialization": "mutex covers absolute seek and exact payload read",
+    "returned_stream": "owned istringstream containing the complete compressed DDS entry",
+    "short_read_behavior": "fail instead of returning partial archive data",
+    "fallback": "zero-length, larger, non-DDS, loose, compressed-BSA, and non-PS3 inputs retain the existing stream path",
+    "candidate_set_changed": false,
+    "visual_policy_changed": false,
+    "texture_format_changed": false,
+    "distance_or_object_budget_changed": false,
+    "non_ps3_behavior_changed": false
+  },
+  "control": {
+    "path": "reports/runtime/wp1250-vfs-open-breakdown-timing-rpcs3-0001",
+    "nif_microseconds": 111262,
+    "osg_microseconds": 131000,
+    "resource_chain_microseconds": 242262,
+    "image_manager_microseconds": 50717,
+    "vfs_open_microseconds": 17588,
+    "decode_microseconds": 22978,
+    "vfs_plus_decode_microseconds": 40566,
+    "file_open_microseconds": 14763,
+    "file_open_calls": 42,
+    "file_seek_microseconds": 1450,
+    "file_seek_calls": 42,
+    "minimum_available_bytes": 18128896
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1252-bounded-shared-bsa-dds-rpcs3-0001",
+      "nif_microseconds": 165535,
+      "osg_microseconds": 226690,
+      "resource_chain_microseconds": 392225,
+      "image_manager_microseconds": 76261,
+      "vfs_open_microseconds": 56366,
+      "decode_microseconds": 8055,
+      "file_open_calls": 0,
+      "file_seek_calls": 42,
+      "minimum_available_bytes": 17604608,
+      "correctness_passed": true,
+      "wrapper_status": "failed_obsolete_marker_byte_assumption_corrected_before_runs_2_and_3"
+    },
+    {
+      "path": "reports/runtime/wp1252-bounded-shared-bsa-dds-rpcs3-0002",
+      "nif_microseconds": 121465,
+      "osg_microseconds": 131447,
+      "resource_chain_microseconds": 252912,
+      "image_manager_microseconds": 43682,
+      "vfs_open_microseconds": 29482,
+      "decode_microseconds": 6175,
+      "file_open_calls": 0,
+      "file_seek_calls": 42,
+      "minimum_available_bytes": 16687104,
+      "correctness_passed": true,
+      "wrapper_status": "passed"
+    },
+    {
+      "path": "reports/runtime/wp1252-bounded-shared-bsa-dds-rpcs3-0003",
+      "nif_microseconds": 132964,
+      "osg_microseconds": 114745,
+      "resource_chain_microseconds": 247709,
+      "image_manager_microseconds": 36755,
+      "vfs_open_microseconds": 23579,
+      "decode_microseconds": 5566,
+      "file_open_calls": 0,
+      "file_seek_calls": 42,
+      "minimum_available_bytes": 17997824,
+      "correctness_passed": true,
+      "wrapper_status": "passed"
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 132964,
+    "osg": 131447,
+    "resource_chain": 252912,
+    "image_manager": 43682,
+    "vfs_open": 29482,
+    "decode": 6175,
+    "vfs_plus_decode": 35657,
+    "file_open": 0,
+    "file_seek": 1354
+  },
+  "median_change_percent": {
+    "image_manager_reduction": 13.87,
+    "vfs_plus_decode_reduction": 12.10,
+    "resource_chain_increase": 4.40,
+    "file_open_call_reduction": 100.0
+  },
+  "correctness": {
+    "runs_preserving_correctness": 3,
+    "fatal_lines_total": 0,
+    "distant_object_instances_per_run": 108,
+    "ordinary_save_read_per_run": true,
+    "compact_water_per_run": true,
+    "stereo_fixed_ui_per_run": true,
+    "minimum_available_bytes_floor": 16687104,
+    "required_memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "decision_basis": [
+    "The candidate proves that one persistent descriptor can eliminate all 42 repeated archive opens in the measured cold-texture corpus without changing scene coverage or texture quality.",
+    "Moving each entire compressed DDS payload into an owned string shifts read work into VFS-open time and adds a second payload allocation/copy before image decode.",
+    "The targeted image-manager median improved, but the complete resource-chain median regressed by 4.40 percent and the lowest observed memory margin fell relative to control.",
+    "The descriptor reuse mechanism is worth retaining as a design direction, but full-payload prebuffering is not appropriate for the PS3 memory and whole-chain constraints.",
+    "WP1248 also failed physical hardware with a black-screen console freeze, so no new production optimization may be stacked onto that hardware baseline before WP1251 isolates the regression."
+  ],
+  "next_candidate": "Use a reference-counted shared archive reader with a mutex-protected absolute seek/read operation behind a constrained stream buffer. Keep payload consumption lazy and bounded to the existing stream buffer so descriptor reuse does not allocate or copy the complete DDS entry.",
+  "identity": {
+    "raw_elf_sha256": "f14da0d3b425dc9004780cf295bce9ba9afff336247b179d7cfe919b67f405ce",
+    "linked_elf_sha256": "81686fb01e591f1f47474e740912441e049bcaffae75bc1886dceaa89e25925a",
+    "eboot_sha256": "9ec5cb90191a0958a49db118982acbbd6bbd12a55af9da2070f34dbd82cc44f7",
+    "stage_manifest_sha256": "3f1450841abdbfa0ae20034440d81059c093b7f5cf9e7708ae25efeefc938f71",
+    "opd_size_hex": "280d40",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93"
+  },
+  "evidence_sha256": {
+    "run_1_tty": "4cd5ef993a014ad34c76c72d2e87beba43a7ec9e06d416fc15c91a8dca0b4da2",
+    "run_1_result": "0564b3191688cc023492869f84ac829d06d9bb24eb12c352828428db28d8c19e",
+    "run_2_tty": "505508c4a95a7078dcb1063bee42cc222733e3387580a2003ac4799fb0f18fc6",
+    "run_2_result": "71f0d562fa9e8e85be025fa423f73ebee1c862db337ba97d9df026d14905af96",
+    "run_3_tty": "28f568640f516fe380d32aed1e0e401d1735dd65b424d82542b9ee823b6dd541",
+    "run_3_result": "01a568a7472c2dc090de1705dc27826193ba8929c00b0695a4e86371bce7209c"
+  },
+  "production_overlay_applied": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1248 is rejected after a physical black-screen console freeze. WP1251 v2.28 is the current save-safe isolation package awaiting the same-transition hardware result."
+}

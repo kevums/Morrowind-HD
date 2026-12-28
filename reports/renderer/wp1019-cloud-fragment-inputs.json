@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1019",
+  "date": "2026-08-26",
+  "title": "Aligned ordinary cloud fragment-input capture",
+  "status": "accepted_rpcs3_inputs_material_one_level_output_contradicted_exact_final_alpha_open",
+  "source_checkpoint": "8911508+WP1019",
+  "verification": "reports/runtime/wp1019-cloud-fragment-inputs-rpcs3-0002/cloud-fragment-inputs-verification.json",
+  "verification_sha256": "2716f0129111440cb4081774c86fc39deaa99f04d753c263b6289de19a72c41d",
+  "decision": "docs/adr/0198-measure-exact-cloud-final-output-after-input-contradiction.md",
+  "objective": "Measure sampled texture RGB/alpha, interpolated vertex alpha, and the pass-2 cloud RGB term for one ordinary repaired cloud packet, then compare those inputs with WP1017's exact one-level contribution.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1019-cloud-fragment-inputs.enabled",
+    "release_default": false,
+    "same_packet": true,
+    "exact_geometry": true,
+    "depth": "enabled LEQUAL after every fragment-program bind, writes disabled",
+    "cull": "back",
+    "scissor": "source",
+    "texture_binding": "source",
+    "blend": "disabled",
+    "diagnostic_output_alpha": 1.0,
+    "immutable_selector_patched_microcodes": 4,
+    "planes": ["sampled RGB", "sampled alpha", "vertex alpha", "pass-2 cloud RGB term"],
+    "production_behavior_changed": false
+  },
+  "rejected_iteration": {
+    "evidence": "reports/runtime/wp1019-cloud-fragment-inputs-rpcs3-0001",
+    "accepted": false,
+    "cause": "One shared fragment microcode buffer was selector-patched between live draws.",
+    "symptom": "The sampled-alpha plane extended to row 514 while the vertex-alpha plane ended at row 306.",
+    "correction": "Prepare and locally verify four immutable selector-patched microcode copies before RSX rendering."
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "15/15 passed",
+    "focused_python_tests": "100/100 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1019-cloud-fragment-inputs-nativepack-v2",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "23e08a3c20b7173a45abc1e2d8b4221d7e7113902c7e5dbed5ff4a7bab62b6fc",
+    "eboot_bytes": 18737312,
+    "eboot_sha256": "e9f19f598d05ea5f11781d59dfbd9f3987b1e4a0d167d6edf5868711dd974684",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1019-owned-goty-cloud-fragment-inputs-rpcs3-v2",
+    "result_sha256": "4792f73cdf32870c6c097e6780dae4edb69f372dfae7332346bd4c3fa8b31c5c",
+    "payload_manifest_sha256": "3afe65df0c12e909e9e06a8837ed9940c9fddfc78129eb858066c7fd2cfc5870",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1019-cloud-fragment-inputs-rpcs3-0002",
+    "elapsed_seconds": 363.789,
+    "result_sha256": "a2d1cb9f941fb4db7db49f819cba4f04688ac907779a17c9c2833e72ed26199b",
+    "tty_sha256": "e77fe008a9c56ade37d81847614d7599dfa133c0e7649c3ce2cf9c65cfa69ed2",
+    "marker_sha256": "5bf22137bd89a646c7e20c36cc9ba7b4c90d4eb475e6c93b7c8f8db3921dae27",
+    "door_frame_sha256": "39db5d118623e55da02f2eb0c446f222ca8e136220f0ddb5158ace3d748ecda0",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "captures": {
+    "pre_sha256": "ad24d0f5b9563de4f82102bbd403337f0fc0e88d46dceacf0e5b5a5c15166b2b",
+    "sampled_rgb_sha256": "f8207f07a9f9e08c4cd94e7d4d445ce607e3c40389d62bcb0bc68e7ccdb8bc8d",
+    "sampled_alpha_sha256": "cd2f833ad721dc88a68995ea0742535ee272542e2bb841d4964245308dff0fa4",
+    "vertex_alpha_sha256": "c570e905065c57c598fd52c2b2f69c6d340a8dc48fcf0bb6b584b25b97c6fb52",
+    "cloud_rgb_term_sha256": "29d248f5074f1d1ab1fc47a7c8ebbd1773fa89b82ef1cf80f20b36f9aff0f90c",
+    "changed_pixels_by_plane": {
+      "sampled_rgb": 385768,
+      "sampled_alpha": 385777,
+      "vertex_alpha": 385785,
+      "cloud_rgb_term": 385785
+    },
+    "union_pixels": 385785,
+    "intersection_pixels": 385760,
+    "union_bounds": [0, 0, 1279, 306]
+  },
+  "fragment_inputs": {
+    "sampled_alpha_minimum_byte": 4,
+    "sampled_alpha_maximum_byte": 254,
+    "sampled_alpha_mean_byte": 184.1471285819822,
+    "sampled_alpha_unique_values": 251,
+    "vertex_alpha_minimum_byte": 0,
+    "vertex_alpha_maximum_byte": 255,
+    "vertex_alpha_mean_byte": 116.16957891053306,
+    "vertex_alpha_unique_values": 256,
+    "expected_source_alpha_mean": 0.3152786081946178,
+    "expected_source_alpha_zero_pixels": 886,
+    "expected_source_alpha_nonzero_pixels": 384899,
+    "expected_source_alpha_at_least_one_over_255_pixels": 382511,
+    "sampled_rgb_unique_colors": 26085,
+    "cloud_rgb_term_unique_colors": 723
+  },
+  "wp1017_exact_comparison": {
+    "pre_frame_byte_identical": true,
+    "wp1017_changed_pixels": 5346,
+    "wp1017_changed_bounds": [0, 0, 1279, 46],
+    "wp1017_changed_set_is_strict_subset_of_wp1019_coverage": true,
+    "expected_source_alpha_mean_on_wp1017_changed_set": 0.8837928978652632,
+    "cpu_reference_source_alpha_nonzero_pixels": 353697,
+    "observed_effective_green_blue_ratio_mean": 0.005825432320031543,
+    "comparison_is_production_repair": false,
+    "interpretation": "The measured texture and vertex inputs are far too material to explain the exact one-level production contribution. Exact runtime sky parameters, final RGB, and final alpha remain the next boundary."
+  },
+  "finding": {
+    "fragment_inputs_measured": true,
+    "fragment_inputs_material": true,
+    "empty_or_globally_transparent_cloud_ruled_out": true,
+    "wp1017_one_level_output_explained_by_inputs": false,
+    "production_shader_or_blend_change_justified": false,
+    "remaining_boundary": "Measure runtime textureWeight and opacity, the exact final native-sky RGB with production sky_fpo and blending disabled, and exact final fragment alpha."
+  },
+  "claims": {
+    "ordinary_cloud_fragment_inputs_valid": true,
+    "ordinary_cloud_exact_final_alpha_measured": false,
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1020",
+    "objective": "Capture runtime textureWeight, opacity, exact final alpha, and exact production sky_fpo RGB in one release-disabled RPCS3 batch.",
+    "behavior_change": "release-disabled diagnostic only",
+    "production_repair_change": "none",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1019_hardware_package_created": false,
+    "wp1019_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

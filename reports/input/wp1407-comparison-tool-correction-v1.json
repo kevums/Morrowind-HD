@@ -1,0 +1,22 @@
+{
+  "work_package": "WP-1407",
+  "first_comparison_failed": true,
+  "failure": "selected-PARAM.SFO byte equality: isolated profile differs at offset2490",
+  "runtime_inputs_changed": false,
+  "product_code_changed": false,
+  "correction": "Require exactly one expected isolated profile string per SFO and equality of every other byte.",
+  "source": "tools\\compare_timed_ui_wp1407.py",
+  "source_sha256": "cd79fecf0d19a14a9714794d257908943c100b3af6dff871955b13b2f62619a4",
+  "output": "tools\\compare_timed_ui_v2_wp1407.py",
+  "output_sha256": "8eef67431974cb7a5a0b51980334a2dcf594e4e2ddff857d18e2ddd020cfd142",
+  "changes": [
+    {
+      "old": "    for name in ('selected-INPUTCFG', 'selected-PARAM.SFO', 'effective-config.yml'):\n        assert read(roots[0]/name) == read(roots[1]/name), name\n",
+      "new": "    for name in ('selected-INPUTCFG', 'effective-config.yml'):\n        assert read(roots[0]/name) == read(roots[1]/name), name\n    control_sfo, candidate_sfo = [read(root/'selected-PARAM.SFO') for root in roots]\n    assert control_sfo.count(b'OPENMWPS3-W1403') == candidate_sfo.count(b'OPENMWPS3-W1406') == 1\n    assert control_sfo.replace(b'OPENMWPS3-W1403', b'OPENMWPS3-W1406') == candidate_sfo\n"
+    },
+    {
+      "old": "matched_fixture_and_schedule=True, normalized_payload_differences=differences, comparisons=comparisons,",
+      "new": "matched_fixture_and_schedule=True, selected_sfo_only_difference='OPENMWPS3-W1403 -> OPENMWPS3-W1406',\n        normalized_payload_differences=differences, comparisons=comparisons,"
+    }
+  ]
+}

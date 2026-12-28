@@ -1,0 +1,284 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+index ea262f4..fc98fe7 100644
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -46,12 +46,33 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+     // Create a local alias for brevity
+     namespace bpo = boost::program_options;
+     typedef std::vector<std::string> StringsVector;
++#if defined(__PSL1GHT__)
++    const unsigned int parseVariant
++        = OpenMWPS3::GameShell::parseOptionsBatchVariant();
++    const auto recordParseStage = [](OpenMWPS3::GameShell::ParseOptionsStage stage,
++                                      unsigned int value) {
++        static_cast<void>(OpenMWPS3::GameShell::recordParseOptionsStage(stage, value));
++    };
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::Begin,
++        parseVariant);
++#endif
+ 
+     bpo::options_description desc = OpenMW::makeOptionsDescription();
+     bpo::variables_map variables;
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::DescriptionComplete, 1);
++#endif
+ 
+     Files::parseArgs(argc, argv, variables, desc);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ArgumentsComplete,
++        static_cast<unsigned int>(variables.size()));
++#endif
+     bpo::notify(variables);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::NotifyComplete,
++        static_cast<unsigned int>(variables.size()));
++#endif
+ 
+     if (variables.count("help"))
+     {
+@@ -65,23 +86,70 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         return false;
+     }
+ 
+-    cfgMgr.processPaths(variables, std::filesystem::current_path());
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::CurrentPathBegin,
++        parseVariant);
++    const std::filesystem::path basePath = parseVariant >= 952
++        ? std::filesystem::path("/app_home")
++        : std::filesystem::current_path();
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::CurrentPathComplete,
++        static_cast<unsigned int>(basePath.string().size()));
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ProcessPathsBegin, 1);
++#else
++    const std::filesystem::path basePath = std::filesystem::current_path();
++#endif
++    cfgMgr.processPaths(variables, basePath);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ProcessPathsComplete,
++        static_cast<unsigned int>(variables.size()));
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ReadConfigurationBegin, 1);
++#endif
+ 
+     cfgMgr.readConfiguration(variables, desc);
+-
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ReadConfigurationComplete,
++        static_cast<unsigned int>(cfgMgr.getActiveConfigPaths().size()));
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::LoggingBegin,
++        parseVariant);
++    if (parseVariant >= 952)
++        Debug::setupLogging("/dev_hdd0/tmp",
++            parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952");
++    else
++        Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::LoggingComplete, 1);
++#else
+     Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
++#endif
++
+     Log(Debug::Info) << Version::getOpenmwVersionDescription();
+ 
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::SettingsBegin, 1);
++#endif
+     Settings::Manager::load(cfgMgr);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::SettingsComplete, 1);
++#endif
+ 
+     MWGui::DebugWindow::startLogRecording();
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::DebugRecordingComplete, 1);
++#endif
+ 
+     engine.setGrabMouse(!variables["no-grab"].as<bool>());
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::MouseComplete, 1);
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::EncodingBegin, 1);
++#endif
+ 
+     // Font encoding settings
+     std::string encoding(variables["encoding"].as<std::string>());
+     Log(Debug::Info) << ToUTF8::encodingUsingMessage(encoding);
+     engine.setEncoding(ToUTF8::calculateEncoding(encoding));
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::EncodingComplete, 1);
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::DataPathsBegin, 1);
++#endif
+ 
+     Files::PathContainer dataDirs(asPathContainer(variables["data"].as<Files::MaybeQuotedPathContainer>()));
+ 
+@@ -93,12 +161,19 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         dataDirs.push_back(std::move(local));
+ 
+     cfgMgr.filterOutNonExistingPaths(dataDirs);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::DataPathsComplete,
++        static_cast<unsigned int>(dataDirs.size()));
++#endif
+ 
+     engine.setResourceDir(variables["resources"]
+                               .as<Files::MaybeQuotedPath>()
+                               .u8string()); // This call to u8string is redundant, but required to build on MSVC 14.26
+                                             // due to implementation bugs.
+     engine.setDataDirs(dataDirs);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ResourceComplete, 1);
++#endif
+ 
+     // fallback archives
+     StringsVector archives = variables["fallback-archive"].as<StringsVector>();
+@@ -106,6 +181,10 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+     {
+         engine.addArchive(*it);
+     }
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ArchivesComplete,
++        static_cast<unsigned int>(archives.size()));
++#endif
+ 
+     StringsVector content = variables["content"].as<StringsVector>();
+     if (content.empty())
+@@ -128,12 +207,20 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+     {
+         engine.addContentFile(file);
+     }
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ContentComplete,
++        static_cast<unsigned int>(content.size()));
++#endif
+ 
+     StringsVector groundcover = variables["groundcover"].as<StringsVector>();
+     for (auto& file : groundcover)
+     {
+         engine.addGroundcoverFile(file);
+     }
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::GroundcoverComplete,
++        static_cast<unsigned int>(groundcover.size()));
++#endif
+ 
+     if (variables.count("lua-scripts"))
+     {
+@@ -146,6 +233,9 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+     engine.setSkipMenu(variables["skip-menu"].as<bool>(), variables["new-game"].as<bool>());
+     if (!variables["skip-menu"].as<bool>() && variables["new-game"].as<bool>())
+         Log(Debug::Warning) << "Warning: new-game used without skip-menu -> ignoring it";
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::StartupComplete, 1);
++#endif
+ 
+     // scripts
+     engine.setCompileAll(variables["script-all"].as<bool>());
+@@ -154,13 +244,24 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+     engine.setStartupScript(variables["script-run"].as<std::string>());
+     engine.setWarningsMode(variables["script-warn"].as<int>());
+     engine.setSaveGameFile(variables["load-savegame"].as<Files::MaybeQuotedPath>().u8string());
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::ScriptsComplete, 1);
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::FallbackBegin, 1);
++#endif
+ 
+     // other settings
+     Fallback::Map::init(variables["fallback"].as<Fallback::FallbackMap>().mMap);
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::FallbackComplete, 1);
++#endif
+     engine.setSoundUsage(!variables["no-sound"].as<bool>());
+     engine.setActivationDistanceOverride(variables["activate-dist"].as<int>());
+     engine.enableFontExport(variables["export-fonts"].as<bool>());
+     engine.setRandomSeed(variables["random-seed"].as<unsigned int>());
++#if defined(__PSL1GHT__)
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::OtherComplete, 1);
++    recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::Complete, 1);
++#endif
+ 
+     return true;
+ }
+
+diff --git a/components/debug/debugging.cpp b/components/debug/debugging.cpp
+index 10b7e4f..66dcab5 100644
+--- a/components/debug/debugging.cpp
++++ b/components/debug/debugging.cpp
+@@ -21,6 +21,10 @@
+ #include <components/misc/strings/conversion.hpp>
+ #include <components/misc/strings/lower.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ #ifdef _WIN32
+ #include <components/crashcatcher/windowscrashcatcher.hpp>
+ #include <components/files/conversion.hpp>
+@@ -489,10 +493,15 @@ namespace Debug
+         }
+         catch (const std::exception& e)
+         {
++#if defined(__PSL1GHT__)
++            static_cast<void>(
++                OpenMWPS3::GameShell::recordFatalException(e.what()));
++#else
+ #if (defined(__APPLE__) || defined(__linux) || defined(__unix) || defined(__posix))
+             if (!isatty(fileno(stdin)))
+ #endif
+                 SDL_ShowSimpleMessageBox(0, (std::string(appName) + ": Fatal error").c_str(), e.what(), nullptr);
++#endif
+ 
+             Log(Debug::Error) << "Fatal error: " << e.what();
+ 
+
+diff --git a/components/files/configurationmanager.cpp b/components/files/configurationmanager.cpp
+index 0681982..6f3460e 100644
+--- a/components/files/configurationmanager.cpp
++++ b/components/files/configurationmanager.cpp
+@@ -8,6 +8,10 @@
+ #include <components/files/configfileparser.hpp>
+ #include <components/misc/strings/conversion.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ #include <boost/program_options/options_description.hpp>
+ #include <boost/program_options/variables_map.hpp>
+ 
+@@ -147,13 +151,30 @@ namespace Files
+         }
+         mScreenshotPath = mUserDataPath / "screenshots";
+ 
+-        std::filesystem::create_directories(getUserConfigPath());
+-        std::filesystem::create_directories(mScreenshotPath);
+-
+-        // probably not necessary but validate the creation of the screenshots directory and fallback to the original
+-        // behavior if it fails
+-        if (!std::filesystem::is_directory(mScreenshotPath))
+-            mScreenshotPath = mUserDataPath;
++#if defined(__PSL1GHT__)
++        if (OpenMWPS3::GameShell::parseOptionsBatchVariant() == 953)
++        {
++            std::error_code error;
++            std::filesystem::create_directories(getUserConfigPath(), error);
++            error.clear();
++            std::filesystem::create_directories(mScreenshotPath, error);
++            error.clear();
++            if (!std::filesystem::is_directory(mScreenshotPath, error))
++                mScreenshotPath = mUserDataPath;
++        }
++        else
++        {
++#endif
++            std::filesystem::create_directories(getUserConfigPath());
++            std::filesystem::create_directories(mScreenshotPath);
++
++            // probably not necessary but validate the creation of the screenshots directory and fallback to the original
++            // behavior if it fails
++            if (!std::filesystem::is_directory(mScreenshotPath))
++                mScreenshotPath = mUserDataPath;
++#if defined(__PSL1GHT__)
++        }
++#endif
+ 
+         if (!quiet)
+         {

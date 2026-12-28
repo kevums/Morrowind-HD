@@ -1,0 +1,34 @@
+{
+  "work_package": "WP-1318",
+  "runtime_session": 66152,
+  "runtime_collection_exit_code": 0,
+  "elapsed_seconds": 316.52,
+  "evidence": "reports/runtime/wp1318-street-candidate-rpcs3-0001",
+  "tty_sha256": "f91205d128319acbb8c6a458db9fd57a7e96342e4b86423686c256665c3f053f",
+  "rpcs3_log_sha256": "1c5d11c1c0746a717aaca62d71b0177ffd18a064f897adf10da28c9cd768db84",
+  "fatal_lines": 2,
+  "fault_pc": "0x025b4894",
+  "fault_address": "0x310c",
+  "fault_symbol": "memchr",
+  "callers": [
+    "_vfprintf_r",
+    "fprintf",
+    "NearbyRenderCensus::captureParticleShader"
+  ],
+  "format_pointer_observed": " define_sha=%.64s",
+  "fault_value_matches_source_bytes": 12556,
+  "diagnosis": "The newlib file formatter did not consume the %zu length arguments before its next string conversion; the source byte count became the string pointer. Replace diagnostic bounded lengths with %u and explicit unsigned-int casts, then rerun.",
+  "capture_fire_bytes": 0,
+  "shader_capture_valid": false,
+  "shader_contract_verified": false,
+  "all_409_payloads_and_6_owner_files_unchanged": true,
+  "input_state_restored": true,
+  "hardware_package_promoted": false,
+  "sdk_libc_configuration": {
+    "path": "/home/kevums/.local/ps3dev-gcc13-wp1064-os/ppu/powerpc64-ps3-elf/include/newlib.h",
+    "sha256": "9c5897225cd098a911f349f633af468a2ea9ed86f15faa99ff714b568348a0f3",
+    "c99_io_formats_enabled": false,
+    "header_explanation": "C99 formats support (such as %a, %zu, ...) in IO functions like printf/scanf"
+  },
+  "v2_capture_confirms_first_shader_source_bytes": 12556
+}

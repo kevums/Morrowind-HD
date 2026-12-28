@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-425",
+  "status": "host_and_ppu_rpcs3_complete_openmw_osg_component_contract_passed",
+  "date": "2026-08-14",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "OpenSceneGraph",
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db",
+    "archive_bytes": 5783343,
+    "archive_sha256": "8f6897a3831464981796269c5536fe64ffb55842c4a159e1b441738e432b8994",
+    "archive_sha512": "a68a71bc1f549566c5bf675cd16541542e25feb2185539be2f040ad47ad504673f8c5d9ea53b63c30155f7703059a26b1b7669df4551ffd9ada3f859c24053d4",
+    "license": "OSGPL 1.0, based on LGPL 2.1 with the wxWindows exception",
+    "license_bytes": 29956,
+    "license_sha256": "71a26c322ba253aea9c6d6982291ea86ddf3bf317bfe3eca0fdf49a9ebc8eb56"
+  },
+  "overlay_stack": [
+    {
+      "path": "overlays/openscenegraph-3.6.5/wp420-cell-osg-frontend.patch",
+      "bytes": 12510,
+      "sha256": "66936d9e9eef09d03c19b283df86a2f3723e48a9e7fff71fd5fd36649d7317e4",
+      "identity_unchanged": true
+    },
+    {
+      "path": "overlays/openscenegraph-3.6.5/wp425-cell-osg-components.patch",
+      "bytes": 2682,
+      "sha256": "3fbfd68309b5bd9b2d8428e34904f04c570a8282dcc2eaa8b53d022f0cf7f4ee",
+      "zero_fuzz_required": true,
+      "desktop_behavior_guarded": true,
+      "changes": [
+        "disable osgDB dynamic-library handles and symbol lookup on PSL1GHT",
+        "provide a 1024-byte PATH_MAX bound when absent",
+        "map stat64 to the available stat ABI"
+      ]
+    }
+  ],
+  "target_build": {
+    "target": "powerpc64-ps3-elf",
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "static": true,
+    "big_endian": true,
+    "cxx_standard": "gnu++20",
+    "function_and_data_sections": true,
+    "link_gc_sections": true,
+    "windowing_system": "None",
+    "opengl_profile": "GLCORE compile-time surface only",
+    "native_render_device": "RSX",
+    "libraries": [
+      "OpenThreads",
+      "osg",
+      "osgUtil",
+      "osgAnimation",
+      "osgDB",
+      "osgGA",
+      "osgFX",
+      "osgParticle",
+      "osgText",
+      "osgShadow",
+      "osgSim",
+      "osgViewer"
+    ],
+    "disabled": [
+      "shared libraries",
+      "OSG plugins",
+      "OSG applications",
+      "examples",
+      "documentation",
+      "packages",
+      "deprecated serializers",
+      "runtime GL symbol loading",
+      "OpenGL rendering"
+    ],
+    "pthread_runtime": "WP-395 pinned pthread-embedded runtime",
+    "gthread_runtime": "WP-395 bounded libstdc++ supplement"
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/OsgComponentsContract.cpp",
+      "bytes": 10975,
+      "sha256": "f4f01d21a5b826c0fe2b1cec2575a63316084fd1d1f91e123b77c7a50b5ad53d"
+    },
+    "header": {
+      "path": "platform/ps3/deps/OsgComponentsContract.hpp",
+      "bytes": 870,
+      "sha256": "663c163d28b190f01a38320d7fcc11601b42bfefc8ff44f0b7121f273bea2df7"
+    },
+    "gl_link_shim": {
+      "path": "platform/ps3/deps/OsgComponentsGlShim.cpp",
+      "bytes": 625,
+      "sha256": "8895e1b3cb9432b47499c0249401045c0e77c04c30fc2f8807eccd026af58493"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "animation_passed": true,
+    "database_passed": true,
+    "static_only_loader_policy_passed": true,
+    "event_passed": true,
+    "event_count": 2,
+    "effects_passed": true,
+    "particle_passed": true,
+    "particle_position_q3": [3000, 1000, 3250],
+    "text_passed": true,
+    "text_codepoints": 6,
+    "text_bytes": 8,
+    "shadow_passed": true,
+    "simulation_passed": true,
+    "viewer_passed": true,
+    "gl_calls": 0,
+    "api_errors": 0,
+    "semantic_hash_host": "8bb55f1a43c754ee",
+    "semantic_hash_ppu": "8bb55f1a43c754ee"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_contract": {
+      "bytes": 2869992,
+      "sha256": "9f0bc862b8bd6aa93e66844fe6eb4adf00d48b4d9398a2282c9ae40e62596779"
+    },
+    "ppu_contract_elf": {
+      "bytes": 15934040,
+      "sha256": "446195df108479c635d5931e19995167bc132b7addd6e5ef0ad6d7f60d32a89e",
+      "text_bytes": 4928927,
+      "data_bytes": 354760,
+      "bss_bytes": 280408,
+      "total_size_bytes": 5564095,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 6291456
+    },
+    "packaged_linked_elf": {
+      "bytes": 5383480,
+      "sha256": "f1a60e7c2167c0d1440ac5c490bfe471f4f19fb891d280f61ec1e27cbd52fd03"
+    },
+    "eboot": {
+      "bytes": 1885088,
+      "sha256": "a954b194e24be40af7c4e9434021d9d5923a68ffe5e0fd020ab96c94ecede57e",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "osg_version": "3.6.5",
+    "all_required_components_found": true,
+    "components": [
+      "osgAnimation",
+      "osgDB",
+      "osgGA",
+      "osgFX",
+      "osgParticle",
+      "osgText",
+      "osgUtil",
+      "osgShadow",
+      "osgSim",
+      "osgViewer",
+      "osg",
+      "OpenThreads"
+    ],
+    "next_blocker": "static OSG database plugins",
+    "missing_plugins": [
+      "osgdb_bmp",
+      "osgdb_dae",
+      "osgdb_dds",
+      "osgdb_freetype",
+      "osgdb_jpeg",
+      "osgdb_osg",
+      "osgdb_png",
+      "osgdb_serializers_osg",
+      "osgdb_tga"
+    ],
+    "configure_log": {
+      "bytes": 6782,
+      "sha256": "dd5b92a924c9bedd1e99d071e1a6c002b47a852c7fcfa2932bb58198dfcc5b33"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 90,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "accepted_evidence_directory_ignored": "reports/runtime/wp425-repacked-rpcs3-run-4",
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp425-repacked-rpcs3-run-1",
+      "reports/runtime/wp425-repacked-rpcs3-run-2",
+      "reports/runtime/wp425-repacked-rpcs3-run-3",
+      "reports/runtime/wp425-repacked-rpcs3-run-4"
+    ],
+    "independent_self_pack_observation": {
+      "same_linked_elf": true,
+      "eboot_sha256": "cb39147f540eb6ed4467362a0716a5dc22e5d475176182d5ade99ce9c2998cfe",
+      "successive_isolated_passes": 4,
+      "passing_evidence_directories_ignored": [
+        "reports/runtime/wp425-final-rpcs3-run-1",
+        "reports/runtime/wp425-final-rpcs3-run-2",
+        "reports/runtime/wp425-final-rpcs3-run-3",
+        "reports/runtime/wp425-final-rpcs3-run-4"
+      ]
+    },
+    "tty": {
+      "bytes": 321,
+      "sha256": "99c66a160a9ef35b8208b547c7d1f7b70f225713409b210ea5644c525d46f56d"
+    },
+    "log": {
+      "bytes": 306365,
+      "sha256": "4a8f23160495042fd75727885c9e92e7cbbf7931601a4b52dfff363eb4b947f1"
+    },
+    "result": {
+      "bytes": 352,
+      "sha256": "3ac5f65a690b3d48e365a50f7b2009830349549db26045a23ed86b2b5da4b1b7"
+    },
+    "guest_result": {
+      "bytes": 280,
+      "sha256": "780c3c635c934af410a37c741c47785dfa063deb7c2faeec4107133907c9ca06"
+    }
+  },
+  "regression": {
+    "host_release_ctest": "15/15 passed",
+    "host_asan_ubsan_ctest": "15/15 passed",
+    "ordinary_repository_tests": 14,
+    "osg_components_contract_included": true
+  },
+  "decision": {
+    "all_openmw_osg_components_passed": true,
+    "native_rsx_boundary_passed": true,
+    "static_osg_plugins_passed": false,
+    "vfs_asset_loading_passed": false,
+    "full_engine_link_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "WP-430 inventory, cross-build, statically register, and exercise the exact required osgDB plugin surface"
+  },
+  "reproduction": [
+    "scripts/test-osg-components-wp425.sh",
+    "scripts/probe-openmw-osg-components-wp425.sh",
+    "scripts/package-osg-components-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind osgcomponents"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "static OSG plugin registration",
+    "OSG VFS or game-asset loading",
+    "MyGUI integration",
+    "full OpenMW link",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

@@ -1,0 +1,24 @@
+--- a/apps/openmw/mwstate/statemanagerimp.cpp
++++ b/apps/openmw/mwstate/statemanagerimp.cpp
+@@ -11,6 +11,7 @@
+ #include <cstdio>
+ 
+ #include <ppu-lv2.h>
++#include <platform/ps3/renderer/SavePreviewMemory.hpp>
+ #endif
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -1009,6 +1010,13 @@
+ #endif
+ 
+ #if defined(__PSL1GHT__)
++    // Native capture has released any tile it allocated. Recheck current free
++    // memory for the JPEG image copy, encoder scratch and output buffers.
++    if (!OpenMWPS3::Renderer::canAllocateSavePreview("encode", 2U * 1024U * 1024U))
++    {
++        imageData.clear();
++        return;
++    }
+     try
+     {
+ #endif

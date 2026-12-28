@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-969",
+  "status": "exact_first_terrain_blend_boundary_captured_fail_closed_in_rpcs3_rendering_quality_and_physical_gates_open",
+  "date": "2026-08-24",
+  "source_checkpoint": "401d030+WP969",
+  "decision": "docs/adr/0148-capture-exact-terrain-blend-contract.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "captured_boundary": {
+    "openmw_permutation_sha256": "a7ac1be9a3c29bd93c0adb61c644bbc062f09b348e9b51810f511013c738b6e8",
+    "program_status": 8,
+    "program_status_name": "UnknownPermutation",
+    "selected_non_base_layer": 1,
+    "diffuse_texture_unit": 0,
+    "blendmap_texture_unit": 1,
+    "active_texture_unit_mask": "0x0000000000000003",
+    "blend_source": "src_alpha",
+    "blend_destination": "one",
+    "blend_mode": "Additive",
+    "depth_compare": "Equal",
+    "fragment_alpha": "diffuse_alpha_times_blendmap_alpha"
+  },
+  "implementation": {
+    "diagnostic_state_set": "OpenMWPS3TerrainBlendContractEnvironment",
+    "diagnostic_sentinel": "wp969-terrain-blend-contract.enabled",
+    "selected_layer_only": true,
+    "other_blend_layers_unchanged": true,
+    "native_depth_equal_representable": true,
+    "native_additive_blend_representable": true,
+    "finite_terrain_blend_program_added": false,
+    "unit_1_texture_lowering_added": false,
+    "resource_boundary_hard_stop": true,
+    "rsx_blend_submission_enabled": false,
+    "release_default": false
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp969-terrain-blend-contract-nativepack-v3",
+    "eboot_bytes": 18666400,
+    "eboot_sha256": "d440131867cd6cded095d9bfc417ac63ec870b83fff5dd0b6d60441b08246d04",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "f37576176d33286ec712d3d8c4e466c1961cc2fcd6d77169cb246da8034f1706",
+    "physical_hardware_target": false
+  },
+  "owner_only_stage": {
+    "path": "artifacts/diagnostics/wp969-owned-goty-terrain-blend-contract-rpcs3-v3",
+    "files": 378,
+    "result_sha256": "9f2a2e8eb13107b3f62876214f31bc846525c0d3f0c585b135a8002c4f0a996c",
+    "payload_manifest_sha256": "f3b90ecf01df336c527f0531d49a81a7b866b69c3dc6477b9d521b73ac67f23a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "source_overlay": {
+    "path": "overlays/openmw-0.51.0/wp969-ps3-terrain-blend-contract.patch",
+    "files": 21,
+    "bytes": 168380,
+    "sha256": "b967b316893a9ac3de0032e5719a45de1833f6d512121437f18c4087c237574c",
+    "reverse_apply_check": true,
+    "forward_apply_check": true
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "evidence": "reports/runtime/wp969-terrain-blend-contract-rpcs3-0003",
+    "formal_verification": "reports/runtime/wp969-terrain-blend-contract-rpcs3-0003/terrain-blend-verification.json",
+    "formal_verification_sha256": "c64298a532a66841538071ca367ac47053f39fcc68931cda26eedb76f4425540",
+    "formal_gate_passed": true,
+    "terrain_base_leaves": 16,
+    "terrain_base_submitted": 16,
+    "terrain_blend_leaves": 33,
+    "terrain_blend_bridge_rejected": 17,
+    "terrain_blend_mapper_emitted": 16,
+    "terrain_blend_program_rejected": 16,
+    "terrain_blend_resource_visited": 0,
+    "terrain_blend_resource_submitted": 0,
+    "ordinary_controller_door_route": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "framebuffer": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "091b2bb97e3afcdc11ab2be8ebb62607d098b2a1dab34568c6a055f33b77e4f1",
+      "first_rgb": "f5ebe0",
+      "world_region_bright_pixels": 260285,
+      "world_region_nonblack_pixels": 552252,
+      "independent_verifier_passed": true
+    },
+    "std_bad_alloc_observed": false,
+    "fatal_diagnostic_observed": false,
+    "enomem_observed": false,
+    "correct_exterior_rendering_claimed": false,
+    "malformed_black_and_warped_exterior_geometry_observed": true,
+    "terrain_blending_visible_claimed": false
+  },
+  "diagnostic_iterations": {
+    "v1_evidence": "reports/runtime/wp969-terrain-blend-contract-rpcs3-0001",
+    "v1_result": "material_mode_override_did_not_reach_program_mapping",
+    "v2_evidence": "reports/runtime/wp969-terrain-blend-contract-rpcs3-0002",
+    "v2_result": "dedicated_identity_reached_bridge_but_retained_stale_blend_off_override",
+    "v3_evidence": "reports/runtime/wp969-terrain-blend-contract-rpcs3-0003",
+    "v3_result": "accepted_exact_fail_closed_program_state_and_resource_boundary"
+  },
+  "tests": {
+    "full_ps3_build_and_link_passed": true,
+    "compiled_host_tests_passed": 33,
+    "compiled_host_tests_failed": 0,
+    "focused_python_tests_passed": 8,
+    "focused_python_tests_failed": 0,
+    "broad_content_python_tests_passed": 239,
+    "broad_content_python_tests_failed": 0,
+    "broad_renderer_python_tests_passed": 871,
+    "broad_renderer_python_tests_failed": 0,
+    "overlay_forward_apply_check": true,
+    "overlay_reverse_apply_check": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp969_hardware_package_created": false,
+    "wp969_hardware_test_requested": false,
+    "physical_ps3_evidence": false
+  },
+  "next_work": {
+    "work_package": "WP-970",
+    "objective": "lower the exact captured terrain blend permutation and its unit-1 blend map through a dedicated additive depth-equal native contract",
+    "first_gate": "submit only hash a7ac1be9... with exact diffuse and blend-map resources, SRC_ALPHA/ONE, and depth EQUAL while all other blend permutations remain fail-closed",
+    "correct_exterior_rendering_remains_open": true,
+    "malformed_ordinary_geometry_remains_separate": true,
+    "cecha_b_deferred": true
+  }
+}

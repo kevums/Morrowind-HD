@@ -1,0 +1,98 @@
+{
+  "broad_4096_policy_production_ready": false,
+  "broad_world_complete": false,
+  "checks": {
+    "broad_policy_is_memory_heavy": true,
+    "claims_remain_open": true,
+    "diagnostic_only_contract": true,
+    "exact_marker_pair": true,
+    "expanded_residency_reached_gap_owner": true,
+    "healthy_pair": true,
+    "inherited_world_routes": true,
+    "local_runner_pair": true,
+    "pale_gap_replaced_by_geometry": true,
+    "panorama_pair": true,
+    "same_eboot_stage_pair": true
+  },
+  "checks_passed": 11,
+  "checks_total": 11,
+  "classification": "distant_visible_scenery_owns_pale_horizon_gap_but_broad_expansion_is_memory_heavy",
+  "control": {
+    "evidence": "reports/runtime/wp1117-base-morrowind-wide-horizon-control-rpcs3-0001",
+    "largest_pale_component": {
+      "bottom": 376,
+      "height": 61,
+      "left": 964,
+      "pixels": 5805,
+      "right": 1071,
+      "top": 316,
+      "width": 108
+    },
+    "local_diagnostic_gate_passed": true,
+    "maximum_exterior_residents": 128.0,
+    "memory_blocked_update_count": 0,
+    "mode": "control",
+    "pale_pixels": 8345,
+    "panorama_sha256": "f51a31834b00b8b11b176d162bd401ebef6d78df01c04c0d2cf5b8590231ee11",
+    "result_sha256": "81a82769cba1bbfe176d8d7996875f8021f03ec7d8d1e946191d7db926e5e567",
+    "simulation_fps_average": 37.42972549019609,
+    "tty_sha256": "022b9362e74049ea8d0a480f667a5aefb122f25d0d325196574d83976d314491"
+  },
+  "distant_activation_count": 70,
+  "distant_scenery_gap_owner_confirmed": true,
+  "distant_structural_activation_count": 22,
+  "distant_structural_ids": [
+    "ex_common_house_addon",
+    "ex_common_plat_cent",
+    "ex_common_plat_end",
+    "ex_common_tower_thatch",
+    "ex_de_docks_steps_01",
+    "ex_drystonewall_c_01",
+    "ex_drystonewall_s_01",
+    "ex_nord_door_01",
+    "ex_nord_doorf_01",
+    "ex_nord_house_01",
+    "ex_nord_rock_01"
+  ],
+  "eboot_sha256": "4c0b6a6d3cff1d8e8185f4abccf15b2dbb95a019cc884187f6953adbfc16986e",
+  "expanded": {
+    "evidence": "reports/runtime/wp1117-base-morrowind-wide-horizon-visible-scenery-rpcs3-0001",
+    "largest_pale_component": null,
+    "local_diagnostic_gate_passed": true,
+    "maximum_exterior_residents": 157.0,
+    "memory_blocked_update_count": 57,
+    "mode": "expanded",
+    "pale_pixels": 0,
+    "panorama_sha256": "93af1da6120cb35712f5eeed984495307695816e769e499ab5afdeb24183304f",
+    "result_sha256": "8708ddca77373864f72a2fc4402972e2415b7d46f6420528a9c2134da4350125",
+    "simulation_fps_average": 36.56109803921569,
+    "tty_sha256": "de36170c7e131569284e6c7fb2ee55f8cb93fba4fa865d13f168697d4fbaa207"
+  },
+  "gap_region": {
+    "box": [
+      954,
+      300,
+      1080,
+      392
+    ],
+    "control": {
+      "dark_geometry_pixels": 4299,
+      "neutral_structure_pixels": 1346,
+      "pale_pixels": 5813,
+      "pixels": 11811
+    },
+    "expanded": {
+      "dark_geometry_pixels": 11635,
+      "neutral_structure_pixels": 8011,
+      "pale_pixels": 0,
+      "pixels": 11811
+    }
+  },
+  "minimum_reported_available_bytes": 6725632,
+  "next_candidate": "extend_only_exterior_structures_beyond_2048_units_with_memory_guard",
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "schema_version": 1,
+  "single_player_session_complete": false,
+  "work_package": "WP-1117"
+}

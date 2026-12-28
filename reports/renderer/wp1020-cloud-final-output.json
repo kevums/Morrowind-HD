@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1020",
+  "date": "2026-08-26",
+  "title": "Exact ordinary cloud final output and same-run production blend",
+  "status": "accepted_rpcs3_production_blend_exact_noop_late_blend_ordering_open",
+  "source_checkpoint": "27384db+WP1020",
+  "verification": "reports/runtime/wp1020-cloud-final-output-rpcs3-0002/cloud-final-output-verification.json",
+  "verification_sha256": "b515532f69ab493525564c8e4861986855a6897efa60fa1b4371c166f37e1f5e",
+  "decision": "docs/adr/0199-isolate-late-cloud-blend-state-after-exact-noop.md",
+  "objective": "Capture runtime sky parameters, exact final alpha, exact production sky RGB, and a same-run production blended draw for one repaired ordinary cloud packet.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1020-cloud-final-output.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1020_cloud_final_output.txt",
+    "release_default": false,
+    "same_packet": true,
+    "geometry": 65656,
+    "texture": 65629,
+    "vertices": 65,
+    "indices": 336,
+    "depth": "enabled LEQUAL write disabled; reasserted after each program and texture bind",
+    "cull": "back",
+    "scissor": "source; reasserted after each program and texture bind",
+    "production_blended_plane": "sky_fpo with production source-alpha blend enabled before the repeated program and texture bind",
+    "parameter_plane": "textureWeight, opacity, exact final alpha; blend disabled",
+    "exact_rgb_plane": "unmodified sky_fpo RGB; blend disabled",
+    "production_behavior_changed": false
+  },
+  "iterations": {
+    "incomplete_v1": {
+      "evidence": "reports/runtime/wp1020-cloud-final-output-rpcs3-0001",
+      "accepted": false,
+      "reason": "It lacked a same-run blended-production capture, so its CPU comparison depended on a different run and cloud-animation phase."
+    },
+    "accepted_v2": "reports/runtime/wp1020-cloud-final-output-rpcs3-0002"
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "15/15 passed",
+    "focused_python_tests": "105/105 passed",
+    "compiled_host_tests": "33/33 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1020-cloud-final-output-nativepack-v2",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "efaa088623f71090ed5280f3ba10f4cfe52bf7a1c1cb7a0d19607f74ef3191b6",
+    "eboot_bytes": 18738224,
+    "eboot_sha256": "ee00ec04ae9a656acf20fb25a893bb23a1744e2215734c03ebac0c0523fb2735",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1020-owned-goty-cloud-final-output-rpcs3-v2",
+    "result_sha256": "40880bd01477570324af05350ed1dc735f789287b96ad661708a9605cf6bf812",
+    "payload_manifest_sha256": "33ea8726fb47f10e6e0d540f622df381c0b751392bb29ae7ec8e95c2ef7614ff",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1020-cloud-final-output-rpcs3-0002",
+    "elapsed_seconds": 365.61,
+    "result_sha256": "6c178a49ebb5a5981ef789d808c0e65fe407b2174969c4001999d19e44fb3a86",
+    "tty_sha256": "126badeadb5dc1edc93001a701bd4160fd30853fe48429bc5e40016a5ec692f1",
+    "frame_sha256": "ad5d1381d753bbadf49071059d841c4db008ec5332b488f11b9a518283e4d89a",
+    "marker_sha256": "9395651643064407c3b226239d7d8f17a3660502d855119f125cf59d512207c2",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "captures": {
+    "pre_ppm_sha256": "026198d637e9500b54fb322c9bfe19760c319641f499b98325454d57bfab2f8c",
+    "blended_production_ppm_sha256": "026198d637e9500b54fb322c9bfe19760c319641f499b98325454d57bfab2f8c",
+    "parameters_alpha_ppm_sha256": "8158aa346b03ef91953918f5a36094dcbc639e79834019711c7c292c42277f65",
+    "exact_rgb_ppm_sha256": "2256e60a6d4c99e53fd5ee41fe4665571996a44acf5c4b827ebe07c163abeb95",
+    "production_blended_changed_pixels": 0,
+    "parameter_pixels": 385785,
+    "parameter_bounds": [0, 0, 1279, 306],
+    "exact_draw_pixels": 475540,
+    "exact_draw_bounds": [0, 0, 1279, 517],
+    "exact_draw_additional_pixels": 89755,
+    "exact_draw_additional_bounds": [0, 399, 1023, 517]
+  },
+  "runtime_values": {
+    "texture_weight": 1.0,
+    "opacity": 1.0,
+    "final_alpha_minimum_byte": 0,
+    "final_alpha_maximum_byte": 143,
+    "final_alpha_mean_byte": 21.92494783363791,
+    "final_alpha_nonzero_pixels": 320342,
+    "final_alpha_unique_values": 144,
+    "exact_rgb_minimum": [79, 130, 219],
+    "exact_rgb_maximum": [206, 227, 255],
+    "exact_rgb_unique_colors_on_aligned_region": 6815
+  },
+  "same_run_reference": {
+    "cpu_source_alpha_blend_predicted_changed_pixels": 236523,
+    "cpu_maximum_predicted_channel_delta": 30,
+    "observed_production_changed_pixels": 0,
+    "pre_and_blended_production_are_byte_identical": true
+  },
+  "finding": {
+    "geometry_texture_depth_scissor_and_production_rgb_are_material": true,
+    "runtime_texture_weight_and_opacity_are_one": true,
+    "runtime_final_alpha_is_material": true,
+    "production_blend_before_repeated_program_and_texture_bind_is_exact_noop": true,
+    "wp1014_blend_on_after_program_bind_produced_output": true,
+    "late_blend_enable_ordering_is_proved_cause": false,
+    "secondary_exact_fragment_coverage_order_effect_is_open": true,
+    "remaining_boundary": "whether reasserting only blend enable after the production fragment-program and texture bind changes the same-submit production result"
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1021",
+    "objective": "Perform an exact same-submit A/B that changes only a late blend-enable reassertion after production fragment-program and texture binding.",
+    "behavior_change": "release-disabled diagnostic only",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1020_hardware_package_created": false,
+    "wp1020_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,1051 @@
+{
+  "analysis": "rejected_v1_coordinate_forensics",
+  "checks": {
+    "all_32_native_submission_contracts_exact": true,
+    "corrected_bottom_to_top_row_mapping_matches_native": true,
+    "legacy_top_origin_interpretation_rejected": true,
+    "ordinary_route_passed_without_fatal": true,
+    "rejected_evidence_hashes_locked": true,
+    "v1_saturated_without_observed_count": true,
+    "v1_stage_and_linked_image_exact": true,
+    "v2_static_regressions_present": true
+  },
+  "evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0001",
+  "evidence_accepted_as_complete_atlas": false,
+  "evidence_scope": {
+    "physical_ps3_evidence": false,
+    "rpcs3_implementation_evidence": true,
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested"
+  },
+  "finding": {
+    "corrected_formula_matches_every_visible_native_tile": true,
+    "corrected_formula_preserves_every_invisible_tile_as_empty": true,
+    "corrected_raster_y_formula": "720 - tile_y - tile_height",
+    "legacy_cpu_y_interpretation_correct": false,
+    "malformed_exterior_repaired": false,
+    "reason_v1_remains_rejected": "The trace saturated its 32-entry capacity and had no independent observed count, so absence of later source submissions cannot be proved.",
+    "v1_complete_identity_set_proved": false,
+    "v2_native_runtime_proved": false
+  },
+  "metrics": {
+    "bound_tolerance_pixels": 2.0,
+    "corrected_visible_bounds_matching": 28,
+    "entries_at_capacity": 32,
+    "invisible_entries": 4,
+    "invisible_tiles_empty": 4,
+    "legacy_visible_bounds_matching": 0,
+    "observed_count_recorded": false,
+    "ranked_rejected_v1_tiles": [
+      {
+        "actual_bbox": [
+          960,
+          0,
+          1119,
+          179
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          960.0,
+          0.0,
+          1120.0,
+          180.0
+        ],
+        "exact_magenta_pixels": 4213,
+        "geometry": 131110,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          960.0,
+          540.0,
+          1120.0,
+          720.0
+        ],
+        "ordinal": 30,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 30,
+        "tile_y_bottom_origin": 540,
+        "triangles": 2509,
+        "vertices": 3004,
+        "visible": true,
+        "visible_triangles": 1149
+      },
+      {
+        "actual_bbox": [
+          800,
+          0,
+          959,
+          179
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          800.0,
+          0.0,
+          960.0,
+          180.0
+        ],
+        "exact_magenta_pixels": 2364,
+        "geometry": 131108,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          800.0,
+          540.0,
+          960.0,
+          720.0
+        ],
+        "ordinal": 29,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 29,
+        "tile_y_bottom_origin": 540,
+        "triangles": 987,
+        "vertices": 932,
+        "visible": true,
+        "visible_triangles": 376
+      },
+      {
+        "actual_bbox": [
+          1033,
+          273,
+          1046,
+          312
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1033.0892,
+          272.9152,
+          1046.9644,
+          312.8036
+        ],
+        "exact_magenta_pixels": 425,
+        "geometry": 65690,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1033.0892,
+          452.9152,
+          1046.9644,
+          492.8036
+        ],
+        "ordinal": 22,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 22,
+        "tile_y_bottom_origin": 360,
+        "triangles": 402,
+        "vertices": 227,
+        "visible": true,
+        "visible_triangles": 402
+      },
+      {
+        "actual_bbox": [
+          874,
+          300,
+          885,
+          316
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          874.3763,
+          299.4221,
+          885.7412,
+          316.746
+        ],
+        "exact_magenta_pixels": 160,
+        "geometry": 65689,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          874.3763,
+          479.4221,
+          885.7412,
+          496.746
+        ],
+        "ordinal": 21,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 21,
+        "tile_y_bottom_origin": 360,
+        "triangles": 112,
+        "vertices": 69,
+        "visible": true,
+        "visible_triangles": 112
+      },
+      {
+        "actual_bbox": [
+          1194,
+          485,
+          1199,
+          516
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1193.7677,
+          485.3819,
+          1199.7775,
+          516.8012
+        ],
+        "exact_magenta_pixels": 157,
+        "geometry": 65688,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1193.7677,
+          305.3819,
+          1199.7775,
+          336.8012
+        ],
+        "ordinal": 15,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 15,
+        "tile_y_bottom_origin": 180,
+        "triangles": 75,
+        "vertices": 50,
+        "visible": true,
+        "visible_triangles": 75
+      },
+      {
+        "actual_bbox": [
+          720,
+          305,
+          726,
+          334
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          720.3755,
+          305.3104,
+          726.803,
+          335.0131
+        ],
+        "exact_magenta_pixels": 147,
+        "geometry": 65688,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          720.3755,
+          485.3104,
+          726.803,
+          515.0131
+        ],
+        "ordinal": 20,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 20,
+        "tile_y_bottom_origin": 360,
+        "triangles": 75,
+        "vertices": 50,
+        "visible": true,
+        "visible_triangles": 75
+      },
+      {
+        "actual_bbox": [
+          404,
+          459,
+          409,
+          476
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          403.8562,
+          459.1661,
+          409.6232,
+          477.2238
+        ],
+        "exact_magenta_pixels": 74,
+        "geometry": 65683,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          403.8562,
+          279.1661,
+          409.6232,
+          297.2238
+        ],
+        "ordinal": 10,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 10,
+        "tile_y_bottom_origin": 180,
+        "triangles": 142,
+        "vertices": 84,
+        "visible": true,
+        "visible_triangles": 142
+      },
+      {
+        "actual_bbox": [
+          874,
+          511,
+          879,
+          528
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          874.4345,
+          511.0598,
+          879.9001,
+          529.4333
+        ],
+        "exact_magenta_pixels": 72,
+        "geometry": 65686,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          874.4345,
+          331.0598,
+          879.9001,
+          349.4333
+        ],
+        "ordinal": 13,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 13,
+        "tile_y_bottom_origin": 180,
+        "triangles": 62,
+        "vertices": 56,
+        "visible": true,
+        "visible_triangles": 62
+      },
+      {
+        "actual_bbox": [
+          402,
+          329,
+          406,
+          346
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          402.0543,
+          329.2102,
+          407.2319,
+          346.9044
+        ],
+        "exact_magenta_pixels": 68,
+        "geometry": 65686,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          402.0543,
+          509.2102,
+          407.2319,
+          526.9044
+        ],
+        "ordinal": 18,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 18,
+        "tile_y_bottom_origin": 360,
+        "triangles": 62,
+        "vertices": 56,
+        "visible": true,
+        "visible_triangles": 62
+      },
+      {
+        "actual_bbox": [
+          1191,
+          639,
+          1195,
+          656
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1190.5463,
+          639.1904,
+          1196.1851,
+          657.2374
+        ],
+        "exact_magenta_pixels": 67,
+        "geometry": 65683,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1190.5463,
+          99.1904,
+          1196.1851,
+          117.2374
+        ],
+        "ordinal": 7,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 7,
+        "tile_y_bottom_origin": 0,
+        "triangles": 142,
+        "vertices": 84,
+        "visible": true,
+        "visible_triangles": 142
+      },
+      {
+        "actual_bbox": [
+          1034,
+          525,
+          1039,
+          539
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1034.3007,
+          525.2353,
+          1040.1965,
+          540.0
+        ],
+        "exact_magenta_pixels": 64,
+        "geometry": 65687,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1034.3007,
+          345.2353,
+          1040.1965,
+          360.0
+        ],
+        "ordinal": 14,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 14,
+        "tile_y_bottom_origin": 180,
+        "triangles": 66,
+        "vertices": 57,
+        "visible": true,
+        "visible_triangles": 45
+      },
+      {
+        "actual_bbox": [
+          562,
+          343,
+          567,
+          359
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          561.8528,
+          343.2589,
+          567.5349,
+          360.0
+        ],
+        "exact_magenta_pixels": 64,
+        "geometry": 65687,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          561.8528,
+          523.2589,
+          567.5349,
+          540.0
+        ],
+        "ordinal": 19,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 19,
+        "tile_y_bottom_origin": 360,
+        "triangles": 66,
+        "vertices": 57,
+        "visible": true,
+        "visible_triangles": 54
+      },
+      {
+        "actual_bbox": [
+          78,
+          623,
+          82,
+          635
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          77.5091,
+          623.1037,
+          82.5237,
+          636.6817
+        ],
+        "exact_magenta_pixels": 49,
+        "geometry": 65676,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          77.5091,
+          83.1037,
+          82.5237,
+          96.6817
+        ],
+        "ordinal": 0,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 0,
+        "tile_y_bottom_origin": 0,
+        "triangles": 508,
+        "vertices": 279,
+        "visible": true,
+        "visible_triangles": 508
+      },
+      {
+        "actual_bbox": [
+          718,
+          629,
+          721,
+          638
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          717.8762,
+          629.0942,
+          722.1083,
+          638.8573
+        ],
+        "exact_magenta_pixels": 32,
+        "geometry": 65680,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          717.8762,
+          89.0942,
+          722.1083,
+          98.8573
+        ],
+        "ordinal": 4,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 4,
+        "tile_y_bottom_origin": 0,
+        "triangles": 84,
+        "vertices": 59,
+        "visible": true,
+        "visible_triangles": 84
+      },
+      {
+        "actual_bbox": [
+          1187,
+          21,
+          1201,
+          48
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1186.6641,
+          21.1544,
+          1202.4602,
+          48.9528
+        ],
+        "exact_magenta_pixels": 24,
+        "geometry": 11272231,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1186.6641,
+          561.1544,
+          1202.4602,
+          588.9528
+        ],
+        "ordinal": 31,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 31,
+        "tile_y_bottom_origin": 540,
+        "triangles": 96,
+        "vertices": 143,
+        "visible": true,
+        "visible_triangles": 22
+      },
+      {
+        "actual_bbox": [
+          1031,
+          660,
+          1033,
+          669
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1031.1465,
+          660.2835,
+          1033.8291,
+          670.1629
+        ],
+        "exact_magenta_pixels": 21,
+        "geometry": 65682,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1031.1465,
+          120.2835,
+          1033.8291,
+          130.1629
+        ],
+        "ordinal": 6,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 6,
+        "tile_y_bottom_origin": 0,
+        "triangles": 63,
+        "vertices": 41,
+        "visible": true,
+        "visible_triangles": 63
+      },
+      {
+        "actual_bbox": [
+          871,
+          655,
+          873,
+          661
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          871.1465,
+          654.584,
+          874.0075,
+          661.8341
+        ],
+        "exact_magenta_pixels": 19,
+        "geometry": 65681,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          871.1465,
+          114.584,
+          874.0075,
+          121.8341
+        ],
+        "ordinal": 5,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 5,
+        "tile_y_bottom_origin": 0,
+        "triangles": 53,
+        "vertices": 37,
+        "visible": true,
+        "visible_triangles": 53
+      },
+      {
+        "actual_bbox": [
+          86,
+          475,
+          88,
+          481
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          86.1643,
+          474.6122,
+          89.1752,
+          481.8506
+        ],
+        "exact_magenta_pixels": 19,
+        "geometry": 65681,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          86.1643,
+          294.6122,
+          89.1752,
+          301.8506
+        ],
+        "ordinal": 8,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 8,
+        "tile_y_bottom_origin": 180,
+        "triangles": 53,
+        "vertices": 37,
+        "visible": true,
+        "visible_triangles": 53
+      },
+      {
+        "actual_bbox": [
+          247,
+          480,
+          248,
+          489
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          246.4982,
+          480.4146,
+          249.1752,
+          490.2283
+        ],
+        "exact_magenta_pixels": 16,
+        "geometry": 65682,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          246.4982,
+          300.4146,
+          249.1752,
+          310.2283
+        ],
+        "ordinal": 9,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 9,
+        "tile_y_bottom_origin": 180,
+        "triangles": 63,
+        "vertices": 41,
+        "visible": true,
+        "visible_triangles": 63
+      },
+      {
+        "actual_bbox": [
+          238,
+          617,
+          241,
+          621
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          238.3331,
+          617.0994,
+          241.7015,
+          621.9493
+        ],
+        "exact_magenta_pixels": 14,
+        "geometry": 65677,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          238.3331,
+          77.0994,
+          241.7015,
+          81.9493
+        ],
+        "ordinal": 1,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 1,
+        "tile_y_bottom_origin": 0,
+        "triangles": 110,
+        "vertices": 72,
+        "visible": true,
+        "visible_triangles": 110
+      },
+      {
+        "actual_bbox": [
+          567,
+          129,
+          569,
+          135
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          566.7701,
+          128.5608,
+          570.0309,
+          135.8182
+        ],
+        "exact_magenta_pixels": 14,
+        "geometry": 65695,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          566.7701,
+          668.5608,
+          570.0309,
+          675.8182
+        ],
+        "ordinal": 27,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 27,
+        "tile_y_bottom_origin": 540,
+        "triangles": 72,
+        "vertices": 57,
+        "visible": true,
+        "visible_triangles": 72
+      },
+      {
+        "actual_bbox": [
+          711,
+          129,
+          713,
+          135
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          710.7902,
+          128.3445,
+          713.9917,
+          135.7537
+        ],
+        "exact_magenta_pixels": 14,
+        "geometry": 65696,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          710.7902,
+          668.3445,
+          713.9917,
+          675.7537
+        ],
+        "ordinal": 28,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 28,
+        "tile_y_bottom_origin": 540,
+        "triangles": 72,
+        "vertices": 57,
+        "visible": true,
+        "visible_triangles": 72
+      },
+      {
+        "actual_bbox": [
+          399,
+          621,
+          400,
+          625
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          398.6566,
+          620.7496,
+          401.3767,
+          625.7061
+        ],
+        "exact_magenta_pixels": 10,
+        "geometry": 65678,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          398.6566,
+          80.7496,
+          401.3767,
+          85.7061
+        ],
+        "ordinal": 2,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 2,
+        "tile_y_bottom_origin": 0,
+        "triangles": 64,
+        "vertices": 56,
+        "visible": true,
+        "visible_triangles": 64
+      },
+      {
+        "actual_bbox": [
+          557,
+          625,
+          562,
+          629
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          557.0257,
+          624.637,
+          563.0078,
+          630.4485
+        ],
+        "exact_magenta_pixels": 10,
+        "geometry": 65679,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          557.0257,
+          84.637,
+          563.0078,
+          90.4485
+        ],
+        "ordinal": 3,
+        "raster_tile_y_top_origin": 540,
+        "sequence": 3,
+        "tile_y_bottom_origin": 0,
+        "triangles": 38,
+        "vertices": 60,
+        "visible": true,
+        "visible_triangles": 38
+      },
+      {
+        "actual_bbox": [
+          1207,
+          314,
+          1209,
+          318
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          1206.8453,
+          313.975,
+          1209.9895,
+          319.3539
+        ],
+        "exact_magenta_pixels": 10,
+        "geometry": 65691,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          1206.8453,
+          493.975,
+          1209.9895,
+          499.3539
+        ],
+        "ordinal": 23,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 23,
+        "tile_y_bottom_origin": 360,
+        "triangles": 180,
+        "vertices": 132,
+        "visible": true,
+        "visible_triangles": 180
+      },
+      {
+        "actual_bbox": [
+          71,
+          134,
+          73,
+          138
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          70.8503,
+          133.8273,
+          73.9895,
+          138.9155
+        ],
+        "exact_magenta_pixels": 10,
+        "geometry": 65692,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          70.8503,
+          673.8273,
+          73.9895,
+          678.9155
+        ],
+        "ordinal": 24,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 24,
+        "tile_y_bottom_origin": 540,
+        "triangles": 180,
+        "vertices": 132,
+        "visible": true,
+        "visible_triangles": 180
+      },
+      {
+        "actual_bbox": [
+          393,
+          130,
+          394,
+          135
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          392.4337,
+          130.3505,
+          394.6642,
+          135.6173
+        ],
+        "exact_magenta_pixels": 7,
+        "geometry": 65694,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          392.4337,
+          670.3505,
+          394.6642,
+          675.6173
+        ],
+        "ordinal": 26,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 26,
+        "tile_y_bottom_origin": 540,
+        "triangles": 38,
+        "vertices": 28,
+        "visible": true,
+        "visible_triangles": 38
+      },
+      {
+        "actual_bbox": [
+          246,
+          131,
+          247,
+          135
+        ],
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          246.1469,
+          130.5574,
+          248.3033,
+          136.0147
+        ],
+        "exact_magenta_pixels": 6,
+        "geometry": 65693,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          246.1469,
+          670.5574,
+          248.3033,
+          676.0147
+        ],
+        "ordinal": 25,
+        "raster_tile_y_top_origin": 0,
+        "sequence": 25,
+        "tile_y_bottom_origin": 540,
+        "triangles": 38,
+        "vertices": 28,
+        "visible": true,
+        "visible_triangles": 38
+      },
+      {
+        "actual_bbox": null,
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_magenta_pixels": 0,
+        "geometry": 65684,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ordinal": 11,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 11,
+        "tile_y_bottom_origin": 180,
+        "triangles": 111,
+        "vertices": 71,
+        "visible": false,
+        "visible_triangles": 0
+      },
+      {
+        "actual_bbox": null,
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_magenta_pixels": 0,
+        "geometry": 65685,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ordinal": 12,
+        "raster_tile_y_top_origin": 360,
+        "sequence": 12,
+        "tile_y_bottom_origin": 180,
+        "triangles": 71,
+        "vertices": 97,
+        "visible": false,
+        "visible_triangles": 0
+      },
+      {
+        "actual_bbox": null,
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_magenta_pixels": 0,
+        "geometry": 65684,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ordinal": 16,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 16,
+        "tile_y_bottom_origin": 360,
+        "triangles": 111,
+        "vertices": 71,
+        "visible": false,
+        "visible_triangles": 0
+      },
+      {
+        "actual_bbox": null,
+        "corrected_bounds_match": true,
+        "corrected_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact_magenta_pixels": 0,
+        "geometry": 65685,
+        "legacy_bounds_match": false,
+        "legacy_cpu_bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ordinal": 17,
+        "raster_tile_y_top_origin": 180,
+        "sequence": 17,
+        "tile_y_bottom_origin": 360,
+        "triangles": 71,
+        "vertices": 97,
+        "visible": false,
+        "visible_triangles": 0
+      }
+    ],
+    "total_exact_magenta_pixels": 8150,
+    "visible_entries": 28
+  },
+  "passed": true,
+  "schema_version": 1,
+  "work_package": "WP-985"
+}

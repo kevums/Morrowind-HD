@@ -1,0 +1,316 @@
+diff --git a/src/video/SDL_video.c b/src/video/SDL_video.c
+--- a/src/video/SDL_video.c
++++ b/src/video/SDL_video.c
+@@ -31,4 +31,28 @@
+ #include "../events/SDL_events_c.h"
+ #include "../timer/SDL_timer_c.h"
+ 
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++#include <stdio.h>
++
++void OpenMWPS3_RecordSdlVideoStage(unsigned int stage, int value)
++{
++    FILE *file = fopen(
++        "/dev_hdd0/tmp/openmw_ps3_wp948_sdl_video_trace.txt",
++        stage == 1 ? "wb" : "ab");
++    const int written = file != NULL && fprintf(file,
++        "OPENMW_PS3_SDL_VIDEO schema=1 sequence=%u value=%d\n",
++        stage, value) > 0;
++    const int closed = file != NULL && fclose(file) == 0;
++    printf(
++        "OPENMW_PS3_SDL_VIDEO schema=1 sequence=%u value=%d durable=%u\n",
++        stage, value, written && closed ? 1U : 0U);
++    fflush(stdout);
++}
++
++#define OPENMW_PS3_SDL_VIDEO_STAGE(stage, value) \
++    OpenMWPS3_RecordSdlVideoStage((stage), (value))
++#else
++#define OPENMW_PS3_SDL_VIDEO_STAGE(stage, value) ((void)0)
++#endif
++
+ #include "SDL_syswm.h"
+@@ -442,5 +466,8 @@ int SDL_VideoInit(const char *driver_name)
+     SDL_bool init_mouse = SDL_FALSE;
+     SDL_bool init_touch = SDL_FALSE;
+     int i = 0;
++    int result;
++
++    OPENMW_PS3_SDL_VIDEO_STAGE(1, 1);
+ 
+     /* Check to make sure we don't overwrite '_this' */
+@@ -455,19 +482,27 @@ int SDL_VideoInit(const char *driver_name)
+ #endif
+ 
+     /* Start the event loop */
+-    if (SDL_InitSubSystem(SDL_INIT_EVENTS) < 0) {
++    result = SDL_InitSubSystem(SDL_INIT_EVENTS);
++    OPENMW_PS3_SDL_VIDEO_STAGE(2, result);
++    if (result < 0) {
+         goto pre_driver_error;
+     }
+     init_events = SDL_TRUE;
+-    if (SDL_KeyboardInit() < 0) {
++    result = SDL_KeyboardInit();
++    OPENMW_PS3_SDL_VIDEO_STAGE(3, result);
++    if (result < 0) {
+         goto pre_driver_error;
+     }
+     init_keyboard = SDL_TRUE;
+-    if (SDL_MousePreInit() < 0) {
++    result = SDL_MousePreInit();
++    OPENMW_PS3_SDL_VIDEO_STAGE(4, result);
++    if (result < 0) {
+         goto pre_driver_error;
+     }
+     init_mouse = SDL_TRUE;
+-    if (SDL_TouchInit() < 0) {
++    result = SDL_TouchInit();
++    OPENMW_PS3_SDL_VIDEO_STAGE(5, result);
++    if (result < 0) {
+         goto pre_driver_error;
+     }
+     init_touch = SDL_TRUE;
+@@ -525,6 +560,8 @@ int SDL_VideoInit(const char *driver_name)
+         }
+         SDL_SetError("No available video device");
++        OPENMW_PS3_SDL_VIDEO_STAGE(6, 0);
+         goto pre_driver_error;
+     }
++    OPENMW_PS3_SDL_VIDEO_STAGE(6, 1);
+ 
+     /* From this point on, use SDL_VideoQuit to cleanup on error, rather than
+@@ -543,13 +580,19 @@ int SDL_VideoInit(const char *driver_name)
+ 
+     _this->current_glwin_tls = SDL_TLSCreate();
+     _this->current_glctx_tls = SDL_TLSCreate();
++    OPENMW_PS3_SDL_VIDEO_STAGE(7,
++        _this->current_glwin_tls != 0 && _this->current_glctx_tls != 0);
+ 
+     /* Initialize the video subsystem */
+-    if (_this->VideoInit(_this) < 0) {
++    OPENMW_PS3_SDL_VIDEO_STAGE(8, 1);
++    result = _this->VideoInit(_this);
++    OPENMW_PS3_SDL_VIDEO_STAGE(25, result);
++    if (result < 0) {
+         SDL_VideoQuit();
+         return -1;
+     }
+ 
+     /* Make sure some displays were added */
++    OPENMW_PS3_SDL_VIDEO_STAGE(26, _this->num_displays);
+     if (_this->num_displays == 0) {
+         SDL_VideoQuit();
+@@ -568,5 +611,6 @@ int SDL_VideoInit(const char *driver_name)
+     if (!SDL_GetHintBoolean(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, SDL_FALSE)) {
+         SDL_DisableScreenSaver();
+     }
++    OPENMW_PS3_SDL_VIDEO_STAGE(27, 1);
+ 
+ #if !defined(SDL_VIDEO_DRIVER_N3DS)
+@@ -577,5 +621,6 @@ int SDL_VideoInit(const char *driver_name)
+      * but we do want to allow text input from other mechanisms.
+      */
+     {
++        OPENMW_PS3_SDL_VIDEO_STAGE(28, 1);
+         const char *hint = SDL_GetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD);
+         if (!hint) {
+@@ -588,9 +633,12 @@ int SDL_VideoInit(const char *driver_name)
+             SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, NULL);
+         }
+     }
++    OPENMW_PS3_SDL_VIDEO_STAGE(29, 1);
+ #endif /* !SDL_VIDEO_DRIVER_N3DS */
+ 
+     SDL_MousePostInit();
++    OPENMW_PS3_SDL_VIDEO_STAGE(30, 1);
+ 
+     /* We're ready to go! */
++    OPENMW_PS3_SDL_VIDEO_STAGE(31, 1);
+     return 0;
+diff --git a/src/video/psl1ght/SDL_PSL1GHTevents.c b/src/video/psl1ght/SDL_PSL1GHTevents.c
+--- a/src/video/psl1ght/SDL_PSL1GHTevents.c
++++ b/src/video/psl1ght/SDL_PSL1GHTevents.c
+@@ -280,8 +280,12 @@ PSL1GHT_PumpEvents(_THIS)
+ void
+ PSL1GHT_InitSysEvent(_THIS)
+ {
++    int result;
+     SDL_zero(oskState);
+-    sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, eventHandle, _this);
++    result = sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, eventHandle, _this);
++    OpenMWPS3_RecordSdlVideoStage(12, result);
++    OpenMWPS3_RecordSdlVideoStage(13, 1);
+     PSL1GHT_InitKeyboard(_this);
++    OpenMWPS3_RecordSdlVideoStage(15, 1);
+     PSL1GHT_InitMouse(_this);
+ }
+diff --git a/src/video/psl1ght/SDL_PSL1GHTkeyboard.c b/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
+--- a/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
++++ b/src/video/psl1ght/SDL_PSL1GHTkeyboard.c
+@@ -229,9 +229,11 @@ void
+ PSL1GHT_InitKeyboard(_THIS)
+ {
+     SDL_DeviceData *data =
+         (SDL_DeviceData *) _this->driverdata;
++    int result;
+ 
+     // Init the PS3 Keyboard
+-    ioKbInit(1);
++    result = ioKbInit(1);
++    OpenMWPS3_RecordSdlVideoStage(14, result);
+ 
+     data->_keyboardConnected = false;
+diff --git a/src/video/psl1ght/SDL_PSL1GHTmodes.c b/src/video/psl1ght/SDL_PSL1GHTmodes.c
+--- a/src/video/psl1ght/SDL_PSL1GHTmodes.c
++++ b/src/video/psl1ght/SDL_PSL1GHTmodes.c
+@@ -35,30 +35,62 @@ void
+ PSL1GHT_InitModes(_THIS)
+ {
+     deprintf(1, "+PSL1GHT_InitModes()\n");
+     SDL_DisplayMode mode;
+     PSL1GHT_DisplayModeData *modedata;
++    int displayIndex;
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++    unsigned int width = 0;
++    unsigned int height = 0;
++    int result;
++#else
+     videoState state;
++    videoResolution res;
++#endif
+ 
+-    modedata = (PSL1GHT_DisplayModeData *) SDL_malloc(sizeof(*modedata));
++    SDL_zero(mode);
++    modedata = (PSL1GHT_DisplayModeData *) SDL_calloc(1, sizeof(*modedata));
+     if (!modedata) {
+         return;
+     }
+ 
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++    result = openmw_ps3_sdl_native_display_mode(&width, &height);
++    OpenMWPS3_RecordSdlVideoStage(19, result);
++    if (result != 0 || width == 0 || height == 0) {
++        SDL_free(modedata);
++        SDL_SetError("OpenMW native frame surface is unavailable");
++        return;
++    }
++    OpenMWPS3_RecordSdlVideoStage(20,
++        (int)(((width & 0xffffU) << 16) | (height & 0xffffU)));
++
++    mode.w = (int)width;
++    mode.h = (int)height;
++    if (width == 1920 && height == 1080) {
++        modedata->vconfig.resolution = VIDEO_RESOLUTION_1080;
++    } else if (width == 1280 && height == 720) {
++        modedata->vconfig.resolution = VIDEO_RESOLUTION_720;
++    } else if (width == 720 && height == 480) {
++        modedata->vconfig.resolution = VIDEO_RESOLUTION_480;
++    } else if (width == 720 && height == 576) {
++        modedata->vconfig.resolution = VIDEO_RESOLUTION_576;
++    }
++#else
+     assert(videoGetState(0, 0, &state) == 0); // Get the state of the display
+     assert(state.state == 0); // Make sure display is enabled
+ 
+     // Get the current resolution
+-	videoResolution res;
+     assert(videoGetResolution(state.displayMode.resolution, &res) == 0);
++    mode.w = res.width;
++    mode.h = res.height;
++    modedata->vconfig.resolution = state.displayMode.resolution;
++#endif
+ 
+     /* Setting up the DisplayMode based on current settings */
+     mode.format = SDL_PIXELFORMAT_ARGB8888;
+     mode.refresh_rate = 0;
+-    mode.w = res.width;
+-    mode.h = res.height;
+ 
+-    modedata->vconfig.resolution = state.displayMode.resolution;
+     modedata->vconfig.format = VIDEO_BUFFER_FORMAT_XRGB;
+-    modedata->vconfig.pitch = res.width * 4;
++    modedata->vconfig.pitch = mode.w * 4;
+     mode.driverdata = modedata;
+ 
+@@ -85,6 +117,10 @@ PSL1GHT_InitModes(_THIS)
+ #endif
+ 
+     /* Set display's videomode and add it */
+-    SDL_AddBasicVideoDisplay(&mode);
++    displayIndex = SDL_AddBasicVideoDisplay(&mode);
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++    OpenMWPS3_RecordSdlVideoStage(21, displayIndex);
++    OpenMWPS3_RecordSdlVideoStage(22, displayIndex >= 0 ? 1 : 0);
++#endif
+ 
+     deprintf(1, "-PSL1GHT_InitModes()\n");
+diff --git a/src/video/psl1ght/SDL_PSL1GHTmouse.c b/src/video/psl1ght/SDL_PSL1GHTmouse.c
+--- a/src/video/psl1ght/SDL_PSL1GHTmouse.c
++++ b/src/video/psl1ght/SDL_PSL1GHTmouse.c
+@@ -130,9 +130,11 @@ void
+ PSL1GHT_InitMouse(_THIS)
+ {
+     SDL_DeviceData *data =
+         (SDL_DeviceData *) _this->driverdata;
++    int result;
+ 
+     // Support only one mouse for now
+-    ioMouseInit(1);
++    result = ioMouseInit(1);
++    OpenMWPS3_RecordSdlVideoStage(16, result);
+ 
+     data->_mouseConnected = false;
+diff --git a/src/video/psl1ght/SDL_PSL1GHTvideo.c b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+--- a/src/video/psl1ght/SDL_PSL1GHTvideo.c
++++ b/src/video/psl1ght/SDL_PSL1GHTvideo.c
+@@ -78,21 +78,28 @@ int
+ PSL1GHT_VideoInit(_THIS)
+ {
+     SDL_DeviceData *devdata = NULL;
++    OpenMWPS3_RecordSdlVideoStage(9, 1);
+ 
+     devdata = (SDL_DeviceData*) SDL_calloc(1, sizeof(SDL_DeviceData));
+     if (devdata == NULL) {
++        OpenMWPS3_RecordSdlVideoStage(10, 0);
+         /* memory allocation problem */
+         SDL_OutOfMemory();
+         return -1;
+     }
++    OpenMWPS3_RecordSdlVideoStage(10, 1);
+ 
+     _this->driverdata = devdata;
+ 
++    OpenMWPS3_RecordSdlVideoStage(11, 1);
+     PSL1GHT_InitSysEvent(_this);
++    OpenMWPS3_RecordSdlVideoStage(17, 1);
+ 
+ #if !defined(OPENMW_PS3_EXTERNAL_RSX)
+     initializeGPU(devdata);
+ #endif
++    OpenMWPS3_RecordSdlVideoStage(18, 1);
+     PSL1GHT_InitModes(_this);
++    OpenMWPS3_RecordSdlVideoStage(23, _this->num_displays);
+ 
+ #if !defined(OPENMW_PS3_EXTERNAL_RSX)
+@@ -103,5 +110,6 @@ PSL1GHT_VideoInit(_THIS)
+ #endif
+ 
+     /* We're done! */
++    OpenMWPS3_RecordSdlVideoStage(24, 1);
+     return 0;
+ }
+diff --git a/src/video/psl1ght/SDL_PSL1GHTvideo.h b/src/video/psl1ght/SDL_PSL1GHTvideo.h
+--- a/src/video/psl1ght/SDL_PSL1GHTvideo.h
++++ b/src/video/psl1ght/SDL_PSL1GHTvideo.h
+@@ -28,4 +28,10 @@
+ #include <rsx/rsx.h>
+ #include <sysutil/video.h>
+ 
++#if defined(OPENMW_PS3_EXTERNAL_RSX)
++extern void OpenMWPS3_RecordSdlVideoStage(unsigned int stage, int value);
++extern int openmw_ps3_sdl_native_display_mode(
++    unsigned int *width, unsigned int *height);
++#endif
++
+ /* Debugging

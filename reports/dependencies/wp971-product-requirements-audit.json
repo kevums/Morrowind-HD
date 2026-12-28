@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-971",
+  "status": "full_product_audit_updated_bounded_ordinary_geometry_and_multiple_camera_passes_isolated_rendering_and_physical_gates_open",
+  "date": "2026-08-25",
+  "source_checkpoint": "1994b6c+WP971",
+  "requirements": "config/product-requirements-v1.json",
+  "supersedes_audit": "reports/dependencies/wp970-product-requirements-audit.json",
+  "completion_claimed": false,
+  "summary": {
+    "requirements_total": 25,
+    "verified": 1,
+    "partial": 22,
+    "external_sources_missing": 1,
+    "not_implemented": 1
+  },
+  "audit": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp950-parse-options-and-wp951-wp953-hardware-batch.json",
+        "reports/dependencies/wp954-direct-default-settings.json",
+        "reports/dependencies/wp955-physical-direct-default-settings-package.json",
+        "reports/content/wp961-controller-door-travel.json",
+        "reports/content/wp962-bounded-exterior-streaming.json",
+        "reports/content/wp963-dynamic-exterior-residency.json",
+        "reports/content/wp964-controller-return-traversal.json",
+        "reports/content/wp965-multi-cell-controller-roaming.json",
+        "reports/content/wp966-native-environment-bin-routing.json",
+        "reports/content/wp967-native-environment-route-census.json",
+        "reports/content/wp968-native-terrain-base-program.json",
+        "reports/content/wp969-terrain-blend-contract.json",
+        "reports/content/wp970-terrain-blend-native.json",
+        "reports/content/wp971-ordinary-geometry-boundary.json"
+      ],
+      "gap": "A historical physical run displayed geometry but its exact package and scene remain unconfirmed. WP951-WP953 reached the shared settings loader and returned to XMB; WP954 fixes that emulator-visible boundary. WP961-WP965 prove ordinary controller travel and bounded exterior residency, WP966-WP970 route and lower the first exact terrain programs, and WP971 now proves 64,962 referenced ordinary indices are in range, all clip results are finite, and all 53 unique native uploads match their RSX draw ranges. WP971 also orders an initial orthographic pass, the perspective player-camera pass, and two repeated post-door orthographic WorldLit traversals. Their active RSX surface and exact shadow-cascade disposition remain unlogged, the accepted framebuffer remains malformed, later terrain/sky permutations remain incomplete, and both physical start-to-visible-world gates remain open; WP955 is still the pending single-player physical image."
+    },
+    {
+      "id": "REQ-CONTENT-GOTY",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp630-local-goty-content-audit-v2.json",
+        "reports/dependencies/wp805-owned-morrowind-native-world-readback.json",
+        "reports/dependencies/wp954-direct-default-settings.json",
+        "reports/content/wp958-expansion-cell-visible-world.json",
+        "reports/content/wp959-heavy-tribunal-cell-memory.json",
+        "reports/content/wp960-expansion-save-reload.json",
+        "reports/content/wp961-controller-door-travel.json",
+        "reports/content/wp962-bounded-exterior-streaming.json",
+        "reports/content/wp963-dynamic-exterior-residency.json",
+        "reports/content/wp964-controller-return-traversal.json",
+        "reports/content/wp965-multi-cell-controller-roaming.json",
+        "reports/content/wp966-native-environment-bin-routing.json",
+        "reports/content/wp967-native-environment-route-census.json",
+        "reports/content/wp968-native-terrain-base-program.json",
+        "reports/content/wp969-terrain-blend-contract.json",
+        "reports/content/wp970-terrain-blend-native.json",
+        "reports/content/wp971-ordinary-geometry-boundary.json"
+      ],
+      "gap": "All three owner masters validate; exact Tribunal and Bloodmoon interiors produce independently verified 1280x720 world frames in RPCS3, the 163-reference Royal Palace Reception Area passes its prior capacity boundary, and a representative Tribunal transition/save/reload reconstructs Mournhold Temple. WP965 independently traverses owned Azura's Coast cells. WP968-WP970 submit the first exact terrain base and blend paths. WP971 proves the ordinary owner geometry, indices, transforms, native uploads, and RSX ranges are internally valid while exposing repeated post-door orthographic WorldLit traversals. Correct pass/surface routing, coherent terrain/sky, later blend permutations, intermittent clear/band symptoms, physical expansion gameplay, ordinary quest progression, and sustained representative performance remain uncertified."
+    },
+    {
+      "id": "REQ-DISPLAY-720P60",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp635-display-profile-menu.json",
+        "reports/dependencies/wp954-direct-default-settings.json"
+      ],
+      "gap": "The selectable 720p renderer and cabin path pass RPCS3; sustained 60 fps representative gameplay and current physical scanout remain unproved."
+    },
+    {
+      "id": "REQ-DISPLAY-1080P30",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp645-presentation-cadence.json",
+        "reports/renderer/wp655-transactional-video-transition.json"
+      ],
+      "gap": "Bounded RPCS3 cadence and restoration pass, but sustained representative 1080p gameplay and physical 30 fps are unproved."
+    },
+    {
+      "id": "REQ-STEREO-FRAMEPACKED",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp400-framepacked-preflight.json",
+        "reports/renderer/wp640-frame-packed-live-routing.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "The first-class 1280x1470 layout, eye routing, fixed UI, and cadence exist; RPCS3 cannot expose the physical HDMI frame-packed mode and no hardware certification exists."
+    },
+    {
+      "id": "REQ-STEREO-FRAMESEQUENTIAL",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "A saved first-class profile alternates full-resolution eyes over eight presentations in RPCS3, but physical eye order, display interpretation, sustained cadence, and comfort are unproved."
+    },
+    {
+      "id": "REQ-STEREO-SBS",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "A saved first-class profile composes independent eyes into non-overlapping 640x720 halves in RPCS3, but physical display interpretation, sustained cadence, and comfort are unproved."
+    },
+    {
+      "id": "REQ-STEREO-DEPTH",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp635-display-profile-menu.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "The 0.0x through 2.0x scaler now applies to every stereo profile and remains simulation-independent; hardware parallax and comfort tuning are missing."
+    },
+    {
+      "id": "REQ-VIDEO-FILTERS",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp615-presentation-filter-handoff.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json"
+      ],
+      "gap": "OFF, scanlines, and CRT paths are selectable and stereo composition is bounded, but physical visuals and per-profile performance costs are not certified."
+    },
+    {
+      "id": "REQ-PREGAME-PROFILES",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp350-native-pregame-shell.json",
+        "reports/input/wp495-native-pregame-handoff.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json"
+      ],
+      "gap": "Transactional saved selection now covers all requested display and stereo modes plus a graphics-quality ceiling; complete physical device-readiness, calibration, and menu presentation remain unproved."
+    },
+    {
+      "id": "REQ-GAMEPAD",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp889-sdl-gamepad-actions-certification.json",
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json",
+        "reports/content/wp961-controller-door-travel.json",
+        "reports/content/wp962-bounded-exterior-streaming.json",
+        "reports/content/wp963-dynamic-exterior-residency.json",
+        "reports/content/wp964-controller-return-traversal.json",
+        "reports/content/wp965-multi-cell-controller-roaming.json"
+      ],
+      "gap": "RPCS3 automation now proves movement, Inventory, a real A_Activate door transition, earlier (16,4) to (16,5) traversal and return, plus WP965's independent normal left-stick X round trip from (16,4) through (15,4) and back to revisited (16,4). Raw physical DualShock 3 events and complete controller-only gameplay and menus remain unproved."
+    },
+    {
+      "id": "REQ-MOVE-NAV",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp310-native-move-tracking.json",
+        "reports/input/wp505-native-move-interaction-bridge.json"
+      ],
+      "gap": "Native tracking and one-hand consumers are linked and host-tested; physical camera poses, Navigation Controller travel, motion combat, and visible hand alignment are unproved."
+    },
+    {
+      "id": "REQ-DUAL-MOVE",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp310-native-move-tracking.json",
+        "reports/input/wp505-native-move-interaction-bridge.json"
+      ],
+      "gap": "Two-hand contracts and consumers exist; two optical poses have not driven two continuously visible hands in physical gameplay."
+    },
+    {
+      "id": "REQ-ARCDASH",
+      "result": "partial",
+      "evidence": [
+        "reports/input/wp510-continuous-openmw-arcdash-bridge.json"
+      ],
+      "gap": "The continuous no-fade no-teleport Bullet/Detour bridge is linked and host-tested but has not executed in live OpenMW gameplay."
+    },
+    {
+      "id": "REQ-MAXIMUM-LOAD",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp665-combined-load-performance.json",
+        "reports/renderer/wp670-combined-quality-consumers.json",
+        "reports/renderer/wp893-first-class-stereo-layouts.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json",
+        "reports/content/wp962-bounded-exterior-streaming.json",
+        "reports/content/wp963-dynamic-exterior-residency.json",
+        "reports/content/wp964-controller-return-traversal.json",
+        "reports/content/wp965-multi-cell-controller-roaming.json",
+        "reports/content/wp966-native-environment-bin-routing.json",
+        "reports/content/wp967-native-environment-route-census.json",
+        "reports/content/wp968-native-terrain-base-program.json",
+        "reports/content/wp969-terrain-blend-contract.json",
+        "reports/content/wp970-terrain-blend-native.json",
+        "reports/content/wp971-ordinary-geometry-boundary.json"
+      ],
+      "gap": "Instrumentation, bounded quality consumers, user ceilings, every stereo cadence, allocator telemetry, and movement-driven exterior reference activation/retirement exist. WP971 completes the ordinary cabin-door route with eighteen post-transition world draws, 128 bounded ordinary records, 64,962 finite referenced indices, 53 matched native/RSX geometries, and zero fatal, bad-allocation, or ENOMEM diagnostics. The capture also exposes two repeated orthographic WorldLit traversals whose active RSX surface remains unproved. The malformed first exterior frame is not correct scenery or representative maximum-load proof. Representative-duration roaming and a ten-minute dual-Move two-hand stereo gameplay run on hardware remain unproved."
+    },
+    {
+      "id": "REQ-MODERN-GAMEPAD-UI",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json",
+        "reports/dependencies/wp889-sdl-gamepad-actions-certification.json"
+      ],
+      "gap": "OpenMW controller menus are enabled and Inventory opens in RPCS3; full controller-only coverage and physical presentation are unproved."
+    },
+    {
+      "id": "REQ-VANILLA-PLUS-CONTENT",
+      "result": "external_sources_missing",
+      "evidence": [
+        "reports/content/wp630-engine-gamepad-ui-and-content-v2.json",
+        "reports/content/wp630-local-goty-content-audit-v2.json"
+      ],
+      "gap": "Patch for Purists, Morrowind Optimization Patch, Project Atlas, and Expansion Delay remain absent; no certified profile can be built without user-owned version-locked sources."
+    },
+    {
+      "id": "REQ-SCALABLE-GRAPHICS",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp670-combined-quality-consumers.json",
+        "reports/renderer/wp957-first-class-graphics-quality-presets.json",
+        "config/shader-pack.json"
+      ],
+      "gap": "Persisted Performance, Balanced, and Quality ceilings now drive live shadow, terrain, filter, and water-ripple consumers in RPCS3. Individual advanced controls, outdoor water comparison, representative per-profile performance, and physical certification remain missing."
+    },
+    {
+      "id": "REQ-LUA",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp450-lua-runtime.json",
+        "reports/content/wp565-owned-goty-runtime-bootstrap.md"
+      ],
+      "gap": "Pinned Lua and bundled scripts execute in RPCS3, but representative external Lua mods and physical release gameplay are not certified."
+    },
+    {
+      "id": "REQ-KBM-OSK",
+      "result": "partial",
+      "evidence": [
+        "reports/dependencies/wp610-xmb-osk-text-input.json"
+      ],
+      "gap": "Drivers and OSK callbacks are linked; physical keyboard and mouse, OSK presentation, commit, cancel, Unicode, and automatic suppression remain untested."
+    },
+    {
+      "id": "REQ-TES3MP",
+      "result": "partial",
+      "evidence": [
+        "reports/multiplayer/wp750-tes3mp-stock-interoperability.json",
+        "reports/multiplayer/wp755-tes3mp-dynamic-stats.json",
+        "reports/dependencies/wp891-auto-filter-off-world-handoff.json",
+        "reports/dependencies/wp956-tes3mp-direct-defaults.json"
+      ],
+      "gap": "The exact repaired shared engine completed a stock TES3MP request/response session and cabin readback in RPCS3. Its additional session/network layer still has no physical start-to-visible-world result."
+    },
+    {
+      "id": "REQ-TAMRIEL-REBUILT",
+      "result": "partial",
+      "evidence": [
+        "reports/content/wp515-content-profile-pipeline.json"
+      ],
+      "gap": "The external-content model and deterministic load order are compatible in principle, but no user-supplied Tamriel Rebuilt profile or runtime test exists."
+    },
+    {
+      "id": "REQ-SPU",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp675-spu-lz4-navmesh.json"
+      ],
+      "gap": "A bounded LZ4 SPU worker passes RPCS3 with PPU fallback; GEM coexistence and measurable physical gameplay benefit are unproved."
+    },
+    {
+      "id": "REQ-CECHA-B",
+      "result": "not_implemented",
+      "evidence": [],
+      "gap": "No detection bridge, EE/VU job protocol, GS path, or hardware experiment exists; ordinary PS3 paths remain the priority."
+    },
+    {
+      "id": "REQ-ROLLING-BASELINE",
+      "result": "verified",
+      "evidence": [
+        "README.md",
+        "reports/dependencies/wp955-physical-direct-default-settings-package.json"
+      ],
+      "gap": "None for iterative hash-pinned delivery with external owner content; this policy does not imply product completion."
+    }
+  ],
+  "contradictions_exposed": [
+    "The historical report of visible geometry lacks an exact package and scene, so it does not prove the current single-player start-to-cabin gate.",
+    "WP951-WP953 physically reached the shared settings loader but all returned to XMB before visible world; WP954 RPCS3 success is not physical proof.",
+    "Frame-sequential and side-by-side are now implemented, but their physical eye order, display interpretation, comfort, and sustained cadence remain open.",
+    "The accepted maximum-load evidence is not a ten-minute dual-Move two-hand run in every stereo mode.",
+    "TES3MP shares repaired engine infrastructure but its extra session/network layer and physical visible-world gate remain independently open.",
+    "WP957 proves persisted graphics ceilings and their live OpenMW consumers in RPCS3, not outdoor water quality, sustained profile performance, or physical behavior.",
+    "The certified Vanilla+ baseline cannot exist until four user-owned external sources are supplied and reviewed.",
+    "WP958 proves exact expansion-cell activation and visible framebuffers in RPCS3, not physical expansion gameplay, quest progression, or save compatibility.",
+    "WP959 closes the previous 163-reference Royal Palace emulator-visible capacity boundary by avoiding optional global-map graph materialization; it does not prove physical memory behavior or ordinary travel into that cell.",
+    "WP960 proves an exact owner-linked Mournhold Temple transition, save, reload, and visible framebuffer in RPCS3; its console-driven transition is not ordinary controller door travel, quest progression, sustained performance, or physical PS3 proof.",
+    "WP961 proves ordinary controller A activation of the real cabin door, one-cell exterior activation, and an independently verified Azura's Coast framebuffer in RPCS3; it is not physical proof, raw DualShock 3 proof, cross-cell walking, quest progression, or maximum-load certification.",
+    "WP962 proves normal left-stick walking across the Azura's Coast (16,4) to (16,5) boundary, old-cell unload, new-cell load, and a verified later framebuffer with zero allocator failures in RPCS3. It retains 27 nearby destination references and defers 135 only at initial load; it is a causal bounded-load proof, not dynamic residency, unrestricted exterior streaming, physical proof, or quest certification.",
+    "WP951-WP953 all returned to XMB on physical PS3 after Start Game; the TES3MP variants were not tested after the single-player failure, and WP955 remains pending.",
+    "WP963 replaces WP962's initial-only diagnostic with PS3 dynamic exterior residency and proves 14 activations, 21 retirements, continued presentation, and a fresh independently verified framebuffer across a continuous ordinary-controller route in RPCS3. By itself it is not reverse-traversal, sustained-roaming, quest, performance, or physical-PS3 certification.",
+    "WP964 proves normal reverse controller travel from (16,5) to revisited (16,4), exact cell reload/unload and residency-registration counts, four activations, fourteen retirements, continued presentation, and a visually inspected framebuffer containing textured actor geometry and HUD in RPCS3. The largely overbright or absent exterior background means it is not correct-scenery, sustained-roaming, performance, quest, or physical-PS3 certification.",
+    "WP965 proves an independent normal-controller (16,4) to (15,4) to (16,4) round trip, repeated residency activation/retirement, exact lifecycle accounting, continued presentation, and two distinct frames containing textured rocks, foliage, creature geometry, and HUD in RPCS3. Both frames retain a severely overbright background with incomplete terrain/scenery, so this is not correct exterior rendering, representative-duration performance, quest, save/reload-after-travel, or physical-PS3 certification.",
+    "WP966 proves that the explicit OpenMW sky bin -1 and terrain base/blend bins 0/1 are routed through the native RSX callback during ordinary cabin-door travel in RPCS3. Its post-transition frame changes from pale f5ebe0 with 317608 bright world pixels to blue 96bbd1 with 6 bright world pixels, but visual inspection exposes stretched dark geometry and a severe yellow/orange striped upper band. It resolves the overbright routing symptom, not correct exterior rendering, physical behavior, quest progression, or product completion.",
+    "WP967 proves that WP966's environment route marker did not prove accepted sky or terrain geometry: the first-frame census sees zero sky leaves, and all 16 terrain-base plus 33 terrain-blend leaves are rejected for BlendingEnabled with zero terrain submissions.",
+    "WP967 reproduced pale f5ebe0 and blue cee3ff clear fields across otherwise equivalent controlled routes, so clear/fog color is timing-sensitive and cannot certify correct environment routing; WP966's one-frame overbright-symptom closure is therefore narrowed to an observed frame delta, not a stable fix.",
+    "The stretched shipwreck geometry remains when terrain is diagnostically suppressed and when terrain is naturally rejected, so it is not terrain geometry. The WP966 yellow/orange upper band was not reproduced by accepted WP967 variants and remains intermittent rather than resolved.",
+    "WP967 RPCS3 evidence is not physical proof. It creates no hardware package, leaves WP955 v1.84 as the pending single-player physical image, and does not close TES3MP's separate physical start-to-visible-world gate.",
+    "WP968 maps only the captured opaque terrain-base hash to a dedicated native program and proves 16 of 16 base leaves reach RSX submission while 33 blend leaves retain reason-20 rejection and zero submissions.",
+    "WP968's independently verified 1280x720 framebuffer still shows large black areas and malformed or warped exterior geometry. Native submission does not prove correct terrain shading, correct scenery, sky geometry, or product completion.",
+    "WP968 RPCS3 evidence is not physical proof. It creates no hardware package or hardware-test request, leaves WP955 v1.84 as the pending single-player physical image, and leaves TES3MP's separate physical start-to-visible-world gate open over the shared engine infrastructure.",
+    "WP969 proves that the first live non-base terrain layer uses exact shader hash a7ac1be9a3c29bd93c0adb61c644bbc062f09b348e9b51810f511013c738b6e8, diffuse unit 0, blend-map unit 1, SRC_ALPHA/ONE composition, and depth EQUAL. It deliberately leaves the permutation unknown and enforces zero resource/RSX submissions.",
+    "WP969's independently verified 1280x720 framebuffer still shows large black areas and malformed or warped exterior geometry. Capturing the blend contract does not prove correct terrain blending, scenery, sky, or product completion.",
+    "WP969 RPCS3 evidence is not physical proof. It creates no hardware package or hardware-test request, leaves WP955 v1.84 as the pending single-player physical image, and leaves TES3MP's independent physical start-to-visible-world gate open over the shared engine infrastructure.",
+    "WP970 proves the dedicated exact first-layer terrain blend program reaches 15 resource and RSX submissions with diffuse unit 0, blend-map unit 1, SRC_ALPHA/ONE, and depth EQUAL; it does not generalize one exact permutation to the later layers.",
+    "WP970's independently verified 1280x720 framebuffer still shows large black areas, a pale clear field, and malformed or stretched exterior geometry. Native two-texture submission does not prove correct terrain blending, scenery, sky, lighting, or product completion.",
+    "WP970 RPCS3 evidence is not physical proof. It creates no hardware package or hardware-test request, leaves WP955 v1.84 as the pending single-player physical image, and leaves TES3MP's independent physical start-to-visible-world gate open over the shared engine infrastructure.",
+    "WP971 proves all 64,962 bounded ordinary index references are in range, every clip result is finite, no perspective W is near zero, and all 53 unique geometry uploads match their RSX draw ranges; this excludes several corruption hypotheses but does not prove correct rendering.",
+    "WP971 orders 15 initial orthographic draws, seven initial perspective draws, and two identical 53-draw orthographic traversals immediately after the door press. Their repeated geometry and the two-cascade profile support a shadow-camera inference, but the active RSX surface was not logged and the malformed-rendering root cause is not yet claimed.",
+    "WP971 RPCS3 evidence is not physical proof. It creates no hardware package or hardware-test request, leaves WP955 v1.84 as the pending single-player physical image, and leaves TES3MP's independent physical start-to-visible-world gate open over the shared engine infrastructure."
+  ],
+  "next_work": {
+    "work_package": "WP-972",
+    "objective": "prove the camera-pass, finite-program, frame-graph, and active-RSX-surface identity for orthographic ordinary draws",
+    "first_gate": "on the same owner-only cabin-door route, log each bounded orthographic ordinary draw's camera classification, original and selected finite program, exact shadow-cascade match, frame-graph begin/publish state, and active RSX color/depth surface; preserve the accepted terrain submissions and require an independently verified 1280x720 frame with zero fatal or allocation diagnostics",
+    "later_gates": [
+      "production opaque shadow-caster correction only after WP972 proves the exact misroute",
+      "additional terrain blend permutations after the first exact dedicated unit-1 blend-map submission",
+      "intermittent clear/fog color and yellow/orange band isolation",
+      "single-player physical start-to-visible-world",
+      "physical expansion gameplay and ordinary quest progression",
+      "representative save/reload after controller-driven travel",
+      "representative-duration multi-cell roaming performance",
+      "individual graphics controls and outdoor water visual/performance comparison",
+      "ordinary physical controller gameplay and UI",
+      "TES3MP physical start-to-visible-world over the same shared engine infrastructure",
+      "sustained display, stereo, Move, maximum-load, content, save, and mod certification"
+    ],
+    "hardware_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "hardware_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd",
+    "cecha_b_deferred": true
+  }
+}

@@ -1,0 +1,134 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+index c8de175..720c498 100644
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -75,7 +75,7 @@ namespace MWRender
+                 return { 48, 16, 10, 32768 };
+             if (size <= 2.f)
+                 return { 32, 8, 8, 16384 };
+-            return { 8, 2, 4, 8192 };
++            return { 32, 2, 4, 8192 };
+         }
+ #endif
+ 
+@@ -554,7 +554,7 @@ namespace MWRender
+             "OPENMW_PS3_WP1197_ADAPTIVE_OBJECT_PAGING schema=1 "
+             "cell1_candidates=48 cell1_instances=16 cell1_templates=10 cell1_vertices=32768 "
+             "cell2_candidates=32 cell2_instances=8 cell2_templates=8 cell2_vertices=16384 "
+-            "coarse_candidates=8 coarse_instances=2 coarse_templates=4 coarse_vertices=8192\n");
++            "coarse_candidates=32 coarse_instances=2 coarse_templates=4 coarse_vertices=8192\n");
+         std::fflush(stdout);
+         std::printf(
+             "OPENMW_PS3_WP1199_BOUNDED_NEAREST_SELECTION schema=1 "
+@@ -572,6 +572,11 @@ namespace MWRender
+             "map_nodes=released_before_templates early_exit=instance_budget "
+             "candidate_set=unchanged active_grid_unchanged=1\n");
+         std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_WP1202_COARSE_CANDIDATE_REFILL schema=1 "
++            "coarse_candidate_pool=32 previous_pool=8 target_instances=2 "
++            "template_budget=4 vertex_budget=8192 bounded=1 coverage_reduced=0\n");
++        std::fflush(stdout);
+ #endif
+     }
+ 
+@@ -979,6 +984,11 @@ namespace MWRender
+         std::vector<Ps3OrderedRef> ps3OrderedRefs;
+         std::size_t ps3CandidateRefsExamined = 0;
+         std::size_t ps3CandidateRefsUnvisited = 0;
++        std::size_t ps3CachedSizeRejects = 0;
++        std::size_t ps3HiddenMarkerRejects = 0;
++        std::size_t ps3MissingModelRejects = 0;
++        std::size_t ps3DisabledRejects = 0;
++        std::size_t ps3RadiusRejects = 0;
+         bool ps3InstanceBudgetEarlyExit = false;
+         if (!activeGrid)
+         {
+@@ -1058,16 +1068,33 @@ namespace MWRender
+                 std::lock_guard<std::mutex> lock(mSizeCacheMutex);
+                 SizeCache::iterator found = mSizeCache.find(refNum);
+                 if (found != mSizeCache.end() && found->second < dSqr * minSize * minSize)
++                {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    ++ps3CachedSizeRejects;
++#endif
+                     continue;
++                }
+             }
+ 
+             if (Misc::ResourceHelpers::isHiddenMarker(ref.mRefId))
++            {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                if (!activeGrid)
++                    ++ps3HiddenMarkerRejects;
++#endif
+                 continue;
++            }
+ 
+             const int type = store.findStatic(ref.mRefId);
+             VFS::Path::Normalized model(getModel(type, ref.mRefId, store));
+             if (model.empty())
++            {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                if (!activeGrid)
++                    ++ps3MissingModelRejects;
++#endif
+                 continue;
++            }
+             model = Misc::ResourceHelpers::correctMeshPath(model);
+ 
+             if (activeGrid && type != ESM::REC_STAT && type != ESM::REC_STAT4)
+@@ -1116,7 +1143,13 @@ namespace MWRender
+             {
+                 std::lock_guard<std::mutex> lock(mRefTrackerMutex);
+                 if (getRefTracker().mDisabled.count(refNum))
++                {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    if (!activeGrid)
++                        ++ps3DisabledRejects;
++#endif
+                     continue;
++                }
+             }
+ 
+             const float radius2 = cnode->getBound().radius2() * ref.mScale * ref.mScale;
+@@ -1124,6 +1157,9 @@ namespace MWRender
+             {
+                 std::lock_guard<std::mutex> lock(mSizeCacheMutex);
+                 mSizeCache[refNum] = radius2;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                ++ps3RadiusRejects;
++#endif
+                 continue;
+             }
+ 
+@@ -1415,6 +1451,29 @@ namespace MWRender
+                     ps3InstanceBudgetEarlyExit ? 1 : 0);
+                 std::fflush(stdout);
+             }
++            if (!activeGrid)
++            {
++                std::printf(
++                    "OPENMW_PS3_WP1202_CANDIDATE_REFILL_CHUNK schema=1 sample=%u "
++                    "size_cells=%.3f candidate_pool=%u refs_examined=%u "
++                    "accepted_instances=%u target_instances=%u cached_size_rejects=%u "
++                    "radius_rejects=%u hidden_marker_rejects=%u missing_model_rejects=%u "
++                    "disabled_rejects=%u template_budget_rejects=%u "
++                    "vertex_budget_rejects=%u bounded=1\n",
++                    traceIndex + 1, static_cast<double>(size),
++                    static_cast<unsigned int>(ps3CandidateRefs),
++                    static_cast<unsigned int>(ps3CandidateRefsExamined),
++                    static_cast<unsigned int>(ps3AcceptedInstances),
++                    static_cast<unsigned int>(ps3Budget.mInstances),
++                    static_cast<unsigned int>(ps3CachedSizeRejects),
++                    static_cast<unsigned int>(ps3RadiusRejects),
++                    static_cast<unsigned int>(ps3HiddenMarkerRejects),
++                    static_cast<unsigned int>(ps3MissingModelRejects),
++                    static_cast<unsigned int>(ps3DisabledRejects),
++                    static_cast<unsigned int>(ps3TemplateBudgetDrops),
++                    static_cast<unsigned int>(ps3VertexBudgetDrops));
++                std::fflush(stdout);
++            }
+         }
+ #endif
+ 

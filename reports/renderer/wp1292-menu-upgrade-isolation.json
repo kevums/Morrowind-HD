@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1292-MENU-UPGRADE-ISOLATION",
+  "decision": "legacy_chargen_probe_isolation_verified_in_rpcs3_hardware_result_pending",
+  "trigger": "WP1291 new-package absence does not neutralize executable probes for previously installed files",
+  "source_baseline": "WP1291 v2.34",
+  "executable": {
+    "work_package": "WP-1292-MENU-UPGRADE-ISOLATION",
+    "source_sha256": "2e220064a392748ea2f80ec305c1324a98be275e8db3592cc4d468f23d9ff703",
+    "linked_sha256": "c05f5d1a4c87de98de27dab46ab21c8841decdd2b8dc29f89c9480a489ac99e3",
+    "bytes": 55977320,
+    "code_bytes_changed": false,
+    "layout_changed": false,
+    "executable_sections_verified": 5,
+    "replacements": [
+      {
+        "old": "OPENMWPS3-W1291",
+        "new": "OPENMWPS3-W1292",
+        "offsets": [
+          52405384
+        ]
+      },
+      {
+        "old": "wp1291-frame-packed-hardware-request.ignore0",
+        "new": "wp1292-frame-packed-hardware-request.ignore0",
+        "offsets": [
+          52404239
+        ]
+      },
+      {
+        "old": "wp1291-1080p-side-by-side-ignore0.enabled",
+        "new": "wp1292-1080p-side-by-side-ignore0.enabled",
+        "offsets": [
+          52404327
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_entry.txt",
+        "new": "openmw_ps3_w1292_entry.txt",
+        "offsets": [
+          52410454
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_startup_trace.txt",
+        "new": "openmw_ps3_w1292_startup_trace.txt",
+        "offsets": [
+          52407718
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_handoff_trace.txt",
+        "new": "openmw_ps3_w1292_handoff_trace.txt",
+        "offsets": [
+          52407822
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_engine_constructor_trace.txt",
+        "new": "openmw_ps3_w1292_engine_constructor_trace.txt",
+        "offsets": [
+          52408174
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_sdl_initialization_trace.txt",
+        "new": "openmw_ps3_w1292_sdl_initialization_trace.txt",
+        "offsets": [
+          52408374
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_combined_load.txt",
+        "new": "openmw_ps3_w1292_combined_load.txt",
+        "offsets": [
+          52577302,
+          54063979
+        ]
+      },
+      {
+        "old": "openmw_ps3_wp1291_installed_runtime_root.txt",
+        "new": "openmw_ps3_wp1292_installed_runtime_root.txt",
+        "offsets": [
+          52407110
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_rsx_sink.txt",
+        "new": "openmw_ps3_w1292_rsx_sink.txt",
+        "offsets": [
+          52410166
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_frame_lifecycle.txt",
+        "new": "openmw_ps3_w1292_frame_lifecycle.txt",
+        "offsets": [
+          52410294
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_pregame_handoff.txt",
+        "new": "openmw_ps3_w1292_pregame_handoff.txt",
+        "offsets": [
+          52409750
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_rsx_init_trace.txt",
+        "new": "openmw_ps3_w1292_rsx_init_trace.txt",
+        "offsets": [
+          52575438
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_video_transition_trace.txt",
+        "new": "openmw_ps3_w1292_video_transition_trace.txt",
+        "offsets": [
+          52575726
+        ]
+      },
+      {
+        "old": "openmw_ps3_w1291_video_confirmation_trace.txt",
+        "new": "openmw_ps3_w1292_video_confirmation_trace.txt",
+        "offsets": [
+          52585614
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1052-canonical-new-game.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1052-canonical-new-game.w1292of",
+        "offsets": [
+          52586816
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1054-canonical-name-commit.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1054-canonical-name-commit.w1292of",
+        "offsets": [
+          52923928
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1055-canonical-race-traversal.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1055-canonical-race-traversal.w1292of",
+        "offsets": [
+          52473088
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1059-canonical-race-selection.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1059-canonical-race-selection.w1292of",
+        "offsets": [
+          52473656
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1061-canonical-class-choice.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1061-canonical-class-choice.w1292of",
+        "offsets": [
+          52471112
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1181-canonical-chargen-completion.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1181-canonical-chargen-completion.w1292of",
+        "offsets": [
+          52473952
+        ]
+      },
+      {
+        "old": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1182-post-chargen-visible-ui.enabled",
+        "new": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1182-post-chargen-visible-ui.w1292of",
+        "offsets": [
+          52474040
+        ]
+      }
+    ],
+    "legacy_route_names": [
+      "wp1052-canonical-new-game.enabled",
+      "wp1054-canonical-name-commit.enabled",
+      "wp1055-canonical-race-traversal.enabled",
+      "wp1059-canonical-race-selection.enabled",
+      "wp1061-canonical-class-choice.enabled",
+      "wp1181-canonical-chargen-completion.enabled",
+      "wp1182-post-chargen-visible-ui.enabled"
+    ],
+    "owner_files_deleted": false,
+    "physical_ps3_evidence": false
+  },
+  "control": {
+    "work_package": "WP-1292-MENU-UPGRADE-ISOLATION-RPCS3",
+    "image_version": "1291",
+    "eboot_sha256": "ddd2b17b416a74a1ef47ac7db05db430e20e05589e8f957ef72cfd4456f573d6",
+    "base_runner_exit_code": 1,
+    "base_runtime_passed": false,
+    "menu_runtime_passed": true,
+    "menu_layout_and_title_music_observed": true,
+    "mono_gamepad_single_player_marker_observed": true,
+    "legacy_files_preserved": true,
+    "legacy_file_hashes": {
+      "wp1052-canonical-new-game.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1054-canonical-name-commit.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1055-canonical-race-traversal.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1059-canonical-race-selection.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1061-canonical-class-choice.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1181-canonical-chargen-completion.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1182-post-chargen-visible-ui.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1204-frame-packed-hardware-request.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1205-1080p-side-by-side-request.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F"
+    },
+    "chargen_automation_enabled": true,
+    "post_chargen_automation_enabled": true,
+    "automatic_world_observed": false,
+    "observation_seconds": 90,
+    "physical_ps3_evidence": false,
+    "passed": true
+  },
+  "candidate": {
+    "work_package": "WP-1292-MENU-UPGRADE-ISOLATION-RPCS3",
+    "image_version": "1292",
+    "eboot_sha256": "ffb40b48da286ea4f747df4b785e936929cf8cf6b71cc83fe14700116f064072",
+    "base_runner_exit_code": 1,
+    "base_runtime_passed": false,
+    "menu_runtime_passed": true,
+    "menu_layout_and_title_music_observed": true,
+    "mono_gamepad_single_player_marker_observed": true,
+    "legacy_files_preserved": true,
+    "legacy_file_hashes": {
+      "wp1052-canonical-new-game.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1054-canonical-name-commit.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1055-canonical-race-traversal.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1059-canonical-race-selection.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1061-canonical-class-choice.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1181-canonical-chargen-completion.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1182-post-chargen-visible-ui.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1204-frame-packed-hardware-request.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F",
+      "wp1205-1080p-side-by-side-request.enabled": "0B2E5CBAF53714ADC175FB8CBD221C7E16611DAFFCCB734C711049CF503AE27F"
+    },
+    "chargen_automation_enabled": false,
+    "post_chargen_automation_enabled": false,
+    "automatic_world_observed": false,
+    "observation_seconds": 90,
+    "physical_ps3_evidence": false,
+    "passed": true
+  },
+  "evidence": {
+    "control": {
+      "directory": "reports/runtime/wp1292-menu-upgrade-control-0001",
+      "sha256": {
+        "effective-config.yml": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+        "guest-pregame-session-marker.txt": "ec77e13da77a2a07b7b5df607755ba5c925645bc948ce263668581686c499961",
+        "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+        "menu-upgrade-evaluation.json": "0172dacf31db402755229e135035fb056ac5b2ee47470b1e15b7d8289e94ed61",
+        "menu-upgrade-result.json": "2a2dc9e0967502c2129a0373003f5f91fb3379311fb4d70f09230643a76a30f7",
+        "result.json": "e0b584a8a9adcc85c8e9be7fcac0b9ca204c6c31231c5f62070a4245e408ce5d",
+        "RPCS3.log": "c5b248c488a6ec8914a2906a122349237b823c1caf9636547c9ef506c362186a",
+        "TTY.log": "966883de76cbecaa8c5df235969b0e31158b7992caa39d83702189a7824b1f00"
+      }
+    },
+    "candidate": {
+      "directory": "reports/runtime/wp1292-menu-upgrade-candidate-0001",
+      "sha256": {
+        "effective-config.yml": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+        "guest-pregame-session-marker.txt": "ec77e13da77a2a07b7b5df607755ba5c925645bc948ce263668581686c499961",
+        "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+        "menu-upgrade-result.json": "091196e0de51b78c3aa32369a1aaf19c6218c260a6d5100710e918ee9480663a",
+        "result.json": "8f3b59a808394e4ec1072be09c26695172acd87c4d34acca243b5ff38f97a205",
+        "RPCS3.log": "4d5e17984cd56351bc2e3b2bee39aad048b965f289d6b6d0bc75021fe1051b11",
+        "TTY.log": "d6aac69e340b7fafedc2d1dcc62c590f1446f8399f310b9551dec12f0e47132c"
+      }
+    }
+  },
+  "hardware_package": {
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "data_bytes": 26512528,
+    "directories": 63,
+    "expected_file_prefixes": {
+      "/ICON0.PNG": {
+        "bytes": 32753,
+        "sha256": "16ae17996eded75bfbdc2027eb04c37823d418be44b649a7680a4511c50e98eb"
+      },
+      "/ICON1.PAM": {
+        "bytes": 1302528,
+        "sha256": "1939bbb8cf760c424e74b28b46bdf03da72edb7a9a10eae5d38a37a25202bdfe"
+      },
+      "/PARAM.SFO": {
+        "bytes": 1040,
+        "sha256": "4b3030af2077525d95afabdb64989512af2ef1e24b32b2597c9c3b18ee0355f6"
+      },
+      "/PIC1.PNG": {
+        "bytes": 3482458,
+        "sha256": "c896f183e465343facb72b3033cec37bba07366354fe3f046a8a8ebfe9659473"
+      },
+      "/SND0.AT3": {
+        "bytes": 742032,
+        "sha256": "6e7cc57f8e126031262cd3cc10461a5e0ba6a85bb27d670233be31a58bbe8fe1"
+      },
+      "/USRDIR/EBOOT.BIN": {
+        "bytes": 18520288,
+        "sha256": "ffb40b48da286ea4f747df4b785e936929cf8cf6b71cc83fe14700116f064072"
+      },
+      "/USRDIR/openmw/openmw.cfg": {
+        "bytes": 29837,
+        "sha256": "1448259e98321df59f7ef0695db174ef8fd2567815d79d41b10fdded74bf0231"
+      }
+    },
+    "expected_paths_present": [
+      "/ICON0.PNG",
+      "/ICON1.PAM",
+      "/PARAM.SFO",
+      "/PIC1.PNG",
+      "/SND0.AT3",
+      "/USRDIR/EBOOT.BIN",
+      "/USRDIR/openmw/openmw.cfg",
+      "/USRDIR/openmw/wp1292-menu-upgrade-isolation.enabled",
+      "/USRDIR/openmw/wp800-native-world-readback.enabled",
+      "/USRDIR/openmw/wp894-single-player.enabled"
+    ],
+    "files": 400,
+    "forbidden_paths_absent": [
+      "/USRDIR/openmw/Bloodmoon.esm",
+      "/USRDIR/openmw/Morrowind.esm",
+      "/USRDIR/openmw/Tribunal.esm",
+      "/USRDIR/openmw/session-mode.txt",
+      "/USRDIR/openmw/wp1052-canonical-new-game.enabled",
+      "/USRDIR/openmw/wp1054-canonical-name-commit.enabled",
+      "/USRDIR/openmw/wp1055-canonical-race-traversal.enabled",
+      "/USRDIR/openmw/wp1059-canonical-race-selection.enabled",
+      "/USRDIR/openmw/wp1061-canonical-class-choice.enabled",
+      "/USRDIR/openmw/wp1181-canonical-chargen-completion.enabled",
+      "/USRDIR/openmw/wp1182-post-chargen-visible-ui.enabled",
+      "/USRDIR/openmw/wp1204-frame-packed-hardware-request.enabled",
+      "/USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled",
+      "/USRDIR/openmw/wp810-content-memory.enabled",
+      "/USRDIR/openmw/wp903-single-player-world-ab.enabled"
+    ],
+    "items": 463,
+    "package_bytes": 26512944,
+    "qa_digest_hex": "4af13a0d67e34b0df9e9242694a0e1be",
+    "raw_package_sha256": "36492aaeb81cd346cfba2d544ef409b5cdb9df14dd68393ad117cb85470307a6",
+    "schema_version": 1,
+    "verified": true,
+    "path": "artifacts/updates/wp1292-v2.35-menu-upgrade-isolation-save-safe/openmw-ps3-wp1292-v2.35-menu-upgrade-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "3c3b9fcf22ee3aba38709cf51fae91d327274983a4dbf823f612f3e060edf717",
+    "version": "02.35",
+    "owner_content_included": false,
+    "saves_included": false
+  },
+  "validation": {
+    "tests_passed": 656,
+    "test_scope": "WP12xx content and tests referencing WP705 runner; includes five behavior tests for WP1292 patch safety",
+    "powershell_parse_passed": true,
+    "linked_imports": 585,
+    "inline_savres_branches": 0
+  },
+  "interpretation": {
+    "stale_triggers_enable_automation": true,
+    "stale_triggers_proven_to_cause_hardware_freeze": false,
+    "automatic_world_entry_observed_in_either_run": false,
+    "physical_ps3_evidence": false,
+    "rolling_baseline_promoted": false,
+    "gameplay_or_performance_claimed": false,
+    "expansions_registered_in_boot_fixture": false
+  },
+  "next_hardware_logs": [
+    "/dev_hdd0/tmp/openmw_ps3_w1292*.txt",
+    "/dev_hdd0/tmp/openmw_ps3_wp1292*.txt"
+  ],
+  "pending_loading_work": "WP1290 original accounting rejection remains intact; no loading optimization accepted here"
+}

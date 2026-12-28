@@ -1,0 +1,15 @@
+diff --git a/apps/openmw/mwsound/openaloutput.cpp b/apps/openmw/mwsound/openaloutput.cpp
+--- a/apps/openmw/mwsound/openaloutput.cpp
++++ b/apps/openmw/mwsound/openaloutput.cpp
+@@ -523,8 +523,8 @@ namespace MWSound
+         mBufferSize *= mFrameSize;
+ #ifdef __PSL1GHT__
+-        std::printf("OPENMW_PS3_AUDIO_STREAM_CONFIG schema=1 buffers=%zu buffer_bytes=%u queue_bytes=%zu\n",
+-            mBuffers.size(), static_cast<unsigned>(mBufferSize),
+-            mBuffers.size() * static_cast<std::size_t>(mBufferSize));
++        std::printf("OPENMW_PS3_AUDIO_STREAM_CONFIG schema=1 buffers=%u buffer_bytes=%u queue_bytes=%u\n",
++            static_cast<unsigned>(mBuffers.size()), static_cast<unsigned>(mBufferSize),
++            static_cast<unsigned>(mBuffers.size() * static_cast<std::size_t>(mBufferSize)));
+ 
+         // Allocate while the stream is created, then reuse it in the low-memory render loop.
+         mDecodeBuffer.resize(mBufferSize);

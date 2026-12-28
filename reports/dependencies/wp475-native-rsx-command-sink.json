@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-475",
+  "status": "native_rsx_sink_probe_passed_full_game_shell_linked_packaged_rpcs3_loader_boundary_before_main",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "native_rsx_runtime": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "minimal_toc": true,
+    "deterministic_archive_headers": true,
+    "linked_output_hash_stable_after_forced_archive_rebuild": true,
+    "same_archive_used_by_probe_and_game_shell": true,
+    "archive": {
+      "bytes": 788098,
+      "sha256": "23b8404272dea225ffe889d25d242904c6a302e0c247dbeb710f3bb024307f6b"
+    },
+    "probe_debug_elf": {
+      "bytes": 2029816,
+      "sha256": "8a52f6f1b7ab59dc26fcaa8c1fdb9a6b9cb9c022b4124df97542aaecb5d2b330"
+    }
+  },
+  "legacy_gl_sink_contract": {
+    "forwarded_commands": [
+      "viewport",
+      "scissor enable/disable",
+      "color/depth/stencil clear",
+      "flush",
+      "finish"
+    ],
+    "coordinate_conversion": "bottom-left to top-left",
+    "surface_bounds_checked": true,
+    "clear_color_format": "A8R8G8B8",
+    "clear_depth_stencil_format": "Z24S8",
+    "flush_submits_flip": false,
+    "finish_submits_flip": false,
+    "presentation_owner": "separate explicit presentation policy",
+    "unlowered_draw_and_resource_commands_fail_closed": true,
+    "local_desktop_gl_abi_without_osg_header_dependency": true
+  },
+  "cell_toc_policy": {
+    "all_selected_osg_ppu_libraries_and_plugins_minimal_toc": true,
+    "validated_component_tests": 16,
+    "validated_plugins": 8,
+    "ppu_plugin_probe_linked_and_packaged": true,
+    "reason": "linking the native runtime before OSG exposed R_PPC64_TOC16_DS overflow in osg::Quat"
+  },
+  "rpcs3_sink_probe": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "spu_decoder": "Recompiler (LLVM)",
+    "resolution": [1280, 720],
+    "probe_schema": 10,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "exact_eboot": {
+      "bytes": 215424,
+      "sha256": "70bd533dfe1b262096c0436b06d70c436d67a44d93c0d6b5066fa31861b3c4e6"
+    },
+    "legacy_gl_sink": {
+      "passed": true,
+      "installed": true,
+      "coordinates": true,
+      "packing": true,
+      "readback": true,
+      "invalid_rejected": true,
+      "no_flip": true,
+      "gl_error": "0x0000",
+      "forwarded": 10,
+      "boundary_rejected": 0,
+      "viewport": [11, 338, 640, 360],
+      "scissor": [100, 480, 200, 160],
+      "clear_color": "0xff4080c0",
+      "depth_stencil": "0x4000005a",
+      "clear_mask": "0x000000f3",
+      "background_pixel": "0xff102030",
+      "scissor_pixel": "0xff4080c0",
+      "flushes": 2,
+      "finishes": 1,
+      "sink_rejected": 2
+    },
+    "evidence": {
+      "directory": "reports/runtime/wp475-native-rsx-sink-rpcs3-final",
+      "result_sha256": "4b29dbbd894293a58d62e77b7e96ac4d1a41c03b08389d25113511d27d6fe055",
+      "tty_sha256": "9a3b7ee70e24fecaa030543eac17348b11ac145727ee69535ab62126879eab74",
+      "rpcs3_log_sha256": "ad3052997b035b160b22f64f505dd4e03d4bf3e6683fa5a74609e60780609922"
+    }
+  },
+  "game_shell": {
+    "complete_openmw_target_linked": true,
+    "elf_class": "ELF64",
+    "byte_order": "big endian",
+    "machine": "PowerPC64",
+    "entry_point": "0x10000000",
+    "native_device_initialized_before_openmw_configuration": true,
+    "native_sink_installed_before_openmw_configuration": true,
+    "native_sink_marker_path": "/dev_hdd0/tmp/openmw_ps3_wp475_rsx_sink.txt",
+    "native_sink_marker": "OPENMW_PS3_NATIVE_RSX_SINK_READY schema=1 installed=1 presentation=separate",
+    "debug_elf": {
+      "bytes": 1079579200,
+      "sha256": "f4e367ad98c33322c7f843e418bc78bb75b10ab048c66dfd74e29fad16fcd05b"
+    },
+    "openmw_lib": {
+      "archive_members": 369,
+      "bytes": 2119667246,
+      "sha256": "57ebd9232eed82d8846da983c313fc1401a6b56cb23fd69a46b634ccc1040287"
+    },
+    "components": {
+      "archive_members": 437,
+      "bytes": 729225808,
+      "sha256": "5b0510d350f1c3d62da770ec6741098579d802d8777886bb5a419ef2154188f6"
+    }
+  },
+  "rolling_baselines": {
+    "standalone_sink": {
+      "label": "wp475-v0.58-native-rsx-sink",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "eboot": {
+        "bytes": 215424,
+        "sha256": "70bd533dfe1b262096c0436b06d70c436d67a44d93c0d6b5066fa31861b3c4e6"
+      },
+      "raw_package": {
+        "bytes": 217072,
+        "sha256": "a24316fb1855ce79c3f2eefa739fb833945aa2532618c8a5a4f00d5d3f443de8"
+      },
+      "finalized_package": {
+        "bytes": 217072,
+        "sha256": "bb7d3786ae2a0e7a8de36f9ec38dfd159a240212ace9648fec5d2f5dc568a7b0"
+      }
+    },
+    "game_shell": {
+      "label": "wp475-v0.59-native-rsx-game-shell",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 61153544,
+        "sha256": "ada3ddaa050a25dab4e5029a222bdfca5678e07db66309d852714fa4b771d842"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 19974368,
+        "sha256": "fc406a046e8f0f5c3cb5769acb93c958ed0e0c8deab7f8f7e98a9ab7e3022b3d"
+      },
+      "raw_package": {
+        "bytes": 19975984,
+        "sha256": "6ab96f39200acdfb7e23aaff61a75d719eb8b27a8ad1beb8bb95355371fec749"
+      },
+      "finalized_package": {
+        "bytes": 19975984,
+        "sha256": "f449dd71e83292aca2219302492bc772e5fa018d2cf663b16660fef9db7c91fb"
+      }
+    }
+  },
+  "rpcs3_game_shell": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "exact_final_self_accepted": true,
+    "opd_read": true,
+    "ppu_initialize_entered": true,
+    "native_sink_marker_observed": false,
+    "loader_boundary_observed": true,
+    "timeout_seconds": 120,
+    "loader_boundary_seconds": 29.982,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a physical-console failure",
+    "evidence": {
+      "directory": "reports/runtime/wp475-native-rsx-game-shell-rpcs3-repacked-final",
+      "result_sha256": "f883269a9fd130238dc1fcf7e4239c1c71876750b48c23f5bcdc637acd999086",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "8b6e894ec7b04ddb6004682144cbec5e77e325efc2edef5e3b7875d152d8fd48"
+    }
+  },
+  "physical_console_gate": {
+    "required_now": false,
+    "useful_when_requested": true,
+    "procedure": [
+      "delete /dev_hdd0/tmp/openmw_ps3_wp475_rsx_sink.txt if present",
+      "install or launch wp475-v0.59-native-rsx-game-shell",
+      "wait 60 seconds",
+      "check whether /dev_hdd0/tmp/openmw_ps3_wp475_rsx_sink.txt was recreated",
+      "preserve the marker and observed screen state"
+    ]
+  },
+  "runtime_boundary": {
+    "native_viewport_scissor_clear_and_sync_translation_complete": true,
+    "osg_draw_translation_complete": false,
+    "texture_upload_copy_and_readback_translation_complete": false,
+    "first_live_openmw_frame_presented": false,
+    "live_mygui_batch_executed_in_game_shell": false,
+    "game_data_loaded": false,
+    "physical_console_execution_proved": false
+  },
+  "claims_not_made": [
+    "OpenMW main entry on RPCS3 or physical PS3",
+    "complete OSG draw or resource translation",
+    "a live OpenMW or MyGUI frame",
+    "game data or expansion loading",
+    "menu or gameplay correctness",
+    "final engine memory fit",
+    "720p60 or 1080p30 performance",
+    "frame-packed stereo",
+    "Move camera tracking",
+    "CECHA/B offload"
+  ]
+}

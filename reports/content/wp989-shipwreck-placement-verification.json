@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-989",
+  "passed": true,
+  "checks": {
+    "owner_esm_hash_matches": true,
+    "owner_reference_records_match": true,
+    "accepted_trace_hash_matches": true,
+    "target_packet_contract_matches": true,
+    "object_bounds_match_owner_nif": true,
+    "owner_instance_factor_yields_rigid_view": true,
+    "recovered_camera_xy_matches_destination": true,
+    "recovered_camera_yaw_matches_destination": true,
+    "destination_z_not_retained_at_trace": true,
+    "openmw_source_contract_matches": true
+  },
+  "owner": {
+    "esm_path": "Morrowind.esm",
+    "esm_bytes": 79837557,
+    "esm_sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647",
+    "shipwreck": {
+      "cell_grid": [
+        16,
+        4
+      ],
+      "refnum": 225362,
+      "id": "ex_de_shipwreck",
+      "position_rotation_radians": [
+        132474.25,
+        37845.8203125,
+        -8.01099967956543,
+        0.19896753132343292,
+        0.19896753132343292,
+        2.883283853530884
+      ]
+    },
+    "interior_door": {
+      "cell": "Unknown Shipwreck, Cabin",
+      "refnum": 318216,
+      "id": "in_de_ship_cabindoor",
+      "destination_position_rotation_radians": [
+        132578.84375,
+        37549.3828125,
+        403.3595275878906,
+        0.0,
+        0.0,
+        5.9829888343811035
+      ]
+    }
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0002",
+    "trace_sha256": "ce21b9978e974435eb92e6b8c2287fb9b778b38058cd9375bc0ebdbbcc4996e6",
+    "target": {
+      "vertices": 3004,
+      "triangles": 2509,
+      "indices": 7527,
+      "projection_hash": "11a107ac15cb05cb",
+      "model_view_hash": "2b985e08d57da549",
+      "object_bounds": {
+        "min": [
+          -287.648681640625,
+          -1022.6666259765625,
+          -237.3614501953125
+        ],
+        "max": [
+          288.8367919921875,
+          1067.6962890625,
+          536.7813720703125
+        ]
+      },
+      "model_view_matrix": [
+        -0.9905808568000793,
+        -0.03809814155101776,
+        -0.131522074341774,
+        -12.30542278289795,
+        -0.13683882355690002,
+        0.24059435725212097,
+        0.9609315991401672,
+        -49.58260726928711,
+        -0.00496623944491148,
+        0.9698777794837952,
+        -0.24354146420955658,
+        -312.7953186035156,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "positive_w_indices": 3984,
+      "negative_w_indices": 3543,
+      "near_zero_w_indices": 0
+    },
+    "new_rpcs3_run_performed": false,
+    "physical_ps3_evidence": false
+  },
+  "factorization": {
+    "bridge_column_object_rotation": "Rx(-x) * Ry(-y) * Rz(-z)",
+    "view_matrix": [
+      0.9552783902811662,
+      0.29570788854781627,
+      1.4763492563879543e-09,
+      -137753.40133144532,
+      2.4357324907020583e-09,
+      6.118088813344968e-10,
+      1.0000000233000381,
+      -41.57195322931227,
+      0.2957078963853301,
+      -0.9552784177795178,
+      6.535516892318231e-09,
+      -3333.1817635825464,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "rigid_identity_max_abs_error": 4.6600076686331704e-08,
+    "camera_position": [
+      132578.50114922077,
+      37550.652511155684,
+      41.57160636110673
+    ],
+    "door_destination_position": [
+      132578.84375,
+      37549.3828125,
+      403.3595275878906
+    ],
+    "camera_minus_destination": [
+      -0.34260077922954224,
+      1.2696986556838965,
+      -361.7879212267839
+    ],
+    "camera_xy_distance_from_destination": 1.3151083492146887,
+    "recovered_camera_yaw_degrees": 17.199990646743583,
+    "door_destination_camera_yaw_degrees": 17.199990916066895,
+    "yaw_difference_degrees": 2.693233227546443e-07,
+    "destination_z_retained_at_trace": false
+  },
+  "source_contract": {
+    "door_uses_owner_destination": true,
+    "cell_change_moves_and_rotates_to_destination": true,
+    "cell_change_forces_position_adjustment": true,
+    "position_adjustment_traces_down": true,
+    "paging_uses_owner_reference_transform": true,
+    "bridge_transposes_renderleaf_model_view": true
+  },
+  "finding": {
+    "owner_exterior_instance_transform_supported": true,
+    "simple_ps3_model_view_misinterpretation_supported": false,
+    "door_destination_xy_and_yaw_reached": true,
+    "door_destination_z_present_at_trace": false,
+    "immediate_adjust_position_snap_vs_later_fall_distinguished": false,
+    "production_fix_justified": false,
+    "malformed_exterior_repaired": false
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1198",
+  "focus": "make PS3 renderer presets control visible water animation while preserving PS3 button UI, distant-object paging, and the accepted land/water baseline",
+  "controller_ui_baseline": {
+    "work_package": "WP-1193",
+    "playstation_face_glyphs": true,
+    "playstation_binding_names": true,
+    "bindings_unchanged": true,
+    "observed_in_all_wp1198_rpc_tests": true
+  },
+  "water_change": {
+    "previous_divisor_consumer": "ripple simulation only",
+    "previous_consumer_visible_on_ps3": false,
+    "new_divisor_consumer": "visible simple-water texture animation",
+    "absolute_animation_time_preserved": true,
+    "texture_state_applied_every_traversal": true,
+    "world_and_local_map_controllers_separate": true,
+    "shared_texture_frame_count": 32,
+    "sample_divisors": {
+      "performance": 4,
+      "balanced": 2,
+      "quality": 1
+    },
+    "samples_per_32_traversals": {
+      "performance": 8,
+      "balanced": 16,
+      "quality": 32
+    },
+    "reflection_render_target_enabled": false,
+    "refraction_render_target_enabled": false,
+    "ripple_render_target_enabled": false,
+    "desktop_behavior_unchanged": true
+  },
+  "renderer_baseline": {
+    "compact_water_grid": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "object_paging_active_grid": false,
+    "adaptive_object_paging_preserved": true,
+    "terrain_base_resources_submitted_per_preset": 9,
+    "memory_floor_bytes": 12582912
+  },
+  "rpcs3": {
+    "eboot_sha256": "a311a99923eedd081ed875a0fdaa66067be3a6605bf1c879b31fd7aace96e590",
+    "eboot_bytes": 18492688,
+    "ppu_decoder": "Interpreter (static)",
+    "all_presets_passed": true,
+    "all_visible_water_markers_observed": true,
+    "all_pregame_records_restored": true,
+    "all_cell_enomem_lines": 0,
+    "all_fatal_lines": 0,
+    "performance_claimed": false,
+    "physical_ps3_proof": false,
+    "presets": {
+      "performance": {
+        "evidence": "reports/runtime/wp1198-performance-visible-water-rpcs3-0001",
+        "visible_water_divisor": 4,
+        "visible_water_samples_per_32_traversals": 8,
+        "effective_viewing_distance": 9459.307,
+        "object_chunk_markers": 0,
+        "paged_instances": 0,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 23961600,
+        "passed": true
+      },
+      "balanced": {
+        "evidence": "reports/runtime/wp1198-balanced-visible-water-rpcs3-0001",
+        "visible_water_divisor": 2,
+        "visible_water_samples_per_32_traversals": 16,
+        "effective_viewing_distance": 14188.96,
+        "object_chunk_markers": 8,
+        "object_chunks_with_output": 8,
+        "paged_instances": 108,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 18980864,
+        "passed": true
+      },
+      "quality": {
+        "evidence": "reports/runtime/wp1198-quality-visible-water-rpcs3-0001",
+        "visible_water_divisor": 1,
+        "visible_water_samples_per_32_traversals": 32,
+        "effective_viewing_distance": 18918.613,
+        "object_chunk_markers": 13,
+        "object_chunks_with_output": 11,
+        "paged_instances": 140,
+        "terrain_base_resources_submitted": 9,
+        "minimum_available_bytes": 12689408,
+        "memory_headroom_over_floor_bytes": 106496,
+        "passed": true
+      }
+    },
+    "visual_baseline": {
+      "evidence": "reports/runtime/wp1196-ps3-distant-objects-rpcs3-0002",
+      "land_present": true,
+      "water_present": true,
+      "distant_objects_present": true,
+      "water_land_order_correct": true,
+      "wp1198_change_scope": "visible water animation sampling only"
+    }
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1198-v2.11-visible-water-cadence-save-safe/openmw-ps3-wp1198-v2.11-visible-water-cadence-save-safe-update.gnpdrm.pkg",
+    "bytes": 26482768,
+    "sha256": "3a286532bd5104608257bc40ebc7a0c5de88687c5f48d594ff063b2f76c01517",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.11",
+    "files": 400,
+    "directories": 63,
+    "items": 463,
+    "package_inventory_verified": true,
+    "existing_save_files_preserved": true,
+    "save_fixture_included": false,
+    "bethesda_game_data_included": false,
+    "physical_ps3_evidence": false,
+    "hardware_test_requested": true
+  },
+  "next_renderer_work": [
+    "validate 02.11 on physical PS3 at 720p with Performance, Balanced, and Quality",
+    "visually compare visible water cadence and shore ordering across several exterior cells",
+    "measure frame time and memory on hardware, with special attention to Quality's narrow RPCS3 memory margin",
+    "use hardware evidence to choose the next water shading or distant-object presentation optimization"
+  ]
+}

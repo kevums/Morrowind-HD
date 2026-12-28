@@ -1,0 +1,98 @@
+"""Package the closed placement diagnostic over the existing OMWP00010 installation."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from package_intro_hardware_wp1418 import digest,entries,check_payload,HOST,SDK,INTRO,INTRO_SHA,INTRO_REL
+from prepare_nearby_hardware_wp1353 import EXCLUDED
+
+ROOT=Path(__file__).resolve().parents[1]
+LABEL='wp1427-v2.58-bullet-sweep'
+BASE=ROOT/'artifacts/diagnostics/wp1426-ground-query-hardware-v1'
+OUT=ROOT/'artifacts/diagnostics/wp1427-bullet-sweep-hardware-v1'
+ISO=ROOT/'artifacts/diagnostics/wp1427-bullet-sweep-isolated-nativepack-v1'
+SENTINEL='USRDIR/openmw/wp1427-bullet-sweep.enabled'
+BASE_MANIFEST='5eb112c29cdde38ed06f815f16ac89d6cbd94b739a6c791f915b3dbb488361a5'
+
+def main():
+    assert not OUT.exists() and not (ROOT/'artifacts/updates'/LABEL).exists()
+    checked={}
+    def watch(p,h=None):
+        p=Path(p).resolve(strict=True); value=digest(p)
+        assert h is None or value==h,str(p)
+        checked[str(p)]=value; return p
+    def load(p,h=None): return json.loads(watch(p,h).read_bytes())
+    boot=load(ISO/'boot-isolation.json')
+    audit_path=ROOT/'reports/renderer/wp1427-bullet-sweep-link-audit-v1.json'
+    audit=load(audit_path,boot['native_audit_sha256'])
+    native_path=ROOT/'artifacts/diagnostics/wp1427-bullet-sweep-nativepack-v1/candidate-identity.json'
+    native=load(native_path,boot['native_identity_sha256'])
+    assert audit['verification_passed'] and audit['source_restored'] and native['control_reproduced_exactly']
+    assert audit['native_identity_sha256']==boot['native_identity_sha256'] and boot['code_sections_unchanged']==5
+    assert boot['imports_passed'] and boot['fresh_profile']=='OPENMWPS3-W1427'
+    assert (native['rebuilt_game_objects'],native['retained_game_objects'])==(7,53)
+    review_path=ROOT/'reports/input/wp1427-loader-review-v1.json'; review=load(review_path)
+    visual_path=ROOT/'reports/input/wp1427-visual-review-v1.json'; visual=load(visual_path)
+    assert review['scoped_passed'] and not review['failed_checks'] and review['all_owned_sessions_closed']
+    assert review['frame_fnv_verified'] and review['lossless_conversion_verified']
+    assert review['eboot_sha256']==boot['eboot_sha256'] and visual['name_dialog_and_ship_visible']
+    assert visual['runtime_review_sha256']==digest(review_path) and not visual['physical_ps3_tested']
+    watch(ISO/'EBOOT.BIN',boot['eboot_sha256']); watch(ISO/'openmw-wp1427-runtime-linked.elf',boot['linked_sha256'])
+    previous=load(ROOT/'reports/input/wp1426-hardware-package.json')
+    assert previous['raw_package_verified'] and previous['finalized_header_verified'] and previous['payload_manifest_sha256']==BASE_MANIFEST
+    watch(BASE/'PAYLOAD-SHA256SUMS',BASE_MANIFEST); old=load(BASE/'result.json'); original=entries(BASE)
+    assert len(original)==399 and original['USRDIR/EBOOT.BIN']==previous['eboot_sha256']
+    stage=OUT/'stage'
+    for name,h in original.items():
+        src=watch(BASE/'stage'/name,h)
+        if name in ('USRDIR/EBOOT.BIN','PARAM.SFO',old['passive_sentinel']): continue
+        dst=stage/name; dst.parent.mkdir(parents=True,exist_ok=True); os.link(src,dst)
+    os.link(ISO/'EBOOT.BIN',stage/'USRDIR/EBOOT.BIN')
+    (stage/SENTINEL).write_bytes(b'WP1427 New Game Bullet sweep diagnostic; hardware fix not yet established\n')
+    xml=watch(ROOT/'config/param-openmw-wp1427-bullet-sweep.xml')
+    watch(HOST/'sfo.py'); watch(HOST/'pkg.py')
+    subprocess.run([sys.executable,str(HOST/'sfo.py'),'--title','OpenMW PS3 WP1427 New Game Trace',
+        '--appid','OMWP00010','-f',str(xml),str(stage/'PARAM.SFO')],check=True)
+    config=stage/'USRDIR/openmw/openmw.cfg'; text=config.read_text()
+    assert re.search(r'^skip-menu=false$',text,re.M) and not re.search(r'^(load-savegame|script-run|start)=|^new-game=true',text,re.M)
+    assert 'fallback=Movies_New_Game,mw_intro.bik' in text
+    check_payload(stage); watch(INTRO,INTRO_SHA); watch(stage/INTRO_REL,INTRO_SHA)
+    rows=[(digest(p),p.relative_to(stage).as_posix()) for p in sorted(stage.rglob('*')) if p.is_file()]
+    assert len(rows)==399 and sum(p.is_dir() for p in stage.rglob('*'))==68
+    current={n:h for h,n in rows}
+    assert sorted(n for n in current.keys()&original.keys() if current[n]!=original[n])==['PARAM.SFO','USRDIR/EBOOT.BIN']
+    assert original.keys()-current.keys()=={old['passive_sentinel']} and current.keys()-original.keys()=={SENTINEL}
+    mf=OUT/'PAYLOAD-SHA256SUMS'; mf.write_text(''.join(h+'  ./'+n+'\n' for h,n in rows))
+    package_script=watch(ROOT/'scripts/package-physical-video-handoff-wp939.sh'); watch(__file__)
+    identity=dict(work_package='WP-1427-HARDWARE',version='02.58',title_id='OMWP00010',
+        eboot_sha256=boot['eboot_sha256'],eboot_bytes=(stage/'USRDIR/EBOOT.BIN').stat().st_size,
+        linked_sha256=boot['linked_sha256'],native_identity_sha256=boot['native_identity_sha256'],
+        native_audit_sha256=digest(audit_path),runtime_review_sha256=digest(review_path),visual_review_sha256=digest(visual_path),
+        fresh_profile=boot['fresh_profile'],payload_manifest_sha256=digest(mf),source_manifest_sha256=BASE_MANIFEST,
+        stage_files=399,stage_directories=68,sfo_sha256=digest(stage/'PARAM.SFO'),passive_sentinel=SENTINEL,
+        config_sha256=digest(config),config_bytes=config.stat().st_size,
+        settings_sha256=digest(stage/'USRDIR/config/openmw/settings.cfg'),
+        controlled_game_objects=60,rebuilt_game_objects=7,retained_game_objects=53,
+        delivery_baseline='WP1426',unchanged_delivery_payloads=396,diagnostic_only=True,
+        emulator_new_game_name_dialog_verified=True,physical_ps3_tested=False,hardware_freeze_resolved=False,
+        full_character_creation_tested=False,current_stereo_retested=False,hardware_fps_verified=False,
+        owner_content_included=True,private_owner_intro_only=True,owner_intro_path=INTRO_REL,owner_intro_sha256=INTRO_SHA,
+        save_fixture_included=False,checked_inputs_sha256=checked)
+    (OUT/'result.json').write_text(json.dumps(identity,indent=2)+'\n')
+    values=dict(WORK_PACKAGE='WP1427',LABEL=LABEL,TESTED_ROOT=OUT,MANIFEST_SHA256=digest(mf),
+        SFO_SHA256=identity['sfo_sha256'],EBOOT_SHA256=identity['eboot_sha256'],CONFIG_SHA256=identity['config_sha256'],
+        EBOOT_BYTES=identity['eboot_bytes'],CONFIG_BYTES=identity['config_bytes'],EXPECTED_FILES=399,
+        EXPECTED_DIRECTORIES=68,EXPECTED_ITEMS=467,NATIVE_MENU_MODE=1,EXPECTED_CONFIG_LINE='skip-menu=false',
+        RUNTIME_ROOT='/dev_hdd0/game/OMWP00010/USRDIR',VARIANT_SENTINEL=SENTINEL,
+        FORBID_PATHS=':'.join('USRDIR/openmw/'+n for n in sorted(EXCLUDED)),STAGE_TOOL=Path(__file__).resolve(),PACKAGE_SCRIPT=Path(__file__).resolve())
+    env=dict(os.environ,PS3DEV=str(SDK),PS3_HOST_TOOLS=str(HOST))
+    env.update({'OPENMW_PS3_PHYSICAL_'+k:str(v) for k,v in values.items()})
+    print('WP1427_HARDWARE_STAGE_READY files=399 retained=396 diagnostic=1',flush=True)
+    subprocess.run(['bash',str(package_script)],env=env,check=True)
+    assert entries(BASE)==original
+    for p,h in checked.items(): assert digest(p)==h,p
+    print('WP1427_PACKAGE_PASS inputs_unchanged=1',flush=True)
+
+if __name__=='__main__': main()

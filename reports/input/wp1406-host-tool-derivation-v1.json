@@ -1,0 +1,32 @@
+{
+  "work_package": "WP-1406",
+  "source": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/probe_ui_program_reuse_wp1373.py",
+  "source_sha256": "6ae43b8ac5a1fa7206a5a27c105b37fbc7c2faeb697d71938c1fbc1510fca223",
+  "output": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/probe_ui_reuse_current_wp1406.py",
+  "output_sha256": "9413de9e3c73554ca98d2ba113103a09720e491891424eb8be84cfe047e5d554",
+  "changes": [
+    {
+      "old": "from prepare_ui_program_reuse_wp1373 import",
+      "new": "from prepare_ui_reuse_current_wp1406 import",
+      "count": 1
+    },
+    {
+      "old": "work_package='WP-1373'",
+      "new": "work_package='WP-1406'",
+      "count": 1
+    },
+    {
+      "old": "WP1373_HOST_PASS",
+      "new": "WP1406_HOST_PASS",
+      "count": 1
+    },
+    {
+      "old": "    watch(manifest['preparer'],manifest['preparer_sha256'])",
+      "new": "    watch(manifest['preparer'],manifest['preparer_sha256'])\n    for path, expected in manifest['checked_files_sha256'].items(): watch(path, expected)",
+      "count": 1
+    }
+  ],
+  "baseline_sha256": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+  "harness_unchanged": true,
+  "host_executed": false
+}

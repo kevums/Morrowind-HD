@@ -1,0 +1,135 @@
+diff --git a/components/resource/keyframemanager.cpp b/components/resource/keyframemanager.cpp
+--- a/components/resource/keyframemanager.cpp
++++ b/components/resource/keyframemanager.cpp
+@@ -6,6 +6,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <exception>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -33,7 +34,7 @@ namespace Resource
+ {
+     namespace
+     {
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
++#if defined(__PSL1GHT__)
+         struct Ps3KeyframeMemoryInfo
+         {
+             std::uint32_t total;
+@@ -46,25 +47,105 @@ namespace Resource
+             return_to_user_prog(s32);
+         }
+ 
++        bool sPs3Wp1044KeyframeGetTraceActive = false;
++        const char* sPs3Wp1044KeyframeGetCurrentStage = "none";
++
++        bool ps3Wp1044KeyframeGetTraceEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel = std::fopen(
++                    "/app_home/openmw/wp1044-keyframe-get-substage-trace.enabled",
++                    "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
+         bool tracePs3Keyframe(VFS::Path::NormalizedView name)
+         {
+-            return name.value().find("xbase_anim") != std::string_view::npos;
++            return ps3Wp1044KeyframeGetTraceEnabled()
++                && name.value().find("xbase_anim") != std::string_view::npos;
++        }
++
++        void reportPs3Wp1044KeyframeGet(
++            const char* event, const char* stage, const char* exception)
++        {
++            if (!sPs3Wp1044KeyframeGetTraceActive)
++                return;
++            Ps3KeyframeMemoryInfo info {};
++            const s32 result = queryPs3KeyframeMemory(&info);
++            std::printf(
++                "OPENMW_PS3_WP1044_KEYFRAME_GET_SUBSTAGE schema=1 ref=player "
++                "event=%s substage=%s memory_result=%d total=%u available=%u "
++                "exception=%s\n",
++                event, stage, static_cast<int>(result), info.total,
++                info.available, exception);
++            std::fflush(stdout);
+         }
+ 
+         void reportPs3KeyframeMemory(bool active, const char* stage)
+         {
+             if (!active)
+                 return;
++#if defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+             Ps3KeyframeMemoryInfo info {};
+             const s32 result = queryPs3KeyframeMemory(&info);
+             std::printf(
+                 "OPENMW_PS3_KEYFRAME_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
+                 stage, static_cast<int>(result), info.total, info.available,
+                 result == 0 && info.total >= info.available ? info.total - info.available : 0);
++#endif
++            sPs3Wp1044KeyframeGetCurrentStage = stage;
++            reportPs3Wp1044KeyframeGet("checkpoint", stage, "none");
+         }
++
++        class Ps3Wp1044KeyframeGetTraceScope
++        {
++        public:
++            explicit Ps3Wp1044KeyframeGetTraceScope(bool active)
++                : mActive(active)
++                , mUncaughtExceptions(std::uncaught_exceptions())
++            {
++                if (mActive)
++                {
++                    sPs3Wp1044KeyframeGetCurrentStage = "none";
++                    sPs3Wp1044KeyframeGetTraceActive = true;
++                }
++            }
++
++            ~Ps3Wp1044KeyframeGetTraceScope()
++            {
++                if (mActive && std::uncaught_exceptions() > mUncaughtExceptions)
++                {
++                    reportPs3Wp1044KeyframeGet(
++                        "exception", sPs3Wp1044KeyframeGetCurrentStage,
++                        "escaping");
++                }
++                if (mActive)
++                    sPs3Wp1044KeyframeGetTraceActive = false;
++            }
++
++            Ps3Wp1044KeyframeGetTraceScope(
++                const Ps3Wp1044KeyframeGetTraceScope&) = delete;
++            Ps3Wp1044KeyframeGetTraceScope& operator=(
++                const Ps3Wp1044KeyframeGetTraceScope&) = delete;
++
++        private:
++            bool mActive;
++            int mUncaughtExceptions;
++        };
+ #else
+         bool tracePs3Keyframe(VFS::Path::NormalizedView) { return false; }
+         void reportPs3KeyframeMemory(bool, const char*) {}
++
++        class Ps3Wp1044KeyframeGetTraceScope
++        {
++        public:
++            explicit Ps3Wp1044KeyframeGetTraceScope(bool) {}
++        };
+ #endif
+ 
+         std::string parseTextKey(const std::string& line)
+@@ -252,6 +333,7 @@ namespace Resource
+     osg::ref_ptr<const SceneUtil::KeyframeHolder> KeyframeManager::get(VFS::Path::NormalizedView name)
+     {
+         const bool trace = tracePs3Keyframe(name);
++        Ps3Wp1044KeyframeGetTraceScope traceScope(trace);
+         reportPs3KeyframeMemory(trace, "get_begin");
+         osg::ref_ptr<osg::Object> obj = mCache->getRefFromObjectCache(name);
+ 

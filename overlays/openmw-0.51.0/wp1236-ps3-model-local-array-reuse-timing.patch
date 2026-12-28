@@ -1,0 +1,118 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -38,0 +39,12 @@ namespace NifOsg
++        std::uint32_t mVertexArraysExamined = 0;
++        std::uint32_t mNormalArraysExamined = 0;
++        std::uint32_t mColorArraysExamined = 0;
++        std::uint32_t mUvArraysExamined = 0;
++        std::uint32_t mVertexArraysReusable = 0;
++        std::uint32_t mNormalArraysReusable = 0;
++        std::uint32_t mColorArraysReusable = 0;
++        std::uint32_t mUvArraysReusable = 0;
++        std::uint64_t mVertexBytesReusable = 0;
++        std::uint64_t mNormalBytesReusable = 0;
++        std::uint64_t mColorBytesReusable = 0;
++        std::uint64_t mUvBytesReusable = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1,6 +1,7 @@
+ #include "nifloader.hpp"
+ 
+ #include <chrono>
++#include <cstring>
+ #include <mutex>
+ #include <string_view>
+ 
+@@ -55,6 +56,25 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    template <class T>
++    void recordPs3ModelLocalArrayReuse(const std::vector<T>& values,
++        std::vector<const std::vector<T>*>& uniqueArrays, std::uint32_t& examined,
++        std::uint32_t& reusable, std::uint64_t& reusableBytes)
++    {
++        ++examined;
++        for (const std::vector<T>* previous : uniqueArrays)
++        {
++            if (previous->size() == values.size()
++                && (values.empty() || std::memcmp(previous->data(), values.data(), values.size() * sizeof(T)) == 0))
++            {
++                ++reusable;
++                reusableBytes += values.size() * sizeof(T);
++                return;
++            }
++        }
++        uniqueArrays.push_back(&values);
++    }
++#endif
++
+     struct DisableOptimizer : osg::NodeVisitor
+     {
+         DisableOptimizer(osg::NodeVisitor::TraversalMode mode = TRAVERSE_ALL_CHILDREN)
+@@ -296,0 +317,6 @@ namespace NifOsg
++#if defined(__PSL1GHT__)
++        std::vector<const std::vector<osg::Vec3f>*> mPs3UniqueVertexArrays;
++        std::vector<const std::vector<osg::Vec3f>*> mPs3UniqueNormalArrays;
++        std::vector<const std::vector<osg::Vec4f>*> mPs3UniqueColorArrays;
++        std::vector<const std::vector<osg::Vec2f>*> mPs3UniqueUvArrays;
++#endif
+ 
+@@ -1574,6 +1601,26 @@ namespace NifOsg
+             const auto& normals = niGeometryData->mNormals;
+             const auto& colors = niGeometryData->mColors;
+ 
++#if defined(__PSL1GHT__)
++            if (mPs3Timing != nullptr)
++            {
++                recordPs3ModelLocalArrayReuse(vertices, mPs3UniqueVertexArrays,
++                    mPs3Timing->mVertexArraysExamined, mPs3Timing->mVertexArraysReusable,
++                    mPs3Timing->mVertexBytesReusable);
++                if (!normals.empty())
++                    recordPs3ModelLocalArrayReuse(normals, mPs3UniqueNormalArrays,
++                        mPs3Timing->mNormalArraysExamined, mPs3Timing->mNormalArraysReusable,
++                        mPs3Timing->mNormalBytesReusable);
++                if (!colors.empty())
++                    recordPs3ModelLocalArrayReuse(colors, mPs3UniqueColorArrays,
++                        mPs3Timing->mColorArraysExamined, mPs3Timing->mColorArraysReusable,
++                        mPs3Timing->mColorBytesReusable);
++            }
++#endif
++
+             geometry->setVertexArray(new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
+             if (!normals.empty())
+                 geometry->setNormalArray(new osg::Vec3Array(static_cast<unsigned>(normals.size()), normals.data()),
+@@ -1593,6 +1640,12 @@ namespace NifOsg
+                     uvSet = 0;
+                 }
+ 
++#if defined(__PSL1GHT__)
++                if (mPs3Timing != nullptr)
++                    recordPs3ModelLocalArrayReuse(uvlist[uvSet], mPs3UniqueUvArrays,
++                        mPs3Timing->mUvArraysExamined, mPs3Timing->mUvArraysReusable,
++                        mPs3Timing->mUvBytesReusable);
++#endif
+                 geometry->setTexCoordArray(textureStage,
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+                     osg::Array::BIND_PER_VERTEX);
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -863 +863,4 @@ namespace Resource
+-                    "image_us=%llu osg_graph_us=%llu\n",
++                    "image_us=%llu osg_graph_us=%llu array_seen=%u/%u/%u/%u "
++                    "array_reusable=%u/%u/%u/%u reusable_bytes=%llu/%llu/%llu/%llu\n",
+@@ -877 +880,10 @@ namespace Resource
+-                    static_cast<unsigned long long>(ps3OsgGraphUs));
++                    static_cast<unsigned long long>(ps3OsgGraphUs),
++                    ps3OsgTiming.mVertexArraysExamined, ps3OsgTiming.mNormalArraysExamined,
++                    ps3OsgTiming.mColorArraysExamined, ps3OsgTiming.mUvArraysExamined,
++                    ps3OsgTiming.mVertexArraysReusable, ps3OsgTiming.mNormalArraysReusable,
++                    ps3OsgTiming.mColorArraysReusable, ps3OsgTiming.mUvArraysReusable,
++                    static_cast<unsigned long long>(ps3OsgTiming.mVertexBytesReusable),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNormalBytesReusable),
++                    static_cast<unsigned long long>(ps3OsgTiming.mColorBytesReusable),
++                    static_cast<unsigned long long>(ps3OsgTiming.mUvBytesReusable));

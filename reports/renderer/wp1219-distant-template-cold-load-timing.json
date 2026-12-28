@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1219-DISTANT-TEMPLATE-COLD-LOAD-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "runtime_evidence": "reports/runtime/wp1219-distant-template-cold-load-timing-rpcs3-0001",
+  "cold_load_samples": 42,
+  "aggregate_us": {
+    "total": 620988,
+    "load": 276207,
+    "filters": 1932,
+    "shader": 217468,
+    "optimize": 118818,
+    "bound": 5660,
+    "cache_insert": 903
+  },
+  "share_percent": {
+    "load": 44.48,
+    "filters": 0.31,
+    "shader": 35.02,
+    "optimize": 19.13,
+    "bound": 0.91,
+    "cache_insert": 0.15
+  },
+  "largest_sample": {
+    "sample": 16,
+    "total_us": 145627,
+    "load_us": 63917,
+    "shader_us": 51063,
+    "optimize_us": 29514
+  },
+  "all_templates_optimized": true,
+  "all_templates_compiled": false,
+  "native_raw_sha256": "aab007c0da5da336e2809ba22899429e3cb7055312a764c394c4a2e9d6db268a",
+  "native_linked_sha256": "ee97047b4cd8a76a7d94b09ec76814609e38805e69d4974f0783ac97e8f7d07f",
+  "eboot_sha256": "14d6d4091593e98765b84b452c96aeee889f17b18f8b9692b1438b13bac9521c",
+  "passed_correctness": true,
+  "finding": "Cold NIF construction, shader visitor setup, and template optimization account for 98.63 percent of measured cold-load time; shader state cannot be skipped because the native RSX bridge requires the generated osg::Program."
+}

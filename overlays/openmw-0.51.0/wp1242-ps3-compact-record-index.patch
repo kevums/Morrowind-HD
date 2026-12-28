@@ -1,0 +1,105 @@
+diff --git a/components/nifosg/matrixtransform.hpp b/components/nifosg/matrixtransform.hpp
+--- a/components/nifosg/matrixtransform.hpp
++++ b/components/nifosg/matrixtransform.hpp
+@@ -32,6 +32,20 @@
+         void setRotation(const osg::Quat& rotation);
+         void setRotation(const Nif::Matrix3& rotation);
+         void setTranslation(const osg::Vec3f& translation);
++
++#ifdef __CELLOS_LV2__
++        void setPs3RecordIndex(unsigned int value) { mPs3RecordIndex = value; }
++        bool getPs3RecordIndex(unsigned int& value) const
++        {
++            if (mPs3RecordIndex == ~0u)
++                return false;
++            value = mPs3RecordIndex;
++            return true;
++        }
++
++    private:
++        unsigned int mPs3RecordIndex{ ~0u };
++#endif
+     };
+ 
+ }
+diff --git a/components/nifosg/matrixtransform.cpp b/components/nifosg/matrixtransform.cpp
+--- a/components/nifosg/matrixtransform.cpp
++++ b/components/nifosg/matrixtransform.cpp
+@@ -13,6 +13,9 @@
+         : osg::MatrixTransform(copy, copyop)
+         , mScale(copy.mScale)
+         , mRotationScale(copy.mRotationScale)
++#ifdef __CELLOS_LV2__
++        , mPs3RecordIndex(copy.mPs3RecordIndex)
++#endif
+     {
+     }
+ 
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -642,14 +642,25 @@
+                     // loaded from an external .kf file (original engine just throws "can't find node" errors if you
+                     // try).
+                     if (nifNode->mParents.empty() && nifNode->mController.empty() && nifNode->mTransform.isIdentity())
++                    {
+                         node = new osg::Group;
++#ifdef __CELLOS_LV2__
++                        node->setUserValue("recordIndex", nifNode->mRecordIndex);
++#endif
++                    }
+ 
+                     dataVariance = nifNode->mIsBone ? osg::Object::DYNAMIC : osg::Object::STATIC;
+ 
+                     break;
+             }
+             if (!node)
+-                node = new NifOsg::MatrixTransform(nifNode->mTransform);
++            {
++                NifOsg::MatrixTransform* transform = new NifOsg::MatrixTransform(nifNode->mTransform);
++#ifdef __CELLOS_LV2__
++                transform->setPs3RecordIndex(nifNode->mRecordIndex);
++#endif
++                node = transform;
++            }
+ 
+             node->setDataVariance(dataVariance);
+ 
+@@ -681,7 +692,9 @@
+             // - finding the correct emitter node for a particle system
+             // - establishing connections to the animated collision shapes, which are handled in a separate loader
+             // - finding a random child NiNode in NiBspArrayController
++#ifndef __CELLOS_LV2__
+             node->setUserValue("recordIndex", nifNode->mRecordIndex);
++#endif
+ 
+             std::string extraData;
+ 
+diff --git a/components/nifosg/particle.cpp b/components/nifosg/particle.cpp
+--- a/components/nifosg/particle.cpp
++++ b/components/nifosg/particle.cpp
+@@ -13,6 +13,8 @@
+ #include <components/sceneutil/morphgeometry.hpp>
+ #include <components/sceneutil/riggeometry.hpp>
+ 
++#include "matrixtransform.hpp"
++
+ namespace
+ {
+     class FindFirstGeometry : public osg::NodeVisitor
+@@ -590,7 +592,14 @@
+     void FindGroupByRecordIndex::applyNode(osg::Node& searchNode)
+     {
+         unsigned int recordIndex;
+-        if (searchNode.getUserValue("recordIndex", recordIndex) && mRecordIndex == recordIndex)
++        bool recordIndexFound = false;
++#ifdef __CELLOS_LV2__
++        if (auto* transform = dynamic_cast<NifOsg::MatrixTransform*>(&searchNode))
++            recordIndexFound = transform->getPs3RecordIndex(recordIndex);
++        else
++#endif
++            recordIndexFound = searchNode.getUserValue("recordIndex", recordIndex);
++        if (recordIndexFound && mRecordIndex == recordIndex)
+         {
+             osg::Group* group = searchNode.asGroup();
+             if (!group)

@@ -1,0 +1,81 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 33dd593..ea24427 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -872,5 +872,6 @@ set(HAVE_OBOE       0)
+ set(HAVE_WAVE       0)
+ set(HAVE_SDL2       0)
++set(HAVE_PS3        0)
+ 
+ if(WIN32 OR HAVE_DLFCN_H)
+     set(IS_LINKED "")
+@@ -887,6 +888,18 @@ set(ALC_OBJS  ${ALC_OBJS}
+     alc/backends/null.h
+ )
+ 
++# Check native PSL1GHT/Cell audio backend
++option(ALSOFT_BACKEND_PS3 "Enable native PSL1GHT audio backend" OFF)
++option(ALSOFT_REQUIRE_PS3 "Require native PSL1GHT audio backend" OFF)
++if(ALSOFT_BACKEND_PS3)
++    set(HAVE_PS3 1)
++    set(BACKENDS "${BACKENDS} PS3 System Audio,")
++    set(ALC_OBJS ${ALC_OBJS} alc/backends/ps3.cpp alc/backends/ps3.h)
++endif()
++if(ALSOFT_REQUIRE_PS3 AND NOT HAVE_PS3)
++    message(FATAL_ERROR "Failed to enable required PSL1GHT audio backend")
++endif()
++
+ # Check PipeWire backend
+ option(ALSOFT_BACKEND_PIPEWIRE "Enable PipeWire backend" ON)
+ option(ALSOFT_REQUIRE_PIPEWIRE "Require PipeWire backend" OFF)
+diff --git a/alc/alc.cpp b/alc/alc.cpp
+index 1e9be13..d866d72 100644
+--- a/alc/alc.cpp
++++ b/alc/alc.cpp
+@@ -151,6 +151,9 @@ using namespace std::placeholders;
+ #ifdef HAVE_SDL2
+ #include "backends/sdl2.h"
+ #endif
++#ifdef HAVE_PS3
++#include "backends/ps3.h"
++#endif
+ #ifdef HAVE_WAVE
+ #include "backends/wave.h"
+ #endif
+@@ -250,6 +253,9 @@ BackendInfo BackendList[] = {
+ #ifdef HAVE_SDL2
+     { "sdl2", SDL2BackendFactory::getFactory },
+ #endif
++#ifdef HAVE_PS3
++    { "ps3", Ps3BackendFactory::getFactory },
++#endif
+ 
+     { "null", NullBackendFactory::getFactory },
+ #ifdef HAVE_WAVE
+diff --git a/config.h.in b/config.h.in
+index b9b4235..af7957f 100644
+--- a/config.h.in
++++ b/config.h.in
+@@ -76,6 +76,9 @@
+ /* Define if we have the SDL2 backend */
+ #cmakedefine HAVE_SDL2
+ 
++/* Define if we have the native PSL1GHT audio backend */
++#cmakedefine HAVE_PS3
++
+ /* Define if we have dlfcn.h */
+ #cmakedefine HAVE_DLFCN_H
+ 
+diff --git a/core/helpers.cpp b/core/helpers.cpp
+index a1af8ac..1714570 100644
+--- a/core/helpers.cpp
++++ b/core/helpers.cpp
+@@ -244,7 +244,7 @@ const PathNamePair &GetProcBinary()
+             pathname.insert(pathname.end(), procpath, procpath+strlen(procpath));
+     }
+ #endif
+-#ifndef __SWITCH__
++#if !defined(__SWITCH__) && !defined(__PSL1GHT__)
+     if(pathname.empty())
+     {
+         static const char SelfLinkNames[][32]{

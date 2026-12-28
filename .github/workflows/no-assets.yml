@@ -1,0 +1,19 @@
+name: no-assets
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Reject proprietary game and mod payloads
+        run: python3 scripts/check_no_assets.py
+      - name: Enforce donor import policy
+        run: python3 tools/check_donor_imports.py
+      - name: Test renderer trace normalization
+        run: python3 -m unittest discover -s tests/renderer -p 'test_*.py'
+      - name: Test content profile pipeline
+        run: python3 -m unittest discover -s tests/content -p 'test_*.py'

@@ -1,0 +1,81 @@
+{
+  "work_package": "WP-1388",
+  "passed": true,
+  "generated_tools_reconstructed": 3,
+  "derivations": [
+    {
+      "source": "tools/isolate_tutorial_prompts_wp1386.py",
+      "source_sha256": "14c9060313f7caa7b9a4de0937b7b7c222a6bec87b6a37bd217e2373d7e934ef",
+      "output": "tools/isolate_scene_clear_wp1388.py",
+      "changes": [
+        {
+          "old": "tutorial_prompts",
+          "new": "scene_clear",
+          "count": 1
+        },
+        {
+          "old": "tutorial-prompts",
+          "new": "scene-clear",
+          "count": 2
+        },
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 10
+        },
+        {
+          "old": "tutorial prompt candidate",
+          "new": "scene cleanup candidate",
+          "count": 1
+        }
+      ],
+      "output_sha256": "d37d26b86274c9ae7dfa3317e679b67462f524e9b93b1db88d05ac301e0b2ad4"
+    },
+    {
+      "source": "tools/verify_tutorial_isolation_wp1386.py",
+      "source_sha256": "a10ca3f1dbf0d9b32cbad306045695d5c07faf5db65e34de03e6d22d4281e7ef",
+      "output": "tools/verify_scene_clear_isolation_wp1388.py",
+      "changes": [
+        {
+          "old": "tutorial-prompts",
+          "new": "scene-clear",
+          "count": 3
+        },
+        {
+          "old": "TUTORIAL-PROMPTS",
+          "new": "SCENE-CLEAR",
+          "count": 1
+        },
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 9
+        }
+      ],
+      "output_sha256": "5297c0fd6a142ef8586fd5a276d4fb690c63ea529b5d9d05b1e1202fe7b5ad9e"
+    },
+    {
+      "source": "scripts/isolate-tutorial-prompts-wp1386.sh",
+      "source_sha256": "c39059f27badd544699d2566b387bc714edf2c474c8c8c11b742d02615b30c30",
+      "output": "scripts/isolate-scene-clear-wp1388.sh",
+      "changes": [
+        {
+          "old": "tutorial_prompts",
+          "new": "scene_clear",
+          "count": 1
+        },
+        {
+          "old": "tutorial-prompts",
+          "new": "scene-clear",
+          "count": 1
+        },
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 3
+        }
+      ],
+      "output_sha256": "08f71ab8c1eb898691a55ae396cb80bfd64818386de4091a23a4828c096cb07e"
+    }
+  ]
+}

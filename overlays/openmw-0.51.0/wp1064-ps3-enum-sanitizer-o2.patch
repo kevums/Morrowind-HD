@@ -1,0 +1,12 @@
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -632,6 +632,7 @@ if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
+     target_compile_options(components PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
+     set_property(SOURCE files/multidircollection.cpp files/collections.cpp
+-        settings/values.cpp APPEND PROPERTY COMPILE_OPTIONS -O2)
++        settings/values.cpp settings/sanitizerimpl.cpp
++        APPEND PROPERTY COMPILE_OPTIONS -O2)
+ endif()
+ 
+ set(OPENMW_SQLITE_LINK_LIBRARIES

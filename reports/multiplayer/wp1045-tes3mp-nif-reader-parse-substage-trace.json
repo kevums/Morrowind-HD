@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1045",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior NIF reader parse substage trace",
+  "status": "accepted_diagnostic_final_ni_keyframe_data_read_bad_alloc",
+  "source_checkpoint": "0fd4f63+WP1045",
+  "verification": "reports/runtime/wp1045-owned-goty-tes3mp-nif-reader-parse-substage-trace-rpcs3-0001/nif-reader-parse-substage-trace-verification.json",
+  "verification_sha256": "c6237d78e9c8122dd23538c0d7d1ce47bad3064a31bc16872613b35c4d99e979",
+  "decision": "docs/adr/0224-localize-exterior-actor-failure-to-final-ni-keyframe-data-read.md",
+  "objective": "Identify the exact throwing substage or record inside base-KF Nif::Reader::parse without activating deep-memory behavior policy.",
+  "target_control": {
+    "source_stage_work_package": "WP-1044",
+    "source_stage_result_sha256": "c9154bd24357e2ef4f80bf0a7aef035f81001ef1d153c44f85b21ded73730fdb",
+    "source_stage_manifest_sha256": "a3dbeef55d6fa3ce60d9f2d02a4f2d815eaddceda50a1910dd941c39a469c58b",
+    "source_eboot_sha256": "64893740a99cceb31086b0dfba2126c71a03235123592c0c743615af78b665e1",
+    "trace_stage_result_sha256": "9d4e692aa394df7fbe9c9cbce1ef4a0e759f356e4eb2a58752bdb5013ea81bdb",
+    "trace_stage_manifest_sha256": "3df2e8a43239bce29e561c4998eaab09a7694bed584e81670e4a65c287383a14",
+    "trace_eboot_sha256": "f5a55691061c701a50aacc4b1dfa075bc9d7c3dc43d3954b785b1f8170238684",
+    "linked_elf_sha256": "8ed7cb9d9fd13a22ec006214f062cd6eb938531027e0a070717f1250b7556218",
+    "linked_elf_imports": 640,
+    "overlay_sha256": "ed8d215eb5016e55a7243666457aa80997244fa059e8ab9d9c075206f6d6f881",
+    "only_payload_changes_from_wp1044": [
+      "replace USRDIR/EBOOT.BIN with the trace-only WP1045 image",
+      "add USRDIR/openmw/wp1045-nif-reader-parse-substage-trace.enabled"
+    ],
+    "existing_nif_reader_checkpoints_observed": true,
+    "behavior_changing_deep_telemetry_active": false,
+    "production_policy_changed": false,
+    "diagnostic_trace_only": true
+  },
+  "runtime": {
+    "accepted_evidence": "reports/runtime/wp1045-owned-goty-tes3mp-nif-reader-parse-substage-trace-rpcs3-0001",
+    "result_sha256": "d5ab620d84698ffa199fdeef85a2adc6bb13c6d7a742d67fc711b245fe002366",
+    "tty_sha256": "381f74b941b06b7c7cd979ecbc5fb5fed76ea50bdc3548bf8e4d8cfc037e0040",
+    "frame_sha256": "170a2946a9a2407b9254e01b9dbd2034112f1a79db02ae9433bd3e62a3974bda",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 373.02,
+    "existing_visible_world_diagnostic_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 342,
+    "world_region_nonblack_pixels": 4293,
+    "visually_correct_cabin_or_exterior_claimed": false,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "trace_scope": {
+    "remote_raw_storage_start_count": 1,
+    "remote_scope_rule": "parse only after the unique WP1041 before:raw_storage_allocation marker",
+    "substage_record_count": 527,
+    "observer_target": "xbase_anim Nif::Reader::parse call"
+  },
+  "trace": {
+    "parse_prelude_complete": true,
+    "declared_record_count": 104,
+    "records_read_complete": 103,
+    "throwing_record_index_zero_based": 103,
+    "throwing_record_ordinal": 104,
+    "throwing_record_type": "NiKeyframeData",
+    "throwing_substage": "record_read_before",
+    "resolved_call": "NiKeyframeData::read(NIFStream*)",
+    "unwind_marker": "escaping",
+    "outer_exception": "std::bad_alloc",
+    "record_type_counts": {
+      "NiSequenceStreamHelper": 1,
+      "NiTextKeyExtraData": 1,
+      "NiStringExtraData": 34,
+      "NiKeyframeController": 34,
+      "NiKeyframeData": 34
+    },
+    "ni_keyframe_data_records_read_complete": 33,
+    "total_memory_bytes": 223346688,
+    "available_before_bytes": 368640,
+    "available_at_exception_bytes": 237568,
+    "available_delta_bytes": -131072,
+    "final_record_read_ready": false,
+    "records_ready": false
+  },
+  "actor": {
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 80,
+    "stats_updates": 2,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0
+  },
+  "validation": {
+    "formal_verifier": "13/13 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed",
+    "linked_import_table": "640 imports passed",
+    "focused_python_tests": "524/524 passed (WP971-WP1045)",
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed",
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_exterior_actor_ni_keyframe_data_read_failure": true,
+    "tes3mp_current_image_exterior_actor_keyframe_data_internal_substage_identified": false,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1046",
+    "objective": "Trace behavior-preserving ordered substages inside the final NiKeyframeData::read call and correlate its unwind marker with the inherited std::bad_alloc.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

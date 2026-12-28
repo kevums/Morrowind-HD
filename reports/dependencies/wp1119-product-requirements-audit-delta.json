@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1119",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp892-product-requirements-audit.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1118-distant-structure-tier.json",
+        "reports/renderer/wp1119-distant-natural-landmark-tier.json"
+      ],
+      "progress": "RPCS3 now shows native Seyda Neen terrain, buildings, doors, roofs, actors, and bounded distant trees and terrain rocks on the canonical single-player route.",
+      "gap": "The broader exterior landscape and foliage are not complete, the bridge panorama does not visibly prove the added natural tier, and physical PS3 behavior remains unverified for this executable."
+    },
+    {
+      "id": "REQ-CONTENT-GOTY",
+      "result": "partial",
+      "evidence": [
+        "reports/runtime/wp1119-base-morrowind-natural-landmark-tier-v2-rpcs3-0001"
+      ],
+      "progress": "The base Morrowind master follows the native cabin, dock, chargen, and office route with real owner-backed references in RPCS3.",
+      "gap": "A complete single-player new-game route, ordinary main menu/load flow, representative world traversal, saves, quests, combat, and expansion gameplay are not certified."
+    },
+    {
+      "id": "REQ-TES3MP",
+      "result": "partial_parked",
+      "evidence": [],
+      "progress": "Shared engine, RSX, input, display, and content infrastructure remains intact.",
+      "gap": "TES3MP-specific session/network work is intentionally parked until base Morrowind single-player is functional; its start-to-visible-world gate remains separately open."
+    }
+  ],
+  "resolved_regression": {
+    "symptom": "grey screen or RPCS3 compiler termination before guest execution",
+    "cause": "one extra 24-byte PPC64 function descriptor produced malformed multi-million-function compile batches",
+    "codex_app_restart_caused_regression": false,
+    "guard": {
+      "raw_openmw_sha256": "2ee4806b0ad8311b4b8a4d409db9fbb41b6153364e7c141e01222d7afb7c79e9",
+      "ps3_opd_size_hex": "0x280578",
+      "unsafe_extra_function_descriptors": 0
+    }
+  },
+  "next_independently_testable_gap": "Classify the next missing exterior layer from RPCS3 evidence, preferring bounded terrain/large-foliage or cell-streaming diagnostics over broad clutter residency.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

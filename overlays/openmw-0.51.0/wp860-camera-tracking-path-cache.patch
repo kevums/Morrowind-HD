@@ -1,0 +1,138 @@
+diff --git a/apps/openmw/mwrender/camera.cpp b/apps/openmw/mwrender/camera.cpp
+index 9a22409..9927602 100644
+--- a/apps/openmw/mwrender/camera.cpp
++++ b/apps/openmw/mwrender/camera.cpp
+@@ -1,7 +1,14 @@
+ #include "camera.hpp"
+ 
++#include <algorithm>
++#include <new>
++
+ #include <osg/Camera>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ #include <components/misc/mathutil.hpp>
+ #include <components/sceneutil/nodecallback.hpp>
+ #include <components/sceneutil/positionattitudetransform.hpp>
+@@ -86,18 +93,27 @@ namespace MWRender
+ 
+     osg::Vec3d Camera::calculateTrackedPosition() const
+     {
+-        if (!mTrackingNode)
+-            return osg::Vec3d();
+-        osg::NodePathList nodepaths = mTrackingNode->getParentalNodePaths();
+-        if (nodepaths.empty())
++        if (!mTrackingNode || mTrackingNodePath.empty())
+             return osg::Vec3d();
+-        osg::Matrix worldMat = osg::computeLocalToWorld(nodepaths[0]);
++        osg::Matrix worldMat = osg::computeLocalToWorld(mTrackingNodePath);
+         osg::Vec3d res = worldMat.getTrans();
+         if (mMode != Mode::FirstPerson)
+             res.z() += mHeight * mHeightScale;
+         return res;
+     }
+ 
++    void Camera::refreshTrackingNodePath()
++    {
++        mTrackingNodePath.clear();
++        osg::Node* node = const_cast<osg::Node*>(mTrackingNode.get());
++        while (node != nullptr)
++        {
++            mTrackingNodePath.push_back(node);
++            node = node->getNumParents() == 0 ? nullptr : node->getParent(0);
++        }
++        std::reverse(mTrackingNodePath.begin(), mTrackingNodePath.end());
++    }
++
+     osg::Vec3d Camera::getFocalPointOffset() const
+     {
+         osg::Vec3d offset;
+@@ -131,19 +147,41 @@ namespace MWRender
+ 
+     void Camera::update(float duration, bool paused)
+     {
++#if defined(__PSL1GHT__)
++        const char* ps3CameraStage = "queued_mode";
++#define OPENMW_PS3_CAMERA_STAGE(value) ps3CameraStage = value
++        try
++        {
++#else
++#define OPENMW_PS3_CAMERA_STAGE(value) static_cast<void>(0)
++#endif
+         mLockPitch = mLockYaw = false;
+         if (mQueuedMode && mAnimation->upperBodyReady())
+             setMode(*mQueuedMode);
++        OPENMW_PS3_CAMERA_STAGE("view_change");
+         if (mProcessViewChange)
+             processViewChange();
+ 
+         // only show the crosshair in game mode
++        OPENMW_PS3_CAMERA_STAGE("crosshair");
+         MWBase::WindowManager* wm = MWBase::Environment::get().getWindowManager();
+         wm->showCrosshair(!wm->isGuiMode() && mShowCrosshair);
+ 
++        OPENMW_PS3_CAMERA_STAGE("focal_point");
+         if (!paused)
+             updateFocalPointOffset(duration);
++        OPENMW_PS3_CAMERA_STAGE("position");
+         updatePosition();
++#if defined(__PSL1GHT__)
++        }
++        catch (const std::bad_alloc&)
++        {
++            std::printf("OPENMW_PS3_CAMERA_BAD_ALLOC schema=1 stage=%s\n",
++                ps3CameraStage);
++            throw;
++        }
++#endif
++#undef OPENMW_PS3_CAMERA_STAGE
+     }
+ 
+     osg::Vec3d Camera::calculateFirstPersonPosition(const osg::Vec3d& trackedPosition) const
+@@ -365,6 +403,7 @@ namespace MWRender
+             else
+                 mHeightScale = 1.f;
+         }
++        refreshTrackingNodePath();
+         mProcessViewChange = false;
+     }
+ 
+diff --git a/apps/openmw/mwrender/camera.hpp b/apps/openmw/mwrender/camera.hpp
+index e09a265..794dac9 100644
+--- a/apps/openmw/mwrender/camera.hpp
++++ b/apps/openmw/mwrender/camera.hpp
+@@ -5,6 +5,7 @@
+ #include <string>
+ 
+ #include <osg/Matrix>
++#include <osg/Node>
+ #include <osg/Vec3>
+ #include <osg/Vec3d>
+ #include <osg/ref_ptr>
+@@ -15,7 +16,6 @@ namespace osg
+ {
+     class Camera;
+     class Callback;
+-    class Node;
+ }
+ 
+ namespace MWRender
+@@ -116,6 +116,7 @@ namespace MWRender
+     private:
+         MWWorld::Ptr mTrackingPtr;
+         osg::ref_ptr<const osg::Node> mTrackingNode;
++        osg::NodePath mTrackingNodePath;
+         osg::Vec3d mTrackedPosition;
+         float mHeightScale;
+         int mCollisionType;
+@@ -161,6 +162,7 @@ namespace MWRender
+         bool mShowCrosshair;
+ 
+         osg::Vec3d calculateTrackedPosition() const;
++        void refreshTrackingNodePath();
+         osg::Vec3d calculateFirstPersonPosition(const osg::Vec3d& trackedPosition) const;
+         osg::Vec3d getFocalPointOffset() const;
+         void updateFocalPointOffset(float duration);

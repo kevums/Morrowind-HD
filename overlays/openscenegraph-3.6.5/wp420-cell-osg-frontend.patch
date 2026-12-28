@@ -1,0 +1,351 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 179b63051..8476810dc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -51,7 +51,9 @@ PROJECT(OpenSceneGraph)
+ # Additionally, OSG_WINDOWING_SYSTEM is set here for OSX since its
+ # value is needed to find the correct version of OpenGL (X11 or Cocoa).
+ 
+-IF(ANDROID)
++IF(CMAKE_SYSTEM_NAME STREQUAL "Generic" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "cell-ppu")
++    SET(OSG_WINDOWING_SYSTEM "None" CACHE STRING "Windowing system type for graphics window creation; options: None." FORCE)
++ELSEIF(ANDROID)
+     SET(OSG_WINDOWING_SYSTEM "None" CACHE STRING "Windowing system type for graphics window creation; options: None.")
+ ELSEIF(WIN32 OR MINGW)
+     SET(OSG_WINDOWING_SYSTEM "Win32" CACHE STRING "Windowing system type for graphics window creation; options: Win32 or None.")
+diff --git a/CMakeModules/CheckAtomicOps.cmake b/CMakeModules/CheckAtomicOps.cmake
+index ba6e69ce0..f4b676fc0 100644
+--- a/CMakeModules/CheckAtomicOps.cmake
++++ b/CMakeModules/CheckAtomicOps.cmake
+@@ -16,6 +16,15 @@ IF (OPENTHREADS_ATOMIC_USE_MUTEX)
+ 
+     SET(_OPENTHREADS_ATOMIC_USE_MUTEX 1)
+ 
++ELSEIF(CMAKE_SYSTEM_NAME STREQUAL "Generic" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "cell-ppu")
++
++    SET(_OPENTHREADS_ATOMIC_USE_GCC_BUILTINS 1)
++    SET(_OPENTHREADS_ATOMIC_USE_MIPOSPRO_BUILTINS 0)
++    SET(_OPENTHREADS_ATOMIC_USE_SUN 0)
++    SET(_OPENTHREADS_ATOMIC_USE_WIN32_INTERLOCKED 0)
++    SET(_OPENTHREADS_ATOMIC_USE_BSD_ATOMIC 0)
++    SET(_OPENTHREADS_ATOMIC_USE_MUTEX 0)
++
+ ELSE()
+     # as the test does not work for IOS hardcode the ATOMIC implementation
+     IF(OSG_BUILD_PLATFORM_IPHONE_SIMULATOR OR OSG_BUILD_PLATFORM_IPHONE)
+diff --git a/src/OpenThreads/CMakeLists.txt b/src/OpenThreads/CMakeLists.txt
+index 121381058..2e29ea021 100644
+--- a/src/OpenThreads/CMakeLists.txt
++++ b/src/OpenThreads/CMakeLists.txt
+@@ -80,6 +80,8 @@ ENDIF()
+ # Maybe we should be using the FindThreads.cmake module?
+ IF(ANDROID)
+     SUBDIRS(pthreads)
++ELSEIF(CMAKE_SYSTEM_NAME STREQUAL "Generic" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "cell-ppu")
++    SUBDIRS(pthreads)
+ ELSEIF(WIN32)
+     # So I think Cygwin wants to use pthreads
+     IF(CYGWIN)
+diff --git a/src/OpenThreads/pthreads/CMakeLists.txt b/src/OpenThreads/pthreads/CMakeLists.txt
+index 3ca474bdd..47095637a 100644
+--- a/src/OpenThreads/pthreads/CMakeLists.txt
++++ b/src/OpenThreads/pthreads/CMakeLists.txt
+@@ -41,7 +41,12 @@ ELSE()
+     SET(CMAKE_REQUIRED_LIBRARIES_SAFE "${CMAKE_REQUIRED_LIBRARIES}")
+     SET(CMAKE_REQUIRED_LIBRARIES ${CMAKE_REQUIRED_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+ 
+-    CHECK_FUNCTION_EXISTS(pthread_yield HAVE_PTHREAD_YIELD)
++    IF(CMAKE_SYSTEM_NAME STREQUAL "Generic" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "cell-ppu")
++      SET(HAVE_PTHREAD_YIELD OFF)
++      SET(HAVE_SCHED_YIELD ON)
++    ELSE()
++      CHECK_FUNCTION_EXISTS(pthread_yield HAVE_PTHREAD_YIELD)
++    ENDIF()
+     IF(HAVE_PTHREAD_YIELD)
+       ADD_DEFINITIONS(-DHAVE_PTHREAD_YIELD)
+     ELSE()
+diff --git a/src/OpenThreads/pthreads/PThread.cpp b/src/OpenThreads/pthreads/PThread.cpp
+index 51a257052..668c16f46 100644
+--- a/src/OpenThreads/pthreads/PThread.cpp
++++ b/src/OpenThreads/pthreads/PThread.cpp
+@@ -20,7 +20,7 @@
+ #include <stdio.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #if defined(HAVE_PTHREAD_SETAFFINITY_NP) && defined(__FreeBSD__)
+     #include <pthread_np.h>
+ #endif
+@@ -62,10 +62,25 @@
+ #include <OpenThreads/Thread>
+ #include "PThreadPrivateData.h"
+ 
++#if !defined(__PSL1GHT__)
+ #include <iostream>
++#endif
+ 
+ using namespace OpenThreads;
+ 
++
++#if defined(__PSL1GHT__)
++namespace
++{
++    size_t cellThreadId(pthread_t thread)
++    {
++        const size_t pointer = reinterpret_cast<size_t>(thread.p);
++        const size_t generation = static_cast<size_t>(thread.x);
++        return (pointer >> 4) ^ (generation * 0x9e3779b9U);
++    }
++}
++#endif
++
+ #ifdef DEBUG
+ # define DPRINTF(arg) printf arg
+ #else
+@@ -436,7 +451,12 @@ Thread::~Thread()
+ 
+     if(pd->isRunning())
+     {
++#if defined(__PSL1GHT__)
++        printf("Error: Thread %p still running in destructor\n",
++               static_cast<void *>(this));
++#else
+         std::cout<<"Error: Thread "<<this<<" still running in destructor"<<std::endl;
++#endif
+ 
+         //---------------------------------------------------------------------
+         // Kill the thread when it is destructed
+@@ -476,6 +496,8 @@ size_t Thread::CurrentThreadId()
+   long  tid;
+   syscall(SYS_thr_self, &tid);
+   return (size_t)tid;
++#elif defined(__PSL1GHT__)
++  return cellThreadId(pthread_self());
+ #else
+   return (size_t)pthread_self();
+ #endif
+@@ -566,9 +588,15 @@ size_t Thread::getProcessId()
+ 
+     PThreadPrivateData *pd = static_cast<PThreadPrivateData *> (_prvData);
+ 
++#if defined(__PSL1GHT__)
++    if(pd->idSet == false) return cellThreadId(pthread_self());
++
++    return cellThreadId(pd->tid);
++#else
+     if(pd->idSet == false) return (size_t)(pthread_self());
+ 
+     return (size_t)(pd->tid);
++#endif
+ }
+ 
+ int OpenThreads::SetProcessorAffinityOfCurrentThread(const Affinity& affinity)
+@@ -760,7 +788,7 @@ int Thread::testCancel()
+ #if defined(HAVE_PTHREAD_TESTCANCEL)
+     PThreadPrivateData *pd = static_cast<PThreadPrivateData *> (_prvData);
+ 
+-    if(pthread_self() != pd->tid)
++    if(pthread_equal(pthread_self(), pd->tid) == 0)
+     return -1;
+ 
+     pthread_testcancel();
+diff --git a/src/OpenThreads/pthreads/PThreadPrivateData.h b/src/OpenThreads/pthreads/PThreadPrivateData.h
+index d628cfd4f..3fdd7f450 100644
+--- a/src/OpenThreads/pthreads/PThreadPrivateData.h
++++ b/src/OpenThreads/pthreads/PThreadPrivateData.h
+@@ -19,7 +19,7 @@
+ #ifndef _PTHREADPRIVATEDATA_H_
+ #define _PTHREADPRIVATEDATA_H_
+ 
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #include <OpenThreads/Thread>
+ #include <OpenThreads/Block>
+ #include <OpenThreads/Atomic>
+@@ -48,7 +48,7 @@ private:
+         idSet = false;
+         setRunning(false);
+         isCanceled = false;
+-        tid = 0;
++        tid = pthread_t{};
+         uniqueId = 0;
+         threadPriority = Thread::THREAD_PRIORITY_DEFAULT;
+         threadPolicy = Thread::THREAD_SCHEDULE_DEFAULT;
+diff --git a/src/OpenThreads/pthreads/PThreadBarrierPrivateData.h b/src/OpenThreads/pthreads/PThreadBarrierPrivateData.h
+index 21f1796e6..f05aa6b24 100644
+--- a/src/OpenThreads/pthreads/PThreadBarrierPrivateData.h
++++ b/src/OpenThreads/pthreads/PThreadBarrierPrivateData.h
+@@ -20,7 +20,7 @@
+ #ifndef _PTHREADBARRIERPRIVATEDATA_H_
+ #define _PTHREADBARRIERPRIVATEDATA_H_
+ 
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #include <OpenThreads/Barrier>
+ 
+ namespace OpenThreads {
+diff --git a/src/OpenThreads/pthreads/PThreadConditionPrivateData.h b/src/OpenThreads/pthreads/PThreadConditionPrivateData.h
+index c5f2d501e..2f44dd8f2 100644
+--- a/src/OpenThreads/pthreads/PThreadConditionPrivateData.h
++++ b/src/OpenThreads/pthreads/PThreadConditionPrivateData.h
+@@ -20,7 +20,7 @@
+ #ifndef _PTHREADCONDITIONPRIVATEDATA_H_
+ #define _PTHREADCONDITIONPRIVATEDATA_H_
+ 
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #include <OpenThreads/Condition>
+ 
+ namespace OpenThreads {
+diff --git a/src/OpenThreads/pthreads/PThreadMutex.cpp b/src/OpenThreads/pthreads/PThreadMutex.cpp
+index 9fb327a6e..dece39049 100644
+--- a/src/OpenThreads/pthreads/PThreadMutex.cpp
++++ b/src/OpenThreads/pthreads/PThreadMutex.cpp
+@@ -18,7 +18,7 @@
+ //
+ 
+ #include <unistd.h>
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #include <OpenThreads/Mutex>
+ #include "PThreadMutexPrivateData.h"
+ 
+diff --git a/src/OpenThreads/pthreads/PThreadMutexPrivateData.h b/src/OpenThreads/pthreads/PThreadMutexPrivateData.h
+index 504f67146..06a4bd8b8 100644
+--- a/src/OpenThreads/pthreads/PThreadMutexPrivateData.h
++++ b/src/OpenThreads/pthreads/PThreadMutexPrivateData.h
+@@ -20,7 +20,7 @@
+ #ifndef _PTHREADMUTEXPRIVATEDATA_H_
+ #define _PTHREADMUTEXPRIVATEDATA_H_
+ 
+-#include <pthread.h>
++#include "PThreadPS3Pthread.h"
+ #include <OpenThreads/Mutex>
+ 
+ namespace OpenThreads {
+diff --git a/src/OpenThreads/pthreads/PThreadPS3Pthread.h b/src/OpenThreads/pthreads/PThreadPS3Pthread.h
+new file mode 100644
+index 000000000..e97807b3d
+--- /dev/null
++++ b/src/OpenThreads/pthreads/PThreadPS3Pthread.h
+@@ -0,0 +1,13 @@
++#ifndef _PTHREADPS3PTHREAD_H_
++#define _PTHREADPS3PTHREAD_H_
++
++#if defined(__PSL1GHT__) && defined(__cplusplus)
++extern "C"
++{
++#include <pthread.h>
++}
++#else
++#include <pthread.h>
++#endif
++
++#endif
+diff --git a/src/osg/GLExtensions.cpp b/src/osg/GLExtensions.cpp
+index 0147ac48f..7d431ae17 100644
+--- a/src/osg/GLExtensions.cpp
++++ b/src/osg/GLExtensions.cpp
+@@ -51,6 +51,8 @@
+ #elif defined(__EMSCRIPTEN__)
+     // Emscripten ships EGL, which we use to get OpenGL function addresses.
+     #include <EGL/egl.h>
++#elif defined(__PSL1GHT__)
++    // The native RSX front end has no runtime OpenGL symbol loader.
+ #else
+     #include <dlfcn.h>
+ #endif
+@@ -330,7 +332,10 @@ OSG_INIT_SINGLETON_PROXY(GLExtensionDisableStringInitializationProxy, osg::getGL
+     void* osg::getGLExtensionFuncPtr(const char *funcName)
+     {
+         // OSG_NOTICE<<"osg::getGLExtensionFuncPtr("<<funcName<<")"<<std::endl;
+-    #if defined(__ANDROID__)
++    #if defined(__PSL1GHT__)
++        (void)funcName;
++        return NULL;
++    #elif defined(__ANDROID__)
+         #if defined(OSG_GLES1_AVAILABLE)
+             static void *handle = dlopen("libGLESv1_CM.so", RTLD_NOW);
+         #elif defined(OSG_GLES2_AVAILABLE)
+diff --git a/include/osg/Object b/include/osg/Object
+index fe00313ad..950eb4e71 100644
+--- a/include/osg/Object
++++ b/include/osg/Object
+@@ -51,7 +51,11 @@ class ValueObject;
+         virtual const char* className() const { return #name; }
+ 
+ /** Helper macro that creates a static proxy object to call singleton function on it's construction, ensuring that the singleton gets initialized at startup.*/
++#if defined(__PSL1GHT__)
++#define OSG_INIT_SINGLETON_PROXY(ProxyName, Func)
++#else
+ #define OSG_INIT_SINGLETON_PROXY(ProxyName, Func) static struct ProxyName{ ProxyName() { Func; } } s_##ProxyName;
++#endif
+ 
+ /** Base class/standard interface for objects which require IO support,
+     cloning and reference counting.
+diff --git a/include/osg/ApplicationUsage b/include/osg/ApplicationUsage
+index fb6866e77..69270a8ab 100644
+--- a/include/osg/ApplicationUsage
++++ b/include/osg/ApplicationUsage
+@@ -115,7 +115,13 @@ class ApplicationUsageProxy
+         /** register an explanation of commandline/environmentvariable/keyboard mouse usage.*/
+         ApplicationUsageProxy(ApplicationUsage::Type type,const std::string& option,const std::string& explanation)
+         {
++#if defined(__PSL1GHT__)
++            (void)type;
++            (void)option;
++            (void)explanation;
++#else
+             ApplicationUsage::instance()->addUsageExplanation(type,option,explanation);
++#endif
+         }
+ };
+ 
+diff --git a/src/osg/Referenced.cpp b/src/osg/Referenced.cpp
+index 95b665c39..f239d866b 100644
+--- a/src/osg/Referenced.cpp
++++ b/src/osg/Referenced.cpp
+@@ -95,7 +95,9 @@ struct InitGlobalMutexes
+         Referenced::getGlobalReferencedMutex();
+     }
+ };
++#if !defined(__PSL1GHT__)
+ static InitGlobalMutexes s_initGlobalMutexes;
++#endif
+ 
+ // static std::auto_ptr<DeleteHandler> s_deleteHandler(0);
+ static DeleteHandlerPointer s_deleteHandler(0);
+diff --git a/src/osg/Notify.cpp b/src/osg/Notify.cpp
+index c4cef60ad..3bddc0e11 100644
+--- a/src/osg/Notify.cpp
++++ b/src/osg/Notify.cpp
+@@ -22,7 +22,11 @@
+ 
+ #include <ctype.h>
+ 
++#if defined(__PSL1GHT__)
++#define OSG_INIT_SINGLETON_PROXY(ProxyName, Func)
++#else
+ #define OSG_INIT_SINGLETON_PROXY(ProxyName, Func) static struct ProxyName{ ProxyName() { Func; } } s_##ProxyName;
++#endif
+ 
+ namespace osg
+ {
+@@ -163,7 +167,15 @@ struct NotifySingleton
+             else if(stringOSGNOTIFYLEVEL.find("DEBUG_FP")!=std::string::npos)   _notifyLevel=osg::DEBUG_FP;
+             else if(stringOSGNOTIFYLEVEL.find("DEBUG")!=std::string::npos)      _notifyLevel=osg::DEBUG_INFO;
+             else if(stringOSGNOTIFYLEVEL.find("INFO")!=std::string::npos)       _notifyLevel=osg::INFO;
+-            else std::cout << "Warning: invalid OSG_NOTIFY_LEVEL set ("<<stringOSGNOTIFYLEVEL<<")"<<std::endl;
++            else
++            {
++#if defined(__PSL1GHT__)
++                printf("Warning: invalid OSG_NOTIFY_LEVEL set (%s)\n",
++                    stringOSGNOTIFYLEVEL.c_str());
++#else
++                std::cout << "Warning: invalid OSG_NOTIFY_LEVEL set ("<<stringOSGNOTIFYLEVEL<<")"<<std::endl;
++#endif
++            }
+ 
+         }
+ 

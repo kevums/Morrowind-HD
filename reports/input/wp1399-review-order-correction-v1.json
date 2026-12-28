@@ -1,0 +1,89 @@
+{
+  "work_package": "WP-1399",
+  "original_review_retained": true,
+  "native_change": false,
+  "original_failure": "Checker required read-log before cleanup; actual loadGame performs cleanup before the read-log.",
+  "corrected_order": "First save complete, scene readback release, second read-log, second save capture.",
+  "derivations": [
+    {
+      "source": "tools/check_save_preview_phases_wp1399.py",
+      "source_sha256": "0c2f6bfee58ab81c99e6a26d2f65eb33badde3ad970a6b15ac545c68772530f1",
+      "output": "tools/check_save_preview_phases_wp1399_v2.py",
+      "output_sha256": "7712c27f8ea91552cb813de3ad496c0da4a20f880574a6d0944373827d6e551e",
+      "changes": [
+        {
+          "old": "and loads[1]['line']<reclaim[0]['line']<pairs[1]['start_line']",
+          "new": "and pairs[0]['completed_line']<reclaim[0]['line']<loads[1]['line']<pairs[1]['start_line']",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/assess_save_preview_roundtrip_wp1399.py",
+      "source_sha256": "63372c8eb7981a91e7e1421cbb64723c49b96fa844f495c4bd3ec50c3112d0d5",
+      "output": "tools/assess_save_preview_roundtrip_wp1399_v2.py",
+      "output_sha256": "d38465d8aa816f02e48aa8e6e16c13f24740a2b7afe9d0bca8bb3903014e56f6",
+      "changes": [
+        {
+          "old": "from check_save_preview_phases_wp1399 import review_previews",
+          "new": "from check_save_preview_phases_wp1399_v2 import review_previews",
+          "count": 1
+        },
+        {
+          "old": "wp1399-save-preview-roundtrip-review-v1.json",
+          "new": "wp1399-save-preview-roundtrip-review-v2.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/extract_save_preview_images_wp1399.py",
+      "source_sha256": "3b041df58e81eafd064fe83194c67b2e0cfe437e7184bc36054c87b37a0bd065",
+      "output": "tools/extract_save_preview_images_wp1399_v2.py",
+      "output_sha256": "f71843b052e0b36341da95855b1633312ff35cbd0237c9dbca50725e81a44df8",
+      "changes": [
+        {
+          "old": "wp1399-save-preview-roundtrip-review-v1.json",
+          "new": "wp1399-save-preview-roundtrip-review-v2.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/seal_save_preview_roundtrip_wp1399.py",
+      "source_sha256": "8fc07acacef87da3c3fd27227a3f227b56c9a5dbc1222b52cfbe31cd1f3c8235",
+      "output": "tools/seal_save_preview_roundtrip_wp1399_v2.py",
+      "output_sha256": "2d969eaf3a9022e5ef030d28fc381b29ca3806860605199ed7972e1f1550addd",
+      "changes": [
+        {
+          "old": "wp1399-completion-seal-v1.json",
+          "new": "wp1399-completion-seal-v2.json",
+          "count": 1
+        },
+        {
+          "old": "wp1399-save-preview-roundtrip-review-v1.json",
+          "new": "wp1399-save-preview-roundtrip-review-v2.json",
+          "count": 1
+        },
+        {
+          "old": "    runner=read(EVIDENCE/'wp1399-save-preview-roundtrip-result.json')",
+          "new": "    correction=read(ROOT/'reports/input/wp1399-review-order-correction-v1.json')\n    for p,h in correction['checked_files_sha256'].items(): watch(p,h)\n    for row in correction['derivations']:\n        code=watch(ROOT/row['source'],row['source_sha256']).read_text()\n        for change in row['changes']:\n            assert code.count(change['old'])==change['count']; code=code.replace(change['old'],change['new'])\n        assert watch(ROOT/row['output'],row['output_sha256']).read_bytes()==code.encode()\n    contract=read(ROOT/'reports/input/wp1399-review-order-contract-v1.json')\n    assert contract['passed'] and all(contract['checks'].values())\n    for p,h in contract['checked_files_sha256'].items(): watch(p,h)\n    runner=read(EVIDENCE/'wp1399-save-preview-roundtrip-result.json')",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1399-save-preview-roundtrip-review-v1.json": "a49058e090f8454a82df0a1754158475fa713a83d428e8f1cdbc9f6a568921fc",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1398-save-preview-lifetime-source-v1\\candidate\\apps\\openmw\\mwstate\\statemanagerimp.cpp": "9622e27c06350665c6d2770e16affbc200f213cf994c3027ac06bba19211c3cb",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\check_save_preview_phases_wp1399.py": "0c2f6bfee58ab81c99e6a26d2f65eb33badde3ad970a6b15ac545c68772530f1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\check_save_preview_phases_wp1399_v2.py": "7712c27f8ea91552cb813de3ad496c0da4a20f880574a6d0944373827d6e551e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\assess_save_preview_roundtrip_wp1399.py": "63372c8eb7981a91e7e1421cbb64723c49b96fa844f495c4bd3ec50c3112d0d5",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\assess_save_preview_roundtrip_wp1399_v2.py": "d38465d8aa816f02e48aa8e6e16c13f24740a2b7afe9d0bca8bb3903014e56f6",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\extract_save_preview_images_wp1399.py": "3b041df58e81eafd064fe83194c67b2e0cfe437e7184bc36054c87b37a0bd065",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\extract_save_preview_images_wp1399_v2.py": "f71843b052e0b36341da95855b1633312ff35cbd0237c9dbca50725e81a44df8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\seal_save_preview_roundtrip_wp1399.py": "8fc07acacef87da3c3fd27227a3f227b56c9a5dbc1222b52cfbe31cd1f3c8235",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\seal_save_preview_roundtrip_wp1399_v2.py": "2d969eaf3a9022e5ef030d28fc381b29ca3806860605199ed7972e1f1550addd",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\correct_save_preview_review_wp1399.py": "e43f212e63648be1312e4073cfd4de0b23d05446a44abb37845fe0f5712b5879"
+  }
+}

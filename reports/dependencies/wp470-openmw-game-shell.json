@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-470",
+  "status": "cell_game_shell_linked_and_packaged_rpcs3_entry_blocked_by_emulator_loader",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "cell_link": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "executable_linked": true,
+    "entry_point": "0x10000000",
+    "elf_class": "ELF64",
+    "byte_order": "big endian",
+    "machine": "PowerPC64",
+    "debug_elf": {
+      "bytes": 1079515576,
+      "sha256": "c1d1bc7a032fd5415fb4820fb46ecca0e6b61311d6052c5d1e7178af4111a92d"
+    },
+    "openmw_lib": {
+      "objects": 369,
+      "archive_members": 369,
+      "bytes": 2119667246,
+      "sha256": "af725a8ea020934f1f743bb340063a6d4e1d6ac74b35911d725a73fe6d47d483"
+    },
+    "components": {
+      "archive_members": 437,
+      "bytes": 729225808,
+      "sha256": "0e819ff7cb4578cf122e91382369103a74be2571770ce17f84ba2df0688594f6"
+    }
+  },
+  "link_adaptations": {
+    "minimal_toc": [
+      "openmw-lib",
+      "openmw executable sources",
+      "components",
+      "OpenAL Soft PPU C++",
+      "ICU PPU C++",
+      "FFmpeg PPU C"
+    ],
+    "gnu_static_rescan_groups": true,
+    "explicit_ffmpeg_static_order": true,
+    "separate_libdl_disabled": true,
+    "psl1ght_sysfs_linked": true,
+    "newlib_filesystem_compatibility": true,
+    "flat_openal_forwarding_headers": true
+  },
+  "game_shell_contract": {
+    "early_main_marker": "OPENMW_PS3_GAME_SHELL_BEGIN schema=1 boundary_reset=1",
+    "guest_marker_path": "/dev_hdd0/tmp/openmw_ps3_wp470_entry.txt",
+    "legacy_gl_boundary_reset": true,
+    "native_rsx_sink_installed": false,
+    "unlowered_draw_policy": "fail closed with GL_INVALID_OPERATION and a diagnostic",
+    "resolved_legacy_gl_symbols": 46
+  },
+  "rolling_baseline": {
+    "label": "wp470-v0.57-openmw-game-shell",
+    "payload_files": [
+      "PARAM.SFO",
+      "USRDIR/EBOOT.BIN"
+    ],
+    "runtime_elf": {
+      "bytes": 60956920,
+      "sha256": "d4b48e3e7e79d4cd70dca9f308ef42c428ba807cceabf58503b418db23165fd9"
+    },
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+    },
+    "eboot": {
+      "bytes": 19915136,
+      "sha256": "54f9daaf629f0ee0060717e6f9bdd7a0e732e1e250de900ac0927cf7045e2836"
+    },
+    "raw_package": {
+      "bytes": 19916784,
+      "sha256": "989293ee18d2c6e6db971928f50687f92c33da14e1728344d8ab62aa4e781d9c"
+    },
+    "finalized_package": {
+      "bytes": 19916784,
+      "sha256": "55d15550b296204fd0a7d27cc06088b697deca7311eb8daac4afa12c0e5c45e0"
+    }
+  },
+  "rpcs3_runtime": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Recompiler (LLVM)",
+    "spu_decoder": "Recompiler (LLVM)",
+    "final_eboot_accepted": true,
+    "final_eboot_marker_observed": false,
+    "final_acceptance_seconds": 61.181,
+    "fatal_lines": 0,
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "warm_boundary_seconds": 23.156,
+    "warm_guest_calls_after_boundary": 0,
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a physical-console failure",
+    "final_acceptance_evidence": {
+      "directory": "reports/runtime/wp470-game-shell-rpcs3-final-acceptance",
+      "result_sha256": "6dcb8659ef329dd48b40748e4f718b88217275b353df43f524c1e2a27deefc8f",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "14544d12d11cfcead5d38bac6da57b5cfa553dcceafcd3ef7795b0392130ecd4"
+    },
+    "cold_boundary_evidence": {
+      "tested_eboot_sha256": "2a8f824e9bc39c32c492afcf8dc490f42d2ab8fdc5390c43cc20b6dca682b8f7",
+      "timeout_seconds": 1200,
+      "result_sha256": "ce876d48c922ede129cd83f3aede039597dfa881514b647b6fc8204b37743659",
+      "rpcs3_log_sha256": "e02a1d334e51903accafe930e3314208700a07e103648099bfc50cb764ad6d25"
+    },
+    "warm_boundary_evidence": {
+      "tested_eboot_sha256": "2a8f824e9bc39c32c492afcf8dc490f42d2ab8fdc5390c43cc20b6dca682b8f7",
+      "timeout_seconds": 600,
+      "result_sha256": "1b0dd97ccee9ac4a7537cfce085adb509243e34d1a2b90df88e649328269b241",
+      "rpcs3_log_sha256": "1836507f11f330e39058b96dd21f250f71828fe92811d164bd4f06a6be5752f4"
+    }
+  },
+  "physical_console_gate": {
+    "needed_to_disambiguate_rpc3_loader_todo": true,
+    "procedure": [
+      "delete /dev_hdd0/tmp/openmw_ps3_wp470_entry.txt if present",
+      "install or launch the WP-470 package",
+      "wait 60 seconds",
+      "check whether /dev_hdd0/tmp/openmw_ps3_wp470_entry.txt was created",
+      "preserve the file and observed screen state"
+    ]
+  },
+  "runtime_boundary": {
+    "full_openmw_game_target_linked": true,
+    "exact_final_self_accepted_by_rpcs3": true,
+    "openmw_main_evidenced": false,
+    "native_rsx_command_sink_installed": false,
+    "live_mygui_batch_executed_in_game_shell": false,
+    "game_data_loaded": false
+  },
+  "claims_not_made": [
+    "OpenMW main entry on RPCS3 or physical PS3",
+    "live MyGUI batch execution inside OpenMW",
+    "game data or expansion loading",
+    "menu or gameplay correctness",
+    "final engine memory fit",
+    "720p60 or 1080p30 performance",
+    "frame-packed stereo",
+    "Move camera tracking",
+    "CECHA/B offload"
+  ]
+}

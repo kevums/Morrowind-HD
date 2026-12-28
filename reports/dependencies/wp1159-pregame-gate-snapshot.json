@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1159-PREGAME-GATE-SNAPSHOT",
+  "source_checkpoint": "7c35588",
+  "physical_predecessor": {
+    "evidence": "reports/runtime/wp1158-v1.93-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "last_current_startup_stage": "PreGameReturn",
+    "pre_game_ready_observed": false,
+    "renderer_handoff_observed": false,
+    "openmw_engine_entry_observed": false
+  },
+  "implementation": {
+    "trace_path": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "snapshot_mode": "overwrite_after_each_phase",
+    "snapshot_phases": 4,
+    "explicit_file_flush": false,
+    "optional_performance_and_marker_nonfatal": true,
+    "core_display_rsx_configuration_and_publication_required": true,
+    "parse_options_variant": 1159
+  },
+  "image": {
+    "raw_openmw_bytes": 94441800,
+    "raw_openmw_sha256": "3905fb886064645b0b4b61171cf05e79d3c6be9f32bd5d53d8e351995d894d36",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "864b594612629b0ef1b1e2feea0b3e19e04212451e7c6b640be93976d0eef773",
+    "eboot_bytes": 18474992,
+    "eboot_sha256": "75dfaf9b370a1dbba4b6635bb84c0f4dd4816125c4ae57a40a061ee6988f0e30"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1159-pregame-gate-rpcs3-0001",
+    "ppu_decoder": "Interpreter (static)",
+    "phase_4_snapshot_passed": true,
+    "renderer_handoff_ready": true,
+    "engine_loop_observed": true,
+    "required_content_loaded": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "single_player_main_menu_visible_on_physical_ps3": false,
+  "single_player_world_visible_on_current_physical_build": false,
+  "tes3mp_session_layer_compiled": false
+}

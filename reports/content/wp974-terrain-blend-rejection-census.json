@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-974",
+  "status": "accepted_exact_terrain_blend_rejection_census_next_permutation_selected",
+  "date": "2026-08-25",
+  "source_checkpoint": "a31a95b+WP974",
+  "purpose": "Census every remaining semantic terrain-blend rejection on the ordinary owner-only cabin-door route without changing submission behavior.",
+  "implementation": {
+    "sentinel": "wp974-terrain-blend-rejection-census.enabled",
+    "release_default": false,
+    "bridge_marker": "OPENMW_PS3_WP974_TERRAIN_BLEND_BRIDGE_REJECTION",
+    "finite_mapper_marker": "OPENMW_PS3_WP974_TERRAIN_BLEND_PROGRAM_REJECTION",
+    "unique_key": [
+      "mesh",
+      "diffuse texture",
+      "blend-map texture",
+      "program sha256"
+    ],
+    "per_boundary_limit": 64,
+    "trace_reset": "first bridge record truncates the per-process diagnostic file",
+    "behavior_change": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp974-terrain-blend-rejection-census-nativepack-v3",
+    "eboot_bytes": 18680928,
+    "eboot_sha256": "9824bcf39cebffb06e6af148f1c0b15d2e445eb59acc9f8853e8338b4134f69d",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "a00a8eabcd666933874f204013a62b615debdbb14cf3538f348dada5bc1b17ac",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp974-owned-goty-terrain-blend-rejection-census-rpcs3-v3",
+    "files": 379,
+    "payload_manifest_sha256": "105d7c1b8ce93a5bf0c8262c5eddbbba99a9c27c9df7620df13d165ab8c74e75",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)",
+    "wp973_guard_enabled": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp974-terrain-blend-rejection-census-rpcs3-0002",
+    "elapsed_seconds": 370.874,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "80e6bc1e8f36657fd85dae0ef68481dddaa66c15db0c644f8290e4ff2beb2443",
+      "world_region_nonblack_pixels": 548391
+    },
+    "trace_sha256": "e9db95cc0c4d4191a569f50a1148f94c7e955b2b1fedf1ef19daab5215803ca5",
+    "tty_sha256": "d2b96790445c3d9e89aba17f63b0c0742dd6a7bdf6068412bb219070e2a99e1b",
+    "formal_verification": "reports/runtime/wp974-terrain-blend-rejection-census-rpcs3-0002/terrain-blend-rejection-census-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "census": {
+    "bridge_rejections": 17,
+    "finite_mapper_rejections": 1,
+    "diagnostic_submissions": 0,
+    "semantic_records_unique": 18,
+    "accepted_terrain_base_submissions": 16,
+    "accepted_terrain_blend_submissions": 15,
+    "bridge_program_sha256_counts": {
+      "8caace95e5f68298bbaab6a888ac227d238a663164bc0f3f07d937fb652932b7": 15,
+      "a7ac1be9a3c29bd93c0adb61c644bbc062f09b348e9b51810f511013c738b6e8": 2
+    },
+    "finite_mapper_program_sha256": "8caace95e5f68298bbaab6a888ac227d238a663164bc0f3f07d937fb652932b7",
+    "common_state": {
+      "active_texture_units": "0x3",
+      "diffuse": "unit 0, 256x256",
+      "blend_map": "unit 1, 10x10",
+      "blend": "SRC_ALPHA/ONE",
+      "depth": "EQUAL, test and write enabled",
+      "material_ambient_bits": "3e4ccccd,3e4ccccd,3e4ccccd,3f800000",
+      "material_diffuse_bits": "3f4ccccd,3f4ccccd,3f4ccccd,3f800000",
+      "material_emission_bits": "00000000,00000000,00000000,3f800000",
+      "material_specular_bits": "00000000,00000000,00000000,3f800000",
+      "material_shininess_bits": "00000000",
+      "diffuse_matrix_bits": "40800000,00000000,00000000,00000000,00000000,40800000,00000000,00000000,00000000,00000000,3f800000,00000000,00000000,00000000,00000000,3f800000",
+      "blend_matrix_bits": "3f4ccccd,00000000,00000000,3e199999,00000000,3f4ccccd,00000000,3d4ccccb,00000000,00000000,3f800000,00000000,00000000,00000000,00000000,3f800000"
+    }
+  },
+  "selected_follow_on": {
+    "work_package": "WP-975",
+    "program_sha256": "8caace95e5f68298bbaab6a888ac227d238a663164bc0f3f07d937fb652932b7",
+    "observed_records": 16,
+    "bridge_rejected_records": 15,
+    "finite_mapper_rejected_records": 1,
+    "first_gate": "Map only this exact captured hash to TerrainBlend. Keep all seventeen bridge rejections unchanged, reduce finite-mapper rejection from one to zero, and require sixteen exact terrain-blend resource and RSX submissions."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp974_hardware_package_created": false,
+    "wp974_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-985",
+  "date": "2026-08-25",
+  "title": "Map ordinary WorldLit source contributions to native raster tiles",
+  "status": "accepted_rpcs3_epoch_replay_contribution_atlas",
+  "source_checkpoint": "c18e1d4+WP985-atlas-replay",
+  "accepted_evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0004",
+  "decision": "docs/adr/0164-map-worldlit-source-contributions.md",
+  "objective": "Retain the malformed ordinary source frame, re-rasterize each current perspective WorldLit source identity through its exact production geometry, index, and MVP path, and compare native tile pixels with CPU homogeneous clipping before another causal repair.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4), followed by two ordinary A_TogglePOV cycles",
+    "sentinel": "wp985-contribution-atlas.enabled",
+    "release_default": false,
+    "source_draws_submitted_first": true,
+    "source_geometry_suppressed": false,
+    "production_rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "diagnostic_contract_v3": {
+    "capture_phase": "each qualifying perspective WorldLit frame after wp983-camera-toggle-complete until the door readback marker exists",
+    "columns": 8,
+    "rows": 8,
+    "tile_width": 160,
+    "tile_height": 90,
+    "frame_width": 1280,
+    "frame_height": 720,
+    "minimum_entries": 10,
+    "maximum_entries": 64,
+    "observed_and_retained_counts_tracked_separately": true,
+    "overflow_fails_closed_without_ready_marker": true,
+    "native_vertex_program": "world_lit",
+    "native_fragment_program": "diagnostic_constant_magenta",
+    "source_geometry_reused": true,
+    "source_indices_reused": true,
+    "source_model_view_and_projection_reused": true,
+    "depth_test": false,
+    "depth_write": false,
+    "blend": false,
+    "alpha_test": false,
+    "cull": "none",
+    "cpu_clip_planes": ["left", "right", "bottom", "top", "near", "far"],
+    "rsx_viewport_origin": "bottom",
+    "ppm_raster_origin": "top",
+    "raster_y_formula": "720 - tile_y - tile_height",
+    "readback_waits_for_atlas_ready_marker": true,
+    "replays_until_door_readback": true,
+    "epoch_traced_end_to_end": true
+  },
+  "native_package_v3": {
+    "path": "artifacts/diagnostics/wp985-contribution-atlas-nativepack-v3",
+    "eboot_bytes": 18701792,
+    "eboot_sha256": "11f1d372e54ee814afb59bc5d554c1e23d94a4600e4c49fc47ccf1fa84472b0c",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "e8f9498e3ae406653dd95a6e71b034d11fe8da754305f1f107e17fb15026bfd9",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "full_cell_openmw_build": "passed",
+    "cell_rsx_runtime_rebuilt": true,
+    "import_verification": "passed"
+  },
+  "owner_stage_v3": {
+    "path": "artifacts/diagnostics/wp985-owned-goty-contribution-atlas-rpcs3-v3",
+    "stage_files": 382,
+    "payload_manifest_sha256": "e1fa49fcf9f190db061bc1254aa02e3f73615064aaa13c076ea72c39bcccb2a2",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rejected_or_interrupted_iterations": [
+    {
+      "evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0001",
+      "implementation": "v1",
+      "route_passed": true,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "entries_retained": 32,
+      "accepted": false,
+      "forensic_verification": "reports/content/wp985-contribution-atlas-v1-forensics.json",
+      "forensic_verifier_passed": true,
+      "forensic_metrics": {
+        "visible_tiles": 28,
+        "corrected_visible_bounds_matching_within_two_pixels": 28,
+        "legacy_visible_bounds_matching": 0,
+        "invisible_tiles": 4,
+        "invisible_tiles_empty": 4,
+        "total_exact_magenta_pixels": 8150
+      },
+      "reasons": [
+        "The trace saturated the fixed 32-entry array without an independent observed counter, so absence of later qualifying submissions could not be proved.",
+        "CPU pixel Y bounds used the RSX bottom-origin viewport row as though it were a top-origin PPM row."
+      ],
+      "useful_regression_observations": [
+        "All 32 retained native submissions used the production world_lit vertex program and constant-magenta fragment path.",
+        "Exact magenta appeared in every CPU-visible tile and no CPU-invisible tile.",
+        "The native raster demonstrated vertical row mirroring, directly motivating raster_tile_y."
+      ],
+      "largest_unaccepted_tiles": [
+        {"ordinal": 30, "geometry": 131110, "triangles": 2509, "exact_magenta_pixels": 4213},
+        {"ordinal": 29, "geometry": 131108, "triangles": 987, "exact_magenta_pixels": 2364}
+      ]
+    },
+    {
+      "evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0002",
+      "implementation": "v2",
+      "status_record": "reports/runtime/wp985-contribution-atlas-rpcs3-0002/interruption.json",
+      "accepted": false,
+      "status": "interrupted_before_evidence_capture",
+      "openmw_failure": false,
+      "reason": "RPCS3 yielded screen and processor resources to the concurrent Fallout PCSX2 project.",
+      "result_present": false,
+      "trace_present": false,
+      "ready_marker_present": false,
+      "automatic_retry": false
+    },
+    {
+      "evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0003",
+      "implementation": "v2",
+      "accepted": false,
+      "status": "route_and_submission_contract_passed_but_atlas_overwritten_before_readback",
+      "route_passed": true,
+      "entries_observed_retained_submitted": 18,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "exact_magenta_pixels": 0,
+      "reason": "The one-shot atlas was followed by a controller-driven camera redraw before readback; TTY ordering rejects completion timing, not geometry, index, MVP, clipping, or native submission.",
+      "correction": "Replay complete epoch-tagged atlases until the door readback marker exists."
+    }
+  ],
+  "runtime_gate": {
+    "state": "accepted",
+    "evidence": "reports/runtime/wp985-contribution-atlas-rpcs3-0004",
+    "expected_binary_sha256": "11f1d372e54ee814afb59bc5d554c1e23d94a4600e4c49fc47ccf1fa84472b0c",
+    "acceptance": [
+      "The ordinary cabin-door and two-cycle POV route passes with zero fatal or allocation diagnostics.",
+      "Config, summary, and ready marker report equal observed, retained, and submitted counts between 10 and 64.",
+      "CPU and RSX records have contiguous identical ordinals and matching geometry/count contracts.",
+      "Every CPU-visible tile has exact magenta contained within its conservative CPU-projected bounds, and every CPU-invisible tile is empty.",
+      "The post-door readback explicitly waits for the atlas ready marker.",
+      "Evidence hashes and the v3 Cell image/import table are locked by the formal verifier."
+    ],
+    "formal_verifier": "tools/verify_owned_goty_contribution_atlas_rpcs3_wp985.py",
+    "verification": "reports/runtime/wp985-contribution-atlas-rpcs3-0004/verification.json",
+    "formal_verifier_passed": true,
+    "checks_passed": "8/8",
+    "metrics": {
+      "captured_epoch": 1,
+      "entries_observed_retained_submitted": 51,
+      "visible_entries": 45,
+      "nonempty_native_tiles": 45,
+      "native_bboxes_contained_within_cpu_prediction": 45,
+      "native_bboxes_with_all_edges_close": 42,
+      "invisible_entries_empty": 6,
+      "total_exact_magenta_pixels": 27063
+    },
+    "largest_contributors": [
+      {"ordinal": 33, "sequence": 33, "traversal": 55, "geometry": 14942279, "triangles": 183, "visible_triangles": 103, "exact_magenta_pixels": 5342},
+      {"ordinal": 46, "sequence": 46, "traversal": 71, "geometry": 65624, "triangles": 296, "visible_triangles": 169, "exact_magenta_pixels": 4388},
+      {"ordinal": 32, "sequence": 32, "traversal": 54, "geometry": 14942278, "triangles": 32, "visible_triangles": 18, "exact_magenta_pixels": 4047},
+      {"ordinal": 45, "sequence": 45, "traversal": 67, "geometry": 65623, "triangles": 180, "visible_triangles": 179, "exact_magenta_pixels": 3039},
+      {"ordinal": 31, "sequence": 31, "traversal": 53, "geometry": 14942275, "triangles": 2509, "visible_triangles": 1149, "exact_magenta_pixels": 2118},
+      {"ordinal": 37, "sequence": 37, "traversal": 59, "geometry": 65616, "triangles": 4, "visible_triangles": 4, "exact_magenta_pixels": 1911},
+      {"ordinal": 47, "sequence": 47, "traversal": 72, "geometry": 65624, "triangles": 296, "visible_triangles": 138, "exact_magenta_pixels": 1682},
+      {"ordinal": 29, "sequence": 29, "traversal": 51, "geometry": 14942272, "triangles": 987, "visible_triangles": 376, "exact_magenta_pixels": 1176}
+    ]
+  },
+  "finding": {
+    "wp984_matrix_convention_result_retained": true,
+    "v1_atlas_accepted": false,
+    "v2_one_shot_completion_rejected": true,
+    "v3_epoch_replay_accepted": true,
+    "v3_native_runtime_bounds_proved": true,
+    "source_identity_pixels_ranked_from_accepted_evidence": true,
+    "semantic_mesh_identity_proved": false,
+    "malformed_exterior_repaired": false,
+    "production_change_adopted": false
+  },
+  "validation": {
+    "host_compilation": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_import_verification": "passed",
+    "rejected_v1_forensic_verifier": "passed_all_8_checks",
+    "python_compile": "passed",
+    "formal_runtime_verifier": "passed_all_8_checks",
+    "focused_wp985_tests": "11/11 passed",
+    "git_diff_check": "passed",
+    "rpcs3_v3": "accepted_0004"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-986",
+    "objective": "Use the ranked accepted contributors for one bounded full-frame identity-color or suppression A/B that maps screen regions without inferring semantic mesh names from atlas coverage.",
+    "behavior_change": false
+  },
+  "resource_coordination": {
+    "concurrent_fallout_pcsx2_paused_by_user": true,
+    "full_speed_authorized": true,
+    "automatic_emulator_retry": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp985_hardware_package_created": false,
+    "wp985_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

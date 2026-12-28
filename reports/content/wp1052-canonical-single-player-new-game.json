@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1052",
+  "status": "canonical_single_player_new_game_reaches_visually_confirmed_imperial_prison_ship_in_rpcs3",
+  "date": "2026-08-26",
+  "source_checkpoint": "b70e841+WP1052",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_implementation_gate_pass",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true
+  },
+  "implementation": {
+    "normal_new_game": true,
+    "skip_main_menu": true,
+    "forced_start_cell": false,
+    "explicit_session": "single-player",
+    "network_layer_expected": false,
+    "readback_policy": "delay the WP800 native readback by 120 presentations after the first canonical world frame so the opening fade is not mistaken for persistent black output"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1052-owned-goty-canonical-new-game-rpcs3-v2",
+    "files": 372,
+    "config_sha256": "42a76597784003d064970c0cefcb4ba9f2f226356e8b9221bd36940ba18650d2",
+    "result_sha256": "546c98ce9d0c55ba2ba9597a40185c2511382ef47b37518f2d37157c60756e3a",
+    "payload_manifest_sha256": "bbfcb9074802fdb0cce02a772a8e566692110801d96c9eb9a8acec55bc45c6a4",
+    "owned_goty_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a"
+  },
+  "cell_image": {
+    "raw_openmw_sha256": "81ea952370dfccf39ab8c43f6980daee8bd58c5a043312d0fb0eb3b2a90f9bb7",
+    "linked_elf_bytes": 56931576,
+    "linked_elf_sha256": "9c07feb0cd14ebaf5a6e3a5a28d9660e4def81ab937f11afadc2db7918642f31",
+    "eboot_bytes": 18750976,
+    "eboot_sha256": "e8021e9dc1356180667537e1046853f2f394ab1765746d8f02246b6dc79047c3",
+    "linked_imports": 640,
+    "pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "runtime": {
+    "accepted_evidence": "reports/runtime/wp1052-owned-goty-canonical-new-game-rpcs3-0004",
+    "elapsed_seconds": 269.434,
+    "first_loaded_cell": "Imperial Prison Ship",
+    "morrowind_loaded": true,
+    "tribunal_loaded": true,
+    "bloodmoon_loaded": true,
+    "single_player_network_skipped": true,
+    "world_draws": 469,
+    "geometry_uploads": 263,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 803898,
+    "readback_world_region_nonblack_pixels": 641816,
+    "frame_ppm_sha256": "833eb8b9c02ad49fa7975a9b20b5df584a273c3ec6e7e2bf538964b86c1f95f5",
+    "frame_png_sha256": "78a6962fdaae1e311283c57105342c26716cc5c134a0e4455f258cbdd4844f90",
+    "tty_sha256": "a7731fc24a6850a2e83422e172d14390f268886810568c96576e448051173592",
+    "result_sha256": "b31ca696ae9fae8b6d9f9a7cb042884d53e9c191863857b55103fa5dfb9f8808",
+    "fatal_lines": 0,
+    "std_bad_alloc_count": 0,
+    "bounded_process_survival": true,
+    "gate_passed": true
+  },
+  "visual_inspection": {
+    "performed": true,
+    "visible": [
+      "wooden Imperial Prison Ship cabin geometry",
+      "Jiub character geometry",
+      "interior lighting",
+      "name-entry dialog",
+      "controller A/OK prompt"
+    ],
+    "persistent_black_output": false,
+    "note": "The earlier immediate readback was almost black because it captured the first world frame during the new-game fade."
+  },
+  "open_gates": {
+    "character_creation_complete": false,
+    "title_menu_controller_path": false,
+    "ordinary_save_load_ui": false,
+    "combat_and_quest_progression": false,
+    "audio_output_certified": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false,
+    "next_observed_failure": "WP610 OSK memory-container creation fails with 0x80010004 at the canonical name dialog"
+  },
+  "validation": {
+    "compiled_host_tests": "33/33 passed after current-source refresh",
+    "focused_python_tests": "4/4 passed",
+    "powershell_runner_parse": "1/1 passed",
+    "rsx_target_build": "passed",
+    "full_cell_openmw_build_and_link": "passed",
+    "cell_import_verifier": "640 imports passed",
+    "accepted_rpcs3_gate": "passed",
+    "manual_frame_inspection": "passed",
+    "hardware_run": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

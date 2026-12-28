@@ -1,0 +1,97 @@
+{
+  "work_package": "WP-1356",
+  "variants": {
+    "control": {
+      "exit_code": 1,
+      "cases": {
+        "construction_focus_churn": false,
+        "active_focus_churn": false,
+        "canceled_before_open": false,
+        "reopen_after_unload": false,
+        "normal_utf8_commit_once": true,
+        "user_cancel_stays_closed": true,
+        "keyboard_arrives_before_pump": false,
+        "load_failure_bounded_retry": true,
+        "unload_failure_retains_storage": true,
+        "abort_failure_bounded_retry": true,
+        "focus_lost_before_commit_delivery": false,
+        "quit_cancels_pending_open": false,
+        "container_failure_bounded_retry": true
+      },
+      "source_sha256": "f2a690958206b7a7835635ae47f0f7a19616b2c9f00567744627a5efca2b7e01",
+      "body_sha256": "706a5f79b82af782545967e8da7eeb1cfe6e862f04bfc275a9f3eb98fc219ac2",
+      "compile_command": [
+        "cc",
+        "-std=c11",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-Werror=implicit-function-declaration",
+        "-Werror=int-conversion",
+        "-DWP1356_DRIVER_BODY=\"/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-host-v2/control-body.c\"",
+        "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tests/input/psl1ght_osk_focus_wp1356.c",
+        "-o",
+        "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-host-v2/control"
+      ],
+      "executable_sha256": "7f5afe2081f37fb610b5c95759abc0b04fa775637494f7e1cd93a92a1149791c"
+    },
+    "candidate": {
+      "exit_code": 0,
+      "cases": {
+        "construction_focus_churn": true,
+        "active_focus_churn": true,
+        "canceled_before_open": true,
+        "reopen_after_unload": true,
+        "normal_utf8_commit_once": true,
+        "user_cancel_stays_closed": true,
+        "keyboard_arrives_before_pump": true,
+        "load_failure_bounded_retry": true,
+        "unload_failure_retains_storage": true,
+        "abort_failure_bounded_retry": true,
+        "focus_lost_before_commit_delivery": true,
+        "quit_cancels_pending_open": true,
+        "container_failure_bounded_retry": true
+      },
+      "source_sha256": "d5059e19f10816c17fd626c1dacd5902584bc4b90201fd39bc3ba9d144f5b92c",
+      "body_sha256": "e90cdeedeb25fff129034391fd335cd302c4f387e007413795de891aa7e6605b",
+      "compile_command": [
+        "cc",
+        "-std=c11",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-Werror=implicit-function-declaration",
+        "-Werror=int-conversion",
+        "-DWP1356_DRIVER_BODY=\"/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-host-v2/candidate-body.c\"",
+        "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tests/input/psl1ght_osk_focus_wp1356.c",
+        "-o",
+        "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-host-v2/candidate"
+      ],
+      "executable_sha256": "57012eed8c771e56166091eaad52f165998a49bda8307f4aaee9212290be58af"
+    }
+  },
+  "expected_control_failures": [
+    "active_focus_churn",
+    "canceled_before_open",
+    "construction_focus_churn",
+    "focus_lost_before_commit_delivery",
+    "keyboard_arrives_before_pump",
+    "quit_cancels_pending_open",
+    "reopen_after_unload"
+  ],
+  "passed": true,
+  "host_boundary": "SDL/PSL1GHT types and functions mocked; exact driver bodies compiled",
+  "diagnostic_autocommit_disabled": true,
+  "asan_ubsan": true,
+  "ordinary_chargen_accepted": false,
+  "physical_ps3_evidence": false,
+  "checked_files_sha256": {
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-source-v1/source-manifest.json": "184f4cd3f49d4839b7049ac95e12264a9997858365d4f92570c477ec2e046773",
+    "/home/kevums/.cache/openmw-ps3/sdl2-psl1ght-wp1054-source-v2/src/video/psl1ght/SDL_PSL1GHTevents.c": "f2a690958206b7a7835635ae47f0f7a19616b2c9f00567744627a5efca2b7e01",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1356-osk-focus-source-v1/candidate/src/video/psl1ght/SDL_PSL1GHTevents.c": "d5059e19f10816c17fd626c1dacd5902584bc4b90201fd39bc3ba9d144f5b92c",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tests/input/psl1ght_osk_focus_wp1356.c": "2ccb2095fe219ad34cb47d672a778aba3c6417f787d5442c4c137318c0d0a44a",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/check_osk_focus_wp1356.py": "8e8e729fe3ea7b058c76609753f3d3c4e8635db3000b1756b2cce9e8e44f6ce1"
+  }
+}

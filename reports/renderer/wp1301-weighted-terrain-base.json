@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1301",
+  "decision": "Reject candidate: captured terrain is dark and largely untextured; strict weighted submission audit also fails its incomplete first sample. Preserve the failure without relaxing checks.",
+  "build": {
+    "raw_sha256": "cb662d694e9a760b3326903b2cdff6f12bbf15944e4aa63a391c6183214a79c9",
+    "linked_sha256": "986711ff055b97434d6417ca93c12732a36d739a50e3b4a19f0571daa5f5bd72",
+    "eboot_sha256": "030568d046e0ad3a8b5d7d11621cfc4d6a228652edc96d5061569956dc5585dd",
+    "opd_size_hex": "281040",
+    "restoration_checks_passed": 15,
+    "inline_savres_branches": 0,
+    "linked_imports": 585
+  },
+  "fixture": {
+    "full_goty": true,
+    "camera_distance": 4096,
+    "distant_terrain": false,
+    "object_paging": false,
+    "display": "mono 720p",
+    "quality": "Balanced",
+    "verified_payloads_after_run": 409,
+    "stage_result_sha256": "3c78a73a03a80d9e6aa99deb8026033f04cd3f061b55ae4aedfe76424904cd97",
+    "manifest_sha256": "209e6b192e4c122459e74bd147f28179e723261a9c7dad10baed9e8125d67be1"
+  },
+  "runtime": {
+    "path": "reports\\runtime\\wp1301-weighted-terrain-base-rpcs3-0001",
+    "elapsed_seconds": 319.425,
+    "nearby_capture_checks": {
+      "emulator_log_present": true,
+      "no_runtime_faults": true,
+      "memory_floor_12mib": true,
+      "all_master_loads_in_order": true,
+      "all_archives_opened_in_order": true,
+      "mono_720p_boot": true,
+      "mono_viewport": true,
+      "no_object_paging_activity": true,
+      "exterior_updates_continue": true,
+      "nearby_fixture_identity": true,
+      "exact_image": true,
+      "settings_identity": true,
+      "short_view_distance": true,
+      "distant_terrain_disabled": true,
+      "object_paging_disabled": true,
+      "groundcover_disabled": true,
+      "standard_linear_fog_configured": true,
+      "full_goty_config_identity": true,
+      "pregame_record_restored": true,
+      "requested_record_written": true,
+      "inherited_nearby_runtime_passed": true,
+      "world_ready_before_input": true,
+      "native_world_submitted": true,
+      "water_resources_prepared": true,
+      "controller_ui_prepared": true,
+      "frame_readback_present": true,
+      "render_pass_census_present_and_bounded": true,
+      "census_sample_sequence_complete": true,
+      "submission_categories_reconcile": true,
+      "census_finish_succeeded": true,
+      "exterior_capture_after_main_terrain": true,
+      "main_camera_far_plane_matches_short_distance": true,
+      "late_frame_pixels_complete_720p": true,
+      "late_frame_capture_marker_succeeded": true
+    },
+    "weighted_routing_checks": {
+      "sixteen_distinct_main_frames": true,
+      "all_twenty_one_blend_draws_submitted": false,
+      "other_nearby_draw_categories_retained": false,
+      "no_lowering_skips": false,
+      "no_new_rejection_count": true,
+      "no_extra_texture_unit_rejections": true,
+      "bounded_valid_depth_routes": true,
+      "rejection_details_after_terrain_readiness": true,
+      "census_submission_accounting_valid": true,
+      "ten_weighted_base_draws_replace_unweighted_base": false,
+      "weighted_base_source_contract": true,
+      "nearby_capture_audit_revalidated": true
+    },
+    "generic_final_session_summary_passed": true,
+    "minimum_available_bytes": 20750336,
+    "exterior_update_samples": 94,
+    "exterior_observed_span_seconds": 188.73120400000002,
+    "faults": [],
+    "pregame_record_restored": true,
+    "evidence_sha256": {
+      "wp1301-nearby-result.json": "9c8a9d7fc8c13847a2123ae64164a831fbed262e924d712362f15b5bef7bf5c0",
+      "wp1301-terrain-routing-result.json": "17f9d0da51a14872985edc952b635d8ab623b4f5cec5adbd1c670bfa9c1149fa",
+      "result.json": "67fa9459ab73966a144f8086f10f60a7c52620328c077a6f820b978addd08428",
+      "TTY.log": "95f2b7574768507410cf41284da9064bfe3fc8eede5f7bdab4971a05ae779110",
+      "RPCS3.log": "2ce762f9585dbda6b898d9c8787fc4ccdb15018df783b904d943b8fbe68894d5",
+      "wp1297-record-audit.json": "a530d0ab3d92e38901d0d8feecad1f63f590dbff809e3c8ac99a4c5528fcb43b",
+      "openmw_ps3_wp1298_nearby_readback.txt": "01444402e47283eb24de5a3a768af1ad5a6f67e6271ec09f53ff944ae99be6df",
+      "openmw_ps3_wp1298_nearby_frame.ppm": "76075b13c356e25c964827157003c9e14dafe46911808e13106519ce6cbae524"
+    }
+  },
+  "census": {
+    "main_frame_range": [
+      254,
+      269
+    ],
+    "first_main_pass": {
+      "schema": "2",
+      "sample": "3",
+      "frame": "254",
+      "osg_frame": "254",
+      "active": "1",
+      "camera": "0x400962a0",
+      "camera_name": "SceneCam",
+      "main_scene": "1",
+      "stage": "0x400c6b80",
+      "bin": "0",
+      "perspective": "1",
+      "target": "0",
+      "render_order": "2",
+      "order_number": "0",
+      "viewport": "0,0,1280,720",
+      "near": "1.000",
+      "far": "4096.000",
+      "bins": "4",
+      "leaves": "22",
+      "rejected": "2",
+      "emitted": "21",
+      "submitted": "20",
+      "skipped": "1",
+      "source_elements": "32829",
+      "source_triangles": "10943",
+      "unclassified_elements": "0",
+      "terrain_base": "6",
+      "terrain_blend": "0",
+      "terrain_weighted_base": "6",
+      "water": "1",
+      "sky": "3",
+      "other": "10",
+      "left": "0",
+      "right": "0",
+      "untagged": "20",
+      "unique_fingerprints": "19",
+      "repeat_fingerprints": "1",
+      "key_overflow": "0",
+      "geometry_uploads": "5",
+      "texture_uploads": "11",
+      "fog_start": "0.000",
+      "fog_scale": "0.000244141",
+      "callback_us": "33033",
+      "main_terrain_frames": "1",
+      "finish_ok": "1"
+    },
+    "remaining_main_samples": 15,
+    "remaining_samples_all_expected_weighted_layers": true,
+    "capture": [
+      {
+        "schema": "1",
+        "frame": "261",
+        "main_terrain_frames": "8",
+        "buffer": "0",
+        "captured": "1"
+      }
+    ],
+    "normalization_records": [
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      },
+      {
+        "schema": "1",
+        "frame": "255",
+        "source_mask": "0x8003",
+        "native_mask": "0x3",
+        "depth_unit": "15"
+      }
+    ],
+    "median_instrumented_callback_us": 29573.0,
+    "scope": "Later submission counts do not prove fragment output or excuse the failed first sample."
+  },
+  "visual_review": {
+    "png": "artifacts/diagnostics/wp1301-nearby-readback.png",
+    "png_sha256": "81a09c3b9a9ad12575c40e0885b250afe5d39ae9f26769518c623b089e748861",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "observed": "Terrain silhouette is dark/black with a fog gradient and lacks the visible diffuse terrain textures. Nearby rock, water, wooden platform/rails, sky and fixed HUD remain visible. This is a visual regression from WP1300, regardless of the later submission counts.",
+    "terrain_correct": false,
+    "nearby_categories_complete": false
+  },
+  "next": "Trace actual terrain blend-map contents/alpha, vertex alpha and native shader sampling/raster behavior. Do not move on to distant land or promote this executable. The first partial capture sample needs separate readiness analysis, not retrospective acceptance.",
+  "physical_ps3_evidence": false,
+  "frame_cost_validated": false,
+  "production_baseline_promoted": false
+}

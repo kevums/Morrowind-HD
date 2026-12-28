@@ -1,0 +1,16 @@
+diff --git a/components/myguiplatform/myguirendermanager.cpp b/components/myguiplatform/myguirendermanager.cpp
+index f07a4f4..b111680 100644
+--- a/components/myguiplatform/myguirendermanager.cpp
++++ b/components/myguiplatform/myguirendermanager.cpp
+@@ -108,7 +108,10 @@ namespace MyGUIPlatform
+                     batch.mStateSet.get(), viewport);
+                 MYGUI_PLATFORM_ASSERT(submitted,
+                     "Native UI packet rejected with status "
+-                        << static_cast<unsigned int>(mNativeUiBridge.lastStatus()));
++                        << static_cast<unsigned int>(mNativeUiBridge.lastStatus())
++                        << " backend reason "
++                        << static_cast<unsigned int>(
++                            mNativeUiBridge.lastBackendRejectReason()));
+             }
+ #else
+             osg::State* state = renderInfo.getState();

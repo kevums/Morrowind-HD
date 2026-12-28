@@ -1,0 +1,302 @@
+diff --git a/apps/openmw/mwbase/world.hpp b/apps/openmw/mwbase/world.hpp
+--- a/apps/openmw/mwbase/world.hpp
++++ b/apps/openmw/mwbase/world.hpp
+@@ -129,6 +129,10 @@ namespace MWBase
+ 
+         virtual void clear() = 0;
+ 
++#if defined(__PSL1GHT__)
++        virtual void setPs3ChargenWorldSuspended(bool suspended) = 0;
++#endif
++
+         virtual size_t countSavedGameRecords() const = 0;
+         virtual size_t countSavedGameCells() const = 0;
+ 
+diff --git a/apps/openmw/mwworld/worldimp.hpp b/apps/openmw/mwworld/worldimp.hpp
+--- a/apps/openmw/mwworld/worldimp.hpp
++++ b/apps/openmw/mwworld/worldimp.hpp
+@@ -211,6 +211,10 @@ namespace MWWorld
+ 
+         void clear() override;
+ 
++#if defined(__PSL1GHT__)
++        void setPs3ChargenWorldSuspended(bool suspended) override;
++#endif
++
+         size_t countSavedGameRecords() const override;
+         size_t countSavedGameCells() const override;
+ 
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -516,6 +516,13 @@ namespace MWWorld
+         fillGlobalVariables();
+     }
+ 
++#if defined(__PSL1GHT__)
++    void World::setPs3ChargenWorldSuspended(bool suspended)
++    {
++        mWorldScene->setPs3ChargenWorldSuspended(suspended);
++    }
++#endif
++
+     size_t World::countSavedGameRecords() const
+     {
+         return mWorldModel.countSavedGameRecords() + mStore.countSavedGameRecords()
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -116,6 +116,7 @@ namespace MWWorld
+         std::vector<Ps3ExteriorReferenceResidency> mPs3ExteriorReferences;
+         osg::Vec3f mPs3ExteriorResidencyLastPosition;
+         float mPs3ExteriorResidencyElapsed = 0.0F;
++        bool mPs3ChargenWorldSuspended = false;
+         bool mPs3ExteriorResidencyPositionInitialized = false;
+ #else
+         int mHalfGridSize = Constants::CellGridRadius;
+@@ -187,6 +188,9 @@ namespace MWWorld
+ 
+         void update(float duration);
+ 
++#if defined(__PSL1GHT__)
++        void setPs3ChargenWorldSuspended(bool suspended);
++#endif
+         void addObjectToScene(const Ptr& ptr);
+         ///< Add an object that already exists in the world model to the scene.
+ 
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -632,8 +632,10 @@ namespace MWWorld
+     void Scene::updatePs3ExteriorReferenceResidency(float duration)
+     {
+         if (mPs3ExteriorReferences.empty())
+             return;
++        if (mPs3ChargenWorldSuspended)
++            return;
+ 
+         mPs3ExteriorResidencyElapsed += duration;
+         if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
+             return;
+@@ -753,5 +755,62 @@ namespace MWWorld
+         }
+     }
++
++    void Scene::setPs3ChargenWorldSuspended(bool suspended)
++    {
++        if (mPs3ChargenWorldSuspended == suspended)
++            return;
++
++        Ps3SceneInsertMemoryInfo memoryBefore {};
++        const s32 beforeResult = queryPs3SceneInsertMemory(&memoryBefore);
++        unsigned int retired = 0;
++        if (suspended)
++        {
++            mPs3ChargenWorldSuspended = true;
++            for (Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
++            {
++                if (!reference.mResident || !mActiveCells.contains(reference.mCell)
++                    || reference.mPtr.getClass().isActor())
++                    continue;
++                removeObjectFromScene(reference.mPtr, true);
++                ++retired;
++            }
++        }
++
++        const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
++            = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++        const std::size_t unrefsFlushed = mRendering.flushUnrefQueueAndWait();
++        mRendering.getResourceSystem()->clearCache();
++        const int allocatorTrimResult = malloc_trim(0);
++
++        if (!suspended)
++        {
++            mPs3ChargenWorldSuspended = false;
++            mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
++            mPs3ExteriorResidencyPositionInitialized = false;
++        }
++
++        Ps3SceneInsertMemoryInfo memoryAfter {};
++        const s32 afterResult = queryPs3SceneInsertMemory(&memoryAfter);
++        unsigned int residents = 0;
++        for (const Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
++            residents += reference.mResident ? 1U : 0U;
++        std::printf(
++            "OPENMW_PS3_CHARGEN_WORLD_SUSPENSION schema=1 suspended=%u "
++            "retired=%u residents=%u dormant=%u before_result=%d before_available=%u "
++            "after_result=%d after_available=%u released=%u native_geometry_cleared=%u "
++            "native_textures_cleared=%u unrefs_flushed=%u allocator_trim_result=%d\n",
++            suspended ? 1U : 0U, retired, residents,
++            static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents,
++            static_cast<int>(beforeResult), memoryBefore.available,
++            static_cast<int>(afterResult), memoryAfter.available,
++            memoryAfter.available >= memoryBefore.available
++                ? memoryAfter.available - memoryBefore.available
++                : 0U,
++            static_cast<unsigned int>(nativeResources.geometryResidents),
++            static_cast<unsigned int>(nativeResources.textureResidents),
++            static_cast<unsigned int>(unrefsFlushed), allocatorTrimResult);
++        std::fflush(stdout);
++    }
+ #endif
+ 
+     void Scene::unloadCell(CellStore* cell, const DetourNavigator::UpdateGuard* navigatorUpdateGuard)
+@@ -966,5 +1025,8 @@ namespace MWWorld
+ 
+         mPreloader->clear();
++#if defined(__PSL1GHT__)
++        mPs3ChargenWorldSuspended = false;
++#endif
+     }
+ 
+     osg::Vec4i Scene::gridCenterToBounds(const osg::Vec2i& centerCell) const
+diff --git a/apps/openmw/mwgui/race.cpp b/apps/openmw/mwgui/race.cpp
+--- a/apps/openmw/mwgui/race.cpp
++++ b/apps/openmw/mwgui/race.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/windowmanager.hpp"
++#include "../mwbase/world.hpp"
+ #include "../mwrender/characterpreview.hpp"
+ #include "../mwworld/esmstore.hpp"
+ 
+@@ -156,9 +157,23 @@ namespace MWGui
+         mPreview.reset(nullptr);
+         mPreviewTexture.reset(nullptr);
+ 
++#if defined(__PSL1GHT__)
++        MWBase::World* const world = MWBase::Environment::get().getWorld();
++        world->setPs3ChargenWorldSuspended(true);
++        try
++        {
++#endif
+         mPreview = std::make_unique<MWRender::RaceSelectionPreview>(mParent, mResourceSystem);
+         mPreview->rebuild();
+         mPreview->setAngle(mCurrentAngle);
++#if defined(__PSL1GHT__)
++        }
++        catch (...)
++        {
++            world->setPs3ChargenWorldSuspended(false);
++            throw;
++        }
++#endif
+ 
+         mPreviewTexture
+             = std::make_unique<MyGUIPlatform::OSGTexture>(mPreview->getTexture(), mPreview->getTextureStateSet());
+@@ -220,6 +235,9 @@ namespace MWGui
+ 
+         mPreviewTexture.reset(nullptr);
+         mPreview.reset(nullptr);
++#if defined(__PSL1GHT__)
++        MWBase::Environment::get().getWorld()->setPs3ChargenWorldSuspended(false);
++#endif
+     }
+ 
+     // widget controls
+diff --git a/apps/openmw/mwrender/characterpreview.cpp b/apps/openmw/mwrender/characterpreview.cpp
+--- a/apps/openmw/mwrender/characterpreview.cpp
++++ b/apps/openmw/mwrender/characterpreview.cpp
+@@ -3,7 +3,10 @@
+ #include <cmath>
+ 
+ #if defined(__PSL1GHT__)
++#include <cstdint>
+ #include <cstdio>
++
++#include <ppu-lv2.h>
+ #endif
+ 
+ #include <osg/BlendFunc>
+@@ -43,6 +46,32 @@ namespace MWRender
+ {
+ #if defined(__PSL1GHT__)
+     constexpr int raceSelectionPreviewSize = 256;
++
++    namespace
++    {
++        struct Ps3CharacterPreviewMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3CharacterPreviewMemory(Ps3CharacterPreviewMemoryInfo* memory)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(memory));
++            return_to_user_prog(s32);
++        }
++
++        void tracePs3CharacterPreviewMemory(const char* stage)
++        {
++            Ps3CharacterPreviewMemoryInfo memory {};
++            const s32 result = queryPs3CharacterPreviewMemory(&memory);
++            std::printf(
++                "OPENMW_PS3_CHARACTER_PREVIEW_MEMORY schema=1 stage=%s result=%d "
++                "total=%u available=%u\n",
++                stage, static_cast<int>(result), memory.total, memory.available);
++            std::fflush(stdout);
++        }
++    }
+ #else
+     constexpr int raceSelectionPreviewSize = 512;
+ #endif
+@@ -363,13 +392,57 @@ namespace MWRender
+     void CharacterPreview::rebuild()
+     {
+         mAnimation = nullptr;
+ 
++#if defined(__PSL1GHT__)
++        const bool traceMemory = renderHeadOnly();
++        if (traceMemory)
++            tracePs3CharacterPreviewMemory("before_animation");
++        try
++        {
++#endif
+         mAnimation = new NpcAnimation(mCharacter, mNode, mResourceSystem, true,
+             (renderHeadOnly() ? NpcAnimation::VM_HeadOnly : NpcAnimation::VM_Normal));
++#if defined(__PSL1GHT__)
++        }
++        catch (...)
++        {
++            if (traceMemory)
++                tracePs3CharacterPreviewMemory("animation_failed");
++            throw;
++        }
++        if (traceMemory)
++            tracePs3CharacterPreviewMemory("animation_ready");
++        try
++        {
++#endif
+ 
+         onSetup();
++#if defined(__PSL1GHT__)
++        }
++        catch (...)
++        {
++            if (traceMemory)
++                tracePs3CharacterPreviewMemory("setup_failed");
++            throw;
++        }
++        if (traceMemory)
++            tracePs3CharacterPreviewMemory("setup_ready");
++        try
++        {
++#endif
+ 
+         redraw();
++#if defined(__PSL1GHT__)
++        }
++        catch (...)
++        {
++            if (traceMemory)
++                tracePs3CharacterPreviewMemory("redraw_failed");
++            throw;
++        }
++        if (traceMemory)
++            tracePs3CharacterPreviewMemory("redraw_ready");
++#endif
+     }
+ 
+     void CharacterPreview::redraw()

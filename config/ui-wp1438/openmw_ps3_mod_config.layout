@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MyGUI type="Layout">
+    <Widget type="Window" skin="MW_DialogNoTransp" layer="Modal" position="0 0 860 520" name="_Main">
+        <Property key="Visible" value="false"/>
+        <Widget type="TextBox" skin="SandText" position="16 12 828 28" align="HStretch Top">
+            <Property key="Caption" value="Mod Config"/>
+            <Property key="TextAlign" value="Center"/>
+        </Widget>
+        <Widget type="ListBox" skin="MW_List" position="16 48 280 408" name="Mods"/>
+        <Widget type="ScrollView" skin="MW_ScrollViewVH" position="312 48 532 408" name="Page">
+            <Property key="CanvasAlign" value="Left Top"/>
+        </Widget>
+        <Widget type="EditBox" skin="MW_TextEditClient" position="312 64 516 320" name="Status">
+            <Property key="Caption" value="TES3MP multiplayer&#10;&#10;Integration is incomplete.&#10;Starting or joining a server is not available in this build."/>
+            <Property key="TextAlign" value="Left Top"/>
+            <Property key="WordWrap" value="true"/>
+            <Property key="ReadOnly" value="true"/>
+            <Property key="MultiLine" value="true"/>
+            <Property key="NeedKey" value="false"/>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="312 408 516 32" name="Start">
+            <Property key="Caption" value="Start TES3MP (unavailable)"/>
+            <Property key="Enabled" value="false"/>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="748 472 96 32" name="Back">
+            <Property key="Caption" value="Back"/>
+        </Widget>
+    </Widget>
+</MyGUI>

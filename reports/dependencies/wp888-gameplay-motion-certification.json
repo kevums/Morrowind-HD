@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-888",
+  "status": "owned_goty_controls_driven_gameplay_motion_and_post_motion_presentation_passed_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": "21996549daf987b60a675ddb393b88056a669e6e",
+  "implementation": {
+    "runtime_sources": [
+      "platform/ps3/rsx/RsxRenderDevice.cpp",
+      "platform/ps3/rsx/RsxRenderDevice.hpp"
+    ],
+    "owner_stage_tool": "tools/stage_owned_goty_gameplay_motion_rpcs3_wp888.py",
+    "strict_runner": "scripts/run-owned-goty-gameplay-motion-rpcs3-wp888.ps1",
+    "presentation_trace_sentinel": "/app_home/openmw/wp888-gameplay-motion.enabled",
+    "presentation_trace_interval_frames": 120,
+    "disabled_path_per_frame_file_io_operations": 0,
+    "disabled_path_per_frame_log_lines": 0,
+    "movement_source": "OpenMW Lua self.controls",
+    "direct_position_write_used": false,
+    "teleport_used": false,
+    "third_person_delay_seconds": 5.0,
+    "movement_delay_seconds": 8.0,
+    "movement_duration_seconds": 0.5,
+    "minimum_displacement_world_units": 1.0
+  },
+  "package": {
+    "label": "wp888-v1.67-gameplay-motion-trace-rpcs3",
+    "path": "artifacts/updates/wp888-v1.67-gameplay-motion-trace-rpcs3",
+    "eboot_bytes": 18586048,
+    "eboot_sha256": "12dcfca7c52a54a7919ad498b1caead557f992386d95750b025c86703c2c44d5",
+    "package_bytes": 21007184,
+    "package_sha256": "c39f34f4131b6eba8705367aa8cd30fcece64244fabacf3835a5a8c0ec22b183",
+    "payload_manifest_bytes": 44243,
+    "payload_manifest_sha256": "5e45b358bdd24fad11059f9a373be66e8c3b94d84e818779f1d3cc3a83b54907",
+    "eboot_bytes_change_vs_v166": -304,
+    "package_bytes_change_vs_v166": -256,
+    "rpcs3_only": true,
+    "distributable": true,
+    "contains_bethesda_content": false
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp888-owned-goty-gameplay-motion-rpcs3",
+    "eboot_sha256": "12dcfca7c52a54a7919ad498b1caead557f992386d95750b025c86703c2c44d5",
+    "free_stage_files": 368,
+    "additional_sentinel_files": [
+      "USRDIR/openmw/wp888-gameplay-motion.enabled"
+    ],
+    "payload_manifest_bytes": 45941,
+    "payload_manifest_sha256": "2c20d8b8ffbda0774771526eff0662fd4f46fe4a008338a97f88bd90178d49a3",
+    "stage_verification_bytes": 4461,
+    "stage_verification_sha256": "78ea89d25cc006f26916fbf4f0f60661e0ccf7ea1454ec1325a5c3224e459e49",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owned_content_linked_not_copied": true,
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp888-gameplay-motion/full-goty-v167-gameplay-motion-interpreter-01-opengl",
+      "purpose": "initial two-second movement window",
+      "elapsed_seconds": 208.475,
+      "base_gate_passed": true,
+      "third_person_gate_passed": true,
+      "maximum_sampled_distance": 273.551575,
+      "final_displacement": 0.0,
+      "void_reset_lines": 1,
+      "post_motion_presentation_observed": true,
+      "post_motion_frame_world_draws": 38,
+      "gameplay_gate_passed": false,
+      "finding": "the long forward pulse left supported start-cell geometry and OpenMW correctly reset the player from the void",
+      "tty_bytes": 31472,
+      "tty_sha256": "be299b0e8d6ed92c338c566bbdfc9ec6cd04084a8e2de76b3d891b61b9975d16",
+      "result_bytes": 5967,
+      "result_sha256": "5cac53056d276bc04f4b3061278009fbd3b696a589b3feeec3a0250bb0def5b9"
+    },
+    {
+      "path": "reports/runtime/wp888-gameplay-motion/full-goty-v167-gameplay-motion-interpreter-02-opengl",
+      "purpose": "bounded half-second movement certification",
+      "elapsed_seconds": 208.493,
+      "ppu_decoder": "Interpreter (static)",
+      "renderer": "OpenGL",
+      "base_gate_passed": true,
+      "native_world_present_gate_passed": true,
+      "native_world_readback_gate_passed": true,
+      "owned_goty_gate_passed": true,
+      "third_person_gate_passed": true,
+      "gameplay_motion_begin_observed": true,
+      "gameplay_motion_complete_observed": true,
+      "final_displacement": 35.803654,
+      "maximum_precompletion_sampled_distance": 32.207451,
+      "void_reset_lines": 0,
+      "lua_error_lines": 0,
+      "bad_alloc_lines": 0,
+      "post_motion_presentation_observed": true,
+      "post_motion_presented_frame": 360,
+      "post_motion_frame_world_draws": 38,
+      "gameplay_gate_passed": true,
+      "tty_bytes": 31330,
+      "tty_sha256": "7ffba740275430f29bd4a1be8ff90553125c17fc4277e058fa2460dc04710790",
+      "result_bytes": 6005,
+      "result_sha256": "47cde4a1af489c11ca3d8fa82ca8e0a265a048655a949a359421969910aa0e96"
+    }
+  ],
+  "host_test_control": {
+    "windows_tes3mp_server_preserved": true,
+    "tes3mp_server_pid": 10988,
+    "rpcs3_renderer_restored_to": "Vulkan",
+    "rpcs3_process_remaining": false
+  },
+  "remaining_boundaries": {
+    "physical_dualshock_input": "not tested by Lua controls automation",
+    "sustained_gameplay": "one bounded motion action is certified; broader interactions remain open",
+    "physical_ps3": "not requested for this emulator-answerable boundary",
+    "performance": "static-interpreter correctness run is not a frame-rate certification"
+  },
+  "verification": {
+    "targeted_tests_passed": 39,
+    "targeted_tests_failed": 0,
+    "rsx_archive_cross_built": true,
+    "full_openmw_image_linked": true,
+    "package_completed": true,
+    "raw_package_inventory_verified": true,
+    "raw_package_files": 353,
+    "raw_package_directories": 59,
+    "diagnostic_sentinel_absent_from_package": true,
+    "strict_rpcs3_gate_passed": true,
+    "json_parse_check_passed": true,
+    "powershell_parser_check_passed": true,
+    "hardware_test_needed": false
+  }
+}

@@ -1,0 +1,398 @@
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -10,6 +10,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <cstring>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -39,12 +40,18 @@
+ #include <components/sceneutil/depth.hpp>
+ #include <components/sceneutil/keyframe.hpp>
+ #include <components/sceneutil/lightcommon.hpp>
++#if defined(__PSL1GHT__)
++#include <components/sceneutil/ps3officepartattachmenttrace.hpp>
++#endif
+ #include <components/sceneutil/visitor.hpp>
+ #include <components/settings/values.hpp>
+ 
+ #include <components/vfs/manager.hpp>
+ 
+ #include "../mwworld/class.hpp"
++#if defined(__PSL1GHT__)
++#include "../mwworld/cellstore.hpp"
++#endif
+ #include "../mwworld/esmstore.hpp"
+ #include "../mwworld/inventorystore.hpp"
+ 
+@@ -78,7 +85,24 @@
+         lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
+         return_to_user_prog(s32);
+     }
+ 
++    const char* ps3OfficePartAttachmentId(const MWWorld::Ptr& ptr)
++    {
++        const MWWorld::CellStore* const cell = ptr.getCell();
++        if (cell == nullptr || cell->isExterior()
++            || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
++            return nullptr;
++        const ESM::RefId& refId = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = refId.getIf<ESM::StringRefId>();
++        if (stringId == nullptr)
++            return nullptr;
++        const char* const id = stringId->getValue().c_str();
++        return std::strcmp(id, "chargen door guard") == 0
++                || std::strcmp(id, "chargen captain") == 0
++                || std::strcmp(id, "chargen class") == 0
++            ? id
++            : nullptr;
++    }
+ #endif
+ 
+ #if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+@@ -905,11 +930,28 @@
+     PartHolderPtr NpcAnimation::insertBoundedPart(VFS::Path::NormalizedView model, std::string_view bonename,
+         std::string_view bonefilter, bool enchantedGlow, osg::Vec4f* glowColor, bool isLight)
+     {
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "insert_bounded_part_total");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "actor_attach_total");
++#endif
+         osg::ref_ptr<osg::Node> attached = attach(model, bonename, bonefilter, isLight);
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "actor_attach_total");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "enchanted_glow");
++#endif
+         if (enchantedGlow)
+             mGlowUpdater = SceneUtil::addEnchantedGlow(attached, mResourceSystem, *glowColor);
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "enchanted_glow");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "part_holder");
++#endif
+ 
+-        return std::make_unique<PartHolder>(std::move(attached));
++        PartHolderPtr holder = std::make_unique<PartHolder>(std::move(attached));
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "part_holder");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "insert_bounded_part_total");
++#endif
++        return holder;
+     }
+ 
+     osg::Vec3f NpcAnimation::runAnimation(float timepassed)
+@@ -1073,9 +1115,18 @@
+         if (priority <= mPartPriorities[type])
+             return false;
+ 
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::Scope ps3TraceScope(
++            ps3OfficePartAttachmentId(mPtr), static_cast<int>(type), group);
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "individual_part_total");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "part_state_setup");
++#endif
+         removeIndividualPart(type);
+         mPartslots[type] = group;
+         mPartPriorities[type] = priority;
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "part_state_setup");
++#endif
+         try
+         {
+             std::string_view bonename = sPartList.at(type);
+@@ -1109,6 +1160,9 @@
+             return false;
+         }
+ 
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "sound_setup");
++#endif
+         if (!mSoundsDisabled && group == MWWorld::InventoryStore::Slot_CarriedLeft)
+         {
+             const MWWorld::InventoryStore& inv = mPtr.getClass().getInventoryStore(mPtr);
+@@ -1123,6 +1177,10 @@
+                 }
+             }
+         }
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "sound_setup");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "controller_setup");
++#endif
+ 
+         osg::Node* node = mObjectParts[type]->getNode();
+         if (node->getNumChildrenRequiringUpdateTraversal() > 0)
+@@ -1169,6 +1227,10 @@
+             }
+         }
+ 
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "controller_setup");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "individual_part_total");
++#endif
+         return true;
+     }
+
+--- a/apps/openmw/mwrender/actoranimation.cpp
++++ b/apps/openmw/mwrender/actoranimation.cpp
+@@ -16,6 +16,9 @@
+ #include <components/sceneutil/lightcommon.hpp>
+ #include <components/sceneutil/lightmanager.hpp>
+ #include <components/sceneutil/lightutil.hpp>
++#if defined(__PSL1GHT__)
++#include <components/sceneutil/ps3officepartattachmenttrace.hpp>
++#endif
+ #include <components/sceneutil/visitor.hpp>
+ 
+ #include <components/misc/resourcehelpers.hpp>
+@@ -89,20 +92,41 @@
+     osg::ref_ptr<osg::Node> ActorAnimation::attach(
+         VFS::Path::NormalizedView model, std::string_view bonename, std::string_view bonefilter, bool isLight)
+     {
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "template_lookup");
++#endif
+         osg::ref_ptr<const osg::Node> templateNode = mResourceSystem->getSceneManager()->getTemplate(model);
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "template_lookup");
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "attachment_node_lookup");
++#endif
+ 
+         const NodeMap& nodeMap = getNodeMap();
+         auto found = nodeMap.find(bonename);
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "attachment_node_lookup");
++#endif
+         if (found == nodeMap.end())
+             throw std::runtime_error("Can't find attachment node " + std::string{ bonename });
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("before", "sceneutil_attach_total");
++#endif
++        osg::ref_ptr<osg::Node> attached;
+         if (isLight)
+         {
+             osg::Quat rotation(osg::DegreesToRadians(-90.f), osg::Vec3f(1, 0, 0));
+-            return SceneUtil::attach(
++            attached = SceneUtil::attach(
+                 templateNode, mObjectRoot, bonefilter, found->second, mResourceSystem->getSceneManager(), &rotation);
+         }
+-        return SceneUtil::attach(
+-            std::move(templateNode), mObjectRoot, bonefilter, found->second, mResourceSystem->getSceneManager());
++        else
++        {
++            attached = SceneUtil::attach(
++                std::move(templateNode), mObjectRoot, bonefilter, found->second, mResourceSystem->getSceneManager());
++        }
++#if defined(__PSL1GHT__)
++        SceneUtil::Ps3OfficePartAttachmentTrace::report("after", "sceneutil_attach_total");
++#endif
++        return attached;
+     }
+ 
+     std::string ActorAnimation::getShieldMesh(const MWWorld::ConstPtr& shield, bool female) const
+
+--- a/components/sceneutil/attach.cpp
++++ b/components/sceneutil/attach.cpp
+@@ -1,4 +1,7 @@
+ #include "attach.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officepartattachmenttrace.hpp"
++#endif
+ 
+ #include <stdexcept>
+ 
+@@ -116,36 +119,71 @@
+     {
+         if (dynamic_cast<const SceneUtil::Skeleton*>(toAttach.get()))
+         {
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("before", "rig_handle");
++#endif
+             osg::ref_ptr<osg::Group> handle = new osg::Group;
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "rig_handle");
++            Ps3OfficePartAttachmentTrace::report("before", "rig_scan");
++#endif
+ 
+             CopyRigVisitor copyVisitor(handle, filter);
+             const_cast<osg::Node*>(toAttach.get())->accept(copyVisitor);
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "rig_scan");
++            Ps3OfficePartAttachmentTrace::report("before", "rig_clone");
++#endif
+             copyVisitor.doCopy(sceneManager);
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "rig_clone");
++            Ps3OfficePartAttachmentTrace::report("before", "rig_template_ref");
++#endif
+             // add a ref to the original template to hint to the cache that it is still being used and should be kept in
+             // cache.
+             handle->getOrCreateUserDataContainer()->addUserObject(new Resource::TemplateRef(toAttach));
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "rig_template_ref");
++            Ps3OfficePartAttachmentTrace::report("before", "rig_finalize");
++#endif
+ 
++            osg::ref_ptr<osg::Node> result;
+             if (handle->getNumChildren() == 1)
+             {
+                 osg::ref_ptr<osg::Node> newHandle = handle->getChild(0);
+                 handle->removeChild(newHandle);
+                 master->asGroup()->addChild(newHandle);
+                 mergeUserData(toAttach->getUserDataContainer(), newHandle);
+-                return newHandle;
++                result = newHandle;
+             }
+             else
+             {
+                 master->asGroup()->addChild(handle);
+                 mergeUserData(toAttach->getUserDataContainer(), handle);
+-                return handle;
++                result = handle;
+             }
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "rig_finalize");
++#endif
++            return result;
+         }
+         else
+         {
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("before", "node_clone");
++#endif
+             osg::ref_ptr<osg::Node> clonedToAttach = sceneManager->getInstance(toAttach);
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "node_clone");
++            Ps3OfficePartAttachmentTrace::report("before", "bone_offset_scan");
++#endif
+ 
+             FindByNameVisitor findBoneOffset("BoneOffset");
+             clonedToAttach->accept(findBoneOffset);
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "bone_offset_scan");
++            Ps3OfficePartAttachmentTrace::report("before", "transform_setup");
++#endif
+ 
+             osg::ref_ptr<osg::PositionAttitudeTransform> trans;
+ 
+@@ -184,18 +222,27 @@
+                     trans = new osg::PositionAttitudeTransform;
+                 trans->setAttitude(*attitude);
+             }
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "transform_setup");
++            Ps3OfficePartAttachmentTrace::report("before", "node_finalize");
++#endif
+ 
++            osg::ref_ptr<osg::Node> result;
+             if (trans)
+             {
+                 attachNode->addChild(trans);
+                 trans->addChild(clonedToAttach);
+-                return trans;
++                result = trans;
+             }
+             else
+             {
+                 attachNode->addChild(clonedToAttach);
+-                return clonedToAttach;
++                result = clonedToAttach;
+             }
++#if defined(__PSL1GHT__)
++            Ps3OfficePartAttachmentTrace::report("after", "node_finalize");
++#endif
++            return result;
+         }
+     }
+
+--- /dev/null
++++ b/components/sceneutil/ps3officepartattachmenttrace.hpp
+@@ -0,0 +1,88 @@
++#ifndef OPENMW_COMPONENTS_SCENEUTIL_PS3OFFICEPARTATTACHMENTTRACE_H
++#define OPENMW_COMPONENTS_SCENEUTIL_PS3OFFICEPARTATTACHMENTTRACE_H
++
++#if defined(__PSL1GHT__)
++
++#include <cstdint>
++#include <cstdio>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++
++namespace SceneUtil::Ps3OfficePartAttachmentTrace
++{
++    struct MemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    struct Context
++    {
++        const char* id = nullptr;
++        int part = -1;
++        int group = -1;
++        std::uint32_t sequence = 0;
++    };
++
++    inline Context& activeContext()
++    {
++        static Context context;
++        return context;
++    }
++
++    inline std::uint32_t nextSequence()
++    {
++        static std::uint32_t sequence = 0;
++        return ++sequence;
++    }
++
++    inline s32 queryMemory(MemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    class Scope
++    {
++    public:
++        Scope(const char* id, int part, int group)
++            : mPrevious(activeContext())
++        {
++            activeContext() = { id, part, group, id == nullptr ? 0u : nextSequence() };
++        }
++
++        ~Scope() { activeContext() = mPrevious; }
++
++        Scope(const Scope&) = delete;
++        Scope& operator=(const Scope&) = delete;
++
++    private:
++        Context mPrevious;
++    };
++
++    inline bool active() { return activeContext().id != nullptr; }
++
++    inline void report(const char* event, const char* layer)
++    {
++        const Context context = activeContext();
++        if (context.id == nullptr)
++            return;
++        MemoryInfo memory {};
++        const s32 result = queryMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1080_OFFICE_PART_ATTACHMENT_HEAP schema=1 id=%s sequence=%u "
++            "part=%d group=%d event=%s layer=%s result=%d system_available=%u "
++            "arena=%d used=%d free=%d top=%d free_chunks=%d mmapped_regions=%d "
++            "mmapped_bytes=%d\n",
++            context.id, context.sequence, context.part, context.group, event, layer,
++            static_cast<int>(result), memory.available, heap.arena, heap.uordblks,
++            heap.fordblks, heap.keepcost, heap.ordblks, heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++}
++
++#endif
++
++#endif

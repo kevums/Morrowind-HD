@@ -1,0 +1,51 @@
+--- a/apps/openmw/mwscript/interpretercontext.cpp
++++ b/apps/openmw/mwscript/interpretercontext.cpp
+@@ -14,6 +14,10 @@
+ #include "../mwbase/scriptmanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ #include "../mwbase/world.hpp"
++
++#if defined(__PSL1GHT__)
++#include "../mwinput/actions.hpp"
++#endif
+ 
+ #include "../mwworld/action.hpp"
+ #include "../mwworld/cellstore.hpp"
+@@ -192,6 +196,37 @@
+ 
+     void InterpreterContext::messageBox(std::string_view message, const std::vector<std::string>& buttons)
+     {
++#if defined(__PSL1GHT__)
++        std::string controllerMessage;
++        MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
++        if (input && input->joystickLastUsed() && !mReference.isEmpty() && buttons.size() == 1)
++        {
++            // Only adapt the original English chargen prompts. A translated or
++            // modded message, another script, and keyboard/mouse keep their text.
++            const auto script = mReference.getClass().getScript(mReference);
++            if (script == ESM::RefId::stringRefId("CharGenWalkNPC"))
++            {
++                const std::string movement = getActionBinding("#{sForward}") + " and "
++                    + getActionBinding("#{sBack}") + " move forward and back. "
++                    + getActionBinding("#{sLeft}") + " and " + getActionBinding("#{sRight}")
++                    + " move side to side";
++                if (message == movement + ", and the mouse looks around.")
++                    controllerMessage = movement + ". Look around with "
++                        + input->getActionControllerBindingName(MWInput::A_LookLeftRight) + " / "
++                        + input->getActionControllerBindingName(MWInput::A_LookUpDown) + ".";
++            }
++            else if (script == ESM::RefId::stringRefId("CharGenClassNPC")
++                && message == "Right Clicking allows you to use your menus. When you are done with them, "
++                              "right click again to close them.")
++            {
++                const std::string binding = input->getActionControllerBindingName(MWInput::A_Inventory);
++                controllerMessage = "Press " + binding + " to open your menus. Press "
++                    + binding + " again to close them.";
++            }
++            if (!controllerMessage.empty())
++                message = controllerMessage;
++        }
++#endif
+         if (buttons.empty())
+             MWBase::Environment::get().getWindowManager()->messageBox(message);
+         else

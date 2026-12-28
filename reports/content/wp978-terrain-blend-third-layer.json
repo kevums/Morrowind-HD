@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-978",
+  "status": "accepted_complete_encountered_terrain_blend_submission_rendering_still_malformed",
+  "date": "2026-08-25",
+  "source_checkpoint": "5fa2985+WP978",
+  "purpose": "Expose only terrain-blend layer ordinal three to the exact finite TerrainBlend contract and determine whether completing all encountered terrain layers repairs the exterior.",
+  "implementation": {
+    "base_overlays": [
+      "overlays/openmw-0.51.0/wp970-ps3-terrain-blend-native.patch",
+      "overlays/openmw-0.51.0/wp976-ps3-terrain-blend-second-layer.patch",
+      "overlays/openmw-0.51.0/wp977-ps3-terrain-blend-deep-census.patch"
+    ],
+    "incremental_overlay": "overlays/openmw-0.51.0/wp978-ps3-terrain-blend-third-layer.patch",
+    "incremental_overlay_sha256": "74313445b5f22b51707acc403f9f1285c61ee56ffaeb833038005de24d8c4773",
+    "sentinel": "wp978-terrain-blend-third-layer.enabled",
+    "release_default": false,
+    "selected_blend_layer_ordinals": [1, 2, 3],
+    "ordinal_four_selected": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp978-terrain-blend-third-layer-nativepack-v1",
+    "eboot_bytes": 18683328,
+    "eboot_sha256": "ce726548193712e037c0f9b561299b47f097058b2b6314b3c019b08c4132f147",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "1da506ef9d0613bd572a9707e55e07ef768fb346559a1dad6befc22c3d0c21a7",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp978-owned-goty-terrain-blend-third-layer-rpcs3-v1",
+    "files": 380,
+    "payload_manifest_sha256": "4f6218e76754528b2ffa6d892e4711fbf3c60f1bdd51f6f149d8e32435dccbd9",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)"
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp978-terrain-blend-third-layer-rpcs3-0001",
+    "elapsed_seconds": 375.427,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "terrain_base_submissions": 16,
+    "terrain_blend_leaves": 33,
+    "terrain_blend_bridge_rejections": 0,
+    "terrain_blend_finite_mapper_rejections": 0,
+    "terrain_blend_submissions": 33,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "d1f8bfcd4ed22a1b93ca9b5c598fd63d2f8a2c38e4315389a06a05601537bb54",
+      "world_region_nonblack_pixels": 552254,
+      "visual_inspection": "Detached and stretched shipwreck/cabin wood and rock geometry remains over cream sky and black lower terrain."
+    },
+    "wp977_frame_comparison": {
+      "baseline_sha256": "a5029b93a3b178b4c8d6c31acd3df620f1f7f88c8b31880c82eda3ce48065b07",
+      "different_pixels": 3093,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0
+    },
+    "formal_verification": "reports/runtime/wp978-terrain-blend-third-layer-rpcs3-0001/terrain-blend-third-layer-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "finding": {
+    "all_encountered_terrain_base_and_blend_leaves_submit": true,
+    "ordinal_four_draw_encountered": false,
+    "terrain_layer_rejection_causes_detached_silhouette": false,
+    "malformed_exterior_repaired": false,
+    "next_isolation_boundary": "retained ordinary perspective camera/transform and environment path"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-979",
+    "objective": "Observe the retained ordinary perspective camera/transform and environment path now that every encountered terrain layer reaches the finite native contract.",
+    "first_gate": "Preserve sixteen base and thirty-three blend submissions with zero terrain rejection; record a bounded exact census of retained perspective ordinary draws and their local, model-view, projection, bounds, and clip-space behavior without changing rendering; require the ordinary cabin-door route, an independent frame, and zero runtime failures."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "170/170 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp978_hardware_package_created": false,
+    "wp978_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

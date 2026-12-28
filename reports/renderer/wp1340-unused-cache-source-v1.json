@@ -1,0 +1,23 @@
+{
+  "work_package": "WP-1340",
+  "before_snapshot_root": "artifacts/diagnostics/wp1340-unused-cache-source-v1/before",
+  "candidate_snapshot_root": "artifacts/diagnostics/wp1340-unused-cache-source-v1/candidate",
+  "source_sha256": {
+    "platform/ps3/osg/OsgNativeResourceSink.hpp": "7c776b3b0d0fba0ecfcdb324aed27b94a79fb86ec0f81b697800605e96b563ff",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "72621685145d3783b1e6297252d1f79da61473e4d09ef35fd28f531c1998ea80",
+    "platform/ps3/osg/OsgNativeWorldBridge.hpp": "bda0ad4020d867d00ce0732f6c00d2fef54e41402b5ab6083ead6d87dfd40ab7",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "b76d2e8e9646f328d51d919957447a011f23ddf35ee687ad5abcb0ed21f3db54",
+    "platform/ps3/osg/NativeResourcePrune.hpp": "b028f7c07cf822122aeb101f32ec0a3c43d8e8e2919efe61db0a7343764c5194"
+  },
+  "before_source_sha256": {
+    "platform/ps3/osg/OsgNativeResourceSink.hpp": "ff0f000ca2a3a48865508e0c8f8a1e9b6e1e96a7cf2ebe24119e853047ac0c8f",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "5b998a5994674fe057ed2f09b8bd1a6c968cd4ea489decee816daff3652df44e",
+    "platform/ps3/osg/OsgNativeWorldBridge.hpp": "5230f2a4816a09e3ce2ce459e86b19ea05b96bca0ecde62c997334e0882e13f7",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "83cf69f6a800ac1ffc449e09cca3af0d4f5e1dcc8895258d29481300235bc9a0"
+  },
+  "engine_source": "apps/openmw/mwworld/scene.cpp",
+  "engine_before_sha256": "56eca6d8f0ff2b9460145c29685eecfd4f3db8f2805563ef2cc8861f21f26207",
+  "engine_candidate_sha256": "75ae571fe244f2c05e37a48eeb8e4d42afec32cf86b529cae8b17afd38e21500",
+  "patch": "overlays/openmw-0.51.0/wp1340-ps3-unused-native-cache.patch",
+  "patch_sha256": "274f58ab592de01309993a7beebeeedb162854c768944a1266c532af501da385"
+}

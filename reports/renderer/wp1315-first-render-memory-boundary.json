@@ -1,0 +1,142 @@
+{
+  "work_package": "WP-1315",
+  "baseline": "reports/runtime/wp1314-nearby-town-rpcs3-0001",
+  "public_object_sizes_ppu_abi": {
+    "pointer_bytes": 8,
+    "osg_resource_sink_bytes": 540944,
+    "native_draw_packet_bytes": 1332,
+    "native_world_vertex_bytes": 52,
+    "rsx_world_backend_bytes": 470576,
+    "world_texture_slots": 127,
+    "world_geometry_slots": 448
+  },
+  "fixed_sink_and_backend_bytes": 1011520,
+  "size_is_not_allocation_timing": true,
+  "probe_source": "artifacts/wp1315-native-object-footprint/sizes.cpp",
+  "probe_command": "artifacts/wp1315-native-object-footprint/command.json",
+  "assembly_sha256": "d8b8c454a336a847d95602f76821cce17be04db4a05d9a154bc30a523bb1eeaf",
+  "source_sha256": "d9caab928ff04a9a655f2c7b67ae121d6c6c0139861ae7778dbb2aa0c6bd84c6",
+  "recorded_original_ninja_compile_flags_used": true,
+  "compile_exit": 0,
+  "first_scenery_to_next_batch": {
+    "before_kernel_free": 14196736,
+    "next_activation_kernel_free": 10264576,
+    "kernel_free_drop": 3932160,
+    "intervening_logged_reference_activations": 0,
+    "intervening_render_passes": [
+      "OPENMW_PS3_WP1298_RENDER_PASS schema=2 sample=1 frame=193 osg_frame=193 active=1 camera=0x480f4780 camera_name=none main_scene=0 stage=0x488be860 bin=0 perspective=0 target=0 render_order=0 order_number=0 viewport=0,0,128,128 near=0.000 far=0.000 bins=6 leaves=176 rejected=2 emitted=175 submitted=170 skipped=5 source_elements=176958 source_triangles=58986 unclassified_elements=0 terrain_base=31 terrain_blend=77 terrain_weighted_base=31 water=0 sky=0 other=62 left=0 right=0 untagged=175 unique_fingerprints=170 repeat_fingerprints=0 key_overflow=0 geometry_uploads=71 texture_uploads=143 fog_start=10000000.000 fog_scale=0.000000000 callback_us=156723 main_terrain_frames=0 finish_ok=1",
+      "OPENMW_PS3_WP1298_RENDER_PASS schema=2 sample=2 frame=193 osg_frame=193 active=1 camera=0x473e1510 camera_name=none main_scene=0 stage=0x47464460 bin=0 perspective=0 target=0 render_order=0 order_number=0 viewport=0,0,128,128 near=0.000 far=0.000 bins=6 leaves=176 rejected=2 emitted=175 submitted=170 skipped=5 source_elements=176958 source_triangles=58986 unclassified_elements=0 terrain_base=31 terrain_blend=77 terrain_weighted_base=31 water=0 sky=0 other=62 left=0 right=0 untagged=175 unique_fingerprints=170 repeat_fingerprints=0 key_overflow=0 geometry_uploads=0 texture_uploads=143 fog_start=10000000.000 fog_scale=0.000000000 callback_us=134294 main_terrain_frames=0 finish_ok=1",
+      "OPENMW_PS3_WP1298_RENDER_PASS schema=2 sample=3 frame=194 osg_frame=194 active=1 camera=0x400962a0 camera_name=SceneCam main_scene=1 stage=0x400c5f80 bin=0 perspective=1 target=0 render_order=2 order_number=0 viewport=0,0,1280,720 near=1.000 far=4096.000 bins=7 leaves=136 rejected=3 emitted=135 submitted=135 skipped=0 source_elements=92649 source_triangles=30883 unclassified_elements=0 terrain_base=7 terrain_blend=23 terrain_weighted_base=7 water=1 sky=3 other=101 left=0 right=0 untagged=135 unique_fingerprints=134 repeat_fingerprints=1 key_overflow=0 geometry_uploads=61 texture_uploads=88 fog_start=1269.760 fog_scale=0.000353827 callback_us=109846 main_terrain_frames=1 finish_ok=1"
+    ],
+    "intervening_music_start": true,
+    "per_object_allocation_attribution_valid": false
+  },
+  "main_pass_uploads": [
+    {
+      "frame": "194",
+      "submitted": "135",
+      "geometry_uploads": "61",
+      "texture_uploads": "88"
+    },
+    {
+      "frame": "195",
+      "submitted": "137",
+      "geometry_uploads": "28",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "196",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "197",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "198",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "199",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "200",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "201",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "202",
+      "submitted": "137",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "203",
+      "submitted": "140",
+      "geometry_uploads": "29",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "204",
+      "submitted": "140",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "205",
+      "submitted": "152",
+      "geometry_uploads": "33",
+      "texture_uploads": "3"
+    },
+    {
+      "frame": "206",
+      "submitted": "152",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "207",
+      "submitted": "152",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "208",
+      "submitted": "152",
+      "geometry_uploads": "26",
+      "texture_uploads": "0"
+    },
+    {
+      "frame": "209",
+      "submitted": "158",
+      "geometry_uploads": "32",
+      "texture_uploads": "1"
+    }
+  ],
+  "findings": [
+    "The 3,932,160-byte drop occurs between loading batches, with two orthographic passes, world rendering and music startup in the interval; it must not be charged to the preceding door reference.",
+    "Fixed sink and backend layouts total 1,011,520 bytes. Their entire size cannot explain the drop, and the backend may already exist before the interval. Dynamic containers, image and scene resources remain unmeasured.",
+    "Each initial orthographic pass uploads 143 textures while the native backend permits 127 world texture residents. This is consistent with capacity churn, but texture identity and eviction traces are required to attribute all reuploads.",
+    "13 of the sixteen main passes have zero texture uploads. This sample does not establish continuous texture churn during normal stationary world rendering.",
+    "Do not lower the 8 MiB loading reserve or remove rendering categories based on this interval. Validate transparent routing, then investigate initial map/resource allocation and remaining nearby geometry."
+  ],
+  "physical_ps3_fps_proven": false,
+  "production_policy_changed": false,
+  "zero_texture_upload_main_passes": 13
+}

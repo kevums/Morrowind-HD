@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-125",
+  "status": "complete",
+  "evidence_level": "trace_derived_host_and_rpcs3_verified",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "inputs": {
+    "wp110_report": "reports/renderer/wp110-desktop-trace.json",
+    "wp120_shader_pack": "config/shader-pack.json",
+    "replay_fixture": {
+      "path": "reports/renderer/wp125-frontend-replay.json",
+      "bytes": 609755,
+      "sha256": "7e7f9da6316b10fdd1962887f664c77329202e58043449ac47257616b3301c52"
+    },
+    "generated_header": {
+      "path": "platform/ps3/renderer/FrontendReplayFixture.hpp",
+      "bytes": 1463325,
+      "sha256": "d64f38ed5a8cada92c3664ecefd1235fdace21e8ce8c2c78123351b53fb40791"
+    },
+    "raw_traces_tracked": false,
+    "game_or_mod_payloads_tracked": false
+  },
+  "surface": {
+    "complete_wp110_unique_gl_calls": 118,
+    "complete_wp110_platform_calls": 8,
+    "selected_frames_unique_live_gl_calls": 49,
+    "compatibility_semantic_opcodes": 8,
+    "direct_record_fields": 7,
+    "assessment": "the compatibility route trends toward a general OpenGL implementation; the direct record boundary stays finite"
+  },
+  "routes": {
+    "compatibility": {
+      "implementation": "fixed-capacity sorted state tables, 32 texture slots, redundant-state detection, fail-closed opcode validation",
+      "object_bytes_on_ppu": 3640,
+      "object_file": {
+        "text_bytes": 2388,
+        "data_bytes": 104,
+        "bss_bytes": 0,
+        "total_bytes": 2492
+      },
+      "maintenance_risk": "must preserve fixed-function, resource, framebuffer, query, and shader-facing behavior across a large OSG GL surface"
+    },
+    "direct": {
+      "implementation": "validated compact resolved records lowered to canonical device draw commands",
+      "object_bytes_on_ppu": 1,
+      "object_file": {
+        "text_bytes": 404,
+        "data_bytes": 24,
+        "bss_bytes": 0,
+        "total_bytes": 428
+      },
+      "maintenance_risk": "requires an OSG render-leaf extractor and stable material/mesh keys; extraction cost is deferred to WP-130"
+    },
+    "common_command_sink_object_bytes": 1092,
+    "fixture_and_comparison_object_bytes": 421196
+  },
+  "workloads": [
+    {
+      "scene": "interior",
+      "raw_trace": {
+        "bytes": 86400918,
+        "sha256": "103bc3d2d847cc0eaab24f3dd5bae3e39bf4851c3b032451dc62a989d842dd60",
+        "tracked": false
+      },
+      "wp110_target_draws": 221,
+      "selected_frame": 25,
+      "draw_calls": 226,
+      "submitted_draws": 225,
+      "no_op_draws": 1,
+      "mapped_shader_draws": 209,
+      "shader_draw_coverage_percent": 92.889,
+      "compatibility_events": 4231,
+      "direct_records": 226,
+      "compatibility_input_bytes": 135392,
+      "direct_input_bytes": 10848,
+      "input_reduction_ratio": 12.481,
+      "redundant_compatibility_assignments": 1487,
+      "command_hash": "0xd3a7d73e1e9a68d1",
+      "rpcs3_128_iteration_microseconds": {
+        "compatibility": 119864,
+        "direct": 1207,
+        "compatibility_per_frame": 936.438,
+        "direct_per_frame": 9.43,
+        "ratio": 99.307
+      }
+    },
+    {
+      "scene": "exterior_stereo",
+      "raw_trace": {
+        "bytes": 48776550,
+        "sha256": "0b4748ff0e195a0239037ffe6469d6e17c4add4d9cbbc0030234badcb798ff5d",
+        "tracked": false
+      },
+      "wp110_target_draws": 389,
+      "selected_frame": 110,
+      "draw_calls": 388,
+      "submitted_draws": 386,
+      "no_op_draws": 2,
+      "mapped_shader_draws": 296,
+      "shader_draw_coverage_percent": 76.684,
+      "compatibility_events": 7957,
+      "direct_records": 388,
+      "compatibility_input_bytes": 254624,
+      "direct_input_bytes": 18624,
+      "input_reduction_ratio": 13.672,
+      "redundant_compatibility_assignments": 2589,
+      "command_hash": "0xdbf46a7677b0aca1",
+      "rpcs3_128_iteration_microseconds": {
+        "compatibility": 336752,
+        "direct": 2078,
+        "compatibility_per_frame": 2630.875,
+        "direct_per_frame": 16.234,
+        "ratio": 162.056
+      }
+    }
+  ],
+  "correctness": {
+    "compatibility_and_direct_hashes_match": true,
+    "expected_hashes_match": true,
+    "zero_count_draws_handled_as_no_ops": true,
+    "invalid_compatibility_opcode_rejected": true,
+    "invalid_direct_record_rejected": true,
+    "prior_rsx_regression_chain_passed": true
+  },
+  "timing_scope": "RPCS3-relative translated PPU replay timing only; excludes OSG-to-record extraction, RSX execution, and physical-console performance",
+  "build": {
+    "clean_rebuild_match": true,
+    "elf": {
+      "bytes": 1973080,
+      "sha256": "13c803dc6e7a3e34b1c6249fba7104a164082eefae8730bfe79a13fb993c9347"
+    },
+    "linker_map": {
+      "bytes": 740667,
+      "sha256": "daae29c51b00dd6432d168f50be8788d88f325fe97c7aa87e11ec9730a317611"
+    }
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "launch_mode": "--no-gui",
+    "guest_failures": 0,
+    "configuration_restored_after_probe": true,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp125-rpcs3-20260813-192647",
+      "rpcs3_log": {
+        "bytes": 343088,
+        "sha256": "801807b9b700fc1cae207a16233804a1698dba2ea06b83c004d4934edcd2203a"
+      },
+      "tty_log": {
+        "bytes": 3075,
+        "sha256": "6314fc202010ddcb414a8550ba5ec0c07261cc2dc1b6bc8877b7ba7b883a170d"
+      }
+    }
+  },
+  "rolling_update": {
+    "version": "v0.8",
+    "payload_files": [
+      "PARAM.SFO",
+      "USRDIR/EBOOT.BIN"
+    ],
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "70f2796ba672d7c5750892d900269b9a1578b961e0016f37669c5b92747d38b6"
+    },
+    "eboot": {
+      "bytes": 182224,
+      "sha256": "a58d6cb820bb876ddc09ef21f9b48103545dc3a95bf1c74fbefc58c23a92e3ab"
+    },
+    "raw_package": {
+      "bytes": 183856,
+      "sha256": "efbfd67bc88b71ab47dfa4c9982fab71831530ed653c47148961e137a8e4ecc3"
+    },
+    "final_package": {
+      "bytes": 183856,
+      "sha256": "6aab7c125608c7ffc52f49dfed105313438c17a398aa0158d5746978a7275e49"
+    }
+  },
+  "selection": {
+    "route": "direct_render_records",
+    "retain": [
+      "OpenMW content and scene systems",
+      "OSG update traversal",
+      "OSG culling and RenderBin ordering where practical",
+      "bounded compatibility replay as a differential test oracle"
+    ],
+    "do_not_ship": "a general OpenGL or RSXGL compatibility implementation",
+    "decision_status": "selected subject to WP-130 one-NIF/interior image and extraction-cost gate"
+  },
+  "wp130_requirements": [
+    "implement the OSG resolved-state/render-leaf to record extractor",
+    "measure extraction plus submission cost rather than record replay alone",
+    "translate or eliminate the missing shader permutations required by the selected NIF and interior",
+    "compare rendered output against the desktop reference",
+    "record draw, state, memory, and image-correctness evidence"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false,
+  "next_work_package": "WP-130 one-NIF and lit-interior route gate"
+}

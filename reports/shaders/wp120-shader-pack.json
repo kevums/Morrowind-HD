@@ -1,0 +1,3225 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1000",
+  "status": "offline_compiled",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "corpus_sha256": "94cc6e1ee1b863fcc366c11d6e1acc9b8e79ca9cddc8f6dbb08b2a8305ca4bce",
+  "toolchain": {
+    "cgcomp_sha256": "c15595695692ce1a50db69cf8388ee26fe6229aee8dc4855faa40f76b9aa599b",
+    "libcg_sha256": "01c8bbbd3c373cb5f337ab0fd7a252b9d01212d35ffc1e2ea2ea8de9d1e557d3",
+    "libcg_version": "3.1.0.13",
+    "compiler_bundled": false,
+    "runtime_library_bundled": false
+  },
+  "distribution_policy": {
+    "cgcomp_bundled": false,
+    "libcg_bundled": false,
+    "tracked_microcode": false,
+    "runtime_glsl_compiler": false,
+    "release_payload": "microcode embedded in EBOOT.BIN plus reflection manifest metadata",
+    "legal_status": "host tools stay local; public microcode distribution requires release legal review against the Cg 3.1 license"
+  },
+  "programs": [
+    {
+      "name": "ui_textured",
+      "translation": "exact_semantic_rewrite",
+      "openmw_permutations": [
+        "63c115e4acca19179707ba74365b5e6527a36de690b85bf7660436da05f8ac3c"
+      ],
+      "openmw_shader_sources": [
+        "baf27e159daa39baedbbe5db1a2a43a5b754e6f4e6591313b6a99d6523c22279",
+        "0792c3656e7b0202ca96b93ba90ba28ef5a2186df62384485b42cc53950ea646"
+      ],
+      "scope": "fixed UI/textured panes and vertex tint",
+      "limitations": [],
+      "stages": {
+        "vertex": "ui_textured.vpo",
+        "fragment": "ui_textured.fpo"
+      }
+    },
+    {
+      "name": "fullscreen_copy",
+      "translation": "exact_active_path_rewrite",
+      "openmw_permutations": [
+        "302333add533522554cef131bc88290f7f8a212b699748fb520563162ab3d783"
+      ],
+      "openmw_shader_sources": [
+        "0fbc38240db684d2d3481f891c927faaf6ed04f151b1b6cb9f393012e38eddc1",
+        "3f2c42fb061cc44eb5e0e7c4947a09772fcabbeec1df9f9dfd3e587ab15dd26e",
+        "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b",
+        "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc"
+      ],
+      "scope": "fullscreen last-pass copy/resolve",
+      "limitations": [],
+      "stages": {
+        "vertex": "fullscreen.vpo",
+        "fragment": "fullscreen_copy.fpo"
+      }
+    },
+    {
+      "name": "shadow_alpha",
+      "translation": "bounded_active_path_rewrite",
+      "openmw_permutations": [
+        "98760b9b321a7e24464e7ca23f0a236a55358a5dbfa55adec3c5d35252972a4e"
+      ],
+      "openmw_shader_sources": [
+        "773e974cadfa9cd2976106802d3d8ed8cae7b4aeff078c0db5411d9a5ba1dd71",
+        "10b79b81045d175ec30e92af79b99417b0b19353f74b8a546005bf83f6c91a7f"
+      ],
+      "scope": "color-encoded normalized shadow depth with diffuse, material, and vertex alpha",
+      "limitations": [
+        "alpha cutoff is the finite 0.5 permutation; dynamic packet alphaRef is fail-closed until separately translated",
+        "native lowering currently requires a diffuse texture; untextured casters need a bounded white fallback resource",
+        "tree-animation displacement remains a vertex preprocessing responsibility"
+      ],
+      "stages": {
+        "vertex": "shadow_alpha.vpo",
+        "fragment": "shadow_alpha.fpo"
+      }
+    },
+    {
+      "name": "world_lit",
+      "translation": "bounded_active_path_rewrite",
+      "openmw_permutations": [
+        "54d78f7d2f94ef9463448ef53e954a06b51c2684552aa15188997cb0d8890f9f"
+      ],
+      "openmw_shader_sources": [
+        "e032d2f44641bf3a72fad53e8207f3ddd868ffc6267723554a6410838e02d8e8",
+        "8cc169c05614b108dd87cc2608aba9582133a35f491f69e5ba94060ef38b89b3",
+        "e5e76b9807344897454099f4558db3d55a2aaf357f7889fee4c61e83e3c2047b",
+        "e93314bd46a9d5a4b469e8c27d744e7db529884c85da845306b3f92285416dcc"
+      ],
+      "scope": "diffuse map, vertex tint, eight-light vertex lighting, specular, fog, alpha, and three shadow cascades",
+      "limitations": [
+        "valid-region matrices are folded into prepared cascade matrices",
+        "shadow comparison direction and bias are explicit runtime constants",
+        "normal/parallax/environment/detail/decal/emissive-map variants are fail-closed"
+      ],
+      "stages": {
+        "vertex": "world_lit.vpo",
+        "fragment": "world_lit.fpo"
+      }
+    },
+    {
+      "name": "terrain_base",
+      "translation": "exact_captured_active_path_rewrite",
+      "openmw_permutations": [
+        "0be5581e01d72c4b36d1792ab7f8d94356ab20d9634c852a5f632fa6bbb0d180"
+      ],
+      "openmw_shader_sources": [],
+      "scope": "opaque diffuse-only terrain base with AmbientAndDiffuse vertex color, eight-light vertex lighting, specular, and linear fog",
+      "limitations": [
+        "blend-map, normal-map, specular-map, parallax, shadow, radial-fog, and exponential-fog paths are fail-closed"
+      ],
+      "stages": {
+        "vertex": "terrain_base.vpo",
+        "fragment": "terrain_base.fpo"
+      }
+    },
+    {
+      "name": "terrain_blend",
+      "translation": "exact_captured_active_path_rewrite",
+      "openmw_permutations": [
+        "a7ac1be9a3c29bd93c0adb61c644bbc062f09b348e9b51810f511013c738b6e8"
+      ],
+      "openmw_shader_sources": [],
+      "scope": "first non-base terrain layer with diffuse unit 0, blend-map alpha unit 1, SRC_ALPHA/ONE composition, depth EQUAL, and linear fog",
+      "limitations": [
+        "all other terrain blend permutations and texture-unit layouts are fail-closed",
+        "normal-map, specular-map, parallax, shadow, radial-fog, and exponential-fog paths are fail-closed"
+      ],
+      "stages": {
+        "vertex": "terrain_blend.vpo",
+        "fragment": "terrain_blend.fpo"
+      }
+    },
+    {
+      "name": "sky",
+      "translation": "exact_captured_active_path_rewrite",
+      "openmw_permutations": [
+        "3d675dd734cb156d2489dc298242ae03b8a4bcd79fc1f835850152bcef28c47a"
+      ],
+      "openmw_shader_sources": [],
+      "scope": "captured exterior atmosphere and cloud passes with vertex tint, material emission, fog color, opacity, alpha blending, and disabled depth writes",
+      "limitations": [
+        "only PASS_ATMOSPHERE and PASS_CLOUDS are lowered",
+        "night atmosphere, moon, sun, sunglare, and sunflash query passes remain fail-closed"
+      ],
+      "stages": {
+        "vertex": "sky.vpo",
+        "fragment": "sky.fpo"
+      }
+    },
+    {
+      "name": "ripple_blobber",
+      "translation": "fragment_fallback_for_compute",
+      "openmw_permutations": [
+        "2aa0197fc8a0d5ed2e36a3dd38f437e30e39ab1a63102320258107bcf76830b5"
+      ],
+      "openmw_shader_sources": [
+        "24dba2d56aa0bc57acfbf5c1572d899499e1e71c489a2dd2ad48a5d497410272"
+      ],
+      "scope": "RGBA16F water-ripple impulse pass",
+      "limitations": [
+        "at most 16 emitters per draw; larger lists are split into deterministic passes"
+      ],
+      "stages": {
+        "vertex": "fullscreen.vpo",
+        "fragment": "ripple_blobber.fpo"
+      }
+    },
+    {
+      "name": "ripple_simulate",
+      "translation": "fragment_fallback_for_compute",
+      "openmw_permutations": [
+        "f4f0be45175cc483f3b8e780e39dad9704cdf3d3d10cfaae95522a8f788f5cb2"
+      ],
+      "openmw_shader_sources": [
+        "afed7a660c72256a2fdcc23d87ab0e55d5b6eb0c9fdf878bd48568c2a8e5410c"
+      ],
+      "scope": "RGBA16F water-ripple spring simulation pass",
+      "limitations": [],
+      "stages": {
+        "vertex": "fullscreen.vpo",
+        "fragment": "ripple_simulate.fpo"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/fullscreen_copy.fcg",
+      "source_bytes": 131,
+      "source_sha256": "a55fae1d6ba36777c1b35288f7638da7ec37356279a35752557302950686fb96",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "fullscreen_copy.fpo",
+      "microcode_bytes": 96,
+      "microcode_sha256": "eb90266eb424dbc184dc58655e0eb5240925f97885747bd5e7d563cfb51503a4",
+      "dump": "fullscreen_copy.fpo.dump",
+      "dump_bytes": 622,
+      "dump_sha256": "c7cf094c6c44ba04ec87796056ef1ba8c883731f674bb292d686d7c8b6c588b0",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "uv",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 1,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "lastShader",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [],
+        "instructions": 1,
+        "full_registers": 0,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ripple_blobber.fcg",
+      "source_bytes": 940,
+      "source_sha256": "2cb5b13dd185c323e621def096c9030c77bac59ed511c8167cc5bd89f1c945e1",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "ripple_blobber.fpo",
+      "microcode_bytes": 6720,
+      "microcode_sha256": "e096e680300bc629e8ee01166b1a33cba2ccdead9943bb0426210ea264aa2e92",
+      "dump": "ripple_blobber.fpo.dump",
+      "dump_bytes": 8311,
+      "dump_sha256": "82e6699bbd51731ef0de17855232195cd610097570bc5137cca9b8e6a0973614",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "fragmentPosition",
+            "type": "float4",
+            "semantic": "$vin.WPOS",
+            "binding": "WPOS",
+            "resource_index": 0,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 1,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "imageIn",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "ripplePositions[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[1]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[2]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[3]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[4]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[5]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[6]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[7]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[8]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[8]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[9]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[9]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[10]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[10]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[11]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[11]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[12]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[12]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[13]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[13]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[14]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[14]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositions[15]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[15]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ripplePositionCount",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[16]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "simulationTime",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[17]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "rippleOffset",
+            "type": "float2",
+            "semantic": null,
+            "binding": "c[18]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "rippleMapSize",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[19]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 226,
+        "full_registers": 2,
+        "half_registers": 3
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ripple_simulate.fcg",
+      "source_bytes": 1034,
+      "source_sha256": "93959de7596d180b4d10f0906f216fca4a1bab9385f2d9a7237545a58402ba61",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "ripple_simulate.fpo",
+      "microcode_bytes": 1152,
+      "microcode_sha256": "d93c1d535e8852ac50607bcffd8fecedb1f40e185c0827463548aec0e6372b42",
+      "dump": "ripple_simulate.fpo.dump",
+      "dump_bytes": 2077,
+      "dump_sha256": "6eb24c4d0ea8cd6c9fcab9b8cae1ec25fa21aa8f51013cc806bcc91a094504bb",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "fragmentPosition",
+            "type": "float4",
+            "semantic": "$vin.WPOS",
+            "binding": "WPOS",
+            "resource_index": 0,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 1,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "imageIn",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "rippleMapSize",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 48,
+        "full_registers": 3,
+        "half_registers": 3
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/shadow_alpha.fcg",
+      "source_bytes": 457,
+      "source_sha256": "3ad427d07a3be93488e2d8e0ac34600b207ef5186bb2dd8c08db2e4a560cea8c",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "shadow_alpha.fpo",
+      "microcode_bytes": 288,
+      "microcode_sha256": "6899ea917fe833a856ad9ed521f83d93bc64b31d2e88d9052ce71fb84b2004e4",
+      "dump": "shadow_alpha.fpo.dump",
+      "dump_bytes": 968,
+      "dump_sha256": "f5bd760219fd1ca8e69c6748155358265c9158fb4029b511a20c34de4baa0587",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "alphaPassthrough",
+            "type": "float",
+            "semantic": "$vin.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "shadowDepth",
+            "type": "float",
+            "semantic": "$vin.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 3,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [],
+        "instructions": 6,
+        "full_registers": 0,
+        "half_registers": 1
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/sky.fcg",
+      "source_bytes": 735,
+      "source_sha256": "93ec3d9c88d360d33f6d266e656c9f9680577880961e2ad4b7905dc111fc2746",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "sky.fpo",
+      "microcode_bytes": 384,
+      "microcode_sha256": "085224f09a7da4bfa9df8d11812cf41b6761e40006809a654b5c5b96b3882170",
+      "dump": "sky.fpo.dump",
+      "dump_bytes": 1309,
+      "dump_sha256": "60abc3f2b54e1c384f263a751f43e4228d2818ebe53a888d1fecff8e8aab0c8b",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "passColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COL0",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "materialEmission",
+            "type": "float4",
+            "semantic": "$vin.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "fogColor",
+            "type": "float4",
+            "semantic": "$vin.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "skyParameters",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD3",
+            "binding": "TEX3",
+            "resource_index": 4,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 5,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [],
+        "instructions": 12,
+        "full_registers": 0,
+        "half_registers": 2
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/terrain_base.fcg",
+      "source_bytes": 537,
+      "source_sha256": "51b4b4b13fe084f1761433312a40f05dda2e8057d68e400cd939c7e3ceb0c13c",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "terrain_base.fpo",
+      "microcode_bytes": 480,
+      "microcode_sha256": "604ff07042cae5a904a6ede4072bef6027175cb8affa45beecb3128c23e6868f",
+      "dump": "terrain_base.fpo.dump",
+      "dump_bytes": 1295,
+      "dump_sha256": "dc1fe08086697bf4631f500797ce0a56c520912897005e706f72039c62037dfb",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "viewPosition",
+            "type": "float3",
+            "semantic": "$vin.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "lighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COL0",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "specularLighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR1",
+            "binding": "COL1",
+            "resource_index": 3,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 4,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "fogColor",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogStart",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[1]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogScale",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[2]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 8,
+        "full_registers": 0,
+        "half_registers": 2
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/terrain_blend.fcg",
+      "source_bytes": 659,
+      "source_sha256": "fabfdc94822565b627c27aed601a35ffa26dacb9584343d19d17a63736b4b010",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "terrain_blend.fpo",
+      "microcode_bytes": 544,
+      "microcode_sha256": "98e99986df7de48055b227b798f616438a83301699820c4952badb29f1e9de9c",
+      "dump": "terrain_blend.fpo.dump",
+      "dump_bytes": 1471,
+      "dump_sha256": "5d56d0411aaf14a2d2f0a778e4a12c5a809720e73c0e0aaffa24c2a637212a15",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "blendMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "viewPosition",
+            "type": "float3",
+            "semantic": "$vin.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "lighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COL0",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "specularLighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR1",
+            "binding": "COL1",
+            "resource_index": 4,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 5,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "blendMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 1",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "fogColor",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogStart",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[1]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogScale",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[2]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 9,
+        "full_registers": 0,
+        "half_registers": 2
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/ui_textured.fcg",
+      "source_bytes": 194,
+      "source_sha256": "6a2f80dfa8ff181fa6527fc1d0a5d3e9273855dc1363258f686da143744fbbbc",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "ui_textured.fpo",
+      "microcode_bytes": 144,
+      "microcode_sha256": "8202047bd65ce1381adbb7a64e46f2d5eb8c078121f3b99e6d8c0285cac86d93",
+      "dump": "ui_textured.fpo.dump",
+      "dump_bytes": 736,
+      "dump_sha256": "c067d556a8d205f336fd3f6cd695562aab09907d2bff12a172d0ab0d60d8b56c",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "passColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COL0",
+            "resource_index": 1,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [],
+        "instructions": 2,
+        "full_registers": 0,
+        "half_registers": 1
+      }
+    },
+    {
+      "stage": "fragment",
+      "source": "platform/ps3/shader_pack/sources/world_lit.fcg",
+      "source_bytes": 2108,
+      "source_sha256": "3cb90d0fd1923da816fee58357dfd6d29bbd145a668230182e214c805385ff40",
+      "compiler_arguments": [
+        "-f",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "world_lit.fpo",
+      "microcode_bytes": 2608,
+      "microcode_sha256": "db73cb70295f3efd00f0c39f621f4c3e981acd77f426a2fc5d397d2061755b44",
+      "dump": "world_lit.fpo.dump",
+      "dump_bytes": 4192,
+      "dump_sha256": "3bbeeff2d122087fcbb6e6a4397e401522b1cdcbb9678ad4620e34bb164d05bc",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "fp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "viewPosition",
+            "type": "float3",
+            "semantic": "$vin.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord0",
+            "type": "float4",
+            "semantic": "$vin.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord1",
+            "type": "float4",
+            "semantic": "$vin.TEXCOORD3",
+            "binding": "TEX3",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord2",
+            "type": "float4",
+            "semantic": "$vin.TEXCOORD4",
+            "binding": "TEX4",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "lighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COL0",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "specularLighting",
+            "type": "float4",
+            "semantic": "$vin.COLOR1",
+            "binding": "COL1",
+            "resource_index": 6,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL",
+            "resource_index": 7,
+            "referenced": true
+          },
+          {
+            "name": "$kill_0000",
+            "type": "<none>4",
+            "semantic": "$vout.$kill",
+            "binding": "$kill",
+            "resource_index": -1,
+            "referenced": false
+          }
+        ],
+        "samplers": [
+          {
+            "name": "diffuseMap",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 0",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowTexture0",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 1",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowTexture1",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 2",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowTexture2",
+            "type": "sampler2D",
+            "semantic": null,
+            "binding": "texunit 3",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "fogColor",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogStart",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[1]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogScale",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[2]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "maximumShadowMapDistance",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[3]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowFadeStart",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[4]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowDepthBias",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[5]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowCompareSign",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[6]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowContribution",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[7]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "alphaRef",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[8]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "alphaTestEnabled",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[9]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "ambientFloor",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[10]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 75,
+        "full_registers": 2,
+        "half_registers": 2
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/fullscreen.vcg",
+      "source_bytes": 235,
+      "source_sha256": "ef790cc2f8ab894fa62f75535571540e631ec8c78987782e14bda97e88dfb6a6",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "fullscreen.vpo",
+      "microcode_bytes": 192,
+      "microcode_sha256": "fb000ff1155890a97ebf97b60ece5b0a074156b394e10767e639138cd1b76bec",
+      "dump": "fullscreen.vpo.dump",
+      "dump_bytes": 798,
+      "dump_sha256": "cf579a6ea7c2dc07200b7285cdb37a99820cb2009b19cf626faa86be009a8602",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "uv",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "scaling",
+            "type": "float2",
+            "semantic": null,
+            "binding": "c[0]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 4,
+        "full_registers": 1,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/shadow_alpha.vcg",
+      "source_bytes": 623,
+      "source_sha256": "243332ddd93876f6a094c987ed0c43b8d04132df346d028d21fd786e037c1a18",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "shadow_alpha.vpo",
+      "microcode_bytes": 672,
+      "microcode_sha256": "4949f88e6df6545a6ce9ed6594db830bf4c0cd9bfcf6f58b0c68811501dde255",
+      "dump": "shadow_alpha.vpo.dump",
+      "dump_bytes": 1618,
+      "dump_sha256": "c3480f92afe8275eadb6f98910490818be27088d22faf22e3e7b70376cd8c625",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "vertexColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "alphaPassthrough",
+            "type": "float",
+            "semantic": "$vout.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "shadowDepth",
+            "type": "float",
+            "semantic": "$vout.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 6,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "modelViewProjection",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[4], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialAlpha",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[8]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 15,
+        "full_registers": 2,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/sky.vcg",
+      "source_bytes": 729,
+      "source_sha256": "eb5006257941f32a3f394bb7f0c3adbb803ccb5374f05dd3d04656e89f228de2",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "sky.vpo",
+      "microcode_bytes": 704,
+      "microcode_sha256": "e04153f20359baf8f1a7ca3fd8e45bb80d27bc5c7916f786011605e1063ab089",
+      "dump": "sky.vpo.dump",
+      "dump_bytes": 1749,
+      "dump_sha256": "aed9ca8d4e82cf501b9a2b3168b228f9ed3ec0bae4b2a1d7be5ad3eb959d2c76",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "vertexColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "passColor",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL0",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "emissionOut",
+            "type": "float4",
+            "semantic": "$vout.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 6,
+            "referenced": true
+          },
+          {
+            "name": "fogColorOut",
+            "type": "float4",
+            "semantic": "$vout.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 7,
+            "referenced": true
+          },
+          {
+            "name": "skyParametersOut",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD3",
+            "binding": "TEX3",
+            "resource_index": 8,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "modelViewProjection",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[4], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialEmission",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[8]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "fogColor",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[9]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "skyParameters",
+            "type": "float2",
+            "semantic": null,
+            "binding": "c[10]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 12,
+        "full_registers": 1,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/terrain_base.vcg",
+      "source_bytes": 3208,
+      "source_sha256": "d50adda602006ad85f873d3ddfbd842e294762e7764a6152fe7988b20096a944",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "terrain_base.vpo",
+      "microcode_bytes": 4128,
+      "microcode_sha256": "142aed971cc8cc0f2c634b6044d5d06cb4bbc20e39f940be8bbb957c7b29e25c",
+      "dump": "terrain_base.vpo.dump",
+      "dump_bytes": 6209,
+      "dump_sha256": "9221598a51da8e9214e744eec2aa77a3f95936cee2a8268eb1f38c3b7aa5eea9",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "normal",
+            "type": "float3",
+            "semantic": "$vin.NORMAL",
+            "binding": "NORMAL",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "vertexColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 3,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "viewPositionOut",
+            "type": "float3",
+            "semantic": "$vout.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 6,
+            "referenced": true
+          },
+          {
+            "name": "lightingOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL0",
+            "resource_index": 7,
+            "referenced": true
+          },
+          {
+            "name": "specularOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR1",
+            "binding": "COL1",
+            "resource_index": 8,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "modelViewProjection",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "modelView",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[4], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[8], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[12]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[13]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[14]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[15]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[16]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[17]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[18]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[19]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[20]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[21]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[22]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[23]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[24]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[25]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[26]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[27]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[28]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[29]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[30]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[31]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[32]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[33]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[34]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[35]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[36]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[37]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[38]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[39]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[40]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[41]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[42]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[43]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[44]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[45]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[46]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[47]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[48]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[49]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[50]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[51]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "pointLightCount",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[52]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialEmission",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[53]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialSpecular",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[54]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialShininess",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[55]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "globalAmbient",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[56]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 92,
+        "full_registers": 9,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/terrain_blend.vcg",
+      "source_bytes": 3136,
+      "source_sha256": "83c30336380a192e3efa5ff005f1b92354eff7aae152869cacd21b221a613805",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "terrain_blend.vpo",
+      "microcode_bytes": 4288,
+      "microcode_sha256": "2133d846e0a60b244589d86ed835dbe53881d741076a14ddf9be498d98af59f1",
+      "dump": "terrain_blend.vpo.dump",
+      "dump_bytes": 6428,
+      "dump_sha256": "1d9d0b768a8b8ad97fe04368fc26fa5df16ca0c4231af411bfe7e799873b64bb",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "normal",
+            "type": "float3",
+            "semantic": "$vin.NORMAL",
+            "binding": "NORMAL",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "vertexColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 3,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "blendMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 6,
+            "referenced": true
+          },
+          {
+            "name": "viewPositionOut",
+            "type": "float3",
+            "semantic": "$vout.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 7,
+            "referenced": true
+          },
+          {
+            "name": "lightingOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL0",
+            "resource_index": 8,
+            "referenced": true
+          },
+          {
+            "name": "specularOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR1",
+            "binding": "COL1",
+            "resource_index": 9,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "modelViewProjection",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "modelView",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[4], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[8], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "blendTextureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[12], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[16]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[17]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[18]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[19]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[20]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[21]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[22]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[23]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[24]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[25]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[26]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[27]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[28]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[29]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[30]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[31]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[32]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[33]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[34]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[35]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[36]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[37]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[38]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[39]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[40]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[41]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[42]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[43]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[44]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[45]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[46]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[47]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[48]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[49]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[50]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[51]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[52]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[53]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[54]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[55]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "pointLightCount",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[56]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialEmission",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[57]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialSpecular",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[58]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialShininess",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[59]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "globalAmbient",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[60]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 94,
+        "full_registers": 9,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/ui_textured.vcg",
+      "source_bytes": 387,
+      "source_sha256": "95f7f79228855b05d22f2f6c0f1984c716a89ddd2dbc90ec60869092c23780ac",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "ui_textured.vpo",
+      "microcode_bytes": 368,
+      "microcode_sha256": "dbf8f434ada7f5c9733ef8482f5aa6c41a9edf4631a7f4a958a4931bb2a41b70",
+      "dump": "ui_textured.vpo.dump",
+      "dump_bytes": 1057,
+      "dump_sha256": "50c40c4f69a756dbbc5161376ee051a140648dda652ac42f1aa348f5dfd1d8a2",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "color",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 2,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 3,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "passColor",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL0",
+            "resource_index": 5,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 7,
+        "full_registers": 1,
+        "half_registers": 0
+      }
+    },
+    {
+      "stage": "vertex",
+      "source": "platform/ps3/shader_pack/sources/world_lit.vcg",
+      "source_bytes": 3523,
+      "source_sha256": "7b07413549a5600561f42318484ffc57f7e1a98c85430555ec8f5f3a092570dd",
+      "compiler_arguments": [
+        "-v",
+        "-d",
+        "-e",
+        "main"
+      ],
+      "microcode": "world_lit.vpo",
+      "microcode_bytes": 4976,
+      "microcode_sha256": "dbe018a3fc9c8d61af60a1e7ac71dbbadf1ffc9c47e04150546c24854e2a6ef0",
+      "dump": "world_lit.vpo.dump",
+      "dump_bytes": 7533,
+      "dump_sha256": "b696ed1a54f7369a5392ee1564bf2363270edb176a45bd4059c6de5b0381ccd1",
+      "reflection": {
+        "compiler_frontend": "cgc version 3.1.0013, build date Apr 24 2012",
+        "compiler_internal_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+        "compiler_version": "3.1.0.13",
+        "profile": "vp40",
+        "entry_point": "main",
+        "inputs": [
+          {
+            "name": "position",
+            "type": "float4",
+            "semantic": "$vin.POSITION",
+            "binding": "POSITION",
+            "resource_index": 0,
+            "referenced": true
+          },
+          {
+            "name": "normal",
+            "type": "float3",
+            "semantic": "$vin.NORMAL",
+            "binding": "NORMAL",
+            "resource_index": 1,
+            "referenced": true
+          },
+          {
+            "name": "texcoord",
+            "type": "float2",
+            "semantic": "$vin.TEXCOORD0",
+            "binding": "TEXCOORD0",
+            "resource_index": 2,
+            "referenced": true
+          },
+          {
+            "name": "vertexColor",
+            "type": "float4",
+            "semantic": "$vin.COLOR0",
+            "binding": "COLOR0",
+            "resource_index": 3,
+            "referenced": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "clipPosition",
+            "type": "float4",
+            "semantic": "$vout.POSITION",
+            "binding": "HPOS",
+            "resource_index": 4,
+            "referenced": true
+          },
+          {
+            "name": "diffuseMapUV",
+            "type": "float2",
+            "semantic": "$vout.TEXCOORD0",
+            "binding": "TEX0",
+            "resource_index": 5,
+            "referenced": true
+          },
+          {
+            "name": "viewPositionOut",
+            "type": "float3",
+            "semantic": "$vout.TEXCOORD1",
+            "binding": "TEX1",
+            "resource_index": 6,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord0",
+            "type": "float4",
+            "semantic": "$vout.TEXCOORD2",
+            "binding": "TEX2",
+            "resource_index": 7,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord1",
+            "type": "float4",
+            "semantic": "$vout.TEXCOORD3",
+            "binding": "TEX3",
+            "resource_index": 8,
+            "referenced": true
+          },
+          {
+            "name": "shadowCoord2",
+            "type": "float4",
+            "semantic": "$vout.TEXCOORD4",
+            "binding": "TEX4",
+            "resource_index": 9,
+            "referenced": true
+          },
+          {
+            "name": "lightingOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR0",
+            "binding": "COL0",
+            "resource_index": 10,
+            "referenced": true
+          },
+          {
+            "name": "specularOut",
+            "type": "float4",
+            "semantic": "$vout.COLOR1",
+            "binding": "COL1",
+            "resource_index": 11,
+            "referenced": true
+          }
+        ],
+        "samplers": [],
+        "constants": [
+          {
+            "name": "modelViewProjection",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[0], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "modelView",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[4], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "textureMatrix",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[8], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowMatrix0",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[12], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowMatrix1",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[16], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "shadowMatrix2",
+            "type": "float4x4",
+            "semantic": null,
+            "binding": "c[20], 4",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[24]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[25]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[26]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[27]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[28]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[29]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[30]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightPosition[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[31]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[32]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[33]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[34]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[35]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[36]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[37]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[38]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAmbient[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[39]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[40]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[41]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[42]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[43]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[44]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[45]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[46]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightDiffuse[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[47]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[48]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[49]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[50]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[51]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[52]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[53]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[54]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightSpecular[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[55]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[0]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[56]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[1]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[57]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[2]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[58]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[3]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[59]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[4]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[60]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[5]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[61]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[6]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[62]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "lightAttenuation[7]",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[63]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "pointLightCount",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[64]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialAmbient",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[65]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialDiffuse",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[66]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialEmission",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[67]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialSpecular",
+            "type": "float4",
+            "semantic": null,
+            "binding": "c[68]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "materialShininess",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[69]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "globalAmbient",
+            "type": "float3",
+            "semantic": null,
+            "binding": "c[70]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "emissiveMult",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[71]",
+            "resource_index": -1,
+            "referenced": true
+          },
+          {
+            "name": "specularStrength",
+            "type": "float",
+            "semantic": null,
+            "binding": "c[72]",
+            "resource_index": -1,
+            "referenced": true
+          }
+        ],
+        "instructions": 110,
+        "full_registers": 9,
+        "half_registers": 0
+      }
+    }
+  ],
+  "coverage": {
+    "captured_permutations": 17,
+    "mapped_permutations": 9,
+    "unknown_permutation_fails_closed": true,
+    "initial_scope": "WP-120 finite proof pack; remaining certified-release variants are added from observed hashes only"
+  }
+}

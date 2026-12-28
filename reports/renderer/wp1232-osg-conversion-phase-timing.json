@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1232-OSG-CONVERSION-PHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1232-osg-conversion-phase-timing-rpcs3-0001",
+  "samples": 42,
+  "workload": {
+    "nodes": 376,
+    "geometries": 184,
+    "property_dispatches": 438,
+    "distant_object_instances": 108,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0
+  },
+  "aggregate_us": {
+    "osg_conversion": 118950,
+    "image": 46983,
+    "graph_excluding_image": 71967,
+    "loader": 118756,
+    "property_including_image": 68249,
+    "property_excluding_image": 21266,
+    "geometry": 29813,
+    "controller": 436,
+    "particle": 0,
+    "extra": 0,
+    "effect": 0,
+    "finalize": 596,
+    "accounted_graph": 52111,
+    "residual_graph": 19856
+  },
+  "graph_share_percent": {
+    "geometry": 41.43,
+    "property_excluding_image": 29.55,
+    "residual": 27.59,
+    "controller": 0.61,
+    "finalize": 0.83
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "nodes": 89,
+    "geometries": 43,
+    "property_dispatches": 88,
+    "osg_conversion_us": 30643,
+    "image_us": 16230,
+    "graph_us": 14413,
+    "property_excluding_image_us": 4359,
+    "geometry_us": 5855,
+    "controller_us": 88,
+    "finalize_us": 13,
+    "residual_us": 4098
+  },
+  "gates": {
+    "phase_accounting_passed": true,
+    "correctness_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "memory_floor_passed": true
+  },
+  "interpretation": "Geometry construction is the largest measured non-image NIF-to-OSG graph phase for both the 42-template aggregate and ex_longboat02. Split geometry into primitive, vertex-array, drawable-property, and wrapper phases before selecting an optimization.",
+  "measurement_boundary": "The phase timers add overhead and therefore classify relative work within this run; this diagnostic is not used as an absolute performance comparison with WP1231.",
+  "identity": {
+    "raw_elf_sha256": "6b4d23d3837f769d8faf9646680a0f3a1493fcba6537f99fc80b349b30869203",
+    "linked_elf_sha256": "5a032b549544967d1df670b62e306cb673db0b248adc3b9bd96df662dc33cfcb",
+    "eboot_sha256": "5f72f8329c46d1683be068a20ec6adbde59ae3799139e156f68c5db60f71c91c",
+    "stage_manifest_sha256": "762d1ce9febf2a85aa811a692b440db7dba00c00d439b3cd27d0e1f889e926ad",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

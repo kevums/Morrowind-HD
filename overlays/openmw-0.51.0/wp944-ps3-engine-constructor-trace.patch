@@ -1,0 +1,136 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -245,8 +245,24 @@ int runApplication(int argc, char* argv[])
+     static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
+         OpenMWPS3::GameShell::EngineStage::ConfigurationManagerComplete, 1));
+ #endif
+-    std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
++    std::unique_ptr<OMW::Engine> engine;
+ #if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::AllocationBegin, 0));
++    try
++    {
++#endif
++        engine = std::make_unique<OMW::Engine>(cfgMgr);
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++            OpenMWPS3::GameShell::EngineConstructorStage::AllocationComplete, 1));
++    }
++    catch (...)
++    {
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++            OpenMWPS3::GameShell::EngineConstructorStage::AllocationException, 1));
++        throw;
++    }
+     static_cast<void>(OpenMWPS3::GameShell::recordEngineStage(
+         OpenMWPS3::GameShell::EngineStage::EngineConstructComplete, 1));
+ #endif
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -58,6 +58,7 @@
+ 
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #endif
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
+@@ -495,13 +496,26 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+     return true;
+ }
+ 
++#if defined(__PSL1GHT__)
++#define OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(stage, value) \
++    (static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage( \
++         OpenMWPS3::GameShell::EngineConstructorStage::stage, 0)), \
++        (value))
++#else
++#define OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(stage, value) (value)
++#endif
++
+ OMW::Engine::Engine(Files::ConfigurationManager& configurationManager)
+-    : mWindow(nullptr)
+-    , mEncoding(ToUTF8::WINDOWS_1252)
++    : mWindow(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(FirstMemberBegin, nullptr))
++    , mEncoding(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(
++          EnvironmentComplete, ToUTF8::WINDOWS_1252))
+     , mScreenCaptureOperation(nullptr)
+-    , mSelectDepthFormatOperation(new SceneUtil::SelectDepthFormatOperation())
+-    , mSelectColorFormatOperation(new SceneUtil::Color::SelectColorFormatOperation())
+-    , mStereoManager(nullptr)
++    , mSelectDepthFormatOperation(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(
++          DepthOperationBegin, new SceneUtil::SelectDepthFormatOperation()))
++    , mSelectColorFormatOperation(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(
++          DepthOperationComplete, new SceneUtil::Color::SelectColorFormatOperation()))
++    , mStereoManager(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(
++          ColorOperationComplete, nullptr))
+     , mSkipMenu(false)
+     , mUseSound(true)
+     , mCompileAll(false)
+@@ -516,23 +530,61 @@ OMW::Engine::Engine(Files::ConfigurationManager& configurationManager)
+     , mCfgMgr(configurationManager)
+     , mGlMaxTextureImageUnits(0)
+ {
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::BodyEntered, 1));
++#endif
+ #if SDL_VERSION_ATLEAST(2, 24, 0)
+     SDL_SetHint(SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH, "1");
+ #endif
+     SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0"); // We use only gamepads
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::HintsComplete, 1));
++#endif
+ 
+     Uint32 flags
+         = SDL_INIT_VIDEO | SDL_INIT_NOPARACHUTE | SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK | SDL_INIT_SENSOR;
+-    if (SDL_WasInit(flags) == 0)
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::FlagsReady,
++        static_cast<unsigned int>(flags)));
++#endif
++    const Uint32 initializedFlags = SDL_WasInit(flags);
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::WasInitComplete,
++        static_cast<unsigned int>(initializedFlags)));
++#endif
++    if (initializedFlags == 0)
+     {
+         SDL_SetMainReady();
+-        if (SDL_Init(flags) != 0)
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++            OpenMWPS3::GameShell::EngineConstructorStage::MainReadyComplete, 1));
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++            OpenMWPS3::GameShell::EngineConstructorStage::SdlInitBegin,
++            static_cast<unsigned int>(flags)));
++#endif
++        const int initResult = SDL_Init(flags);
++#if defined(__PSL1GHT__)
++        static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++            OpenMWPS3::GameShell::EngineConstructorStage::SdlInitReturn,
++            static_cast<unsigned int>(initResult)));
++#endif
++        if (initResult != 0)
+         {
+             throw std::runtime_error("Could not initialize SDL! " + std::string(SDL_GetError()));
+         }
+     }
++#if defined(__PSL1GHT__)
++    static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
++        OpenMWPS3::GameShell::EngineConstructorStage::ConstructorComplete, 1));
++#endif
+ }
+ 
++#undef OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY
++
+ OMW::Engine::~Engine()
+ {
+ #if defined(OPENMW_PS3_TES3MP_REMOTE_ACTORS)

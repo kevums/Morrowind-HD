@@ -1,0 +1,38 @@
+{
+  "work_package": "WP-1407",
+  "role": "control",
+  "observed_after_runtime_closure": true,
+  "images": [
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0001\\commands\\inventory.png",
+      "sha256": "3b8f7ef5b500371e48e09f4545a42140cdc09bd6f496553737ebe759017ee78f",
+      "visually_inspected": true
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0001\\commands\\world-recovery.png",
+      "sha256": "3b8f7ef5b500371e48e09f4545a42140cdc09bd6f496553737ebe759017ee78f",
+      "visually_inspected": true
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0001\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png",
+      "sha256": "07ec3799df8c4d4548e3215044b4e146b8c2282cfa91f97d52aa9ec2ca8a6758",
+      "visually_inspected": true
+    },
+    {
+      "path": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1407-ui-control-mono-0001\\openmw_ps3_wp1324_later_3.verified.png",
+      "sha256": "9e5dc81e2f70360d241cd8e19f4e30127c023fce3ac5e4a856ba69432a611e33",
+      "visually_inspected": true
+    }
+  ],
+  "observations": [
+    "Both host snapshots show the same world/HUD image and have identical hashes; their labels do not establish inventory or world recovery.",
+    "The scheduled native capture at 140 seconds shows the world/HUD, not inventory.",
+    "The third automatic later native image shows the modern inventory, textured character/clothes and equipped dagger.",
+    "The logged inventory action occurs at about 150 seconds; only the second scheduled press is followed by recorded menu frames."
+  ],
+  "inventory_seen_in_native_image": true,
+  "world_recovery_accepted": false,
+  "host_snapshots_accepted_as_phase_proof": false,
+  "missing_post_menu_timing_preserved": true,
+  "hardware_fps_verified": false
+}

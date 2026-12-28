@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-100",
+  "checkpoint": "clear_triangle_present_v0.2",
+  "status": "emulator_tested",
+  "scope_status": "partial_wp100_checkpoint",
+  "implementation": {
+    "backend": "original direct librsx RsxRenderDevice",
+    "display_buffers": 2,
+    "depth_format": "Z24S8",
+    "color_format": "X8R8G8B8",
+    "shader_sources": "original OpenMW PS3 probe shaders",
+    "donor_code_imported": false,
+    "donor_generated_microcode_imported": false
+  },
+  "runtime_result": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "frames_presented": 16,
+    "shader_loaded": true,
+    "triangle_submitted": true,
+    "sample_grid": "64x36",
+    "sampled_pixels": 2304,
+    "non_clear_samples": 729,
+    "non_clear_fraction": 0.31640625,
+    "observed_clear_pixel": "0x102040ff",
+    "sample_fnv1a64": "0x6d512b1841c3fc6f"
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "executable_sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f",
+    "launch_mode": "--no-gui",
+    "write_color_buffers_during_probe": true,
+    "configuration_restored_after_probe": true,
+    "headless_limitation": "RPCS3 --headless services flips but omits the host color render path required for this guest-memory readback check",
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp100-rpcs3-20260813-172548",
+      "rpcs3_log": {
+        "bytes": 329554,
+        "sha256": "f889e4f5d7a2bd37f90ca6df613db486addc60adbff02b478b72c75665cf206b"
+      },
+      "tty_log": {
+        "bytes": 373,
+        "sha256": "106c857956aaa11675e9264ca384c64ff398c127b893c86f903665e83105339a"
+      }
+    }
+  },
+  "shader_manifest": {
+    "toolchain_lock": "config/shader-toolchain-lock.json",
+    "cgcomp_sha256": "c15595695692ce1a50db69cf8388ee26fe6229aee8dc4855faa40f76b9aa599b",
+    "libcg_sha256": "01c8bbbd3c373cb5f337ab0fd7a252b9d01212d35ffc1e2ea2ea8de9d1e557d3",
+    "libcg_observed_version": "3.1.0.13",
+    "libcg_bundled": false,
+    "items": [
+      {
+        "stage": "vertex",
+        "source": "platform/ps3/rsx/shaders/solid_color.vcg",
+        "source_bytes": 205,
+        "source_sha256": "74e5095cda35087b444a8cccc27ab4586534ccede85dc6b1394e3d1b3c230f58",
+        "flags": ["-v"],
+        "output_bytes": 112,
+        "output_sha256": "7be1b127e82e3934ef339f3529bf822a7fb1913b5c257de3ad305ecfcfb3b8c3"
+      },
+      {
+        "stage": "fragment",
+        "source": "platform/ps3/rsx/shaders/solid_color.fcg",
+        "source_bytes": 104,
+        "source_sha256": "9f718eea4ff66b04b5e5d3f45ea35c516ae854315e9d4f3c74a9ec8ae2360e93",
+        "flags": ["-f"],
+        "output_bytes": 80,
+        "output_sha256": "b5dee81d4e42623094c84303367b48773d32df9cd04ff5aa61b0ad0c05589a38"
+      }
+    ],
+    "embedding": {
+      "tool": "tools/embed_binary_as_asm.py",
+      "tool_sha256": "8de329045fd8bd1ebfe22cab5649d9c537faee846c5f9e1d8c957fda8507ddf2",
+      "alignment_bytes": 64,
+      "byte_order_transform": "none"
+    },
+    "legal_status": "Original shader source is tracked. NVIDIA libCg.so is separately installed and never bundled; its redistribution and generated-output terms remain a separate review gate."
+  },
+  "build_artifacts": {
+    "clean_rebuild_match": true,
+    "clean_rebuild_elf_sha256": "0068f9a130ac97ff6f1def18eb50c9aefdca9f049a5013174ceb506d772154b5",
+    "elf": {
+      "bytes": 1505496,
+      "sha256": "0068f9a130ac97ff6f1def18eb50c9aefdca9f049a5013174ceb506d772154b5"
+    },
+    "linker_map": {
+      "bytes": 696751,
+      "sha256": "065beee1374960a7a07361ebde8c8df1c8bdcd0e3785333eb35a27d46beeadbe"
+    }
+  },
+  "rolling_update": {
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "hash_scope": "tested_package_instance; NPDRM encryption is not byte-reproducible across packaging runs",
+    "param_sfo_sha256": "0726fa456b329990924a4d0148aca35a09b74350eea5b4618d45f9576b91e034",
+    "eboot_sha256": "a1d8f75aea4a68d844c2b357c28c72298ea1632b87d117f62d09a76a23564609",
+    "raw_package_sha256": "f533670fd1499101a322c3c996596b6bad4dda6c5c4724f3fc85069c959112d5",
+    "final_package_sha256": "e792a83dbd9ecaaa2b0c220ae5d16a3ab0b2aa180e3e58eb4ed0bd4a9d00e1eb"
+  },
+  "validated_capabilities": [
+    "RSX initialization and shutdown",
+    "two-buffer current-mode scanout",
+    "clear and flip/present",
+    "original vertex and fragment shader loading",
+    "non-indexed colored triangle submission",
+    "viewport and scissor setup",
+    "local-to-main render-target readback"
+  ],
+  "remaining_wp100_capabilities": [
+    "texture sampling and mip levels",
+    "indexed draw path",
+    "alpha, blend, depth, cull, viewport, and scissor state matrix",
+    "render-to-texture and shadow targets",
+    "eye-target allocation and stereo composition hooks"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false
+}

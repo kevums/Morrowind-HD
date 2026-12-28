@@ -1,0 +1,126 @@
+diff --git a/components/vfs/filesystemarchive.cpp b/components/vfs/filesystemarchive.cpp
+index dd79844..63dca26 100644
+--- a/components/vfs/filesystemarchive.cpp
++++ b/components/vfs/filesystemarchive.cpp
+@@ -1,6 +1,10 @@
+ #include "filesystemarchive.hpp"
+ 
+ #include <filesystem>
++#if defined(__PSL1GHT__)
++#include <lv2/sysfs.h>
++#include <sys/stat.h>
++#endif
+ 
+ #include "pathutil.hpp"
+ 
+@@ -10,6 +14,24 @@
+ 
+ namespace VFS
+ {
++#if defined(__PSL1GHT__)
++    namespace
++    {
++        class Ps3DirectoryHandle
++        {
++        public:
++            explicit Ps3DirectoryHandle(s32 descriptor)
++                : mDescriptor(descriptor)
++            {
++            }
++
++            ~Ps3DirectoryHandle() { sysFsClosedir(mDescriptor); }
++
++        private:
++            s32 mDescriptor;
++        };
++    }
++#endif
+ 
+     FileSystemArchive::FileSystemArchive(const std::filesystem::path& path)
+         : mPath(path)
+@@ -20,6 +42,59 @@ namespace VFS
+         if (prefix > 0 && str[prefix - 1] != '\\' && str[prefix - 1] != '/')
+             ++prefix;
+ 
++        const auto addFile = [&](const std::filesystem::path& filePath) {
++            const std::string proper = Files::pathToUnicodeString(filePath);
++            VFS::Path::Normalized searchable(std::string_view{ proper }.substr(prefix));
++            FileSystemArchiveFile file(filePath);
++
++            const auto inserted = mIndex.emplace(std::move(searchable), std::move(file));
++            if (!inserted.second)
++                Log(Debug::Warning)
++                    << "Found duplicate file for '" << proper
++                    << "', please check your file system for two files with the same name in different cases.";
++        };
++
++#if defined(__PSL1GHT__)
++        const auto indexDirectory = [&](auto&& self, const std::filesystem::path& directory) -> void {
++            const std::string directoryName = Files::pathToUnicodeString(directory);
++            s32 descriptor = -1;
++            const s32 openResult = sysFsOpendir(directoryName.c_str(), &descriptor);
++            if (openResult != 0)
++                throw std::runtime_error(
++                    "Failed to open PS3 VFS directory '" + directoryName + "': " + std::to_string(openResult));
++            const Ps3DirectoryHandle handle(descriptor);
++
++            while (true)
++            {
++                sysFSDirent entry{};
++                u64 bytesRead = 0;
++                const s32 readResult = sysFsReaddir(descriptor, &entry, &bytesRead);
++                if (readResult != 0)
++                    throw std::runtime_error(
++                        "Failed to read PS3 VFS directory '" + directoryName + "': " + std::to_string(readResult));
++                if (bytesRead == 0)
++                    break;
++
++                const std::string name(entry.d_name, entry.d_namlen);
++                if (name == "." || name == "..")
++                    continue;
++
++                const std::filesystem::path child = directory / Files::pathFromUnicodeString(name);
++                const std::string childName = Files::pathToUnicodeString(child);
++                sysFSStat status{};
++                const s32 statResult = sysFsStat(childName.c_str(), &status);
++                if (statResult != 0)
++                    throw std::runtime_error(
++                        "Failed to stat PS3 VFS entry '" + childName + "': " + std::to_string(statResult));
++
++                if ((status.st_mode & S_IFMT) == S_IFDIR)
++                    self(self, child);
++                else
++                    addFile(child);
++            }
++        };
++        indexDirectory(indexDirectory, mPath);
++#else
+         std::filesystem::recursive_directory_iterator iterator(
+             mPath, std::filesystem::directory_options::follow_directory_symlink);
+ 
+@@ -29,16 +104,7 @@ namespace VFS
+ 
+             if (!entry.is_directory())
+             {
+-                const std::filesystem::path& filePath = entry.path();
+-                const std::string proper = Files::pathToUnicodeString(filePath);
+-                VFS::Path::Normalized searchable(std::string_view{ proper }.substr(prefix));
+-                FileSystemArchiveFile file(filePath);
+-
+-                const auto inserted = mIndex.emplace(std::move(searchable), std::move(file));
+-                if (!inserted.second)
+-                    Log(Debug::Warning)
+-                        << "Found duplicate file for '" << proper
+-                        << "', please check your file system for two files with the same name in different cases.";
++                addFile(entry.path());
+             }
+ 
+             // Exception thrown by the operator++ may not contain the context of the error like what exact path caused
+@@ -52,6 +118,7 @@ namespace VFS
+                     + "\": " + ec.message());
+         }
++#endif
+     }
+ 
+     void FileSystemArchive::listResources(FileMap& out)
+     {

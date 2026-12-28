@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1145-DIRECT-INSTALLED-SETTINGS",
+  "status": "implemented_and_rpcs3_accepted",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_predecessor": {
+    "evidence": "reports/runtime/wp1144-v1.86-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "installed_runtime_root_passed": true,
+    "actual_parse_variant": 951,
+    "last_parse_stage": "settings_begin",
+    "exception": "defaults.bin not found"
+  },
+  "implementation": {
+    "adr": "docs/adr/0306-force-the-installed-settings-path-on-ps3.md",
+    "parse_variant": 1145,
+    "sentinel_route_selection": false,
+    "direct_defaults_path": "/dev_hdd0/game/OMWP00010/USRDIR/openmw/defaults.bin",
+    "raw_openmw_bytes": 94441568,
+    "raw_openmw_sha256": "5c168421901cd16a5b6b85db782e436d2d7cae996329258f07d7b97e25cb706b",
+    "opd_size_hex": "2805d8",
+    "eboot_bytes": 18472976,
+    "eboot_sha256": "205c486905f134c7cf7673dbf8f7ef4527f562279b37194a5abefa056b825c5b",
+    "development_app_home_references": 0,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1145-direct-installed-settings-rpcs3-0001",
+    "installed_title_layout": true,
+    "parse_options_complete": true,
+    "parsed_default_settings": 483,
+    "direct_defaults_bytes": 61004,
+    "renderer_handoff_ready": true,
+    "engine_loop_observed": true,
+    "morrowind_esm_loaded": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_proof": false
+  },
+  "hardware_gate": "WP-1146 v1.87 pending"
+}

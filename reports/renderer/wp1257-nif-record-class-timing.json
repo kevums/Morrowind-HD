@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1257-NIF-RECORD-CLASS-TIMING",
+  "decision": "diagnostic_complete",
+  "scope": "Attribute the WP1256 Record::read interval to exact NIF RecordType values across the same 42 cold distant-model loads.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "nif_parser_behavior_changed": false,
+  "control_work_package": "WP-1256-NIF-PARSE-PHASE-TIMING",
+  "runtime_evidence": [
+    "reports/runtime/wp1257-nif-record-class-timing-rpcs3-0001",
+    "reports/runtime/wp1257-nif-record-class-timing-rpcs3-0002",
+    "reports/runtime/wp1257-nif-record-class-timing-rpcs3-0003"
+  ],
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "restored_config_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93",
+    "cold_nif_samples_per_run": 42,
+    "records_per_run": 980,
+    "class_markers_per_run": 291,
+    "distinct_record_types_per_run": 10,
+    "distant_instances_per_run": 108
+  },
+  "instrumentation": {
+    "record_type_slots": 284,
+    "bounded_counter_bytes": 3408,
+    "heap_allocations_for_counters": 0,
+    "extra_clocks_inside_record_read": 0,
+    "timing_source": "reuse WP1256 ps3AfterConstruct and ps3AfterRead boundaries",
+    "logging_position": "after the NIF and OSG load timers close for the sample",
+    "per_sample_accounting": "sum of class counts equals records and sum of class read_us equals WP1256 read_us"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "body_us": 70285,
+      "record_loop_us": 64734,
+      "payload_read_us": 43638,
+      "nif_total_us": 98857,
+      "resource_chain_us": 223961,
+      "minimum_available_bytes": 18128896,
+      "class_totals": [
+        { "record_type": 266, "name": "RC_NiTriShapeData", "records": 206, "read_us": 24615 },
+        { "record_type": 265, "name": "RC_NiTriShape", "records": 209, "read_us": 5562 },
+        { "record_type": 263, "name": "RC_NiTexturingProperty", "records": 122, "read_us": 4277 },
+        { "record_type": 185, "name": "RC_NiNode", "records": 148, "read_us": 4215 },
+        { "record_type": 252, "name": "RC_NiSourceTexture", "records": 89, "read_us": 1895 },
+        { "record_type": 181, "name": "RC_NiMaterialProperty", "records": 107, "read_us": 1779 },
+        { "record_type": 278, "name": "RC_RootCollisionNode", "records": 19, "read_us": 583 },
+        { "record_type": 121, "name": "RC_NiAlphaProperty", "records": 41, "read_us": 357 },
+        { "record_type": 277, "name": "RC_NiZBufferProperty", "records": 25, "read_us": 181 },
+        { "record_type": 256, "name": "RC_NiStringExtraData", "records": 14, "read_us": 174 }
+      ],
+      "correctness_passed": true
+    },
+    {
+      "run": 2,
+      "body_us": 82598,
+      "record_loop_us": 76073,
+      "payload_read_us": 51794,
+      "nif_total_us": 105384,
+      "resource_chain_us": 218243,
+      "minimum_available_bytes": 17080320,
+      "class_totals": [
+        { "record_type": 266, "name": "RC_NiTriShapeData", "records": 206, "read_us": 29568 },
+        { "record_type": 265, "name": "RC_NiTriShape", "records": 209, "read_us": 6611 },
+        { "record_type": 263, "name": "RC_NiTexturingProperty", "records": 122, "read_us": 5263 },
+        { "record_type": 185, "name": "RC_NiNode", "records": 148, "read_us": 4776 },
+        { "record_type": 181, "name": "RC_NiMaterialProperty", "records": 107, "read_us": 2470 },
+        { "record_type": 252, "name": "RC_NiSourceTexture", "records": 89, "read_us": 1882 },
+        { "record_type": 278, "name": "RC_RootCollisionNode", "records": 19, "read_us": 462 },
+        { "record_type": 121, "name": "RC_NiAlphaProperty", "records": 41, "read_us": 380 },
+        { "record_type": 277, "name": "RC_NiZBufferProperty", "records": 25, "read_us": 245 },
+        { "record_type": 256, "name": "RC_NiStringExtraData", "records": 14, "read_us": 137 }
+      ],
+      "correctness_passed": true
+    },
+    {
+      "run": 3,
+      "body_us": 75267,
+      "record_loop_us": 67847,
+      "payload_read_us": 45183,
+      "nif_total_us": 100024,
+      "resource_chain_us": 211879,
+      "minimum_available_bytes": 18391040,
+      "class_totals": [
+        { "record_type": 266, "name": "RC_NiTriShapeData", "records": 206, "read_us": 24989 },
+        { "record_type": 265, "name": "RC_NiTriShape", "records": 209, "read_us": 6507 },
+        { "record_type": 185, "name": "RC_NiNode", "records": 148, "read_us": 4940 },
+        { "record_type": 263, "name": "RC_NiTexturingProperty", "records": 122, "read_us": 3649 },
+        { "record_type": 252, "name": "RC_NiSourceTexture", "records": 89, "read_us": 1823 },
+        { "record_type": 181, "name": "RC_NiMaterialProperty", "records": 107, "read_us": 1692 },
+        { "record_type": 121, "name": "RC_NiAlphaProperty", "records": 41, "read_us": 588 },
+        { "record_type": 278, "name": "RC_RootCollisionNode", "records": 19, "read_us": 492 },
+        { "record_type": 277, "name": "RC_NiZBufferProperty", "records": 25, "read_us": 372 },
+        { "record_type": 256, "name": "RC_NiStringExtraData", "records": 14, "read_us": 131 }
+      ],
+      "correctness_passed": true
+    }
+  ],
+  "paired_median": {
+    "selection": "run 3, the median run by total parse-body duration",
+    "body_us": 75267,
+    "record_loop_us": 67847,
+    "payload_read_us": 45183,
+    "dominant_record_type": 266,
+    "dominant_name": "RC_NiTriShapeData",
+    "dominant_records": 206,
+    "dominant_read_us": 24989,
+    "dominant_read_us_per_record": 121.31,
+    "dominant_share_of_payload_percent": 55.31,
+    "dominant_share_of_parse_body_percent": 33.20
+  },
+  "dominant_stability": {
+    "record_type": 266,
+    "name": "RC_NiTriShapeData",
+    "rank_in_each_run": [1, 1, 1],
+    "records_in_each_run": [206, 206, 206],
+    "read_us_in_each_run": [24615, 29568, 24989],
+    "payload_share_percent_in_each_run": [56.41, 57.09, 55.31]
+  },
+  "decision_basis": [
+    "RC_NiTriShapeData was the largest payload decoder in all three runs and consumed 55.31 to 57.09 percent of total Record::read time.",
+    "The same 206 RC_NiTriShapeData records were observed in every run; the next class was more than four times smaller in each run.",
+    "All 291 markers, 10 record types, 980 records, and every payload microsecond reconciled per sample in all three runs.",
+    "Ordinary-save loading, exterior cell 16/4, 108 distant instances, compact water, stereo fixed UI, and the 12 MiB memory floor passed in all runs.",
+    "The bounded diagnostic counters are not production-worthy state and WP1257 is not a hardware package."
+  ],
+  "next_step": "Split RC_NiTriShapeData decoding into NiGeometryData vertex, normal, bounding sphere, color, UV, triangle-index, and match-group phases. Select an optimization only after that split identifies a repeatable dominant subphase.",
+  "identity": {
+    "raw_elf_sha256": "7c075a1d9b66612de5325d28d0193ff917f7daea3c6244018b5ac4caae836d31",
+    "linked_elf_sha256": "5f305715efd7f71f8d83d34c72ff8f114123f3edcddca2f20b6187cfd0662ff7",
+    "eboot_sha256": "f5e068a24ceaa5244f2d4c8a1875443999b31479da413f7c581857863fa96f5a",
+    "payload_manifest_sha256": "920f4bd851934fbc42c238566e62453c060f15779d24c0859aff1c2c35dabaf3",
+    "opd_size_hex": "280e48",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true
+  },
+  "evidence_sha256": {
+    "run1_tty": "7284e73a11e82fcd756b7e8bdb71baeef517c0cd554fc7e8aabd7b42d73050f8",
+    "run1_result": "f529e9f24a4fc319383e2adefaf88a3ba06bc44c2e6cfc70064ad2379c5433f3",
+    "run2_tty": "70217ef9eccdcd385ae0884162ab0394de5809e0b8adf67a2bfe34efe141cb26",
+    "run2_result": "b6feab4d245cd55df4a0a9802c89bcccae9676cdb9b89693cd2c0688f35f8953",
+    "run3_tty": "35e0764bb08bcce9bbdeb181ff539cfea02b17626f2dbc9d585a27f1bc12d144",
+    "run3_result": "67e3d6ad11a9ebf11f945f6fd4f4109d88ab33b3cc6df48df392eda9d85ce325"
+  },
+  "passed_correctness": true
+}

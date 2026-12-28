@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-905",
+  "status": "single_player_full_diagnostic_material_and_raster_has_zero_framebuffer_contribution_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": "1d86c05",
+  "completion_claimed": false,
+  "decision": "docs/adr/0097-isolate-single-player-world-raster-in-rpcs3.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "full diagnostic material and raster state is explicitly separate from ordinary visibility",
+      "seven stable real-geometry and real-transform draws have controlled exact-zero RGB contribution even without depth culling or alpha rejection",
+      "expected diagnostic depth-probe bypass is narrow and independently guarded"
+    ],
+    "remaining_gaps": [
+      "isolate real single-player geometry and transform/projection application",
+      "isolate viewport scissor and post-draw ordering or clear behavior",
+      "produce nonzero ordinary single-player owner-world framebuffer evidence in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "diagnostic_inputs": {
+    "real_geometry": true,
+    "real_model_view": true,
+    "real_projection": true,
+    "real_viewport_and_scissor": true,
+    "resolved_raster_state": false,
+    "diagnostic_depth_cull_alpha_state": true,
+    "source_texture": false,
+    "diagnostic_white_texture": true,
+    "source_material": false,
+    "diagnostic_emissive_material": true,
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "architecture": {
+    "single_player_only": true,
+    "network_layer_used": false,
+    "ab_sentinel": "/app_home/openmw/wp903-single-player-world-ab.enabled",
+    "material_sentinel": "/app_home/openmw/wp904-single-player-world-diagnostic-material.enabled",
+    "raster_sentinel": "/app_home/openmw/wp905-single-player-world-diagnostic-raster.enabled",
+    "stable_frames_required": 8,
+    "present_frame": "real-geometry real-transform full diagnostic material/raster WorldLit submissions",
+    "absent_frame": "adjacent frame with every WorldLit draw suppressed"
+  },
+  "expected_depth_probe_bypass": {
+    "wp795_presentation_gate_required": true,
+    "wp800_depth_difference_gate_expected": false,
+    "depth_different_pixels_required": 0,
+    "readback_marker_and_image_required": true,
+    "draw_trace_required": true,
+    "ppm_valid_required": true,
+    "independent_rgb_verification_required": true,
+    "all_session_content_cell_handoff_controls_required": true
+  },
+  "implementation": {
+    "world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 40509,
+      "sha256": "b5df36072871d1339116ce7799ffa956419ea47cc9dccdb441c75fce0b82dba0"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-single-player-world-diagnostic-raster-rpcs3-wp905.ps1",
+      "bytes": 8241,
+      "sha256": "dc59f179835dba2f894cc2baa1924f9c8f5333177f0f02a06aeefc2a88f20f94"
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_single_player_world_diagnostic_raster_rpcs3_wp905.py",
+      "bytes": 8819,
+      "sha256": "8924e564751773db6f8619b3f31c07ef835e40ab6ca7aaf52b598658b0dccd66"
+    },
+    "frame_verifier": {
+      "path": "tools/verify_single_player_world_diagnostic_raster_frames_wp905.py",
+      "bytes": 2172,
+      "sha256": "dee54062cdf2260515ce12557767710c835b82f226b2eb825add425738e2a984",
+      "ordinary_visibility_forced_false": true,
+      "broad_framebuffer_changes_rejected": true
+    }
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984895864,
+      "sha256": "5397e4e5210dad0f61562cd7dd99b00d284ce6f00adbb90bd4e6dbf5035dc8a0"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp905-single-player-world-diagnostic-raster-runtime/openmw-wp905-linked.elf",
+      "bytes": 56568584,
+      "sha256": "c38eba244ef1e18bb20c28b1b9f2a0fb0a5dbb633db50c7ea7e82aa9a546b2db"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp905-single-player-world-diagnostic-raster-runtime/EBOOT.BIN",
+      "bytes": 18598272,
+      "sha256": "489b91d1134dc0c1a2977768e0c42fc6a2e9b13497c79272115241362793da7a"
+    },
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp905-owned-goty-single-player-world-diagnostic-raster-rpcs3",
+    "free_stage_files": 371,
+    "payload_manifest_sha256": "b94c6b4ffe473a8571ea1973dd9e0df4b8fd459fe022879a02cbbbd175429ef8",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp905-owned-goty-single-player-world-diagnostic-raster-rpcs3-0001",
+      "runtime_runner_exit_code": 1,
+      "runtime_exit_expected": "WP800 requires depth writes that the diagnostic intentionally disables",
+      "postprocessor_exit_code": 1,
+      "postprocessor_exit_expected": "the controlled isolation is decisive but did not produce visible pixels",
+      "elapsed_seconds": 336.749,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "SinglePlayer",
+      "single_player_skipped_network": true,
+      "wp795_gate_passed": true,
+      "wp800_gate_passed": false,
+      "native_world_readback_depth_different_pixels": 0,
+      "native_world_readback_independent_passed": true,
+      "expected_depth_probe_bypass": true,
+      "wp905_infrastructure_passed": true,
+      "identity_stable": true,
+      "present_draws": 7,
+      "suppressed_draws": 7,
+      "diagnostic_draws": 7,
+      "diagnostic_raster_preserved_draws": 0,
+      "diagnostic_source_texture_preserved_draws": 0,
+      "diagnostic_material_preserved_draws": 0,
+      "diagnostic_texture_uploads": 1,
+      "diagnostic_controls_passed": true,
+      "first_sequence": 0,
+      "first_projection_hash": "11a107ac15cb05cb",
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "classification": "diagnostic_single_player_material_and_raster_eliminated",
+      "framebuffer_difference": {
+        "width": 1280,
+        "height": 720,
+        "differing_pixels": 0,
+        "rgb_absolute_delta": 0,
+        "present_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "absent_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177"
+      },
+      "visible_with_diagnostic_single_player_material_and_raster": false,
+      "ordinary_single_player_owner_world_visible": false,
+      "wp905_gate_passed": false,
+      "evidence_sha256": {
+        "TTY.log": "53f1c3551653ceea75a75c5369159c4bb3256b3c7efcc4d97a8b2f9a5abe0986",
+        "RPCS3.log": "5e416dc340b4ab835a3f578f2a7d452f980cefd20019c8598e8af8a29e5e0679",
+        "result.json": "ef9f8559b8d5810c5137d2ce89342a74c72aa6ed1910164c8c6b726279678821",
+        "guest-single-player-world-diagnostic-material.txt": "92f6759bc9dd35f9673c8421813006dfac5708f7997428f6b7225d150fcc06bd",
+        "guest-single-player-world-ready.txt": "f7561ea89457575e97470c6662ab411f4837b129bfcbdd966865e32fa10e62e3",
+        "guest-single-player-world-suppressed.txt": "339b783b677225edc08979908090bc5a512b166e714ca0198a2a810471062dc9",
+        "guest-single-player-world-present.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "guest-single-player-world-absent.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "single-player-world-diagnostic-raster-verification.json": "0e50621ded92721f8c472dddaf0e9e5140c04a18672be1ef4d1aecff777bee87"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp905_python_tests_passed": 6,
+    "focused_wp900_through_wp905_python_tests_passed": 40,
+    "compiled_host_ctest_passed": 29,
+    "focused_osg_resource_lowering_test_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "git_diff_check_passed": true,
+    "full_cell_image_relinked": true,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "diagnostic single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-905 stage is distributable",
+    "the WP-905 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "isolate a bounded real geometry draw under a known transform/projection and full diagnostic fragment/raster state",
+    "first_gate": "separate geometry upload/indexing from model-view projection and viewport handoff",
+    "hardware_request": false
+  }
+}

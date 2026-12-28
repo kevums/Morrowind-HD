@@ -1,0 +1,138 @@
+{
+  "work_package": "WP-1314",
+  "original_checks": [
+    {
+      "name": "zero_expiry_keeps_live_identity",
+      "passed": false
+    },
+    {
+      "name": "zero_expiry_releases_after_last_owner",
+      "passed": true
+    },
+    {
+      "name": "successive_live_users_load_once",
+      "passed": false
+    },
+    {
+      "name": "successive_live_users_share_identity",
+      "passed": false
+    },
+    {
+      "name": "shared_resource_expires_after_all_owners",
+      "passed": true
+    },
+    {
+      "name": "unused_zero_expiry_releases_immediately",
+      "passed": true
+    },
+    {
+      "name": "positive_expiry_keeps_live_identity",
+      "passed": true
+    },
+    {
+      "name": "unused_positive_expiry_respects_delay",
+      "passed": true
+    },
+    {
+      "name": "unused_positive_expiry_releases_at_boundary",
+      "passed": true
+    },
+    {
+      "name": "new_unused_positive_expiry_initializes_time",
+      "passed": true
+    },
+    {
+      "name": "new_unused_positive_expiry_eventually_releases",
+      "passed": true
+    },
+    {
+      "name": "explicit_clear_preserves_external_owner",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_retains_null_with_delay",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_expires_at_boundary",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_zero_expiry_unchanged",
+      "passed": true
+    }
+  ],
+  "candidate_checks": [
+    {
+      "name": "zero_expiry_keeps_live_identity",
+      "passed": true
+    },
+    {
+      "name": "zero_expiry_releases_after_last_owner",
+      "passed": true
+    },
+    {
+      "name": "successive_live_users_load_once",
+      "passed": true
+    },
+    {
+      "name": "successive_live_users_share_identity",
+      "passed": true
+    },
+    {
+      "name": "shared_resource_expires_after_all_owners",
+      "passed": true
+    },
+    {
+      "name": "unused_zero_expiry_releases_immediately",
+      "passed": true
+    },
+    {
+      "name": "positive_expiry_keeps_live_identity",
+      "passed": true
+    },
+    {
+      "name": "unused_positive_expiry_respects_delay",
+      "passed": true
+    },
+    {
+      "name": "unused_positive_expiry_releases_at_boundary",
+      "passed": true
+    },
+    {
+      "name": "new_unused_positive_expiry_initializes_time",
+      "passed": true
+    },
+    {
+      "name": "new_unused_positive_expiry_eventually_releases",
+      "passed": true
+    },
+    {
+      "name": "explicit_clear_preserves_external_owner",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_retains_null_with_delay",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_expires_at_boundary",
+      "passed": true
+    },
+    {
+      "name": "negative_cache_zero_expiry_unchanged",
+      "passed": true
+    }
+  ],
+  "original_failures": 3,
+  "candidate_passed": 15,
+  "actual_upstream_cache_compiled": true,
+  "real_osg_nodes": true,
+  "source_header_unchanged_after_test": true,
+  "source_header_sha256": "19d06ae59a0ffc4d24181820c22cae61ff734abb707b57f4321cc4ff6d1fdfbf",
+  "patch_sha256": "ea2aa44705e0a2322def258fef4ceb6c9ea514032f2f451591adffaae46d4f34",
+  "test_sha256": "61902b417cdee9cdd55a72ef7c051314aedcb6964219ecf797e850c237c8793f",
+  "log_sha256": "7769bf3b44d997ec626d41cd7c01fdeeabd109082e8768faf85d61c8500ba03d",
+  "runtime_memory_improvement_verified": false,
+  "physical_ps3_evidence": false
+}

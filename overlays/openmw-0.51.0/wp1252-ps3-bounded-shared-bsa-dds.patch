@@ -1,0 +1,111 @@
+diff --git a/components/bsa/bsafile.hpp b/components/bsa/bsafile.hpp
+--- a/components/bsa/bsafile.hpp
++++ b/components/bsa/bsafile.hpp
+@@ -33,6 +33,12 @@
+ #include <components/files/conversion.hpp>
+ #include <components/files/istreamptr.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <mutex>
++
++#include <components/platform/file.hpp>
++#endif
++
+ namespace Bsa
+ {
+ 
+@@ -92,6 +98,12 @@ namespace Bsa
+         /// Used for error messages
+         std::filesystem::path mFilepath;
+ 
++#if defined(__PSL1GHT__)
++        /// One serialized reader avoids reopening the same BSA for every bounded DDS payload.
++        std::mutex mPs3DdsArchiveMutex;
++        Platform::File::ScopedHandle mPs3DdsArchiveHandle;
++#endif
++
+         /// Error handling
+         [[noreturn]] void fail(const std::string& msg) const;
+ 
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -32,6 +32,7 @@
+ #include <format>
+ #include <fstream>
+ #include <istream>
++#include <sstream>
+ #include <system_error>
+ 
+ #include <components/esm/fourcc.hpp>
+@@ -40,6 +41,27 @@
+ 
+ using namespace Bsa;
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
++
++    bool isBoundedPs3Dds(const BSAFile::FileStruct& file)
++    {
++        const std::string_view name = file.name();
++        if (file.mFileSize == 0 || file.mFileSize > sPs3SharedDdsLimit || name.size() < 4)
++            return false;
++
++        const std::size_t extension = name.size() - 4;
++        const auto asciiLower = [](char value) {
++            return value >= 'A' && value <= 'Z' ? static_cast<char>(value + ('a' - 'A')) : value;
++        };
++        return name[extension] == '.' && asciiLower(name[extension + 1]) == 'd'
++            && asciiLower(name[extension + 2]) == 'd' && asciiLower(name[extension + 3]) == 's';
++    }
++}
++#endif
++
+ /// Error handling
+ [[noreturn]] void BSAFile::fail(const std::string& msg) const
+ {
+@@ -303,6 +325,12 @@ void BSAFile::open(const std::filesystem::path& file)
+ /// Close the archive, write the updated headers to the file
+ void Bsa::BSAFile::close()
+ {
++#if defined(__PSL1GHT__)
++    {
++        std::lock_guard<std::mutex> lock(mPs3DdsArchiveMutex);
++        mPs3DdsArchiveHandle = Platform::File::ScopedHandle{};
++    }
++#endif
+     if (mHasChanged)
+         writeHeader();
+ 
+@@ -314,6 +342,30 @@ void Bsa::BSAFile::close()
+ 
+ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+ {
++#if defined(__PSL1GHT__)
++    if (isBoundedPs3Dds(*file))
++    {
++        std::string bytes(file->mFileSize, '\0');
++        {
++            std::lock_guard<std::mutex> lock(mPs3DdsArchiveMutex);
++            if (mPs3DdsArchiveHandle == Platform::File::Handle::Invalid)
++                mPs3DdsArchiveHandle = Platform::File::ScopedHandle(Platform::File::open(mFilepath));
++
++            Platform::File::seek(mPs3DdsArchiveHandle, file->mOffset);
++            std::size_t total = 0;
++            while (total < bytes.size())
++            {
++                const std::size_t read
++                    = Platform::File::read(mPs3DdsArchiveHandle, bytes.data() + total, bytes.size() - total);
++                if (read == 0)
++                    fail(std::format("Failed to read {} of {} bytes for {}", total, bytes.size(), file->name()));
++                total += read;
++            }
++        }
++        return std::make_unique<std::istringstream>(std::move(bytes), std::ios::in | std::ios::binary);
++    }
++#endif
+     return Files::openConstrainedFileStream(mFilepath, file->mOffset, file->mFileSize);
+ }
+ 

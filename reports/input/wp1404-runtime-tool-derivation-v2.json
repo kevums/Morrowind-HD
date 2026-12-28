@@ -1,0 +1,172 @@
+{
+  "work_package": "WP-1404",
+  "derivations": [
+    {
+      "source": "tools/prepare_boot_selection_wp1380.py",
+      "source_sha256": "b872ed36c0c9b6f4fd92ced0228121cbcf1a2606853f9c50420e3916be6827bf",
+      "output": "tools/prepare_composition_selection_wp1404.py",
+      "output_sha256": "3ed812a985e7884ba1e3f4be16b3f8c0b944f3ae9387ff5654095aad3f32e0de",
+      "changes": [
+        {
+          "old": "1379",
+          "new": "1403",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-main-scene-profiles-v2-rpcs3-wp1380.ps1",
+      "source_sha256": "a063f5cb8a5723f49b86fa354f5af0d30abd808958f888bb87c2ddff501255ea",
+      "output": "scripts/run-composition-smoke-rpcs3-wp1404.ps1",
+      "output_sha256": "c82519744e10fc7fecad6bc52f135d5a15ec661f158d7d4da9c42210d80588a4",
+      "changes": [
+        {
+          "old": "# Renderer capture is independent; input automation requires the absent\n# race/class/chargen sentinels. This one diagnostic file never enters a package.\n$captureKey = Join-Path $stage 'USRDIR/openmw/wp1182-post-chargen-visible-ui.w1379of'\n[IO.File]::WriteAllText($captureKey, \"WP1379 external host-command framebuffer capture only`n\")\n$captureKeyHash = Hash-File $captureKey\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "$captureNames = @('openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt',\n    'openmw_ps3_wp1182_post_chargen_visible_ui_readback.txt',\n    'openmw_ps3_wp1182_post_chargen_visible_ui_frame.ppm')\n$captureNames += @('openmw_ps3_wp1298_nearby_readback.txt','openmw_ps3_wp1298_nearby_frame.ppm')\n",
+          "new": "$captureNames = @('openmw_ps3_wp1298_nearby_readback.txt','openmw_ps3_wp1298_nearby_frame.ppm')\n",
+          "count": 1
+        },
+        {
+          "old": "    $helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1373-vgamepad-ui.py')), '--stop-file', ('\"{0}\"' -f $helperStop), '--profile-input', ('\"{0}\"' -f $templatePath), '--profile-output', ('\"{0}\"' -f $virtualProfile), '--capture-ready', ('\"{0}\"' -f (Join-Path $guestTmp $captureNames[0])))\n    $helperArguments += @('--command-directory', ('\"{0}\"' -f $commands), '--observation-stop', ('\"{0}\"' -f $observationStop), '--hold-seconds', ($ObservationSeconds + 120))\n",
+          "new": "    $helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1404-neutral-pad.py')), '--stop-file', ('\"{0}\"' -f $helperStop), '--profile-input', ('\"{0}\"' -f $templatePath), '--profile-output', ('\"{0}\"' -f $virtualProfile), '--command-directory', ('\"{0}\"' -f $commands), '--hold-seconds', ($ObservationSeconds + 120))\n",
+          "count": 1
+        },
+        {
+          "old": "# WP1380 v2: profile-specific logical-window settings audit; unchanged WP1379 EBOOT.",
+          "new": "# WP1404: timed saved-world rendering; no controller or UI commands.",
+          "count": 1
+        },
+        {
+          "old": "1379",
+          "new": "1403",
+          "count": 17
+        },
+        {
+          "old": "wp1373-vgamepad-ui.py",
+          "new": "wp1404-neutral-pad.py",
+          "count": 1
+        },
+        {
+          "old": "WP1373_VGAMEPAD_READY",
+          "new": "WP1404_NEUTRAL_PAD_READY",
+          "count": 1
+        },
+        {
+          "old": "tools/prepare_boot_selection_wp1380.py",
+          "new": "tools/prepare_composition_selection_wp1404.py",
+          "count": 1
+        },
+        {
+          "old": "(1372|1374|1375|1403)",
+          "new": "(1372|1374|1375|1402|1403)",
+          "count": 4
+        },
+        {
+          "old": "    Copy-Item -LiteralPath $source -Destination $destination\n",
+          "new": "    if ($relative.StartsWith('USRDIR/config/') -or $relative.StartsWith('USRDIR/userdata/') -or $relative.EndsWith('.cfg')) {\n        Copy-Item -LiteralPath $source -Destination $destination\n    } else { [void](New-Item -ItemType HardLink -Path $destination -Target $source) }\n",
+          "count": 1
+        },
+        {
+          "old": "    preview_published = $tty -match 'OPENMW_PS3_PREVIEW_CAPTURE schema=1 [^\\r\\n]*published=1'\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "    controller_helper_completed = [IO.File]::ReadAllText($helperOut) -match 'WP1373_VGAMEPAD_DONE bootstrap=0 commands=[1-9][0-9]* captured=1'",
+          "new": "    controller_helper_completed = [IO.File]::ReadAllText($helperOut) -match 'WP1404_NEUTRAL_PAD_DONE commands=0 guest_reads=0'\n    no_controller_commands = @(Get-ChildItem -LiteralPath $commands -Force).Count -eq 0",
+          "count": 1
+        },
+        {
+          "old": "    capture_key_preserved = (Hash-File $captureKey) -eq $captureKeyHash\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "-Filter '*.w1403of').Count -eq 3",
+          "new": "-Filter '*.w1403of').Count -eq 2",
+          "count": 1
+        },
+        {
+          "old": "    capture_ready_emitted = [IO.File]::ReadAllText($helperOut) -match 'WP1373_COMMAND_DONE .*\"kind\": \"capture\"'\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "    capture_collected = (Test-Path -LiteralPath (Join-Path $EvidenceDirectory $captureNames[1])) -and (Test-Path -LiteralPath (Join-Path $EvidenceDirectory $captureNames[2]))",
+          "new": "    capture_collected = @( $captureNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $EvidenceDirectory $_)) } ).Count -eq 0",
+          "count": 1
+        },
+        {
+          "old": "WP-1380-MAIN-SCENE-PROFILES",
+          "new": "WP-1404-COMPOSITION-SMOKE",
+          "count": 1
+        },
+        {
+          "old": "wp1380-main-scene-profiles-v2-result.json",
+          "new": "wp1404-composition-smoke-result.json",
+          "count": 1
+        },
+        {
+          "old": "interactive_commands=$true",
+          "new": "interactive_commands=$false",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-composition-smoke-rpcs3-wp1404.ps1",
+      "output": "scripts/run-composition-smoke-v2-rpcs3-wp1404.ps1",
+      "source_sha256": "c82519744e10fc7fecad6bc52f135d5a15ec661f158d7d4da9c42210d80588a4",
+      "output_sha256": "f2764052b1c3a85c29912d57cf9cd485e491be7831007bf0bfeee4530692355b",
+      "changes": [
+        {
+          "old": "$ownerBefore = [ordered]@{}",
+          "new": "$userConfig = [IO.File]::ReadAllText((Join-Path $stage 'USRDIR/config/openmw/openmw.cfg'))\nif ($userConfig.Trim() -cne 'script-run=/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1310-seyda-neen-startup.txt') { throw 'Outdoor startup configuration changed' }\nif ((Hash-File (Join-Path $stage 'USRDIR/openmw/wp1310-seyda-neen-startup.txt')) -ne '05b60ee5a2a2d690423c13dd82940e5dddd90f91ba07a32cb64020238f70862f') { throw 'Outdoor startup script changed' }\n$ownerBefore = [ordered]@{}",
+          "count": 1
+        },
+        {
+          "old": "$captureBefore = @{}",
+          "new": "$captureNames += @('openmw_ps3_wp800_native_world_readback.txt','openmw_ps3_wp800_native_world_frame.ppm')\n$captureBefore = @{}",
+          "count": 1
+        },
+        {
+          "old": "    fixture_loaded = $tty.Contains(",
+          "new": "    exterior_loaded = $tty.Contains('Loading cell Seyda Neen (-2, -9)')\n    fixture_loaded = $tty.Contains(",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/assess_composition_runtime_wp1404.py",
+      "output": "tools/assess_composition_runtime_v2_wp1404.py",
+      "source_sha256": "cfadd7f63febe6bc75ad1d28a8060e020d39802d5659689da43581ae3d677108",
+      "output_sha256": "be17ad64edd069b0f4bb0926518e64b1fde253a143e432dbb16f0d099f7e69c3",
+      "changes": [
+        {
+          "old": "(401,6)",
+          "new": "(402,6)",
+          "count": 1
+        },
+        {
+          "old": "wp1404-composition-runtime-inputs-v1.json",
+          "new": "wp1404-composition-runtime-inputs-v2.json",
+          "count": 1
+        },
+        {
+          "old": "scripts/run-composition-smoke-rpcs3-wp1404.ps1",
+          "new": "scripts/run-composition-smoke-v2-rpcs3-wp1404.ps1",
+          "count": 1
+        },
+        {
+          "old": "wp1404-runtime-tool-derivation-v1.json",
+          "new": "wp1404-runtime-tool-derivation-v2.json",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

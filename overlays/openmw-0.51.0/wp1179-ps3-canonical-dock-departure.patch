@@ -1,0 +1,66 @@
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -157,2 +157,5 @@
+         constexpr float Ps3CanonicalRaceDockGuardRefreshSeconds = 0.5F;
++        constexpr float Ps3CanonicalRaceDockDepartureX = -8600.0F;
++        constexpr float Ps3CanonicalRaceDockDepartureY = -73300.0F;
++        constexpr float Ps3CanonicalRaceDockDepartureDistance = 45.0F;
+         constexpr float Ps3CanonicalRaceDockHoldDistance = 80.0F;
+@@ -2787,9 +2790,11 @@
+                     while (yawDelta < -Pi)
+                         yawDelta += 2.0 * Pi;
++                    const double yawMagnitude = std::fabs(yawDelta) > 0.35
++                        ? 10000.0 : 7200.0;
+                     sendPs3ControllerAxis(*mControllerManager,
+                         SDL_CONTROLLER_AXIS_RIGHTX,
+                         std::fabs(yawDelta) > Ps3WideSeydaNeenYawTolerance
+                             ? static_cast<Sint16>(yawDelta > 0.0
+-                                ? 10000 : -10000)
++                                ? yawMagnitude : -yawMagnitude)
+                             : 0);
+                     sendPs3ControllerAxis(*mControllerManager,
+@@ -3353,3 +3353,4 @@
+             mPs3CanonicalRaceDockGuardReady = false;
++            mPs3CanonicalRaceDockDepartureReached = false;
+             std::printf(
+                 "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
+@@ -3413,6 +3413,30 @@
+             if (!mPs3CanonicalRaceDockGuardReady)
+             {
+                 neutralizePs3CanonicalTraversalAxes(*mControllerManager);
+                 return;
+             }
++            if (!mPs3CanonicalRaceDockDepartureReached)
++            {
++                const double departureDistance = sendPs3ControllerToward(
++                    *mControllerManager, position, yaw,
++                    Ps3CanonicalRaceDockDepartureX,
++                    Ps3CanonicalRaceDockDepartureY, 18000.0);
++                if (departureDistance > Ps3CanonicalRaceDockDepartureDistance)
++                    return;
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3CanonicalRaceDockDepartureReached = true;
++                std::printf(
++                    "OPENMW_PS3_WP1179_NEW_GAME_PANORAMA_ACTION schema=1 "
++                    "stage=dock_departure_reached distance=%.6f "
++                    "target_x=%.6f target_y=%.6f "
++                    "x=%.6f y=%.6f z=%.6f ordinary_controller_route=1\n",
++                    departureDistance,
++                    static_cast<double>(Ps3CanonicalRaceDockDepartureX),
++                    static_cast<double>(Ps3CanonicalRaceDockDepartureY),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                return;
++            }
+             const double dockDx = static_cast<double>(
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -240,3 +240,4 @@
+         float mPs3CanonicalRaceDockGuardZ = 0.0F;
+         bool mPs3CanonicalRaceDockGuardReady = false;
++        bool mPs3CanonicalRaceDockDepartureReached = false;
+ #endif

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1264-DDS-16K-STREAM-BUFFER",
+  "decision": "rejected",
+  "status": "performance_gate_failed_after_first_run",
+  "source_checkpoint": "dbe73cf",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_overlay_applied": false,
+  "candidate_accepted": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "scope": "Double only the PS3 shared-DDS constrained-stream window from 8 KiB to 16 KiB while retaining the 8 KiB window for NIF and fallback routes.",
+  "implementation": {
+    "platform_scope": "__PSL1GHT__ only",
+    "dds_route": 1,
+    "dds_buffer_bytes": 16384,
+    "nif_and_fallback_buffer_bytes": 8192,
+    "additional_transient_stream_object_bytes": 8192,
+    "additional_payload_allocation": false,
+    "full_payload_prebuffer": false,
+    "archive_descriptor_policy_changed": false,
+    "dds_decoder_changed": false,
+    "distance_or_object_budget_changed": false,
+    "water_or_stereo_policy_changed": false
+  },
+  "control": {
+    "work_package": "WP-1263-SHARED-BSA-READ-PHASE-TIMING",
+    "replicates": 3,
+    "dds_shared_read_calls_per_run": 229,
+    "dds_shared_read_bytes_per_run": 1240544,
+    "dds_shared_read_total_us": [33118, 33917, 37957],
+    "dds_shared_read_median_us": 33917,
+    "dds_read_phase_median_us": 27194,
+    "image_decode_median_us": 30923
+  },
+  "candidate_run": {
+    "path": "reports/runtime/wp1264-dds-16k-stream-buffer-rpcs3-0001",
+    "dds_shared_read_calls": 220,
+    "dds_shared_read_call_reduction": 9,
+    "dds_shared_read_call_reduction_percent": 3.93,
+    "dds_shared_read_bytes": 1681088,
+    "dds_shared_read_byte_increase": 440544,
+    "dds_shared_read_byte_increase_percent": 35.51,
+    "dds_shared_read_total_us": 68848,
+    "dds_shared_read_read_us": 63042,
+    "dds_read_phase_us": 36681,
+    "image_decode_us": 42208,
+    "shared_trace_calls": 256,
+    "shared_trace_bytes": 2219018,
+    "shared_trace_total_us": 84795,
+    "minimum_available_bytes": 18128896,
+    "correctness_passed": true,
+    "performance_passed": false
+  },
+  "correctness": {
+    "fatal_lines": 0,
+    "distant_instances": 108,
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "memory_floor_passed": true
+  },
+  "decision_basis": [
+    "The candidate reduced DDS-side archive calls by only 9 of 229, or 3.93 percent.",
+    "The larger read-ahead window increased deterministic DDS-side archive transfer by 440544 bytes, or 35.51 percent, violating the predeclared byte non-regression gate.",
+    "Candidate DDS shared-read time was 68848 microseconds versus a 33917 microsecond three-run control median, while the enclosing DDS and image-decode phases also regressed.",
+    "All renderer, water, stereo, cursor, distant-instance, save-read, memory, and fatal-line checks passed, so the candidate is rejected strictly for performance and I/O amplification.",
+    "The byte gate failed on the first complete run; further replicas cannot reverse deterministic I/O amplification and were therefore not run."
+  ],
+  "finding": "The 8 KiB splits are not simple wasted second reads. A 16 KiB window turns more decoder access into speculative archive traffic and barely reduces call count. Keep the accepted 8 KiB shared constrained stream and optimize at a layer that knows each DDS read request rather than increasing blind read-ahead.",
+  "next_action": "instrument DDS logical seek/read request shape or add a narrowly bounded exact-request path for the sub-16-KiB compressed payload cases; do not enlarge the generic stream window and do not revive full-payload prebuffering",
+  "native_artifacts": {
+    "raw_sha256": "9ee598080f9200bfaa346b54894d692a9d6f12931e44e133c0e027ee125bc5bc",
+    "linked_sha256": "5a0c0451e23a860fd8c555d6be183585ef34439e9adab02c6b8c337be3ab1b41",
+    "eboot_sha256": "fef4304aab00b17c58bf1a61441701d22f7d50f00ce78f6a115b9143b7b08343",
+    "opd_size_hex": "280ff8",
+    "payload_manifest_sha256": "4ffa7cdec43bd2bbf74e507297d09c571dd12db0ff18670574d4cae5346cd38e"
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "evidence_sha256": {
+    "tty": "fba32cacc13de6a78fe59aa0a8175f336c785cf8f195b32a213420b2abce4951",
+    "result": "c535fcfd761bd2bb0bae53c111944e3ab0c9622cfd6d456b5cecc4f7fd79a03a"
+  },
+  "passed_correctness": true,
+  "passed_performance": false
+}

@@ -1,0 +1,56 @@
+{
+  "work_package": "WP-1319",
+  "candidate_report": "artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/candidate-identity.json",
+  "candidate_report_sha256": "e804bc0ca97e79d1f08d83b31ca91cc93d970e502fee576f567cb36653423db7",
+  "producer_session": 62737,
+  "exit_code": 0,
+  "all_consumers_compiled": true,
+  "inputs_unchanged": true,
+  "link_passed": true,
+  "raw_sha256": "171b80aabb233ffdf7bf5c4ac0278a29523c75d07c6b0508a10b3093d55a98e1",
+  "raw_bytes": 94724528,
+  "unit_count": 16,
+  "changed_units": [
+    "components/CMakeFiles/components.dir/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgNativeWorldBridge.cpp.obj",
+    "components/CMakeFiles/components.dir/home/kevums/.cache/openmw-ps3/repo-link/platform/ps3/osg/OsgProgramPermutation.cpp.obj",
+    "platform/ps3/rsx/CMakeFiles/openmw_ps3_rsx_runtime.dir/RsxNativeWorldBackend.cpp.obj"
+  ],
+  "all_generated_dependency_closures_matched": true,
+  "archive_member_checks": [
+    {
+      "original": "/home/kevums/.cache/openmw-ps3/wp1064-minsizerel/build/components/libcomponents.a",
+      "candidate": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/engine-libcomponents.a",
+      "candidate_sha256": "44079aa17ba4d685e96b4733b80008a732a650afd807d61a5a33f24e1d56ff2c",
+      "replaced_members": [
+        "OsgFiniteShaderSink.cpp.obj",
+        "OsgMyGuiBridge.cpp.obj",
+        "OsgNativeResourceSink.cpp.obj",
+        "OsgNativeShadowHandoff.cpp.obj",
+        "OsgNativeWorldBridge.cpp.obj",
+        "OsgProgramPermutation.cpp.obj",
+        "OsgRenderLeafBridge.cpp.obj",
+        "OsgResourceLowering.cpp.obj",
+        "mwshadowtechnique.cpp.obj",
+        "myguirendermanager.cpp.obj"
+      ],
+      "unchanged_other_member_count": 434,
+      "ordered_member_payloads_verified": true
+    },
+    {
+      "original": "/home/kevums/.cache/openmw-ps3/wp932-rsx/platform/ps3/rsx/libopenmw_ps3_rsx_runtime.a",
+      "candidate": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1319-additive-fire-nativepack-v1/rsx-libopenmw_ps3_rsx_runtime.a",
+      "candidate_sha256": "22e23149e4407aee5223f9106f9216751516a9df77851a66b00ecdf779c534e4",
+      "replaced_members": [
+        "LegacyGlRsxCommandSink.cpp.obj",
+        "NativeWorldCaptureReplay.cpp.obj",
+        "RsxNativeWorldBackend.cpp.obj",
+        "RsxRenderDevice.cpp.obj",
+        "ShaderPackRegistry.cpp.obj"
+      ],
+      "unchanged_other_member_count": 57,
+      "ordered_member_payloads_verified": true
+    }
+  ],
+  "scratch_archives_removed": true,
+  "hardware_package_promoted": false
+}

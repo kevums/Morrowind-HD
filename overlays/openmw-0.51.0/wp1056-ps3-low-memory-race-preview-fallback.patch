@@ -1,0 +1,122 @@
+diff --git a/apps/openmw/mwrender/characterpreview.hpp b/apps/openmw/mwrender/characterpreview.hpp
+--- a/apps/openmw/mwrender/characterpreview.hpp
++++ b/apps/openmw/mwrender/characterpreview.hpp
+@@ -105,6 +105,7 @@ namespace MWRender
+ 
+         const ESM::NPC& getPrototype() const { return mBase; }
+ 
++        void setPrototypeData(const ESM::NPC& proto);
+         void setPrototype(const ESM::NPC& proto);
+ 
+     private:
+diff --git a/apps/openmw/mwrender/characterpreview.cpp b/apps/openmw/mwrender/characterpreview.cpp
+--- a/apps/openmw/mwrender/characterpreview.cpp
++++ b/apps/openmw/mwrender/characterpreview.cpp
+@@ -548,10 +548,15 @@ namespace MWRender
+         redraw();
+     }
+ 
+-    void RaceSelectionPreview::setPrototype(const ESM::NPC& proto)
++    void RaceSelectionPreview::setPrototypeData(const ESM::NPC& proto)
+     {
+         mBase = proto;
+         mBase.mId = ESM::RefId::stringRefId("Player");
++    }
++
++    void RaceSelectionPreview::setPrototype(const ESM::NPC& proto)
++    {
++        setPrototypeData(proto);
+         rebuild();
+     }
+ 
+diff --git a/apps/openmw/mwgui/race.hpp b/apps/openmw/mwgui/race.hpp
+--- a/apps/openmw/mwgui/race.hpp
++++ b/apps/openmw/mwgui/race.hpp
+@@ -104,6 +104,7 @@ namespace MWGui
+         std::unique_ptr<MWRender::RaceSelectionPreview> mPreview;
+         std::unique_ptr<MyGUI::ITexture> mPreviewTexture;
+ 
++        bool mPreviewRenderingAvailable = false;
+         bool mPreviewDirty;
+ 
+         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
+diff --git a/apps/openmw/mwgui/race.cpp b/apps/openmw/mwgui/race.cpp
+--- a/apps/openmw/mwgui/race.cpp
++++ b/apps/openmw/mwgui/race.cpp
+@@ -6,6 +6,8 @@
+ #include <MyGUI_ScrollBar.h>
+ #include <MyGUI_UString.h>
+ 
++#include <new>
++
+ #include <osg/Texture2D>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -163,9 +165,25 @@ namespace MWGui
+         try
+         {
+ #endif
+         mPreview = std::make_unique<MWRender::RaceSelectionPreview>(mParent, mResourceSystem);
++#if defined(__PSL1GHT__)
++        try
++        {
++#endif
+         mPreview->rebuild();
+         mPreview->setAngle(mCurrentAngle);
++        mPreviewRenderingAvailable = true;
++#if defined(__PSL1GHT__)
++        }
++        catch (const std::bad_alloc&)
++        {
++            mPreviewRenderingAvailable = false;
++            std::fprintf(stderr,
++                "OPENMW_PS3_RACE_PREVIEW_FALLBACK schema=1 result=active "
++                "reason=low_memory model=disabled selection=enabled\n");
++            std::fflush(stderr);
++        }
++#endif
+ #if defined(__PSL1GHT__)
+         }
+         catch (...)
+@@ -177,11 +195,14 @@ namespace MWGui
+         }
+ #endif
+ 
+-        mPreviewTexture
+-            = std::make_unique<MyGUIPlatform::OSGTexture>(mPreview->getTexture(), mPreview->getTextureStateSet());
+-        mPreviewImage->setRenderItemTexture(mPreviewTexture.get());
+-        // The widget is Y-down, the RTT image is Y-up, so this UV is inverted
+-        mPreviewImage->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
++        if (mPreviewRenderingAvailable)
++        {
++            mPreviewTexture = std::make_unique<MyGUIPlatform::OSGTexture>(
++                mPreview->getTexture(), mPreview->getTextureStateSet());
++            mPreviewImage->setRenderItemTexture(mPreviewTexture.get());
++            // The widget is Y-down, the RTT image is Y-up, so this UV is inverted
++            mPreviewImage->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
++        }
+ 
+         const ESM::NPC& proto = mPreview->getPrototype();
+         setRaceId(proto.mRace);
+@@ -219,6 +240,7 @@ namespace MWGui
+ 
+         mPreviewTexture.reset(nullptr);
+         mPreview.reset(nullptr);
++        mPreviewRenderingAvailable = false;
+ #if defined(__PSL1GHT__)
+         MWBase::Environment::get().getWorld()->setPs3ChargenWorldSuspended(false);
+ #endif
+@@ -385,6 +407,13 @@ namespace MWGui
+         if (mHairIndex < mAvailableHairs.size())
+             record.mHair = mAvailableHairs[mHairIndex];
+ 
++#if defined(__PSL1GHT__)
++        if (!mPreviewRenderingAvailable)
++        {
++            mPreview->setPrototypeData(record);
++            return;
++        }
++#endif
+         try
+         {
+             mPreview->setPrototype(record);

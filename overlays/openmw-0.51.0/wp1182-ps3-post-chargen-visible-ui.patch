@@ -1,0 +1,343 @@
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -104,6 +104,14 @@
+             = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1181-canonical-chargen-completion.enabled";
+         constexpr const char* Ps3CanonicalChargenCompletionReadyMarkerPath
+             = "/dev_hdd0/tmp/openmw_ps3_wp1181_chargen_completion_ready.txt";
++        constexpr const char* Ps3PostChargenVisibleUiSentinelPath
++            = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1182-post-chargen-visible-ui.enabled";
++        constexpr const char* Ps3PostChargenVisibleUiCompleteMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp1182_post_chargen_visible_ui_complete.txt";
++        constexpr const char* Ps3PostChargenVisibleUiReadbackReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp1182_post_chargen_visible_ui_readback_ready.txt";
++        constexpr const char* Ps3PostChargenVisibleUiReadbackMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp1182_post_chargen_visible_ui_readback.txt";
+         constexpr const char* Ps3PopulatedExteriorSentinelPath
+             = "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp1090-populated-exterior.enabled";
+         constexpr const char* Ps3WideSeydaNeenReadbackSentinelPath
+@@ -176,6 +180,8 @@
+         constexpr float Ps3CanonicalChargenTransitionTimeoutSeconds = 12.0F;
+         constexpr float Ps3CanonicalChargenMovementSeconds = 0.5F;
+         constexpr float Ps3CanonicalChargenSettleSeconds = 0.5F;
++        constexpr float Ps3PostChargenUiSettleSeconds = 0.5F;
++        constexpr float Ps3PostChargenUiTimeoutSeconds = 8.0F;
+         constexpr float Ps3PopulatedExteriorReadbackTimeoutSeconds = 8.0F;
+         constexpr float Ps3WideSeydaNeenCaptureTriggerX = -9260.0F;
+         constexpr float Ps3WideSeydaNeenLookTargetX = -10453.0F;
+@@ -357,6 +363,12 @@
+                 Ps3CanonicalChargenCompletionSentinelPath);
+         }
+ 
++        bool ps3PostChargenVisibleUiDiagnosticRequested()
++        {
++            return ps3DiagnosticFileExists(
++                Ps3PostChargenVisibleUiSentinelPath);
++        }
++
+         void sendPs3ControllerAxis(ControllerManager& controllerManager,
+             SDL_GameControllerAxis controllerAxis, Sint16 value)
+         {
+@@ -508,6 +520,42 @@
+             return std::fclose(file) == 0 && written;
+         }
+ 
++        bool writePs3PostChargenVisibleUiCompleteMarker(
++            const MWWorld::Cell& cell, const osg::Vec3f& position,
++            double displacement)
++        {
++            std::FILE* const file = std::fopen(
++                Ps3PostChargenVisibleUiCompleteMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const std::string_view name = cell.getNameId();
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_READY schema=1 "
++                "cell=%.*s x=%.6f y=%.6f z=%.6f displacement=%.6f "
++                "inventory_opened=1 inventory_closed=1 readback_observed=1 "
++                "ordinary_controller_route=1\n",
++                static_cast<int>(name.size()), name.data(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3PostChargenVisibleUiReadbackReadyMarker(
++            const MWWorld::Cell& cell)
++        {
++            std::FILE* const file = std::fopen(
++                Ps3PostChargenVisibleUiReadbackReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const std::string_view name = cell.getNameId();
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_READBACK_ARMED "
++                "schema=1 cell=%.*s isolated_paths=1\n",
++                static_cast<int>(name.size()), name.data()) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
+         bool writePs3DoorActivationReadyMarker(
+             const MWWorld::Cell& cell)
+         {
+@@ -797,6 +830,9 @@
+         mPs3CanonicalChargenCompletionEnabled
+             = mPs3CanonicalClassChoiceEnabled
+             && ps3CanonicalChargenCompletionDiagnosticRequested();
++        mPs3PostChargenVisibleUiEnabled
++            = mPs3CanonicalChargenCompletionEnabled
++            && ps3PostChargenVisibleUiDiagnosticRequested();
+         mPs3PopulatedExteriorEnabled
+             = mPs3CanonicalClassChoiceEnabled
+             && ps3PopulatedExteriorDiagnosticRequested();
+@@ -835,6 +871,17 @@
+                 "direct_teleport=0 console=0 physical_payload=0\n");
+             std::fflush(stdout);
+         }
++        if (mPs3PostChargenVisibleUiEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_CONFIG schema=1 "
++                "enabled=1 device=1 inventory_button=b "
++                "capture=post_inventory_close_native_readback "
++                "ordinary_controller_route=1 direct_gui_callback=0 "
++                "direct_position_write=0 direct_teleport=0 console=0 "
++                "physical_payload=0\n");
++            std::fflush(stdout);
++        }
+         if (mPs3PopulatedExteriorEnabled)
+         {
+             std::printf(
+@@ -3072,6 +3119,213 @@
+                     static_cast<double>(position.z()), displacement,
+                     markerWritten ? 1U : 0U);
+                 std::fflush(stdout);
++                mPs3CanonicalChargenCompletionStage = markerWritten
++                    ? (mPs3PostChargenVisibleUiEnabled ? -20 : 17) : 99;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -20)
++            {
++                if (gui || modal || !controlsEnabled)
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3PostChargenUiTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_FAIL "
++                        "schema=1 stage=inventory_open_press "
++                        "reason=world_state_timeout mode=%d gui=%u modal=%u "
++                        "controls=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3PostChargenUiSettleSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_B, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = -21;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_ACTION "
++                    "schema=1 stage=inventory_open_press button=b action=%d\n",
++                    A_Inventory);
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -21)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_B, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = -22;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_ACTION "
++                    "schema=1 stage=inventory_open_release button=b action=%d\n",
++                    A_Inventory);
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -22)
++            {
++                if (windowManager->getMode() != MWGui::GM_Inventory)
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3PostChargenUiTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_FAIL "
++                        "schema=1 stage=inventory_open "
++                        "reason=mode_timeout mode=%d gui=%u modal=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                if (!mPs3PostChargenInventoryOpened)
++                {
++                    mPs3PostChargenInventoryOpened = true;
++                    std::printf(
++                        "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_PROGRESS "
++                        "schema=1 stage=inventory_open mode=%d gui=%u "
++                        "modal=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U);
++                    std::fflush(stdout);
++                }
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3PostChargenUiSettleSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_B, true);
++                mPs3CanonicalRaceButtonDown = true;
++                mPs3CanonicalChargenCompletionStage = -23;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_ACTION "
++                    "schema=1 stage=inventory_close_press button=b action=%d\n",
++                    A_Inventory);
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -23)
++            {
++                if (mPs3CanonicalChargenCompletionElapsed
++                    < Ps3CanonicalRaceButtonReleaseSeconds)
++                    return;
++                sendPs3ControllerButton(
++                    *mControllerManager, SDL_CONTROLLER_BUTTON_B, false);
++                mPs3CanonicalRaceButtonDown = false;
++                mPs3CanonicalChargenCompletionStage = -24;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_ACTION "
++                    "schema=1 stage=inventory_close_release button=b action=%d\n",
++                    A_Inventory);
++                std::fflush(stdout);
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -24)
++            {
++                if (windowManager->getMode() == MWGui::GM_Inventory
++                    || gui || modal || !controlsEnabled)
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3PostChargenUiTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_FAIL "
++                        "schema=1 stage=inventory_close "
++                        "reason=world_state_timeout mode=%d gui=%u modal=%u "
++                        "controls=%u\n",
++                        static_cast<int>(mode), gui ? 1U : 0U,
++                        modal ? 1U : 0U, controlsEnabled ? 1U : 0U);
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                mPs3PostChargenInventoryClosed = true;
++                const bool markerWritten
++                    = writePs3PostChargenVisibleUiReadbackReadyMarker(cell);
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_READBACK_READY "
++                    "schema=1 marker_written=%u mode=%d gui=%u modal=%u "
++                    "controls=%u x=%.6f y=%.6f z=%.6f\n",
++                    markerWritten ? 1U : 0U, static_cast<int>(mode),
++                    gui ? 1U : 0U, modal ? 1U : 0U,
++                    controlsEnabled ? 1U : 0U,
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                mPs3CanonicalChargenCompletionStage
++                    = markerWritten ? -25 : 99;
++                mPs3CanonicalChargenCompletionElapsed = 0.0F;
++                return;
++            }
++
++            if (mPs3PostChargenVisibleUiEnabled
++                && mPs3CanonicalChargenCompletionStage == -25)
++            {
++                if (!ps3DiagnosticFileExists(
++                        Ps3PostChargenVisibleUiReadbackMarkerPath))
++                {
++                    if (mPs3CanonicalChargenCompletionElapsed
++                        < Ps3PostChargenUiTimeoutSeconds)
++                        return;
++                    std::printf(
++                        "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_FAIL "
++                        "schema=1 stage=readback reason=timeout\n");
++                    std::fflush(stdout);
++                    mPs3CanonicalChargenCompletionStage = 99;
++                    return;
++                }
++                const double dx = static_cast<double>(position.x())
++                    - mPs3CanonicalChargenStartX;
++                const double dy = static_cast<double>(position.y())
++                    - mPs3CanonicalChargenStartY;
++                const double dz = static_cast<double>(position.z())
++                    - mPs3CanonicalChargenStartZ;
++                const double displacement
++                    = std::sqrt(dx * dx + dy * dy + dz * dz);
++                const bool markerWritten
++                    = writePs3PostChargenVisibleUiCompleteMarker(
++                        cell, position, displacement);
++                std::printf(
++                    "OPENMW_PS3_WP1182_POST_CHARGEN_VISIBLE_UI_COMPLETE "
++                    "schema=1 stage=post_inventory_close_readback "
++                    "cell=%.*s x=%.6f y=%.6f z=%.6f displacement=%.6f "
++                    "inventory_opened=%u inventory_closed=%u "
++                    "readback_observed=1 marker_written=%u "
++                    "ordinary_controller_route=1 direct_gui_callback=0 "
++                    "direct_position_write=0 direct_teleport=0 console=0\n",
++                    static_cast<int>(cellName.size()), cellName.data(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    mPs3PostChargenInventoryOpened ? 1U : 0U,
++                    mPs3PostChargenInventoryClosed ? 1U : 0U,
++                    markerWritten ? 1U : 0U);
++                std::fflush(stdout);
+                 mPs3CanonicalChargenCompletionStage
+                     = markerWritten ? 17 : 99;
+                 return;
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -209,6 +209,7 @@
+         bool mPs3CanonicalRaceSelectionEnabled = false;
+         bool mPs3CanonicalClassChoiceEnabled = false;
+         bool mPs3CanonicalChargenCompletionEnabled = false;
++        bool mPs3PostChargenVisibleUiEnabled = false;
+         bool mPs3PopulatedExteriorEnabled = false;
+         bool mPs3WideSeydaNeenReadbackEnabled = false;
+         bool mPs3WideExteriorMarshViewEnabled = false;
+@@ -237,6 +238,8 @@
+         float mPs3CanonicalChargenStartY = 0.0F;
+         float mPs3CanonicalChargenStartZ = 0.0F;
+         int mPs3CanonicalChargenMessageConfirmAttempts = 0;
++        bool mPs3PostChargenInventoryOpened = false;
++        bool mPs3PostChargenInventoryClosed = false;
+         std::size_t mPs3CanonicalRaceWaypoint = 0;
+         std::size_t mPs3CanonicalClassOfficeWaypoint = 0;
+         int mPs3WideSeydaNeenReadbackStage = 0;

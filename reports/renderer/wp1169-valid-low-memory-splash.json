@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1169-VALID-LOWMEM-SPLASH",
+  "source_physical_milestone": {
+    "tag": "wp1166-v1.97-physical-menu-gameplay-baseline",
+    "installer_sha256": "47467c599b8b5c5255eaf1ed557ffedbce7f9c76c844e1fcc649be333c17b30d",
+    "new_game": {
+      "result": "did_not_complete",
+      "last_logged_cell_load": "Imperial Prison Ship",
+      "loading_background": "exact magenta",
+      "correct_geometry_observed": false
+    },
+    "load_game": {
+      "result": "reached ship gameplay and accepted controller input, then crashed",
+      "exception": "Native UI packet rejected with status 9",
+      "correct_geometry_observed": false
+    },
+    "user_clarification": "New Game did not work; Load Game was the route that reached the ship."
+  },
+  "diagnosis": {
+    "hardware_log_errors": [
+      "Error loading splash/splash_clanndaddy.tga: code 1",
+      "Error loading splash/splash_clannfear.tga: code 1"
+    ],
+    "warning_image_rgb": [255, 0, 255],
+    "screenshot_exact_magenta_pixels": 1506279,
+    "old_low_memory_splash_bytes": 21,
+    "old_low_memory_splash_problem": "OSG TGA loader seeks 26 bytes from end for the TGA 2.0 footer, so the 21-byte stream is rejected before image decode",
+    "broad_rsx_scanout_mismatch_supported": false,
+    "reason": "the loading widget retained color, SDOJ uses the same XRGB/X8R8G8B8 scanout family, and OpenMW logged exact splash decode failures"
+  },
+  "implementation": {
+    "new_low_memory_splash_bytes": 47,
+    "new_low_memory_splash_sha256": "f95abf0f198e9cee2b4385de0f0fdb941fdd1949784bd60abb444c17fd36e1b9",
+    "dimensions": "1x1",
+    "pixel_format": "24-bit uncompressed BGR",
+    "pixel_rgb": [16, 16, 16],
+    "tga2_footer": "TRUEVISION-XFILE.\\0",
+    "owned_bethesda_art_included": false,
+    "splash_override_count": 11,
+    "current_eboot_unchanged_from_wp1168": true,
+    "current_eboot_sha256": "4514f5f7e4c7ecddb72c9d5fb5a3403d03ee1372f292f599cdae86fe52a8ca56"
+  },
+  "validation": {
+    "focused_python_tests": 10,
+    "focused_python_tests_passed": 10,
+    "compiled_host_tests": 31,
+    "compiled_host_tests_passed": 31,
+    "host_osg_plugin_contract_passed": true,
+    "ppu_osg_plugin_contract_linked": true,
+    "ppu_osg_plugin_contract_bytes": 19795256,
+    "ppu_osg_plugin_contract_sha256": "050817859e9ef1bc9e4d1cd35eee60c998112bafee742753615e5c7e8f27453c",
+    "stage": "artifacts/diagnostics/wp1169-valid-lowmem-splash-rpcs3-v2",
+    "stage_payload_manifest_sha256": "03db72bbc2f0e2f14044b69fe910b624dffe5d32c1a975710a95f013d5342e71",
+    "rpcs3": {
+      "evidence": "reports/runtime/wp1169-valid-lowmem-splash-rpcs3-0002",
+      "result_sha256": "f2b3444875005ffbbd7402c34cddcb6697c3cef9700b4085b029a8a9278a3306",
+      "tty_sha256": "9326fe02dcba4fd4740c8ba12462b50bb9e232189e8cc508b091ff160fed59e8",
+      "ppu_decoder": "Interpreter (static)",
+      "new_game_observed": true,
+      "first_cell": "Imperial Prison Ship",
+      "native_world_active": true,
+      "process_alive_after_300_second_grace": true,
+      "splash_decode_error_lines": 0,
+      "magenta_clear_probe_present": false,
+      "fatal_lines": 0,
+      "passed": true,
+      "physical_ps3_evidence": false
+    }
+  },
+  "evidence_boundary": {
+    "physical_new_game_repaired": false,
+    "physical_load_game_status_9_repaired": false,
+    "physical_correct_world_rendering_confirmed": false,
+    "stable_physical_single_player_confirmed": false,
+    "tes3mp_tested": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  }
+}

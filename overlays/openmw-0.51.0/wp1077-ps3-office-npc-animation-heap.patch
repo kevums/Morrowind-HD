@@ -1,0 +1,242 @@
+diff --git a/apps/openmw/mwrender/objects.cpp b/apps/openmw/mwrender/objects.cpp
+--- a/apps/openmw/mwrender/objects.cpp
++++ b/apps/openmw/mwrender/objects.cpp
+@@ -14,6 +14,9 @@
+ #include "creatureanimation.hpp"
+ #include "esm4npcanimation.hpp"
+ #include "npcanimation.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeanimationtrace.hpp"
++#endif
+ #include "vismask.hpp"
+ 
+ namespace MWRender
+@@ -127,8 +130,14 @@ namespace MWRender
+         }
+         else
+         {
++#if defined(__PSL1GHT__)
++            Ps3OfficeAnimationTrace::report(ptr, "before", "constructor_total");
++#endif
+             osg::ref_ptr<NpcAnimation> anim(
+                 new NpcAnimation(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
++#if defined(__PSL1GHT__)
++            Ps3OfficeAnimationTrace::report(ptr, "after", "constructor_total");
++#endif
+ 
+             if (mObjects.emplace(ptr.mRef, anim).second)
+             {
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -68,6 +68,9 @@
+ #include "../mwmechanics/weapontype.hpp"
+ 
+ #include "actorutil.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeanimationtrace.hpp"
++#endif
+ #include "rotatecontroller.hpp"
+ #include "util.hpp"
+ #include "vismask.hpp"
+@@ -601,9 +604,19 @@ namespace MWRender
+         , mRequiresBoneMap(false)
+     {
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "animation_time_sources");
++#endif
+         for (size_t i = 0; i < sNumBlendMasks; i++)
+             mAnimationTimePtr[i] = std::make_shared<AnimationTime>();
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "animation_time_sources");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "light_list_callback");
++#endif
+ 
+         mLightListCallback = new SceneUtil::LightListCallback;
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "light_list_callback");
++#endif
+     }
+ 
+     Animation::~Animation()
+diff --git a/apps/openmw/mwrender/actoranimation.cpp b/apps/openmw/mwrender/actoranimation.cpp
+--- a/apps/openmw/mwrender/actoranimation.cpp
++++ b/apps/openmw/mwrender/actoranimation.cpp
+@@ -36,6 +36,9 @@
+ #include "../mwworld/ptr.hpp"
+ 
+ #include "actorutil.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeanimationtrace.hpp"
++#endif
+ #include "vismask.hpp"
+ 
+ namespace MWRender
+@@ -45,7 +48,14 @@ namespace MWRender
+         const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> parentNode, Resource::ResourceSystem* resourceSystem)
+         : Animation(ptr, std::move(parentNode), resourceSystem)
+     {
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "container_store_lookup");
++#endif
+         MWWorld::ContainerStore& store = mPtr.getClass().getContainerStore(mPtr);
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "container_store_lookup");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "hidden_item_lights");
++#endif
+ 
+         for (MWWorld::ConstContainerStoreIterator iter = store.cbegin(MWWorld::ContainerStore::Type_Light);
+              iter != store.cend(); ++iter)
+@@ -56,9 +66,18 @@ namespace MWRender
+                 addHiddenItemLight(*iter, light);
+             }
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "hidden_item_lights");
++#endif
+ 
+         // Make sure we cleaned object from effects, just in cast if we re-use node
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "remove_effects");
++#endif
+         removeEffects();
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "remove_effects");
++#endif
+     }
+ 
+     ActorAnimation::~ActorAnimation()
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -59,6 +59,9 @@
+ 
+ #include "actorutil.hpp"
+ #include "postprocessor.hpp"
++#if defined(__PSL1GHT__)
++#include "ps3officeanimationtrace.hpp"
++#endif
+ #include "renderbin.hpp"
+ #include "renderingmanager.hpp"
+ #include "rotatecontroller.hpp"
+@@ -362,20 +365,46 @@ namespace MWRender
+         , mAccurateAiming(false)
+         , mAimingFactor(0.f)
+     {
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "npc_record");
++#endif
+         mNpc = mPtr.get<ESM::NPC>()->mBase;
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "npc_record");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "head_animation_time");
++#endif
+ 
+         mHeadAnimationTime = std::make_shared<HeadAnimationTime>(mPtr);
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "head_animation_time");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "weapon_animation_time");
++#endif
+         mWeaponAnimationTime = std::make_shared<WeaponAnimationTime>(this);
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "weapon_animation_time");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "part_slots");
++#endif
+ 
+         for (size_t i = 0; i < ESM::PRT_Count; i++)
+         {
+             mPartslots[i] = -1; // each slot is empty
+             mPartPriorities[i] = 0;
+         }
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "part_slots");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "sound_slots");
++#endif
+ 
+         std::fill(mSounds.begin(), mSounds.end(), nullptr);
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "sound_slots");
++        Ps3OfficeAnimationTrace::report(mPtr, "before", "update_npc_base");
++#endif
+ 
+         updateNpcBase();
++#if defined(__PSL1GHT__)
++        Ps3OfficeAnimationTrace::report(mPtr, "after", "update_npc_base");
++#endif
+     }
+ 
+     void NpcAnimation::setViewMode(NpcAnimation::ViewMode viewMode)
+diff --git a/apps/openmw/mwrender/ps3officeanimationtrace.hpp b/apps/openmw/mwrender/ps3officeanimationtrace.hpp
+new file mode 100644
+--- /dev/null
++++ b/apps/openmw/mwrender/ps3officeanimationtrace.hpp
+@@ -0,0 +1,69 @@
++#ifndef OPENMW_MWRENDER_PS3OFFICEANIMATIONTRACE_H
++#define OPENMW_MWRENDER_PS3OFFICEANIMATIONTRACE_H
++
++#if defined(__PSL1GHT__)
++
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++
++#include "../mwworld/cellstore.hpp"
++#include "../mwworld/ptr.hpp"
++
++namespace MWRender::Ps3OfficeAnimationTrace
++{
++    struct MemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    inline s32 queryMemory(MemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    inline const char* id(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& refId = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = refId.getIf<ESM::StringRefId>();
++        return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++    }
++
++    inline bool isTarget(const MWWorld::Ptr& ptr)
++    {
++        const MWWorld::CellStore* const cell = ptr.getCell();
++        if (cell == nullptr || cell->isExterior()
++            || cell->getCell()->getNameId() != "Seyda Neen, Census and Excise Office")
++            return false;
++        const char* const refId = id(ptr);
++        return std::strcmp(refId, "chargen door guard") == 0
++            || std::strcmp(refId, "chargen captain") == 0
++            || std::strcmp(refId, "chargen class") == 0;
++    }
++
++    inline void report(const MWWorld::Ptr& ptr, const char* event, const char* layer)
++    {
++        if (!isTarget(ptr))
++            return;
++        MemoryInfo memory {};
++        const s32 result = queryMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1077_OFFICE_NPC_ANIMATION_HEAP schema=1 id=%s event=%s layer=%s "
++            "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++            "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            id(ptr), event, layer, static_cast<int>(result), memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++}
++
++#endif
++
++#endif

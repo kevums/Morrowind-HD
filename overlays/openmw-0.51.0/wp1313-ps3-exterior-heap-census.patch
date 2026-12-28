@@ -1,0 +1,30 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1146,6 +1146,29 @@
+             const s32 memoryAfterResult = queryPs3SceneInsertMemory(&memoryAfter);
++            // Bounded, observational census: kernel availability does not
++            // include reusable blocks already owned by the libc allocator.
++            static unsigned int heapCensusSamples = 0;
++            static bool heapCensusBlocked = false;
++            if (heapCensusSamples < 16
++                && (activated != 0 || (memoryBlocked && !heapCensusBlocked)))
++            {
++                const struct mallinfo heap = mallinfo();
++                ++heapCensusSamples;
++                heapCensusBlocked = heapCensusBlocked || memoryBlocked;
++                std::printf(
++                    "OPENMW_PS3_WP1313_EXTERIOR_HEAP schema=1 sample=%u "
++                    "residents=%u dormant=%u activated=%u blocked=%u "
++                    "query_result=%d kernel_total=%u kernel_free=%u "
++                    "arena=%d allocated=%d free=%d releasable=%d "
++                    "mmap_bytes=%d mmap_regions=%d policy_changed=0\n",
++                    heapCensusSamples, residents,
++                    static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents,
++                    activated, memoryBlocked ? 1U : 0U,
++                    static_cast<int>(memoryAfterResult), memoryAfter.total, memoryAfter.available,
++                    heap.arena, heap.uordblks, heap.fordblks, heap.keepcost,
++                    heap.hblkhd, heap.hblks);
++            }
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_RESIDENCY_UPDATE schema=1 activation_radius=%.1f "

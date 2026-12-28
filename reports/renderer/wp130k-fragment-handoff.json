@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130K",
+  "status": "rpcs3_same_process_visibility_complete_outdoor_handoff_open",
+  "implementation": {
+    "retirement_epochs": 3,
+    "fragment_variants_per_epoch": 8,
+    "world_fragment_container_bytes": 2608,
+    "fragment_pool_bytes": 62592,
+    "variant_key": ["alphaTest", "alphaRef"],
+    "ninth_variant_fails_closed": true,
+    "direct_inactive_microcode_patch": true,
+    "powerpc_sync_before_bind": true,
+    "epoch_fence_protects_empty_resource_epochs": true,
+    "ambient_floor": "max(vertexLighting.xyz, frameGlobalAmbient.xyz)",
+    "brighter_vertex_lighting_preserved": true,
+    "material_aware_ambient_floor": false
+  },
+  "live_capture": {
+    "named_scene": "Seyda Neen Census and Excise Office",
+    "fixture_bytes": 6639332,
+    "fixture_sha256": "1b17917db37d88a223ef4a1f01e679a92291d34c8be67013ddb12aa52a2f8530",
+    "geometry": 168,
+    "textures": 99,
+    "packets": 280,
+    "triangles": 21795,
+    "alpha_test_enabled_packets": 0,
+    "sampled_pixels": 2304,
+    "minimum_non_clear_across_final_runs": 2304,
+    "draws_rejected_across_final_runs": 0
+  },
+  "final_rpc3_runs": [
+    {
+      "evidence_directory": "reports/runtime/wp130k-rpcs3-v036-ambient-floor-run6-final",
+      "shadow_cascades_passed": true,
+      "live_world_passed": true,
+      "non_clear_samples": 2304,
+      "sample_hash": "0xac93620a172f32b5",
+      "image_hash": "0x1fb63196321aec58",
+      "full_probe_passed": true,
+      "full_probe_failures": 0,
+      "tty_sha256": "4e86603641fb4134466d2f7ee50e80ade2bd51532ad3e04339490961c5cc325d",
+      "rpcs3_log_sha256": "7cb882ac0d661d500d448b69712532262d77a80e51e723ea67d8e9c62be39f1a"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130k-rpcs3-v036-ambient-floor-run7-final",
+      "shadow_cascades_passed": true,
+      "live_world_passed": true,
+      "non_clear_samples": 2304,
+      "sample_hash": "0xce1eed6cc97c81f4",
+      "image_hash": "0x4f9ca2747d84845a",
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 native depth-as-texture sampling stress",
+      "tty_sha256": "47fbf40298baa8cbc00d54e7f96d164808c4197aabfe17e3f7156fa3f805f228"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130k-rpcs3-v036-ambient-floor-run8-final",
+      "shadow_cascades_passed": true,
+      "live_world_passed": true,
+      "non_clear_samples": 2304,
+      "sample_hash": "0xce1eed6cc97c81f4",
+      "image_hash": "0x4f9ca2747d84845a",
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 native depth-as-texture sampling stress",
+      "tty_sha256": "608f68849cebb83977c46f53590fd559e73fc642709df27d01c02a7f9edacc0b"
+    }
+  ],
+  "retained_image": {
+    "path": "reports/runtime/wp130k-rpcs3-v036-ambient-floor-run8-final/openmw_ps3_wp130k.png",
+    "bytes": 729975,
+    "sha256": "46b74c7ad4db7304dc1960b660a38a08c40ca6f9284f05deadf7e8f3c55c3e52",
+    "ppm_bytes": 2764816,
+    "ppm_sha256": "bdad21e6f0afb11a2adbbbcdd8c58fbaf2ad936aca9ed89022dc1e764255fdba"
+  },
+  "shader_pack": {
+    "passed": true,
+    "programs": 6,
+    "artifacts": 10,
+    "embedded_bytes": 17216,
+    "vertex_ucode_bytes": 2368,
+    "fragment_ucode_bytes": 8352,
+    "vertex_constants": 96,
+    "fragment_constants": 32,
+    "vertex_attributes": 13,
+    "fragment_samplers": 24,
+    "fnv1a64": "0xfb36431f021d349d",
+    "manifest_bytes": 51312,
+    "manifest_sha256": "4c0af20c5258f0ea91970d65a70fec0d2171f0e2c5e37397013e8993a54821bc"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.36-ambient-floor",
+    "raw_elf_bytes": 8777832,
+    "raw_elf_sha256": "cd93c5383438aef18cefd5f84581751bf6d7772fef9c97aef2d8733dda7798f8",
+    "sprxlinked_elf_bytes": 7608664,
+    "sprxlinked_elf_sha256": "2cc01e12b6f7563286df4bc89110354e59cd881ae11e13c0a890dc2c361f1752",
+    "param_sfo_sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b",
+    "eboot_bytes": 2121216,
+    "eboot_sha256": "1ce1c90b429ab8e31071e7cc346bcb6d78f0f76e263fb6866b7362aec45bce7b",
+    "raw_package_sha256": "8f6954df3e34b8ad3672ae3012c9f7346e22e757cc22259ca6a6e333ad8c9c61",
+    "package_bytes": 2122864,
+    "package_sha256": "8561d2bc46502baf48ebfadbbb2731dac81e5fe6606490f7c25c27a9d4306efe",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"]
+  },
+  "verification": {
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "python_renderer_tests": "37/37",
+    "ps3_warnings_as_errors": true,
+    "offline_shader_lock_verified": true,
+    "full_rpcs3_probe_runs_passed": "1/3",
+    "active_shadow_and_live_runs_passed": "3/3",
+    "warm_live_image_hashes_matched": "2/2",
+    "cold_warm_image_identity_claimed": false
+  },
+  "evidence_boundary": {
+    "same_process_shadow_then_visible_live_world": true,
+    "live_shadow_maps_sampled": false,
+    "live_outdoor_caster_traversal": false,
+    "live_outdoor_cascade_matrices": false,
+    "distinct_outdoor_cascades": false,
+    "exact_material_ambient": false,
+    "exact_cold_warm_pixels": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  },
+  "known_emulator_issue": {
+    "summary": "RPCS3 warm-cache native depth-as-texture sampling can fail after the active WP-130K gate.",
+    "production_shadow_path_affected": false,
+    "production_shadow_path": "ADR 0019 color-encoded X8R8G8B8 depth",
+    "active_gate_completed_before_failure": true
+  }
+}

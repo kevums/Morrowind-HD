@@ -1,0 +1,16 @@
+diff --git a/components/stereo/stereomanager.cpp b/components/stereo/stereomanager.cpp
+--- a/components/stereo/stereomanager.cpp
++++ b/components/stereo/stereomanager.cpp
+@@ -292,7 +292,12 @@ namespace Stereo
+         {
+             auto* ds = osg::DisplaySettings::instance().get();
+             const auto& projectionMatrix = mMainCamera->getProjectionMatrix();
++#if defined(__PSL1GHT__)
++            // DisplaySettings defines eye separation as the complete interocular distance.
++            auto s = 0.5 * ds->getEyeSeparation() * Constants::UnitsPerMeter;
++#else
+             auto s = ds->getEyeSeparation() * Constants::UnitsPerMeter;
++#endif
+             mViewOffsetMatrix[0]
+                 = osg::Matrixd(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, s, 0.0, 0.0, 1.0);
+             mViewOffsetMatrix[1]

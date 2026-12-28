@@ -1,0 +1,34 @@
+{
+  "work_package": "WP-1369",
+  "runtime_review_sha256": "aed89bc2483a469789a06c6147e65b412f8c479fdfd8490a9e6483552c1c25ac",
+  "eboot_sha256": "cf1764c95b7235de2fe6bbb3374f7c8bd0985736aeff320aff139be84131e39e",
+  "framebuffer_inspected": true,
+  "native_frame_sha256": "84163b40c5574df702aab37e2fa9912c44ad1b3f16badd793b9bbe80028a6ef1",
+  "png_sha256": "9e4c799e7ce41a9e7a8dcc3b2b60708364f265d46d55c8db7eaeada174d3bcfa",
+  "png_lossless_pixels_verified": true,
+  "scene_visibility_accepted": true,
+  "tutorial_dismissed": true,
+  "movement_visually_verified": true,
+  "controller_confirmation_logged": true,
+  "guard_escort_started": true,
+  "ship_exit_observed": false,
+  "timed_ship_route_success": false,
+  "race_mode_observed": false,
+  "full_chargen_complete": false,
+  "physical_ps3_evidence": false,
+  "observations": [
+    "The tutorial is absent and the ordinary gameplay crosshair remains visible.",
+    "The ship wall, beams, hanging lantern, crates, hammock and two textured NPCs are visible.",
+    "Compared with the initial tutorial view, the static crate is smaller and the viewpoint farther from Jiub; controller movement changed the viewpoint.",
+    "The player remains in the starting cabin vicinity; the timed route did not establish stair traversal or ship exit.",
+    "Closed logs confirm name commit, tutorial button activation and guard escort; no exterior cell or race-dialog event occurred."
+  ],
+  "limits": [
+    "Only ordinary main-menu/name/tutorial/movement are accepted for this exact isolated image.",
+    "The legacy diagnostic starting yaw was an assumption for the external route; actual ordinary camera orientation was not instrumented.",
+    "Do not treat timed input completion as proof of hatch activation or full character creation.",
+    "Inventory preview/open-close proof is inherited from the same executable code before boot-string isolation.",
+    "No physical PS3 menu FPS claim."
+  ],
+  "hardware_test_package_delivery_allowed": true
+}

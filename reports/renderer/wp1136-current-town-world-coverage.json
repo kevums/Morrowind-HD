@@ -1,0 +1,151 @@
+{
+  "checks": {
+    "cadence_remains_usable": true,
+    "claim_boundary_preserved": true,
+    "current_town_differs_materially_from_old_sliced_frame": true,
+    "current_town_frame_hash_pinned": true,
+    "current_town_frame_populated": true,
+    "current_town_has_no_terrain_sky_streak": true,
+    "current_town_is_not_marsh_frame": true,
+    "current_town_slice_signature_removed": true,
+    "foreground_world_density_preserved": true,
+    "no_fatal_or_allocation_failure": true,
+    "old_town_slice_signature_present": true,
+    "ordinary_single_player_route_complete": true,
+    "same_current_executable": true,
+    "stage_manifest_pinned": true,
+    "stage_removes_only_marsh_view_sentinel": true,
+    "terrain_contract_preserved": true,
+    "town_replaces_open_marsh_backdrop": true,
+    "town_target_exact": true,
+    "write_normals_subset_preserved": true
+  },
+  "checks_passed": 19,
+  "checks_total": 19,
+  "classification": "current RPCS3 town-facing world is populated and the old horizontal slicing is gone",
+  "completion_claimed": false,
+  "current_marsh": {
+    "evidence": "reports\\runtime\\wp1135-base-morrowind-third-write-normals-rpcs3-0001",
+    "frame": {
+      "lower_pale": 16514,
+      "nonblack": 920898,
+      "pale": 52124,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "990bbb0a6f05243c0b2683ab5ce74beb2fef472d99bcfb30703b635af1a31668",
+      "world_nonblack": 690760
+    },
+    "metrics": {
+      "bottom_quarter_dark_pixels": 226580,
+      "dominant_flat_blue_pixels": 354666,
+      "height": 720,
+      "large_horizontal_discontinuities": [
+        {
+          "mean_absolute_difference": 27.427,
+          "row": 320
+        },
+        {
+          "mean_absolute_difference": 28.69,
+          "row": 393
+        }
+      ],
+      "large_horizontal_discontinuity_count": 2,
+      "pale_pixels": 52124,
+      "sha256": "990bbb0a6f05243c0b2683ab5ce74beb2fef472d99bcfb30703b635af1a31668",
+      "width": 1280
+    }
+  },
+  "current_town": {
+    "evidence": "reports\\runtime\\wp1136-base-morrowind-current-town-view-rpcs3-0001",
+    "frame": {
+      "lower_pale": 8,
+      "nonblack": 920549,
+      "pale": 2052,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "225fe533ca8c5659cf3a290c217bdf64ceb8bb3d380894235ffe05c796cef944",
+      "world_nonblack": 690315
+    },
+    "metrics": {
+      "bottom_quarter_dark_pixels": 224909,
+      "dominant_flat_blue_pixels": 44358,
+      "height": 720,
+      "large_horizontal_discontinuities": [],
+      "large_horizontal_discontinuity_count": 0,
+      "pale_pixels": 2052,
+      "sha256": "225fe533ca8c5659cf3a290c217bdf64ceb8bb3d380894235ffe05c796cef944",
+      "width": 1280
+    },
+    "simulation_fps_average": 37.97845098039216,
+    "terrain_census": [
+      31,
+      31,
+      77,
+      15,
+      62,
+      62,
+      62,
+      20
+    ],
+    "visual_inspection": [
+      "bridge and dock",
+      "multiple complete buildings and walls",
+      "doors and platforms",
+      "NPC",
+      "rope, rocks, foliage, and terrain"
+    ]
+  },
+  "old_town": {
+    "classification": "buildings visible but six severe horizontal frame discontinuities",
+    "evidence": "reports\\runtime\\wp1121-base-morrowind-town-view-control-v1-rpcs3-0002",
+    "metrics": {
+      "bottom_quarter_dark_pixels": 224964,
+      "dominant_flat_blue_pixels": 45514,
+      "height": 720,
+      "large_horizontal_discontinuities": [
+        {
+          "mean_absolute_difference": 29.389,
+          "row": 269
+        },
+        {
+          "mean_absolute_difference": 21.242,
+          "row": 327
+        },
+        {
+          "mean_absolute_difference": 23.777,
+          "row": 328
+        },
+        {
+          "mean_absolute_difference": 21.866,
+          "row": 330
+        },
+        {
+          "mean_absolute_difference": 20.334,
+          "row": 333
+        },
+        {
+          "mean_absolute_difference": 21.78,
+          "row": 402
+        }
+      ],
+      "large_horizontal_discontinuity_count": 6,
+      "pale_pixels": 40,
+      "sha256": "8d3582bc8b6ce21da8f28cdac6c80f1b3d88b09426fc40b978ea9258bfbd3a9c",
+      "width": 1280
+    }
+  },
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "pixel_differences": {
+    "current_town_vs_current_marsh": 882323,
+    "current_town_vs_old_town": 878626
+  },
+  "remaining_gaps": [
+    "flat atmosphere lacks the desktop cloud texture and fog gradient",
+    "flat-blue openings remain between and behind town structures",
+    "360-degree exterior continuity and additional cells are not yet certified",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ],
+  "same_executable_camera_ab": true,
+  "schema_version": 1,
+  "work_package": "WP-1136"
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1284-SBS-FREEZE-ISOLATION",
+  "status": "physical_hardware_rejected_black_screen_console_freeze",
+  "focus": "isolate the frame-packed HDMI route from the WP1216 cursor-era baseline after WP1251 reproduced a black-screen console freeze",
+  "trigger": {
+    "failed_package": "WP-1251-HARDWARE-FREEZE-ISOLATION",
+    "user_report": "1251 black screen/console freeze",
+    "wp1251_runtime_stability_passed": false,
+    "post_wp1216_loading_changes_cleared": true
+  },
+  "isolation_baseline": {
+    "source_work_package": "WP-1251-HARDWARE-FREEZE-ISOLATION",
+    "exact_wp1216_raw_elf_sha256": "352c23901fb340473caadabd5d4d2e95873a51f7db536e8db5842a52e80533b9",
+    "exact_wp1216_eboot_sha256": "fca7fbf5ad81849658383bc303656d20cbe232f548af773bb856b1144cc5cb29",
+    "eboot_bytes": 18524224,
+    "engine_or_renderer_code_changes": false,
+    "settings_changes": false,
+    "save_format_changes": false,
+    "payload_delta": [
+      "PARAM.SFO title and version advanced to WP1284 v2.30",
+      "the already-supported 1080p side-by-side request sentinel was added"
+    ]
+  },
+  "video_request": {
+    "requested_profile": "1080p30_side_by_side",
+    "display_profile": 4,
+    "surface": [
+      1920,
+      1080
+    ],
+    "eye_surface": [
+      960,
+      1080
+    ],
+    "stereo_depth_step": 10,
+    "retained_frame_packed_sentinel": true,
+    "side_by_side_sentinel": true,
+    "side_by_side_precedes_retained_frame_packed": true,
+    "precedence_scope": "no valid OPENMWPS3-INPUT control-profile record",
+    "saved_selection_precedes_request_sentinels": true
+  },
+  "test_precondition": {
+    "required_for_conclusive_split": true,
+    "action": "Before first WP1284 boot, delete only the PS3 saved-data entry titled OpenMW PS3 with subtitle Control profile (directory OPENMWPS3-INPUT), if present.",
+    "morrowind_game_saves_must_be_preserved": true,
+    "reason": "A valid saved display selection intentionally overrides both installed request sentinels. Removing only the separate control-profile record lets the SBS request take effect."
+  },
+  "retained": {
+    "rsx_software_cursor": true,
+    "stereo_ui_mrt": true,
+    "display_settings_ui": true,
+    "stereo_depth_scaler": true,
+    "playstation_controller_ui": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "water_culling": true,
+    "existing_owner_content": true,
+    "existing_morrowind_saves": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1284-v2.30-sbs-freeze-isolation-save-safe/openmw-ps3-wp1284-v2.30-sbs-freeze-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "5b0635a68a247d46670223c2a1d388525bf5e8f4b5c665aea0897bdf7ad225a5",
+    "bytes": 26518128,
+    "raw_package_sha256": "edf8c5b8a4d9e4e2d368b5ff43bddfe736ade8c1bf8863ccb9e7ea2e41940301",
+    "payload_manifest_sha256": "90a065504ebee07863c1ab45e720f95ee6b30a39360fdb0f0c411fc21a7afa85",
+    "param_sfo_sha256": "bf965095781e3b69e6d6ffe61939476c97204fa927bc507d396d29015c14f4e5",
+    "sbs_sentinel_sha256": "1f5a9672af4b099d3330ff3a69551b01234e18cb7d4e2382c7101d43241670f4",
+    "package_verification_sha256": "c371316ae6f0e52d7740c1f6801b2dbc919c47918426c3d6ba46286d85c3bc0a",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.30",
+    "files": 407,
+    "directories": 63,
+    "items": 470,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_hardware_result": {
+    "tested": true,
+    "user_report": "wp1284 same issue",
+    "interpreted_issue": "black screen/console freeze",
+    "runtime_stability_passed": false,
+    "control_profile_precondition_followed": "not_reported",
+    "sbs_entry_observed": "not_reported",
+    "package_accepted_as_baseline": false,
+    "result_source": "physical PS3 user test"
+  },
+  "physical_interpretation": {
+    "if_wp1284_boots_in_sbs": "The failure is specific to, or triggered earlier by, the frame-packed HDMI path. Keep the cursor-era baseline and repair frame-packed mode before adding later load optimizations.",
+    "if_wp1284_freezes_in_sbs": "The failure is not unique to frame-packed HDMI. Split the WP1216 RSX software-cursor change from its immediately preceding executable baseline.",
+    "if_display_remains_frame_packed": "The separate OpenMW PS3 Control profile was still present or the SBS request did not apply; the test is inconclusive.",
+    "performance_claimed": false,
+    "rolling_baseline_promoted": false,
+    "physical_ps3_evidence": true,
+    "frame_packed_as_unique_cause_cleared": false,
+    "observed_outcome": "WP1284 reproduced the WP1251 black-screen console freeze. Because SBS entry and removal of the saved control profile were not separately reported, this result does not by itself clear frame-packed HDMI as the unique cause.",
+    "next_split": "Retain the program-front-cache and SBS request, but replace WP1216 with the exact WP1215 pre-RSX-cursor executable to isolate the RSX fixed-UI cursor layer."
+  }
+}

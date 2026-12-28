@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-971",
+  "status": "bounded_geometry_index_transform_and_rsx_boundary_proven_multiple_camera_passes_isolated_rendering_and_physical_gates_open",
+  "date": "2026-08-25",
+  "source_checkpoint": "1994b6c+WP971",
+  "decision": "docs/adr/0150-bound-ordinary-geometry-camera-pass-diagnostic.md",
+  "requirements": [
+    "REQ-CORE-OPENMW",
+    "REQ-CONTENT-GOTY",
+    "REQ-MAXIMUM-LOAD"
+  ],
+  "completion_claimed": false,
+  "implementation": {
+    "sentinel": "wp971-ordinary-geometry-boundary.enabled",
+    "release_default": false,
+    "ordinary_draw_limit": 128,
+    "ordinary_draw_key": "mesh_primitive_traversal",
+    "source_index_bounds": true,
+    "object_clip_ndc_bounds": true,
+    "perspective_w_census": true,
+    "full_projection_model_view_mvp_bits": true,
+    "rsx_geometry_limit": 128,
+    "rsx_upload_offsets_and_bytes": true,
+    "rsx_attribute_layout": true,
+    "rsx_draw_range": true,
+    "trace_after_successful_submit": true
+  },
+  "diagnostic_image": {
+    "path": "artifacts/diagnostics/wp971-ordinary-geometry-boundary-nativepack-v4",
+    "eboot_bytes": 18671488,
+    "eboot_sha256": "4b8065081ed0509bfd00abcee3ffe5b47fbc7c5dc6791a248579521bc7939abc",
+    "linked_elf_bytes": 56765192,
+    "linked_elf_sha256": "9616f53ca79695ef60aac41c6fca29760866147ccbd59c5be6bf5ea9187ecbf4",
+    "canonical_pipeline": [
+      "ppu-strip",
+      "sprxlinker",
+      "make_self_npdrm"
+    ],
+    "linked_elf_osabi": 102,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      55,
+      16
+    ],
+    "import_count_total": 640,
+    "fnid_bytes": 2560,
+    "fstub_bytes": 2560,
+    "physical_hardware_target": false
+  },
+  "owner_only_stage": {
+    "path": "artifacts/diagnostics/wp971-owned-goty-ordinary-geometry-boundary-rpcs3-v1",
+    "files": 379,
+    "payload_manifest_sha256": "51574e07963292e6920d22fbfc4cf51476ad765259fffe441583c06f9c2c1d21",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false
+  },
+  "source_overlay": {
+    "baseline": "overlays/openmw-0.51.0/wp970-ps3-terrain-blend-native.patch",
+    "upstream_overlay_changed": false,
+    "repository_native_files_changed": [
+      "platform/ps3/osg/OsgNativeResourceSink.cpp",
+      "platform/ps3/rsx/RsxNativeWorldBackend.cpp"
+    ]
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Recompiler (LLVM)",
+    "evidence": "reports/runtime/wp971-ordinary-geometry-boundary-rpcs3-0006",
+    "passed": true,
+    "session_mode": "SinglePlayer",
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "ordinary_controller_door_activation": true,
+    "destination_grid": [
+      16,
+      4
+    ],
+    "post_transition_world_draws": 18,
+    "trace_bytes": 148215,
+    "trace_sha256": "523e36a1f29de1ac11f00f4984f6d2f11e66ff9a0e0813b854e0bcae29f29e25",
+    "ordinary_draw_records": 128,
+    "unique_geometry_handles": 53,
+    "rsx_geometry_records": 53,
+    "referenced_indices": 64962,
+    "finite_clip_results": 64962,
+    "near_zero_w": 0,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "bad_alloc_observed": false,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "e8ee071da30a61ac395c31da57cee4f5a63ef5e7446e591f300ec2b700bf804b",
+      "world_region_nonblack_pixels": 552528,
+      "world_region_bright_pixels": 220198,
+      "valid": true
+    },
+    "correct_exterior_rendering_claimed": false
+  },
+  "projection_groups": {
+    "initial_orthographic": {
+      "draws": 15,
+      "ordinals": [
+        1,
+        15
+      ],
+      "referenced_indices": 7527,
+      "positive_w": 7527,
+      "negative_w": 0,
+      "inside_clip": 7527
+    },
+    "initial_main_perspective": {
+      "draws": 7,
+      "ordinals": [
+        16,
+        22
+      ],
+      "referenced_indices": 5343,
+      "positive_w": 3268,
+      "negative_w": 2075,
+      "inside_clip": 369
+    },
+    "post_door_orthographic_a": {
+      "draws": 53,
+      "ordinals": [
+        23,
+        75
+      ],
+      "traversals": [
+        87,
+        139
+      ],
+      "referenced_indices": 26046,
+      "inside_clip": 25844
+    },
+    "post_door_orthographic_b": {
+      "draws": 53,
+      "ordinals": [
+        76,
+        128
+      ],
+      "traversals": [
+        191,
+        243
+      ],
+      "referenced_indices": 26046,
+      "inside_clip": 25844,
+      "geometry_sequence_matches_a": true,
+      "traversal_delta_from_a": 104
+    }
+  },
+  "finding": {
+    "source_indices_valid": true,
+    "source_clip_results_finite": true,
+    "near_zero_w_absent": true,
+    "native_upload_and_draw_ranges_match": true,
+    "ordinary_world_program_observed_in_multiple_camera_projections": true,
+    "two_repeated_post_transition_orthographic_traversals": true,
+    "orthographic_world_lit_draws_reach_rsx_submission": true,
+    "shadow_camera_identity_inferred_not_directly_logged": true,
+    "active_rsx_surface_not_logged": true,
+    "malformed_rendering_root_cause_proven": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp971_hardware_package_created": false,
+    "wp971_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "next_work": {
+    "work_package": "WP-972",
+    "objective": "prove the camera-pass, finite-program, frame-graph, and active-RSX-surface identity for orthographic ordinary draws",
+    "first_gate": "on the same owner-only cabin-door route, log each bounded orthographic ordinary draw's camera classification, original and selected finite program, exact shadow-cascade match, frame-graph begin/publish state, and active RSX color/depth surface; preserve the accepted terrain submissions and require an independently verified 1280x720 frame with zero fatal or allocation diagnostics",
+    "hardware_test": false,
+    "cecha_b_deferred": true
+  }
+}

@@ -1,0 +1,668 @@
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -1,5 +1,7 @@
+ #include "inputmanagerimp.hpp"
+ 
++#include <MyGUI_InputManager.h>
++#include <components/esm3/loadnpc.hpp>
+ #include <osgViewer/ViewerEventHandlers>
+ 
+ #include <components/esm3/esmreader.hpp>
+@@ -85,5 +87,9 @@ namespace MWInput
+         constexpr const char* Ps3MultiCellRoamingReturnReadyMarkerPath
+             = "/dev_hdd0/tmp/openmw_ps3_wp965_roaming_return_ready.txt";
++        constexpr const char* Ps3CanonicalRaceTraversalSentinelPath
++            = "/app_home/openmw/wp1055-canonical-race-traversal.enabled";
++        constexpr const char* Ps3CanonicalRaceTraversalReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp1055_race_traversal_ready.txt";
+         constexpr int Ps3SdlGamepadDiagnosticDeviceId = 1;
+         constexpr Sint16 Ps3SdlGamepadDiagnosticForwardAxisValue = -32768;
+         constexpr float Ps3SdlGamepadDiagnosticStartSeconds = 8.0F;
+@@ -120,7 +125,49 @@ namespace MWInput
+         constexpr float Ps3MultiCellRoamingCaptureTimeoutSeconds = 15.0F;
+         constexpr float Ps3MultiCellRoamingBoundaryX = 16.0F * 8192.0F;
++        constexpr float Ps3CanonicalRaceProgressSeconds = 2.0F;
++        constexpr float Ps3CanonicalRaceCabinTimeoutSeconds = 90.0F;
++        constexpr float Ps3CanonicalRaceHatchFocusTimeoutSeconds = 20.0F;
++        constexpr float Ps3CanonicalRaceExteriorTimeoutSeconds = 60.0F;
++        constexpr float Ps3CanonicalRaceButtonReleaseSeconds = 0.2F;
++        constexpr float Ps3CanonicalRaceModalRetrySeconds = 0.75F;
++        constexpr float Ps3CanonicalRaceStairsX = 195.0F;
++        constexpr float Ps3CanonicalRaceStairsY = 100.0F;
++        constexpr float Ps3CanonicalRaceWaypointDistance = 45.0F;
++        constexpr float Ps3CanonicalRaceHatchX = 79.0F;
++        constexpr float Ps3CanonicalRaceHatchY = -28.0F;
++        constexpr float Ps3CanonicalRaceDockScriptGoalX = -8914.0F;
++        constexpr float Ps3CanonicalRaceDockScriptGoalY = -73093.0F;
++        constexpr float Ps3CanonicalRaceDockScriptTriggerDistance = 108.0F;
++        constexpr float Ps3CanonicalRaceDockGuardRefreshSeconds = 0.5F;
++        constexpr float Ps3CanonicalRaceDockHoldDistance = 80.0F;
++        constexpr float Ps3CanonicalRaceDockSlowdownDistance = 160.0F;
++        constexpr double Ps3CanonicalRaceDockRawMagnitude = 8000.0;
++        constexpr float Ps3CanonicalRaceDockTriggerTimeoutSeconds = 15.0F;
+         constexpr std::string_view Ps3DoorActivationSourceCell
+             = "Unknown Shipwreck, Cabin";
++        constexpr std::string_view Ps3CanonicalRaceCabinCell
++            = "Imperial Prison Ship";
++        constexpr std::string_view Ps3CanonicalRaceHatchRef
++            = "chargen_shipdoor";
++        constexpr std::string_view Ps3CanonicalRaceGuideRef
++            = "chargen boat guard 2";
++        constexpr std::string_view Ps3CanonicalRaceDockGuardRef
++            = "chargen dock guard";
++        struct Ps3CanonicalRaceWaypoint
++        {
++            float x;
++            float y;
++        };
++        constexpr std::array<Ps3CanonicalRaceWaypoint, 13>
++            Ps3CanonicalRaceCabinPath {{
++                { 89.0F, -105.0F }, { 95.0F, 27.0F },
++                { 84.0F, 290.0F }, { 79.0F, 724.0F },
++                { 17.0F, 1015.0F }, { 9.0F, 1286.0F },
++                { 7.0F, 1470.0F }, { -118.0F, 1393.0F },
++                { -112.0F, 1110.0F }, { 15.0F, 1102.0F },
++                { 99.0F, 589.0F }, { 192.0F, 209.0F },
++                { 215.0F, -42.0F },
++            }};
+         constexpr std::array<int, OpenMwActionChannelCount> Ps3ActionMap {
+             A_GameMenu,
+             A_Activate,
+@@ -215,6 +259,12 @@ namespace MWInput
+             return true;
+         }
+ 
++        bool ps3CanonicalRaceTraversalDiagnosticRequested()
++        {
++            return ps3DiagnosticFileExists(
++                Ps3CanonicalRaceTraversalSentinelPath);
++        }
++
+         void sendPs3ControllerAxis(ControllerManager& controllerManager,
+             SDL_GameControllerAxis controllerAxis, Sint16 value)
+         {
+@@ -235,6 +285,77 @@ namespace MWInput
+                 controllerManager, SDL_CONTROLLER_AXIS_LEFTY, 0);
+         }
+ 
++        void neutralizePs3CanonicalTraversalAxes(
++            ControllerManager& controllerManager)
++        {
++            neutralizePs3MovementAxes(controllerManager);
++            sendPs3ControllerAxis(
++                controllerManager, SDL_CONTROLLER_AXIS_RIGHTX, 0);
++            sendPs3ControllerAxis(
++                controllerManager, SDL_CONTROLLER_AXIS_RIGHTY, 0);
++        }
++
++        void sendPs3ControllerButton(ControllerManager& controllerManager,
++            SDL_GameControllerButton controllerButton, bool pressed)
++        {
++            SDL_ControllerButtonEvent button {};
++            button.type = pressed ? SDL_CONTROLLERBUTTONDOWN
++                                  : SDL_CONTROLLERBUTTONUP;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = controllerButton;
++            button.state = pressed ? SDL_PRESSED : SDL_RELEASED;
++            if (pressed)
++                controllerManager.buttonPressed(
++                    Ps3SdlGamepadDiagnosticDeviceId, button);
++            else
++                controllerManager.buttonReleased(
++                    Ps3SdlGamepadDiagnosticDeviceId, button);
++        }
++
++        double sendPs3ControllerToward(ControllerManager& controllerManager,
++            const osg::Vec3f& position, float yaw, float targetX,
++            float targetY, double rawMagnitude = 28000.0)
++        {
++            const double dx = static_cast<double>(targetX - position.x());
++            const double dy = static_cast<double>(targetY - position.y());
++            const double distance = std::sqrt(dx * dx + dy * dy);
++            if (distance < 1.0)
++            {
++                neutralizePs3MovementAxes(controllerManager);
++                return distance;
++            }
++            const double cosine = std::cos(static_cast<double>(yaw));
++            const double sine = std::sin(static_cast<double>(yaw));
++            const double localX = dx * cosine - dy * sine;
++            const double localY = dx * sine + dy * cosine;
++            const double absLocalX = std::fabs(localX);
++            const double absLocalY = std::fabs(localY);
++            const double peak = absLocalX > absLocalY ? absLocalX : absLocalY;
++            sendPs3ControllerAxis(controllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX,
++                static_cast<Sint16>(rawMagnitude * localX / peak));
++            sendPs3ControllerAxis(controllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY,
++                static_cast<Sint16>(-rawMagnitude * localY / peak));
++            return distance;
++        }
++
++        bool writePs3CanonicalRaceTraversalReadyMarker(
++            const osg::Vec3f& position)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3CanonicalRaceTraversalReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_READY schema=1 "
++                "x=%.6f y=%.6f z=%.6f ordinary_controller_route=1\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z())) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
+         bool writePs3DoorActivationReadyMarker(
+             const MWWorld::Cell& cell)
+         {
+@@ -472,5 +582,24 @@ namespace MWInput
+             std::fflush(stdout);
+         }
++        mPs3CanonicalRaceTraversalEnabled
++            = binding.configuration.profile
++                == OpenMWPS3::Input::InputProfile::DualShock3
++            && ps3CanonicalRaceTraversalDiagnosticRequested();
++        if (mPs3CanonicalRaceTraversalEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_CONFIG schema=1 enabled=1 "
++                "device=1 route=sdl_controller_axes_and_buttons "
++                "source=Imperial_Prison_Ship destination=race_dialog "
++                "stairs_x=195 stairs_y=100 hatch_x=79 hatch_y=-28 "
++                "dock_script_goal_x=-8914 dock_script_goal_y=-73093 "
++                "dock_script_trigger_distance=108 dock_guard_follow=1 "
++                "dock_guard_refresh_seconds=0.5 dock_hold_distance=80 "
++                "dock_slowdown_distance=160 dock_raw_magnitude=8000 "
++                "direct_position_write=0 "
++                "direct_teleport=0 console=0 physical_payload=0\n");
++            std::fflush(stdout);
++        }
+         if (binding.configuration.profile
+             != OpenMWPS3::Input::InputProfile::DualShock3)
+         {
+@@ -2081,5 +2211,433 @@ namespace MWInput
+         }
+     }
++
++    void InputManager::updatePs3CanonicalRaceTraversalDiagnostic(float dt)
++    {
++        if (!mPs3CanonicalRaceTraversalEnabled
++            || mPs3CanonicalRaceTraversalStage >= 7)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        if (player.isEmpty() || player.getCell() == nullptr)
++            return;
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        const osg::Vec3f position
++            = player.getRefData().getPosition().asVec3();
++        const float yaw = player.getRefData().getPosition().rot[2];
++        const float pitch = player.getRefData().getPosition().rot[0];
++        const bool controlsEnabled = mControlSwitch->get("playercontrols");
++        const bool gui = windowManager->isGuiMode();
++        const MWGui::GuiMode mode = windowManager->getMode();
++        const bool modal = MyGUI::InputManager::getInstance().isModalAny();
++        const MWWorld::Ptr focus = world->getFocusObject();
++        const char* focusId = focus.isEmpty()
++            ? "none"
++            : focus.getCellRef().getRefId().getRefIdString().c_str();
++        const std::string_view cellName = cell.getNameId();
++
++        if (windowManager->containsMode(MWGui::GM_Name))
++            mPs3CanonicalRaceNameModeObserved = true;
++        if (player.get<ESM::NPC>()->mBase->mName == "Nerevar")
++            mPs3CanonicalRaceNameCompleteObserved = true;
++
++        if (windowManager->containsMode(MWGui::GM_Race))
++        {
++            neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++            const bool markerWritten
++                = writePs3CanonicalRaceTraversalReadyMarker(position);
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_COMPLETE schema=1 "
++                "stage=race_dialog_visible cell_type=%s cell=%.*s "
++                "x=%.6f y=%.6f z=%.6f marker_written=%u "
++                "ordinary_controller_route=1 direct_position_write=0 "
++                "direct_teleport=0 console=0\n",
++                cell.isExterior() ? "exterior" : "interior",
++                static_cast<int>(cellName.size()), cellName.data(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), markerWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3CanonicalRaceTraversalStage = markerWritten ? 7 : 8;
++            return;
++        }
++
++        mPs3CanonicalRaceTraversalTotalElapsed += dt;
++        mPs3CanonicalRaceTraversalStageElapsed += dt;
++        mPs3CanonicalRaceTraversalProgressElapsed += dt;
++        mPs3CanonicalRaceDockGuardRefreshElapsed += dt;
++        ++mPs3CanonicalRaceTraversalProgressFrames;
++        if (mPs3CanonicalRaceTraversalProgressElapsed
++            >= Ps3CanonicalRaceProgressSeconds)
++        {
++            const float progressInterval
++                = mPs3CanonicalRaceTraversalProgressElapsed;
++            const unsigned int progressFrames
++                = mPs3CanonicalRaceTraversalProgressFrames;
++            const double simulationFps = progressInterval > 0.0F
++                ? static_cast<double>(progressFrames) / progressInterval : 0.0;
++            const std::string_view guideRef = cell.isExterior()
++                ? Ps3CanonicalRaceDockGuardRef : Ps3CanonicalRaceGuideRef;
++            const MWWorld::Ptr guide = world->searchPtr(
++                ESM::RefId::stringRefId(guideRef), true, false);
++            const bool guideReady = !guide.isEmpty()
++                && guide.getCell() == player.getCell();
++            const osg::Vec3f guidePosition = guideReady
++                ? guide.getRefData().getPosition().asVec3() : osg::Vec3f();
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_STATE schema=1 stage=%d "
++                "elapsed=%.6f updates=%u sim_fps=%.3f "
++                "cell_type=%s cell=%.*s grid_x=%d grid_y=%d "
++                "x=%.6f y=%.6f z=%.6f yaw=%.6f pitch=%.6f "
++                "controls=%u gui=%u mode=%d modal=%u focus=%s "
++                "guide=%u guide_x=%.6f guide_y=%.6f guide_z=%.6f "
++                "name_mode_observed=%u name_complete_observed=%u\n",
++                mPs3CanonicalRaceTraversalStage,
++                static_cast<double>(mPs3CanonicalRaceTraversalTotalElapsed),
++                progressFrames, simulationFps,
++                cell.isExterior() ? "exterior" : "interior",
++                static_cast<int>(cellName.size()), cellName.data(),
++                cell.getGridX(), cell.getGridY(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), static_cast<double>(yaw),
++                static_cast<double>(pitch), controlsEnabled ? 1U : 0U,
++                gui ? 1U : 0U, static_cast<int>(mode), modal ? 1U : 0U,
++                focusId, guideReady ? 1U : 0U,
++                static_cast<double>(guidePosition.x()),
++                static_cast<double>(guidePosition.y()),
++                static_cast<double>(guidePosition.z()),
++                mPs3CanonicalRaceNameModeObserved ? 1U : 0U,
++                mPs3CanonicalRaceNameCompleteObserved ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3CanonicalRaceTraversalProgressElapsed = 0.0F;
++            mPs3CanonicalRaceTraversalProgressFrames = 0;
++        }
++
++        if (!mPs3CanonicalRaceNameCompleteObserved)
++            return;
++
++        if (modal)
++        {
++            neutralizePs3MovementAxes(*mControllerManager);
++            mPs3CanonicalRaceModalElapsed += dt;
++            if (mPs3CanonicalRaceModalElapsed
++                >= Ps3CanonicalRaceModalRetrySeconds)
++            {
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_B, true);
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_B, false);
++                mPs3CanonicalRaceModalElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                    "stage=modal_dismiss route=sdl_controller_button "
++                    "device=1 button=b mode=%d\n", static_cast<int>(mode));
++                std::fflush(stdout);
++            }
++            return;
++        }
++        mPs3CanonicalRaceModalElapsed = 0.0F;
++        if (gui || !controlsEnabled)
++            return;
++
++        if (mPs3CanonicalRaceTraversalStage == 0)
++        {
++            if (cellName != Ps3CanonicalRaceCabinCell)
++                return;
++            mPs3CanonicalRaceTraversalStartX = position.x();
++            mPs3CanonicalRaceTraversalStartY = position.y();
++            mPs3CanonicalRaceTraversalStartZ = position.z();
++            mPs3CanonicalRaceTraversalStage = 1;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=cabin_movement_begin route=sdl_controller_axes "
++                "x=%.6f y=%.6f z=%.6f yaw=%.6f\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), static_cast<double>(yaw));
++            std::fflush(stdout);
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 1)
++        {
++            if (cellName != Ps3CanonicalRaceCabinCell
++                || mPs3CanonicalRaceTraversalStageElapsed
++                    >= Ps3CanonicalRaceCabinTimeoutSeconds)
++            {
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++                mPs3CanonicalRaceTraversalStage = 8;
++                std::printf(
++                    "OPENMW_PS3_WP1055_RACE_TRAVERSAL_FAIL schema=1 "
++                    "stage=stairs reason=%s waypoint=%u cell=%.*s "
++                    "x=%.6f y=%.6f z=%.6f\n",
++                    cellName != Ps3CanonicalRaceCabinCell
++                        ? "unexpected_cell" : "timeout",
++                    static_cast<unsigned int>(mPs3CanonicalRaceWaypoint),
++                    static_cast<int>(cellName.size()), cellName.data(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                return;
++            }
++            const Ps3CanonicalRaceWaypoint& waypoint
++                = Ps3CanonicalRaceCabinPath[mPs3CanonicalRaceWaypoint];
++            const double distance = sendPs3ControllerToward(*mControllerManager,
++                position, yaw, waypoint.x, waypoint.y);
++            if (distance > Ps3CanonicalRaceWaypointDistance)
++                return;
++            neutralizePs3MovementAxes(*mControllerManager);
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=pathgrid_waypoint_reached index=%u distance=%.6f "
++                "x=%.6f y=%.6f z=%.6f\n",
++                static_cast<unsigned int>(mPs3CanonicalRaceWaypoint),
++                distance, static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            ++mPs3CanonicalRaceWaypoint;
++            if (mPs3CanonicalRaceWaypoint < Ps3CanonicalRaceCabinPath.size())
++                return;
++            mPs3CanonicalRaceTraversalStage = 2;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=stairs_reached distance=%.6f x=%.6f y=%.6f z=%.6f\n",
++                distance, static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 2)
++        {
++            const double distance = sendPs3ControllerToward(*mControllerManager,
++                position, yaw, Ps3CanonicalRaceHatchX,
++                Ps3CanonicalRaceHatchY);
++            if (distance > 110.0)
++                return;
++            neutralizePs3MovementAxes(*mControllerManager);
++            mPs3CanonicalRaceTraversalStage = 3;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=hatch_aim_begin distance=%.6f x=%.6f y=%.6f z=%.6f\n",
++                distance, static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 3)
++        {
++            const bool hatchFocused = !focus.isEmpty()
++                && focus.getCellRef().getRefId().getRefIdString()
++                    == Ps3CanonicalRaceHatchRef;
++            if (!hatchFocused)
++            {
++                const double desiredYaw = std::atan2(
++                    static_cast<double>(Ps3CanonicalRaceHatchX - position.x()),
++                    static_cast<double>(Ps3CanonicalRaceHatchY - position.y()));
++                double yawDelta = desiredYaw - static_cast<double>(yaw);
++                constexpr double Pi = 3.14159265358979323846;
++                while (yawDelta > Pi)
++                    yawDelta -= 2.0 * Pi;
++                while (yawDelta < -Pi)
++                    yawDelta += 2.0 * Pi;
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_RIGHTX,
++                    std::fabs(yawDelta) > 0.04
++                        ? static_cast<Sint16>(yawDelta > 0.0 ? 12000 : -12000)
++                        : 0);
++                const float pitchScanPhase
++                    = std::fmod(mPs3CanonicalRaceTraversalStageElapsed, 8.0F);
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_RIGHTY,
++                    pitchScanPhase < 4.0F ? -12000 : 12000);
++                if (mPs3CanonicalRaceTraversalStageElapsed
++                    < Ps3CanonicalRaceHatchFocusTimeoutSeconds)
++                    return;
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++                mPs3CanonicalRaceTraversalStage = 8;
++                std::printf(
++                    "OPENMW_PS3_WP1055_RACE_TRAVERSAL_FAIL schema=1 "
++                    "stage=hatch_focus reason=timeout focus=%s "
++                    "x=%.6f y=%.6f z=%.6f yaw=%.6f pitch=%.6f\n",
++                    focusId, static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), static_cast<double>(yaw),
++                    static_cast<double>(pitch));
++                std::fflush(stdout);
++                return;
++            }
++            sendPs3ControllerAxis(
++                *mControllerManager, SDL_CONTROLLER_AXIS_RIGHTY, 0);
++            sendPs3ControllerButton(*mControllerManager,
++                SDL_CONTROLLER_BUTTON_A, true);
++            mPs3CanonicalRaceButtonDown = true;
++            mPs3CanonicalRaceTraversalStage = 4;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=hatch_press route=sdl_controller_button device=1 "
++                "button=a action=%d focus=%s teleport=%u\n",
++                A_Activate, focusId,
++                focus.getCellRef().getTeleport() ? 1U : 0U);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 4)
++        {
++            if (mPs3CanonicalRaceButtonDown
++                && mPs3CanonicalRaceTraversalStageElapsed
++                    >= Ps3CanonicalRaceButtonReleaseSeconds)
++            {
++                sendPs3ControllerButton(*mControllerManager,
++                    SDL_CONTROLLER_BUTTON_A, false);
++                mPs3CanonicalRaceButtonDown = false;
++                std::printf(
++                    "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                    "stage=hatch_release route=sdl_controller_button "
++                    "device=1 button=a action=%d\n", A_Activate);
++                std::fflush(stdout);
++            }
++            if (!cell.isExterior())
++                return;
++            neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++            mPs3CanonicalRaceTraversalStage = 5;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            mPs3CanonicalRaceDockGuardRefreshElapsed
++                = Ps3CanonicalRaceDockGuardRefreshSeconds;
++            mPs3CanonicalRaceDockGuardReady = false;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=exterior_reached grid_x=%d grid_y=%d "
++                "x=%.6f y=%.6f z=%.6f\n",
++                cell.getGridX(), cell.getGridY(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 5)
++        {
++            if (!cell.isExterior()
++                || mPs3CanonicalRaceTraversalStageElapsed
++                    >= Ps3CanonicalRaceExteriorTimeoutSeconds)
++            {
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++                mPs3CanonicalRaceTraversalStage = 8;
++                std::printf(
++                    "OPENMW_PS3_WP1055_RACE_TRAVERSAL_FAIL schema=1 "
++                    "stage=dock_approach reason=%s x=%.6f y=%.6f z=%.6f\n",
++                    !cell.isExterior() ? "unexpected_interior" : "timeout",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                return;
++            }
++            if (!mPs3CanonicalRaceDockGuardReady
++                || mPs3CanonicalRaceDockGuardRefreshElapsed
++                    >= Ps3CanonicalRaceDockGuardRefreshSeconds)
++            {
++                const MWWorld::Ptr dockGuard = world->searchPtr(
++                    ESM::RefId::stringRefId(Ps3CanonicalRaceDockGuardRef),
++                    true, false);
++                if (!dockGuard.isEmpty()
++                    && dockGuard.getCell() == player.getCell())
++                {
++                    const bool acquired = !mPs3CanonicalRaceDockGuardReady;
++                    const osg::Vec3f guardPosition
++                        = dockGuard.getRefData().getPosition().asVec3();
++                    mPs3CanonicalRaceDockGuardX = guardPosition.x();
++                    mPs3CanonicalRaceDockGuardY = guardPosition.y();
++                    mPs3CanonicalRaceDockGuardZ = guardPosition.z();
++                    mPs3CanonicalRaceDockGuardReady = true;
++                    if (acquired)
++                    {
++                        std::printf(
++                            "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                            "stage=dock_guard_acquired guard_x=%.6f "
++                            "guard_y=%.6f guard_z=%.6f\n",
++                            static_cast<double>(guardPosition.x()),
++                            static_cast<double>(guardPosition.y()),
++                            static_cast<double>(guardPosition.z()));
++                        std::fflush(stdout);
++                    }
++                }
++                mPs3CanonicalRaceDockGuardRefreshElapsed = 0.0F;
++            }
++            if (!mPs3CanonicalRaceDockGuardReady)
++            {
++                neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++                return;
++            }
++            const double dockDx = static_cast<double>(
++                mPs3CanonicalRaceDockGuardX - position.x());
++            const double dockDy = static_cast<double>(
++                mPs3CanonicalRaceDockGuardY - position.y());
++            const double dockDz = static_cast<double>(
++                mPs3CanonicalRaceDockGuardZ - position.z());
++            const double dockDistance = std::sqrt(
++                dockDx * dockDx + dockDy * dockDy + dockDz * dockDz);
++            sendPs3ControllerToward(
++                *mControllerManager, position, yaw,
++                mPs3CanonicalRaceDockGuardX,
++                mPs3CanonicalRaceDockGuardY,
++                dockDistance > Ps3CanonicalRaceDockSlowdownDistance
++                    ? 28000.0 : Ps3CanonicalRaceDockRawMagnitude);
++            if (dockDistance > Ps3CanonicalRaceDockHoldDistance)
++                return;
++            neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++            mPs3CanonicalRaceTraversalStage = 6;
++            mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_ACTION schema=1 "
++                "stage=dock_trigger_hold distance=%.6f x=%.6f y=%.6f "
++                "z=%.6f guard_x=%.6f guard_y=%.6f guard_z=%.6f\n",
++                dockDistance, static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                static_cast<double>(mPs3CanonicalRaceDockGuardX),
++                static_cast<double>(mPs3CanonicalRaceDockGuardY),
++                static_cast<double>(mPs3CanonicalRaceDockGuardZ));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3CanonicalRaceTraversalStage == 6)
++        {
++            neutralizePs3CanonicalTraversalAxes(*mControllerManager);
++            if (cell.isExterior()
++                && mPs3CanonicalRaceTraversalStageElapsed
++                    < Ps3CanonicalRaceDockTriggerTimeoutSeconds)
++                return;
++            mPs3CanonicalRaceTraversalStage = 8;
++            std::printf(
++                "OPENMW_PS3_WP1055_RACE_TRAVERSAL_FAIL schema=1 "
++                "stage=dock_trigger reason=%s x=%.6f y=%.6f z=%.6f\n",
++                !cell.isExterior() ? "unexpected_interior" : "timeout",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++        }
++    }
+ #endif
+ 
+     void InputManager::update(float dt, bool disableControls, bool disableEvents)
+@@ -2100,6 +2613,7 @@ namespace MWInput
+         updatePs3DynamicResidencyDiagnostic(dt);
+         updatePs3ReturnTraversalDiagnostic(dt);
+         updatePs3MultiCellRoamingDiagnostic(dt);
++        updatePs3CanonicalRaceTraversalDiagnostic(dt);
+ #endif
+ 
+         mMouseManager->updateCursorMode();
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -126,6 +126,7 @@ namespace MWInput
+         void updatePs3DynamicResidencyDiagnostic(float dt);
+         void updatePs3ReturnTraversalDiagnostic(float dt);
+         void updatePs3MultiCellRoamingDiagnostic(float dt);
++        void updatePs3CanonicalRaceTraversalDiagnostic(float dt);
+ #endif
+ 
+         std::unique_ptr<SDLUtil::InputWrapper> mInputWrapper;
+@@ -193,6 +194,25 @@ namespace MWInput
+         double mPs3MultiCellRoamingOutboundDisplacement = 0.0;
+         bool mPs3MultiCellRoamingOutboundBoundaryObserved = false;
+         bool mPs3MultiCellRoamingReturnBoundaryObserved = false;
++        bool mPs3CanonicalRaceTraversalEnabled = false;
++        int mPs3CanonicalRaceTraversalStage = 0;
++        float mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++        float mPs3CanonicalRaceTraversalTotalElapsed = 0.0F;
++        float mPs3CanonicalRaceTraversalProgressElapsed = 0.0F;
++        unsigned int mPs3CanonicalRaceTraversalProgressFrames = 0;
++        float mPs3CanonicalRaceModalElapsed = 0.0F;
++        float mPs3CanonicalRaceTraversalStartX = 0.0F;
++        float mPs3CanonicalRaceTraversalStartY = 0.0F;
++        float mPs3CanonicalRaceTraversalStartZ = 0.0F;
++        bool mPs3CanonicalRaceNameModeObserved = false;
++        bool mPs3CanonicalRaceNameCompleteObserved = false;
++        bool mPs3CanonicalRaceButtonDown = false;
++        std::size_t mPs3CanonicalRaceWaypoint = 0;
++        float mPs3CanonicalRaceDockGuardRefreshElapsed = 0.0F;
++        float mPs3CanonicalRaceDockGuardX = 0.0F;
++        float mPs3CanonicalRaceDockGuardY = 0.0F;
++        float mPs3CanonicalRaceDockGuardZ = 0.0F;
++        bool mPs3CanonicalRaceDockGuardReady = false;
+ #endif
+     };
+ }
+-- 
+2.43.0

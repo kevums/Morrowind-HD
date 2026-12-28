@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1214-SOFTWARE-CURSOR-GEOMETRY-REUSE",
+  "status": "physical_cursor_failed_geometry_optimization_remains_valid",
+  "focus": "attempt to restore a visible PS3 menu cursor and remove repeated index-buffer walks from resident geometry hits without reducing terrain, distant-object, water, UI, or stereo coverage",
+  "cursor_fix": {
+    "implementation": "attempted MyGUI software-pointer visibility toggle",
+    "psl1ght_hardware_cursor_enabled": false,
+    "visibility_rule": "cursor visible and cursor active",
+    "desktop_behavior_changed": false,
+    "rpcs3_initialization_markers": 1,
+    "direct_rpcs3_visual_check": {
+      "performed": true,
+      "cursor_visible_during_loading": true,
+      "cursor_visible_in_pause_menu": true,
+      "cursor_hidden_during_gameplay": true,
+      "method": "live frame-packed RPCS3 window inspection and menu interaction",
+      "accepted_as_hardware_proof": false,
+      "correction": "The apparent RPCS3 arrow did not establish that MyGUI pointer pixels traversed the custom PS3 native-UI bridge. Physical PS3 testing showed no software cursor."
+    },
+    "physical_result": {
+      "status": "failed",
+      "evidence_source": "user physical PS3 report 2026-09-02",
+      "software_cursor_visible": false,
+      "conclusion": "WP1214 does not repair the cursor and must not be used as the cursor baseline."
+    }
+  },
+  "geometry_optimization": {
+    "resident_hit_precedes_full_geometry_description": true,
+    "index_buffer_walk_on_validated_resident_hit": false,
+    "diagnostic_geometry_uses_original_path": true,
+    "fallback_on_miss_or_mismatch": "full description followed by front-cache lookup and authoritative resident scan or upload",
+    "validation": [
+      "geometry pointer",
+      "primitive pointer",
+      "position, normal, texture-coordinate, and color array pointers",
+      "all five modified-count values",
+      "resident handle and vertex/range bounds",
+      "array bindings, primitive mode, and instance count",
+      "exact DrawElementsUShort or DrawArrays shape"
+    ],
+    "visual_policy_changed": false,
+    "draw_coverage_changed": false
+  },
+  "rpcs3_proof": {
+    "evidence": "reports/runtime/wp1214-software-cursor-rpcs3-0001",
+    "geometry_front_lookups": 187,
+    "geometry_front_hits": 181,
+    "geometry_describe_bypasses": 181,
+    "validated_hit_bypass_fraction": 1.0,
+    "left_geometry_describe_bypasses": 91,
+    "right_geometry_describe_bypasses": 90,
+    "distant_instances_accepted": 108,
+    "stereo_ui_submission_reduction_fraction": 0.5,
+    "minimum_available_bytes": 17211392,
+    "memory_floor_bytes": 12582912,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "geometry_path_passed": true,
+    "cursor_path_passed": false,
+    "passed": false
+  },
+  "performance_claim_boundary": {
+    "hardware_frame_rate_improvement_claimed": false,
+    "hardware_loading_time_improvement_claimed": false,
+    "reason": "the single RPCS3 timing sample varied from WP1212 and static-interpreter timing does not represent physical Cell or RSX cadence",
+    "deterministic_claim": "all 181 sampled validated resident geometry hits bypassed repeated O(index-count) geometry description work",
+    "physical_measurement_required": true
+  },
+  "native_build": {
+    "raw_elf": "artifacts/diagnostics/wp1214-software-cursor-nativepack-v1/openmw-wp1214-v1-raw.elf",
+    "raw_elf_sha256": "8b9b59cc17ba0c241bcf0abce6609bf7de48013e73a3e74b4d426744a224f9e7",
+    "raw_elf_bytes": 94583416,
+    "linked_elf_sha256": "0f240629f29e260bcd9820b54804a73a94f948668fce74ac93cd63c964cd9e74",
+    "linked_elf_bytes": 55977320,
+    "opd_size_hex": "280c08",
+    "eboot_sha256": "0c3411abffeb0625b17639486623ab015c316189691fb900c0b3ab16d6b79c67",
+    "eboot_bytes": 18520288,
+    "inline_savres_passed": true,
+    "linked_import_count": 585,
+    "linked_import_table_passed": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1214-v2.25-cursor-geometry-save-safe/openmw-ps3-wp1214-v2.25-cursor-geometry-save-safe-update.gnpdrm.pkg",
+    "sha256": "bb7fb4bc703692878c4f938c601cc1eaef7dd81c7de5b4d51da55d587f0fa5f1",
+    "bytes": 26513984,
+    "payload_manifest_sha256": "41392972ace4a0b2555f947448796eec3117468c4c47609184db7e22f989cb0f",
+    "param_sfo_sha256": "f8c755e4e9b15cb21a9d0e4545355047a3bc8cbba1373d328729d6812953465f",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.25",
+    "files": 406,
+    "directories": 63,
+    "items": 469,
+    "verified": true,
+    "save_safe": true,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true,
+    "frame_packed_request_retained": true,
+    "display_settings_and_depth_scaler_retained": true,
+    "stereo_ui_mrt_retained": true
+  },
+  "physical_acceptance": {
+    "status": "failed_no_software_cursor_performance_pending",
+    "evidence_source": "user physical PS3 report 2026-09-02",
+    "software_cursor_visible": false,
+    "compare_against": "WP1212 v2.24 or known WP1206 v2.19 baseline",
+    "requested": [
+      "confirm the cursor is visible in pre-game and pause menus in both eyes",
+      "confirm the cursor disappears when gameplay resumes",
+      "confirm frame-packed mode still enters and the HUD remains fused",
+      "compare settled exterior frame cadence",
+      "compare time until nearby land is stable",
+      "compare time until distant objects stop appearing in waves",
+      "report water, land, or distant-object regressions"
+    ],
+    "replacement_required": "explicit RSX fixed-UI cursor packet with real draw-submission telemetry"
+  }
+}

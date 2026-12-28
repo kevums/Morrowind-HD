@@ -1,0 +1,160 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -14,6 +14,7 @@
+ #include <ppu-lv2.h>
+ #include <sys/systime.h>
+ #include <platform/ps3/world/CellLoadTrace.hpp>
++#include <platform/ps3/world/ExteriorTransitionRecovery.hpp>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
+ #include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
+ #include <platform/ps3/world/NearbyReferenceCensus.hpp>
+@@ -95,6 +96,64 @@
+     {
+         lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
+         return_to_user_prog(s32);
++    }
++
++    OpenMWPS3::World::ExteriorTransitionRecovery& ps3ExteriorRecovery()
++    {
++        static OpenMWPS3::World::ExteriorTransitionRecovery recovery;
++        return recovery;
++    }
++
++    // Small bounded hardware record, independent of the first-interior trace.
++    // Avoid repeated file I/O for an unchanged blocked or suspended state.
++    void reportPs3ExteriorTransition(const char* stage, unsigned int residents = 0,
++        unsigned int dormant = 0, unsigned int activated = 0, unsigned int pending = 0,
++        unsigned int floor = 0)
++    {
++        static unsigned int sequence = 0, generation = ~0U, samples = 0, lost = 0;
++        static unsigned int lastResidents = ~0U, lastDormant = ~0U;
++        static const char* lastStage = nullptr;
++        static bool opened = false;
++        const auto currentGeneration = ps3ExteriorRecovery().generation();
++        if (generation != currentGeneration)
++        {
++            generation = currentGeneration;
++            samples = 0;
++            lastStage = nullptr;
++        }
++        if (sequence >= 512 || samples >= 64
++            || (stage == lastStage && residents == lastResidents && dormant == lastDormant && activated == 0))
++            return;
++        lastStage = stage;
++        lastResidents = residents;
++        lastDormant = dormant;
++        ++samples;
++        const int savedErrno = errno;
++        Ps3SceneInsertMemoryInfo memory {};
++        const int result = queryPs3SceneInsertMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        char line[512];
++        const int size = std::snprintf(line, sizeof(line),
++            "OPENMW_PS3_EXTERIOR_TRANSITION schema=1 sequence=%u generation=%u stage=%s "
++            "residents=%u dormant=%u activated=%u pending=%u floor=%u "
++            "sampled_us=%lld query=%d kernel_free=%u arena=%d allocated=%d free=%d releasable=%d lost=%u\n",
++            ++sequence, generation, stage, residents, dormant, activated, pending, floor,
++            static_cast<long long>(sysGetSystemTime()), result, memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, lost);
++        bool written = false;
++        if (size > 0 && static_cast<std::size_t>(size) < sizeof(line))
++        {
++            if (std::FILE* file = std::fopen("/dev_hdd0/tmp/openmw_ps3_w1430_exterior_transition.txt", opened ? "ab" : "wb"))
++            {
++                opened = true;
++                std::setvbuf(file, nullptr, _IONBF, 0);
++                const bool complete = std::fwrite(line, 1, static_cast<std::size_t>(size), file)
++                    == static_cast<std::size_t>(size);
++                written = std::fclose(file) == 0 && complete;
++            }
++        }
++        if (!written) ++lost;
++        errno = savedErrno;
+     }
+ 
+     OpenMWPS3::Diagnostic::CellLoadTrace::Memory samplePs3CellLoadMemory()
+@@ -848,7 +907,10 @@
+         if (mPs3ExteriorReferences.empty())
+             return;
+         if (mPs3ChargenWorldSuspended)
++        {
++            reportPs3ExteriorTransition("suspended");
+             return;
++        }
+ 
+         mPs3ExteriorResidencyElapsed += duration;
+         if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
+@@ -1122,6 +1184,8 @@
+                 if (!wideSeydaNeenSettling && !stationaryLocalSettling
+                     && !cameraViewRebalance && !stationaryNearOnly)
+                 {
++                    reportPs3ExteriorTransition("stationary_complete", residents,
++                        static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+                     mPs3ExteriorResidencyElapsed = 0.0F;
+                     return;
+                 }
+@@ -1274,14 +1338,33 @@
+                 = distantStructureTier && distantCandidate
+                 ? ps3DistantStructureMemoryFloorBytes
+                 : ps3ExteriorActivationMemoryFloorBytes;
+-            if (queryPs3SceneInsertMemory(&memory) != 0
+-                || memory.available < activationMemoryFloor)
+-            {
+-                availableBeforeActivation = memory.available;
++            const auto admission = ps3ExteriorRecovery().admit(activationMemoryFloor,
++                [&]() {
++                    const int result = queryPs3SceneInsertMemory(&memory);
++                    return OpenMWPS3::World::ExteriorTransitionRecovery::Memory{ result, memory.available };
++                },
++                [&]() {
++                    // The departing interior may still have deferred resources
++                    // during grid construction. Retry their established cleanup
++                    // once from the ordinary scene update, even with no retired
++                    // exterior references. Never lower the admission reserve.
++                    reportPs3ExteriorTransition("reclaim_begin", 0, 0, 0,
++                        static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
++                    const auto cleared = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++                    nativeGeometryResidents += cleared.geometryResidents;
++                    nativeTextureResidents += cleared.textureResidents;
++                    unrefsFlushed += mRendering.flushUnrefQueueAndWait();
++                    mRendering.getResourceSystem()->clearCache();
++                    allocatorTrimResult = malloc_trim(0);
++                    reportPs3ExteriorTransition("reclaim_end", 0, 0, 0,
++                        static_cast<unsigned int>(candidates.size()), activationMemoryFloor);
++                });
++            availableBeforeActivation = admission.after.available;
++            if (!admission.allowed)
++            {
+                 memoryBlocked = true;
+                 break;
+             }
+-            availableBeforeActivation = memory.available;
+             Ps3ExteriorReferenceResidency& reference
+                 = mPs3ExteriorReferences[candidate.index];
+             addObjectToScene(reference.mPtr);
+@@ -1304,6 +1387,9 @@
+             unsigned int residents = 0;
+             for (const Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
+                 residents += reference.mResident ? 1U : 0U;
++            reportPs3ExteriorTransition(memoryBlocked ? "blocked" : "batch", residents,
++                static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents, activated,
++                static_cast<unsigned int>(candidates.size()), ps3ExteriorActivationMemoryFloorBytes);
+             Ps3SceneInsertMemoryInfo memoryAfter {};
+             const s32 memoryAfterResult = queryPs3SceneInsertMemory(&memoryAfter);
+             // Bounded, observational census: kernel availability does not
+@@ -2436,6 +2522,15 @@
+             ESM::ExteriorCellLocation(cellIndex.x(), cellIndex.y(), current.getCell()->getWorldSpace()), changeEvent);
+ 
+         changePlayerCell(current, position, adjustPlayerPos);
++#if defined(__PSL1GHT__)
++        // Explicit exterior entry must resume the near set independently of
++        // movement thresholds, race-preview close, or the saved-game hook.
++        ps3ExteriorRecovery().begin();
++        mPs3StationaryLocalSettlingArmed = true;
++        mPs3ExteriorResidencyPositionInitialized = false;
++        mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
++        reportPs3ExteriorTransition("exterior_ready");
++#endif
+ 
+         if (changeEvent)
+             MWBase::Environment::get().getWindowManager()->fadeScreenIn(0.5);

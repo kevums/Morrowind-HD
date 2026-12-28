@@ -1,0 +1,176 @@
+{
+  "derivations": [
+    {
+      "source": "scripts/stage-stereo-clear-control-wp1377.ps1",
+      "destination": "scripts/stage-stereo-clear-trace-wp1378.ps1",
+      "source_sha256": "a747c805cc4b081e24739b1f5fce77d4cf5260cd7d31ae83c45be75100f9b015",
+      "destination_sha256": "d09d2d90e5ffcec91395cf1d92d341b6c1db2ec1cb8b903f1ee46c06d0d2f00c",
+      "replacements": [
+        [
+          "wp1372-rsx-wait",
+          "wp1378-stereo-clear"
+        ],
+        [
+          "WP1377",
+          "WP1378"
+        ],
+        [
+          "WP-1377-STEREO-CLEAR-CONTROL",
+          "WP-1378-STEREO-CLEAR-TRACE"
+        ],
+        [
+          "w1372of",
+          "w1378of"
+        ],
+        [
+          "OPENMWPS3-W1372",
+          "OPENMWPS3-W1378"
+        ],
+        [
+          "Exact pre-UI-change renderer with matched saved-game stereo fixture",
+          "Latest v2.45 renderer with bounded native stereo clear observation"
+        ],
+        [
+          "WP1378_CONTROL_SCENE_STAGE_PASS",
+          "WP1378_TRACE_SCENE_STAGE_PASS"
+        ]
+      ]
+    },
+    {
+      "source": "tools/prepare_boot_selection_wp1373.py",
+      "destination": "tools/prepare_boot_selection_wp1378.py",
+      "source_sha256": "b0fa67912bddee9f9d6d28d6081720c8e18a4caa94de8eee4dd708319b5c68f7",
+      "destination_sha256": "f9421cd7b48b3f8e37f848df56d3a9335a2950d53e421839f9166d0e3ed71777",
+      "replacements": [
+        [
+          "1373",
+          "1378"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/run-stereo-clear-control-rpcs3-wp1377-v2.ps1",
+      "destination": "scripts/run-stereo-clear-trace-rpcs3-wp1378.ps1",
+      "source_sha256": "8eea17951efe5a7252ca4a2b7fac35784d8bf1d4405312400cf405ee8c202211",
+      "destination_sha256": "bd413cc384f5c30f96b25d40629488bfebc3892a44f58ef08f6d870cdc105602",
+      "replacements": [
+        [
+          "# WP1377: unchanged WP1372 renderer with the WP1373 scene and input protocol.",
+          "# WP1378: v2.45 with bounded native clear tracing and the established scene/input protocol."
+        ],
+        [
+          "WP1372",
+          "WP1378"
+        ],
+        [
+          "WP-1372",
+          "WP-1378"
+        ],
+        [
+          "w1372of",
+          "w1378of"
+        ],
+        [
+          "OPENMWPS3-W1372",
+          "OPENMWPS3-W1378"
+        ],
+        [
+          "prepare_boot_selection_wp1372",
+          "prepare_boot_selection_wp1378"
+        ],
+        [
+          "(1372|1373)",
+          "(1372|1374|1375|1378)"
+        ],
+        [
+          "openmw_ps3_w1372_pregame_handoff",
+          "openmw_ps3_w1378_pregame_handoff"
+        ],
+        [
+          "openmw_ps3_w1372_handoff_trace",
+          "openmw_ps3_w1378_handoff_trace"
+        ],
+        [
+          "WP-1377-STEREO-CLEAR-CONTROL",
+          "WP-1378-STEREO-CLEAR-TRACE"
+        ],
+        [
+          "-WorkPackage WP-1377",
+          "-WorkPackage WP-1378"
+        ],
+        [
+          "wp1377-stereo-clear-control-result",
+          "wp1378-stereo-clear-trace-result"
+        ]
+      ]
+    },
+    {
+      "source": "tools/assess_stereo_clear_control_wp1377_v2.py",
+      "destination": "tools/assess_stereo_clear_trace_wp1378.py",
+      "source_sha256": "ebcadefab1a8b4ff49831b36124482c3649ae86f4ead391547238329e2c1309e",
+      "destination_sha256": "3fe38ba9e0880e21d8bb4471155e6cd49334297cae74af3c80c4cd21e6249ba5",
+      "replacements": [
+        [
+          "CLOSED pre-UI-change control evidence",
+          "CLOSED native-clear-trace evidence"
+        ],
+        [
+          "wp1377-stereo-clear-control-result",
+          "wp1378-stereo-clear-trace-result"
+        ],
+        [
+          "run-stereo-clear-control-rpcs3-wp1377-v2.ps1",
+          "run-stereo-clear-trace-rpcs3-wp1378.ps1"
+        ],
+        [
+          "WP-1377-CONTROL",
+          "WP-1378-TRACE"
+        ]
+      ]
+    },
+    {
+      "source": "tools/verify_stereo_control_isolation_wp1377.py",
+      "destination": "tools/verify_stereo_clear_isolation_wp1378.py",
+      "source_sha256": "0c2c4eed84f5944148a03aa03c39e3c3cef361aa544a17a337439f7224bc169b",
+      "destination_sha256": "a088dca81244998c91f71b9767922ac5a5699a4f257d75ac937ee770fc88d521",
+      "replacements": [
+        [
+          "wp1372-rsx-wait",
+          "wp1378-stereo-clear"
+        ],
+        [
+          "openmw-wp1372-v1-linked",
+          "openmw-wp1378-v1-linked"
+        ],
+        [
+          " == 'b67fbfab861dc1757ac0ea6bc4b75506a86cd9b1abf0ae2ff790052ee686bf00'",
+          " == audit['linked_sha256']"
+        ],
+        [
+          "openmw-wp1372-hardware-linked",
+          "openmw-wp1378-runtime-linked"
+        ],
+        [
+          "replace('1369', '1372')",
+          "replace('1369', '1378')"
+        ],
+        [
+          "OPENMWPS3-W1372",
+          "OPENMWPS3-W1378"
+        ],
+        [
+          "('openmw_ps3_w1372_rsx_wait_trace.txt',)",
+          "('openmw_ps3_w1372_rsx_wait_trace.txt', 'openmw_ps3_w1374_gpu_progress.txt', 'openmw_ps3_w1375_new_game_trace.txt', 'openmw_ps3_w1378_stereo_clear.txt')"
+        ],
+        [
+          "WP-1377-CONTROL",
+          "WP-1378-TRACE"
+        ],
+        [
+          "WP1377_CONTROL",
+          "WP1378_TRACE"
+        ]
+      ]
+    }
+  ]
+}

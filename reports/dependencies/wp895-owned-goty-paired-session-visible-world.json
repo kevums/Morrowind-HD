@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-895",
+  "status": "paired_owner_goty_session_paths_passed_rpcs3_physical_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "f493d7e3df39b50a03afc73e6285e9cc1f1bb8cd",
+  "completion_claimed": false,
+  "decision": "docs/adr/0087-owner-goty-paired-session-visible-world.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "wp893_delta_retained": {
+      "REQ-STEREO-FRAMESEQUENTIAL": "not_implemented_to_partial",
+      "REQ-STEREO-SBS": "not_implemented_to_partial",
+      "derived_summary_after_wp893": {
+        "requirements_total": 25,
+        "verified": 1,
+        "partial": 22,
+        "external_sources_missing": 1,
+        "not_implemented": 1
+      }
+    },
+    "wp894_wp895_strengthened_without_reclassification": [
+      "REQ-CORE-OPENMW",
+      "REQ-CONTENT-GOTY",
+      "REQ-TES3MP"
+    ],
+    "vanilla_plus_external_sources_missing": true,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW engine and owner-content loader",
+      "RSX renderer framebuffer readback and presentation",
+      "input and pre-game handoff",
+      "display profile and filter",
+      "cell activation and native-world bridge"
+    ],
+    "tes3mp_role": "additional selected session and network layer",
+    "session_selector": "/app_home/openmw/wp894-single-player.enabled",
+    "single_player_behavior": "session_mode=0 and TES3MP config/packet path skipped",
+    "tes3mp_behavior": "session_mode=1 and stock server startup response required"
+  },
+  "build": {
+    "shared_eboot": {
+      "source": "WP-894 full OpenMW diagnostic image",
+      "bytes": 18591440,
+      "sha256": "3346f256bdb80fba3cf4f63a781e58c6ecfa0d18558c13e3fc41cebbe69a35ec",
+      "same_in_both_modes": true,
+      "rebuilt_for_wp895": false
+    }
+  },
+  "staging": {
+    "source": "exact WP-889 v1.69 signed 353-file free-runtime payload manifest",
+    "source_eboot_sha256": "0233b424e2adc0b5dfe7cd2f95bd429898b1bd2b7d99295e0111ee41a2c5aefc",
+    "owner_content": {
+      "profile": "config/content-profile-goty-hardware-v1.json",
+      "reference_audit": "reports/content/wp630-local-goty-content-audit-v2.json",
+      "files": 7212,
+      "bytes": 967009633,
+      "tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+      "linked_not_copied": true,
+      "source_paths_included": false,
+      "excluded_from_payload_manifests": true,
+      "distributable": false
+    },
+    "optional_vanilla_plus_stack_present": false,
+    "certified_vanilla_plus_profile": false,
+    "single_player": {
+      "free_files": 368,
+      "manifest_sha256": "9ac4aceea5cbbfc77332ce46abb789d43fba04f816fc350eac4836bce961fdf4",
+      "selector_present": true
+    },
+    "tes3mp": {
+      "free_files": 367,
+      "manifest_sha256": "1bcbd2194704e442bc891d914e0f8e07982c6c1d41bb145b4674a659ebd0a5f3",
+      "selector_present": false
+    },
+    "only_free_stage_difference": "USRDIR/openmw/wp894-single-player.enabled",
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "renderer": "Vulkan with color-buffer writeback and disk shader cache disabled for capture",
+    "evidence_claim": "implementation and framebuffer evidence only; no physical or performance claim",
+    "single_player": {
+      "evidence": "reports/runtime/wp895-owned-goty-session-visible-world-rpcs3-0003",
+      "elapsed_seconds": 327.808,
+      "session_mode": 0,
+      "session_ready": true,
+      "tes3mp_selected": false,
+      "tes3mp_config_or_packets_observed": false,
+      "all_goty_masters_loaded": true,
+      "cell_activation_observed": true,
+      "world_draws": 15,
+      "geometry_uploads": 344,
+      "presentation_stages": [1, 2, 3, 4],
+      "framebuffer": {
+        "width": 1280,
+        "height": 720,
+        "different_pixels": 21020,
+        "nonblack_pixels": 8689,
+        "world_region_nonblack_pixels": 2069,
+        "depth_different_pixels": 108,
+        "image_hash": "e900062c1fd30577",
+        "ppm_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "independent_verifier_passed": true
+      },
+      "fatal_lines": 0,
+      "tty_lf_bytes": 27796,
+      "tty_lf_sha256": "9658daca2692974721a0b2e9bd335d5d082af30121d1a6c07af3e90ae2fd11bd",
+      "result_lf_bytes": 4352,
+      "result_lf_sha256": "18bff4bed1ecf664d5dacd98e873c37491497360640f361605a490745bddc573",
+      "passed": true
+    },
+    "tes3mp": {
+      "evidence": "reports/runtime/wp895-owned-goty-session-visible-world-rpcs3-0004",
+      "elapsed_seconds": 331.792,
+      "session_mode": 1,
+      "session_ready": true,
+      "stock_server_startup_response": true,
+      "all_goty_masters_loaded": true,
+      "cell_activation_observed": true,
+      "world_draws": 15,
+      "geometry_uploads": 381,
+      "presentation_stages": [1, 2, 3, 4],
+      "framebuffer": {
+        "width": 1280,
+        "height": 720,
+        "different_pixels": 21020,
+        "nonblack_pixels": 8689,
+        "world_region_nonblack_pixels": 2069,
+        "depth_different_pixels": 108,
+        "image_hash": "e900062c1fd30577",
+        "ppm_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "independent_verifier_passed": true
+      },
+      "fatal_lines": 0,
+      "tty_lf_bytes": 27674,
+      "tty_lf_sha256": "f09133681a2bc9271f6a478792a994e7eae919df43f6004cfaeddeed6a6c2f78",
+      "result_lf_bytes": 4339,
+      "result_lf_sha256": "799d53d81f98864c26ead60d39d62bda1214e798b35413a96d75a34c113a99b4",
+      "passed": true
+    },
+    "shared_framebuffer_signature": true
+  },
+  "runner_correction": {
+    "reason": "native-world-active is stronger engine-loop evidence than survival at an arbitrary grace boundary",
+    "process_alive_field_preserved": true,
+    "native_world_marker_can_satisfy_engine_loop_evidence": true,
+    "fatal_and_shutdown_checks_preserved": true
+  },
+  "host_control": {
+    "tes3mp_server_endpoint_after_tests": "0.0.0.0:25565/udp",
+    "tes3mp_server_pid_after_tests": 10988,
+    "tes3mp_server_preserved": true,
+    "rpcs3_processes_after_tests": 0,
+    "rpcs3_config_restored_to_wp894_baseline_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24"
+  },
+  "host_verification": {
+    "status": "passed",
+    "focused_python_unittest_passes": 30,
+    "compiled_ctest_passes": 29,
+    "python_unittest_passes": 548,
+    "failures": 0,
+    "accepted_rpcs3_runs": 2,
+    "cell_image": "reused byte-identical WP-894 fully linked image"
+  },
+  "explicit_gates": {
+    "single_player_start_to_visible_world": {
+      "rpcs3_generated_world": "passed",
+      "rpcs3_owner_goty": "passed",
+      "physical_ps3": "open"
+    },
+    "tes3mp_start_to_visible_world": {
+      "rpcs3_generated_world": "passed",
+      "rpcs3_owner_goty": "passed",
+      "rpcs3_stock_session_layer": "passed",
+      "rpcs3_visible_remote_actor": "open",
+      "physical_ps3": "open"
+    }
+  },
+  "hardware_boundary": {
+    "wp895_package_created": false,
+    "hardware_test_requested": false,
+    "physical_in_game_geometry_observed": false,
+    "single_player_working_on_hardware_claimed": false,
+    "tes3mp_working_on_hardware_claimed": false,
+    "active_hardware_target": {
+      "label": "WP-891 v1.71",
+      "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+      "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+      "physical_result": "pending"
+    }
+  },
+  "next_independently_testable_gap": "prove a stock-protocol remote actor reaches the TES3MP OpenMW scene and shared native render path in RPCS3 before any physical or CECHA/B work"
+}

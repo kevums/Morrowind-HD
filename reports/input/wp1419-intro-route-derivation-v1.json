@@ -1,0 +1,137 @@
+{
+  "work_package": "WP-1419",
+  "native_changes": false,
+  "derivations": [
+    {
+      "source": "scripts/run-movie-queue-rpcs3-wp1417.ps1",
+      "source_sha256": "28f53145efc702ac18837e96710e77dbe7925cd1d5515a97e5bef120f52f0cd9",
+      "output": "scripts/run-intro-route-rpcs3-wp1419.ps1",
+      "output_sha256": "723f8fbf5929adc59198f01d751425ca14d43b5de607ff6a96e3ff2e932ebe48",
+      "changes": [
+        {
+          "old": "[ValidateRange(660,1200)][int] $ObservationSeconds = 660,",
+          "new": "[ValidateRange(660,5400)][int] $ObservationSeconds = 5400,",
+          "count": 1
+        },
+        {
+          "old": "[ValidateSet(0)][int] $DisplayProfile = 0,\n    [ValidateSet('full','skip')][string] $MovieTest = 'full'",
+          "new": "[ValidateSet(0)][int] $DisplayProfile = 0",
+          "count": 1
+        },
+        {
+          "old": "$profileName = 'WP1417-'",
+          "new": "$profileName = 'WP1419-'",
+          "count": 1
+        },
+        {
+          "old": "WP1417 externally requested",
+          "new": "WP1419 externally requested",
+          "count": 1
+        },
+        {
+          "old": "[void](New-Item -ItemType Directory -Path $movieRoot)\n[void](New-Item -ItemType Junction -Path (Join-Path $movieRoot 'Video') -Target $ownerMovies)",
+          "new": "if ((Hash-File (Join-Path $movieRoot 'Video/mw_intro.bik')) -ne $movieBefore['mw_intro.bik']) { throw 'Packaged intro differs from owner source' }",
+          "count": 1
+        },
+        {
+          "old": "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "new": "$stage = Join-Path $RuntimeStageRoot 'stage'\n$savesRoot = Join-Path $stage 'USRDIR/userdata/openmw/saves'\nif ((Test-Path -LiteralPath $savesRoot) -and @(Get-ChildItem -LiteralPath $savesRoot -Recurse -File).Count) { throw 'Fresh New Game observation cannot import saves' }",
+          "count": 1
+        },
+        {
+          "old": "wp1417-intro-pad.py",
+          "new": "wp1390-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "    $helperArguments += @('--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')), '--schedule', ('\"{0}\"' -f (Join-Path $root ('tests/fixtures/wp1417-intro-' + $MovieTest + '-sequence.json'))))\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "WP1417_TIMED_PAD_READY",
+          "new": "WP1390_VGAMEPAD_READY",
+          "count": 1
+        },
+        {
+          "old": "run-game-shell-rpcs3-wp1370.ps1",
+          "new": "run-native-session-rpcs3-wp1390.ps1",
+          "count": 2
+        },
+        {
+          "old": "-WorkPackage WP-1417",
+          "new": "-WorkPackage WP-1419",
+          "count": 1
+        },
+        {
+          "old": "-UseVideoRenderer -RequireRendererHandoff -RequireEngineLoop `",
+          "new": "-UseVideoRenderer -RequireRendererHandoff -RequireEngineLoop -RequireNewGameStart -RequireCellActivation -RequireNativeWorldActive `",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1417';",
+          "new": "work_package='WP-1419';",
+          "count": 1
+        },
+        {
+          "old": "    controller_helper_completed = [IO.File]::ReadAllText($helperOut) -match ('WP1417_TIMED_PAD_DONE commands=' + $(if ($MovieTest -eq 'full') { '3' } else { '4' }) + ' finished=1 guest_reads=0')",
+          "new": "    controller_helper_completed = [IO.File]::ReadAllText($helperOut) -match 'WP1390_VGAMEPAD_DONE bootstrap=0 commands=[0-9]+ captured=1 finished=1'",
+          "count": 1
+        },
+        {
+          "old": "    native_world_observed = ",
+          "new": "    native_session_contract = [bool]$base.passed -and $baseExit -eq 0\n    ordinary_name_committed = $tty -match 'WP1054_CHARGEN schema=1 stage=name_committed bytes=1 '\n    ordinary_name_stage_advanced = $tty -match 'WP1054_CHARGEN schema=1 stage=name_stage_advanced creation_stage=1'\n    review_accepted = $tty -match 'stage=review_accepted '\n    full_chargen_state_observed = $tty -match 'MENU_ACTION schema=1 phase=layout state=2 chargen=-1 saving_allowed=1'\n    ordinary_save_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=savegame').Count -ge 1\n    ordinary_save_completed = [regex]::Matches($tty, \"'[^\\r\\n]+' is saved in [0-9.]+ms\").Count -ge 1\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -ge 1\n    saved_game_reloaded = [regex]::Matches($tty, 'Reading save file [^\\r\\n]+\\.omwsave').Count -ge 1\n    no_save_or_load_exception = $tty -notmatch 'Failed to (save|load) (saved )?game'\n    populated_scene_cleanup = $tty -match 'WP1388_SCENE_CLEAR_RECLAIM schema=1 native_sink=1 geometry_residents=[1-9][0-9]* '\n    native_world_observed = ",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1417-NEW-GAME-RPCS3'",
+          "new": "work_package='WP-1419-INTRO-ROUTE-RPCS3'",
+          "count": 1
+        },
+        {
+          "old": "movie_test=$MovieTest; display_profile=$DisplayProfile; movement_requested=$false; name_input_requested=$false; interactive_commands=$false; timed_commands=$true;",
+          "new": "display_profile=$DisplayProfile; movement_requested=$true; name_input_requested=$true; interactive_commands=$true; timed_commands=$false;",
+          "count": 1
+        },
+        {
+          "old": "wp1417-new-game-loader-result.json",
+          "new": "wp1419-intro-route-result.json",
+          "count": 1
+        },
+        {
+          "old": "# The inherited shell runner's session gate is separate from these New Game checks.",
+          "new": "# Ordinary native session, complete character creation, and save/reload are required.",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-movie-queue-wp1417.ps1",
+      "source_sha256": "662861870605a28323c35ce75da726893677023192a040d3fae0387c7257163e",
+      "output": "scripts/close-intro-route-wp1419.ps1",
+      "output_sha256": "49b043dfd4d353603de92787ec9143a062fd7c0a95ec9040255a738fe0f0601b",
+      "changes": [
+        {
+          "old": "[ValidateSet('full','skip')][string] $Role",
+          "new": "[ValidateSet('route')][string] $Role",
+          "count": 1
+        },
+        {
+          "old": "*wp1417-intro-pad*",
+          "new": "*wp1390-vgamepad-ui*",
+          "count": 1
+        },
+        {
+          "old": "WP-1417",
+          "new": "WP-1419",
+          "count": 1
+        },
+        {
+          "old": "WP1417_LOADER_CLOSED",
+          "new": "WP1419_ROUTE_CLOSED",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

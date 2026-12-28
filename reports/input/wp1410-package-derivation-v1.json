@@ -1,0 +1,296 @@
+{
+  "work_package": "WP-1410",
+  "runtime_seal_sha256": "f3ee9db1cb432b7b76979f60a97eac649ad8c656f89e21b8b68e7f0be91999a2",
+  "derivations": [
+    {
+      "source": "tools/package_composition_hardware_wp1405.py",
+      "source_sha256": "549103fff823cde8276bb72d282cc3aa9251983ce1c1673c258c5565af3eaff0",
+      "output": "tools/package_uniform_hardware_wp1410.py",
+      "output_sha256": "84d3eea814f7757afdb6294c33ee3fdf3e63ff091a62f28f126b5dfb16f2037f",
+      "changes": [
+        {
+          "old": "    for mode, profile, attempt, revision in (('frame-packed', 2, '0002', 'v2'), ('sequential', 3, '0001', 'v1')):\n        review_path = ROOT/f'reports/input/wp1404-{mode}-review-{revision}.json'\n        review = read(review_path)\n        visual = read(ROOT/f'reports/input/wp1404-{mode}-visual-v1.json')\n        evidence = ROOT/f'reports/runtime/wp1404-composition-{mode}-{attempt}'\n        closed = read(evidence/'host-closure.json')\n        scoped = read(evidence/'wp1404-composition-smoke-result.json')\n        assert closed['owned_processes_stopped'] and closed['exclusive_lease_probe_passed'] and not closed['rpcs3_running']\n        assert review['closed_and_audited'] and review['smoke_checks_passed'] and all(review['checks'].values())\n        assert review['display_profile'] == profile and len(review['images']) == 4\n        assert scoped['eboot_sha256'] == EBOOT and scoped['passed']\n        assert visual['review_sha256'] == digest(review_path) and visual['observed_after_runtime_closure']\n        assert len(visual['images']) == 4 and all(row['visually_inspected'] for row in visual['images'])\n        for image in review['images']:\n            png = (evidence/image['ppm']).with_suffix('.verified.png')\n            assert digest(png) == image['png_sha256']\n            assert any(row['sha256'] == image['png_sha256'] for row in visual['images'])\n            checked[png.relative_to(ROOT).as_posix()] = digest(png)\n    assert seal['composition_patch_before_bind'] and seal['cell_load_diagnostics_retained']\n",
+          "new": "    runtime = read(ROOT/'reports/input/wp1409-completion-v1.json', 'f3ee9db1cb432b7b76979f60a97eac649ad8c656f89e21b8b68e7f0be91999a2')\n    assert runtime['weapon_paths_verified'] and runtime['static_observations_verified'] and runtime['all_sessions_closed']\n    assert runtime['candidate_eboot_sha256'] == EBOOT and not runtime['hardware_fps_verified']\n    sealed = {path.replace(chr(92), '/').split('/openmw-ps3/', 1)[1]: expected\n              for path, expected in runtime['checked_files_sha256'].items()}\n    def sealed_read(path):\n        return read(path, sealed[path.relative_to(ROOT).as_posix()])\n    for mode, profile in (('mono', 0), ('frame-packed', 2)):\n        for prefix in ('weapon', 'static-candidate'):\n            review = sealed_read(ROOT/f'reports/input/wp1409-{prefix}-{mode}-review-v1.json')\n            assert review['scoped_checks_passed'] and review['closed_and_audited']\n            assert review['eboot_sha256'] == EBOOT and review['display_profile'] == profile\n            assert len(review['images']) == 5\n            evidence = ROOT/f'reports/runtime/wp1409-{prefix}-{mode}-0001'\n            closed = sealed_read(evidence/'host-closure.json')\n            assert closed['owned_processes_stopped'] and closed['exclusive_lease_probe_passed'] and not closed['rpcs3_running']\n            if prefix == 'weapon': assert review['checks']['drawn_first_person_extraction']\n    visual = sealed_read(ROOT/'reports/input/wp1409-visual-review-v1.json')\n    assert visual['inspected_only_after_closure'] and visual['both_weapon_modes_verified']\n    for path, expected in visual['checked_files_sha256'].items():\n        relative = path.replace(chr(92), '/').split('/openmw-ps3/', 1)[1]\n        assert digest(ROOT/relative) == expected\n        checked[relative] = expected\n",
+          "count": 1
+        },
+        {
+          "old": "wp1405-v2.50-stereo-composition",
+          "new": "wp1410-v2.51-renderer-update",
+          "count": 1
+        },
+        {
+          "old": "wp1405-stereo-composition-hardware-v1",
+          "new": "wp1410-renderer-update-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-hardware-v1",
+          "new": "wp1405-stereo-composition-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-isolated-nativepack-v1",
+          "new": "wp1408-leaf-uniform-batch-isolated-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66",
+          "new": "06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee",
+          "count": 1
+        },
+        {
+          "old": "1539426fc763b42631e2b785fd3b0ef7060d3054dd6aa00d5396ab9616eca1d2",
+          "new": "f9a32a623dd266d3425a932168b550cd583b30f4ceb4c399c5fa2a99fa893f4c",
+          "count": 1
+        },
+        {
+          "old": "param-openmw-wp1405-stereo-composition.xml",
+          "new": "param-openmw-wp1410-renderer-update.xml",
+          "count": 1
+        },
+        {
+          "old": "wp1405-stereo-composition.enabled",
+          "new": "wp1410-renderer-update.enabled",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1408",
+          "count": 1
+        },
+        {
+          "old": "WP1405 Stereo Composition",
+          "new": "WP1410 Renderer Update",
+          "count": 1
+        },
+        {
+          "old": "WP-1405-HARDWARE",
+          "new": "WP-1410-HARDWARE",
+          "count": 1
+        },
+        {
+          "old": "02.50",
+          "new": "02.51",
+          "count": 1
+        },
+        {
+          "old": "stereo_saved_world_smoke_passed",
+          "new": "mono_frame_packed_rendering_passed",
+          "count": 1
+        },
+        {
+          "old": "physical_ps3_tested=False,",
+          "new": "physical_ps3_tested=False, sequential_candidate_retested=False,",
+          "count": 1
+        },
+        {
+          "old": "executable_unchanged_from_wp1403=True",
+          "new": "executable_unchanged_from_wp1408=True",
+          "count": 1
+        },
+        {
+          "old": "Package the WP1403 stereo candidate after closed WP1404 rendering checks.",
+          "new": "Package the WP1408 renderer after closed ordinary, first-person and fixed-actor checks.",
+          "count": 1
+        },
+        {
+          "old": "wp1403-native-completion-seal-v1.json",
+          "new": "wp1408-linked-runtime-completion-v1.json",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-native-audit-v1.json",
+          "new": "wp1408-leaf-uniform-batch-native-audit-v1.json",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-nativepack-v1",
+          "new": "wp1408-leaf-uniform-batch-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-isolation-v1.json",
+          "new": "wp1408-leaf-uniform-isolation-v1.json",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1403-runtime-linked.elf",
+          "new": "openmw-wp1408-runtime-linked.elf",
+          "count": 1
+        },
+        {
+          "old": "7aa14ddf412e6c075e176406345bcb5b7abeeb78f6e19f74972066c3a131e862",
+          "new": "3ecdae5282f69b8a9ff8871e1753ce6f78577c8ea13676f8d59578cd91551c82",
+          "count": 1
+        },
+        {
+          "old": "c58fbd2ed337badfea386623fca2942f55000e5e742013cc35e562b302957037",
+          "new": "181e2e23763dacb49d9c22ea67e9fa54f70cb7f09220780771e4be13d0f44f19",
+          "count": 1
+        },
+        {
+          "old": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+          "new": "e29a0b7eeff54b8c3779d13471ffe8636ce3f58cca511f02ed60409bc4f61c22",
+          "count": 1
+        },
+        {
+          "old": "seal['candidate_sealed'] and seal['native_session_closed'] and not seal['runtime_tested']",
+          "new": "seal['linked_candidate_sealed'] and seal['bounded_observations_verified']",
+          "count": 1
+        },
+        {
+          "old": "audit['composition_patch_before_bind']",
+          "new": "audit['retained_composition_order']",
+          "count": 1
+        },
+        {
+          "old": "WP1405 composition constants before bind; retains WP1402 cell-load trace; hardware validation pending",
+          "new": "WP1410 renderer update: UI program reuse and per-leaf uniform selection; hardware validation pending",
+          "count": 1
+        },
+        {
+          "old": "Frame-packed and sequential saved-world smoke checks pass; physical freezes remain unverified",
+          "new": "Mono/frame-packed world, inventory and drawn weapons checked; physical freezes and FPS unverified",
+          "count": 1
+        },
+        {
+          "old": "WORK_PACKAGE='WP1405'",
+          "new": "WORK_PACKAGE='WP1410'",
+          "count": 1
+        },
+        {
+          "old": "WP1405_HARDWARE_STAGE_READY",
+          "new": "WP1410_HARDWARE_STAGE_READY",
+          "count": 1
+        },
+        {
+          "old": "controlled_game_objects=45, rebuilt_game_objects=1, retained_game_objects=44,",
+          "new": "controlled_game_objects=45, rebuilt_game_objects=1, retained_game_objects=44,\n        native_build_baseline='WP1406', delivery_baseline='WP1405',",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_composition_hardware_wp1405.py",
+      "source_sha256": "7ad2f550986b2f212ee1e0971155671748d5efb17b37403115ef1a4e24cd2457",
+      "output": "tools/audit_uniform_hardware_wp1410.py",
+      "output_sha256": "743ed4cc38f7c6eb65ea606074967fa7301d557e98767991f6ba96b898de21cc",
+      "changes": [
+        {
+          "old": "wp1405-v2.50-stereo-composition",
+          "new": "wp1410-v2.51-renderer-update",
+          "count": 1
+        },
+        {
+          "old": "wp1405-stereo-composition-hardware-v1",
+          "new": "wp1410-renderer-update-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-hardware-v1",
+          "new": "wp1405-stereo-composition-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1403-composition-order-isolated-nativepack-v1",
+          "new": "wp1408-leaf-uniform-batch-isolated-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66",
+          "new": "06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee",
+          "count": 1
+        },
+        {
+          "old": "1539426fc763b42631e2b785fd3b0ef7060d3054dd6aa00d5396ab9616eca1d2",
+          "new": "f9a32a623dd266d3425a932168b550cd583b30f4ceb4c399c5fa2a99fa893f4c",
+          "count": 1
+        },
+        {
+          "old": "param-openmw-wp1405-stereo-composition.xml",
+          "new": "param-openmw-wp1410-renderer-update.xml",
+          "count": 1
+        },
+        {
+          "old": "wp1405-stereo-composition.enabled",
+          "new": "wp1410-renderer-update.enabled",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1403",
+          "new": "OPENMWPS3-W1408",
+          "count": 2
+        },
+        {
+          "old": "WP1405 Stereo Composition",
+          "new": "WP1410 Renderer Update",
+          "count": 1
+        },
+        {
+          "old": "WP-1405-HARDWARE",
+          "new": "WP-1410-HARDWARE",
+          "count": 1
+        },
+        {
+          "old": "02.50",
+          "new": "02.51",
+          "count": 3
+        },
+        {
+          "old": "stereo_saved_world_smoke_passed",
+          "new": "mono_frame_packed_rendering_passed",
+          "count": 2
+        },
+        {
+          "old": "physical_ps3_tested=False,",
+          "new": "physical_ps3_tested=False, sequential_candidate_retested=False,",
+          "count": 1
+        },
+        {
+          "old": "executable_unchanged_from_wp1403=True",
+          "new": "executable_unchanged_from_wp1408=True",
+          "count": 1
+        },
+        {
+          "old": "Audit the WP1405 update without promoting emulator checks to hardware acceptance.",
+          "new": "Audit the WP1410 update without promoting emulator checks to hardware acceptance.",
+          "count": 1
+        },
+        {
+          "old": "wp1405-hardware-package",
+          "new": "wp1410-hardware-package",
+          "count": 2
+        },
+        {
+          "old": "package_composition_hardware_wp1405.py",
+          "new": "package_uniform_hardware_wp1410.py",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace.enabled",
+          "new": "wp1405-stereo-composition.enabled",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "config/param-openmw-wp1405-stereo-composition.xml",
+      "source_sha256": "96e4085603f7d033da6098bbd179471dd80325d5f2171bc16c1754c31a9d39a4",
+      "output": "config/param-openmw-wp1410-renderer-update.xml",
+      "output_sha256": "2914d8d6ac0f00881718cb872dce8d12e8230850fa133f6923ea046174fd4305",
+      "changes": [
+        {
+          "old": "02.50",
+          "new": "02.51",
+          "count": 2
+        },
+        {
+          "old": "WP1405 Stereo Composition",
+          "new": "WP1410 Renderer Update",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "packaging_executed": false
+}

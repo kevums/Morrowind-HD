@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-720",
+  "status": "player_cell_change_passed_remote_identity_registry_pending",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "protocol_version": 10,
+    "crabnet_protocol_version": 7,
+    "cell_change_message_id": 152,
+    "cell_change_payload": [
+      "message_id",
+      "player_guid",
+      "compressed_12_byte_cell_data",
+      "compressed_cell_name",
+      "compressed_12_byte_previous_position",
+      "changing_region",
+      "compressed_region_when_changing"
+    ]
+  },
+  "implementation": {
+    "cell_change_send": true,
+    "cell_change_poll_decode": true,
+    "position_and_cell_combined_event_poll": true,
+    "big_endian_cell_aggregate_adapter": true,
+    "engine_raw_esm3_cell_flags_published": true,
+    "engine_grid_name_and_region_published": true,
+    "position_forced_before_pending_cell_change": true,
+    "previous_sent_position_retained": true,
+    "latest_remote_cell_change_buffered": true,
+    "remote_actor_state_applied": false
+  },
+  "tests": {
+    "windows_live_peers": {
+      "passed": true,
+      "local_cell_change": true,
+      "remote_cell_change": true
+    },
+    "focused_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp720-rpcs3-20260821-033123",
+      "guest_failures": 0,
+      "guest_bridge_path": true,
+      "server_cell_seen": true,
+      "server_cell_decoded": true,
+      "server_guid_matched": true,
+      "server_state_matched": true,
+      "remote_cell_received": true
+    },
+    "cumulative_openmw_cell_link": {
+      "passed": true,
+      "engine_cell_symbol_present": true,
+      "cell_send_symbol_present": true,
+      "cell_decode_symbol_present": true,
+      "text_bytes": 53578023,
+      "data_bytes": 2709714,
+      "bss_bytes": 1640408,
+      "got_bytes": 52544,
+      "single_toc_limit_bytes": 65536
+    },
+    "cumulative_full_game_rpcs3": {
+      "passed": false,
+      "status": "known_pre_application_entry_stall"
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "not_run"
+    }
+  },
+  "artifacts": {
+    "focused_raw_elf_sha256": "4b309a4a036363863847bbaabe80babc52c77b33f65f0f8e491332dcd42aabd6",
+    "focused_linked_elf_sha256": "dae13b836da629e479f34f91d1cad777a27b59ed0e7780cf9bf550767771ce4e",
+    "focused_eboot_sha256": "969a02526f5b2599f24a595126aec3ea0c7f2c06e1702f2c9ed491494e85484f",
+    "cumulative_openmw_raw_elf_sha256": "145cfb864f096ee20668c3239c4fa980a3ecdb8a28bd47bfe7374fd4aecba23f"
+  },
+  "claims_not_made": [
+    "remote TES3MP players are instantiated or moved in OpenMW",
+    "remote base-info packets are retained by the gameplay event loop",
+    "actor, object, or world-state synchronization passed",
+    "the cumulative full game reached application entry in RPCS3",
+    "physical PS3 gameplay or networking passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "work_package": "WP-1428",
+  "source_object": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1427-bullet-sweep-native-objects-v2/candidate/btGjkEpa2.obj",
+  "source_object_sha256": "a2ca1d74339cdba1d2ac51919aa277f8e27cd751dc859b818ac60db37e7f76e7",
+  "tool": "/home/kevums/.local/ps3dev-gcc13-da9c7f75/ppu/bin/ppu-objdump",
+  "tool_sha256": "4784d68964b3ad9235ba5c1d0b17367b53bbd3c6416e5517503d2b1bcbd22881",
+  "command": [
+    "/home/kevums/.local/ps3dev-gcc13-da9c7f75/ppu/bin/ppu-objdump",
+    "-drC",
+    "--section=.text._ZN15btGjkEpaSolver211PenetrationEPK13btConvexShapeRK11btTransformS2_S5_RK9btVector3RNS_8sResultsEb",
+    "--stop-address=0xc0",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1427-bullet-sweep-native-objects-v2/candidate/btGjkEpa2.obj"
+  ],
+  "assembly": "\n/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1427-bullet-sweep-native-objects-v2/candidate/btGjkEpa2.obj:     file format elf64-powerpc\n\n\nDisassembly of section .text._ZN15btGjkEpaSolver211PenetrationEPK13btConvexShapeRK11btTransformS2_S5_RK9btVector3RNS_8sResultsEb:\n\n0000000000000000 <.btGjkEpaSolver2::Penetration(btConvexShape const*, btTransform const&, btConvexShape const*, btTransform const&, btVector3 const&, btGjkEpaSolver2::sResults&, bool)>:\n       0:\t7c 08 02 a6 \tmflr    r0\n       4:\t7d 80 00 26 \tmfcr    r12\n       8:\t10 00 04 c4 \tvxor    v0,v0,v0\n       c:\t39 60 00 00 \tli      r11,0\n      10:\tf8 01 00 10 \tstd     r0,16(r1)\n      14:\t3c 00 ff ff \tlis     r0,-1\n      18:\tfa a1 ff 88 \tstd     r21,-120(r1)\n      1c:\t39 40 00 00 \tli      r10,0\n      20:\t60 00 67 10 \tori     r0,r0,26384\n      24:\tfa c1 ff 90 \tstd     r22,-112(r1)\n      28:\tfa e1 ff 98 \tstd     r23,-104(r1)\n      2c:\t61 6b 97 c0 \tori     r11,r11,38848\n      30:\tfb 01 ff a0 \tstd     r24,-96(r1)\n      34:\t61 4a 97 d0 \tori     r10,r10,38864\n      38:\tfb 61 ff b8 \tstd     r27,-72(r1)\n      3c:\t7c 78 1b 78 \tmr      r24,r3\n      40:\tfb 81 ff c0 \tstd     r28,-64(r1)\n      44:\t7c b7 2b 78 \tmr      r23,r5\n      48:\tfb a1 ff c8 \tstd     r29,-56(r1)\n      4c:\t7c d6 33 78 \tmr      r22,r6\n      50:\tfb c1 ff d0 \tstd     r30,-48(r1)\n      54:\t3b c0 00 00 \tli      r30,0\n      58:\tfb e1 ff d8 \tstd     r31,-40(r1)\n      5c:\t3b e0 00 00 \tli      r31,0\n      60:\tdb 81 ff e0 \tstfd    f28,-32(r1)\n      64:\t63 de 97 e0 \tori     r30,r30,38880\n      68:\tdb a1 ff e8 \tstfd    f29,-24(r1)\n      6c:\t63 ff 97 f0 \tori     r31,r31,38896\n      70:\tdb c1 ff f0 \tstfd    f30,-16(r1)\n      74:\t7c 9d 23 78 \tmr      r29,r4\n      78:\tdb e1 ff f8 \tstfd    f31,-8(r1)\n      7c:\t7c fb 3b 78 \tmr      r27,r7\n      80:\tf9 e1 ff 58 \tstd     r15,-168(r1)\n      84:\t7d 1c 43 78 \tmr      r28,r8\n      88:\tfa 01 ff 60 \tstd     r16,-160(r1)\n      8c:\t7d 35 4b 78 \tmr      r21,r9\n      90:\tfa 21 ff 68 \tstd     r17,-152(r1)\n      94:\tfa 41 ff 70 \tstd     r18,-144(r1)\n      98:\tfa 61 ff 78 \tstd     r19,-136(r1)\n      9c:\tfa 81 ff 80 \tstd     r20,-128(r1)\n      a0:\tfb 21 ff a8 \tstd     r25,-88(r1)\n      a4:\tfb 41 ff b0 \tstd     r26,-80(r1)\n      a8:\t91 81 00 08 \tstw     r12,8(r1)\n      ac:\t7c 21 01 6a \tstdux   r1,r1,r0\n      b0:\t38 00 00 00 \tli      r0,0\n      b4:\tf8 41 00 28 \tstd     r2,40(r1)\n      b8:\t60 00 97 b0 \tori     r0,r0,38832\n      bc:\t7c 01 59 ce \tstvx    v0,r1,r11\n",
+  "penetration_frame_bytes": 39152,
+  "hardware_stack_bytes": 65536,
+  "hardware_remaining_at_sweep_entry": 49216,
+  "note": "The linked instrumented penetration frame alone is 39,152 bytes; intervening call frames also consume stack. Runtime fault correlation is separate."
+}

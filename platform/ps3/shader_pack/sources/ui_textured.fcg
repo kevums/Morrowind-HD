@@ -1,0 +1,9 @@
+sampler2D diffuseMap;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float4 passColor : COLOR0,
+    out float4 color : COLOR0)
+{
+    color = tex2D(diffuseMap, diffuseMapUV) * passColor;
+}

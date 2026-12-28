@@ -1,0 +1,368 @@
+diff --git a/apps/openmw/mwphysics/physicssystem.cpp b/apps/openmw/mwphysics/physicssystem.cpp
+index ac14f24..b32ab76 100644
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -16,7 +16,9 @@
+ #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
+ #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+ #include <BulletCollision/CollisionShapes/btConeShape.h>
++#include <BulletCollision/CollisionShapes/btConcaveShape.h>
+ #include <BulletCollision/CollisionShapes/btCompoundShape.h>
++#include <BulletCollision/CollisionShapes/btTriangleCallback.h>
+ #include <BulletCollision/CollisionShapes/btSphereShape.h>
+ #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
+ 
+@@ -193,15 +195,16 @@ namespace
+         }
+     }
+ 
+-    const char* ps3CollisionQueryRefId(const btCollisionObject* object)
++    std::string ps3CollisionQueryRefId(const btCollisionObject* object)
+     {
+         if (object == nullptr || object->getUserPointer() == nullptr)
+             return "none";
+         const auto* const holder = static_cast<const MWPhysics::PtrHolder*>(object->getUserPointer());
+         const MWWorld::Ptr ptr = holder->getPtr();
+         if (ptr.isEmpty())
+             return "none";
+-        const ESM::StringRefId* const id = ptr.getCellRef().getRefId().getIf<ESM::StringRefId>();
++        const ESM::RefId refId = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const id = refId.getIf<ESM::StringRefId>();
+         return id == nullptr ? "non_string" : id->getValue().c_str();
+     }
+ 
+@@ -215,14 +219,15 @@ namespace
+         const btCollisionWorld::ClosestRayResultCallback& callback)
+     {
+         const bool hit = callback.hasHit();
+-        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3();
+-        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3();
++        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3(0.0, 0.0, 0.0);
++        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3(0.0, 0.0, 0.0);
++        const std::string hitId = ps3CollisionQueryRefId(callback.m_collisionObject);
+         reportPs3CollisionQuery(
+             "OPENMW_PS3_WP992_COLLISION schema=1 event=ray mode=%s hit=%d hit_id=%s "
+             "hit_group=%d hit_mask=%d fraction=%.9f from_x=%.6f from_y=%.6f from_z=%.6f "
+             "to_x=%.6f to_y=%.6f to_z=%.6f hit_x=%.6f hit_y=%.6f hit_z=%.6f "
+             "normal_x=%.6f normal_y=%.6f normal_z=%.6f\n",
+-            mode, hit ? 1 : 0, ps3CollisionQueryRefId(callback.m_collisionObject),
++            mode, hit ? 1 : 0, hitId.c_str(),
+             collisionGroup(callback.m_collisionObject), ps3CollisionQueryMask(callback.m_collisionObject),
+             static_cast<double>(callback.m_closestHitFraction), static_cast<double>(from.x()),
+             static_cast<double>(from.y()), static_cast<double>(from.z()), static_cast<double>(to.x()),
+@@ -235,13 +240,14 @@ namespace
+         const btCollisionWorld::ClosestConvexResultCallback& callback)
+     {
+         const bool hit = callback.hasHit();
+-        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3();
+-        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3();
++        const btVector3 point = hit ? callback.m_hitPointWorld : btVector3(0.0, 0.0, 0.0);
++        const btVector3 normal = hit ? callback.m_hitNormalWorld : btVector3(0.0, 0.0, 0.0);
++        const std::string hitId = ps3CollisionQueryRefId(callback.m_hitCollisionObject);
+         reportPs3CollisionQuery(
+             "OPENMW_PS3_WP992_COLLISION schema=1 event=sweep mode=%s hit=%d hit_id=%s "
+             "hit_group=%d hit_mask=%d fraction=%.9f from_z=%.6f to_z=%.6f "
+             "hit_x=%.6f hit_y=%.6f hit_z=%.6f normal_x=%.6f normal_y=%.6f normal_z=%.6f\n",
+-            mode, hit ? 1 : 0, ps3CollisionQueryRefId(callback.m_hitCollisionObject),
++            mode, hit ? 1 : 0, hitId.c_str(),
+             collisionGroup(callback.m_hitCollisionObject), ps3CollisionQueryMask(callback.m_hitCollisionObject),
+             static_cast<double>(callback.m_closestHitFraction), static_cast<double>(from.z()),
+             static_cast<double>(to.z()), static_cast<double>(point.x()), static_cast<double>(point.y()),
+@@ -249,5 +255,133 @@ namespace
+             static_cast<double>(normal.z()));
+     }
++
++    constexpr const char* ps3CompoundChildTracePath
++        = "/dev_hdd0/tmp/openmw_ps3_wp993_compound_child_trace.txt";
++
++    bool ps3CompoundChildTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen("/app_home/openmw/wp993-compound-child-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3CompoundChild(const char* format, ...)
++    {
++        if (!ps3CompoundChildTraceEnabled())
++            return;
++        char line[2048] {};
++        va_list arguments;
++        va_start(arguments, format);
++        static_cast<void>(std::vsnprintf(line, sizeof(line), format, arguments));
++        va_end(arguments);
++        std::printf("%s", line);
++        std::fflush(stdout);
++        if (std::FILE* const trace = std::fopen(ps3CompoundChildTracePath, "ab"))
++        {
++            static_cast<void>(std::fputs(line, trace));
++            static_cast<void>(std::fclose(trace));
++        }
++    }
++
++    bool ps3CompoundTriangleAtDestination(const btVector3 world[3], btScalar& intersectionZ)
++    {
++        constexpr btScalar destinationX = btScalar(132578.84375);
++        constexpr btScalar destinationY = btScalar(37549.3828125);
++        const btScalar denominator = (world[1].y() - world[2].y()) * (world[0].x() - world[2].x())
++            + (world[2].x() - world[1].x()) * (world[0].y() - world[2].y());
++        if (std::fabs(static_cast<double>(denominator)) < 1e-9)
++            return false;
++        const btScalar a = ((world[1].y() - world[2].y()) * (destinationX - world[2].x())
++            + (world[2].x() - world[1].x()) * (destinationY - world[2].y()))
++            / denominator;
++        const btScalar b = ((world[2].y() - world[0].y()) * (destinationX - world[2].x())
++            + (world[0].x() - world[2].x()) * (destinationY - world[2].y()))
++            / denominator;
++        const btScalar c = btScalar(1.0) - a - b;
++        constexpr btScalar tolerance = btScalar(0.00001);
++        if (a < -tolerance || b < -tolerance || c < -tolerance)
++            return false;
++        intersectionZ = a * world[0].z() + b * world[1].z() + c * world[2].z();
++        return intersectionZ >= btScalar(250.0) && intersectionZ <= btScalar(423.359528);
++    }
++
++    class Ps3CompoundTriangleCallback final : public btTriangleCallback
++    {
++    public:
++        Ps3CompoundTriangleCallback(int childIndex, int expectedBlock, const char* phase,
++            const btTransform& childWorld, bool recordTriangles)
++            : mChildIndex(childIndex)
++            , mExpectedBlock(expectedBlock)
++            , mPhase(phase)
++            , mChildWorld(childWorld)
++            , mRecordTriangles(recordTriangles)
++        {
++        }
++
++        void processTriangle(btVector3* triangle, int partId, int triangleIndex) override
++        {
++            mTriangles += 1;
++            btVector3 world[3] {
++                mChildWorld * triangle[0],
++                mChildWorld * triangle[1],
++                mChildWorld * triangle[2],
++            };
++            btScalar intersectionZ = btScalar(0.0);
++            const bool candidate = ps3CompoundTriangleAtDestination(world, intersectionZ);
++            if (candidate)
++                mCandidates += 1;
++            const bool selected = (mChildIndex == 10 && (triangleIndex == 14 || triangleIndex == 15))
++                || (mChildIndex == 21
++                    && (triangleIndex == 14 || triangleIndex == 16 || triangleIndex == 51));
++            if (selected)
++                mSelected += 1;
++            if (!mRecordTriangles || (!candidate && !selected))
++                return;
++            btVector3 normal = (world[1] - world[0]).cross(world[2] - world[0]);
++            if (normal.length2() > btScalar(0.0))
++                normal.normalize();
++            reportPs3CompoundChild(
++                "OPENMW_PS3_WP993_COMPOUND schema=1 event=triangle phase=%s child=%d "
++                "expected_block=%d part=%d triangle=%d candidate=%d intersection_z=%.6f "
++                "local_0_x=%.6f local_0_y=%.6f local_0_z=%.6f "
++                "local_1_x=%.6f local_1_y=%.6f local_1_z=%.6f "
++                "local_2_x=%.6f local_2_y=%.6f local_2_z=%.6f "
++                "world_0_x=%.6f world_0_y=%.6f world_0_z=%.6f "
++                "world_1_x=%.6f world_1_y=%.6f world_1_z=%.6f "
++                "world_2_x=%.6f world_2_y=%.6f world_2_z=%.6f "
++                "normal_x=%.9f normal_y=%.9f normal_z=%.9f\n",
++                mPhase, mChildIndex, mExpectedBlock, partId, triangleIndex, candidate ? 1 : 0,
++                static_cast<double>(intersectionZ),
++                static_cast<double>(triangle[0].x()), static_cast<double>(triangle[0].y()),
++                static_cast<double>(triangle[0].z()), static_cast<double>(triangle[1].x()),
++                static_cast<double>(triangle[1].y()), static_cast<double>(triangle[1].z()),
++                static_cast<double>(triangle[2].x()), static_cast<double>(triangle[2].y()),
++                static_cast<double>(triangle[2].z()), static_cast<double>(world[0].x()),
++                static_cast<double>(world[0].y()), static_cast<double>(world[0].z()),
++                static_cast<double>(world[1].x()), static_cast<double>(world[1].y()),
++                static_cast<double>(world[1].z()), static_cast<double>(world[2].x()),
++                static_cast<double>(world[2].y()), static_cast<double>(world[2].z()),
++                static_cast<double>(normal.x()), static_cast<double>(normal.y()),
++                static_cast<double>(normal.z()));
++        }
++
++        int mTriangles = 0;
++        int mCandidates = 0;
++        int mSelected = 0;
++
++    private:
++        int mChildIndex;
++        int mExpectedBlock;
++        const char* mPhase;
++        btTransform mChildWorld;
++        bool mRecordTriangles;
++    };
+ #endif
+ 
+ }
+@@ -627,7 +757,8 @@ namespace MWPhysics
+ 
+ #if defined(__PSL1GHT__)
+         static unsigned int ps3ProbeGeneration = 0;
+-        const bool exteriorTarget = ps3CollisionQueryTraceEnabled() && ps3ProbeGeneration == 0
++        const bool exteriorTarget = (ps3CollisionQueryTraceEnabled() || ps3CompoundChildTraceEnabled())
++            && ps3ProbeGeneration == 0
+             && ptr.isInCell() && ptr.getCell()->isExterior()
+             && ptr.getCell()->getCell()->getGridX() == 16 && ptr.getCell()->getCell()->getGridY() == 4
+             && std::fabs(position.x() - 132578.84375F) < 0.1F
+@@ -645,8 +776,8 @@ namespace MWPhysics
+                 const MWWorld::Ptr candidatePtr = candidate->getPtr();
+                 if (candidatePtr.isEmpty())
+                     continue;
+-                const ESM::StringRefId* const id
+-                    = candidatePtr.getCellRef().getRefId().getIf<ESM::StringRefId>();
++                const ESM::RefId candidateId = candidatePtr.getCellRef().getRefId();
++                const ESM::StringRefId* const id = candidateId.getIf<ESM::StringRefId>();
+                 const osg::Vec3f refPosition = candidatePtr.getRefData().getPosition().asVec3();
+                 if (id != nullptr && id->getValue() == "ex_de_shipwreck"
+                     && std::fabs(refPosition.x() - 132474.25F) < 0.1F
+@@ -714,6 +846,129 @@ namespace MWPhysics
+             const btVector3 rayFrom = Misc::Convert::toBullet(position);
+             const btVector3 rayToFull = rayFrom - btVector3(0.0, 0.0, maxHeight);
+             const btVector3 rayToShort(rayFrom.x(), rayFrom.y(), 250.0);
++            if (ps3CompoundChildTraceEnabled())
++            {
++                static constexpr int expectedBlocks[22] {
++                    191, 193, 195, 197, 199, 201, 203, 205, 207, 209, 211,
++                    213, 215, 217, 219, 221, 223, 225, 227, 229, 231, 233,
++                };
++                int totalTriangles = 0;
++                int totalCandidates = 0;
++                int totalNarrowTriangles = 0;
++                int totalNarrowCandidates = 0;
++                int rayAabbChildren = 0;
++                int directDownHits = 0;
++                int directUpHits = 0;
++                const bool validCompound = targetObject != nullptr && targetShape != nullptr
++                    && targetShape->isCompound() && childCount == 22;
++                const auto* const compound
++                    = validCompound ? static_cast<const btCompoundShape*>(targetShape) : nullptr;
++                if (compound != nullptr)
++                {
++                    btTransform rayFromTransform = btTransform::getIdentity();
++                    btTransform rayToTransform = btTransform::getIdentity();
++                    rayFromTransform.setOrigin(rayFrom);
++                    rayToTransform.setOrigin(rayToShort);
++                    const btVector3 fullMinimum(-BT_LARGE_FLOAT, -BT_LARGE_FLOAT, -BT_LARGE_FLOAT);
++                    const btVector3 fullMaximum(BT_LARGE_FLOAT, BT_LARGE_FLOAT, BT_LARGE_FLOAT);
++                    for (int childIndex = 0; childIndex < childCount; ++childIndex)
++                    {
++                        const btCollisionShape* const childShape = compound->getChildShape(childIndex);
++                        const btTransform& childTransform = compound->getChildTransform(childIndex);
++                        const btTransform childWorld = targetObject->getWorldTransform() * childTransform;
++                        btVector3 compoundMin {};
++                        btVector3 compoundMax {};
++                        btVector3 worldMin {};
++                        btVector3 worldMax {};
++                        childShape->getAabb(childTransform, compoundMin, compoundMax);
++                        childShape->getAabb(childWorld, worldMin, worldMax);
++                        const bool rayAabb = worldMin.x() <= rayFrom.x() && worldMax.x() >= rayFrom.x()
++                            && worldMin.y() <= rayFrom.y() && worldMax.y() >= rayFrom.y()
++                            && worldMin.z() <= rayFrom.z() && worldMax.z() >= rayToShort.z();
++                        if (rayAabb)
++                            rayAabbChildren += 1;
++
++                        Ps3CompoundTriangleCallback fullCallback(childIndex, expectedBlocks[childIndex],
++                            "full", childWorld, true);
++                        Ps3CompoundTriangleCallback narrowCallback(childIndex, expectedBlocks[childIndex],
++                            "ray_aabb", childWorld, false);
++                        if (childShape->isConcave())
++                        {
++                            const auto* const concave = static_cast<const btConcaveShape*>(childShape);
++                            concave->processAllTriangles(&fullCallback, fullMinimum, fullMaximum);
++                            const btTransform worldToChild = childWorld.inverse();
++                            const btVector3 localFrom = worldToChild * rayFrom;
++                            const btVector3 localTo = worldToChild * rayToShort;
++                            btVector3 localMin = localFrom;
++                            btVector3 localMax = localFrom;
++                            localMin.setMin(localTo);
++                            localMax.setMax(localTo);
++                            concave->processAllTriangles(&narrowCallback, localMin, localMax);
++                        }
++                        totalTriangles += fullCallback.mTriangles;
++                        totalCandidates += fullCallback.mCandidates;
++                        totalNarrowTriangles += narrowCallback.mTriangles;
++                        totalNarrowCandidates += narrowCallback.mCandidates;
++
++                        btCollisionWorld::ClosestRayResultCallback childDown(rayFrom, rayToShort);
++                        btCollisionWorld::rayTestSingle(rayFromTransform, rayToTransform, targetObject,
++                            childShape, childWorld, childDown);
++                        btCollisionWorld::ClosestRayResultCallback childUp(rayToShort, rayFrom);
++                        btCollisionWorld::rayTestSingle(rayToTransform, rayFromTransform, targetObject,
++                            childShape, childWorld, childUp);
++                        if (childDown.hasHit())
++                            directDownHits += 1;
++                        if (childUp.hasHit())
++                            directUpHits += 1;
++                        const btVector3 scaling = childShape->getLocalScaling();
++                        const btMatrix3x3& basis = childTransform.getBasis();
++                        reportPs3CompoundChild(
++                            "OPENMW_PS3_WP993_COMPOUND schema=1 event=child index=%d expected_block=%d "
++                            "shape_type=%d concave=%d ray_aabb=%d triangles_full=%d candidates_full=%d "
++                            "selected_full=%d triangles_ray_aabb=%d candidates_ray_aabb=%d "
++                            "down_hit=%d down_fraction=%.9f down_z=%.6f up_hit=%d up_fraction=%.9f up_z=%.6f "
++                            "scale_x=%.6f scale_y=%.6f scale_z=%.6f origin_x=%.6f origin_y=%.6f origin_z=%.6f "
++                            "basis_00=%.9f basis_01=%.9f basis_02=%.9f basis_10=%.9f basis_11=%.9f "
++                            "basis_12=%.9f basis_20=%.9f basis_21=%.9f basis_22=%.9f "
++                            "compound_min_x=%.6f compound_min_y=%.6f compound_min_z=%.6f "
++                            "compound_max_x=%.6f compound_max_y=%.6f compound_max_z=%.6f "
++                            "world_min_x=%.6f world_min_y=%.6f world_min_z=%.6f "
++                            "world_max_x=%.6f world_max_y=%.6f world_max_z=%.6f\n",
++                            childIndex, expectedBlocks[childIndex], childShape->getShapeType(),
++                            childShape->isConcave() ? 1 : 0, rayAabb ? 1 : 0, fullCallback.mTriangles,
++                            fullCallback.mCandidates, fullCallback.mSelected, narrowCallback.mTriangles,
++                            narrowCallback.mCandidates, childDown.hasHit() ? 1 : 0,
++                            static_cast<double>(childDown.m_closestHitFraction),
++                            childDown.hasHit() ? static_cast<double>(childDown.m_hitPointWorld.z()) : 0.0,
++                            childUp.hasHit() ? 1 : 0, static_cast<double>(childUp.m_closestHitFraction),
++                            childUp.hasHit() ? static_cast<double>(childUp.m_hitPointWorld.z()) : 0.0,
++                            static_cast<double>(scaling.x()), static_cast<double>(scaling.y()),
++                            static_cast<double>(scaling.z()), static_cast<double>(childTransform.getOrigin().x()),
++                            static_cast<double>(childTransform.getOrigin().y()),
++                            static_cast<double>(childTransform.getOrigin().z()),
++                            static_cast<double>(basis[0][0]), static_cast<double>(basis[0][1]),
++                            static_cast<double>(basis[0][2]), static_cast<double>(basis[1][0]),
++                            static_cast<double>(basis[1][1]), static_cast<double>(basis[1][2]),
++                            static_cast<double>(basis[2][0]), static_cast<double>(basis[2][1]),
++                            static_cast<double>(basis[2][2]), static_cast<double>(compoundMin.x()),
++                            static_cast<double>(compoundMin.y()), static_cast<double>(compoundMin.z()),
++                            static_cast<double>(compoundMax.x()), static_cast<double>(compoundMax.y()),
++                            static_cast<double>(compoundMax.z()), static_cast<double>(worldMin.x()),
++                            static_cast<double>(worldMin.y()), static_cast<double>(worldMin.z()),
++                            static_cast<double>(worldMax.x()), static_cast<double>(worldMax.y()),
++                            static_cast<double>(worldMax.z()));
++                    }
++                }
++                reportPs3CompoundChild(
++                    "OPENMW_PS3_WP993_COMPOUND schema=1 event=summary generation=%u valid=%d "
++                    "children=%d dynamic_tree=%d triangles_full=%d candidates_full=%d "
++                    "triangles_ray_aabb=%d candidates_ray_aabb=%d ray_aabb_children=%d "
++                    "direct_down_hits=%d direct_up_hits=%d\n",
++                    ps3ProbeGeneration, validCompound ? 1 : 0, childCount,
++                    compound != nullptr && compound->getDynamicAabbTree() != nullptr ? 1 : 0,
++                    totalTriangles, totalCandidates, totalNarrowTriangles, totalNarrowCandidates,
++                    rayAabbChildren, directDownHits, directUpHits);
++            }
+             btCollisionWorld::ClosestRayResultCallback globalWorld(rayFrom, rayToShort);
+             globalWorld.m_collisionFilterGroup = CollisionType_AnyPhysical;
+             globalWorld.m_collisionFilterMask = CollisionType_World | CollisionType_HeightMap;
+@@ -791,5 +1021,12 @@ namespace MWPhysics
+                 static_cast<double>(position.z()), static_cast<double>(result.x()),
+                 static_cast<double>(result.y()), static_cast<double>(result.z()));
++        if (exteriorTarget && ps3CompoundChildTraceEnabled())
++            reportPs3CompoundChild(
++                "OPENMW_PS3_WP993_COMPOUND schema=1 event=result generation=%u "
++                "input_x=%.6f input_y=%.6f input_z=%.6f result_x=%.6f result_y=%.6f result_z=%.6f\n",
++                ps3ProbeGeneration, static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), static_cast<double>(result.x()),
++                static_cast<double>(result.y()), static_cast<double>(result.z()));
+ #endif
+         return result;
+     }

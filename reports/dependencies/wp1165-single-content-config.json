@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1165-SINGLE-CONTENT-CONFIG",
+  "cause": "The physical WP1164 installation loaded Morrowind.esm from both the installation config and a stale persistent user config.",
+  "repair": {
+    "installation_config": "USRDIR/openmw/openmw.cfg",
+    "installation_content_declarations": 1,
+    "managed_user_config": "USRDIR/config/openmw/openmw.cfg",
+    "managed_user_config_bytes": 1,
+    "managed_user_config_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "user_content_declarations": 0,
+    "content_file_ownership": "installation_config_only",
+    "eboot_changed": false
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1165-single-content-config-rpcs3-0002",
+    "result_sha256": "f6d1e5ddbeb3cc13db3fdb64bd67d2ac888f6eb68853b26287aaf7fb13f834ea",
+    "tty_sha256": "b6e11940f8eb0da8461aa0ab5410b65a1f8b3677e9b7cd5e3720c768016139b2",
+    "installation_config_loaded": true,
+    "managed_user_config_loaded": true,
+    "duplicate_content_absent": true,
+    "morrowind_esm_loaded": true,
+    "engine_loop_observed": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "physical_source_evidence": "reports/runtime/wp1164-v1.96-hardware-xmb-0001",
+  "single_player_main_menu_hardware_gate_complete": false,
+  "single_player_shipwreck_cabin_hardware_gate_complete": false,
+  "tes3mp_tested": false
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-957",
+  "status": "first_class_graphics_quality_live_consumers_rpcs3_passed_physical_gates_unchanged",
+  "date": "2026-08-23",
+  "source_checkpoint": "39700e9",
+  "decision": "docs/adr/0136-bind-persisted-graphics-quality-to-live-ps3-consumers.md",
+  "requirements": ["REQ-SCALABLE-GRAPHICS", "REQ-PREGAME-PROFILES", "REQ-MAXIMUM-LOAD"],
+  "completion_claimed": false,
+  "selection_contract": {
+    "presets": [
+      {"name": "Performance", "value": 0, "shadow_cascades": 1, "terrain_percent": 50, "water_ripple_update_divisor": 4, "presentation_filter_allowed": false},
+      {"name": "Balanced", "value": 1, "shadow_cascades": 2, "terrain_percent": 75, "water_ripple_update_divisor": 2, "presentation_filter_allowed": true},
+      {"name": "Quality", "value": 2, "shadow_cascades": 3, "terrain_percent": 100, "water_ripple_update_divisor": 1, "presentation_filter_allowed": true}
+    ],
+    "pregame_default": "Balanced",
+    "user_preset_is_adaptive_quality_ceiling": true,
+    "adaptive_policy_can_reduce_further": true,
+    "adaptive_policy_cannot_recover_above_selection": true
+  },
+  "saved_record": {
+    "current_version": 5,
+    "bytes": 16,
+    "graphics_quality_byte": 11,
+    "graphics_quality_mask": "0xc0",
+    "read_versions": [1, 2, 3, 4, 5],
+    "v1_v4_migration_default": "Balanced",
+    "crc_preserved": true
+  },
+  "live_consumers": {
+    "shadow_cascade_admission": true,
+    "distant_terrain_view_distance": true,
+    "presentation_filter_admission": true,
+    "water_ripple_simulation_cadence": true,
+    "water_elapsed_time_accumulated_between_updates": true,
+    "water_divisor_bounds": [1, 4],
+    "non_ps3_water_behavior_changed": false,
+    "reset_restores_full_terrain_and_every_frame_water": true
+  },
+  "cell_build": {
+    "full_openmw_link_passed": true,
+    "linked_elf": "artifacts/diagnostics/wp957-graphics-quality-runtime/openmw-wp957-linked.elf",
+    "linked_elf_bytes": 56699656,
+    "linked_elf_sha256": "a09355cf8b2927b1964a67275c97af7c43bb08557f8056efc72f092b756fafc1",
+    "eboot": "artifacts/diagnostics/wp957-graphics-quality-runtime/EBOOT.BIN",
+    "eboot_bytes": 18628832,
+    "eboot_sha256": "05c148640f865c2d0e53087503a94bb4ad60c252700164ba257a2e7242cf5dfa",
+    "got_bytes": 52568,
+    "single_toc_margin_bytes": 12968,
+    "rendering_manager_water_setter_symbol_present": true,
+    "water_divisor_setter_symbol_present": true,
+    "openmw_quality_updater_symbol_present": true,
+    "overlay": "overlays/openmw-0.51.0/wp957-ps3-graphics-quality-water-cadence.patch",
+    "overlay_reverse_check_passed": true
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp957-owned-goty-graphics-quality-rpcs3",
+    "files": 371,
+    "payload_manifest_sha256": "5bf6fbdc8df9e0d9a58765f4eb6e8c1686a67793c7f6638c8256ea70fcaabf79",
+    "result_sha256": "6bced1638781f00bb75a1b1cdb79521ade46a81d08ed755ce3aaffc8355ed92c",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp957-owned-goty-graphics-quality-rpcs3-0003",
+    "physical_ps3_evidence": false,
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 313.515,
+    "exact_eboot_matched": true,
+    "saved_record_version": 5,
+    "balanced_selection_handoff_observed": true,
+    "balanced_live_consumer_observed": true,
+    "live_directives": {"shadow_cascades": 2, "terrain_percent": 75, "water_ripple_update_divisor": 2, "presentation_filter_allowed": true},
+    "defaults_trace_records": 11,
+    "defaults_native_bytes": 61004,
+    "defaults_initialized_settings": 483,
+    "parse_trace_records": 30,
+    "fatal_exception_observed": false,
+    "all_owned_goty_masters_loaded": true,
+    "cell": "Unknown Shipwreck, Cabin",
+    "world_draws": 15,
+    "draws": 4920,
+    "geometry_uploads": 419,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 8742,
+    "readback_world_region_nonblack_pixels": 2077,
+    "readback_image_sha256": "c5dc3257b3179dccf9074a9cfec5e478f172dfc7df9f1b28cda0101ae7daf018",
+    "pregame_marker_sha256": "f8b4b906475ec9da474cef09b2272bd2c85bad33da98978be1f83c06f2d6df27",
+    "result_sha256": "f0ace0c32d1b471a6db77459e9c903a800bdc6aa3829b4c19b476427beee8d85",
+    "tty_sha256": "29bb3e24f78559afc824eb32bd2719cd0c01f162c64e338e4968f06354f422bf",
+    "gate_passed": true,
+    "rejected_attempts": [
+      {"evidence": "reports/runtime/wp957-owned-goty-graphics-quality-rpcs3-0001", "reason": "automation row sequence did not reach Start after adding Graphics Quality; engine not entered"},
+      {"evidence": "reports/runtime/wp957-owned-goty-graphics-quality-rpcs3-0002", "reason": "valid cabin load still streaming references when inherited 120-second post-session window ended; no fatal line"}
+    ]
+  },
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp955-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp957-product-requirements-audit.json",
+    "REQ-SCALABLE-GRAPHICS": "remains_partial_persisted_presets_and_live_shadow_terrain_filter_water_consumers_now_proved_in_rpcs3",
+    "REQ-PREGAME-PROFILES": "remains_partial_saved_selection_now_also_covers_graphics_quality",
+    "REQ-MAXIMUM-LOAD": "remains_partial_user_ceiling_now_composes_with_adaptive_degradation_but_physical_long_run_is_open",
+    "next_independent_gaps": ["individual advanced graphics controls", "outdoor water visual and performance comparison", "representative per-profile sustained performance", "physical certification"]
+  },
+  "verification": {
+    "focused_host_tests_passed": 4,
+    "focused_python_tests_passed": 8,
+    "broad_renderer_python_tests_passed": 871,
+    "full_host_tests_passed": 30,
+    "powershell_runner_passed": true,
+    "cell_full_openmw_link_passed": true,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp957_hardware_package_created": false,
+    "wp957_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

@@ -1,0 +1,77 @@
+diff --git a/apps/openmw/mwrender/objects.cpp b/apps/openmw/mwrender/objects.cpp
+--- a/apps/openmw/mwrender/objects.cpp
++++ b/apps/openmw/mwrender/objects.cpp
+@@ -1,5 +1,9 @@
+ #include "objects.hpp"
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ #include <osg/Group>
+ #include <osg/StateSet>
+ #include <osg/UserDataContainer>
+@@ -18,5 +22,36 @@
+ #include "npcanimation.hpp"
+ #include "vismask.hpp"
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    constexpr const char* Wp1128TargetTreeSentinelPath
++        = "/app_home/openmw/wp1128-tree-native-submission.enabled";
++    constexpr const char* Wp1128TargetTreeStateSetName
++        = "OpenMW PS3 WP1128 target flora_bc_tree_02 refnum 266883";
++
++    bool wp1128TargetTreeTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen(Wp1128TargetTreeSentinelPath, "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    bool wp1128TargetTree(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefNum refnum = ptr.getCellRef().getRefNum();
++        // builtin.omwscripts is content slot 0, so the sole registered ESM
++        // (Morrowind.esm) is normalized to slot 1 at runtime.
++        return refnum.mIndex == 266883u && refnum.mContentFile == 1;
++    }
++}
++#endif
++
+ namespace MWRender
+ {
+@@ -58,6 +93,26 @@ namespace MWRender
+         osg::ref_ptr<SceneUtil::PositionAttitudeTransform> insert(new SceneUtil::PositionAttitudeTransform);
+         cellnode->addChild(insert);
+ 
++#if defined(__PSL1GHT__)
++        if (wp1128TargetTreeTraceEnabled() && wp1128TargetTree(ptr))
++        {
++            insert->getOrCreateStateSet()->setName(
++                Wp1128TargetTreeStateSetName);
++            const ESM::RefNum refnum = ptr.getCellRef().getRefNum();
++            const float* const position = ptr.getRefData().getPosition().pos;
++            std::printf(
++                "OPENMW_PS3_WP1128_TARGET_TREE_INSERT schema=1 "
++                "refnum=%u content=%d id=flora_bc_tree_02 "
++                "position=%.6f,%.6f,%.6f base_node=%p tagged=1\n",
++                refnum.mIndex, refnum.mContentFile,
++                static_cast<double>(position[0]),
++                static_cast<double>(position[1]),
++                static_cast<double>(position[2]),
++                static_cast<void*>(insert.get()));
++            std::fflush(stdout);
++        }
++#endif
++
+         insert->getOrCreateUserDataContainer()->addUserObject(new PtrHolder(ptr));
+ 
+         const float* f = ptr.getRefData().getPosition().pos;

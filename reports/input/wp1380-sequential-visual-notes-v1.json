@@ -1,0 +1,32 @@
+{
+  "display_profile": 3,
+  "native": {
+    "openmw_ps3_wp1298_nearby_frame.ppm": "Early sequential world with NPCs and incomplete buildings still appearing",
+    "openmw_ps3_wp1182_post_chargen_visible_ui_frame.ppm": "Inventory character, clothing and dagger visible; dark breaks at waist and knees warrant separate appearance review",
+    "openmw_ps3_wp1324_later_1.ppm": "Loaded buildings, sky, terrain, HUD and foreground NPC",
+    "openmw_ps3_wp1324_later_2.ppm": "Loaded buildings, sky, terrain, HUD and moving NPC",
+    "openmw_ps3_wp1324_later_3.ppm": "Loaded buildings, sky, terrain, HUD and moving NPC"
+  },
+  "host": {
+    "host-0001.json": "Morrowind.esm loading progress",
+    "host-0002.json": "Loading Area progress",
+    "host-0003.json": "Loaded sequential world and NPC",
+    "host-0004.json": "Inventory and character with dagger",
+    "host-0005.json": "Global map selected",
+    "host-0006.json": "Local map with small revealed central area; correctness unaccepted",
+    "host-0007.json": "World recovered after closing map; NPCs moved"
+  },
+  "observations": {
+    "native_world_and_inventory_visible": true,
+    "native_blue_horizon_strip_visible": false,
+    "global_and_local_map_host_only": true,
+    "post_menu_world_recovery_host_only": true,
+    "movement_requested": false,
+    "new_game_requested": false,
+    "character_appearance_correctness_accepted": false,
+    "native_capture_proves_both_sequential_eyes": false,
+    "before_inventory_timing_samples": 221,
+    "inventory_timing_samples": 20,
+    "after_inventory_timing_samples": 0
+  }
+}

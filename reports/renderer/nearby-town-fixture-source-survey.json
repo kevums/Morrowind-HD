@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only source survey for a populated nearby fixture after coast terrain verification",
+  "grid": [
+    -2,
+    -9
+  ],
+  "previous_runtime_player_position": [
+    -9776.242188,
+    -72490.976562,
+    104.877937
+  ],
+  "masters": [
+    {
+      "name": "Morrowind.esm",
+      "sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647",
+      "cell_present": true,
+      "land_present": true,
+      "cell_name": "Seyda Neen",
+      "raw_reference_counts": {
+        "ACTI": 28,
+        "CONT": 10,
+        "CREA": 1,
+        "DOOR": 21,
+        "LIGH": 7,
+        "NPC_": 12,
+        "STAT": 237
+      },
+      "closest_raw_actors": [
+        {
+          "id": "chargen dock guard",
+          "type": "NPC_",
+          "position": [
+            -9797.828125,
+            -72522.7421875,
+            125.51689147949219
+          ],
+          "distance_from_previous_player_position": 43.6
+        },
+        {
+          "id": "fargoth",
+          "type": "NPC_",
+          "position": [
+            -10510.7802734375,
+            -71218.1640625,
+            196.3419189453125
+          ],
+          "distance_from_previous_player_position": 1472.4
+        },
+        {
+          "id": "chargen boat guard 1",
+          "type": "NPC_",
+          "position": [
+            -8393.1572265625,
+            -73389.5390625,
+            221.0901336669922
+          ],
+          "distance_from_previous_player_position": 1653.43
+        },
+        {
+          "id": "Imperial Guard",
+          "type": "NPC_",
+          "position": [
+            -11212.603515625,
+            -71256.4921875,
+            226.5365753173828
+          ],
+          "distance_from_previous_player_position": 1897.86
+        }
+      ]
+    },
+    {
+      "name": "Tribunal.esm",
+      "sha256": "2ace511f23cc2a9ddd5f3aa59c7919789b9378cf4b17c8ae3375dd6b782f3f2b",
+      "cell_present": true,
+      "land_present": false,
+      "cell_name": "Seyda Neen",
+      "raw_reference_counts": {},
+      "closest_raw_actors": []
+    },
+    {
+      "name": "Bloodmoon.esm",
+      "sha256": "bd27090d0e6ad4c1bf1abc83f1a2dac56fcc82cae7bfe8263c413fb301801357",
+      "cell_present": false,
+      "land_present": false,
+      "cell_name": null,
+      "raw_reference_counts": {},
+      "closest_raw_actors": []
+    }
+  ],
+  "runtime_fixture_created": false,
+  "merged_reference_resolution_performed": false,
+  "actors_enabled_or_visible_at_runtime_proven": false,
+  "caution": "Raw ESM references do not prove actors are enabled, visible, within the camera frustum or submitted. The closest base-master actor is a chargen guard only 44 units from the prior player position; recheck actual occupancy and view before accepting a town fixture."
+}

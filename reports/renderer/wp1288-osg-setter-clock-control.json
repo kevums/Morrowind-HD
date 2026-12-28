@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1288-OSG-SETTER-CLOCK-CONTROL",
+  "decision": "diagnostic_complete_clock_sampling_is_2_57_percent_of_measured_setter_time_and_internal_osg_subphase_profile_is_warranted",
+  "source_baseline": "WP-1283-OSG-ARRAY-SETTER-PROFILE",
+  "runtime_evidence": "reports/runtime/wp1288-osg-setter-clock-control-rpcs3-0001",
+  "scope": "Measure one empty back-to-back steady-clock interval beside each existing OSG array setter interval in the unchanged distant-object NiGeometry corpus.",
+  "method": {
+    "clock": "std::chrono::steady_clock",
+    "conversion": "microseconds",
+    "placement": "immediately after each completed setter timer scope",
+    "one_probe_per_setter": true,
+    "setter_interval_includes_probe": false,
+    "probe_changes_outer_array_section_timing": true,
+    "cross_run_absolute_comparison_allowed": false
+  },
+  "corpus": {
+    "samples": 42,
+    "ni_geometries": 184,
+    "valid_geometries": 184,
+    "primitive_sets": 184,
+    "arrays": 662,
+    "array_source_bytes": 529584,
+    "setters": 662,
+    "clock_probes": 662,
+    "distant_object_instances": 108
+  },
+  "aggregate": {
+    "clock_probe_us": 409,
+    "measured_setter_us": 15926,
+    "clock_probe_share_of_measured_setter_percent": 2.57,
+    "clock_adjusted_setter_us": 15517,
+    "clock_adjusted_share_of_measured_setter_percent": 97.43,
+    "array_constructor_us": 5391,
+    "array_overhead_us": 18639,
+    "outer_control_us": 2713,
+    "residual_control_after_clock_probe_us": 2304,
+    "average_clock_probe_us": 0.62,
+    "average_clock_adjusted_setter_us": 23.44
+  },
+  "accounting": {
+    "probe_count_equals_setter_count": true,
+    "clock_adjusted_setter_equals_setter_minus_probe": true,
+    "outer_control_equals_array_overhead_minus_setter": true,
+    "residual_control_equals_outer_control_minus_probe": true,
+    "all_42_samples_reconciled": true
+  },
+  "interpretation": {
+    "clock_sampling_explains_setter_dominance": false,
+    "clock_adjusted_setter_work_remains_material": true,
+    "inference": "The same-run empty interval is only 2.57% of the measured setter intervals, so OSG setter work rather than clock sampling accounts for nearly all of the measurement. Absolute microseconds remain RPCS3 static-interpreter diagnostics, not physical Cell timing.",
+    "optimization_selected": false
+  },
+  "correctness": {
+    "profile_markers": 42,
+    "clock_probe_accounting_passed": true,
+    "exact_corpus_passed": true,
+    "inherited_wp1283_runtime_passed": true,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "visible_water_gate_passed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "stereo_ui_mrt_gate_passed": true,
+    "ps3_controller_ui_observed": true,
+    "minimum_available_bytes": 17735680,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "489cbcbf082f9574ee0751cd7f83d7982b0df1458003a931874168185ca75a32",
+    "linked_elf_sha256": "05be987acbc378419a150c4a86abd7165a9344faa3f27e1e460481452575c6d3",
+    "eboot_sha256": "423d77d594be2dd2a3f734e57ca4db9508eb576f4bf3c9db9fb4dd6fe4faadcb",
+    "eboot_bytes": 18550832,
+    "opd_size_hex": "281100",
+    "stage_manifest_sha256": "541d04dae03154011fd3d590f425d5e7a833bf7a52fd825f29b633afe4467744",
+    "result_sha256": "1e511f573429cf77e74f5fa8a1fb26d67d8ad8d1c46f7fbb410ca2364061a797",
+    "result_text_sha256": "001378afe8fa1e5f6fff2fc7fba7ae7d383f7dfc8f435acbed9344fb34f49e0f",
+    "tty_sha256": "6ca22169afb43b011a06ca250a6c63bc0c8c9475e0645c3d18b80a78789972e2",
+    "rpcs3_log_sha256": "1dce6ad7460c9892ccde92fcec81fb64d8775024dad96843f7a9f402b594ab9c",
+    "rpcs3_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347",
+    "linked_import_count": 585,
+    "linked_import_table_passed": true
+  },
+  "next_measurement": {
+    "name": "PS3 OSG Geometry setter internal-subphase profile",
+    "purpose": "separate common and setter-specific OSG bookkeeping before evaluating a construction-only batch API or deferred invalidation",
+    "required_subphases": [
+      "reference and binding assignment",
+      "texture-coordinate list growth",
+      "dirtyGLObjects",
+      "dirtyBound",
+      "VertexArrayState dispatcher assignment",
+      "vertex-buffer-object attachment"
+    ],
+    "required_gates": [
+      "same 42 samples, 184 geometries, 662 arrays and setters, 529584 source bytes, and 108 distant instances",
+      "subphases reconcile to the clock-adjusted semantic setter totals",
+      "same ordinary-save, water, stereo UI, controller UI, memory-floor, and fatal-line gates"
+    ]
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "production_build_restored_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_checkpoint": "WP1287 v2.33 video-state logging isolation"
+}

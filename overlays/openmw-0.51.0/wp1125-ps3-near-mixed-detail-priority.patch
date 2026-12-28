@@ -1,0 +1,49 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -928,6 +928,7 @@ namespace MWWorld
+         {
+             std::size_t index;
+             float distanceSquared;
++            bool nearMixedDetail;
+             bool visibleScenery;
+         };
+         std::vector<ActivationCandidate> candidates;
+@@ -940,16 +941,34 @@ namespace MWWorld
+                 || !reference.mPtr.getRefData().isEnabled())
+                 continue;
+             const float referenceDistanceSquared = distanceSquared(reference.mPtr);
++            const bool nearMixedDetail = referenceDistanceSquared
++                <= ps3ExteriorReferenceActivationRadius
++                    * ps3ExteriorReferenceActivationRadius;
+             const bool visibleScenery = ps3ExteriorVisibleScenery(reference.mPtr);
+             if (eligibleActivation(reference, referenceDistanceSquared))
+-                candidates.push_back({ index, referenceDistanceSquared, visibleScenery });
++                candidates.push_back(
++                    { index, referenceDistanceSquared, nearMixedDetail, visibleScenery });
+         }
+         std::stable_sort(candidates.begin(), candidates.end(),
+             [](const ActivationCandidate& left, const ActivationCandidate& right) {
+-                if (left.visibleScenery != right.visibleScenery)
+-                    return left.visibleScenery;
++                if (left.nearMixedDetail != right.nearMixedDetail)
++                    return left.nearMixedDetail;
+                 return left.distanceSquared < right.distanceSquared;
+             });
++        if (wideHorizonVisibleScenery)
++        {
++            static bool nearMixedDetailPriorityLogged = false;
++            if (!nearMixedDetailPriorityLogged)
++            {
++                nearMixedDetailPriorityLogged = true;
++                std::printf(
++                    "OPENMW_PS3_WP1125_NEAR_MIXED_DETAIL_PRIORITY "
++                    "schema=1 release_default=1 near_radius=2048 near_first=1 "
++                    "far_visible_second=1 resident_target=160 activation_budget=8 "
++                    "memory_floor=8388608 terrain_radius=1\n");
++                std::fflush(stdout);
++            }
++        }
+
+         unsigned int activated = 0;
+         bool memoryBlocked = false;

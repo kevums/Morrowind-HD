@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-090",
+  "status": "verified",
+  "public": {
+    "commit": "387d2ea9edf8e7d5629589bdf47fd27891f5b34e",
+    "tree": "df2b2e870ee98d2afdca241d8e9a6a672ae5f140",
+    "verification": "exact_commit_tree_license_and_component_pins"
+  },
+  "local": {
+    "commit": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+    "reuse_ceiling": "concept_only",
+    "snapshot_drift": [
+      {
+        "path": "src/client/input/input_psmove_ps3.c",
+        "audited_sha256": "538131347abc3704fc98aa39a099050ac885066d9140d23795f90ce232bfd7d4",
+        "current_sha256": "538131347abc3704fc98aa39a099050ac885066d9140d23795f90ce232bfd7d4",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/rsx_gl.c",
+        "audited_sha256": "87590ec39e13b642a598387a7439c1b23894df01c7a16bd1683016f5765ea011",
+        "current_sha256": "be020b058fc0fcf4a2df6bce4e3d93daab01dc43bab0c2ab5649cab51c8aaa6d",
+        "status": "drifted_since_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/shaders/rsx_filter.fcg",
+        "audited_sha256": "4d1b39267d70b9a016816981dde8adb2f5f04caf6ed3f95fc32c71bbbed5521f",
+        "current_sha256": "4d1b39267d70b9a016816981dde8adb2f5f04caf6ed3f95fc32c71bbbed5521f",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/shaders/rsx_fixed.fcg",
+        "audited_sha256": "b9ac84899c8950d8b57a9d80d295382381de90d88ab9b31d5700111cd875fd97",
+        "current_sha256": "b9ac84899c8950d8b57a9d80d295382381de90d88ab9b31d5700111cd875fd97",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/shaders/rsx_fixed.vcg",
+        "audited_sha256": "fe0182c33109f3e545e0080b998702bb71e9959bcf36bd6577a30b8932ae5bb4",
+        "current_sha256": "fe0182c33109f3e545e0080b998702bb71e9959bcf36bd6577a30b8932ae5bb4",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/shaders/rsx_lightmap.fcg",
+        "audited_sha256": "0dbda6cf5b4feb4bad517cc173d9e925ec2e45570ad12fce4f32203115bbb60b",
+        "current_sha256": "0dbda6cf5b4feb4bad517cc173d9e925ec2e45570ad12fce4f32203115bbb60b",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/refresh/rsx/shaders/rsx_lightmap.vcg",
+        "audited_sha256": "7b1aa2b3af5d9165a77246429f58733ec801066cf671342df93c03fd7cf9c760",
+        "current_sha256": "7b1aa2b3af5d9165a77246429f58733ec801066cf671342df93c03fd7cf9c760",
+        "status": "matches_snapshot"
+      },
+      {
+        "path": "src/client/vid/glimp_ps3.c",
+        "audited_sha256": "84f8da105d2ade10f3f79f827a2e916d1aff1d82056ae639ea255e286ca565f3",
+        "current_sha256": "c58f9d18dd7e3f074bcd6c67e8447f18cc9a808a8e6c8d91cd62f2b4b67f57a8",
+        "status": "drifted_since_snapshot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "PUBLIC-RSX-INIT-PRESENT",
+      "source": "public",
+      "disposition": "clean_room_adapt",
+      "destination": "platform/ps3/rsx/RsxRenderDevice.cpp"
+    },
+    {
+      "id": "PUBLIC-RSX-SHADER-LIFECYCLE",
+      "source": "public",
+      "disposition": "concept_only",
+      "destination": "platform/ps3/rsx/RsxShaderLibrary.cpp"
+    },
+    {
+      "id": "PUBLIC-RSX-HEURISTIC-UPLOAD",
+      "source": "public",
+      "disposition": "do_not_reuse",
+      "destination": "none"
+    },
+    {
+      "id": "PUBLIC-QUAKE-FRONTEND",
+      "source": "public",
+      "disposition": "do_not_reuse",
+      "destination": "none"
+    },
+    {
+      "id": "LOCAL-VIDEO-STEREO",
+      "source": "local",
+      "disposition": "concept_only",
+      "destination": "WP-400 independent stereo probe"
+    },
+    {
+      "id": "LOCAL-RSX-COMPAT-PRESENT-UPLOAD",
+      "source": "local",
+      "disposition": "concept_only",
+      "destination": "none for code; comparison cases for WP-100/WP-105/WP-125"
+    },
+    {
+      "id": "LOCAL-SHADER-SOURCES",
+      "source": "local",
+      "disposition": "do_not_reuse",
+      "destination": "none"
+    },
+    {
+      "id": "LOCAL-MOVE-INERTIAL",
+      "source": "local",
+      "disposition": "do_not_reuse",
+      "destination": "none"
+    }
+  ],
+  "problems": []
+}

@@ -1,0 +1,39 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -58,6 +58,7 @@
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #endif
+ #if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++#include <components/esm3/loadcell.hpp>
+ #include <platform/ps3/multiplayer/Tes3mpGameplayBridge.hpp>
+ #endif
+ 
+@@ -332,7 +333,8 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+         if (mStateManager->getState() == MWBase::StateManager::State_Running)
+         {
++            const MWWorld::Ptr player = mWorld->getPlayerPtr();
+             const ESM::Position position
+-                = mWorld->getPlayerPtr().getRefData().getPosition();
++                = player.getRefData().getPosition();
+             OpenMWPS3::Tes3mp::PlayerTransform transform;
+             for (unsigned axis = 0; axis < 3; ++axis)
+             {
+@@ -341,6 +343,17 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+                 transform.position[axis] = position.pos[axis];
+                 transform.rotation[axis] = position.rot[axis];
+             }
++            const MWWorld::Cell& cell = *player.getCell()->getCell();
++            OpenMWPS3::Tes3mp::PlayerCell playerCell;
++            if (!cell.isEsm4())
++                playerCell.data.flags = cell.getEsm3().mData.mFlags;
++            playerCell.data.gridX = cell.getGridX();
++            playerCell.data.gridY = cell.getGridY();
++            playerCell.name = cell.getNameId();
++            if (!cell.getRegion().empty())
++                playerCell.region = cell.getRegion().getRefIdString();
++            static_cast<void>(
++                OpenMWPS3::Tes3mp::publishLocalPlayerCell(playerCell));
+             static_cast<void>(
+                 OpenMWPS3::Tes3mp::updateLocalPlayerTransform(
+                     transform, frametime));

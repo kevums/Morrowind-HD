@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1262-DDS-READ-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "source_checkpoint": "3c627bc",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "dds_decoder_behavior_changed": false,
+  "probe_scope": "cold texture reads reached by the existing 42-sample distant NIF route",
+  "runtime_evidence": [
+    "reports/runtime/wp1262-dds-read-phase-timing-rpcs3-0001",
+    "reports/runtime/wp1262-dds-read-phase-timing-rpcs3-0002",
+    "reports/runtime/wp1262-dds-read-phase-timing-rpcs3-0003"
+  ],
+  "coverage": {
+    "texture_misses": 42,
+    "distinct_sample_request_routes": 42,
+    "decoded_bytes": 928800,
+    "formats": {
+      "DXT1": 37,
+      "DXT3": 5
+    },
+    "dominant_texture_signature": {
+      "count": 1,
+      "format": "DXT3",
+      "dimensions": [512, 512],
+      "mipmap_levels": 7,
+      "bytes": 349504
+    },
+    "distant_instances": 108,
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "compact_shared_water": true,
+    "stereo_fixed_ui": true,
+    "software_cursor": true,
+    "fatal_lines": 0
+  },
+  "replicates": [
+    {
+      "run": "wp1262-dds-read-phase-timing-rpcs3-0001",
+      "image_decode_us": 200007,
+      "dds_total_us": 196449,
+      "phases_us": {
+        "options": 952,
+        "header": 171255,
+        "classify": 102,
+        "layout": 364,
+        "alloc": 1721,
+        "payload": 21518,
+        "image": 230,
+        "alpha": 103,
+        "residual": 204
+      },
+      "minimum_available_bytes": 17080320,
+      "passed": true
+    },
+    {
+      "run": "wp1262-dds-read-phase-timing-rpcs3-0002",
+      "image_decode_us": 26070,
+      "dds_total_us": 22839,
+      "phases_us": {
+        "options": 963,
+        "header": 6351,
+        "classify": 86,
+        "layout": 333,
+        "alloc": 1026,
+        "payload": 13582,
+        "image": 199,
+        "alpha": 105,
+        "residual": 194
+      },
+      "minimum_available_bytes": 18128896,
+      "passed": true
+    },
+    {
+      "run": "wp1262-dds-read-phase-timing-rpcs3-0003",
+      "image_decode_us": 29319,
+      "dds_total_us": 25810,
+      "phases_us": {
+        "options": 1030,
+        "header": 6724,
+        "classify": 92,
+        "layout": 370,
+        "alloc": 2032,
+        "payload": 15021,
+        "image": 218,
+        "alpha": 109,
+        "residual": 214
+      },
+      "minimum_available_bytes": 18128896,
+      "passed": true
+    }
+  ],
+  "replicated_medians_us": {
+    "image_decode": 29319,
+    "dds_total": 25810,
+    "options": 963,
+    "header": 6724,
+    "classify": 92,
+    "layout": 364,
+    "alloc": 1721,
+    "payload": 15021,
+    "image": 218,
+    "alpha": 105,
+    "residual": 204
+  },
+  "cold_outlier": {
+    "run": "wp1262-dds-read-phase-timing-rpcs3-0001",
+    "header_us": 171255,
+    "header_median_per_image_us": 326,
+    "header_reads_over_5ms": 16,
+    "interpretation": "bimodal first-read latency consistent with archive reposition/refill or host-cache misses; the cause is not yet proven"
+  },
+  "finding": "DXT1 transparency detection is negligible at a 105 microsecond replicated median. Warm runs are dominated by compressed payload transfer (13.6-15.0 ms total), while the cold run is dominated by 16 multi-millisecond first/header reads. The next diagnostic must split shared BSA lock, open, seek and fread time before changing buffering or descriptor policy.",
+  "next_action": "instrument SharedFileReader::readAt with DDS/NIF route, absolute offset, reposition flag, and lock/open/seek/read phase timing; do not optimize the DDS alpha scan",
+  "native_artifacts": {
+    "raw_sha256": "db8f2b4c56f9c26d3049b7c14760d72720c63de3a33c07b350291e502f518a06",
+    "linked_sha256": "801a16e97f4de47c81887eb7f357b1d5825dbf627fbc96b2c012adeea697542f",
+    "eboot_sha256": "4ba6e2a43a8b3fc8502dfc0f45556e1c187518e8b86528dfdedd7e13f660c013",
+    "instrumented_osg_dds_archive_sha256": "f5390391033c54de1ddaa6240ee3a7118404882a246f58d8dbd12e5459421713",
+    "opd_size_hex": "280ff8",
+    "payload_manifest_sha256": "38fad042de1ec12e8ca4ed5f0d39b9ff657a169f9797ff026184045a50293ac9"
+  },
+  "authoritative_build_restoration": {
+    "osg_source_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+    "osg_object_sha256": "1ce517e77a6526719b6c629aae1e80d96e9b77f568ecdab4d4e7912df7b33264",
+    "osg_build_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "osg_prefix_archive_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+    "openmw_production_executable_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099"
+  },
+  "evidence_sha256": [
+    {
+      "run": 1,
+      "tty": "d171da6b6d4db20c98a91dde7c4e108f21af6b4a04a18a1a452519209cc03c61",
+      "result": "18e3479e5791c38048d2cdcf8dbe2df33766de196c39ba03ad1d3812de4cf1cd"
+    },
+    {
+      "run": 2,
+      "tty": "223519eef156db6fb86bbbab09b412146323eceee606f1d162c92f0fc17e27cf",
+      "result": "42675b1db8e7f6098f611b53c1074b64c100f8854d01b193131b0e4fd7f8cc37"
+    },
+    {
+      "run": 3,
+      "tty": "90435af188bda525fc4d90ba3d32ea6fc96a8d0b72cf1bbd3dce55ca12e4b1e4",
+      "result": "bcc0b0db752aeaa926ef5ef9e3a951ca311fa47f55113ea97d93f7898b10bbc5"
+    }
+  ],
+  "passed": true
+}

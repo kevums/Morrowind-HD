@@ -1,0 +1,131 @@
+{
+  "work_package": "WP-1409",
+  "derivations": [
+    {
+      "source": "scripts/run-uniform-control-frame-packed-rpcs3-wp1408.ps1",
+      "source_sha256": "55a7a1be97726e943f8260c360984ffda20452153929e62bca0f300dadd14703",
+      "output": "scripts/run-static-uniform-control-rpcs3-wp1409.ps1",
+      "output_sha256": "4d5fb343defc6feda078e976e804718f4e09ebe4d95aaf158f43eefc8088273f",
+      "changes": [
+        {
+          "old": "# WP1407: fixed host-timed inventory sequence;",
+          "new": "# WP1409: fixed actor fixture and host-timed inventory sequence;",
+          "count": 1
+        },
+        {
+          "old": "05b60ee5a2a2d690423c13dd82940e5dddd90f91ba07a32cb64020238f70862f",
+          "new": "ed73379a41466283ea251e2ef2c14d2cb50f2782f4321a3324a49d81de106362",
+          "count": 1
+        },
+        {
+          "old": "WP-1408-UNIFORM-RUNTIME",
+          "new": "WP-1409-STATIC-UNIFORMS",
+          "count": 1
+        },
+        {
+          "old": "wp1408-uniform-runtime-result.json",
+          "new": "wp1409-static-runtime-result.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-uniform-candidate-frame-packed-rpcs3-wp1408.ps1",
+      "source_sha256": "9c91cd2f7b8d97203fe93b88735eba8808856b680bfcc5b9dc9eff4df673eff2",
+      "output": "scripts/run-static-uniform-candidate-rpcs3-wp1409.ps1",
+      "output_sha256": "e34f02a2564cc3e29a4ca5e429ab6ecf7141e46f32ac0ca40d4ebc0256c547d0",
+      "changes": [
+        {
+          "old": "# WP1407: fixed host-timed inventory sequence;",
+          "new": "# WP1409: fixed actor fixture and host-timed inventory sequence;",
+          "count": 1
+        },
+        {
+          "old": "05b60ee5a2a2d690423c13dd82940e5dddd90f91ba07a32cb64020238f70862f",
+          "new": "ed73379a41466283ea251e2ef2c14d2cb50f2782f4321a3324a49d81de106362",
+          "count": 1
+        },
+        {
+          "old": "WP-1408-UNIFORM-RUNTIME",
+          "new": "WP-1409-STATIC-UNIFORMS",
+          "count": 1
+        },
+        {
+          "old": "wp1408-uniform-runtime-result.json",
+          "new": "wp1409-static-runtime-result.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_uniform_runtime_frame_packed_wp1408.py",
+      "source_sha256": "38290648a37119a0192881b0dc4d6137e29f1dc2d5533b43333b38f2cd706e28",
+      "output": "tools/review_static_uniform_runtime_wp1409.py",
+      "output_sha256": "18a6a95420049a89897088287786ea376736e75b07cbbf6f1892d6d1536e17ac",
+      "changes": [
+        {
+          "old": "wp1408-uniform-runtime-result.json",
+          "new": "wp1409-static-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "wp1408-runtime-inputs-v1.json",
+          "new": "wp1409-static-inputs-v1.json",
+          "count": 1
+        },
+        {
+          "old": "f'scripts/run-uniform-{role}-frame-packed-rpcs3-wp1408.ps1'",
+          "new": "f'scripts/run-static-uniform-{role}-rpcs3-wp1409.ps1'",
+          "count": 1
+        },
+        {
+          "old": "    role = fixture['role']",
+          "new": "    assert fixture['diagnostic_ai_toggle_requested'] and not fixture['distributable']\n    startup = ROOT/'tests/fixtures/wp1409-static-actors-dagger.txt'\n    assert hashlib.sha256(watch(startup)).hexdigest() == fixture['startup_sha256']\n    assert watch(startup).startswith(b'ToggleAI\\n')\n    role = fixture['role']",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1408'",
+          "new": "work_package='WP-1409'",
+          "count": 1
+        },
+        {
+          "old": "WP1408_CLOSED_REVIEW",
+          "new": "WP1409_STATIC_REVIEW",
+          "count": 1
+        },
+        {
+          "old": "preview_captures=records(tty,",
+          "new": "ai_toggle_requested=True, ai_state_read_directly=False,\n        residency_updates=records(tty,'OPENMW_PS3_EXTERIOR_RESIDENCY_UPDATE'),\n        residency_retirements=records(tty,'OPENMW_PS3_EXTERIOR_RESIDENCY_RETIRE'),\n        preview_captures=records(tty,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-uniform-observation-wp1408.ps1",
+      "source_sha256": "5915abb4f0566f36e58bd72f0b5cb50d34fb1147f674815954767fb0a9033f38",
+      "output": "scripts/close-static-observation-wp1409.ps1",
+      "output_sha256": "eb6e8118d7ea460e3bf3cc84b9888c0659e32c494117355fb4cd682b709581cb",
+      "changes": [
+        {
+          "old": "work_package='WP-1408'",
+          "new": "work_package='WP-1409'",
+          "count": 1
+        },
+        {
+          "old": "WP1408_CLOSED",
+          "new": "WP1409_STATIC_CLOSED",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "control": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1409-static-control-payload-v1",
+    "candidate": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1409-static-candidate-payload-v1"
+  },
+  "native_rebuilt": false,
+  "startup_sha256": "ed73379a41466283ea251e2ef2c14d2cb50f2782f4321a3324a49d81de106362",
+  "only_startup_changed": true,
+  "normal_gameplay_ai_unchanged": true,
+  "ai_disabled_runtime_verified": false
+}

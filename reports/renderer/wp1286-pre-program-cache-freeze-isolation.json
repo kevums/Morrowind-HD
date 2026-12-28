@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1286-PRE-PROGRAM-CACHE-FREEZE-ISOLATION",
+  "status": "physical_hardware_failed_black_screen_console_freeze",
+  "focus": "isolate the WP1215 program-front-cache layer after the exact pre-RSX WP1215 executable reproduced the black-screen console freeze",
+  "trigger": {
+    "failed_package": "WP-1285-PRE-RSX-CURSOR-FREEZE-ISOLATION",
+    "user_report": "1285 same shit",
+    "interpreted_issue": "black screen/console freeze",
+    "wp1285_runtime_stability_passed": false,
+    "wp1216_rsx_cursor_layer_cleared": true
+  },
+  "isolation_baseline": {
+    "source_work_package": "WP-1214-SOFTWARE-CURSOR-GEOMETRY-REUSE",
+    "exact_wp1214_raw_elf_sha256": "8b9b59cc17ba0c241bcf0abce6609bf7de48013e73a3e74b4d426744a224f9e7",
+    "exact_wp1214_eboot_sha256": "0c3411abffeb0625b17639486623ab015c316189691fb900c0b3ab16d6b79c67",
+    "eboot_bytes": 18520288,
+    "geometry_description_bypass_included": true,
+    "wp1214_mygui_cursor_toggle_included": true,
+    "wp1215_program_front_cache_included": false,
+    "wp1216_rsx_cursor_packet_included": false,
+    "post_wp1216_loading_changes_included": false,
+    "settings_changes": false,
+    "save_format_changes": false,
+    "payload_delta_from_wp1285": [
+      "EBOOT replaced by the exact WP1214 pre-program-cache executable",
+      "PARAM.SFO title and version advanced to WP1286 v2.32"
+    ]
+  },
+  "prior_physical_evidence": {
+    "wp1214_result": "no software cursor",
+    "wp1214_reached_observable_ui": true,
+    "evidence": "reports/renderer/wp1214-software-cursor-geometry-reuse.json",
+    "boundary": "The old result proves cursor failure and that the executable ran far enough to inspect UI; it is not a new stability or performance pass for the current installed payload."
+  },
+  "physical_result": {
+    "user_report": "1286 same shit",
+    "reported_on": "2026-09-04",
+    "interpreted_issue": "black screen/console freeze",
+    "runtime_stability_passed": false,
+    "exact_wp1214_executable_reproduced_failure": true,
+    "executable_rollback_chain_cleared": true
+  },
+  "wp1214_payload_comparison": {
+    "wp1214_payload_files": 406,
+    "wp1286_payload_files": 407,
+    "unchanged_files": 405,
+    "changed_files": [
+      "PARAM.SFO"
+    ],
+    "added_files": [
+      "USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled"
+    ],
+    "removed_files": [],
+    "eboot_identical": true,
+    "interpretation": "The only functional packaged delta from the physically observable WP1214 stage is the retained 1080p SBS request sentinel; PARAM.SFO changes only title/version metadata. Current saved display state remains an external variable."
+  },
+  "expected_cursor_behavior": {
+    "visible_on_physical_ps3": false,
+    "cursor_visibility_is_not_this_gate": true,
+    "primary_gate": "whether the application reaches the pre-game/menu/world without a black-screen console freeze"
+  },
+  "video_request": {
+    "retained_frame_packed_sentinel": true,
+    "retained_side_by_side_sentinel": true,
+    "saved_selection_precedes_request_sentinels": true,
+    "test_instruction": "Install directly over WP1285 and preserve the current control-profile state so the executable is the only intended test change."
+  },
+  "retained": {
+    "stereo_ui_mrt": true,
+    "display_settings_ui": true,
+    "stereo_depth_scaler": true,
+    "playstation_controller_ui": true,
+    "distant_terrain": true,
+    "object_paging": true,
+    "water_culling": true,
+    "existing_owner_content": true,
+    "existing_morrowind_saves": true
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1286-v2.32-pre-program-cache-freeze-isolation-save-safe/openmw-ps3-wp1286-v2.32-pre-program-cache-freeze-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "99cb88f35cd657909c8185ef5e2e72dfb9f85d7de29fc6df1df454640c09c01a",
+    "bytes": 26514160,
+    "raw_package_sha256": "02630fdac6456f9b5400ff7c0315fc56d5609e2391482bc4d6d9ad1009aead80",
+    "payload_manifest_sha256": "27f034c0835382790a4b93e9aca1ebbd2c7ceaf64ae9f10659c7c39f481e3563",
+    "param_sfo_sha256": "216f293aef58ee01a9308b496401244ff5173953a4d4ad88f0319690d63657b3",
+    "package_verification_sha256": "b62ca3bafd6b5bd2a879bcd652530b1cfca14ce84dcb7b17a64e490dfe3870e1",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.32",
+    "files": 407,
+    "directories": 63,
+    "items": 470,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_interpretation": {
+    "if_wp1286_boots": "The WP1215 program-front-cache layer is implicated. Keep WP1214 as the hardware-stable executable baseline and repair or replace that cache before reintroducing the cursor.",
+    "if_wp1286_freezes": "The failure is not explained by the WP1215 or WP1216 executable layers. Re-test the exact WP1214 executable in a clean current-version wrapper and isolate installed control-profile or retained video-sentinel state.",
+    "if_wp1286_boots_without_cursor": "This is the expected successful isolation result; WP1214 was already physically known not to render its attempted MyGUI cursor.",
+    "performance_claimed": false,
+    "rolling_baseline_promoted": false,
+    "physical_ps3_evidence": true,
+    "observed_outcome": "black screen/console freeze"
+  }
+}

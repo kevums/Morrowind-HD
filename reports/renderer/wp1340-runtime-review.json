@@ -1,0 +1,336 @@
+{
+  "work_package": "WP-1340",
+  "scope": "Evaluate selective unused native-cache reclamation at stationary memory pressure",
+  "goal_turn_classification": "Progress through rejected experiment; no production performance fix accepted",
+  "baseline_retained": "WP1339",
+  "baseline_commit": "17fac0f469e3173c61972964b81f37f42d774855",
+  "candidate_accepted": false,
+  "production_restored": true,
+  "source_sha256": {
+    "scripts/check-unused-cache-wp1340.sh": "05acd9077a5969595057dfe4254c956cd40129a4118ae9853d29e509178e6a01",
+    "tools/build_unused_cache_wp1340.py": "b80b7b2454e3b49511f61aeda5ecc7871a4c69d304e05dc377a2acadc986cb83",
+    "tools/audit_unused_cache_wp1340.py": "62bea6486aa1dd2858577c320bb7ffce0850049c03e08528b4a457c1e58f9a29",
+    "tools/assess_unused_cache_wp1340.py": "d5116f8b3717dd61f6a16cefbca49dc23a6964506d01fc63e044970bda24b568",
+    "overlays/openmw-0.51.0/wp1340-ps3-unused-native-cache.patch": "274f58ab592de01309993a7beebeeedb162854c768944a1266c532af501da385",
+    "overlays/ps3/wp1340-unused-native-cache-experiment.patch": "60d952c3e1fe56b6a7db848e4ddfb89ae17f02e12153b090388fb2606516c4f1",
+    "scripts/invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e"
+  },
+  "report_sha256": {
+    "reports/renderer/wp1340-unused-cache-source-v1.json": "366ba70e818208495abbc45a84d7e98932d04a5e19d2ee2a713a516f2d4183a5",
+    "reports/renderer/wp1340-unused-cache-host-check.json": "61452280802b5794c9365516a4b72aebfe50af27ef233639d06d85230b16f074",
+    "reports/renderer/wp1340-native-candidate-verification.json": "2dd135427e0da9bbe0af66bb6ee1dbf2c294d74a53dfd7e1ab8f51a65014d40f",
+    "reports/renderer/wp1340-unused-cache-routing.json": "1a424e1298381466b1bfbb1b02d8ba4011e711e385cb3f317a58994c862953da",
+    "reports/renderer/wp1340-unused-cache-assessment.json": "69f765cb8564ef9567877fa440af74ae316a488c0814ea2a7998633b7a350afc",
+    "reports/renderer/wp1340-candidate-rejection.json": "25825167991df7881e13f945cd82eb84adcc2b67ad64067c2d6a0577ee008795",
+    "reports/renderer/wp1340-native-build-v1.log": "74f6046838800fa8cbada5b8c418d346d475157d380c24fd07da7e085cb549b7",
+    "reports/renderer/wp1340-finalize-v1.log": "374cd86cf3b55c6d50d30eab50be2d4c5b7f91ce8952299ed5e68733e047f47a",
+    "reports/renderer/wp1340-finalize-v2.log": "6f257aebe3bc7feb1ff5f43e65041a3395cb2cea8cf2f33fde17433af3483554",
+    "reports/renderer/wp1340-finalize-v3.log": "8825044dc55a6f92095f23593a74bd126aad9ee9065d5d5654193d3b46cc726d",
+    "reports/renderer/wp1340-restored-baseline-host-guard.log": "77ed7509c9bda83ac17e9ed8089aec87daf6f598f2786d54b2b0bc35f4fe07d7",
+    "artifacts/diagnostics/wp1340-unused-cache-nativepack-v1/candidate-identity.json": "cd8e6c496da2aba8daba25215fc1981c679355255b5330812331db286b66e4ef",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/wp1310-runner-result.json": "27a951fafe920dad0a707e86caa33d1ab5ffd37122c1a833dfa484f8a2960177",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/result.json": "7b03b34c59056da0c9964240c369a650a3ad468e2eab6d00da43f900a2310258",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/post-run-payload-audit.json": "b7a1bf0393abed2f8c7bef22f8c14c671f65fffa2469a67605edab27e7834aa5",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/TTY.log": "21089ec2fe8103700e7201bc4f81603f62073ba57d2a7b7233ec054d5d82fb00",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/RPCS3.log": "e90245ed7a06f3c9384a6cfa7b108b83a1fa5f32a40d258650f575afef5d6f0a",
+    "reports/renderer/wp1340-restored-wp1339-native-verification.json": "9cc1aa8d23d719f2d02bd54667b3ca630f4032eb8f2748de7dac69236a0d0eff",
+    "reports/renderer/wp1340-restored-wp1339-native-audit.log": "9957ffcef0490eb07b44eaffb1fe0f414276e47155c2046514457fe3f4b77a77"
+  },
+  "captures_sha256": {
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/openmw_ps3_wp1324_later_1.ppm": "14af1bfe4767c045f307a7c240316e415b83096fe190b1b8397579d6ddaba771",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/openmw_ps3_wp1324_later_2.ppm": "4149f75a3a16345727d0b63b23092bb2de8e3a2f8d6115ab6b053b3c1562806c",
+    "reports/runtime/wp1340-unused-cache-rpcs3-0001/openmw_ps3_wp1324_later_3.ppm": "7038d75d5c2d908a05437705c9305f1f25093a4a71aea36c25fad7154a9125cf",
+    "artifacts/diagnostics/wp1340-unused-cache-review-v1/later-1.png": "10de7db2ce2766bae6bf7ba12ef7aa774995a30cd89c6b4b4ce2b505715beb97",
+    "artifacts/diagnostics/wp1340-unused-cache-review-v1/later-2.png": "44f1d5c5740ab20e80441174129de1781b9ddf4f0f354f05a3783ba704106e58",
+    "artifacts/diagnostics/wp1340-unused-cache-review-v1/later-3.png": "701126901e9931d7af17f8024558efb09b5571039555cd9439fc90eec3c49536"
+  },
+  "host_checks_passed": true,
+  "host_session": 51943,
+  "native_build_session": 91114,
+  "finalization_audit_session": 74215,
+  "native_audit_files": 2075,
+  "rebuilt_native_consumers": 4,
+  "retained_native_objects": 28,
+  "protected_originals_restored": 40,
+  "valid_imports": 585,
+  "inline_savres_branches": 0,
+  "native_identity_sha256": "cd8e6c496da2aba8daba25215fc1981c679355255b5330812331db286b66e4ef",
+  "raw_sha256": "95644b357ce19864e405247e2d2fd753d0b117cd10ca781735c00a50c1dc96c6",
+  "eboot_sha256": "4c75ddd1208707de2f9cf5fa1379a164e219d6daf078940d3a302bbc7dfa6303",
+  "runtime_session": 95476,
+  "shared_runner_pid": 2168,
+  "runtime_exit_code": 0,
+  "runtime_elapsed_seconds": 328.73,
+  "shared_lease_released": true,
+  "mag_notified": true,
+  "configs_restored": true,
+  "temporary_profile_removed": true,
+  "stage_payloads_audited": 410,
+  "owner_files_audited": 6,
+  "scene_checks": {
+    "expected_executable": true,
+    "closed_and_restored": true,
+    "staged_payloads_unchanged": true,
+    "no_fatal_or_enomem": false,
+    "sixteen_primary_samples": true,
+    "same_camera_and_fog": true,
+    "nearby_terrain_water_sky": true,
+    "no_lowering_skips": true,
+    "opaque_snapshot_route_observed": true,
+    "extraction_did_not_abort": true,
+    "later_capture_joins": true
+  },
+  "hand_checks": {
+    "draw_input_requested": true,
+    "draw_input_sent": true,
+    "hand_callback_observed": true,
+    "two_matching_nonempty_hand_passes": true
+  },
+  "runtime_acceptance_passed": false,
+  "phase_accounting_passed": true,
+  "measured_frames": 256,
+  "frame_span": [
+    191,
+    446
+  ],
+  "capture_frames": [
+    198,
+    238,
+    302,
+    398
+  ],
+  "ordinary_frames": 252,
+  "unused_cache_pruning": {
+    "attempts": 1,
+    "sample": {
+      "schema": 1,
+      "sink": 1,
+      "geometry_examined": 200,
+      "geometry_parented": 143,
+      "geometry_external": 57,
+      "geometry_released": 0,
+      "geometry_incomplete": 0,
+      "geometry_bytes": 0,
+      "texture_examined": 211,
+      "texture_external": 211,
+      "texture_released": 0,
+      "texture_bytes": 0,
+      "available_before": 8364032,
+      "after_result": 0,
+      "available_after": 8364032,
+      "allocated_before": 149250624,
+      "allocated_after": 149250624,
+      "free_before": 245184,
+      "free_after": 245184,
+      "trim": 0,
+      "usecs": 250,
+      "blanket_clear": 0
+    },
+    "geometry_handles_released": 0,
+    "texture_handles_released": 0,
+    "heap_allocated_bytes_reduced": 0,
+    "kernel_available_bytes_change": 0,
+    "final_residency": {
+      "schema": "1",
+      "activation_radius": "3072.0",
+      "retirement_radius": "3584.0",
+      "activated": "0",
+      "retired": "0",
+      "residents": "69",
+      "dormant": "1780",
+      "memory_blocked": "1",
+      "before_activation_available": "7577600",
+      "after_result": "0",
+      "after_available": "7577600",
+      "native_geometry_cleared": "0",
+      "native_textures_cleared": "0",
+      "unrefs_flushed": "0",
+      "allocator_trim_result": "0",
+      "player_x": "-11299.903",
+      "player_y": "-70951.336"
+    },
+    "stationary_blocked_updates": 545,
+    "unused_resources_found": false,
+    "blanket_cache_clear_added": false,
+    "memory_floor_lowered": false
+  },
+  "memory_timeline": {
+    "baseline": {
+      "timed_first": {
+        "tty_line": 566,
+        "frame": 188,
+        "residents": 16
+      },
+      "timed_last": {
+        "tty_line": 2016,
+        "frame": 443,
+        "residents": 72
+      },
+      "final": {
+        "schema": "1",
+        "activation_radius": "3072.0",
+        "retirement_radius": "3584.0",
+        "activated": "0",
+        "retired": "0",
+        "residents": "72",
+        "dormant": "1777",
+        "memory_blocked": "1",
+        "before_activation_available": "7380992",
+        "after_result": "0",
+        "after_available": "7380992",
+        "native_geometry_cleared": "0",
+        "native_textures_cleared": "0",
+        "unrefs_flushed": "0",
+        "allocator_trim_result": "0",
+        "player_x": "-11299.897",
+        "player_y": "-70951.336"
+      },
+      "last_reported_resident_range_at_engine_samples": [
+        16,
+        72
+      ],
+      "residency_updates_within_timing_window_range": [
+        24,
+        72
+      ]
+    },
+    "candidate": {
+      "timed_first": {
+        "tty_line": 566,
+        "frame": 191,
+        "residents": 16
+      },
+      "timed_last": {
+        "tty_line": 2005,
+        "frame": 446,
+        "residents": 69
+      },
+      "final": {
+        "schema": "1",
+        "activation_radius": "3072.0",
+        "retirement_radius": "3584.0",
+        "activated": "0",
+        "retired": "0",
+        "residents": "69",
+        "dormant": "1780",
+        "memory_blocked": "1",
+        "before_activation_available": "7577600",
+        "after_result": "0",
+        "after_available": "7577600",
+        "native_geometry_cleared": "0",
+        "native_textures_cleared": "0",
+        "unrefs_flushed": "0",
+        "allocator_trim_result": "0",
+        "player_x": "-11299.903",
+        "player_y": "-70951.336"
+      },
+      "last_reported_resident_range_at_engine_samples": [
+        16,
+        69
+      ],
+      "residency_updates_within_timing_window_range": [
+        24,
+        69
+      ]
+    },
+    "interpretation": "Carry-in last-reported counts include 16 residents at the first engine sample. Residency updates printed inside the timing window start at 24. These are log-derived counts, not per-draw visibility counts."
+  },
+  "allocation_failure": {
+    "count": 1,
+    "fatal_lines": 0,
+    "rpcs3_log_line": 29069,
+    "rpcs3_time_seconds": 140.790467,
+    "request_bytes": 5111808,
+    "available_bytes": 5087232,
+    "shortfall_bytes": 24576,
+    "preceding_equal_request_succeeded": true,
+    "preceding_mapping_freed_after_failure": true,
+    "prune_rpcs3_time_seconds": 144.058734,
+    "failure_precedes_prune_seconds": 3.2682669999999803,
+    "symbolized_call_address": "0x011d9d6c",
+    "symbolized_function": "__librt_sbrk_r",
+    "symbol_source_line_known": false,
+    "higher_level_allocation_caller_known": false
+  },
+  "memory_margin": {
+    "baseline_linked_bytes": 56108408,
+    "candidate_linked_bytes": 56173944,
+    "linked_size_growth": 65536,
+    "kernel_total_unchanged": 221249536,
+    "baseline_initial_kernel_free": 14852096,
+    "candidate_initial_kernel_free": 14786560,
+    "initial_kernel_free_difference": -65536,
+    "initial_heap_arena_unchanged": 143106048,
+    "baseline_initial_allocated": 143086688,
+    "candidate_initial_allocated": 143087456,
+    "causal_attribution_proven": false
+  },
+  "rendering_median_us": {
+    "baseline": 109901.0,
+    "candidate": 97847.0
+  },
+  "resource_totals": {
+    "geometry_uploads": 539,
+    "geometry_invalidations": 406,
+    "geometry_evictions": 0,
+    "vertex_staging_bytes": 3586856,
+    "texture_uploads": 75,
+    "texture_evictions": 0,
+    "texture_staging_bytes": 2666304
+  },
+  "index_totals": {
+    "requests": 3550,
+    "hits": 3444,
+    "scans": 106,
+    "requested_indices": 2673201,
+    "scanned_indices": 47649,
+    "rejected": 0,
+    "replacements": 10
+  },
+  "visual_review": [
+    {
+      "capture": 1,
+      "actors_visible": 1,
+      "hand_visible": false,
+      "buildings_terrain_hud_visible": true
+    },
+    {
+      "capture": 2,
+      "actors_visible": 1,
+      "hand_visible": true,
+      "buildings_terrain_hud_visible": true
+    },
+    {
+      "capture": 3,
+      "actors_visible": 1,
+      "hand_visible": true,
+      "buildings_terrain_hud_visible": true
+    }
+  ],
+  "regression_patch_reproduces_candidate_text": true,
+  "restored_baseline_host_guard_rejects_candidate_test": true,
+  "restored_baseline_host_guard_session": 99000,
+  "restored_baseline_host_guard_exit_code": 1,
+  "production_restored_sha256": {
+    "platform/ps3/osg/OsgNativeResourceSink.hpp": "ff0f000ca2a3a48865508e0c8f8a1e9b6e1e96a7cf2ebe24119e853047ac0c8f",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "5b998a5994674fe057ed2f09b8bd1a6c968cd4ea489decee816daff3652df44e",
+    "platform/ps3/osg/OsgNativeWorldBridge.hpp": "5230f2a4816a09e3ce2ce459e86b19ea05b96bca0ecde62c997334e0882e13f7",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "83cf69f6a800ac1ffc449e09cca3af0d4f5e1dcc8895258d29481300235bc9a0"
+  },
+  "reconnect_sdl_sha256": "7f5b0d1b9a72ff75d7f7c61b03c49390c7d0f0f1170863c81089d8cf1016a6a4",
+  "hardware_package_promoted": false,
+  "hardware_package": "WP1312 v2.37",
+  "physical_ps3_fps_proven": false,
+  "whole_frame_performance_gain_proven": false,
+  "nearby_visual_completeness_proven": false,
+  "next_step": "Continue from WP1339. Investigate libc heap growth/transient allocation and resource-manager/shared-state ownership. The pressure sample has no cache-only geometry or images; do not introduce blanket cache clears or reduce the memory floor without new evidence.",
+  "restored_wp1339_audit": {
+    "passed": true,
+    "session": 25075,
+    "exit_code": 0,
+    "files_rehashed": 2065,
+    "protected_originals_unchanged": 40
+  }
+}

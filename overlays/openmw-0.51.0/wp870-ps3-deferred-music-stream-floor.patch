@@ -1,0 +1,132 @@
+diff --git a/apps/openmw/mwsound/openaloutput.cpp b/apps/openmw/mwsound/openaloutput.cpp
+--- a/apps/openmw/mwsound/openaloutput.cpp
++++ b/apps/openmw/mwsound/openaloutput.cpp
+@@ -285,7 +285,12 @@ namespace MWSound
+     private:
+         ALuint mSource;
+ 
++#ifdef __PSL1GHT__
++        // Three 125 ms buffers retain a 375 ms queue while halving stream PCM residency.
++        std::array<ALuint, 3> mBuffers;
++#else
+         std::array<ALuint, 6> mBuffers;
++#endif
+ #ifdef __PSL1GHT__
+         std::vector<char> mDecodeBuffer;
+ #endif
+@@ -518,6 +523,10 @@ namespace MWSound
+         mBufferSize = static_cast<ALuint>(sBufferLength * mSampleRate);
+         mBufferSize *= mFrameSize;
+ #ifdef __PSL1GHT__
++        std::printf("OPENMW_PS3_AUDIO_STREAM_CONFIG schema=1 buffers=%zu buffer_bytes=%u queue_bytes=%zu\n",
++            mBuffers.size(), static_cast<unsigned>(mBufferSize),
++            mBuffers.size() * static_cast<std::size_t>(mBufferSize));
++
+         // Allocate while the stream is created, then reuse it in the low-memory render loop.
+         mDecodeBuffer.resize(mBufferSize);
+ #endif
+diff --git a/apps/openmw/mwsound/soundmanagerimp.cpp b/apps/openmw/mwsound/soundmanagerimp.cpp
+--- a/apps/openmw/mwsound/soundmanagerimp.cpp
++++ b/apps/openmw/mwsound/soundmanagerimp.cpp
+@@ -3,6 +3,9 @@
+ #include <algorithm>
+ #include <map>
+ #include <numeric>
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
+ #include <sstream>
+ 
+ #include <osg/Matrixf>
+@@ -288,7 +291,15 @@ namespace MWSound
+     void SoundManager::advanceMusic(VFS::Path::NormalizedView filename, float fadeOut)
+     {
+         if (!isMusicPlaying())
+         {
++#ifdef __PSL1GHT__
++            // A gameplay playlist request can arrive before Camera::processViewChange in
++            // the same frame. Let that persistent first-person setup claim memory first.
++            mNextMusic = filename;
++            mMusicStartDeferred = true;
++            std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=queued\n");
++#else
+             streamMusicFull(filename);
++#endif
+             return;
+         }
+ 
+@@ -1071,8 +1082,18 @@ namespace MWSound
+         {
+             stopMusic();
+             if (!mNextMusic.value().empty())
+             {
++#ifdef __PSL1GHT__
++                if (mMusicStartDeferred)
++                {
++                    mMusicStartDeferred = false;
++                    std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=deferred\n");
++                    return;
++                }
++                std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=opening\n");
++#endif
+                 streamMusicFull(mNextMusic);
+                 mNextMusic = VFS::Path::Normalized();
+             }
+@@ -1267,6 +1288,10 @@ namespace MWSound
+     void SoundManager::clear()
+     {
+         stopMusic();
++        mNextMusic = VFS::Path::Normalized();
++#ifdef __PSL1GHT__
++        mMusicStartDeferred = false;
++#endif
+         mMusicType = MusicType::Normal;
+ 
+         for (SoundMap::value_type& snd : mActiveSounds)
+diff --git a/apps/openmw/mwsound/soundmanagerimp.hpp b/apps/openmw/mwsound/soundmanagerimp.hpp
+--- a/apps/openmw/mwsound/soundmanagerimp.hpp
++++ b/apps/openmw/mwsound/soundmanagerimp.hpp
+@@ -102,6 +102,9 @@ namespace MWSound
+         Sound* mNearWaterSound;
+ 
+         VFS::Path::Normalized mNextMusic;
++#ifdef __PSL1GHT__
++        bool mMusicStartDeferred = false;
++#endif
+         bool mPlaybackPaused;
+ 
+         RegionSoundSelector mRegionSoundSelector;
+diff --git a/apps/openmw/mwrender/camera.cpp b/apps/openmw/mwrender/camera.cpp
+--- a/apps/openmw/mwrender/camera.cpp
++++ b/apps/openmw/mwrender/camera.cpp
+@@ -389,11 +389,20 @@ namespace MWRender
+         if (mTrackingPtr.isEmpty())
+             return;
+         if (mMode == Mode::FirstPerson)
+         {
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=begin mode=first_person\n");
++#endif
+             mAnimation->setViewMode(NpcAnimation::VM_FirstPerson);
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=animation_ready mode=first_person\n");
++#endif
+             mTrackingNode = mAnimation->getNode("Camera");
+             if (!mTrackingNode)
+                 mTrackingNode = mAnimation->getNode("Head");
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=tracking_node_ready mode=first_person\n");
++#endif
+             mHeightScale = 1.f;
+         }
+         else
+@@ -409,6 +419,9 @@ namespace MWRender
+         }
+         refreshTrackingNodePath();
+         mProcessViewChange = false;
++#if defined(__PSL1GHT__)
++        std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=complete\n");
++#endif
+     }
+ 
+     void Camera::applyDeferredPreviewRotationToPlayer(float dt)

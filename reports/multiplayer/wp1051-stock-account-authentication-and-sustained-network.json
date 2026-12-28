@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1051",
+  "status": "stock_account_authentication_and_six_update_network_path_passed_pixel_endpoint_inconclusive",
+  "date": "2026-08-26",
+  "source_checkpoint": "5a08378+WP1051",
+  "passed": false,
+  "completion_claimed": false,
+  "classification": "partial_diagnostic_result_tes3mp_parked_for_single_player_priority",
+  "root_cause": {
+    "symptom": "Both stock-server peers were disconnected after approximately 60 seconds, before the sustained schedule could complete.",
+    "cause": "The stock TES3MP Lua login handler requires login or registration before its 60-second loginTime expiration callback kicks an unauthenticated peer.",
+    "not_the_cause": [
+      "native RSX rendering",
+      "framebuffer capture throughput",
+      "remote actor lifecycle code"
+    ]
+  },
+  "implementation": {
+    "optional_configuration_key": "tes3mp-account-password",
+    "wire_support": "decode stock ID_GUI_MESSAGEBOX password dialogs and encode the corresponding response",
+    "credential_transform": "official TES3MP three-stage SHA-256 account response",
+    "automatic_diagnostic_actions": ["login dialog id 1", "registration dialog id 2"],
+    "password_logged": false,
+    "production_interactive_ps3_login_ui_complete": false
+  },
+  "validation": {
+    "codec_self_test": {
+      "passed": true,
+      "marker": "OPENMW_PS3_TES3MP_ACCOUNT_GUI_CODEC schema=1 encoded=1 decoded=1 hash_match=1 fields_match=1 passed=1"
+    },
+    "rpcs3_run": {
+      "evidence": "reports/runtime/wp1051-owned-goty-tes3mp-sustained-exterior-actor-rpcs3-0008",
+      "elapsed_seconds": 371,
+      "guest_account_registration_sent": true,
+      "anchor_account_registration_sent": true,
+      "anchor_updates_completed": 6,
+      "anchor_updates_expected": 6,
+      "guest_updates_applied": 6,
+      "guest_updates_expected": 6,
+      "malformed_packets": 0,
+      "connection_losses": 0,
+      "session_active_at_anchor_end": true,
+      "process_survived_bounded_run": true,
+      "clean_runtime": true,
+      "stock_server_preserved": true,
+      "base_shared_engine_gates_passed": true,
+      "native_readback_pairs_captured": 2,
+      "native_readback_pairs_expected": 2,
+      "actor_pixel_epochs_verified": 1,
+      "actor_pixel_epochs_expected": 2,
+      "final_gate_passed": false,
+      "failure_reason": "Epoch 6 present/absent frames differed by only 12,427 pixels and 13,967 total RGB levels, with no substantial coherent component; the verifier correctly classified the endpoint pair as inconclusive."
+    },
+    "compiled_host_tests": "33/33 passed after current-source refresh",
+    "focused_python_tests": "13/13 passed",
+    "powershell_runner_parse": "3/3 passed",
+    "cell_full_image_build": "passed",
+    "cell_import_verifier": "passed with 640 imports"
+  },
+  "hashes": {
+    "anchor_executable_sha256": "b5b3a62f5884f782344d398f0d45cf21e6c68cc68d144b7c2ef2e922e1c1b07e",
+    "stage_eboot_sha256": "c411a166c6559d916887780c573dc8b651a5bc9d1ab96b38ff2ca0c466b52398",
+    "stage_result_sha256": "49f655db92b11b4bf07e23a73471f1d752e89cf6b8169182e4e30f9317f28d7b",
+    "stage_payload_manifest_sha256": "387f9ce3f8a4c2b1b625e0241c368f2ea3520aca29dc118c39d71aa00fd4753e",
+    "runtime_result_sha256": "9e47f755268452a1012cc6251a5dc1e071303230012a9620ed951151c7a04344",
+    "frame_verification_sha256": "393c2c2feb866fda0d6e1182b214a2931f38162d5f84af1ef51e1b5fa4f945cf",
+    "guest_tty_sha256": "65fb4a5a9d047081a48bbb1d9a1de5ae88d9830b04a621bb1ce75c9faaaf5ee9",
+    "anchor_log_sha256": "6ee8ec9b95f18baa280a17d8d8a42092b53aedd283866624ea1f38cb51351b02",
+    "rpcs3_log_sha256": "9d83692c009abac32e204d3a1301b8c6c171764f58d5b326070a2b4aed51c67a"
+  },
+  "claims": {
+    "stock_login_timeout_root_cause_isolated": true,
+    "stock_account_registration_wire_path_passed_in_rpcs3": true,
+    "six_update_network_schedule_passed_in_rpcs3": true,
+    "sustained_endpoint_actor_pixel_gate_passed": false,
+    "tes3mp_product_complete": false,
+    "single_player_product_complete": false,
+    "physical_ps3_evidence": false
+  },
+  "priority_decision": {
+    "tes3mp_specific_work_parked": true,
+    "active_product_gate": "base Morrowind single-player",
+    "next_work": "audit and close ordinary single-player launch, visible cabin/world, input, cell travel, save/reload, and sustained-play gates before resuming TES3MP-specific work"
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

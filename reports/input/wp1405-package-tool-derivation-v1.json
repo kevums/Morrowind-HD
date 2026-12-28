@@ -1,0 +1,296 @@
+{
+  "work_package": "WP-1405",
+  "derivations": [
+    {
+      "source": "tools/package_cell_load_trace_hardware_wp1402.py",
+      "source_sha256": "06f1a2c1e395de0b94ebfe5702656a3b4733d5d5179ddaa60d50083b0d2031b8",
+      "output": "tools/package_composition_hardware_wp1405.py",
+      "output_sha256": "549103fff823cde8276bb72d282cc3aa9251983ce1c1673c258c5565af3eaff0",
+      "changes": [
+        {
+          "old": "wp1402-v2.49-cell-load-trace",
+          "new": "wp1405-v2.50-stereo-composition",
+          "count": 1
+        },
+        {
+          "old": "wp1400-menu-focus-hardware-v1",
+          "new": "wp1402-cell-load-trace-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-hardware-v1",
+          "new": "wp1405-stereo-composition-hardware-v1",
+          "count": 2
+        },
+        {
+          "old": "BASE = ROOT/'artifacts/diagnostics/wp1405-stereo-composition-hardware-v1'",
+          "new": "BASE = ROOT/'artifacts/diagnostics/wp1402-cell-load-trace-hardware-v1'",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-isolated-nativepack-v1",
+          "new": "wp1403-composition-order-isolated-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-nativepack-v1",
+          "new": "wp1403-composition-order-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-native-audit-v1.json",
+          "new": "wp1403-composition-order-native-audit-v1.json",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-isolation-v1.json",
+          "new": "wp1403-composition-order-isolation-v1.json",
+          "count": 1
+        },
+        {
+          "old": "wp1402-completion-seal-v1.json",
+          "new": "wp1403-native-completion-seal-v1.json",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1402-runtime-linked.elf",
+          "new": "openmw-wp1403-runtime-linked.elf",
+          "count": 1
+        },
+        {
+          "old": "param-openmw-wp1402-cell-load-trace.xml",
+          "new": "param-openmw-wp1405-stereo-composition.xml",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace.enabled",
+          "new": "wp1405-stereo-composition.enabled",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1402",
+          "new": "OPENMWPS3-W1403",
+          "count": 1
+        },
+        {
+          "old": "WP1402 Cell Load Trace",
+          "new": "WP1405 Stereo Composition",
+          "count": 1
+        },
+        {
+          "old": "WORK_PACKAGE='WP1402'",
+          "new": "WORK_PACKAGE='WP1405'",
+          "count": 1
+        },
+        {
+          "old": "WP1402_HARDWARE_STAGE_READY",
+          "new": "WP1405_HARDWARE_STAGE_READY",
+          "count": 1
+        },
+        {
+          "old": "WP-1402-HARDWARE",
+          "new": "WP-1405-HARDWARE",
+          "count": 1
+        },
+        {
+          "old": "02.49",
+          "new": "02.50",
+          "count": 1
+        },
+        {
+          "old": "f2e6d01ea011c224bda4a6a61df288ca74cf05e62049b00d2a7806e5edc1f09a",
+          "new": "036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66",
+          "count": 1
+        },
+        {
+          "old": "7b678db77afbec7a8d5153b8d785f6195561b80a45a72f1d963a0e15cbfc79be",
+          "new": "1539426fc763b42631e2b785fd3b0ef7060d3054dd6aa00d5396ab9616eca1d2",
+          "count": 1
+        },
+        {
+          "old": "f143e5b99a25076492ac1e79d00231260dc1eb4f01d813a43ee37229e0fbd9b1",
+          "new": "7aa14ddf412e6c075e176406345bcb5b7abeeb78f6e19f74972066c3a131e862",
+          "count": 1
+        },
+        {
+          "old": "817290753b5a147cf0e459f4ca7dbc0c962618e30ce06d6ea5f82d2b9730ccbd",
+          "new": "c58fbd2ed337badfea386623fca2942f55000e5e742013cc35e562b302957037",
+          "count": 1
+        },
+        {
+          "old": "74f7f0aefd4ef57dcefc50ea658c4a776aca1763ba526b999b3790dd192b3936",
+          "new": "96bfe8e4530272f7d34af4f8d421d71e1bf3a072cd16302e4a2748ca9aeed4dc",
+          "count": 1
+        },
+        {
+          "old": "audit['bounded_cell_load_diagnostics']",
+          "new": "audit['composition_patch_before_bind'] and audit['cell_load_diagnostics_retained']",
+          "count": 1
+        },
+        {
+          "old": "executable_unchanged_from_wp1402=True",
+          "new": "executable_unchanged_from_wp1403=True",
+          "count": 1
+        },
+        {
+          "old": "diagnostic_only=True",
+          "new": "diagnostic_only=False, experimental_candidate=True",
+          "count": 1
+        },
+        {
+          "old": "Bounded cell-load diagnostic; runtime validation pending",
+          "new": "Frame-packed and sequential saved-world smoke checks pass; physical freezes remain unverified",
+          "count": 1
+        },
+        {
+          "old": "WP1402 bounded cell-load trace and retained map/save fixes; hardware validation pending",
+          "new": "WP1405 composition constants before bind; retains WP1402 cell-load trace; hardware validation pending",
+          "count": 1
+        },
+        {
+          "old": "Deliver the existing WP1402 executable on explicit request; runtime remains incomplete.",
+          "new": "Package the WP1403 stereo candidate after closed WP1404 rendering checks.",
+          "count": 1
+        },
+        {
+          "old": "    assert digest(BASE/'PAYLOAD-SHA256SUMS') == BASE_MANIFEST",
+          "new": "    for mode, profile, attempt, revision in (('frame-packed', 2, '0002', 'v2'), ('sequential', 3, '0001', 'v1')):\n        review_path = ROOT/f'reports/input/wp1404-{mode}-review-{revision}.json'\n        review = read(review_path)\n        visual = read(ROOT/f'reports/input/wp1404-{mode}-visual-v1.json')\n        evidence = ROOT/f'reports/runtime/wp1404-composition-{mode}-{attempt}'\n        closed = read(evidence/'host-closure.json')\n        scoped = read(evidence/'wp1404-composition-smoke-result.json')\n        assert closed['owned_processes_stopped'] and closed['exclusive_lease_probe_passed'] and not closed['rpcs3_running']\n        assert review['closed_and_audited'] and review['smoke_checks_passed'] and all(review['checks'].values())\n        assert review['display_profile'] == profile and len(review['images']) == 4\n        assert scoped['eboot_sha256'] == EBOOT and scoped['passed']\n        assert visual['review_sha256'] == digest(review_path) and visual['observed_after_runtime_closure']\n        assert len(visual['images']) == 4 and all(row['visually_inspected'] for row in visual['images'])\n        for image in review['images']:\n            png = (evidence/image['ppm']).with_suffix('.verified.png')\n            assert digest(png) == image['png_sha256']\n            assert any(row['sha256'] == image['png_sha256'] for row in visual['images'])\n            checked[png.relative_to(ROOT).as_posix()] = digest(png)\n    assert seal['composition_patch_before_bind'] and seal['cell_load_diagnostics_retained']\n    assert digest(BASE/'PAYLOAD-SHA256SUMS') == BASE_MANIFEST",
+          "count": 1
+        },
+        {
+          "old": "runtime_acceptance_passed=False, runtime_disposition=",
+          "new": "runtime_acceptance_passed=False, stereo_saved_world_smoke_passed=True, runtime_disposition=",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_cell_load_trace_hardware_wp1402.py",
+      "source_sha256": "9f251ec48dd1401c58bb47a045b7b2f1740165a34e463e3edbd5f71fcc3e0160",
+      "output": "tools/audit_composition_hardware_wp1405.py",
+      "output_sha256": "7ad2f550986b2f212ee1e0971155671748d5efb17b37403115ef1a4e24cd2457",
+      "changes": [
+        {
+          "old": "wp1402-v2.49-cell-load-trace",
+          "new": "wp1405-v2.50-stereo-composition",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-hardware-v1",
+          "new": "wp1405-stereo-composition-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1400-menu-focus-hardware-v1",
+          "new": "wp1402-cell-load-trace-hardware-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace-isolated-nativepack-v1",
+          "new": "wp1403-composition-order-isolated-nativepack-v1",
+          "count": 1
+        },
+        {
+          "old": "wp1402-hardware-package",
+          "new": "wp1405-hardware-package",
+          "count": 2
+        },
+        {
+          "old": "package_cell_load_trace_hardware_wp1402.py",
+          "new": "package_composition_hardware_wp1405.py",
+          "count": 1
+        },
+        {
+          "old": "param-openmw-wp1402-cell-load-trace.xml",
+          "new": "param-openmw-wp1405-stereo-composition.xml",
+          "count": 1
+        },
+        {
+          "old": "wp1402-cell-load-trace.enabled",
+          "new": "wp1405-stereo-composition.enabled",
+          "count": 1
+        },
+        {
+          "old": "wp1400-menu-focus.enabled",
+          "new": "wp1402-cell-load-trace.enabled",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1402",
+          "new": "OPENMWPS3-W1403",
+          "count": 2
+        },
+        {
+          "old": "WP1402 Cell Load Trace",
+          "new": "WP1405 Stereo Composition",
+          "count": 1
+        },
+        {
+          "old": "WP-1402-HARDWARE",
+          "new": "WP-1405-HARDWARE",
+          "count": 1
+        },
+        {
+          "old": "02.49",
+          "new": "02.50",
+          "count": 3
+        },
+        {
+          "old": "f2e6d01ea011c224bda4a6a61df288ca74cf05e62049b00d2a7806e5edc1f09a",
+          "new": "036bf3529897c5a80e8e5d9525b686a2b528df8d084a9929bc14f98b2f5fcf66",
+          "count": 1
+        },
+        {
+          "old": "7b678db77afbec7a8d5153b8d785f6195561b80a45a72f1d963a0e15cbfc79be",
+          "new": "1539426fc763b42631e2b785fd3b0ef7060d3054dd6aa00d5396ab9616eca1d2",
+          "count": 1
+        },
+        {
+          "old": "executable_unchanged_from_wp1402=True",
+          "new": "executable_unchanged_from_wp1403=True",
+          "count": 1
+        },
+        {
+          "old": "diagnostic_only=True",
+          "new": "diagnostic_only=False, experimental_candidate=True",
+          "count": 1
+        },
+        {
+          "old": "Audit the requested WP1402 update without claiming runtime acceptance.",
+          "new": "Audit the WP1405 update without promoting emulator checks to hardware acceptance.",
+          "count": 1
+        },
+        {
+          "old": "    assert identity['fresh_profile'] == 'OPENMWPS3-W1403'",
+          "new": "    assert identity['fresh_profile'] == 'OPENMWPS3-W1403'\n    assert identity['stereo_saved_world_smoke_passed']",
+          "count": 1
+        },
+        {
+          "old": "owner_content_included=False, save_fixture_included=False, runtime_acceptance_passed=False,",
+          "new": "owner_content_included=False, save_fixture_included=False, runtime_acceptance_passed=False,\n        stereo_saved_world_smoke_passed=True,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "config/param-openmw-wp1402-cell-load-trace.xml",
+      "source_sha256": "5c99e51d7c3bc2aa5895d708729eeca2360c221a4677437a91303b18e3a7f498",
+      "output": "config/param-openmw-wp1405-stereo-composition.xml",
+      "output_sha256": "96e4085603f7d033da6098bbd179471dd80325d5f2171bc16c1754c31a9d39a4",
+      "changes": [
+        {
+          "old": "02.49",
+          "new": "02.50",
+          "count": 2
+        },
+        {
+          "old": "WP1402 Cell Load Trace",
+          "new": "WP1405 Stereo Composition",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "native_seal_sha256": "c58fbd2ed337badfea386623fca2942f55000e5e742013cc35e562b302957037",
+  "packaging_executed": false
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1226-SOURCE-TEXTURE-IMAGE-MEMO",
+  "status": "rejected",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_promoted": false,
+  "source_overlay_reverted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "control": {
+    "report": "reports/renderer/wp1225-distant-resource-chain-timing.json",
+    "runtime_evidence": "reports/runtime/wp1225-distant-resource-chain-rpcs3-0001",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "image_requests": 184,
+    "image_us": 59997,
+    "osg_convert_us": 142768,
+    "nif_plus_osg_us": 275986
+  },
+  "candidate": {
+    "runtime_evidence": "reports/runtime/wp1226-source-texture-image-memo-rpcs3-0001",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "cold_load_samples": 42,
+    "nif_total_us": 134583,
+    "osg_convert_us": 143812,
+    "image_requests": 89,
+    "image_hits": 47,
+    "image_misses": 42,
+    "image_us": 69209,
+    "osg_graph_us": 74603,
+    "nif_plus_osg_us": 278395,
+    "source_texture_requests": 184,
+    "source_texture_hits": 95,
+    "source_texture_misses": 89,
+    "source_texture_entries": 89,
+    "longboat_source_texture_requests": 43,
+    "longboat_source_texture_hits": 33,
+    "longboat_source_texture_misses": 10
+  },
+  "delta_percent": {
+    "image_requests_reduction": 51.63,
+    "image_time_reduction": -15.35,
+    "osg_convert_reduction": -0.73,
+    "nif_plus_osg_reduction": -0.87
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "minimum_available_bytes": 18391040,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "9e214d29bedd39fcc6fa940f692e4c14810686e6aa85eb92a54786367b45bd02",
+  "native_linked_sha256": "16fbfad11d2b7321885990a0f02d88cc928b1f37ad12227713a7a0f697f77432",
+  "eboot_sha256": "078e247637fd89b40f6c1750650debd9dd7714eee0026ddd608c67ca686778a0",
+  "payload_manifest_sha256": "c6c66cbfe41cfe7560fc7fdb533e575f761c76f76b316a1d0d00586eca806fc3",
+  "evidence_sha256": {
+    "tty": "e81228145db28322b0087197bf14368e1875984d0fffd6a82661a5cd70a0fe2a",
+    "result": "415f210b725063d0a1482d46d866c4ee366f5be4d2f4336f568c08616e0f2b20"
+  },
+  "passed_correctness": true,
+  "passed_performance": false,
+  "finding": "Per-loader source-texture memoization removed 95 repeated image-manager calls, but those hits were cheap; unique texture misses dominate image cost. The candidate increased measured image, conversion, and total cold-load time and is not part of the rolling baseline."
+}

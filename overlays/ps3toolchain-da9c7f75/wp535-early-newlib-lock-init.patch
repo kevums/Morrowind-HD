@@ -1,0 +1,12 @@
+diff --git a/patches/newlib-1.20.0-PS3.patch b/patches/newlib-1.20.0-PS3.patch
+--- a/patches/newlib-1.20.0-PS3.patch
++++ b/patches/newlib-1.20.0-PS3.patch
+@@ -12663,7 +12663,7 @@ index 0000000..ca7fdb2
+ +
+ +static sys_lwmutex_t metaLock;
+ +
+-+static void init_metalock(void) __attribute__((constructor(105)));
+++static void init_metalock(void) __attribute__((constructor(82)));
+ +static void init_metalock(void)
+ +{
+ +	if(sys_lwmutex_create(&metaLock,&__libc_lock_attributes))

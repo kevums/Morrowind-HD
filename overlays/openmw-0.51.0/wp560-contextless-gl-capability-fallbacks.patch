@@ -1,0 +1,73 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -872,12 +872,14 @@ void OMW::Engine::prepareEngine()
+     // gui needs our shaders path before everything else
+     mResourceSystem->getSceneManager()->setShaderPath(mResDir / "shaders");
+ 
+-    osg::GLExtensions& exts = SceneUtil::getGLExtensions();
+-
+ #if OSG_VERSION_LESS_THAN(3, 6, 6)
+     // hack fix for https://github.com/openscenegraph/OpenSceneGraph/issues/1028
+-    if (!osg::isGLExtensionSupported(exts.contextID, "NV_framebuffer_multisample_coverage"))
+-        exts.glRenderbufferStorageMultisampleCoverageNV = nullptr;
++    if (SceneUtil::glExtensionsReady())
++    {
++        osg::GLExtensions& exts = SceneUtil::getGLExtensions();
++        if (!osg::isGLExtensionSupported(exts.contextID, "NV_framebuffer_multisample_coverage"))
++            exts.glRenderbufferStorageMultisampleCoverageNV = nullptr;
++    }
+ #endif
+ 
+     osg::ref_ptr<osg::Group> guiRoot = new osg::Group;
+diff --git a/apps/openmw/mwrender/ripples.cpp b/apps/openmw/mwrender/ripples.cpp
+--- a/apps/openmw/mwrender/ripples.cpp
++++ b/apps/openmw/mwrender/ripples.cpp
+@@ -42,8 +42,8 @@ namespace MWRender
+ #else
+         constexpr float minimumGLVersionRequiredForCompute = 4.4f;
+-        osg::GLExtensions& exts = SceneUtil::getGLExtensions();
+-        mUseCompute = exts.glVersion >= minimumGLVersionRequiredForCompute
+-            && exts.glslLanguageVersion >= minimumGLVersionRequiredForCompute;
++        mUseCompute = SceneUtil::glExtensionsReady()
++            && SceneUtil::getGLExtensions().glVersion >= minimumGLVersionRequiredForCompute
++            && SceneUtil::getGLExtensions().glslLanguageVersion >= minimumGLVersionRequiredForCompute;
+ #endif
+
+         for (size_t i = 0; i < mState.size(); ++i)
+diff --git a/components/sceneutil/depth.cpp b/components/sceneutil/depth.cpp
+--- a/components/sceneutil/depth.cpp
++++ b/components/sceneutil/depth.cpp
+@@ -117,8 +117,8 @@ namespace SceneUtil
+         bool enableReverseZ = false;
+ 
+         if (Settings::camera().mReverseZ)
+         {
+-            if (SceneUtil::getGLExtensions().isClipControlSupported)
++            if (SceneUtil::glExtensionsReady() && SceneUtil::getGLExtensions().isClipControlSupported)
+             {
+                 enableReverseZ = true;
+                 Log(Debug::Info) << "Using reverse-z depth buffer";
+diff --git a/components/sceneutil/mwshadowtechnique.cpp b/components/sceneutil/mwshadowtechnique.cpp
+--- a/components/sceneutil/mwshadowtechnique.cpp
++++ b/components/sceneutil/mwshadowtechnique.cpp
+@@ -928,7 +928,8 @@ void SceneUtil::MWShadowTechnique::setupCastingShader(Shader::ShaderManager & shaderManager)
+     // This can't be part of the constructor as OSG mandates that there be a trivial constructor available
+ 
+     osg::ref_ptr<osg::Shader> castingVertexShader = shaderManager.getShader("shadowcasting.vert");
+-    std::string useGPUShader4 = SceneUtil::getGLExtensions().isGpuShader4Supported ? "1" : "0";
++    std::string useGPUShader4 = SceneUtil::glExtensionsReady()
++        && SceneUtil::getGLExtensions().isGpuShader4Supported ? "1" : "0";
+     for (int alphaFunc = GL_NEVER; alphaFunc <= GL_ALWAYS; ++alphaFunc)
+     {
+         auto& program = _castingPrograms[alphaFunc - GL_NEVER];
+diff --git a/components/shader/shadervisitor.cpp b/components/shader/shadervisitor.cpp
+--- a/components/shader/shadervisitor.cpp
++++ b/components/shader/shadervisitor.cpp
+@@ -665,5 +665,5 @@ namespace Shader
+             // Preventing alpha tested stuff shrinking as lower mip levels are used requires knowing the texture size
+-            if (SceneUtil::getGLExtensions().isGpuShader4Supported)
++            if (SceneUtil::glExtensionsReady() && SceneUtil::getGLExtensions().isGpuShader4Supported)
+                 defineMap["useGPUShader4"] = "1";
+             // We could fall back to a texture size uniform if EXT_gpu_shader4 is missing
+         }

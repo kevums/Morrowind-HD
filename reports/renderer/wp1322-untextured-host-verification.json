@@ -1,0 +1,79 @@
+{
+  "work_package": "WP-1322",
+  "host_pipeline_session": 24523,
+  "host_pipeline_exit_code": 0,
+  "regression_session": 94905,
+  "regression_exit_code": 0,
+  "host_compile_werror": true,
+  "pipeline": "artifacts/diagnostics/wp1322-untextured-host-pipeline-v4",
+  "regressions": "artifacts/diagnostics/wp1322-renderer-regressions-v2",
+  "source_sha256": {
+    "platform/ps3/osg/OsgConstantDiffuse.hpp": "8f7c1624577e41fb9d680a711f1514deb9dac77fc39b500f3c6462dfcd7153b5",
+    "platform/ps3/osg/OsgFiniteShaderSink.cpp": "941af7b9c5e61bf0e4d513b1b9f47f72ef4151b3bd30b97112bca2a09794774d",
+    "platform/ps3/osg/OsgLiveCullCapture.cpp": "e3fdf1d004a9f0dcae0f41663b3602de51b5bb546e1d632918491b24735010c8",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "e07c02cfd3fb26476c347b6398e85995621c749e9fe2905c159f2e277f72bc7c",
+    "platform/ps3/osg/OsgProgramPermutation.hpp": "edd57da7b29cb1797fea245794d6422370133eec4d318f93af2b82b989f43e93",
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "e3003c011bd28d8d02eb4646b2625432214fca44cf46e56e65b8927962059822",
+    "platform/ps3/osg/OsgRenderLeafBridge.hpp": "31a28597e80422dae19b5bda8f109d0f2735845d2dcca91b32c888b0b32f2691",
+    "platform/ps3/osg/OsgResourceLowering.cpp": "7d7dd9f1f4dda8752b79363f29e9d3d6d7de0d71127c1e83d5eadda26c431ff7",
+    "platform/ps3/shader_pack/ShaderPermutationCatalog.hpp": "6077d3e486853f81992b4daffb570fc1893db0462eb7f377bfdf3d9c09e5cffd",
+    "tests/renderer/test_untextured_pipeline_wp1322.cpp": "b60f7e63652eae740801e16a4f5322157e2f91b112406431b37b96260a61d2a7",
+    "tests/renderer/test_osg_program_permutation.cpp": "ff60dc538c5cf556a6a51e22fe532440af1896bcc8504519e7726818bcff60b5",
+    "scripts/check-untextured-pipeline-wp1322.sh": "edf4d0f1ad7b3b6517c31b106a4644124a5a3f9c671fe1005c07a3bf27195f8f",
+    "scripts/check-untextured-regressions-wp1322.sh": "af1e789941e49fecca0e03f173be601fe0094eada3d25c07f9ed0ebce49ca0ed"
+  },
+  "evidence_sha256": {
+    "artifacts/wp1322-untextured-host-pipeline-v4.log": "05a6599d8e319ed7e05864d701cd719afc7cbde9f4c1b2dd1289b3d2dea8d5c5",
+    "artifacts/wp1322-renderer-regressions-v2.log": "4bf4e7d945e23201c9bd8d6643bde105b2b60431fdccdc20c35f1202a0dba1ad",
+    "reports/renderer/wp1321-untextured-shader-source.json": "2afb111897a2c50f2f296801ad5cf3d2854d4fd28f8e5ae1d1d4ccceea8c5226",
+    "reports/renderer/wp1318-particle-shader-source-comparison.json": "d9655bba91c7940067197777762f93a9f0f72ccc5ca068a9baeb3e68d5139893"
+  },
+  "checks": {
+    "actual_captured_program_identity": true,
+    "real_osg_extraction_to_finite_mapping_to_native_packet": true,
+    "material_rgba_preserved": true,
+    "weather_fog_state_preserved": true,
+    "opaque_depth_and_blend_preserved": true,
+    "native_texture_white_rgba_and_edge_clamped": true,
+    "constant_uvs_and_missing_vertex_color_lowered": true,
+    "resident_geometry_front_cache_reused": true,
+    "textured_missing_uv_rejected": true,
+    "valid_textured_draw_still_submits": true,
+    "changed_cached_rgb_and_alpha_rejected": true,
+    "border_sampler_rejected": true,
+    "texture_matrix_and_texgen_rejected": true,
+    "unknown_shader_source_rejected": true,
+    "upstream_contract_marker_rejected": true,
+    "standalone_geometry_candidate_without_marker_rejected": true,
+    "existing_resource_and_lifetime_regressions": true,
+    "existing_render_leaf_regressions": true,
+    "existing_terrain_global_texture_regressions": true,
+    "existing_program_mapping_regressions": true,
+    "exact_particle_program_mapping_and_additive_fog_key": true
+  },
+  "setup_and_compile_attempts": [
+    {
+      "session": 94318,
+      "exit": 1,
+      "reason": "Standalone script missing renderer include directory."
+    },
+    {
+      "session": 84869,
+      "exit": 1,
+      "reason": "New shared helper include was accidentally inside native-only guard."
+    },
+    {
+      "session": 24232,
+      "exit": 1,
+      "reason": "Strict combined build exposed missing new status and existing particle rejection diagnostic labels."
+    },
+    {
+      "session": 84696,
+      "exit": 1,
+      "reason": "Regression script missing shader-pack include directory."
+    }
+  ],
+  "native_execution_verified": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

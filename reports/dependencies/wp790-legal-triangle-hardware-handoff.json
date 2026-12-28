@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-790",
+  "status": "legal_triangle_hardware_handoff_ready_after_durable_marker_gate_passed_twice_in_rpcs3",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "01b05e0",
+    "work_package": "WP-785",
+    "prior_boundary": "legal triangle reached native draw submission twice in RPCS3, but only stdout carried the active marker"
+  },
+  "implementation": {
+    "durable_native_world_marker": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 14357,
+      "sha256": "382a55d5483e6c9229b2b161b0813c64445993f34e9b741d4be5cd3d0ec5ec46",
+      "guest_path": "/dev_hdd0/tmp/openmw_ps3_wp790_native_world_active.txt",
+      "marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+      "written_only_after_draw_submission_and_geometry_upload": true,
+      "one_shot_per_backend_binding": true
+    },
+    "rpcs3_gate": {
+      "path": "scripts/run-game-shell-rpcs3-wp705.ps1",
+      "bytes": 16825,
+      "sha256": "38df38fe11ed9c56d2e3223c79c0c3f7f4dbe935cbe9c74f646fb8b66f2dd99c",
+      "switch": "RequireNativeWorldMarkerFile",
+      "requires_native_world_active_switch": true,
+      "copies_guest_marker_to_evidence": true
+    },
+    "hardware_stage_builder": {
+      "path": "tools/stage_legal_triangle_hardware_wp790.py",
+      "bytes": 4444,
+      "sha256": "a8683db21de7e2543fa60694b04f63d9e685879858fdfe6e0629ac9d76bd84c6",
+      "tes3mp_host": "192.168.7.5",
+      "tes3mp_port": 25565
+    },
+    "hardware_packager": {
+      "path": "scripts/package-legal-triangle-hardware-wp790.sh",
+      "bytes": 10221,
+      "sha256": "bba02ee89cf5165149ffdd7c8eeba66babbbd81baf2aabee20250f8bf713252b",
+      "copies_only_hash_manifested_files": true,
+      "manifest_preserved_byte_exact": true,
+      "permits_only_exact_generated_omwgame": true,
+      "verifies_decrypted_raw_package_prefixes": true
+    },
+    "sfo_template": {
+      "path": "config/param-openmw-wp790-hardware.xml",
+      "bytes": 754,
+      "sha256": "15490826ced877291e8a7dc3a19afa685afefc05cb7be8f2eb1c8ce6892d1ed5",
+      "title": "OpenMW PS3 WP790 TRI HW",
+      "version": "01.29",
+      "title_id": "OMWP00010"
+    }
+  },
+  "build": {
+    "debug_elf_bytes": 983101624,
+    "debug_elf_sha256": "2be6dfc391245bf540e3954ea67830c015b59664355a1ac5093312b46ffb3574",
+    "eboot_bytes": 18562352,
+    "eboot_sha256": "0f9707f35bd03eaf4f3bb40405b9148112ee9afc0b1cad77ac17706905517230",
+    "toolchain": "pinned GCC 13.2.0 / binutils 2.42 / PSL1GHT",
+    "source_runtime_package": {
+      "path": "artifacts/updates/wp790-v1.29-native-world-marker-rpcs3/openmw-ps3-wp790-v1.29-native-world-marker-rpcs3-update.gnpdrm.pkg",
+      "bytes": 20983440,
+      "sha256": "0441a039e3a040911fcd37c32e62454c3586832a090d7d5bb9bd74740b5e5565",
+      "contains_fixture": false
+    }
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp790-legal-triangle-hardware-rpcs3",
+    "payload_files": 359,
+    "source_runtime_files": 353,
+    "payload_manifest_bytes": 44884,
+    "payload_manifest_sha256": "750a621683fe9d0ca775990420f2129695e4bee72aa2ae253e5c302abd6589d8",
+    "stage_verification_bytes": 2066,
+    "stage_verification_sha256": "61011a43d9d5bf1a301512014b5b254c428f621cab0cd094b99a35e4434c9c85",
+    "runtime_generated_unmanifested_files_copied_to_package": false,
+    "hardware_test_target": true,
+    "distributable": false
+  },
+  "fixture": {
+    "esm": {
+      "path": "/USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+      "bytes": 5355,
+      "sha256": "173cdb9868280773f9505f260ce27db8e43605caa1ac525cc72059c3536ec48c",
+      "records": 82,
+      "cell_references": 1
+    },
+    "skeleton_aliases": {
+      "paths": [
+        "/USRDIR/smoke/meshes/base_anim.nif",
+        "/USRDIR/smoke/meshes/xbase_anim.1st.nif"
+      ],
+      "bytes_each": 165,
+      "sha256": "70e63273a67554e901106f93de2b1eaffdb920942ccc8f094be914ac85057883"
+    },
+    "triangle": {
+      "path": "/USRDIR/smoke/meshes/openmw_ps3_triangle.nif",
+      "bytes": 582,
+      "sha256": "417d0fcc6e8ff1a0ac2b290aa1850d181164a168baba12edf10e4ec0c0da373d",
+      "vertices": 3,
+      "triangles": 1
+    },
+    "texture": {
+      "path": "/USRDIR/smoke/textures/openmw_ps3_triangle.dds",
+      "bytes": 144,
+      "sha256": "39c4e60fad6ec9227d7e7ca0230753e21eb74e2aa01c6a4bc170ea4bf8834267"
+    },
+    "settings": {
+      "path": "/USRDIR/config/openmw/settings.cfg",
+      "bytes": 108,
+      "sha256": "200d21310d9f4be2127ff4b3f61f35bc4e68c4dde11908ce76c842346e437bd9"
+    },
+    "bethesda_or_third_party_content": false
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp790-v1.29-legal-triangle-hardware/openmw-ps3-wp790-v1.29-legal-triangle-hardware-update.gnpdrm.pkg",
+    "bytes": 20991232,
+    "sha256": "281b344054746aea186ca11b00113456583e9ce2c955ba59d0595d33a14ebcd8",
+    "raw_package_sha256": "22c88b2eccdeac4ea6f281853ea7b7c34a85e4e8a666a53fdc27a3c1bac5dd4c",
+    "payload_manifest_sha256": "750a621683fe9d0ca775990420f2129695e4bee72aa2ae253e5c302abd6589d8",
+    "package_verification_sha256": "0828379694a08b8c4a3b4468b8c7715f539920079fc754e39e2cc10e3abbeb96",
+    "package_contents_sha256": "52268fe83c960d675f0cf16781162e7f048ca3dee897951914f08a1d2b6b13ff",
+    "files": 359,
+    "directories": 64,
+    "items": 423,
+    "raw_package_verified": true,
+    "full_runtime_and_fixture_payload": true,
+    "base_package_required_first": false,
+    "install_last_over_existing_title": true
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "test_endpoint": "192.168.7.5:25565",
+    "session_marker": "OPENMW_PS3_TES3MP_GAME_SHELL_READY schema=1 host=192.168.7.5 port=25565 active=1 connected=1 preinit=1 request=1 response=1 ack=0 status=ready",
+    "native_world_marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+    "attempts": [
+      {
+        "evidence": "reports/runtime/wp790-legal-triangle-hardware-static-interpreter-attempt-01",
+        "elapsed_seconds": 55.67,
+        "passed": true,
+        "fatal_lines": 0,
+        "native_world_marker_file_observed": true,
+        "evidence_sha256": {
+          "guest-native-world-active.txt": "c58f0ab0620e0c84a09bcd61fc3667c20ce99ecc181c6e6604a96dae649f965e",
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "ef804c39e2ee1812c1512659137e4902f0cc755050c6d71672636206f3f77af2",
+          "result.json": "2ac7a52545a137da926acd3da3934a1173f072d15bf7dce5717aac3af38ca535",
+          "result.txt": "fde2a4668b0dcac2a5a0fadf03bfdd2ebf5f34c56dc61eda7e0e01108174ed62",
+          "RPCS3.log": "fa4acad4e39ddd0cac5313689ad477d9690c3726ee75ef7b072473eefe2b3025",
+          "TTY.log": "5f31b1660f56187d18ef491c4dcd0b131ab86a32a726de1bc924553ebd3e1441"
+        }
+      },
+      {
+        "evidence": "reports/runtime/wp790-legal-triangle-hardware-static-interpreter-attempt-02",
+        "elapsed_seconds": 55.883,
+        "passed": true,
+        "fatal_lines": 0,
+        "native_world_marker_file_observed": true,
+        "evidence_sha256": {
+          "guest-native-world-active.txt": "c58f0ab0620e0c84a09bcd61fc3667c20ce99ecc181c6e6604a96dae649f965e",
+          "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+          "guest-tes3mp-session-marker.txt": "ef804c39e2ee1812c1512659137e4902f0cc755050c6d71672636206f3f77af2",
+          "result.json": "7e3301b28e033b99b0a8ba22216eccb4de85abb028ed49691603a4adc221645a",
+          "result.txt": "051020144eaf7cfe77b91089696334798a87024b68403fe56cd59712041bae24",
+          "RPCS3.log": "40a294b3d8e38ceadc29816aa3d60e36e154ee9df802f264020b7426c92747c8",
+          "TTY.log": "db411154413f950dd852dc1cf3155b70ef22e65f98872838f6e8ea1bcb75ec7c"
+        }
+      }
+    ],
+    "all_required_gates_passed": true,
+    "repeat_count": 2
+  },
+  "hardware_handoff": {
+    "requested_now": true,
+    "instructions": "docs/wp790-hardware-legal-triangle-check.md",
+    "server_process_observed": true,
+    "server_listen": "0.0.0.0:25565/udp",
+    "backup_existing_owner_config_first": true,
+    "single_clean_launch_requested": true,
+    "return_visible_result_and_trace_files": true
+  },
+  "claims_not_made": [
+    "the triangle or any world pixels were visibly presented on physical hardware",
+    "gameplay is interactive or playable",
+    "full user-owned Morrowind content loads",
+    "TES3MP reached post-load gameplay replication",
+    "the package passed on physical PS3 hardware",
+    "every world draw was accepted",
+    "the fixture-bearing diagnostic package is a distributable release"
+  ],
+  "next_work_package": "Use the single WP-790 physical run to distinguish presentation success from a hardware-only RSX or process-exit boundary."
+}

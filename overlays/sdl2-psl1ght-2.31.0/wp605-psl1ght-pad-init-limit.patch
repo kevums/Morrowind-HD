@@ -1,0 +1,12 @@
+diff --git a/src/joystick/psl1ght/SDL_sysjoystick.c b/src/joystick/psl1ght/SDL_sysjoystick.c
+--- a/src/joystick/psl1ght/SDL_sysjoystick.c
++++ b/src/joystick/psl1ght/SDL_sysjoystick.c
+@@ -62,7 +62,7 @@ SDL_SYS_JoystickInit(void)
+ 
+ 	if( iReturn == 0)
+ 	{
+-		iReturn =  ioPadInit( MAX_PADS) ;
++		iReturn =  ioPadInit( MAX_PORT_NUM) ;
+ 		pdprintf("\tPad initialized\n");
+ 		if( iReturn != 0)
+ 		{

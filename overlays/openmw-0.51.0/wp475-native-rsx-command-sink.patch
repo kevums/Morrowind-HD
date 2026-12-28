@@ -1,0 +1,41 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -170,14 +170,32 @@ if(BUILD_OPENMW)
+         if(NOT DEFINED ENV{PS3DEV} OR NOT EXISTS "$ENV{PS3DEV}/ppu/lib")
+             message(FATAL_ERROR "PS3DEV must identify a PSL1GHT SDK with ppu/lib")
+         endif()
+-        target_link_directories(openmw PRIVATE "$ENV{PS3DEV}/ppu/lib")
+-        target_link_libraries(openmw sysfs)
++        if(NOT OPENMW_PS3_RSX_RUNTIME_LIBRARY
++            OR NOT EXISTS "${OPENMW_PS3_RSX_RUNTIME_LIBRARY}"
++            OR IS_DIRECTORY "${OPENMW_PS3_RSX_RUNTIME_LIBRARY}")
++            message(FATAL_ERROR
++                "OPENMW_PS3_RSX_RUNTIME_LIBRARY must identify the validated WP-475 archive")
++        endif()
++        target_link_directories(openmw PRIVATE
++            "$ENV{PS3DEV}/ppu/lib"
++            "$ENV{PS3DEV}/portlibs/ppu/lib")
++        target_link_libraries(openmw
++            "${OPENMW_PS3_RSX_RUNTIME_LIBRARY}"
++            rsx
++            gcm_sys
++            sysutil
++            io
++            rt
++            lv2
++            m
++            sysfs)
++        target_compile_definitions(openmw PRIVATE
++            OPENMW_PS3_NATIVE_RSX_SINK=1)
+         target_sources(openmw PRIVATE
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/NewlibFilesystem.cpp"
+-            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp"
+-            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/LegacyGlRsxBoundary.cpp")
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
+         message(STATUS
+-            "Cell OpenMW game shell wired; WP-470 validation active")
++            "Cell OpenMW native RSX command sink wired; WP-475 validation active")
+     endif()
+ 
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang

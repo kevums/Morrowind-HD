@@ -1,0 +1,31 @@
+{
+  "work_package": "WP1437",
+  "source_sha256": {
+    "platform/ps3/renderer/NativeUiCursorImage.hpp": "42409d3844bdc96f81324e06f1cb158e7153ef4a73349d50c271c5e12df2bd47",
+    "platform/ps3/osg/OsgMyGuiBridge.cpp": "6621ea96cdd358c5d40e3969f1ba19ae25bb98d0be2fa7d37b6758eb544670f4",
+    "platform/ps3/osg/OsgMyGuiBridge.hpp": "a558c84d40c06ab27d3958c96554908c85778dcf7ba6300fe9c17326ef15d217",
+    "overlays/openmw-0.51.0/wp1437-native-cursor.patch": "3986c8aa07a22afaf06a96f0c69933c7fa4b68bd2207e1c70c0c05a919358abe",
+    "overlays/openmw-0.51.0/wp1437-ps3-ui-qol.patch": "563753938fb5b71da9e97e450771f9059d39100504e4a15715aae4c5caeed12f",
+    "tools/prepare_ui_qol_wp1437.py": "48c2a40b735939d0437c3a449887468b7795f58907296d55213abcf0a528d957",
+    "tools/check_ui_qol_wp1437.py": "36581dd841069e78eebd410fc4ca208445c6216810304063e52bdf09152774b5",
+    "tools/stage_ui_wallpapers_wp1437.py": "073cd4f3aebb27b09a45098a7e3b4b4ccf7e41fd50f43e35e1d8ead0d8c57434",
+    "tests/renderer/test_native_cursor_image_wp1437.cpp": "11ec9e11356d15e7258a654226b7e78972708e90c44786d87e5f1f760443807e",
+    "tests/content/test_wp1437_wallpapers.py": "2c2bf1f2ab0730affb5158a376dac96edea75f06cf2e262fc766da29b9150f27",
+    "scripts/apply-openmw-ui-qol-wp1437.sh": "1bffb5ab2cbc575eb71d4b80e8ee9ef9ea0ede05fe31754061dfdba74c151e63"
+  },
+  "native_compile_passed": true,
+  "native_compiled_units": 4,
+  "native_result": "artifacts\\diagnostics\\wp1437-ui-qol-retained-objects-v2\\result.json",
+  "native_result_sha256": "75f74a593a23c7111d4a0013592c7048888893babb98702be42ac9e556739759",
+  "cursor_asan_ubsan_passed": true,
+  "wallpaper_tests_passed": 2,
+  "owned_wallpapers_verified": 11,
+  "wallpaper_contact_sheet_visually_reviewed": true,
+  "legacy_wp1216_tests_passed": 8,
+  "legacy_wp1216_tests_failed": 1,
+  "legacy_failure": "Historical MaxTextureResources=257 assertion against unchanged HEAD header",
+  "rpcs3_run": false,
+  "hardware_tested": false,
+  "linked": false,
+  "packaged": false
+}

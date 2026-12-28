@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-986",
+  "date": "2026-08-25",
+  "title": "Map dominant WorldLit identities with a batched full-frame overlay",
+  "status": "accepted_rpcs3_dominant_screen_region_mapping",
+  "source_checkpoint": "85d60e9+WP986",
+  "accepted_evidence": "reports/runtime/wp986-identity-overlay-rpcs3-0003",
+  "decision": "docs/adr/0165-map-dominant-worldlit-identities-full-frame.md",
+  "objective": "Color eight high-contribution WP985 geometry shapes after ordinary source submission in one full-frame readback, preserving production transforms and occlusion so malformed screen regions can be selected for a bounded causal A/B.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate from Unknown Shipwreck, Cabin to Azura's Coast (16,4), followed by two ordinary A_TogglePOV cycles",
+    "sentinel": "wp986-identity-overlay.enabled",
+    "release_default": false,
+    "source_draws_submitted_first": true,
+    "production_rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "diagnostic_contract_v3": {
+    "selection_key": "vertices_triangles_occurrence",
+    "selected_identities": 8,
+    "palette": ["red", "green", "blue", "yellow", "cyan", "magenta", "white", "orange"],
+    "source_geometry_reused": true,
+    "source_indices_reused": true,
+    "source_mvp_reused": true,
+    "source_viewport_reused": true,
+    "source_scissor_reused": true,
+    "source_depth_test_reused": true,
+    "source_cull_reused": true,
+    "depth_compare": "less_equal",
+    "depth_write": false,
+    "blend": false,
+    "alpha_test": false,
+    "vertex_program": "world_lit",
+    "fragment_program": "diagnostic_constant_color",
+    "fragment_microcode_copies": 8,
+    "fail_closed_on_missing_or_ambiguous_shape": true,
+    "replays_until_door_readback": true,
+    "epoch_traced_end_to_end": true
+  },
+  "native_package_v3": {
+    "path": "artifacts/diagnostics/wp986-identity-overlay-nativepack-v3",
+    "eboot_bytes": 18703408,
+    "eboot_sha256": "b5f8272cd844f303aefd8e1f113c201b8f3bd1cf4eabaf00d210a9e103ab357f",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "3c82ea49532a087a3c94a7d88465ce4516749ede575e5e086cdb4d4c0ef91724",
+    "ps3_osabi": "0x66",
+    "import_count": 640,
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed",
+    "import_verification": "passed"
+  },
+  "owner_stage_v3": {
+    "path": "artifacts/diagnostics/wp986-owned-goty-identity-overlay-rpcs3-v3",
+    "stage_files": 382,
+    "payload_manifest_sha256": "7f841584aec8449a77ff788803edac324388c443b4491a65962b52590ae078ad",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rejected_iterations": [
+    {
+      "evidence": "reports/runtime/wp986-identity-overlay-rpcs3-0001",
+      "implementation": "v1",
+      "accepted": false,
+      "ordinary_route_passed": true,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "overlay_ready": false,
+      "door_readback": false,
+      "reason": "Exact sequence/traversal values were incorrectly treated as stable identity keys; the fail-closed selector never armed."
+    },
+    {
+      "evidence": "reports/runtime/wp986-identity-overlay-rpcs3-0002",
+      "implementation": "v2",
+      "accepted": false,
+      "ordinary_route_passed": true,
+      "selected_submitted": 8,
+      "overlay_ready": true,
+      "door_readback": true,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "total_exact_palette_pixels": 0,
+      "reason": "Strict source LESS depth comparison rejected equal-depth label copies after the ordinary sources had already written depth."
+    }
+  ],
+  "runtime_gate": {
+    "state": "accepted",
+    "evidence": "reports/runtime/wp986-identity-overlay-rpcs3-0003",
+    "verification": "reports/runtime/wp986-identity-overlay-rpcs3-0003/verification.json",
+    "formal_verifier": "tools/verify_owned_goty_identity_overlay_rpcs3_wp986.py",
+    "formal_verifier_passed": true,
+    "checks_passed": "9/9",
+    "route": {
+      "destination_grid": [16, 4],
+      "post_transition_frame_world_draws": 48,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0
+    },
+    "overlay": {
+      "captured_epoch": 1,
+      "entries_observed_retained": 51,
+      "selected": 8,
+      "submitted": 8,
+      "total_exact_palette_pixels": 230519,
+      "visible_colors": ["green", "yellow", "cyan", "orange"],
+      "fully_occluded_colors": ["red", "blue", "magenta", "white"],
+      "raster": {
+        "red": {"exact_pixels": 0, "bbox": null},
+        "green": {"exact_pixels": 79948, "bbox": [688, 0, 1109, 473]},
+        "blue": {"exact_pixels": 0, "bbox": null},
+        "yellow": {"exact_pixels": 48996, "bbox": [812, 114, 1229, 375]},
+        "cyan": {"exact_pixels": 101382, "bbox": [0, 0, 1279, 719]},
+        "magenta": {"exact_pixels": 0, "bbox": null},
+        "white": {"exact_pixels": 0, "bbox": null},
+        "orange": {"exact_pixels": 193, "bbox": [484, 367, 686, 589]}
+      }
+    }
+  },
+  "finding": {
+    "dominant_shape": {"vertices": 3004, "triangles": 2509, "color": "cyan"},
+    "dominant_shape_spans_full_frame_bbox": true,
+    "visual_inference": "The cyan mask follows the long detached shipwreck rails and hull-like pieces across the frame.",
+    "semantic_mesh_name_proved": false,
+    "green_and_yellow_map_giant_right_side_solids": true,
+    "malformed_exterior_repaired": false,
+    "production_change_adopted": false
+  },
+  "validation": {
+    "host_compilation": "passed",
+    "cell_rsx_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_import_verification": "passed",
+    "python_compile": "passed",
+    "focused_wp986_tests": "8/8 passed; 27/27 shared WP961/WP985/WP986 tests passed",
+    "formal_runtime_verifier": "passed_all_9_checks",
+    "git_diff_check": "passed"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-987",
+    "objective": "Run one release-disabled suppression A/B of only the (3004 vertices, 2509 triangles) geometry shape while retaining every other ordinary source.",
+    "behavior_change": false,
+    "acceptance": "The route and readback pass; the detached cyan-mapped shipwreck geometry disappears; every non-target ordinary source remains submitted; the result reveals whether a coherent scene is exposed."
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp986_hardware_package_created": false,
+    "wp986_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

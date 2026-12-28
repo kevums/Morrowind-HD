@@ -1,0 +1,19 @@
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -334,10 +334,13 @@ namespace MWRender
+ #if defined(__PSL1GHT__)
+         clearAnimSources();
+         for (size_t i = 0; i < ESM::PRT_Count; ++i)
+             removeIndividualPart(static_cast<ESM::PartReferenceType>(i));
+         releaseObjectRootForViewChange();
+-        std::printf(
+-            "OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=old_root_released\n");
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=old_root_released\n");
++        // Live world nodes retain their own references. Evict only cached templates so
++        // the replacement skeleton can reuse their memory at the view-change peak.
++        mResourceSystem->clearCache();
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=resource_cache_cleared\n");
+ #endif
+ 
+         mAmmunition.reset();

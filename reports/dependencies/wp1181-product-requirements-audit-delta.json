@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1181",
+  "checkpoint": "authentic New Game completes canonical chargen and accepts measurable ordinary controller movement in RPCS3",
+  "supersedes_audit": "reports/dependencies/wp1180-product-requirements-audit.json",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "the authentic title-menu New Game route loads owned Morrowind.esm and completes class, birthsign, and Review progression",
+      "the resulting player remains in the ordinary engine world and moves 61.100098 units through sustained controller-axis input"
+    ],
+    "REQ-GAMEPAD": [
+      "ordinary controller events select class Acrobat, select birthsign Elfborn, acknowledge two chained post-Review messages, and move the player",
+      "the route uses no direct chargen callback, state setter, position write, teleport, or console"
+    ],
+    "REQ-MODERN-GAMEPAD-UI": [
+      "duplicate modal registration is rejected so the active controller owner can advance from Review to chained one-button messages",
+      "bounded ordinary A press/release events acknowledge the post-Review messages with zero WP1181 failure lines"
+    ]
+  },
+  "open_gates": {
+    "post_chargen_visible_frame_combined_with_input": true,
+    "stable_post_chargen_ui_interaction": true,
+    "save_reload": true,
+    "sustained_single_player_gameplay": true,
+    "broad_world_complete": true,
+    "physical_single_player_visible_world": true,
+    "physical_input_stability": true,
+    "single_player_performance_targets": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1182",
+    "name": "post-chargen visible frame and ordinary UI interaction",
+    "acceptance": [
+      "reuse the accepted WP1181 authentic New Game and chargen route",
+      "capture and classify a final post-chargen native framebuffer after measurable movement",
+      "open and close one ordinary gameplay UI through controller input",
+      "observe zero native UI rejection, fatal, bad allocation, direct position write, teleport, or console lines",
+      "make no physical PS3 or broad product-completion claim from RPCS3"
+    ],
+    "hardware_test_policy": "RPCS3 first; no hardware package or request yet"
+  }
+}

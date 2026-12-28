@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1223-SHARE-STATE-AFTER-REDUNDANT",
+  "status": "accepted_source_baseline",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_promoted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "pass_set_changed": false,
+  "control_evidence": "reports/runtime/wp1222-template-optimizer-timing-rpcs3-0002",
+  "candidate_evidence": "reports/runtime/wp1223-share-state-after-redundant-rpcs3-0004",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "3d26c911769143c30f90bfd6ffaafe8c76820959f9bf567a814a999643457ad3",
+    "cold_template_samples": 42,
+    "candidate_after_redundant_markers": 42,
+    "flatten_passes_control": 90,
+    "flatten_passes_candidate": 90
+  },
+  "optimizer_us": {
+    "baseline": 122156,
+    "candidate": 95337,
+    "improvement_percent": 21.96
+  },
+  "share_state_us": {
+    "baseline": 34827,
+    "candidate": 23690,
+    "improvement_percent": 31.98
+  },
+  "cold_template_us": {
+    "baseline": 532776,
+    "candidate": 509567,
+    "improvement_percent": 4.36
+  },
+  "phase_us": {
+    "baseline": {
+      "flatten": 57452,
+      "share_state": 34827,
+      "remove_redundant": 21434,
+      "merge": 7467,
+      "residual": 976
+    },
+    "candidate": {
+      "flatten": 46730,
+      "share_state": 23690,
+      "remove_redundant": 16347,
+      "merge": 7608,
+      "residual": 962
+    }
+  },
+  "program_cache_accounting": {
+    "requests": 184,
+    "hits": 143,
+    "misses": 41,
+    "unique_programs": 41,
+    "identical_between_control_and_candidate": true
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "distant_instances": 108,
+    "instance_budget_drops": 0,
+    "left_eye_world_draws": 471,
+    "right_eye_world_draws": 443,
+    "fixed_ui_left": 2621,
+    "fixed_ui_right": 2621,
+    "minimum_available_bytes": 17735680,
+    "fatal_lines": 0
+  },
+  "evidence_sha256": {
+    "control_tty": "d17ed5c24613063188faf8d3f8d656edca445ec66a4dfebc07ef1b0e352f39a6",
+    "control_result": "e0c26c34d05329ebb48c24876bf6b5f6e4c5c2f7d1286cc2c3ec61f6bafd9f41",
+    "candidate_tty": "74598a9b285f19f66eb200ca8468bb904c18569ddec7ddd1068e4018cf1334a4",
+    "candidate_result": "fbdbcf412b4a1305f9042842b7a37f49608178a564f3c3277de3194c927888dd"
+  },
+  "native_raw_sha256": "8cc91e7e52ea1010f777949d80e92507692155344cb7a1d69061f48c83d221c0",
+  "native_linked_sha256": "555eb67f5bf013bd9d90da6beb99dd00ff3acb8d4277872ac3a17153052b6be2",
+  "eboot_sha256": "f04cb22960437d6a6131498642ad2a1c7ad71af217a282db5e30cdd8061837c9",
+  "payload_manifest_sha256": "18dd9f9fe45b2185b70805dfd623a9752f0ab2b5f37f4680a387211172eb71e9",
+  "invalid_host_attempts": [
+    {
+      "evidence": "reports/runtime/wp1223-share-state-after-redundant-rpcs3-0001",
+      "reason": "RPCS3 Vulkan VRAM initialization failure before PPU execution"
+    },
+    {
+      "evidence": "reports/runtime/wp1223-share-state-after-redundant-rpcs3-0002",
+      "reason": "RPCS3 Cubeb/WASAPI render-thread failure before PPU execution"
+    },
+    {
+      "evidence": "reports/runtime/wp1223-share-state-after-redundant-rpcs3-0003",
+      "reason": "host commit exhaustion before RPCS3 produced a result"
+    }
+  ],
+  "passed_correctness": true,
+  "passed_performance": true,
+  "hardware_gate": "Await physical confirmation that WP1216 renders and moves the software cursor before issuing a combined hardware update."
+}

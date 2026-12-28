@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "F:\DEV\OpenMW PS3\openmw-ps3\tools\compare_startup_ref_cache_wp1413.py", line 69, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "F:\DEV\OpenMW PS3\openmw-ps3\tools\compare_startup_ref_cache_wp1413.py", line 42, in main
+    assert Counter(signature(old))==Counter(signature(new)), 'Script workload differs; do not attribute a speedup blindly'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Script workload differs; do not attribute a speedup blindly

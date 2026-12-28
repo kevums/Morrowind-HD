@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1000",
+  "status": "emulator_tested_rolling_pack",
+  "scope_status": "wp1000_exact_atmosphere_and_cloud_sky_added",
+  "latest_manifest_revision": "WP-1000 exact captured atmosphere/cloud sky program",
+  "openmw_commit": "f4bec41444214a7903bebd178389ca22ca13f646",
+  "strategy": {
+    "runtime_glsl_compiler": false,
+    "finite_hash_keyed_pack": true,
+    "unknown_permutation_fails_closed": true,
+    "shader_source_tracked": true,
+    "generated_microcode_tracked": false,
+    "generated_microcode_embedded_in_eboot": true
+  },
+  "pack": {
+    "programs": 9,
+    "unique_artifacts": 16,
+    "embedded_container_bytes": 27744,
+    "mapped_wp110_permutations": 9,
+    "captured_wp110_permutations": 17,
+    "manifest": {
+      "path": "reports/shaders/wp120-shader-pack.json",
+      "bytes": 95515,
+      "sha256": "25ba49555c2acd0ba80c6557213d887ad48e7f9b454df295f593fbfa958efcad"
+    },
+    "program_names": [
+      "ui_textured",
+      "fullscreen_copy",
+      "shadow_alpha",
+      "world_lit",
+      "terrain_base",
+      "terrain_blend",
+      "sky",
+      "ripple_blobber",
+      "ripple_simulate"
+    ],
+    "water_ripple_disposition": "replace the traced GLSL 4.4 compute pair with OpenMW's existing fullscreen fragment/FBO fallback semantics",
+    "initial_scope": "rolling finite hash-keyed pack through WP1000; only captured sky atmosphere/cloud passes are added and every unlisted permutation remains fail-closed"
+  },
+  "toolchain": {
+    "cgcomp": {
+      "sha256": "c15595695692ce1a50db69cf8388ee26fe6229aee8dc4855faa40f76b9aa599b",
+      "arguments": {
+        "vertex": [
+          "-v",
+          "-d",
+          "-e",
+          "main"
+        ],
+        "fragment": [
+          "-f",
+          "-d",
+          "-e",
+          "main"
+        ]
+      },
+      "internal_vertex_arguments": "-q -no_uniform_blocks -profile vp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all",
+      "internal_fragment_arguments": "-q -no_uniform_blocks -profile fp40 -entry main -O3 -fastmath -fastprecision -unroll count=8 -ifcvt all"
+    },
+    "libcg": {
+      "version": "3.1.0.13",
+      "sha256": "01c8bbbd3c373cb5f337ab0fd7a252b9d01212d35ffc1e2ea2ea8de9d1e557d3"
+    },
+    "compiler_bundled": false,
+    "runtime_library_bundled": false,
+    "public_release_legal_gate": "review generated-microcode distribution against the installed Cg 3.1 license before publication"
+  },
+  "build": {
+    "strict_gcc13_build_passed": true,
+    "elf": {
+      "path": "artifacts/diagnostics/wp1000-shader-pack-probe-nativepack-v2/openmw-ps3-wp1000-shader-probe-linked.elf",
+      "bytes": 1065320,
+      "sha256": "c394003f25e914d9c282b6133d248bfa4145b9bd9f448fce56706fdb87bc910c"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp1000-shader-pack-probe-nativepack-v2/EBOOT.BIN",
+      "bytes": 280160,
+      "sha256": "37bb816c92c8c0c6d7e6c92fd417f868901f2bb382734ace5a065a3eaf2e64ab"
+    }
+  },
+  "runtime_result": {
+    "passed": true,
+    "programs": 9,
+    "artifacts": 16,
+    "embedded_bytes": 27744,
+    "vertex_ucode_bytes_across_programs": 5664,
+    "fragment_ucode_bytes_across_programs": 8912,
+    "vertex_constants_across_programs": 230,
+    "fragment_constants_across_programs": 38,
+    "vertex_attributes_across_programs": 24,
+    "fragment_samplers_across_programs": 42,
+    "unknown_permutation_rejected": true,
+    "artifact_fnv1a64": "0x8e393eaa7869ecb7",
+    "regression_chain": {
+      "shader_pack_passed": true,
+      "frontend_comparison_passed": true,
+      "native_world_initialization_passed": true,
+      "legacy_gl_probe": "timed_out_after_begin; no guest failure marker"
+    }
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "executable_sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f",
+    "launch_mode": "--no-gui",
+    "write_color_buffers_during_probe": true,
+    "configuration_restored_after_probe": true,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp1000-shader-pack-probe-rpcs3-0003",
+      "rpcs3_log": {
+        "bytes": 438579,
+        "sha256": "49df844b1a9234bbf008283be759bbb5a3791dfab6c5738efaadeb422d576e68"
+      },
+      "tty_log": {
+        "bytes": 7103,
+        "sha256": "547d7e535ddc8cbc9dd3867567105645fc9e8e2b6890198547bd1f5e80fd7396"
+      }
+    }
+  },
+  "rolling_update": {
+    "version": "v0.36-ambient-floor",
+    "payload_files": [
+      "PARAM.SFO",
+      "USRDIR/EBOOT.BIN"
+    ],
+    "hash_scope": "tested_package_instance; NPDRM encryption is not byte-reproducible across packaging runs",
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b"
+    },
+    "eboot": {
+      "bytes": 2121216,
+      "sha256": "1ce1c90b429ab8e31071e7cc346bcb6d78f0f76e263fb6866b7362aec45bce7b"
+    },
+    "raw_package": {
+      "bytes": 2122864,
+      "sha256": "8f6954df3e34b8ad3672ae3012c9f7346e22e757cc22259ca6a6e333ad8c9c61"
+    },
+    "final_package": {
+      "bytes": 2122864,
+      "sha256": "8561d2bc46502baf48ebfadbbb2731dac81e5fe6606490f7c25c27a9d4306efe"
+    }
+  },
+  "validated_capabilities": [
+    "exact Cg compiler, runtime, arguments, source, dump, and microcode hash locks",
+    "reflection manifest for attributes, samplers, and constants",
+    "OpenMW permutation-hash runtime lookup",
+    "fail-closed unknown permutation handling",
+    "embedded VPO/FPO parsing and ucode extraction",
+    "UI textured and fullscreen copy programs",
+    "fixed-threshold alpha-cutout shadow program with color-encoded depth",
+    "bounded lit-world program with three shadow cascades and a documented PS3 ambient floor",
+    "fragment/FBO water-ripple compute replacement",
+    "clean offline pack and PPU rebuild reproducibility",
+    "dedicated opaque terrain-base program from the exact WP968 captured hash",
+    "dedicated two-texture additive depth-equal terrain-blend program from the exact WP969 captured hash",
+    "dedicated alpha-blended depth-no-write atmosphere/cloud sky program from the exact WP999 captured hash"
+  ],
+  "remaining_wp120_capabilities": [],
+  "next_work_package": "WP-1001 paired sky-enabled versus sky-suppressed exterior readback",
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false
+}

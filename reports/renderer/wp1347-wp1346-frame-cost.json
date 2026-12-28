@@ -1,0 +1,305 @@
+{
+  "timing_partitions_passed": true,
+  "measured_frames": 256,
+  "ordinary_frames": 252,
+  "excluded_frames": [
+    239,
+    279,
+    343,
+    439
+  ],
+  "detailed_render_summary": {
+    "geometry_ensure": {
+      "total_us": 441332,
+      "share": 0.012601648928840425,
+      "median_us": 1497.0
+    },
+    "texture_ensure": {
+      "total_us": 152581,
+      "share": 0.004356747743674605,
+      "median_us": 452.0
+    },
+    "hand_targets": {
+      "total_us": 6540,
+      "share": 0.00018674101128995037,
+      "median_us": 27.0
+    },
+    "ui_submit": {
+      "total_us": 1184481,
+      "share": 0.03382128131402625,
+      "median_us": 4249.0
+    },
+    "flip_wait": {
+      "total_us": 197864,
+      "share": 0.00564974364799308,
+      "median_us": 808.0
+    },
+    "idle_wait": {
+      "total_us": 0,
+      "share": 0.0,
+      "median_us": 0.0
+    },
+    "cadence": {
+      "total_us": 857,
+      "share": 2.4470496433560775e-05,
+      "median_us": 3.0
+    },
+    "entry": {
+      "total_us": 57260,
+      "share": 0.0016349832272878528,
+      "median_us": 219.5
+    },
+    "state_enter": {
+      "total_us": 1173004,
+      "share": 0.03349357082678241,
+      "median_us": 4611.0
+    },
+    "route": {
+      "total_us": 778796,
+      "share": 0.022237485111401865,
+      "median_us": 3021.0
+    },
+    "geometry": {
+      "total_us": 384454,
+      "share": 0.010977573204046878,
+      "median_us": 1491.0
+    },
+    "bindings": {
+      "total_us": 5922538,
+      "share": 0.16911020420843426,
+      "median_us": 23045.5
+    },
+    "raster": {
+      "total_us": 380281,
+      "share": 0.010858418733081594,
+      "median_us": 1480.0
+    },
+    "lighting": {
+      "total_us": 5798251,
+      "share": 0.16556135404479602,
+      "median_us": 22351.5
+    },
+    "view": {
+      "total_us": 1453188,
+      "share": 0.041493852708626974,
+      "median_us": 5689.0
+    },
+    "indices": {
+      "total_us": 713141,
+      "share": 0.02036279381228234,
+      "median_us": 2777.5
+    },
+    "draw_prepare": {
+      "total_us": 1446104,
+      "share": 0.04129157850006764,
+      "median_us": 5649.5
+    },
+    "state_exit": {
+      "total_us": 843528,
+      "share": 0.024085821371772058,
+      "median_us": 3272.5
+    },
+    "shader_route": {
+      "total_us": 850519,
+      "share": 0.02428544008888644,
+      "median_us": 3250.5
+    },
+    "resource_other": {
+      "total_us": 5067334,
+      "share": 0.1446909901687996,
+      "median_us": 19495.0
+    },
+    "frame_begin_other": {
+      "total_us": 64770,
+      "share": 0.0018494212998853342,
+      "median_us": 134.0
+    },
+    "frame_present_other": {
+      "total_us": 117729,
+      "share": 0.003361595186262166,
+      "median_us": 424.5
+    },
+    "viewer_unattributed": {
+      "total_us": 6876843,
+      "share": 0.1963591156425407,
+      "median_us": 26620.0
+    },
+    "sink_wrapper": {
+      "total_us": 241771,
+      "share": 0.006903449700394891,
+      "median_us": 849.0
+    },
+    "world_outside_leaves": {
+      "total_us": 868600,
+      "share": 0.0248017190223931,
+      "median_us": 3314.5
+    }
+  },
+  "leaf_cost_per_entry": {
+    "entry": {
+      "entries": 58511,
+      "total_us": 57260,
+      "mean_us_per_entry": 0.9786194048982243
+    },
+    "state_enter": {
+      "entries": 58511,
+      "total_us": 1173004,
+      "mean_us_per_entry": 20.047580796773257
+    },
+    "route": {
+      "entries": 58511,
+      "total_us": 778796,
+      "mean_us_per_entry": 13.31024935482217
+    },
+    "geometry": {
+      "entries": 58259,
+      "total_us": 384454,
+      "mean_us_per_entry": 6.599049073962822
+    },
+    "bindings": {
+      "entries": 58259,
+      "total_us": 5922538,
+      "mean_us_per_entry": 101.65876516933007
+    },
+    "raster": {
+      "entries": 58259,
+      "total_us": 380281,
+      "mean_us_per_entry": 6.527420656035977
+    },
+    "lighting": {
+      "entries": 58259,
+      "total_us": 5798251,
+      "mean_us_per_entry": 99.52541238263616
+    },
+    "view": {
+      "entries": 58259,
+      "total_us": 1453188,
+      "mean_us_per_entry": 24.943579532776052
+    },
+    "indices": {
+      "entries": 58259,
+      "total_us": 713141,
+      "mean_us_per_entry": 12.240872654868776
+    },
+    "draw_prepare": {
+      "entries": 116518,
+      "total_us": 1446104,
+      "mean_us_per_entry": 12.41099229303627
+    },
+    "sink_emit": {
+      "entries": 58259,
+      "total_us": 6753537,
+      "mean_us_per_entry": 115.92263856228222
+    },
+    "state_exit": {
+      "entries": 58511,
+      "total_us": 843528,
+      "mean_us_per_entry": 14.416571243014134
+    }
+  },
+  "ordinary_engine_phase_median_us": {
+    "prelude": 2.0,
+    "input": 2324.5,
+    "sound": 800.0,
+    "lua_sync": 3730.5,
+    "state": 8.0,
+    "scripts": 2114.0,
+    "mechanics": 4574.5,
+    "gameplay_input": 5.0,
+    "physics": 30250.0,
+    "world": 304.0,
+    "tes3mp": 0.0,
+    "gui": 622.0,
+    "resources": 7.0,
+    "events": 128.0,
+    "update": 2294.0,
+    "tracked_hands": 7.0,
+    "focus": 2902.5,
+    "lua_start": 2.0,
+    "rendering": 134992.5,
+    "lua_finish": 1514.0,
+    "total": 194983.5
+  },
+  "sampled_main_passes": 19,
+  "draw_ranges": {
+    "submitted": [
+      150,
+      240
+    ],
+    "source_triangles": [
+      43597,
+      49932
+    ],
+    "unique_fingerprints": [
+      149,
+      232
+    ],
+    "repeat_fingerprints": [
+      1,
+      8
+    ],
+    "terrain_base": [
+      15,
+      15
+    ],
+    "terrain_blend": [
+      44,
+      44
+    ],
+    "water": [
+      1,
+      1
+    ],
+    "sky": [
+      3,
+      3
+    ],
+    "other": [
+      87,
+      177
+    ]
+  },
+  "sampled_mono_routing": true,
+  "fingerprint_capacity_complete": true,
+  "limits": [
+    "CPU wall measurements include interpreter, scheduler and instrumentation overhead; GPU execution time is not measured.",
+    "Inclusive scope measurements are subtracted according to source nesting before shares are calculated.",
+    "Per-entry time is averaged over matching scope entries, not unique game objects.",
+    "Repeated fingerprints identify investigation candidates and do not prove redundant draws.",
+    "Few repeated fingerprints do not exclude overdraw, occlusion waste or missing objects.",
+    "These sampled emulator timings do not establish sustained or physical PS3 FPS."
+  ],
+  "work_package": "WP-1347",
+  "baseline": "WP-1346",
+  "new_runtime": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\effective-config.yml": "e0096362a1cccb83141b968fe58210cbd03cfce6080913b13a6a2d5b5862d27f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\guest-native-world-active.txt": "36997eb67c94f66af910935dfa5b062d1f004ae5e359f9ba36049b81a15420d2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\guest-pregame-session-marker.txt": "ec77e13da77a2a07b7b5df607755ba5c925645bc948ce263668581686c499961",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\idle-pad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\idle-pad.out": "d2b43eac8a9235628924dbc37082caab61593d611d5f24aff0cd8827a6b48794",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1143_installed_runtime_root.txt": "bfee7eebec0faeb6f007a827b3e171ceb4e0fa9d6baf1bae8cd2dd7fdbaff698",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1298_nearby_frame.ppm": "5cc3d6c6aea6c9df42ab601e05a8a04aab4a2bbc0b89720cdc1eaa7961b1b21a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1298_nearby_readback.txt": "2aff074ac635afcb644f4e04ccb3e8c344b3bff0174f71a77ecd09d51f7d00ee",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "dd971ba5d8c7519400560d7b22013334f88a558ba6df0a7632de6d698f61af9c",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_1.txt": "39c8aa90204e3fc8eb0dfe89b3a52ee2764b2fd3114af657699f15579c6a2d43",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "446c5ac5ad931fda8235ccb43cf89a3f5ae34516e09803d92f61b299361401fb",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_2.txt": "32f6ef6268d470316eb8381794e86ca61ace80cd87f9fe1ad3d32339801eb583",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "90a503ce4dedc187a19392ae148be283d5a5d777251830e825948a8c08e937bd",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp1324_later_3.txt": "58750ad657fbe670e7a5774f0e499d6feffc5dca849de7ad4e02905abc596a14",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp470_entry.txt": "9f090582f09c2f30ec80480eca62c1ead5723a132354f739c35dffd3519add64",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp795_native_world_present_trace.txt": "10e07cde5342924ddf33f817001bb8b5af9fc54719120cca1b8db85f11bbb581",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp800_native_world_draw.txt": "9193639510a59a63e455319cede7430e76eb12f908e5e9a4a46028942d409982",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp800_native_world_frame.ppm": "dbb370291ad56024e23dd4062211f580c14c42809807e3de72dffdaf88df1333",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\openmw_ps3_wp800_native_world_readback.txt": "ed2e05c61165f2b8fb4e68bf32522ead688f56bdd72a5ae933b35eab27763463",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\post-run-payload-audit.json": "89ba9b0111e08677d15bc19de36ad39e14c966b830ebd4575f1416d53a77d612",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\result.json": "14a4e8207bf144d570780eb4de03d2b27d6518cf96292ae4949d65543b64330b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\result.txt": "a346c60281dbdfd44025d4df4dea651e97998b4a5c5db53b306c990ff40fd466",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\RPCS3.log": "c148feab675069f5fcef3cbb1e55528df0782ba8c15eeaddc1cb98fdc79c6283",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\TTY.log": "e972d549a7584024c0a21544d03391dd3c93d0428cbd42c0a1209fac58c96f0e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\virtual-pad-profile.yml": "906fbfc6de6d571a5cd68d91a77a852a540e846f7fef1223de71efe85eeafad1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1346-collision-pools-rpcs3-0001\\wp1310-runner-result.json": "7f1646dd82de14ec62762bc042f7a4551aa8639fe28e5bce1bf5ee7791f38213",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1346-collision-pools-routing.json": "68f8a39068aaf6942e83ec1ab8ab15a7a34ec515ae78f8778e146d017473b9aa"
+  }
+}

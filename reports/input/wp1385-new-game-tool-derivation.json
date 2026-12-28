@@ -1,0 +1,64 @@
+{
+  "sources_sha256": {
+    "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1": "64e82bd97212247c5ec519066b1fc570ba299c0a2f3e87c3a0eddd58a5af283a",
+    "tools/assess_main_scene_new_game_wp1381.py": "08c5c51709d0537ff35eaf09f91a0382408f91af3a1ad0eeb06e1367d214ebc2",
+    "tools/prepare_boot_selection_wp1379.py": "59eadb23579b26760d1ee51d2edb4582c8325e23724d38bd6aeda5c5759c1309",
+    "config/param-openmw-wp1381-main-scene.xml": "3f5ebfccd61f8ab2f6a6b772d8e8ca151ed4bfe0c0234737fbe2f6dc279d60db"
+  },
+  "outputs_sha256": {
+    "scripts/run-controller-new-game-rpcs3-wp1385.ps1": "298900e68cc38f07caae516f131b6a4690bfa52bd3d8da04427c0df5b7655874",
+    "tools/assess_controller_new_game_wp1385.py": "33c88c36632dc11036572733220d9544e9a9326c8c42851c0108ee905a3f19ff",
+    "tools/prepare_boot_selection_wp1383.py": "f2aaf8e10ad289b16ca5907d8489aefe425b7c92e028fc146e785a532e67fb0e",
+    "config/param-openmw-wp1385-controller.xml": "3c8e2a97287eb42e26d5f88ff543c6ea6cd9d0f0089a25d558c47a44db80e58c"
+  },
+  "replacements": [
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "1379",
+      "new": "1383",
+      "count": 14
+    },
+    {
+      "source": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "old": "1381",
+      "new": "1385",
+      "count": 6
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "WP-1379",
+      "new": "WP-1383",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "1381",
+      "new": "1385",
+      "count": 3
+    },
+    {
+      "source": "tools/assess_main_scene_new_game_wp1381.py",
+      "old": "run-main-scene-new-game",
+      "new": "run-controller-new-game",
+      "count": 1
+    },
+    {
+      "source": "tools/prepare_boot_selection_wp1379.py",
+      "old": "1379",
+      "new": "1383",
+      "count": 2
+    },
+    {
+      "source": "config/param-openmw-wp1381-main-scene.xml",
+      "old": "02.46",
+      "new": "02.47",
+      "count": 2
+    },
+    {
+      "source": "config/param-openmw-wp1381-main-scene.xml",
+      "old": "WP1381 Main Scene Clear",
+      "new": "WP1385 Controller Release",
+      "count": 1
+    }
+  ]
+}

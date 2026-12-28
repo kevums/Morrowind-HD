@@ -1,0 +1,83 @@
+diff --git a/apps/openmw/mwrender/water.hpp b/apps/openmw/mwrender/water.hpp
+--- a/apps/openmw/mwrender/water.hpp
++++ b/apps/openmw/mwrender/water.hpp
+@@ -18,6 +18,7 @@ namespace osg
+     class Geometry;
+     class Node;
+     class Callback;
++    class Texture2D;
+ }
+ 
+ namespace osgUtil
+@@ -78,6 +79,9 @@ namespace MWRender
+         std::uint8_t mPs3RippleUpdateDivisor = 1;
+         std::uint8_t mPs3RippleUpdatePhase = 0;
+         float mPs3RippleAccumulatedDt = 0.f;
++        std::vector<osg::ref_ptr<osg::Texture2D>> mPs3SimpleWaterTextures;
++        bool mPs3SimpleWaterTexturesInitialized = false;
++        bool mPs3SimpleWaterTexturesReuseLogged = false;
+ #endif
+ 
+         osg::Callback* mCullCallback;
+diff --git a/apps/openmw/mwrender/water.cpp b/apps/openmw/mwrender/water.cpp
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -747,22 +747,55 @@ namespace MWRender
+         mRainSettingsUpdater = nullptr;
+ 
+         // Add animated textures
+-        std::vector<osg::ref_ptr<osg::Texture2D>> textures;
++        std::vector<osg::ref_ptr<osg::Texture2D>> uncachedTextures;
++#if defined(__PSL1GHT__)
++        auto& textures = mPs3SimpleWaterTextures;
++        const bool loadTextures = !mPs3SimpleWaterTexturesInitialized;
++#else
++        auto& textures = uncachedTextures;
++        constexpr bool loadTextures = true;
++#endif
+         const int frameCount = std::clamp(Fallback::Map::getInt("Water_SurfaceFrameCount"), 0, 320);
+         std::string_view texture = Fallback::Map::getString("Water_SurfaceTexture");
+-        for (int i = 0; i < frameCount; ++i)
++        if (loadTextures)
+         {
+-            std::ostringstream texname;
+-            texname << "textures/water/" << texture << std::setw(2) << std::setfill('0') << i << ".dds";
+-            const VFS::Path::Normalized path(texname.str());
+-            osg::ref_ptr<osg::Texture2D> tex(new osg::Texture2D(mResourceSystem->getImageManager()->getImage(path)));
+-            tex->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
+-            tex->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
+-            mResourceSystem->getSceneManager()->applyFilterSettings(tex);
+-            textures.push_back(tex);
++            for (int i = 0; i < frameCount; ++i)
++            {
++                std::ostringstream texname;
++                texname << "textures/water/" << texture << std::setw(2) << std::setfill('0') << i << ".dds";
++                const VFS::Path::Normalized path(texname.str());
++                osg::ref_ptr<osg::Texture2D> tex(
++                    new osg::Texture2D(mResourceSystem->getImageManager()->getImage(path)));
++                tex->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
++                tex->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
++                mResourceSystem->getSceneManager()->applyFilterSettings(tex);
++                textures.push_back(tex);
++            }
++#if defined(__PSL1GHT__)
++            mPs3SimpleWaterTexturesInitialized = true;
++#endif
+         }
+ 
++#if defined(__PSL1GHT__)
++        if (!loadTextures && !mPs3SimpleWaterTexturesReuseLogged)
++        {
++            mPs3SimpleWaterTexturesReuseLogged = true;
++            std::printf(
++                "OPENMW_PS3_WP1192_SHARED_WATER_FRAMES schema=1 "
++                "frames=%u texture_objects=shared world_local_states=separate "
++                "world_local_controllers=separate\n",
++                static_cast<unsigned int>(textures.size()));
++            std::fflush(stdout);
++        }
++#endif
++
+         if (textures.empty())
+             return;
+ 

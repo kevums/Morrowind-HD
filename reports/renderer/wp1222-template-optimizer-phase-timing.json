@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1222-TEMPLATE-OPTIMIZER-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "runtime_evidence": "reports/runtime/wp1222-template-optimizer-timing-rpcs3-0001",
+  "cold_load_samples": 42,
+  "aggregate_us": {
+    "total": 120563,
+    "flatten": 53330,
+    "share_state": 33241,
+    "remove_redundant": 23130,
+    "merge_geometry": 9836,
+    "residual": 1026
+  },
+  "share_percent": {
+    "flatten": 44.23,
+    "share_state": 27.57,
+    "remove_redundant": 19.18,
+    "merge_geometry": 8.16,
+    "residual": 0.85
+  },
+  "flatten_passes": 90,
+  "largest_template_total_us": 28606,
+  "native_raw_sha256": "24ffe8d4c5ed8347201b2eb001ffbd12166609a4ad97a8ee903c06c9bbdb9363",
+  "native_linked_sha256": "775826416527f3c39d601f956db1d4dca0911d0cc66b783725a75a045bae2322",
+  "eboot_sha256": "eda52757d275a3336bb0537a17ccd8e5733377934bd9fea0c0fc6d332d1db135",
+  "passed_correctness": true,
+  "finding": "All four passes are material. Preserve every pass and test moving shared-state deduplication after empty and redundant node removal but before MergeGroups and MergeGeometry."
+}

@@ -1,0 +1,70 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -82,6 +82,21 @@
+     {
+         lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
+         return_to_user_prog(s32);
++    }
++
++    void reportPs3SceneClearMemory(const char* stage)
++    {
++        Ps3SceneInsertMemoryInfo memory {};
++        const s32 result = queryPs3SceneInsertMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1388_SCENE_CLEAR_MEMORY schema=1 stage=%s "
++            "query_result=%d kernel_total=%u kernel_free=%u arena=%d "
++            "allocated=%d free=%d releasable=%d mmap_bytes=%d mmap_regions=%d\n",
++            stage, static_cast<int>(result), memory.total, memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost,
++            heap.hblkhd, heap.hblks);
++        std::fflush(stdout);
+     }
+ 
+     constexpr std::uint32_t ps3DoorPreloadReserveBytes = 24u * 1024u * 1024u;
+@@ -1549,6 +1564,9 @@
+ 
+     void Scene::clear()
+     {
++#if defined(__PSL1GHT__)
++        reportPs3SceneClearMemory("begin");
++#endif
+         auto navigatorUpdateGuard = mNavigator.makeUpdateGuard();
+         for (auto iter = mActiveCells.begin(); iter != mActiveCells.end();)
+         {
+@@ -1562,6 +1580,35 @@
+ 
+         mPreloader->clear();
+ #if defined(__PSL1GHT__)
++        // Full state cleanup has unloaded every cell. Match the existing
++        // interior-transition reclamation before another world is loaded.
++        // Kernel free pages exclude reusable libc blocks: report both without
++        // changing the activation reserve or treating fragmented free as contiguous.
++        reportPs3SceneClearMemory("cells_unloaded");
++        const auto nativeResources = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++        reportPs3SceneClearMemory("native_cache_cleared");
++        const std::size_t viewEntries = mRendering.clearTerrainViewCache();
++        reportPs3SceneClearMemory("terrain_views_cleared");
++        const std::size_t unrefs = mRendering.flushUnrefQueueAndWait();
++        reportPs3SceneClearMemory("unrefs_drained");
++        mRendering.getResourceSystem()->clearCache();
++        reportPs3SceneClearMemory("resource_caches_cleared");
++        const int trimResult = malloc_trim(0);
++        reportPs3SceneClearMemory("allocator_trimmed");
++        std::printf(
++            "OPENMW_PS3_WP1388_SCENE_CLEAR_RECLAIM schema=1 native_sink=%u "
++            "geometry_residents=%u texture_residents=%u geometry_native_bytes=%llu "
++            "texture_native_bytes=%llu readback_bytes=%llu readback_released=%u "
++            "view_entries=%llu unrefs_flushed=%llu allocator_trim_result=%d\n",
++            nativeResources.sinkPresent ? 1U : 0U, nativeResources.geometryResidents,
++            nativeResources.textureResidents,
++            static_cast<unsigned long long>(nativeResources.geometryNativeBytes),
++            static_cast<unsigned long long>(nativeResources.textureNativeBytes),
++            static_cast<unsigned long long>(nativeResources.transientReadbackBytes),
++            nativeResources.transientReadbackReleased ? 1U : 0U,
++            static_cast<unsigned long long>(viewEntries),
++            static_cast<unsigned long long>(unrefs), trimResult);
++        std::fflush(stdout);
+         mPs3ChargenWorldSuspended = false;
+         mPs3StationaryLocalSettlingArmed = false;
+ #endif

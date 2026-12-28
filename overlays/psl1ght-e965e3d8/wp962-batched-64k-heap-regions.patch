@@ -1,0 +1,20 @@
+diff --git a/ppu/librt/sbrk.c b/ppu/librt/sbrk.c
+--- a/ppu/librt/sbrk.c
++++ b/ppu/librt/sbrk.c
+@@ -12,6 +12,7 @@
+ 
+ #define MEM_NUM_PAGES			4096
+ #define MEM_PAGE_SIZE			(64*1024)
++#define MEM_REGION_SIZE			(128*1024)
+ #define SPACE_SIZE				(MEM_NUM_PAGES*MEM_PAGE_SIZE)
+ #define REGION_LIST_HEAP_SIZE	(256*1024)
+ 
+@@ -115,7 +116,7 @@ caddr_t _DEFUN(__librt_sbrk_r, (ptr,incr),
+ 		if(to_reserve>0) {
+ 			sys_mem_id_t mem_id;
+ 			sys_mem_addr_t base_reserved;
+-			s32 reserve_size = CEIL(to_reserve,MEM_PAGE_SIZE);
++			s32 reserve_size = CEIL(to_reserve,MEM_REGION_SIZE);
+ 
+ 			ret = sysMMapperAllocateMemory(reserve_size,SYS_MEMORY_PAGE_SIZE_64K,&mem_id);
+ 			if(ret) {

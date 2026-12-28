@@ -1,0 +1,136 @@
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -3,6 +3,13 @@
+ #include <charconv>
+ #include <vector>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <osg/ComputeBoundsVisitor>
+ #include <osg/Group>
+ #include <osg/Timer>
+@@ -110,6 +117,51 @@ namespace MWWorld
+ {
+     namespace
+     {
++#if defined(__PSL1GHT__)
++        struct Ps3UserMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3UserMemory(Ps3UserMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        bool ps3ContentMemoryTelemetryEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel
++                    = std::fopen("/app_home/openmw/wp810-content-memory.enabled", "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
++        void reportPs3ContentMemory(const char* checkpoint, const char* detail = "none")
++        {
++            if (!ps3ContentMemoryTelemetryEnabled())
++                return;
++            Ps3UserMemoryInfo info {};
++            const s32 result = queryPs3UserMemory(&info);
++            const std::uint32_t used = result == 0 && info.total >= info.available
++                ? info.total - info.available
++                : 0;
++            std::printf(
++                "OPENMW_PS3_CONTENT_MEMORY schema=1 checkpoint=%s detail=%s "
++                "result=%d total=%u available=%u used=%u\n",
++                checkpoint, detail, static_cast<int>(result), info.total,
++                info.available, used);
++        }
++#else
++        void reportPs3ContentMemory(const char*, const char* = "none") {}
++#endif
++
+         std::vector<std::pair<GlobalVariableName, ESM::Variant>> generateDefaultGlobals()
+         {
+             return {
+@@ -149,6 +201,9 @@ namespace MWWorld
+                 if (listener != nullptr)
+                     listener->setLabel(MyGUI::TextIterator::toTagsString(Files::pathToUnicodeString(filename)));
+                 it->second->load(filepath, index, listener);
++#if defined(__PSL1GHT__)
++                reportPs3ContentMemory("content_loaded", filename.c_str());
++#endif
+             }
+             else
+             {
+@@ -213,26 +268,37 @@ namespace MWWorld
+     void World::loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
+         const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener)
+     {
++        reportPs3ContentMemory("load_data_begin");
+         mContentFiles = contentFiles;
+         mESMVersions.resize(mContentFiles.size(), -1);
+ 
+         loadContentFiles(fileCollections, contentFiles, encoder, listener);
++        reportPs3ContentMemory("content_files_complete");
+         loadGroundcoverFiles(fileCollections, groundcoverFiles, encoder, listener);
++        reportPs3ContentMemory("groundcover_complete");
+         MWBase::Environment::get().getLuaManager()->contentFilesLoaded();
++        reportPs3ContentMemory("lua_content_complete");
+ 
+         fillGlobalVariables();
++        reportPs3ContentMemory("globals_complete");
+ 
+         mStore.setUp();
++        reportPs3ContentMemory("store_setup_complete");
+         mStore.validateRecords(mReaders);
++        reportPs3ContentMemory("store_validation_complete");
+         mStore.movePlayerRecord();
++        reportPs3ContentMemory("player_record_complete");
+ 
+         mSwimHeightScale = mStore.get<ESM::GameSetting>().find("fSwimHeightScale")->mValue.getFloat();
++        reportPs3ContentMemory("load_data_complete");
+     }
+ 
+     void World::init(Debug::Level maxRecastLogLevel, osgViewer::Viewer* viewer, osg::ref_ptr<osg::Group> rootNode,
+         SceneUtil::WorkQueue* workQueue, SceneUtil::UnrefQueue& unrefQueue)
+     {
++        reportPs3ContentMemory("world_init_begin");
+         mPhysics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode);
++        reportPs3ContentMemory("physics_complete");
+ 
+         if (Settings::navigator().mEnable)
+         {
+@@ -244,14 +310,18 @@ namespace MWWorld
+         {
+             mNavigator = DetourNavigator::makeNavigatorStub();
+         }
++        reportPs3ContentMemory("navigator_complete");
+ 
+         mRendering = std::make_unique<MWRender::RenderingManager>(
+             viewer, rootNode, mResourceSystem, workQueue, *mNavigator, mGroundcoverStore, unrefQueue);
++        reportPs3ContentMemory("rendering_manager_complete");
+         mProjectileManager = std::make_unique<ProjectileManager>(
+             mRendering->getLightRoot()->asGroup(), mResourceSystem, mRendering.get(), mPhysics.get());
+         mRendering->preloadCommonAssets();
++        reportPs3ContentMemory("common_assets_complete");
+ 
+         mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering, mStore);
++        reportPs3ContentMemory("weather_complete");
+ 
+         mWorldScene = std::make_unique<Scene>(*this, *mRendering.get(), mPhysics.get(), *mNavigator);
+     }

@@ -1,0 +1,18 @@
+{
+  "work_package": "WP-1334",
+  "purpose": "Allow 255 world texture slots while retaining 130 fixed UI slots and existing byte/retirement limits",
+  "source_sha256": {
+    "platform/ps3/rsx/RsxNativeWorldBackend.hpp": "6d9749c269a6f0c3961e2b2c0122f9268162cd7cb08904e8c61d3b6cf0febbf7"
+  },
+  "before_source_sha256": {
+    "platform/ps3/rsx/RsxNativeWorldBackend.hpp": "6e5f8cfed51c10371e38a77860b3a2209b84686630a37936e62df9c4148201e2"
+  },
+  "before_snapshot": "artifacts\\diagnostics\\wp1334-source-v1\\RsxNativeWorldBackend-before.hpp",
+  "candidate_snapshot": "artifacts\\diagnostics\\wp1334-source-v1\\RsxNativeWorldBackend-candidate.hpp",
+  "world_texture_slots_before": 127,
+  "world_texture_slots_candidate": 255,
+  "ui_texture_slots": 130,
+  "texture_budget_bytes": 67108864,
+  "geometry_budget_bytes": 67108864,
+  "runtime_proven": false
+}

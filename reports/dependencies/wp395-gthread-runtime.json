@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-395",
+  "tested_on": "2026-08-14",
+  "status": "host_ppu_and_rpcs3_gthread_semantics_passed_icu_unblocked_engine_gate_open",
+  "toolchain": {
+    "compiler": "GNU 13.2.0 Cell PPU",
+    "target": "powerpc64-ps3-elf",
+    "installed_thread_model": "single",
+    "installed_libstdcxx_replaced": false
+  },
+  "gcc_runtime_sources": {
+    "repository": "https://github.com/gcc-mirror/gcc",
+    "revision": "c891d8dc23e1a46ad9f3e757d09e57b500d40044",
+    "release_identity": "GCC 13.2.0 peeled source revision",
+    "license": "GPL-3.0 with GCC Runtime Library Exception 3.1",
+    "files": [
+      {
+        "name": "thread.cc",
+        "bytes": 7478,
+        "sha256": "1b90f9ede4532632eac2b85bfab07976cf57d252a216bdfb38a0a712a6d3cc63"
+      },
+      {
+        "name": "mutex.cc",
+        "bytes": 3033,
+        "sha256": "8d613764b3a606ec3348b40c58a96dac4ed750a0f915a68788971b9b934cd375"
+      },
+      {
+        "name": "condition_variable.cc",
+        "bytes": 3199,
+        "sha256": "f765fe56ab6f38c88522db76cdca3a8286e0a0fca9e88e4cd212ec45a6365c2b"
+      },
+      {
+        "name": "future.cc",
+        "bytes": 3664,
+        "sha256": "eaddadd67a51fe57f34d46b2f28c5e3f06b4b4cba4e6cb60d86edfa6b51c9eb4"
+      },
+      {
+        "name": "compatibility-thread-c++0x.cc",
+        "bytes": 4404,
+        "sha256": "28d7be94d7e7715c5eedb304c70467e8ecb80a4e0452ade001a3663759235bed"
+      },
+      {
+        "name": "atexit_thread.cc",
+        "bytes": 5092,
+        "sha256": "08d493a4315b89891e1fad3e9b7df4bd6378cfb7fb3f8c9350efad5c617de393"
+      }
+    ]
+  },
+  "pthread_substrate": {
+    "revision": "cf4111050d03b5a580832c58ca98adbee508a07e",
+    "license": "LGPL-2.0-or-later",
+    "archive_bytes": 584642,
+    "archive_sha256": "ece856ec7e17b01f09aa2a3e66a83f6ff3efd1978c51a44551621f77e03ad18f",
+    "wp390_abi_overlay_sha256": "a42eef701238669df2ff568fe5323cc0f7ac1eb73c2445943a3db442a37ef67f",
+    "wp395_runtime_overlay": {
+      "path": "overlays/pthread-emb-ps3/wp395-gthread-runtime.patch",
+      "bytes": 2653,
+      "sha256": "85c7636f3fde20f15fc30039d9684c6488624520ef13b7742723dc7596f9ad2d",
+      "zero_fuzz_apply_passed": true,
+      "native_joinable_threads": true,
+      "blocking_native_join": true,
+      "double_join_cleanup_removed": true,
+      "cancellation_disabled_for_cpp_path": true,
+      "finite_zero_timeout_mapped_to_one_microsecond": true
+    }
+  },
+  "adapter": {
+    "path": "platform/ps3/toolchain/bits/gthr-default.h",
+    "sha256": "e8701080f31edef227e8df4884ef09108643a0d9af0087cb6cf19dbb12fb3786",
+    "cxx11_compile_surface": {
+      "path": "platform/ps3/deps/GthreadCxx11Compile.cpp",
+      "sha256": "86fad0a82e7c2bd8b387041764e95ec9c438b22b2af9fbb1505f336d9a44ebd9",
+      "passed": true
+    },
+    "cxx20_runtime_surface_passed": true
+  },
+  "contract": {
+    "threads": 4,
+    "iterations_per_thread": 4096,
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "threads_created": 4,
+    "threads_joined": 4,
+    "counter": 16384,
+    "critical_overlaps": 0,
+    "once_calls": 1,
+    "tls_checks": 4,
+    "tls_destructors": 4,
+    "distinct_worker_ids": 4,
+    "future_values": 4,
+    "shared_mutex_updates": 4,
+    "recursive_mutex_passed": true,
+    "condition_passed": true,
+    "finite_timed_wait_passed": true,
+    "async_passed": true,
+    "yield_passed": true,
+    "api_errors": 0,
+    "semantic_hash_host": "70122d8da7ca2086",
+    "semantic_hash_ppu": "70122d8da7ca2086"
+  },
+  "observed_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "private_pthread": {
+      "bytes": 1094492,
+      "sha256": "de6709342d1cecf054937ae6a0772cf58a9fb7c8cb6353ab47d8819f8419b560"
+    },
+    "gthread_supplement": {
+      "bytes": 800788,
+      "sha256": "88885d17c923718d1a0354bd1dfbc9999cf9dcbdfc5a3370a09aa746138b0c65"
+    },
+    "host_contract": {
+      "bytes": 59736,
+      "sha256": "4b99374c0b16b73111646c906564279880e4b24bc7bea3d63fab11282f60e71b"
+    },
+    "ppu_elf": {
+      "bytes": 3083936,
+      "sha256": "43a6ed1c7e6034b2d8c2ef8f5257db521738d05dc23a9a8496dcc5723368bc8d",
+      "text_bytes": 300398,
+      "data_bytes": 11384,
+      "bss_bytes": 271488
+    },
+    "packaged_linked_elf": {
+      "bytes": 465032,
+      "sha256": "95ec42a84db91fdb6d5cc188e96b8538911e5ceb41d6b7efc92b99a4788ddcf7"
+    },
+    "eboot": {
+      "bytes": 130432,
+      "sha256": "85e07602e94a06dfd2f8d39ac850568eea26c0855b9e9c0bb021d563eee46c8a"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "probe_completed": true,
+    "guest_failures": 0,
+    "evidence_directory_ignored": "reports/runtime/wp395-rpcs3-final-clean",
+    "tty_sha256": "eae885484b1f4c1ce668f88c8cabe7d90d2081bea8b4dd01cd57d915ab978d49",
+    "log_sha256": "a94cf5c3676fadb01a78bc42cc356e4562f5c7e34701930416076ecaf53f737d",
+    "result_sha256": "4fba964a627f59701df6cf09ad2fe5aee9d3808318e0d276ddc7ed662e9ae2c1",
+    "guest_result_sha256": "b8615bfd39f2a3a728206ae1056436f591ce6c9559c9947e812669b82b9c9f2c",
+    "syscall_counts": {
+      "sys_ppu_thread_start": 5,
+      "sys_ppu_thread_join": 5,
+      "sys_semaphore_post": 10137,
+      "sys_semaphore_wait": 8697,
+      "sys_semaphore_trywait": 0,
+      "sys_ppu_thread_yield": 0,
+      "sys_ppu_thread_get_priority": 0,
+      "sys_semaphore_get_value": 0
+    },
+    "thread_join_errors": 0,
+    "post_success_runtime_cleanup_noise": [
+      "CELL_EBADF closing standard descriptors",
+      "CELL_EINVAL unmapping an already-unmapped shared-memory address",
+      "CELL_ESRCH freeing an already-freed shared-memory object"
+    ]
+  },
+  "decision": {
+    "icu_thread_prerequisite_passed": true,
+    "production_engine_runtime_accepted": false,
+    "reason": "C++ semantics and blocking paths pass, but legacy PTE warnings and representative OpenMW contention/frame-time behavior remain open",
+    "next_direction": "resume pinned ICU 70.1 target runtime validation using archive-packaged big-endian data"
+  },
+  "regression": {
+    "host_release_ctest": "14/14 passed",
+    "host_asan_ubsan_ctest": "14/14 passed",
+    "ppu_cxx20_probe_built": true,
+    "ppu_move_probe_built": true,
+    "ppu_pregame_probe_built": true
+  },
+  "warning_classes_observed": [
+    "pointer_to_integer_size_mismatch",
+    "integer_to_pointer_size_mismatch",
+    "incompatible_OSAL_atomic_pointer_type",
+    "truncated_kernel_object_names"
+  ],
+  "reproduction": [
+    "scripts/test-gthread-wp395.sh",
+    "scripts/package-gthread-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind gthread"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "target ICU runtime pass",
+    "production engine-thread suitability",
+    "general POSIX cancellation",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance"
+  ]
+}

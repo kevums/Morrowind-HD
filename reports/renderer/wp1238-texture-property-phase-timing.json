@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1238-TEXTURE-PROPERTY-PHASE-TIMING",
+  "decision": "implement_ps3_semantic_texture_type_cache",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1238-texture-property-phase-timing-rpcs3-0001",
+  "samples": 42,
+  "population": {
+    "texture_properties": 184,
+    "texture_attachments": 184,
+    "texture_type_bindings": 184,
+    "accounting_passed": true
+  },
+  "aggregate_microseconds": {
+    "outer_property": 70834,
+    "texturing": 68541,
+    "image_manager": 46595,
+    "texture_path_correction": 4196,
+    "texturing_excluding_image_and_path": 17750,
+    "texture_object_configuration": 2860,
+    "texture_binding": 2678,
+    "texture_type_allocation_and_sharing": 2681,
+    "texture_type_binding": 1644,
+    "bound_texture_bookkeeping": 741,
+    "clear_previous_bindings": 139,
+    "controller_setup": 178,
+    "measured_setup_total": 10921,
+    "unclassified_texture_loop_remainder": 6829
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "property_microseconds": 21716,
+    "texturing_microseconds": 21401,
+    "image_microseconds": 16787,
+    "texture_properties": 43,
+    "texture_object_microseconds": 557,
+    "texture_bind_microseconds": 550,
+    "texture_type_microseconds": 544,
+    "texture_type_bind_microseconds": 365,
+    "bookkeeping_microseconds": 143,
+    "clear_microseconds": 35,
+    "controller_microseconds": 40
+  },
+  "decision_basis": [
+    "Texture object construction is the largest measured setup slice but changing object ownership or sharing would introduce mutable OSG state and optimizer risk.",
+    "TextureType allocation plus the global mutex/set lookup is nearly as large at 2681 microseconds and repeats for 184 bindings drawn from a fixed semantic vocabulary.",
+    "A PS3-only immutable pointer cache preserves one stable TextureType identity per semantic name while avoiding per-binding allocation and ordered-set lookup."
+  ],
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings rank operations but are not physical-PS3 frame-time claims. Fine-grained clock calls add diagnostic overhead, so only a repeat-tested production candidate can establish benefit.",
+  "next_candidate": "Create a PS3-only fixed semantic TextureType cache, remove the per-binding allocation and generic shareAttribute lookup for known texture roles, and compare the same corpus against WP1231.",
+  "identity": {
+    "raw_elf_sha256": "2020cd74e131594e530429e50dab03a9ed8fc9840628a6483f1d2e3a27f3733b",
+    "linked_elf_sha256": "ac949e8ad20e6b4c4bb4c17ed577d11196d5460c6e4269b7944026db4d371aff",
+    "eboot_sha256": "67cfb7ea6bc9e1cbc1f2d45d81844940db19c8d13ae0d340fba4367feb11ba72",
+    "stage_manifest_sha256": "5e9c747e4a1bc2bd3eff4c1da96e81c39e5199ee441635c5f7443f0673da1ec7",
+    "opd_size_hex": "280cb0",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

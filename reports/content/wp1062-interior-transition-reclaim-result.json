@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1062",
+  "status": "interior_transition_reclaim_executed_but_recovered_zero_net_main_memory_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "3e788fc+WP1061+WP1062",
+  "passed": false,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_negative_reclaim_evidence",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "reclaim": {
+    "old_cell_unloaded_before_destination_load": true,
+    "music_suspended": true,
+    "native_resource_cache_cleared": true,
+    "terrain_view_cache_cleared": true,
+    "osg_unref_queue_flushed": true,
+    "resource_system_cache_cleared": true,
+    "allocator_trim_attempted": true,
+    "before_available_bytes": 2203648,
+    "after_available_bytes": 2203648,
+    "net_released_bytes": 0,
+    "geometry_residents_cleared": 28,
+    "texture_residents_cleared": 22,
+    "geometry_native_bytes_cleared": 370554,
+    "texture_native_bytes_cleared": 3936260,
+    "deferred_unref_objects_flushed": 20,
+    "allocator_trim_result": 0
+  },
+  "content_integrity": {
+    "interior_geometry_suppressed": false,
+    "interior_textures_suppressed": false,
+    "interior_npcs_suppressed": false,
+    "exterior_world_streaming_complete": false,
+    "exterior_world_blank_beyond_retained_corridor": true
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1062-owned-goty-interior-transition-reclaim-rpcs3-0001",
+    "result_sha256": "19b66a3ee46a973b1e96f4ffbb1768d606db7990bd4b46149b4efb120a047742",
+    "tty_sha256": "55cca15f5e873a7f9950d9e231fed9ef94678fa0147a6eb19e079950bfa802a1",
+    "customs_door_activation_reached": true,
+    "census_office_reached": false,
+    "class_choice_visible": false,
+    "std_bad_alloc_count": 43,
+    "cell_enomem_lines": 4,
+    "fatal_lines": 7,
+    "passed": false
+  },
+  "cell_image": {
+    "native_pack": "artifacts/diagnostics/wp1062-interior-transition-reclaim-nativepack-v2",
+    "raw_openmw_sha256": "f52aab9e44fcf7f771148ee64311eacee3acc4f74b24deaaf010d5f0869b3888",
+    "linked_elf_sha256": "af46604eaa9e80d619d1dbeca370e8973cd82c96b73e7f7c5d7ce76099733ea3",
+    "eboot_bytes": 18757760,
+    "eboot_sha256": "035048512143e029573d6f6d93512cdac8b905f2492570a31e84a174a298996c",
+    "linked_imports": 640
+  },
+  "implementation": {
+    "overlay_sha256": "a4af9cc3ede1564241920b7e50f24953b6135f7db6ef8f3d7b3166e1b1da01b7",
+    "runner_sha256": "4830ac5f70bbaab551f5e303cce12d48c14da798e96b6cdadbffda371f53ff48",
+    "stage_tool_sha256": "bfffc8305253cd9838b9f0f0483ebe8dd1805ab103c995182044cacdccfc2a81"
+  },
+  "conclusion": {
+    "cache_flush_is_sufficient": false,
+    "next_boundary": "reduce the long-lived single-player PPU image and CPU-side world/content footprint, then retest exterior population and Census Office",
+    "hardware_needed_to_answer_next_question": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false
+  }
+}

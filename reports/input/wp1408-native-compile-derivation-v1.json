@@ -1,0 +1,49 @@
+{
+  "work_package": "WP-1408",
+  "source": "tools\\compile_ui_reuse_current_v2_wp1406.py",
+  "source_sha256": "ba79963684bf297f177d789564c55deaedd04e268de39f120bc6db6f4e5cacb7",
+  "output": "tools\\compile_leaf_uniform_batch_wp1408.py",
+  "output_sha256": "77478257d6246e276bb99658780f2b444a14c2aa70f04ddd2fe0268e3cae9ac6",
+  "changes": [
+    {
+      "old": "Reproduce and rebuild every linked consumer of UI program-binding state.",
+      "new": "Reproduce the current render-leaf object and compile the per-leaf uniform candidate.",
+      "count": 1
+    },
+    {
+      "old": "from prepare_ui_reuse_current_wp1406 import BASE, BASE_SHA, ROOT, AUDIT, AUDIT_SHA, digest",
+      "new": "from control_additive_fog_units_wp1319 import ROOT\nfrom verify_restoration_manifest_wp1316 import digest\nBASE = ROOT/'artifacts/diagnostics/wp1406-ui-reuse-current-nativepack-v1/candidate-identity.json'\nBASE_SHA = 'a7851f442701c94d0b25399cbfc9a4aa470179b291c13a8aee61eeb071742e90'\nAUDIT = ROOT/'reports/renderer/wp1406-ui-reuse-current-native-audit-v1.json'\nAUDIT_SHA = '3041f63db804ef59ce156f6a36d52d7decf211d2114301a8631c2228d6f1d9eb'",
+      "count": 1
+    },
+    {
+      "old": "('actual_submit_ui','actual_handle_lookup','actual_header_fields',\n        'actual_surface_invalidation','all_non_program_commands_identical',\n        'program_state_at_every_draw_identical','asan_ubsan_passed')",
+      "new": "('actual_resolver_and_batch','exhaustive_semantics_passed','allocation_free',\n        'source_scope_verified','asan_ubsan_passed')",
+      "count": 1
+    },
+    {
+      "old": "assert controls[str((ROOT/row['relative']).resolve())]==Path(row['control'])",
+      "new": "assert digest(controls[str((ROOT/row['relative']).resolve())])==row['control_sha256']",
+      "count": 1
+    },
+    {
+      "old": "len(selected)==4",
+      "new": "len(selected)==1",
+      "count": 1
+    },
+    {
+      "old": "rebuilt=4 retained=41",
+      "new": "rebuilt=1 retained=44",
+      "count": 1
+    },
+    {
+      "old": "WP-1406",
+      "new": "WP-1408",
+      "count": 2
+    },
+    {
+      "old": "WP1406_",
+      "new": "WP1408_",
+      "count": 2
+    }
+  ]
+}

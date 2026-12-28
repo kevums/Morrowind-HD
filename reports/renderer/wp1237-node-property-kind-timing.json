@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1237-NODE-PROPERTY-KIND-TIMING",
+  "decision": "target_texture_property_state_setup",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1237-node-property-kind-timing-rpcs3-0002",
+  "failed_probe_evidence": "reports/runtime/wp1237-node-property-kind-timing-rpcs3-0001",
+  "samples": 42,
+  "dispatch_population": {
+    "properties": 438,
+    "texturing": 184,
+    "noop": 229,
+    "depth": 25,
+    "stencil": 0,
+    "wireframe": 0,
+    "fog": 0,
+    "bethesda_shader": 0,
+    "other": 0,
+    "accounting_passed": true
+  },
+  "aggregate_microseconds": {
+    "outer_property": 88894,
+    "nested_image_manager": 62149,
+    "property_excluding_image": 26745,
+    "texturing": 86170,
+    "texturing_excluding_image": 24021,
+    "noop": 208,
+    "depth": 1100,
+    "categorized_total": 87478,
+    "texturing_share_of_categorized_percent": 98.50,
+    "texturing_excluding_image_share_of_property_excluding_image_percent": 89.82
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "property_microseconds": 25918,
+    "image_microseconds": 20252,
+    "texturing_microseconds": 25523,
+    "texturing_excluding_image_microseconds": 5271,
+    "noop_microseconds": 38,
+    "depth_microseconds": 68,
+    "properties": 88,
+    "texturing_properties": 43,
+    "noop_properties": 44,
+    "depth_properties": 1
+  },
+  "probe_history": {
+    "v1_rejected": "A zero-context hunk landed inside only the NiStencilProperty case, so all category counters remained zero; the failed evidence is retained and not used.",
+    "v2_accepted": "The hook is context-anchored immediately before the executed property switch; all 438 dispatches entered exactly one category."
+  },
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18259968,
+    "memory_floor_passed": true
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings select the next code path; they are not physical-PS3 frame-time claims. Nested image-manager time is subtracted from the texturing and outer-property totals only for attribution.",
+  "next_measurement": "Split the 24021-microsecond texture-property remainder across texture object creation, StateSet texture binding, TextureType sharing, bound-texture bookkeeping, and controller setup before changing production behavior.",
+  "identity": {
+    "raw_elf_sha256": "ee3d231a166a3fffc747ab43032fc8ea4e4b74789b6e715a0057e4431d9cdf99",
+    "linked_elf_sha256": "e60e5c6b692ca9ae339e1aba23c0f36ecadc71798da351d5480889118867c736",
+    "eboot_sha256": "74e486dc4e8471a19d809fe9eaeea70ca6ffadf95abca8ff647b6d7c3bec0e74",
+    "stage_manifest_sha256": "e5f9f7fb25b164f40998a0d0cbb5757d41015df39492b55690d850dd28379282",
+    "opd_size_hex": "280cb0",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_candidate_created": false,
+  "timing_overlay_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

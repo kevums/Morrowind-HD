@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1015",
+  "date": "2026-08-25",
+  "title": "Exact late cloud depth-state reassertion A/B",
+  "status": "accepted_rpcs3_minimal_state_preserving_production_repair_candidate",
+  "source_checkpoint": "a04f63d+WP1015",
+  "verification": "reports/runtime/wp1015-cloud-late-depth-reassert-rpcs3-0001/cloud-late-depth-reassert-verification.json",
+  "verification_sha256": "f07eaa90c8f6e34964ea321dbfd22161e8960d05295b31732e937a2a7f0d83a4",
+  "decision": "docs/adr/0194-select-late-cloud-depth-reassertion-repair.md",
+  "objective": "Confirm whether changing only a late reassertion of the intended depth enable and LEQUAL state activates production cloud pixels.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1015-cloud-late-depth-reassert.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1015_cloud_late_depth_reassert.txt",
+    "release_default": false,
+    "same_submit": true,
+    "control": "production draw with depth enable and LEQUAL issued before fragment and texture binding",
+    "variant": "same production draw with depth enable and LEQUAL reasserted after fragment and texture binding",
+    "changed_commands": ["depth-test enable", "depth function LEQUAL"],
+    "unchanged": ["depth write", "cull", "scissor", "fragment program", "texture", "blend", "geometry", "MVP", "viewport"],
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "14/14 passed",
+    "focused_python_tests": "80/80 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1015-cloud-late-depth-reassert-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "ff8e8bcfa1521107e59938f22805a226b070115c51b59a58b8fbe4b9ddea8551",
+    "eboot_bytes": 18734080,
+    "eboot_sha256": "133500f4f22d33c5d7ae2d8a8a47d54a4038e40a42c2065533924e062f709006",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1015-owned-goty-cloud-late-depth-reassert-rpcs3-v1",
+    "result_sha256": "acd3f1aa2918265f2d8b0c3554fa1d76653d537605b228253cfe14b106e525df",
+    "payload_manifest_sha256": "6084522e258f608dd800d9902dacb0fa865bbe0a473109d7c1783f2b5564678c",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "wp1008_wp1013_wp1014_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1015-cloud-late-depth-reassert-rpcs3-0001",
+    "elapsed_seconds": 361.813,
+    "result_sha256": "0f7cc667978a09654eb417bcd5c8d1d6e2de07bec5a4b0c48cda3cf55f2ae6a4",
+    "tty_sha256": "6d8c6472fc2e6f0b0b981d8e6672ec99e2f9003ac7da7eee2bf12fe089c97ce6",
+    "frame_sha256": "2b6ccbc3d3054ccbcaf56fed8c1b1378c114f6b532b18b49fa750c9750e17dc8",
+    "marker_sha256": "e164c12213eed824770efe178d6ae71d696aa61720738b654191a41e97bf9d8e",
+    "control_ppm_sha256": "d24d1b1c0299587fd5fbe474463e3b393abd5a580acd2bb87fc95d1d5925e83e",
+    "reasserted_ppm_sha256": "3330cedea5f2bfdc0de6e8a4b96eadfd5d43e59ebd506b73f63037612455542f",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "changed_pixels": 5346,
+    "changed_fraction": 0.00580078125,
+    "difference_bounds": [0, 0, 1279, 46],
+    "maximum_channel_delta": 1,
+    "mean_absolute_channel_delta": 0.0038671875,
+    "unique_variant_colors": 47,
+    "unique_deltas": 1,
+    "exact_delta": [0, -1, -1],
+    "exact_delta_pixels": 5346
+  },
+  "finding": {
+    "late_depth_reassertion_activates_production_cloud_pixels": true,
+    "plain_redraw_ruled_out_by_wp1007": true,
+    "source_render_contract_changes": false,
+    "selected_repair": "reassert depth-test enable and LEQUAL after fragment-program and texture binding immediately before production sky draw",
+    "repair_scope": "PS3 native sky submission ordering only"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1016",
+    "objective": "Adopt the late intended depth-state reassertion in ordinary sky submission and validate an unsentinelled cabin-to-exterior cloud frame in RPCS3.",
+    "behavior_change": "source-preserving production state-order repair",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1015_hardware_package_created": false,
+    "wp1015_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

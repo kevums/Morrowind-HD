@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1001",
+  "date": "2026-08-25",
+  "title": "Paired native sky pixel contribution",
+  "status": "accepted_rpcs3_reproducible_background_contribution",
+  "source_checkpoint": "65930f4+WP1001",
+  "verification": "reports/runtime/wp1001-sky-enabled-rpcs3-0002/sky-pixel-ab-verification.json",
+  "verification_sha256": "674577abeeb7a411322681ed5826d6197d9d790755e2d63c74cbf97ff48e42ba",
+  "decision": "docs/adr/0180-prove-native-sky-background-pixel-contribution.md",
+  "objective": "Use a paired same-EBOOT readback to prove that the exact native sky route contributes visible pixels without claiming image correctness.",
+  "validation": {
+    "formal_runtime_verifier": "10/10 passed",
+    "focused_python_tests": "30/30 passed",
+    "new_engine_or_shader_build_required": false
+  },
+  "pair_stage": {
+    "path": "artifacts/diagnostics/wp1001-owned-goty-sky-pixel-ab-rpcs3-v1",
+    "result_sha256": "3dcb954d3b3749c24b1c41a18313114cd4e8541d64761530fca3aaed7d3c7f3c",
+    "eboot_sha256": "c0a1405142fd907ee049524b8a7cd1dd6909d4f25ce05efa7a5df5b0b2ae7fe1",
+    "linked_elf_sha256": "f439ee40066b65fe72f1b499632aec7bcd41c1682062992e6f63c6d1d3d4807e",
+    "common_payload_files": 381,
+    "only_stage_difference": "USRDIR/openmw/wp967-route-sky.enabled",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_hashes_match": true,
+    "production_behavior_changed": false,
+    "physical_hardware_target": false,
+    "enabled": {
+      "manifest_sha256": "11f77be432f1cea5b45a1c7846f8cafdf8885feb73b33e90016920129558d740",
+      "stage_result_sha256": "e2bce906d488aa4499e92d50f22931bbd52a794042ed5d3a29f95d38bd9d6d56",
+      "route_sky_natively": true
+    },
+    "suppressed": {
+      "manifest_sha256": "37f843fc38df4cb7f97576bd55a47a5a8878c31c7c4e18707564e5b74285e17d",
+      "stage_result_sha256": "ec5494490dc34f5a7af2226ac1afd6fd729fd6598c375280063e9a20d4cf6c99",
+      "route_sky_natively": false
+    }
+  },
+  "accepted_runs": {
+    "enabled": {
+      "evidence": "reports/runtime/wp1001-sky-enabled-rpcs3-0002",
+      "elapsed_seconds": 233.152,
+      "route_passed": true,
+      "destination_grid": [16, 4],
+      "post_transition_frame_world_draws": 11,
+      "native_sky_submissions": 2,
+      "native_sky_passes": [0, 2],
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "frame_sha256": "efa36a45e21be6ac4955aa3e6f41d86b10e155e24bcb2e5289fc4de33308fe7e",
+      "tty_sha256": "51360a7c520caa82507fc6d0b4e3f65f7572c15f7ba4232e6e303a9bcdd4600d"
+    },
+    "suppressed": {
+      "evidence": "reports/runtime/wp1001-sky-suppressed-rpcs3-0001",
+      "elapsed_seconds": 230.389,
+      "route_passed": true,
+      "destination_grid": [16, 4],
+      "post_transition_frame_world_draws": 11,
+      "native_sky_submissions": 0,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0,
+      "frame_sha256": "9329c942481c740888d96279a5be4c533afbb5f31025fe2884f22f8b1d4edaee",
+      "tty_sha256": "01aa0b3933f0ee82120eefb98eefb9342c92113994eb6e159415dbe423f3e0a2"
+    }
+  },
+  "pixel_result": {
+    "frame": [1280, 720],
+    "frame_pixels": 921600,
+    "changed_pixels": 897861,
+    "dominant_background_delta_pixels": 477615,
+    "enabled_background_rgb": [206, 227, 255],
+    "suppressed_background_rgb": [245, 235, 224],
+    "rgb_delta": [-39, -8, 31],
+    "fixed_sky_roi": [0, 0, 300, 100],
+    "fixed_sky_roi_pixels": 30000,
+    "enabled_roi_uniform": true,
+    "suppressed_roi_uniform": true,
+    "clean_enabled_repeat_vs_wp1000_changed_pixels": 707,
+    "wp1000_baseline_frame_sha256": "03e429c11dfb5a07fa7b45d0cee0555d419e7ea49043be73cc39bc7f09c052b9"
+  },
+  "intermittent_control": {
+    "evidence": "reports/runtime/wp1001-sky-enabled-rpcs3-0001",
+    "route_passed": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "frame_yellow_pixels": 128,
+    "fixed_roi_yellow_pixels": 64,
+    "clean_repeat_fixed_roi_yellow_pixels": 0,
+    "classification": "intermittent_horizontal_sliver_capture_anomaly",
+    "cause_determined": false,
+    "discarded": false,
+    "tty_sha256": "92fb72511000bf105fc0a2cd026447e2fe442a4f91a37baf6641e97ff22364a4"
+  },
+  "claims": {
+    "native_sky_background_pixel_contribution": true,
+    "atmosphere_background_contribution_consistent": true,
+    "cloud_pixel_contribution_independently_proved": false,
+    "intended_weather_appearance_proved": false,
+    "intermittent_sliver_cause_resolved": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1002",
+    "objective": "Split pass 0 atmosphere from pass 2 clouds with paired same-build readbacks, and localize the intermittent slivers if they recur.",
+    "behavior_change": false,
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1001_hardware_package_created": false,
+    "wp1001_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,116 @@
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -209,6 +209,8 @@ namespace MWInput
+         bool mPs3CanonicalRaceSelectionEnabled = false;
+         bool mPs3CanonicalClassChoiceEnabled = false;
+         bool mPs3CanonicalClassRouteStarted = false;
++        bool mPs3CanonicalClassOfficeReadbackAttempted = false;
++        bool mPs3CanonicalClassOfficeReadbackWritten = false;
+         int mPs3CanonicalRaceTraversalStage = 0;
+         float mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
+         float mPs3CanonicalRaceTraversalTotalElapsed = 0.0F;
+@@ -221,6 +223,7 @@ namespace MWInput
+         bool mPs3CanonicalRaceNameCompleteObserved = false;
+         bool mPs3CanonicalRaceButtonDown = false;
+         std::size_t mPs3CanonicalRaceWaypoint = 0;
++        std::size_t mPs3CanonicalClassOfficeWaypoint = 0;
+         float mPs3CanonicalRaceDockGuardRefreshElapsed = 0.0F;
+         float mPs3CanonicalRaceDockGuardX = 0.0F;
+         float mPs3CanonicalRaceDockGuardY = 0.0F;
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -158,6 +158,8 @@ namespace MWInput
+         constexpr float Ps3CanonicalClassExteriorTimeoutSeconds = 60.0F;
+         constexpr float Ps3CanonicalClassDoorFocusTimeoutSeconds = 25.0F;
+         constexpr float Ps3CanonicalClassInteriorTimeoutSeconds = 60.0F;
++        constexpr float Ps3CanonicalClassOfficeReadbackDelaySeconds = 2.0F;
++        constexpr float Ps3CanonicalClassOfficeWaypointDistance = 32.0F;
+         constexpr float Ps3CanonicalClassDoorX = -9977.931641F;
+         constexpr float Ps3CanonicalClassDoorY = -72344.320313F;
+         constexpr float Ps3CanonicalClassGuardGoalX = -9944.0F;
+@@ -196,6 +198,10 @@ namespace MWInput
+                 { 99.0F, 589.0F }, { 192.0F, 209.0F },
+                 { 215.0F, -42.0F },
+             }};
++        constexpr std::array<Ps3CanonicalRaceWaypoint, 2>
++            Ps3CanonicalClassOfficePath {{
++                { -16.0F, 32.0F }, { 160.0F, 32.0F },
++            }};
+         constexpr std::array<int, OpenMwActionChannelCount> Ps3ActionMap {
+             A_GameMenu,
+             A_Activate,
+@@ -602,7 +608,8 @@ namespace MWInput
+         mPs3DoorActivationDiagnosticEnabled
+             = binding.configuration.profile
+                 == OpenMWPS3::Input::InputProfile::DualShock3
+-            && ps3DoorActivationDiagnosticRequested();
++            && ps3DoorActivationDiagnosticRequested()
++            && !ps3CanonicalClassChoiceDiagnosticRequested();
+         if (mPs3DoorActivationDiagnosticEnabled)
+         {
+             std::printf(
+@@ -2846,6 +2853,9 @@ namespace MWInput
+             neutralizePs3CanonicalTraversalAxes(*mControllerManager);
+             mPs3CanonicalRaceTraversalStage = 15;
+             mPs3CanonicalRaceTraversalStageElapsed = 0.0F;
++            mPs3CanonicalClassOfficeWaypoint = 0;
++            mPs3CanonicalClassOfficeReadbackAttempted = false;
++            mPs3CanonicalClassOfficeReadbackWritten = false;
+             std::printf(
+                 "OPENMW_PS3_WP1061_CLASS_CHOICE_ACTION schema=1 "
+                 "stage=census_office_reached cell=%.*s "
+@@ -2877,6 +2887,54 @@ namespace MWInput
+                 std::fflush(stdout);
+                 return;
+             }
++            if (!mPs3CanonicalClassOfficeReadbackAttempted
++                && mPs3CanonicalRaceTraversalStageElapsed
++                    >= Ps3CanonicalClassOfficeReadbackDelaySeconds)
++            {
++                mPs3CanonicalClassOfficeReadbackAttempted = true;
++                mPs3CanonicalClassOfficeReadbackWritten
++                    = writePs3DoorActivationReadyMarker(cell);
++                std::printf(
++                    "OPENMW_PS3_WP1089_OFFICE_READBACK_READY schema=1 "
++                    "settle_seconds=%.1f marker_written=%u "
++                    "x=%.6f y=%.6f z=%.6f\n",
++                    static_cast<double>(
++                        Ps3CanonicalClassOfficeReadbackDelaySeconds),
++                    mPs3CanonicalClassOfficeReadbackWritten ? 1U : 0U,
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++            }
++            if (mPs3CanonicalClassOfficeWaypoint
++                < Ps3CanonicalClassOfficePath.size())
++            {
++                const Ps3CanonicalRaceWaypoint& waypoint
++                    = Ps3CanonicalClassOfficePath[
++                        mPs3CanonicalClassOfficeWaypoint];
++                const double waypointDistance = sendPs3ControllerToward(
++                    *mControllerManager, position, yaw,
++                    waypoint.x, waypoint.y, 10000.0);
++                if (waypointDistance
++                    > Ps3CanonicalClassOfficeWaypointDistance)
++                    return;
++                neutralizePs3MovementAxes(*mControllerManager);
++                std::printf(
++                    "OPENMW_PS3_WP1089_OFFICE_ROUTE_ACTION schema=1 "
++                    "stage=waypoint_reached index=%u distance=%.6f "
++                    "target_x=%.6f target_y=%.6f "
++                    "x=%.6f y=%.6f z=%.6f\n",
++                    static_cast<unsigned int>(
++                        mPs3CanonicalClassOfficeWaypoint),
++                    waypointDistance, static_cast<double>(waypoint.x),
++                    static_cast<double>(waypoint.y),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                ++mPs3CanonicalClassOfficeWaypoint;
++                return;
++            }
+             const MWWorld::Ptr classNpc = world->searchPtr(
+                 ESM::RefId::stringRefId(Ps3CanonicalClassNpcRef), true, false);
+             if (classNpc.isEmpty() || classNpc.getCell() != player.getCell())

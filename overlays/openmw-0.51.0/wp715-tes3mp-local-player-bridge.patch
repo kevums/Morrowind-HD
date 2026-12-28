@@ -1,0 +1,96 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -293,6 +293,8 @@ if(BUILD_OPENMW)
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpEndpoint.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpProtocol.cpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpProtocol.hpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpGameplayBridge.cpp"
++                "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpGameplayBridge.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.cpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpPlayerState.hpp"
+                 "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/multiplayer/Tes3mpSession.cpp"
+@@ -314,6 +316,9 @@ if(BUILD_OPENMW)
+                 _CRABNET_SUPPORT_HTTPConnection=0
+                 _CRABNET_SUPPORT_TCPInterface=0
+                 INCLUDE_NP=1)
++            set_property(SOURCE engine.cpp mwmechanics/character.cpp
++                APPEND PROPERTY COMPILE_DEFINITIONS
++                    OPENMW_PS3_TES3MP_GAME_SHELL=1)
+             target_link_libraries(openmw
+                 "-Wl,--start-group"
+                 "${OPENMW_PS3_CRABNET_LIBRARY}"
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -57,6 +57,9 @@
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #endif
++#if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++#include <platform/ps3/multiplayer/Tes3mpGameplayBridge.hpp>
++#endif
+ 
+ #include "mwinput/inputmanagerimp.hpp"
+ 
+@@ -326,6 +329,23 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+                 mWorld->update(frametime, paused);
+             }
+         }
++
++#if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++        if (mStateManager->getState() == MWBase::StateManager::State_Running)
++        {
++            const ESM::Position position
++                = mWorld->getPlayerPtr().getRefData().getPosition();
++            OpenMWPS3::Tes3mp::PlayerTransform transform;
++            for (unsigned axis = 0; axis < 3; ++axis)
++            {
++                transform.position[axis] = position.pos[axis];
++                transform.rotation[axis] = position.rot[axis];
++            }
++            static_cast<void>(
++                OpenMWPS3::Tes3mp::updateLocalPlayerTransform(
++                    transform, frametime));
++        }
++#endif
+ 
+         // update GUI
+         {
+diff --git a/apps/openmw/mwmechanics/character.cpp b/apps/openmw/mwmechanics/character.cpp
+--- a/apps/openmw/mwmechanics/character.cpp
++++ b/apps/openmw/mwmechanics/character.cpp
+@@ -60,6 +60,9 @@
+ #include <platform/ps3/input/GameplayConfigurationBinding.hpp>
+ #include <platform/ps3/input/GameplaySidebandBinding.hpp>
+ #endif
++#if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++#include <platform/ps3/multiplayer/Tes3mpGameplayBridge.hpp>
++#endif
+ 
+ namespace
+ {
+@@ -2078,6 +2081,23 @@ namespace MWMechanics
+                 if (stats.getMovementFlag(MWMechanics::CreatureStats::Flag_ForceMoveJump) && isMoving)
+                     movementSettings.mPosition[2] = onground ? 1.f : 0.f;
+             }
++
++#if defined(OPENMW_PS3_TES3MP_GAME_SHELL)
++            if (isPlayer)
++            {
++                OpenMWPS3::Tes3mp::PlayerTransform direction;
++                for (unsigned axis = 0; axis < 3; ++axis)
++                {
++                    direction.position[axis]
++                        = movementSettings.mPosition[axis];
++                    direction.rotation[axis]
++                        = movementSettings.mRotation[axis];
++                }
++                static_cast<void>(
++                    OpenMWPS3::Tes3mp::publishLocalPlayerDirection(
++                        direction));
++            }
++#endif
+ 
+             osg::Vec3f rot = cls.getRotationVector(mPtr);
+             osg::Vec3f vec(movementSettings.asVec3());

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1243-RESERVE-NIF-CHILD-STORAGE",
+  "decision": "rejected",
+  "scope": "Reserve the exact serialized child count in PS3 NifOsg::MatrixTransform nodes before recursive attachment.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "candidate_behavior": {
+    "active_ps3_guard": "__PSL1GHT__",
+    "matrix_transform_only": true,
+    "reserved_capacity": "Nif::NiNode::mChildren.size()",
+    "child_order_changed": false,
+    "child_population_changed": false,
+    "non_ps3_behavior_changed": false,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false
+  },
+  "excluded_builds": [
+    {
+      "version": "v1",
+      "raw_elf_sha256": "063d6f3dd913f0095c53502dfe579fb955b3c8ff8cf3ba54abb7a24e8105b0ac",
+      "reason": "Used inactive __CELLOS_LV2__ guard and was byte-identical to the WP1239 control diagnostic."
+    },
+    {
+      "version": "v2",
+      "raw_elf_sha256": "04754a96ac211a0df2d9849856ceb1fca32d725af691ca32a2c7ec19e9099ee2",
+      "reason": "Active branch compiled, but the unused zero-runtime identity string was linker-collected; the build intentionally failed its marker gate before packaging."
+    }
+  ],
+  "control_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1243-reserve-nif-child-storage-rpcs3-0001",
+      "nif_microseconds": 145609,
+      "osg_microseconds": 139321,
+      "image_manager_microseconds": 57382,
+      "graph_microseconds": 81939,
+      "resource_chain_microseconds": 284930,
+      "minimum_available_bytes": 17735680,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1243-reserve-nif-child-storage-rpcs3-0002",
+      "nif_microseconds": 129377,
+      "osg_microseconds": 124508,
+      "image_manager_microseconds": 49500,
+      "graph_microseconds": 75008,
+      "resource_chain_microseconds": 253885,
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1243-reserve-nif-child-storage-rpcs3-0003",
+      "nif_microseconds": 102273,
+      "osg_microseconds": 121694,
+      "image_manager_microseconds": 50882,
+      "graph_microseconds": 70812,
+      "resource_chain_microseconds": 223967,
+      "minimum_available_bytes": 17735680,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 129377,
+    "osg": 124508,
+    "image_manager": 50882,
+    "graph": 75008,
+    "resource_chain": 253885
+  },
+  "median_change_percent": {
+    "nif_reduction": -12.03,
+    "osg_reduction": 11.44,
+    "image_manager_reduction": 22.84,
+    "graph_reduction": -0.48,
+    "resource_chain_reduction": 6.94
+  },
+  "decision_basis": [
+    "The affected graph slice improved in only one of three valid runs.",
+    "Its 75008-microsecond median is 0.48 percent slower than the WP1239 control median of 74652 microseconds.",
+    "Whole OSG and resource-chain medians improved because image-manager and NIF timing varied outside the candidate path; those totals cannot promote this graph-only change.",
+    "All correctness gates passed, so the candidate is safe in this boundary but not an optimization."
+  ],
+  "correctness": {
+    "runs_passed": 3,
+    "fatal_lines_total": 0,
+    "prebuffered_samples_per_run": 42,
+    "distant_object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 17735680,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "active_diagnostic_raw_elf_sha256": "a6132f93589fe663fd41bac4e1d785d83480c997d2ce23c12c6076de55ce5a92",
+    "active_diagnostic_linked_elf_sha256": "a7f0de56250f36d3f5f11fe7f272ac58b17f5f7aedff885bec8bc280c6dd9cff",
+    "active_diagnostic_eboot_sha256": "0a2214ded312ddc8193982aa711cdc3e146d3052d782db4646ee01a73b75d982",
+    "active_stage_manifest_sha256": "328709d78768396b387186dff770fc4ea0f37803d5f8fa3155a6f44443da1cbe",
+    "diagnostic_opd_size_hex": "280cf8",
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings support relative code-path selection, not physical-PS3 frame-rate claims.",
+  "candidate_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1244-COMPOSITE-UPDATER-UTILIZATION",
+  "decision": "measured",
+  "scope": "Count always-created NIF composite state-set updaters, populated updaters, and attached controllers across the fixed 42-model distant-object corpus.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "measurement": {
+    "models": 42,
+    "distant_object_instances": 108,
+    "composite_updater_allocations": 376,
+    "composite_updater_users": 0,
+    "composite_updater_unused": 376,
+    "composite_controllers": 0,
+    "utilization_percent": 0.0,
+    "longboat_allocations": 89,
+    "longboat_users": 0,
+    "longboat_controllers": 0
+  },
+  "interpretation": [
+    "Every measured CompositeStateSetUpdater allocation was empty in this distant-object corpus.",
+    "The longboat alone allocated 89 empty updaters, so the result is not driven only by small meshes.",
+    "This establishes a high-yield allocation target, but it does not authorize deleting updater support: animated or controller-bearing NIFs outside this corpus must retain identical behavior.",
+    "The next candidate must allocate the updater lazily on the first real controller attachment and preserve controller order, callback nesting, and non-PS3 behavior."
+  ],
+  "correctness": {
+    "run_path": "reports/runtime/wp1244-composite-updater-utilization-rpcs3-0001",
+    "passed": true,
+    "fatal_lines": 0,
+    "prebuffered_samples": 42,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "diagnostic_raw_elf_sha256": "db4872f24c43bd4df8ab3df88e67c418505b824c60b142d0900849fff4545983",
+    "diagnostic_linked_elf_sha256": "be730e4a22f816542df71f6b07995b6d09f4937e561de305a9290f380134e520",
+    "diagnostic_eboot_sha256": "fde5b110d150d5db4056439bbf87470ee07e484b37d5020425df8b78d4954e5a",
+    "diagnostic_stage_manifest_sha256": "ebf3b1bdc03d0cd0a58f270018afcdeb012655bde1da477091554c81e761925c",
+    "diagnostic_opd_size_hex": "280cf8",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "source_recovery": {
+    "incident": "The original reverse-overlay cleanup truncated cached components/nifosg/nifloader.cpp after the successful diagnostic run.",
+    "reconstructed_production_nifloader_sha256": "a33ecee925ec0dad15c2ff6b8b7fbdf21719b20a0954166d6a36abcb0cc95b9d",
+    "reconstructed_diagnostic_nifloader_sha256": "47eb9714a7db86654d0afe8ab7be9179d826e905c7e79376b02d3fe2af764f1a",
+    "original_diagnostic_object_sha256": "b6de42326963864aaeb9dae24688b2842b55462431becfeccbe5d845ea5df349",
+    "reconstructed_diagnostic_object_sha256": "b6de42326963864aaeb9dae24688b2842b55462431becfeccbe5d845ea5df349",
+    "recovery_verified": true,
+    "build_cleanup_hardened": true,
+    "cleanup_policy": "Snapshot every source file touched by the three diagnostic overlays and restore those bytes directly on exit."
+  },
+  "measurement_boundary": "RPCS3 proves allocation utilization for the fixed diagnostic corpus; it does not prove physical-PS3 frame-rate impact or controller coverage for every game asset.",
+  "diagnostic_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

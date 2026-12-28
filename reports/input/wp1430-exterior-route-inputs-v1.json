@@ -1,0 +1,105 @@
+{
+  "work_package": "WP-1430",
+  "derivations": [
+    {
+      "source": "scripts/run-epa-heap-rpcs3-wp1429.ps1",
+      "source_sha256": "a643a0771dc863dd871a71eaa4cc2691222688e46d221faaf071ff1b393d11e2",
+      "target": "scripts/run-exterior-route-rpcs3-wp1430.ps1",
+      "target_sha256": "993133d2aab11b819bd6001d90113130c9455cca5535d90895b4dea4c84b5401",
+      "replacements": [
+        [
+          "[ValidateRange(240,1200)]",
+          "[ValidateRange(240,7200)]"
+        ],
+        [
+          "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "$stage = Join-Path $RuntimeStageRoot 'stage'\nif (Test-Path -LiteralPath (Join-Path $stage 'USRDIR/userdata/openmw/saves')) { throw 'Fresh New Game route must have no imported saves' }"
+        ],
+        [
+          "$helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1429-new-game-pad.py'))",
+          "$helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1390-vgamepad-ui.py'))"
+        ],
+        [
+          "    $helperArguments += @('--host-identity', ('\"{0}\"' -f (Join-Path $EvidenceDirectory 'host-runtime-pid.json')), '--schedule', ('\"{0}\"' -f (Join-Path $root 'tests/fixtures/wp1429-new-game-loader-sequence.json')))",
+          ""
+        ],
+        [
+          "'WP1429_TIMED_PAD_READY'",
+          "'WP1390_VGAMEPAD_READY'"
+        ],
+        [
+          "Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'wp1429-new-game-pad.py')",
+          "Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'wp1390-vgamepad-ui.py')"
+        ],
+        [
+          "'WP1429_TIMED_PAD_DONE commands=3 finished=1 guest_reads=0'",
+          "'WP1390_VGAMEPAD_DONE bootstrap=0 commands=[0-9]+ captured=1 finished=1'"
+        ],
+        [
+          "work_package='WP-1429-NEW-GAME-RPCS3'",
+          "work_package='WP-1430-EXTERIOR-NEW-GAME-ROUTE'"
+        ],
+        [
+          "movement_requested=$false; name_input_requested=$false; interactive_commands=$false; timed_commands=$true;",
+          "movement_requested=$true; name_input_requested=$true; interactive_commands=$true; timed_commands=$false;"
+        ],
+        [
+          "'wp1429-new-game-loader-result.json'",
+          "'wp1430-exterior-route-result.json'"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/invoke-epa-heap-wp1429.ps1",
+      "source_sha256": "c48463b3af87fdb14b925bd942ff2640a8886befb989f7a2368e4535cdcedb6a",
+      "target": "scripts/invoke-exterior-route-wp1430.ps1",
+      "target_sha256": "dce011ff48f0888a060233c412cded1fb677f801913e875b994125f3ea2d5273",
+      "replacements": [
+        [
+          "wp1429-loader-mono-session-v1.out",
+          "wp1430-exterior-route-session-v1.out"
+        ],
+        [
+          "WP1429 bounded New Game player placement observation",
+          "WP1430 fresh New Game through the actual tutorial exterior doors"
+        ],
+        [
+          "run-epa-heap-rpcs3-wp1429.ps1",
+          "run-exterior-route-rpcs3-wp1430.ps1"
+        ],
+        [
+          "wp1429-epa-heap-fixture-v1",
+          "wp1429-epa-heap-hardware-v1"
+        ],
+        [
+          "artifacts/diagnostics/wp1429-epa-heap-mono-0001",
+          "artifacts/diagnostics/wp1430-exterior-route-0001"
+        ],
+        [
+          "reports/runtime/wp1429-epa-heap-mono-0001",
+          "reports/runtime/wp1430-exterior-route-0001"
+        ],
+        [
+          "-ObservationSeconds 480",
+          "-ObservationSeconds 7200"
+        ]
+      ]
+    }
+  ],
+  "fresh_new_game": true,
+  "imported_saves": false,
+  "executable_changed": false,
+  "controller_input_only": true,
+  "guest_reads_while_running": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\run-epa-heap-rpcs3-wp1429.ps1": "a643a0771dc863dd871a71eaa4cc2691222688e46d221faaf071ff1b393d11e2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\run-exterior-route-rpcs3-wp1430.ps1": "993133d2aab11b819bd6001d90113130c9455cca5535d90895b4dea4c84b5401",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-epa-heap-wp1429.ps1": "c48463b3af87fdb14b925bd942ff2640a8886befb989f7a2368e4535cdcedb6a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-exterior-route-wp1430.ps1": "dce011ff48f0888a060233c412cded1fb677f801913e875b994125f3ea2d5273",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\prepare_exterior_route_wp1430.py": "cdb9c4f4847947b7f79fc2275d7498428bb464a05fae9f95b524a0c2bb07eff1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\wp1390-vgamepad-ui.py": "03ee28343d33d174a65e61a9208e5e04ccd537166ee505caa1c2fa422fdbd12e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\send_pad_command_wp1370.py": "1e529a8973e958b66e6f9470387519d0618143c88f84bc927e2d258278937775",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\capture_rpcs3_printwindow_wp1370.py": "fc8727f22b689530ceb684a84bdc9935541a4163216ed9ae66867e56f1555c95",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-shared-rpcs3.ps1": "e2f0470eec0be1657a52300b6d400849f4a1845db94a78dd55927bf609e4508e"
+  }
+}

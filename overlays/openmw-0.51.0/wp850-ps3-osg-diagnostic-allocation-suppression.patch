@@ -1,0 +1,114 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+index e71f8d1..4a5169b 100644
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -222,6 +222,12 @@ int runApplication(int argc, char* argv[])
+ #endif
+ 
+     osg::setNotifyHandler(new OSGLogHandler());
++#if defined(__PSL1GHT__)
++    // The native RSX bridge deliberately rejects the legacy fixed-function
++    // calls that OSG probes. Avoid allocating and formatting the same warning
++    // strings on every frame of the memory-constrained guest.
++    osg::setNotifyLevel(osg::FATAL);
++#endif
+     Files::ConfigurationManager cfgMgr;
+     std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
+ 
+diff --git a/apps/openmw/mwworld/worldimp.cpp b/apps/openmw/mwworld/worldimp.cpp
+index 84248bc..bc4b102 100644
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -1,6 +1,7 @@
+ #include "worldimp.hpp"
+ 
+ #include <charconv>
++#include <new>
+ #include <vector>
+ 
+ #if defined(__PSL1GHT__)
+@@ -1622,6 +1623,14 @@ namespace MWWorld
+ 
+     void World::update(float duration, bool paused)
+     {
++#if defined(__PSL1GHT__)
++        const char* ps3WorldStage = "jail_flags";
++#define OPENMW_PS3_WORLD_STAGE(value) ps3WorldStage = value
++        try
++        {
++#else
++#define OPENMW_PS3_WORLD_STAGE(value) static_cast<void>(0)
++#endif
+         if (mGoToJail && !paused)
+             goToJail();
+ 
+@@ -1634,20 +1643,28 @@ namespace MWWorld
+         if (mPlayerInJail && !mGoToJail && !MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_Jail))
+             mPlayerInJail = false;
+ 
++        OPENMW_PS3_WORLD_STAGE("weather");
+         updateWeather(duration, paused);
+ 
++        OPENMW_PS3_WORLD_STAGE("navigator");
+         updateNavigator();
+ 
++        OPENMW_PS3_WORLD_STAGE("player");
+         mPlayer->update();
+ 
++        OPENMW_PS3_WORLD_STAGE("physics_debug");
+         mPhysics->debugDraw();
+ 
++        OPENMW_PS3_WORLD_STAGE("scene");
+         mWorldScene->update(duration);
+ 
++        OPENMW_PS3_WORLD_STAGE("rendering");
+         mRendering->update(duration, paused);
+ 
++        OPENMW_PS3_WORLD_STAGE("sound_listener");
+         updateSoundListener();
+ 
++        OPENMW_PS3_WORLD_STAGE("spell_preload");
+         mSpellPreloadTimer -= duration;
+         if (mSpellPreloadTimer <= 0.f)
+         {
+@@ -1655,12 +1672,23 @@ namespace MWWorld
+             preloadSpells();
+         }
+ 
++        OPENMW_PS3_WORLD_STAGE("cell_loaded_wait");
+         if (mWorldScene->hasCellLoaded())
+         {
+             mNavigator->wait(DetourNavigator::WaitConditionType::requiredTilesPresent,
+                 MWBase::Environment::get().getWindowManager()->getLoadingScreen());
+             mWorldScene->resetCellLoaded();
+         }
++#if defined(__PSL1GHT__)
++        }
++        catch (const std::bad_alloc&)
++        {
++            std::printf("OPENMW_PS3_WORLD_BAD_ALLOC schema=1 stage=%s\n",
++                ps3WorldStage);
++            throw;
++        }
++#endif
++#undef OPENMW_PS3_WORLD_STAGE
+     }
+ 
+     void World::updatePhysics(
+diff --git a/components/sdlutil/sdlgraphicswindow.cpp b/components/sdlutil/sdlgraphicswindow.cpp
+index f0e54e4..bf84de0 100644
+--- a/components/sdlutil/sdlgraphicswindow.cpp
++++ b/components/sdlutil/sdlgraphicswindow.cpp
+@@ -33,6 +33,12 @@ namespace SDLUtil
+         {
+             setState(new osg::State);
+             getState()->setGraphicsContext(this);
++#if defined(__PSL1GHT__)
++            // Legacy GL errors are expected while OSG state is translated to
++            // native RSX packets; checking each attribute only creates a hot
++            // logging/allocation path and cannot alter the native submission.
++            getState()->setCheckForGLErrors(osg::State::NEVER_CHECK_GL_ERRORS);
++#endif
+ 
+             if (_traits.valid() && _traits->sharedContext.valid())
+             {

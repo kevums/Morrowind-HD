@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1049",
+  "operation": "remove accumulated deep diagnostic observers and retain the production compact quaternion-key repair",
+  "retained_overlay": {
+    "path": "overlays/openmw-0.51.0/wp1048-ps3-compact-quaternion-keys.patch",
+    "sha256": "a70c08ac59b43fc0b8baa9f72814e65063ee855f13989c0ab01641420f6b53eb"
+  },
+  "reversed_overlays_in_order": [
+    {"path": "overlays/openmw-0.51.0/wp1047-ps3-key-map-read-substage-trace-v2.patch", "sha256": "9c01db9a045a06bd8a397471d349e86f8148d2bf2dcc4fe9a962923c7cc06c4f"},
+    {"path": "overlays/openmw-0.51.0/wp1046-ps3-ni-keyframe-data-read-substage-trace.patch", "sha256": "5f86d1209ebabba7ad8b0d30f3aea6f6fe1fe00b0a8dc2772ec8a15cdd3e4e90"},
+    {"path": "overlays/openmw-0.51.0/wp1045-ps3-nif-reader-parse-substage-trace.patch", "sha256": "ed8d215eb5016e55a7243666457aa80997244fa059e8ab9d9c075206f6d6f881"},
+    {"path": "overlays/openmw-0.51.0/wp1044-ps3-keyframe-get-substage-trace.patch", "sha256": "e7ddc4d7cb8c0c2fea219cf498c06a2236595f789ab64990ed8b89c7db791fb7"},
+    {"path": "overlays/openmw-0.51.0/wp1043-ps3-base-anim-source-substage-trace.patch", "sha256": "5aa06b3d4b80bd81a9279c0671824098d00ecaa922401b10a70c813f71640994"},
+    {"path": "overlays/openmw-0.51.0/wp1042-ps3-update-npc-base-substage-trace.patch", "sha256": "5ae46d8a19479c390c5e2c3cce20293745620d4674feb6ba8cc05b7ee855734a"},
+    {"path": "overlays/openmw-0.51.0/wp1041-ps3-npc-animation-construction-layer-trace.patch", "sha256": "b63e1acb68795771ac4e6087895fa6894ab160f748f3d95cfb25b9264a6de509"},
+    {"path": "overlays/openmw-0.51.0/wp1040-ps3-objects-insert-npc-substage-trace.patch", "sha256": "3cabd5880377a8de4bb3c16343407055bcac2c5a110f64c3a7b7d522b7b609ed"},
+    {"path": "overlays/openmw-0.51.0/wp1039-ps3-rendering-insertion-substage-trace.patch", "sha256": "bfa7ef3dbc5ec7e42ade54fd2cc08a9ffccc04093efbf2e19e9393dac328d07e"},
+    {"path": "overlays/openmw-0.51.0/wp1038-ps3-scene-add-object-stage-trace.patch", "sha256": "db3cc55abb0482f51bec42b0a220f54790c47fcf75d9911b39f1234ab4814b01"}
+  ],
+  "forbidden_source_tokens": [
+    "OPENMW_PS3_WP1038_",
+    "OPENMW_PS3_WP1039_",
+    "OPENMW_PS3_WP1040_",
+    "OPENMW_PS3_WP1041_",
+    "OPENMW_PS3_WP1042_",
+    "OPENMW_PS3_WP1043_",
+    "OPENMW_PS3_WP1044_",
+    "OPENMW_PS3_WP1045_",
+    "OPENMW_PS3_WP1046_",
+    "OPENMW_PS3_WP1047_"
+  ],
+  "required_source_tokens": [
+    "struct Ps3CompactQuat",
+    "static_assert(sizeof(Ps3CompactQuat) == 16);",
+    "static_assert(sizeof(std::pair<float, KeyT<osg::Quat>>) == 20);"
+  ]
+}

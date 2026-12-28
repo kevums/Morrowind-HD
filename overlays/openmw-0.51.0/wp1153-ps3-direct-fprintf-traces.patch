@@ -1,0 +1,14 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -112,8 +112,8 @@
+     recordParseStage(OpenMWPS3::GameShell::ParseOptionsStage::LoggingBegin,
+         parseVariant);
+     if (parseVariant >= 952)
+-        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1151
+-                ? "OpenMW-WP1151"
++        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1153
++                ? "OpenMW-WP1153"
+                 : (parseVariant >= 1149
+                         ? "OpenMW-WP1149"
+                         : (parseVariant >= 1147

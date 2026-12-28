@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-510",
+  "status": "production_continuous_arcdash_bridge_linked_host_tested_complete_shell_packaged_rpcs3_interpreter_pre_main_loader_boundary",
+  "date": "2026-08-16",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "runtime_bridge": {
+    "header": "platform/ps3/input/OpenMwArcDashRuntime.hpp",
+    "source": "platform/ps3/input/OpenMwArcDashRuntime.cpp",
+    "movement_header": "platform/ps3/input/OpenMwArcDashMovement.hpp",
+    "movement_source": "platform/ps3/input/OpenMwArcDashMovement.cpp",
+    "dual_move_only": true,
+    "configuration_generation_match_required": true,
+    "whole_frame_sideband_required": true,
+    "maximum_stale_sideband_seconds": 0.1,
+    "update_after_mechanics_before_physics": true,
+    "player_visible": true,
+    "screen_blackout": false,
+    "instant_relocation": false,
+    "absolute_position_calls": 0,
+    "fade_calls": 0
+  },
+  "movement_gates": {
+    "native_channels_ready_required": true,
+    "hand_presentation_ready_required": true,
+    "paused_or_gui_cancels": true,
+    "player_controls_required": true,
+    "dead_cancels": true,
+    "paralyzed_cancels": true,
+    "knocked_down_cancels": true,
+    "worldspace_change_cancels": true,
+    "seamless_exterior_grid_change_ignored": true
+  },
+  "bullet_adapter": {
+    "physics_system": "MWPhysics::PhysicsSystem",
+    "capsule_from_get_half_extents": true,
+    "aim_query": "castRay",
+    "full_player_shape_sweep": "castActorShape",
+    "shape_clearance": "isActorShapeClear",
+    "collision_groups": ["world", "height_map", "water", "door", "actor"],
+    "parallel_collision_model_added": false
+  },
+  "detour_adapter": {
+    "active_openmw_navigator": true,
+    "include_flags": ["walk", "swim"],
+    "door_flag_included": false,
+    "pathgrid_flag_included": false,
+    "fixed_polygon_capacity": 32,
+    "fixed_corner_capacity": 32,
+    "nearest_start_and_destination_required": true,
+    "destination_polygon_required": true,
+    "straight_path_end_flag_required": true,
+    "partial_path_rejected": true,
+    "dynamic_path_buffers": false
+  },
+  "ordinary_movement": {
+    "api": "MWBase::World::queueMovement",
+    "world_velocity_rotated_to_player_local": true,
+    "metres_per_second_scaled_to_openmw_units": true,
+    "dry_land_vertical_request_zeroed": true,
+    "swimming_or_flying_vertical_request_retained": true,
+    "ordinary_actor_solver_owns_steps_slopes_gravity_contacts": true,
+    "teleport_calls": 0,
+    "absolute_position_calls": 0
+  },
+  "preview_and_telemetry": {
+    "continuous_preview": true,
+    "dotted_ballistic_arc": true,
+    "valid_landing_marker": true,
+    "renderer": "Debug::DebugDrawer::drawCube",
+    "start_marker": "OPENMW_PS3_ARCDASH_START",
+    "frame_marker": "OPENMW_PS3_ARCDASH_FRAME",
+    "frame_fields": [
+      "generation", "sequence", "phase", "status", "event", "cancel",
+      "target", "aim", "detour", "path", "request", "queue",
+      "observed", "collision_hit", "visible", "blackout", "instant",
+      "absolute", "fade"
+    ]
+  },
+  "overlay": {
+    "integration_path": "overlays/openmw-0.51.0/wp510-continuous-arcdash-integration.patch",
+    "integration_bytes": 12984,
+    "integration_sha256": "17eb6e0386ebecbbcd5aa7aa2ff23252519ba5b6fa4c73b71029e72b6e1461b6",
+    "zlib_path": "overlays/openmw-0.51.0/wp510-minimal-toc-zlib.patch",
+    "zlib_bytes": 1110,
+    "zlib_sha256": "c3b7e9790dd670ad6f26a069e6ad376ffc457cccc16134c413ef14e16ea71210",
+    "reverse_apply_from_wp510_check": true
+  },
+  "host_gate": {
+    "prior_full_configured_tests": 20,
+    "prior_full_configured_tests_passed": 20,
+    "current_wsl_configured_tests": 17,
+    "current_wsl_configured_tests_passed": 17,
+    "arcdash_controller_test_passed": true,
+    "local_velocity_units_tested": true,
+    "local_velocity_yaw_tested": true,
+    "invalid_units_rejected": true,
+    "renderer_evidence_tests": 105,
+    "renderer_evidence_tests_passed": 105
+  },
+  "cell_gate": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "changed_translation_units_compiled": true,
+    "complete_openmw_target_linked": true,
+    "linker_contract_relaxed": false,
+    "early_libm_archive_placement": ["asin", "acos", "atan", "atan2"],
+    "loadable_text_bytes": 58919935,
+    "v070_comparison_text_bytes": 58920071,
+    "text_margin_below_v070_bytes": 136,
+    "arcdash_object_text_bytes": 8772,
+    "movement_object_text_bytes": 544,
+    "runtime_object_text_bytes": 14243,
+    "linked_symbols": [
+      "OpenMWPS3::Input::updateOpenMwArcDash(float, bool)",
+      "OpenMWPS3::Input::openMwArcDashLocalVelocity(OpenMWPS3::Input::Vec3 const&, float, float, OpenMWPS3::Input::Vec3&)",
+      "OpenMWPS3::Input::ArcDashController::update(OpenMWPS3::Input::ArcDashFrameInput const&, OpenMWPS3::Input::IArcDashWorld&)",
+      "MWPhysics::PhysicsSystem::castActorShape(MWWorld::ConstPtr const&, osg::Vec3f const&, osg::Vec3f const&, int) const",
+      "MWPhysics::PhysicsSystem::isActorShapeClear(MWWorld::ConstPtr const&, osg::Vec3f const&, int) const",
+      "MWWorld::World::queueMovement(MWWorld::Ptr const&, osg::Vec3f const&)"
+    ],
+    "complete_debug_elf": {
+      "bytes": 1082355424,
+      "sha256": "522d931582740a31851b3752e947ad70d5793726a844774e54a6ccb426e7fa61"
+    }
+  },
+  "rolling_package": {
+    "label": "wp510-v0.71-continuous-arcdash",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "stripped_sprxlinked_elf": {
+      "bytes": 61350744,
+      "sha256": "5a9bbf2c12a952408d9e006d6d27039625c6ee94e9e3c8767ce96a8796eb4ece"
+    },
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+    },
+    "eboot": {
+      "bytes": 20036048,
+      "sha256": "21e4dac522990eb6138c26dfb16552e332bfcff364cded9d0a0c564cb9030821"
+    },
+    "finalized_package": {
+      "bytes": 20037680,
+      "sha256": "fda7095df5b4834785fb0cdc54ee509cc9b33b270b0e5b34946f1572056febcb"
+    }
+  },
+  "rpcs3_game_shell": {
+    "version": "0.0.30-16148-f64d6bc6",
+    "exact_final_self_accepted": true,
+    "ppu_executable_hash": "PPU-5ab7296e5dda4a3b8aad12ef69e811b459a3ef05",
+    "decoder": "Interpreter (static)",
+    "opd_read_seconds": 1.640895,
+    "loader_boundary_seconds": 11.711449,
+    "elapsed_seconds": 301.221,
+    "loader_boundary_observed": true,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "production_marker_observed": false,
+    "fatal_lines": 0,
+    "timed_out": false,
+    "config_unchanged": true,
+    "config_sha256": "0805146859f6599ef91386bc27fd213939fd4a8f85cbd3b52d6344af4ab046f0",
+    "classification": "RPCS3 static-interpreter loader boundary before OpenMW main; not live ArcDash execution",
+    "evidence": {
+      "directory": "reports/runtime/wp510-arcdash-rpcs3-certified",
+      "result_json_sha256": "2beb108caee11523a6d5dffe20883160a4e8be0c25454d75b4658d687b376189",
+      "result_txt_sha256": "3865e94aa0b9fa7e39cef1f28fbc450ae54f6439d5bf80b58d37ec263f8c90c3",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "f236ed5bfea3bb5d82f6b57f315bbc5033b7a4d436725fa478bce247339d3ddf"
+    }
+  },
+  "rpcs3_llvm_diagnostic": {
+    "decoder": "Recompiler (LLVM)",
+    "max_compile_threads": 4,
+    "exact_final_self": true,
+    "jit_out_of_memory": true,
+    "jit_request_hex": "0xd0c56",
+    "elapsed_seconds": 887.389,
+    "fatal_lines": 1,
+    "loader_boundary_observed": false,
+    "config_unchanged": true,
+    "evidence_directory": "reports/runtime/wp510-arcdash-rpcs3-final-precompile-oom"
+  },
+  "evidence_boundary": {
+    "production_bullet_adapter_linked": true,
+    "production_detour_adapter_linked": true,
+    "production_ordinary_movement_bridge_linked": true,
+    "production_preview_linked": true,
+    "portable_controller_and_movement_executed": true,
+    "complete_shell_linked_and_packaged": true,
+    "complete_shell_openmw_main_observed": false,
+    "production_marker_observed": false,
+    "live_arcdash_observed_in_openmw": false,
+    "live_bullet_sweep_observed": false,
+    "live_detour_path_observed": false,
+    "live_queue_movement_observed": false,
+    "physical_controller_usability": false,
+    "dual_move_aim_and_commit": false,
+    "dual_move_plus_framepacked_30fps": false,
+    "physical_console": false
+  }
+}

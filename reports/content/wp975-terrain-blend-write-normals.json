@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-975",
+  "status": "accepted_exact_terrain_blend_write_normals_alias_next_layer_selected",
+  "date": "2026-08-25",
+  "source_checkpoint": "c7b7b8f+WP975",
+  "purpose": "Map only the one emitted terrain-blend shader hash rejected by WP974 to the already reviewed native TerrainBlend color contract.",
+  "implementation": {
+    "program_sha256": "8caace95e5f68298bbaab6a888ac227d238a663164bc0f3f07d937fb652932b7",
+    "program_alias": "terrain_blend_write_normals",
+    "native_program": "TerrainBlend",
+    "write_normals": true,
+    "color_path_equivalent": true,
+    "normal_mrt_published": false,
+    "marker_sentinel": "wp975-terrain-blend-write-normals.enabled",
+    "marker_release_default": false,
+    "bridge_selection_change": false,
+    "finite_mapper_change": true
+  },
+  "semantic_review": {
+    "terrain_material_source": "upstream/openmw/components/terrain/material.cpp",
+    "last_layer_rule": "writeNormals is one only when the iterator is layers.end() - 1",
+    "terrain_fragment_source": "upstream/openmw/files/shaders/compatibility/terrain.frag",
+    "main_color_output": "gl_FragData[0]",
+    "write_normals_only_output": "gl_FragData[1].xyz",
+    "native_ps3_color_outputs": ["main color"],
+    "conclusion": "The captured variant differs in a normal-MRT side output that the native PS3 TerrainBlend path neither publishes nor consumes; its main color contract is the reviewed WP970 path.",
+    "inference_boundary": "WP974's exact count and shader distribution identify sixteen final terrain-blend passes. This identification is implementation evidence, not a claim of correct scenery."
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp975-terrain-blend-write-normals-nativepack-v1",
+    "eboot_bytes": 18681472,
+    "eboot_sha256": "a0b2c39701eea25aa4f8647148a409de30f2d356470eddc9c6db645650f5b490",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "44f61a8dc41ef95f6d7c05c3d797c1116030d6b2e63073dce80b33670b9d15a1",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp975-owned-goty-terrain-blend-write-normals-rpcs3-v1",
+    "files": 379,
+    "payload_manifest_sha256": "2b7f6c99e1dd027e587e19c15e5d0b87d475e41b0668b9b20c30ba8b18abdca6",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)",
+    "unrelated_wp971_to_wp974_diagnostics_enabled": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp975-terrain-blend-write-normals-rpcs3-0001",
+    "elapsed_seconds": 373.356,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "terrain_base_submissions": 16,
+    "terrain_blend_leaves": 33,
+    "terrain_blend_bridge_rejections": 17,
+    "terrain_blend_finite_mapper_rejections": 0,
+    "terrain_blend_submissions": 16,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "d3266f6d43ab4956a50857ade9f38d48d888f344a96c11d185b60c0f14ce86c5",
+      "world_region_nonblack_pixels": 548393
+    },
+    "wp974_frame_comparison": {
+      "baseline_sha256": "80e6bc1e8f36657fd85dae0ef68481dddaa66c15db0c644f8290e4ff2beb2443",
+      "different_pixels": 438,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0,
+      "interpretation": "The shader mapping is bounded and does not repair the malformed detached exterior or black lower terrain."
+    },
+    "tty_sha256": "398774b049adedaea064bceb533ac4176e0cccb9efc3a1af9ca5c396ee6be6a7",
+    "formal_verification": "reports/runtime/wp975-terrain-blend-write-normals-rpcs3-0001/terrain-blend-write-normals-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-976",
+    "objective": "Expose only terrain-blend layer ordinal two to the already exact finite TerrainBlend contract while keeping deeper layers fail-closed.",
+    "derivation": "Sixteen terrain chunks contain sixteen final writeNormals passes; one was the WP974 mapper rejection and fifteen were bridge rejections. The remaining two bridge-rejected known-hash passes are intermediate. Therefore fifteen chunks have a second blend layer and two draws remain at deeper ordinals.",
+    "first_gate": "Retain sixteen base submissions; change terrain-blend bridge rejections from seventeen to two and exact resource/RSX submissions from sixteen to thirty-one; require zero mapper, fatal, allocation, and last-resource failures; keep deeper layers fail-closed and verify an independent frame."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_targeted_test": "passed",
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "146/146 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp975_hardware_package_created": false,
+    "wp975_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

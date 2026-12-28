@@ -1,0 +1,31 @@
+diff --git a/components/terrain/material.cpp b/components/terrain/material.cpp
+--- a/components/terrain/material.cpp
++++ b/components/terrain/material.cpp
+@@ -194,13 +194,9 @@ namespace Terrain
+ #if defined(__PSL1GHT__)
+-        static const bool ps3TerrainBaseOpaqueDiagnostic = [] {
+-            std::FILE* const sentinel = std::fopen(
+-                "/dev_hdd0/game/OMWP00010/USRDIR/openmw/wp968-terrain-base-opaque.enabled", "rb");
+-            if (sentinel == nullptr)
+-                return false;
+-            std::fclose(sentinel);
+-            return true;
+-        }();
++        // WP1301: the historical opaque-base workaround discards the first
++        // layer's blend weight. The native terrain path now represents the
++        // original SRC_ALPHA/ZERO first pass, even in older installed stages.
++        static constexpr bool ps3TerrainBaseOpaqueDiagnostic = false;
+         static const bool ps3TerrainBlendContractDiagnostic = [] {
+@@ -274,7 +270,7 @@ namespace Terrain
+ #if defined(__PSL1GHT__)
+                 stateset->setName(firstLayer
+-                    ? "OpenMWPS3TerrainBaseEnvironment"
++                    ? "OpenMWPS3TerrainWeightedBaseEnvironment"
+                     : ((firstBlendLayer
+@@ -315,6 +311,10 @@ namespace Terrain
+                     std::printf(
++                        "OPENMW_PS3_WP1301_WEIGHTED_TERRAIN_BASE schema=1 "
++                        "enabled=1 blendmap_unit=1 src=src_alpha dst=zero "
++                        "depth=lequal legacy_opaque_override=0\n");
++                    std::printf(
+                         "OPENMW_PS3_WP968_TERRAIN_BASE_OPAQUE_CONFIG schema=1 "

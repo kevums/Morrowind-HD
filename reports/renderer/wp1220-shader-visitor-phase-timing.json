@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1220-SHADER-VISITOR-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "production_policy_changed": false,
+  "candidate_set_changed": false,
+  "runtime_evidence": "reports/runtime/wp1220-shader-visitor-timing-rpcs3-0001",
+  "cold_load_samples": 42,
+  "aggregate_us": {
+    "visitor": 252671,
+    "state_set": 4248,
+    "create_program": 226386,
+    "shader_manager_program": 135270,
+    "adjust_geometry": 329,
+    "residual": 21708
+  },
+  "visitor_share_percent": {
+    "state_set": 1.68,
+    "create_program": 89.60,
+    "shader_manager_program": 53.54,
+    "adjust_geometry": 0.13,
+    "residual": 8.59
+  },
+  "program_share_of_create_percent": 59.75,
+  "aggregate_counts": {
+    "nodes": 418,
+    "drawables": 0,
+    "geometries": 184,
+    "state_sets": 209,
+    "program_requests": 184,
+    "geometry_adjustments": 184
+  },
+  "nonempty_template_program_identity": "one unique osg::Program per template",
+  "average_program_request_us": 735.16,
+  "average_create_program_us": 1230.36,
+  "native_raw_sha256": "a2ec5b998285ee0fcb4973d26f5a9ab8ad248c148af693b4865006964c5083ad",
+  "native_linked_sha256": "f789c078b7044788275f8849194ecb306e7df90bd597f3b2300b535da9dcc138",
+  "eboot_sha256": "093ed345ca9a3f0609f3e4c417a986fca354f25c1d685dcd077aa65d0439de23",
+  "passed_correctness": true,
+  "finding": "Exact repeated ShaderManager program lookup within one ShaderVisitor is the first bounded optimization target; skipping ShaderVisitor or geometry work is not supported by the evidence."
+}

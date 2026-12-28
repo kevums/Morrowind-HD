@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1091",
+  "date": "2026-08-28",
+  "status": "bounded_76_reference_settling_and_controller_aim_pass_but_the_frame_is_rejected_as_a_broad_environment_view",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "retain_bounded_stationary_settling_but_move_the_viewpoint_farther_back",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp1091-ps3-wide-seyda-neen-readback.patch",
+    "overlay_sha256": "d4d629b83483b6898cfccadced91379c7e382b555fc403c865775527d0e4c383",
+    "scene_source_sha256": "5d6d2d0c1e1b999d19d59fd35db1170bb2d2242b48465326a81dc113556fc82d",
+    "input_source_sha256": "05a2fb83f093381c9f17819fe7bb5164edbb29dfd8324dfba7a7159d1cd0609d",
+    "input_header_sha256": "2cf69a48f2b3afed6b56f9d7e28daa606b438150c1d1e877ad64a7a03389c20b",
+    "capture_trigger_x": -9690.0,
+    "look_target": [-10400.0, -71800.0],
+    "settle_seconds": 1.5,
+    "resident_target": 76,
+    "activation_budget": 8,
+    "memory_floor_bytes": 8388608,
+    "ordinary_controller_camera_aim": true,
+    "direct_player_position_write": false,
+    "direct_teleport": false,
+    "engine_console_used": false
+  },
+  "nativepack": {
+    "path": "artifacts/diagnostics/wp1091-wide-seyda-neen-nativepack-v1",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1091.sh",
+    "package_script_sha256": "425f1beba870d9e3a0fc01ade530cdfdcdfedef72c3ea8aca24a12857fcbe730",
+    "raw_openmw_sha256": "2d2662112535afaaf8982528662781b7843648fe16d0e653d2f204a7147a7d2f",
+    "loaded_image_bytes": 57417425,
+    "linked_elf_sha256": "219e63858e95a8dc14d04f5266867f121d94e3af2c277ae9b2ad863a1ac93985",
+    "linked_imports": 585,
+    "inline_savres_branch_count": 0,
+    "eboot_sha256": "ee032e66b4fc3dadaf34fbc0adfb31edad667fdb7db934b09d153477bcf51216",
+    "tes3mp_session_symbols": 0
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp1091-owned-base-morrowind-wide-seyda-neen-rpcs3-v1",
+    "stager": "tools/stage_owned_base_morrowind_wide_seyda_neen_wp1091.py",
+    "stager_sha256": "e3af5b40a85679ceb2fa97c398ef3df5eab639efe684dfffdf48eb21788d4f5e",
+    "result_sha256": "661f46222b38ac3111f6af2fa9901dfb0b00271d4a36f338c8838c00b02550f5",
+    "payload_manifest_sha256": "6166ff7a5cc6f2da34b9863906f09a2e4647ef1baa51dcb2750dcdbf09a5c51a",
+    "source_stage_work_package": "WP-1090",
+    "stage_files": 380,
+    "registered_content": ["Morrowind.esm"],
+    "registered_archives": ["Morrowind.bsa"],
+    "only_payload_changes_from_wp1090": [
+      "USRDIR/EBOOT.BIN",
+      "USRDIR/openmw/wp1091-wide-seyda-neen-readback.enabled"
+    ],
+    "base_morrowind_only": true,
+    "final_expansion_support_claimed": false,
+    "physical_hardware_target": false
+  },
+  "excluded_run": {
+    "evidence": "reports/runtime/wp1091-base-morrowind-wide-seyda-neen-rpcs3-0001",
+    "result_sha256": "5bec3107cf8d1e9ae77622a547958f26142e0aeef35dc7997b6c0be2a5f33eeb",
+    "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "classification": "ten_minute_llvm_cache_build_without_engine_entry",
+    "accepted_for_product_decision": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1091-base-morrowind-wide-seyda-neen-rpcs3-0002",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "3575c448a95b2f3a3f232802abc85477ac98beeede27e21ecd08b0e9c960bc45",
+    "result_sha256": "bd9ca52132b9544e1ef4fa42868b35fd4c587b1c7e10b07162b6e8c21caac6e5",
+    "tty_sha256": "8481bf2b9ac70ecb4d5ca36a50a3980bd81fd0ced3e5d2c492dcf42caba749e4",
+    "morrowind_loaded": true,
+    "tribunal_loaded": false,
+    "bloodmoon_loaded": false,
+    "capture_position": [-9691.189453, -72537.117188, 92.262573],
+    "capture_yaw": -0.755891,
+    "resident_sequence_after_trigger": [60, 68, 76],
+    "visible_scenery_activation_count": 72,
+    "memory_blocked_count": 0,
+    "office_reached_count": 1,
+    "class_choice_complete_count": 1,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "wp1091_wide_seyda_neen_gate_passed": true,
+    "wrapper_timeout_only_because_gameplay_remained_alive": true
+  },
+  "frame": {
+    "path": "reports/runtime/wp1091-base-morrowind-wide-seyda-neen-rpcs3-0002/guest-wide-seyda-neen-frame.ppm",
+    "sha256": "d16bf1e97fb53a9828e4592fec04beb60cb7ab1445894ca13a01440301a2cf31",
+    "marker_sha256": "a6523351a87bd147b92c6d5c7d2c5fa2760c916ffc075012d8e31703c32a7f6c",
+    "ready_marker_sha256": "b21857ff1d98aac13af273c502251d5591e0f0dea467be4519730982a1aecce3",
+    "verification_sha256": "6054a52e3d747dd076fd1d80aa78bc91a4f6706a88112b98d90ed761a4454afe",
+    "width": 1280,
+    "height": 720,
+    "different_pixels": 921508,
+    "nonblack_pixels": 916667,
+    "world_region_nonblack_pixels": 687509,
+    "bright_pixels": 14969,
+    "maximum_luma": 765,
+    "independent_verifier_passed": true,
+    "manual_visual_inspection": [
+      "coherent Census Office facade with door, masonry, plaster, beams, and lanterns",
+      "coherent dock guard character",
+      "a second doorway is partially visible at the right edge"
+    ],
+    "rejected_as_broad_environment_proof": true,
+    "rejection_reason": "the nearest large facade fills the view and terrain, foliage, and multiple distinct buildings are not simultaneously visible",
+    "physical_ps3_visibility_claimed": false
+  },
+  "decision": {
+    "stationary_bounded_settling_retained": true,
+    "ordinary_controller_camera_aim_retained": true,
+    "wide_seyda_neen_environment_gate_closed": false,
+    "ordinary_single_player_proven": false,
+    "next_viewpoint_trigger_x": -9260.0,
+    "next_resident_target": 92,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "limited cabin or wooden-door geometry only",
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130I",
+  "status": "rpcs3_live_world_replay_complete",
+  "supersession": {
+    "historical_single_execution_valid": true,
+    "stable_runtime_baseline": false,
+    "later_v033_rerun_non_clear_range": "0-9",
+    "superseded_by": "WP-130K / ADR 0020"
+  },
+  "capture": {
+    "source": "OpenMW f4bec414, Seyda Neen Census and Excise Office",
+    "callback_invocation": 2,
+    "perspective_draws": 280,
+    "orthographic_draws": 0,
+    "program": "world_lit",
+    "active_texture_unit_mask": "0xf0000001",
+    "frame_texture_bindings": 3,
+    "geometry_records": 168,
+    "texture_records": 99,
+    "packets": 280,
+    "triangles": 21795,
+    "vertex_bytes": 731224,
+    "index_bytes": 87642,
+    "texture_bytes": 5488640,
+    "fixture_bytes": 6639332,
+    "fixture_sha256": "1b17917db37d88a223ef4a1f01e679a92291d34c8be67013ddb12aa52a2f8530",
+    "json_sha256": "3d809103eb9a9b7680aa36043c3a653061d789ddbbb4c4400f61d9dc365a8286",
+    "repeated_capture_hash_match": true,
+    "cache_only": true,
+    "bethesda_assets_tracked": false
+  },
+  "capture_format": {
+    "magic": "OMWPS3LW",
+    "schema": 1,
+    "byte_order": "little_endian",
+    "fixed_header_bytes": 64,
+    "fixed_frame_state_bytes": 56,
+    "fixed_geometry_record_bytes": 24,
+    "fixed_texture_record_bytes": 40,
+    "fixed_packet_record_bytes": 1156,
+    "maximum_geometry_records": 512,
+    "maximum_texture_records": 256,
+    "maximum_packet_records": 4096,
+    "trailing_data_rejected": true,
+    "invalid_ranges_rejected": true,
+    "partial_uploads_released_on_failure": true
+  },
+  "bridge": {
+    "main_camera_preferred_over_shadow_traversal": true,
+    "osg_row_matrices_transposed_for_cg_column_vectors": true,
+    "passive_bound_textures_ignored_by_exact_permutation": true,
+    "lights_material_and_alpha_captured_per_packet": true,
+    "unknown_programs_fail_closed": true
+  },
+  "host_replay": {
+    "passed": true,
+    "geometry_uploads": 168,
+    "texture_uploads": 99,
+    "packets_submitted": 280,
+    "triangles_submitted": 21795,
+    "bytes_consumed": 6639332
+  },
+  "native_replay": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "geometry_uploads": 168,
+    "texture_uploads": 99,
+    "draws_submitted": 280,
+    "draws_rejected": 0,
+    "submission_flushes": 8,
+    "packet_boundary_rotations": 8,
+    "frame_texture_registrations": 3,
+    "resource_retirements": 267,
+    "retirement_reclaims": 267,
+    "retirement_stalls": 0,
+    "resident_geometry_after": 0,
+    "resident_texture_after": 0,
+    "allocated_geometry_after": 0,
+    "allocated_texture_after": 0,
+    "sampled_pixels": 2304,
+    "non_clear_samples": 2016,
+    "clear_pixel": "0xff040402",
+    "center_pixel": "0xff1b1308",
+    "sample_hash": "0x3f4a83ec6db26041",
+    "image_hash": "0x65f9af7a320f7b6c",
+    "image_dump_bytes": 2764816,
+    "image_dump_sha256": "b7655da2cab434fff635097d9701577ef8cc8e87d7f9740e166c308f1220942a",
+    "image_png_sha256": "5d360c51cc18f9a9d90c2638e77ec2ac4e63375a360721da072465aac7a41eec"
+  },
+  "shadow_boundary": {
+    "consumer_handoff_resolved": true,
+    "borrowed_cascade_surfaces": 3,
+    "caster_pass_present": false,
+    "probe_shadow_contribution": 0.0,
+    "production_default_shadow_contribution": 1.0,
+    "distinct_outdoor_cascades_verified": false
+  },
+  "shader_pack": {
+    "passed": true,
+    "embedded_bytes": 17392,
+    "vertex_ucode_bytes": 2304,
+    "fragment_ucode_bytes": 8448,
+    "vertex_constants": 97,
+    "fragment_constants": 34,
+    "fnv1a64": "0xc775a99e40e89433"
+  },
+  "runtime": {
+    "emulator": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha",
+    "firmware": "4.93",
+    "guest_failures": 0,
+    "evidence_directory": "reports/runtime/wp130i-rpcs3-v033-live-world",
+    "tty_sha256": "4c361746a7d8b8eb6033f80877ba98708596cd3862763e4e8aa2feb97b94412f",
+    "rpcs3_log_sha256": "494376f5ff7eeca0b846cf0cb7e2e9ca8a69f6da715abf02da3ab22db9534c67"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.33-live-world",
+    "raw_elf_sha256": "1b519ecae0d2fccc5b4829cc310fd4ca318310617de821f7392a4ca98637234a",
+    "sprxlinked_elf_sha256": "8a1ed2e4c62a34dafc709844b2250965890a4199de25f4b5af4a203ef8d25e39",
+    "eboot_sha256": "297b9234f59f6d244eba8a1ecdafb12d04948ca909f669b479d6806f42701bd9",
+    "package_sha256": "474c57615575ed5a7c2e8ede7457bc70a8403628a5fa51aaa1faa1f67890c553",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"]
+  },
+  "verification": {
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "ps3_warnings_as_errors": true,
+    "preload_warnings_as_errors": true,
+    "offline_shader_lock_verified": true,
+    "rpcs3_probe_failures": 0
+  },
+  "evidence_boundary": {
+    "complete_named_interior_replay": true,
+    "live_in_process_gameplay_loop": false,
+    "distinct_shadow_cascades": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  }
+}

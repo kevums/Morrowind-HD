@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1061",
+  "status": "canonical_customs_door_activation_passed_but_census_office_load_failed_in_rpcs3",
+  "date": "2026-08-27",
+  "source_checkpoint": "3e788fc+WP1061",
+  "passed": false,
+  "completion_claimed": false,
+  "classification": "single_player_emulator_route_advance_and_memory_blocker_evidence",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "route": {
+    "ordinary_controller_only": true,
+    "guard_followed": true,
+    "guard_ai_travel_goal_reached": true,
+    "customs_door_resident": true,
+    "customs_door_focused": true,
+    "customs_door_cross_pressed": true,
+    "customs_door_cross_released": true,
+    "direct_position_write": false,
+    "direct_teleport": false,
+    "direct_gui_callback": false,
+    "console_used": false
+  },
+  "scene_residency": {
+    "exterior_reference_cap": 20,
+    "actors_retained": 2,
+    "customs_door_retained": 1,
+    "collision_skeleton_retained": 17,
+    "exterior_world_streaming_complete": false,
+    "exterior_world_blank_beyond_retained_corridor": true
+  },
+  "runtime": {
+    "evidence": "reports/runtime/wp1061-owned-goty-canonical-class-choice-rpcs3-0001",
+    "result_sha256": "e40ffaecb2b8bbf39564822338df7c1b52b9fcf20009861ea7c0bf958984a8ca",
+    "tty_sha256": "a89a51d1a9e7b5ee4a0efb83fd192097d77c7265dd011de9f392720a3ecf83c1",
+    "customs_door_activation_passed": true,
+    "census_office_reached": false,
+    "class_choice_visible": false,
+    "std_bad_alloc_count": 98,
+    "cell_enomem_lines": 3,
+    "fatal_lines": 3,
+    "available_memory_before_office_bytes_approximate": 1670000,
+    "passed": false
+  },
+  "cell_image": {
+    "native_pack": "artifacts/diagnostics/wp1061-canonical-class-choice-nativepack-v1",
+    "raw_openmw_sha256": "f64a412b7b1e13967e9d353921fed01656ba982f31389ceea669f80a573dd5bd",
+    "linked_elf_sha256": "e237722237e8d58ef9f1158e2799f982f9a78b8d48a46ea00c33b2618c00650f",
+    "eboot_bytes": 18757696,
+    "eboot_sha256": "1060155fca9cfa126d216105b5951278bb0a78967a3ebe483ab06f2d2e50e687",
+    "linked_imports": 640
+  },
+  "implementation": {
+    "overlay_sha256": "288bb961dcdb34094a868e8ed044c93abf0c888c0bf3a8f42fc11bfd5b5386b9",
+    "runner_sha256": "a5e638bddeaa30b162af8809776efa5ff944956be5b82b4248d4b16ec7539926",
+    "stage_tool_sha256": "244ea0266e33929cd9f8dc26602b2d33b447d661f28cf4784bb351a2b278a55a"
+  },
+  "open_gates": {
+    "exterior_beyond_retained_corridor_populated": false,
+    "census_office_loaded": false,
+    "class_selected": false,
+    "character_creation_complete": false,
+    "physical_ps3_single_player": false,
+    "product_complete": false
+  },
+  "hardware": {
+    "package_created": false,
+    "test_requested": false,
+    "physical_ps3_evidence": false
+  }
+}

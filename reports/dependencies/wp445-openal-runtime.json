@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-445",
+  "status": "host_and_native_ppu_rpcs3_openal_runtime_contract_passed",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "OpenAL Soft",
+    "version": "1.23.1",
+    "tag_commit": "d3875f333fb6abe2f39d82caca329414871ae53b",
+    "url": "https://github.com/kcat/openal-soft/archive/refs/tags/1.23.1.tar.gz",
+    "archive_bytes": 840185,
+    "archive_sha256": "dfddf3a1f61059853c625b7bb03de8433b455f2f79f89548cbcbd5edca3d4a4a",
+    "license": "LGPL-2.0-or-later",
+    "license_file_bytes": 23330,
+    "license_file_sha256": "d808ce217e5b611854da622b57ec29fe545584c48bc5352fae72a4b6e5074a15",
+    "vendored_in_repository": false,
+    "source_overlay_required": true
+  },
+  "backend_selection": {
+    "accepted": "native PSL1GHT PS3 System Audio",
+    "rejected": "SDL2 PSL1GHT audio",
+    "rejection_reason": "SDL_psl1ghtaudio.c has its PlayDevice body and registration commented out; RPCS3 prototype stopped after PSL1GHT_AUD_Init",
+    "playback_only": true,
+    "frequency_hz": 48000,
+    "channels": 2,
+    "sample_type": "float32_interleaved",
+    "update_frames": 256,
+    "native_blocks": 8,
+    "notification": "PSL1GHT audio event queue",
+    "cell_contract_explicit_device": "PS3 System Audio",
+    "null_fallback_can_certify_cell": false
+  },
+  "cell_build": {
+    "link": "static",
+    "openal_library": "libopenal.a",
+    "features_enabled": [
+      "OpenAL 1.1",
+      "EFX",
+      "HRTF logic",
+      "AL_SOFT_events",
+      "AL_SOFT_source_spatialize",
+      "ALC_SOFT_pause_device",
+      "ALC_SOFT_reopen_device"
+    ],
+    "features_excluded": [
+      "utilities",
+      "examples",
+      "EAX",
+      "dynamic loading",
+      "embedded HRTF data",
+      "CPU-specific SIMD",
+      "capture",
+      "ordinary host output backends"
+    ],
+    "compatibility": [
+      "PSL1GHT readlink guard",
+      "Cell-only std C99 math namespace bridge",
+      "WP-395 gthread supplement",
+      "WP-440 libstdc++ stream constructor object"
+    ]
+  },
+  "tracked_overlay": {
+    "backend_cpp": {
+      "path": "overlays/openal-soft-1.23.1/alc/backends/ps3.cpp",
+      "bytes": 7369,
+      "sha256": "df91346fd06a8c0c9a0cb20fdb6da83c21d18f6b416bc2893f97d5dfe7344ef3"
+    },
+    "backend_header": {
+      "path": "overlays/openal-soft-1.23.1/alc/backends/ps3.h",
+      "bytes": 387,
+      "sha256": "a50253a8c92c96deff55b2154b0fc4ac27086f1f24ceaf9a693c9738ce5ac741"
+    },
+    "compatibility_header": {
+      "path": "overlays/openal-soft-1.23.1/openal-soft-ps3-compat.hpp",
+      "bytes": 2125,
+      "sha256": "4cbe5ec6eeb5c3ce2b46caf1aecd3bbaa2a9fe64ef154212ba0cc0adca036fe8"
+    },
+    "upstream_patch": {
+      "path": "overlays/openal-soft-1.23.1/wp445-cell-runtime.patch",
+      "bytes": 2354,
+      "sha256": "078e97ee5f50b199fea0729aa8d231e502d6a3f3aaff6d59e11582486c01ef77"
+    },
+    "license": "LGPL-2.0-or-later"
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/OpenAlContract.cpp",
+      "bytes": 11974,
+      "sha256": "2a4d57acec50f4de1fa9bec6acf11d155058864f0bdf81bdfb80bc8056ff995a"
+    },
+    "header": {
+      "path": "platform/ps3/deps/OpenAlContract.hpp",
+      "bytes": 575,
+      "sha256": "0b00b7c9a4c4bebee2ddb54ba5b84241ce5936730b6a25268e8b2b8ae494eef0"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "static_policy_passed": true,
+    "device_passed": true,
+    "context_passed": true,
+    "frequency_passed": true,
+    "frequency_hz": 48000,
+    "extensions_passed": true,
+    "buffer_passed": true,
+    "efx_passed": true,
+    "queue_passed": true,
+    "playback_progress_passed": true,
+    "partial_startup_levels_rejected": [0, 1, 2, 3, 4],
+    "semantic_hash_host": "59262aa9933fbefc",
+    "semantic_hash_ppu": "59262aa9933fbefc"
+  },
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_openal": {
+      "bytes": 1941242,
+      "sha256": "9589d97594b40f8f38f5a34945929141ba33a6ca7b79748e3ec6eb86bc5233ae"
+    },
+    "ppu_openal": {
+      "bytes": 2395714,
+      "sha256": "2c0fbe52e0023bf1d6cbe09e5508740a23b6a6879e158d3c22764a19cfc1241b"
+    },
+    "host_contract": {
+      "bytes": 1005960,
+      "sha256": "ac60188bdf3a64203fe4e3f4f0cd480abed21fd6e26fef36420c9a370bb27296"
+    },
+    "ppu_contract_elf": {
+      "bytes": 12069216,
+      "sha256": "a760ff38bfbafbb32a3638ca7356f8def046ce54f41944c82b24db4633296a30",
+      "text_bytes": 1819975,
+      "data_bytes": 59596,
+      "bss_bytes": 782520,
+      "total_size_bytes": 2662091,
+      "bss_gate_bytes_exclusive": 1048576,
+      "total_gate_bytes_exclusive": 4194304
+    },
+    "packaged_linked_elf": {
+      "bytes": 1907960,
+      "sha256": "afb528c6d84a8695c3e40766c3f749d150e8f3c5c63b2a971249282c9dcd7750"
+    },
+    "eboot": {
+      "bytes": 756928,
+      "sha256": "d3f9941e6fb5016b0384da51c7b48d0ea3579d097737fafb0e3b8100c9ba2c86",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "openal_version": "1.23.1",
+    "openal_static_library_found": true,
+    "zlib_version": "1.2.11",
+    "zlib_static_library_found": true,
+    "next_blocker": "Lua development headers and Cell runtime",
+    "configure_log": {
+      "bytes": 5420,
+      "sha256": "641bc4982a4aaa7982f9c12ae995c0176ac532d261ff0f0ba5710236e71b5de1"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 60,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp445-final-rpcs3-1",
+      "reports/runtime/wp445-final-rpcs3-2",
+      "reports/runtime/wp445-final-rpcs3-3",
+      "reports/runtime/wp445-final-rpcs3-4"
+    ],
+    "accepted_result": {
+      "bytes": 341,
+      "sha256": "9448fb3a5126acfc1ae943119ce2f74132d1a3b97f43d08f32e8278e2f7f1d90"
+    },
+    "accepted_guest_result": {
+      "bytes": 202,
+      "sha256": "1364ac217b540b67fc4f027dcd5691def0b4b6796f56247b61cc534bf9b6977d"
+    }
+  },
+  "regression": {
+    "host_release_ctest": "16/16 passed",
+    "host_asan_ubsan_ctest": "16/16 passed",
+    "ordinary_repository_tests_before_dependency_contract": 14,
+    "goty_asset_audit_test_included": true,
+    "openal_contract_included": true
+  },
+  "decision": {
+    "openal_runtime_passed": true,
+    "native_ps3_audio_backend_passed_in_rpcs3": true,
+    "openmw_openal_configure_boundary_passed": true,
+    "openmw_zlib_configure_boundary_passed": true,
+    "full_engine_audio_integration_passed": false,
+    "audible_physical_hardware_output_passed": false,
+    "full_engine_link_passed": false,
+    "next_direction": "pin and validate the standard Lua Cell runtime, then continue the real OpenMW configure/link frontier"
+  },
+  "reproduction": [
+    "scripts/test-openal-wp445.sh",
+    "scripts/probe-openmw-openal-wp445.sh",
+    "scripts/package-openal-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind openal"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "full engine audio integration",
+    "audible physical-console output",
+    "audio underrun behavior under game load",
+    "output latency or surround routing",
+    "full OpenMW link",
+    "final engine memory",
+    "physical-console timing",
+    "720p60 performance",
+    "1080p30 performance",
+    "Move camera tracking",
+    "frame-packed stereo performance"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1196",
+  "focus": "render PS3 distant objects over the restored bounded terrain and water path",
+  "current_priority": [
+    "distant-object correctness",
+    "terrain and water preservation",
+    "PS3 memory safety",
+    "scalable renderer quality"
+  ],
+  "controller_ui_baseline": {
+    "work_package": "WP-1193",
+    "playstation_face_glyphs": true,
+    "playstation_binding_names": true,
+    "bindings_unchanged": true
+  },
+  "terrain_water_baseline": {
+    "work_package": "WP-1195",
+    "minimum_terrain_chunk_cells": 1.0,
+    "composite_maps_enabled": false,
+    "water_culling": true
+  },
+  "accepted_rpcs3_profile": {
+    "viewing_distance": 16384,
+    "effective_observed_viewing_distance": 14188.96,
+    "preset_viewing_distances": {
+      "performance": 8192,
+      "balanced": 12288,
+      "quality": 16384
+    },
+    "distant_terrain": true,
+    "lod_factor": 0.5,
+    "vertex_lod_mod": -1,
+    "object_paging": true,
+    "object_paging_active_grid": false,
+    "object_paging_merge_factor": 250,
+    "object_paging_min_size": 0.02,
+    "object_paging_min_size_merge_factor": 1.0,
+    "object_paging_min_size_cost_multiplier": 25,
+    "maximum_candidate_refs_per_chunk": 256,
+    "maximum_instances_per_chunk": 64,
+    "maximum_templates_per_chunk": 32,
+    "maximum_vertex_instances_per_chunk": 131072,
+    "desktop_object_paging_behavior_unchanged": true
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1196-ps3-distant-objects-rpcs3-0002",
+    "eboot_sha256": "29451258397cb08e18214af34aab9ae1df14bd81f98f91f58fe19079835ee8d2",
+    "passed": true,
+    "cell": "exterior 16,4",
+    "minimum_available_bytes": 13344768,
+    "memory_floor_bytes": 12582912,
+    "cell_enomem_lines": 0,
+    "fatal_lines": 0,
+    "object_chunk_markers": 8,
+    "total_object_instances_accepted": 389,
+    "object_chunks_with_output": 8,
+    "maximum_object_instances_per_chunk": 64,
+    "maximum_object_templates_per_chunk": 21,
+    "maximum_object_vertex_instances_per_chunk": 15481,
+    "candidate_reference_budget_drops": 296,
+    "instance_budget_drops": 122,
+    "template_budget_drops": 0,
+    "vertex_budget_drops": 0,
+    "terrain_base_resources_submitted": 9,
+    "terrain_blend_resources_submitted": 18,
+    "visual_land_present": true,
+    "visual_water_present": true,
+    "visual_distant_objects_present": true,
+    "visual_water_occludes_land": false,
+    "visual_observation": "textured hills and water remain correct while paged mushroom and rock silhouettes render beyond the local shipwreck scene",
+    "performance_claimed": false,
+    "physical_ps3_proof": false
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1196-v2.09-bounded-distant-objects-save-safe/openmw-ps3-wp1196-v2.09-bounded-distant-objects-save-safe-update.gnpdrm.pkg",
+    "bytes": 26480896,
+    "sha256": "24e107b5af7861073649843dc95ba1c19f789fa4553d1a9d6d0c46b45f11fb6b",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.09",
+    "files": 398,
+    "directories": 63,
+    "items": 461,
+    "package_inventory_verified": true,
+    "existing_save_files_preserved": true,
+    "save_fixture_included": false,
+    "bethesda_game_data_included": false,
+    "physical_ps3_evidence": false,
+    "hardware_test_requested": true
+  },
+  "next_renderer_work": [
+    "validate 02.09 on physical PS3 at 720p",
+    "measure frame time and memory across several exterior cells",
+    "tune performance and balanced distance presets from hardware data",
+    "validate or replace composite terrain generation before re-enabling it"
+  ]
+}

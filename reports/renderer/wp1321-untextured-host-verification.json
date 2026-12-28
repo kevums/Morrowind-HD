@@ -1,0 +1,29 @@
+{
+  "work_package": "WP-1321",
+  "host_program_session": 11806,
+  "host_program_exit_code": 0,
+  "host_compile_werror": true,
+  "actual_osg_mapper_reproduces_capture": true,
+  "program_sha256": "bb3a6146118341ad331946d657b8ade3224881c42371f3af3c4ad63311e37c29",
+  "current_program_mapping": "UnknownPermutation",
+  "cache_hit_checked": true,
+  "unreviewed_source_mutation_rejected": true,
+  "capture_parser_tests": {
+    "tests": 2,
+    "passed": true,
+    "known_fire_and_smoke_program_controls": true,
+    "corruption_and_truncation_cases": 12
+  },
+  "capture": "reports/renderer/wp1321-untextured-shader-source.json",
+  "capture_sha256": "2afb111897a2c50f2f296801ad5cf3d2854d4fd28f8e5ae1d1d4ccceea8c5226",
+  "source_sha256": {
+    "tools/generate_untextured_shader_fixture_wp1321.py": "d71b7bec5b80a55e19842785f8b0ce3742c46751ae344eb2cf383f3849ba5ddf",
+    "tests/renderer/test_osg_untextured_program_wp1321.cpp": "b5de5c52ac6b88128b7221d4ed3af4827f99b814a124ea6a24cb81e14bae731a",
+    "scripts/check-untextured-shader-wp1321.sh": "7e6787936f98daea4a1d97975ac76224962cbed202e238a6069f6078a62b1761",
+    "tools/inspect_untextured_shader_wp1321.py": "809d4b1ed2789618f020949c83a88520e787e96ba7a04e9d405f766e23f4c4d4",
+    "tests/renderer/test_untextured_shader_capture_wp1321.py": "7cf4c50c20a36f46dc2dd24f5b9cbceed4605810bb3c69ce13cb6b6b3323f719"
+  },
+  "log": "artifacts/wp1321-untextured-host-program-v1.log",
+  "log_sha256": "7dc641dde328ddb21a695a0948c261cff09221ceeb11b09bbfc43938480caf1d",
+  "native_missing_uv_support_implemented": false
+}

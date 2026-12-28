@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1138",
+  "checkpoint": "both first manual cloud-composite candidates are rejected and release behavior remains unchanged",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "same_eboot_control_candidate": true,
+    "ordinary_cloud_tint_pixels": 18123,
+    "corrected_manual_tint_pixels": 4249,
+    "corrected_manual_tint_delta_levels": 1,
+    "world_draws_each": 469,
+    "simulation_fps_minimum_average": 40.866,
+    "fatal_or_allocation_failure": false
+  },
+  "classification": {
+    "candidate_v1_fog_background": "rejected_full_sky_pale_clear",
+    "candidate_v2_atmosphere_background": "rejected_effectively_invisible_one_lsb_output",
+    "release_behavior_promoted": false,
+    "missing_environment_geometry_owner": false
+  },
+  "open_gates": {
+    "visible_cloud_texture": true,
+    "desktop_matched_atmosphere_fade": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1139",
+    "name": "manual pass-0 atmosphere fade",
+    "method": "behind a release-disabled sentinel, compose the pass-0 atmosphere emission over the normal fog-colored clear using the sky dome vertex alpha instead of the ineffective X8 hardware alpha blend",
+    "acceptance": [
+      "same current executable and marsh camera",
+      "produce a material smooth atmosphere-to-fog gradient matching the locked WP1124 desktop behavior",
+      "preserve current world geometry and depth occlusion",
+      "no release behavior promotion until the owner is proven",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while the atmosphere fade is directly observable in RPCS3"
+  }
+}

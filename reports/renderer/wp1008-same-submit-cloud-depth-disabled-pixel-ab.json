@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1008",
+  "date": "2026-08-25",
+  "title": "Same-submit cloud depth-test enabled versus disabled pixel A/B",
+  "status": "accepted_rpcs3_depth_test_causally_blocks_cloud_pixels",
+  "source_checkpoint": "789cc5f+WP1008",
+  "verification": "reports/runtime/wp1008-cloud-depth-disabled-ab-rpcs3-0001/cloud-depth-disabled-ab-verification.json",
+  "verification_sha256": "1155437d42e605df0484c020916fae061d29456632b7675c8a26f721613f256f",
+  "decision": "docs/adr/0187-localize-cloud-failure-to-depth-test.md",
+  "objective": "Keep culling disabled for both draws and test whether only the active depth test prevents cloud fragments.",
+  "diagnostic_boundary": {
+    "sentinel": "USRDIR/openmw/wp1008-cloud-depth-disabled-ab.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp1008_cloud_depth_disabled_ab.txt",
+    "release_default": false,
+    "same_submit": true,
+    "both_cull_enabled": false,
+    "control_depth": "enabled LEQUAL",
+    "variant_depth": "disabled",
+    "readback": "two 1280x720 images streamed through one 1 MiB allocation",
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "11/11 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1008-cloud-depth-disabled-ab-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "e5a1aee75c3cc7c3067b5eae2792f7b0e8998d6785edcf85de1f224a32b86c44",
+    "eboot_bytes": 18729024,
+    "eboot_sha256": "8e6e04fea0c637453357ebd4382107242bf2ad31f3990958f18e44473b22f81f",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1008-owned-goty-cloud-depth-disabled-ab-rpcs3-v1",
+    "result_sha256": "34ee5f01af690316deaa363ed23f5755886e9dc7fe4c5d6a31a3097d7dd2a61d",
+    "stage_files": 385,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "prior_causal_sentinels_absent": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1008-cloud-depth-disabled-ab-rpcs3-0001",
+    "elapsed_seconds": 363.974,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "same_packet": true,
+    "geometry_handle": 65656,
+    "texture_handle": 65631,
+    "front_winding": "counter_clockwise",
+    "culling": "disabled for both",
+    "control_depth": "enabled LEQUAL",
+    "variant_depth": "disabled"
+  },
+  "pixel_comparison": {
+    "width": 1280,
+    "height": 720,
+    "total_pixels": 921600,
+    "changed_pixels": 306280,
+    "changed_fraction": 0.33233506944444446,
+    "mean_absolute_channel_delta": 1.3360297309027778,
+    "maximum_channel_delta": 10,
+    "difference_bounds": [0, 0, 1279, 266],
+    "control_fnv1a64": "6ddf91c2dbba2722",
+    "variant_fnv1a64": "663599756b2c3bbd",
+    "control_sha256": "355dbd814793d975ddf1a7ce9d927b13114835acfd5890c863f39034fba236c8",
+    "variant_sha256": "f55dba76286a36be6840f2c450ddb0f915bd7cf321140d4593a8b0758a4f6613"
+  },
+  "finding": {
+    "front_face_only_repair_rejected": true,
+    "cull_disable_only_repair_rejected": true,
+    "depth_disable_changes_cloud_pixels": true,
+    "cloud_pass_framebuffer_contribution_proved": true,
+    "active_depth_path_is_causal_blocker": true,
+    "depth_disable_is_source_correct_production_repair": "not_yet_proved"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1009",
+    "objective": "Audit source sky depth state, packet lowering, depth clear/range/compare direction, and projected cloud depth before selecting a repair.",
+    "behavior_change": "none until source-correct contract is established",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1008_hardware_package_created": false,
+    "wp1008_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

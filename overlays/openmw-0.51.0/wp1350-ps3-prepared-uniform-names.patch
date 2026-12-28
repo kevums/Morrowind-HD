@@ -1,0 +1,178 @@
+--- a/platform/ps3/osg/OsgRenderLeafBridge.cpp
++++ b/platform/ps3/osg/OsgRenderLeafBridge.cpp
+@@ -17,6 +17,7 @@
+ #include <cstring>
+ #include <limits>
+ #include <new>
++#include <string>
+ 
+ #include <osg/Array>
+ #include <osg/BlendFunc>
+@@ -157,6 +158,36 @@
+         }
+ 
+         // Construct a string query once per lookup, not once for every inherited StateSet.
++        struct UniformQueryNames
++        {
++            const std::string pass { "pass" };
++            const std::string opacity { "opacity" };
++            const std::string pointLightIndex { "PointLightIndex" };
++            const std::string pointLightCount { "PointLightCount" };
++            const std::string lightBuffer { "LightBuffer" };
++            const std::string maximumShadowMapDistance { "maximumShadowMapDistance" };
++            const std::string shadowFadeStart { "shadowFadeStart" };
++            const std::string emissiveMult { "emissiveMult" };
++            const std::string specStrength { "specStrength" };
++            const std::string alphaRef { "alphaRef" };
++            const std::string stereoEye { "openmwPs3StereoEye" };
++            const std::string opaqueDepthTextureUnit { "ps3OpaqueDepthTextureUnit" };
++            const std::array<std::string, 3> shadowSamplers {
++                "shadowTexture0", "shadowTexture1", "shadowTexture2"
++            };
++            const std::array<std::string, 3> shadowMatrices {
++                "shadowSpaceMatrix0", "shadowSpaceMatrix1", "shadowSpaceMatrix2"
++            };
++        };
++
++        const UniformQueryNames& uniformQueryNames()
++        {
++            // Lazy construction keeps query-name allocation out of both
++            // process startup and subsequent per-leaf state resolution.
++            static const UniformQueryNames names;
++            return names;
++        }
++
+         const osg::Uniform* resolvedUniform(osg::State& state, const std::string& name)
+         {
+             const osg::Uniform* resolved = nullptr;
+@@ -201,13 +232,13 @@
+             }
+         }
+ 
+-        bool resolvedFloat(osg::State& state, const char* name, float& value)
++        bool resolvedFloat(osg::State& state, const std::string& name, float& value)
+         {
+             const osg::Uniform* uniform = resolvedUniform(state, name);
+             return uniform != nullptr && uniform->get(value);
+         }
+ 
+-        bool resolvedInt(osg::State& state, const char* name, int& value)
++        bool resolvedInt(osg::State& state, const std::string& name, int& value)
+         {
+             const osg::Uniform* uniform = resolvedUniform(state, name);
+             return uniform != nullptr && uniform->get(value);
+@@ -508,9 +539,9 @@
+             int skyPass = -1;
+             float skyOpacity = 1.f;
+             const bool skyPassUniform
+-                = resolvedInt(state, "pass", skyPass);
++                = resolvedInt(state, uniformQueryNames().pass, skyPass);
+             const bool skyOpacityUniform
+-                = resolvedFloat(state, "opacity", skyOpacity);
++                = resolvedFloat(state, uniformQueryNames().opacity, skyOpacity);
+ 
+             static unsigned int sequence = 0;
+             std::FILE* const stream = std::fopen(Wp999SkyLeafContractTracePath,
+@@ -1129,7 +1160,7 @@
+             result.lightCount = 1;
+ 
+             const osg::Uniform* const pointLightIndices
+-                = resolvedUniform(state, "PointLightIndex");
++                = resolvedUniform(state, uniformQueryNames().pointLightIndex);
+             const int retainedPointLights = std::clamp(requestedPointLights, 0,
+                 static_cast<int>(result.lights.size()) - 1);
+             for (int point = 0; point < retainedPointLights; ++point)
+@@ -1182,13 +1213,13 @@
+         {
+             ResolvedWorldState result;
+             int requestedLights = 0;
+-            resolvedInt(state, "PointLightCount", requestedLights);
++            resolvedInt(state, uniformQueryNames().pointLightCount, requestedLights);
+             const bool uboLightsResolved
+                 = resolveWp1096UboLights(state, requestedLights, result);
+             requestedLights = std::clamp(requestedLights, 0,
+                 static_cast<int>(result.lights.size()));
+             const osg::Uniform* lightBuffer
+-                = uboLightsResolved ? nullptr : resolvedUniform(state, "LightBuffer");
++                = uboLightsResolved ? nullptr : resolvedUniform(state, uniformQueryNames().lightBuffer);
+             for (int index = 0;
+                  !uboLightsResolved && index < requestedLights; ++index)
+             {
+@@ -1267,12 +1298,12 @@
+                 const float range = fog->getEnd() - fog->getStart();
+                 result.frame.fogScale = range > 0.f ? 1.f / range : 0.f;
+             }
+-            resolvedFloat(state, "maximumShadowMapDistance",
++            resolvedFloat(state, uniformQueryNames().maximumShadowMapDistance,
+                 result.frame.maximumShadowDistance);
+-            resolvedFloat(state, "shadowFadeStart", result.frame.shadowFadeStart);
+-            resolvedFloat(state, "emissiveMult", result.emissiveMultiplier);
+-            resolvedFloat(state, "specStrength", result.specularStrength);
+-            resolvedFloat(state, "alphaRef", result.alphaRef);
++            resolvedFloat(state, uniformQueryNames().shadowFadeStart, result.frame.shadowFadeStart);
++            resolvedFloat(state, uniformQueryNames().emissiveMult, result.emissiveMultiplier);
++            resolvedFloat(state, uniformQueryNames().specStrength, result.specularStrength);
++            resolvedFloat(state, uniformQueryNames().alphaRef, result.alphaRef);
+             return result;
+         }
+ 
+@@ -1463,7 +1494,7 @@
+                     osgUtil::StateGraph::moveStateGraph(mState, newAncestor, oldAncestor);
+                 } };
+                 int eye = -1;
+-                const bool tagged = resolvedInt(mState, "openmwPs3StereoEye", eye);
++                const bool tagged = resolvedInt(mState, uniformQueryNames().stereoEye, eye);
+                 if (tagged && eye != 0 && eye != 1) return false;
+                 using View = Renderer::FirstPersonView;
+                 const auto view = !tagged ? View::Mono : eye == 0 ? View::LeftEye : View::RightEye;
+@@ -1834,7 +1865,7 @@
+                             RejectReason::MissingBlendTexture, leaf, bin);
+                     int depthUnit = -1;
+                     if (activeTextureUnitMask != 0x3U
+-                        && resolvedInt(mState, "ps3OpaqueDepthTextureUnit", depthUnit)
++                        && resolvedInt(mState, uniformQueryNames().opaqueDepthTextureUnit, depthUnit)
+                         && depthUnit > 1 && depthUnit < 64
+                         && activeTextureUnitMask == (0x3ULL | (std::uint64_t { 1 } << depthUnit)))
+                     {
+@@ -1847,12 +1878,8 @@
+                         return rejectLeaf(RejectReason::ExtraTextureUnit, leaf, bin);
+                 }
+ 
+-                constexpr std::array<const char*, 3> ShadowSamplerNames = {
+-                    "shadowTexture0", "shadowTexture1", "shadowTexture2"
+-                };
+-                constexpr std::array<const char*, 3> ShadowMatrixNames = {
+-                    "shadowSpaceMatrix0", "shadowSpaceMatrix1", "shadowSpaceMatrix2"
+-                };
++                const auto& ShadowSamplerNames = uniformQueryNames().shadowSamplers;
++                const auto& ShadowMatrixNames = uniformQueryNames().shadowMatrices;
+                 std::array<ResolvedShadowBinding, 3> shadowBindings {};
+                 std::uint8_t shadowBindingCount = 0;
+                 std::uint8_t shadowSamplerUniformMask = 0;
+@@ -1915,7 +1942,7 @@
+                 if (skyRoute)
+                 {
+                     int resolvedPass = -1;
+-                    if (!resolvedInt(mState, "pass", resolvedPass)
++                    if (!resolvedInt(mState, uniformQueryNames().pass, resolvedPass)
+                         || (resolvedPass != 0 && resolvedPass != 2))
+                     {
+                         return rejectLeaf(
+@@ -1923,7 +1950,7 @@
+                     }
+                     skyPass = static_cast<std::uint8_t>(resolvedPass);
+                     if (skyPass == 2
+-                        && !resolvedFloat(mState, "opacity", skyOpacity))
++                        && !resolvedFloat(mState, uniformQueryNames().opacity, skyOpacity))
+                     {
+                         return rejectLeaf(
+                             RejectReason::MissingSkyOpacity, leaf, bin);
+@@ -2098,7 +2125,7 @@
+                 const ResolvedWorldState worldState = resolveWorldState(mState);
+                 timing.mark(LeafPhase::View);
+                 int stereoEye = -1;
+-                const bool hasStereoEye = resolvedInt(mState, "openmwPs3StereoEye", stereoEye);
++                const bool hasStereoEye = resolvedInt(mState, uniformQueryNames().stereoEye, stereoEye);
+                 const bool taggedStereoEye
+                     = hasStereoEye && (stereoEye == 0 || stereoEye == 1);
+                 if (mFirstPersonPhase != Renderer::FirstPersonPhase::Idle)

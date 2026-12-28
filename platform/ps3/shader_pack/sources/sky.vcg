@@ -1,0 +1,30 @@
+float4x4 modelViewProjection;
+float4x4 textureMatrix;
+float4 materialEmission;
+float4 fogColor;
+float4 skyParameters;
+
+void main(
+    float4 position : POSITION,
+    float2 texcoord : TEXCOORD0,
+    float4 vertexColor : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float4 passColor : COLOR0,
+    out float4 emissionOut : TEXCOORD1,
+    out float4 fogColorOut : TEXCOORD2,
+    out float4 skyParametersOut : TEXCOORD3)
+{
+    clipPosition = mul(modelViewProjection, position);
+    // Celestial geometry uses its authored angular position. Put it on the
+    // far depth plane so distant stars survive the exterior clip distance.
+    if (skyParameters.x > 7.5)
+        clipPosition = float4(position.xy, 0.0, 1.0);
+    else if (skyParameters.x > 3.5)
+        clipPosition.z = clipPosition.w;
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    passColor = vertexColor;
+    emissionOut = materialEmission;
+    fogColorOut = fogColor;
+    skyParametersOut = skyParameters;
+}

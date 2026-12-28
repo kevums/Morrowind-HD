@@ -1,0 +1,78 @@
+diff --git a/components/platform/file.hpp b/components/platform/file.hpp
+--- a/components/platform/file.hpp
++++ b/components/platform/file.hpp
+@@ -32,6 +32,8 @@ namespace Platform::File
+ 
+ #if defined(__PSL1GHT__)
+     void setUnbuffered(Handle handle);
++    void seekUnbufferedNative(Handle handle, size_t position);
++    size_t readUnbufferedNative(Handle handle, void* data, size_t size);
+ #endif
+ 
+     class ScopedHandle
+diff --git a/components/platform/filestdio.cpp b/components/platform/filestdio.cpp
+--- a/components/platform/filestdio.cpp
++++ b/components/platform/filestdio.cpp
+@@ -9,6 +9,10 @@
+ 
+ #include <components/files/conversion.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <lv2/sysfs.h>
++#endif
++
+ namespace Platform::File
+ {
+ 
+@@ -86,6 +90,34 @@ namespace Platform::File
+     }
+ 
+ #if defined(__PSL1GHT__)
++    void seekUnbufferedNative(Handle handle, size_t position)
++    {
++        auto nativeHandle = getNativeHandle(handle);
++        const int descriptor = fileno(nativeHandle);
++        if (descriptor < 0)
++            throw std::system_error(errno, std::generic_category(), "fileno() failed");
++        u64 resultingPosition = 0;
++        const s32 result = sysFsLseek(
++            static_cast<s32>(descriptor), static_cast<s64>(position), SEEK_SET, &resultingPosition);
++        if (result != 0 || resultingPosition != static_cast<u64>(position))
++        {
++            throw std::runtime_error(
++                std::string("sysFsLseek() failed: ") + std::to_string(result));
++        }
++    }
++
++    size_t readUnbufferedNative(Handle handle, void* data, size_t size)
++    {
++        auto nativeHandle = getNativeHandle(handle);
++        const int descriptor = fileno(nativeHandle);
++        if (descriptor < 0)
++            throw std::system_error(errno, std::generic_category(), "fileno() failed");
++        u64 amount = 0;
++        const s32 result = sysFsRead(static_cast<s32>(descriptor), data, static_cast<u64>(size), &amount);
++        if (result != 0)
++            throw std::runtime_error(std::string("sysFsRead() failed: ") + std::to_string(result));
++        return static_cast<size_t>(amount);
++    }
++
+     void setUnbuffered(Handle handle)
+     {
+         auto nativeHandle = getNativeHandle(handle);
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -40,10 +40,10 @@ namespace Files
+         ensureOpen();
+         if (mPosition != position)
+         {
+-            File::seek(mFile, position);
++            File::seekUnbufferedNative(mFile, position);
+             mPosition = position;
+         }
+-        const std::size_t result = File::read(mFile, destination, count);
++        const std::size_t result = File::readUnbufferedNative(mFile, destination, count);
+         mPosition += result;
+         return result;
+     }

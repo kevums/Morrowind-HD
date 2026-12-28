@@ -1,0 +1,17 @@
+--- a/pngerror.c
++++ b/pngerror.c
+@@ -181,8 +181,12 @@
+    {
+       buffer[iout++] = ':';
+       buffer[iout++] = ' ';
+-      png_memcpy(buffer + iout, error_message, PNG_MAX_ERROR_TEXT);
+-      buffer[iout + PNG_MAX_ERROR_TEXT - 1] = '\0';
++      iin = 0;
++      while (iin < PNG_MAX_ERROR_TEXT - 1 && error_message[iin] != '\0')
++      {
++         buffer[iout++] = error_message[iin++];
++      }
++      buffer[iout] = '\0';
+    }
+ }
+ 

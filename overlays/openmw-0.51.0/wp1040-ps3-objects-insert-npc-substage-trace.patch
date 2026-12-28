@@ -1,0 +1,162 @@
+diff --git a/apps/openmw/mwrender/objects.cpp b/apps/openmw/mwrender/objects.cpp
+--- a/apps/openmw/mwrender/objects.cpp
++++ b/apps/openmw/mwrender/objects.cpp
+@@ -1,5 +1,14 @@
+ #include "objects.hpp"
+ 
++#include <exception>
++
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <osg/Group>
+ #include <osg/UserDataContainer>
+ 
+@@ -17,6 +26,56 @@
+ #include "npcanimation.hpp"
+ #include "vismask.hpp"
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    struct Ps3ObjectsInsertNpcMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3ObjectsInsertNpcMemory(Ps3ObjectsInsertNpcMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    bool ps3ObjectsInsertNpcSubstageTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp1040-objects-insert-npc-substage-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    bool isPs3ObjectsInsertNpcSubstageTraceTarget(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        return stringId != nullptr && stringId->getValue() == "player";
++    }
++
++    void reportPs3ObjectsInsertNpcSubstageTrace(
++        const char* event, const char* substage, const char* exception = "none")
++    {
++        Ps3ObjectsInsertNpcMemoryInfo memory {};
++        const s32 result = queryPs3ObjectsInsertNpcMemory(&memory);
++        std::printf(
++            "OPENMW_PS3_WP1040_OBJECTS_INSERT_NPC_SUBSTAGE schema=1 ref=player "
++            "event=%s substage=%s memory_result=%d total=%u available=%u exception=%s\n",
++            event, substage, static_cast<int>(result), memory.total,
++            memory.available, exception);
++        std::fflush(stdout);
++    }
++}
++#endif
++
+ namespace MWRender
+ {
+ 
+@@ -116,26 +175,86 @@
+ 
+     void Objects::insertNPC(const MWWorld::Ptr& ptr)
+     {
++#if defined(__PSL1GHT__)
++        const bool trace = ps3ObjectsInsertNpcSubstageTraceEnabled()
++            && isPs3ObjectsInsertNpcSubstageTraceTarget(ptr);
++        const char* substage = "insert_begin";
++        try
++        {
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+         insertBegin(ptr);
++#if defined(__PSL1GHT__)
++        substage = "actor_mask";
++        if (trace)
++            reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+         ptr.getRefData().getBaseNode()->setNodeMask(Mask_Actor);
+ 
++#if defined(__PSL1GHT__)
++        substage = "type_branch";
++        if (trace)
++            reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+         if (ptr.getType() == ESM::REC_NPC_4)
+         {
++#if defined(__PSL1GHT__)
++            substage = "esm4_npc_animation_construction";
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+             osg::ref_ptr<ESM4NpcAnimation> anim(
+                 new ESM4NpcAnimation(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
++#if defined(__PSL1GHT__)
++            substage = "object_map_insertion";
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+             mObjects.emplace(ptr.mRef, anim);
+         }
+         else
+         {
++#if defined(__PSL1GHT__)
++            substage = "npc_animation_construction";
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+             osg::ref_ptr<NpcAnimation> anim(
+                 new NpcAnimation(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
+ 
++#if defined(__PSL1GHT__)
++            substage = "object_map_insertion";
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+             if (mObjects.emplace(ptr.mRef, anim).second)
+             {
++#if defined(__PSL1GHT__)
++                substage = "inventory_listener";
++                if (trace)
++                    reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+                 ptr.getClass().getInventoryStore(ptr).setInvListener(anim.get());
++#if defined(__PSL1GHT__)
++                substage = "container_listener";
++                if (trace)
++                    reportPs3ObjectsInsertNpcSubstageTrace("before", substage);
++#endif
+                 ptr.getClass().getInventoryStore(ptr).setContListener(anim.get());
+             }
+         }
++#if defined(__PSL1GHT__)
++        if (trace)
++            reportPs3ObjectsInsertNpcSubstageTrace("complete", "complete");
++        }
++        catch (const std::exception& e)
++        {
++            if (trace)
++                reportPs3ObjectsInsertNpcSubstageTrace("exception", substage, e.what());
++            throw;
++        }
++#endif
+     }
+ 
+     bool Objects::removeObject(const MWWorld::Ptr& ptr)

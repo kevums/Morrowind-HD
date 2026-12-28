@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1099",
+  "date": "2026-08-28",
+  "status": "live_openmw_sun_reaches_all_sampled_land_draws_but_land_remains_visually_black",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "lighting_transport_gate_closed_visible_terrain_output_gate_open",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "diagnostic_sequence": {
+    "wp1092": "moved the owned-content panorama beyond the facade-only view",
+    "wp1093": "proved 16 LAND base draws and blend-layer provenance reach the native bridge",
+    "wp1094": "isolated the opaque LAND base pass by suppressing blend layers",
+    "wp1095": "proved nonzero terrain vertices, normals, colors, and texture bytes on all 16 draws",
+    "wp1096": "added native SingleUBO light decoding; no binding was present",
+    "wp1097": "searched both applied attributes and the full render-leaf StateSet stack; no UBO binding was present",
+    "wp1098": "attached the SingleUBO binding at its OpenMW generator; marker absence proved this PS3 run does not use that branch",
+    "wp1099": "published the live PerObjectUniform sun matrix from OpenMW and consumed it only when a native draw had no resolved light"
+  },
+  "implementation": {
+    "openmw_overlay": "overlays/openmw-0.51.0/wp1099-ps3-per-object-sun-handoff.patch",
+    "openmw_overlay_sha256": "5ec61ae7a21b378d9a8e10d71c93af4f93c91777a904e197af3330e967f45c23",
+    "modified_openmw_lightmanager_sha256": "e60fc4dccce6276bd4f34d42b3682ec9ceeb9620cdb0196c97e4f69a79cb019c",
+    "raw_openmw_sha256": "696a1ac2236a0a99befc8b594917aa23856396337ee2bd3449601415e368ac4f",
+    "linked_elf_sha256": "88e7ef4a6710699d6e36fc94ba16f4966e2a857e49b286019726fb0b874f3640",
+    "eboot_sha256": "4780324a4ac8b56d8ee532e6afb28e32c5c411ada8b2111cad803e5c913dd4bc",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1099.sh",
+    "package_script_sha256": "8946e044b98a76b0b10da928ae7caec0b3f5785213c9c54a5e7b1be7bc801b59",
+    "release_default": false,
+    "overwrites_resolved_lights": false
+  },
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp1099-owned-base-morrowind-per-object-sun-handoff-rpcs3-v1",
+    "stager": "tools/stage_owned_base_morrowind_per_object_sun_handoff_wp1099.py",
+    "stager_sha256": "bf45f64531287cc74aa2496597ceebf147eb64f0f943123aefe095490117d88d",
+    "result_sha256": "d81109c01b87461fbdc1095e88ab783da2808933684f48d280e5f5683ba662a5",
+    "payload_manifest_sha256": "c3955683c480411bb58dee6fffc443519eff00cbedf63b28b19e394c7335b54e",
+    "stage_files": 387,
+    "registered_content": ["Morrowind.esm"],
+    "registered_archives": ["Morrowind.bsa"],
+    "only_payload_changes_from_wp1098": [
+      "USRDIR/EBOOT.BIN",
+      "USRDIR/openmw/wp1099-per-object-sun-handoff.enabled"
+    ],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1099-base-morrowind-per-object-sun-handoff-rpcs3-0001",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "67f03405f278679e81726cea6d74aea767013440ff01eaa2d85b74fb0ab5b416",
+    "result_sha256": "4b015cf9c22e857b3ab529fee52d05f6edab426e54de3953747039c01a3722f9",
+    "tty_sha256": "5f4820d18990af99666bf03722594c42ee3172ad5c752b5c09edece1bb01b72d",
+    "scripted_single_player_route_complete": true,
+    "morrowind_loaded": true,
+    "tribunal_loaded": false,
+    "bloodmoon_loaded": false,
+    "class_choice_gate_passed": true,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "wrapper_timeout_only_because_diagnostic_gameplay_remained_alive": true,
+    "sun_handoff_marker_count": 1,
+    "sun_traversal": 49,
+    "sun_position": [-1.262467, -0.151747, 0.785398, 0.0],
+    "sun_ambient": [0.0, 0.0, 0.0, 1.0],
+    "sun_diffuse": [0.258824, 0.2, 0.133333, 1.0],
+    "global_ambient": [0.3, 0.3, 0.3, 1.0],
+    "terrain_base_draws": 16,
+    "terrain_base_draws_with_light": 16,
+    "sun_handoff_gate_passed": true,
+    "sun_handoff_panorama_gate_passed": true
+  },
+  "frame": {
+    "ppm": "reports/runtime/wp1099-base-morrowind-per-object-sun-handoff-rpcs3-0001/guest-per-object-sun-panorama-frame.ppm",
+    "ppm_sha256": "c8e702f7ad5b46bcaff52174218dd7c5fa406dc54edd8ddffd4806947e196cbe",
+    "png": "reports/runtime/wp1099-base-morrowind-per-object-sun-handoff-rpcs3-0001/guest-per-object-sun-panorama-frame.png",
+    "png_sha256": "4aa00538fc29d37ebef6e41fd8921613c2d49ed32a65f180e42943cbb2b9b990",
+    "width": 1280,
+    "height": 720,
+    "manual_visual_inspection": [
+      "Census Office and adjacent static structures are textured and coherent",
+      "dock, posts, ropes, rocks, a guard, and limited foliage are visible",
+      "the LAND surface remains exact black beneath and beyond the dock",
+      "large sky gaps remain flat off-white"
+    ],
+    "visible_ground_claimed": false,
+    "broad_environment_claimed": false
+  },
+  "decision": {
+    "missing_openmw_sun_transport_closed": true,
+    "singleubo_branch_rejected_for_this_run": true,
+    "per_object_uniform_branch_confirmed": true,
+    "terrain_content_loading_confirmed": true,
+    "terrain_native_submission_confirmed": true,
+    "terrain_visible_output_confirmed": false,
+    "next_test": "same-EBOOT emulator A/B of forced white ambient versus white emission to isolate vertex lighting from texture/raster output",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

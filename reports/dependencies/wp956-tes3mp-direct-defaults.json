@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-956",
+  "status": "tes3mp_direct_defaults_visible_cabin_rpcs3_passed_physical_gates_open",
+  "date": "2026-08-23",
+  "source_checkpoint": "d7d72a3",
+  "decision": "docs/adr/0135-prove-tes3mp-on-the-exact-repaired-engine.md",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+  "completion_claimed": false,
+  "shared_engine_boundary": {
+    "source_work_package": "WP-954",
+    "source_evidence": "reports/runtime/wp954-owned-goty-direct-default-settings-rpcs3-0001",
+    "source_manifest_sha256": "a79ee6a36751234d96fba049dce0f63ad904a5ac1b0974969ac9ededd73a3d84",
+    "exact_eboot_sha256": "a7fde53baa96a1df9520578d95184270039ce3264930b7618b1af8eaf0a890f2",
+    "exact_config_sha256": "bdcbaaf5a5e3e5726c1ad564cd4e22204b73d20be2836d6a2c324bcc0f811d5f",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "separate_multiplayer_engine_built": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp956-owned-goty-tes3mp-direct-defaults-rpcs3",
+    "result_sha256": "573e229536f47e7dbe8301c8fcc9b67d5fe1efd84a01adf2b625fad931378907",
+    "payload_manifest_sha256": "75088598b8d2349a9074a12c18f1467c0700ebf276ce1f9c38d7b3a274d0e719",
+    "files": 369,
+    "explicit_session_selector": "tes3mp",
+    "single_player_sentinel_present": false,
+    "only_payload_changes_from_wp954": [
+      "replace USRDIR/openmw/session-mode.txt with tes3mp",
+      "remove USRDIR/openmw/wp894-single-player.enabled"
+    ],
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "owned_content_files": 7212,
+    "owned_content_bytes": 967009633,
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a"
+  },
+  "stock_server": {
+    "version": "TES3MP 0.8.1",
+    "path": "F:\\DEV\\OpenMW PS3\\.cache\\tes3mp-0.8.1-official-win64\\tes3mp-server.exe",
+    "running_before_wp956": false,
+    "started_for_wp956": true,
+    "pid": 5456,
+    "endpoint": "0.0.0.0:25565/udp",
+    "guest_target": "192.168.7.5:25565",
+    "request_response_ready": true,
+    "preserved_running_after_wp956": true,
+    "action_after_test": "none"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp956-owned-goty-tes3mp-direct-defaults-rpcs3-0001",
+    "physical_ps3_evidence": false,
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 150.427,
+    "exact_wp954_eboot_matched": true,
+    "explicit_tes3mp_selector_observed": true,
+    "stock_tes3mp_config_ready": true,
+    "stock_tes3mp_request_response_ready": true,
+    "tes3mp_session_gate_passed": true,
+    "defaults_trace_sha256": "6bbc0dacffbc7d6ec3b0ac9d89bc2bffefd59ff3f2991125ff9a7f5ab4a88554",
+    "defaults_trace_records": 11,
+    "defaults_native_bytes": 61004,
+    "defaults_initialized_settings": 483,
+    "parse_trace_sha256": "5f6334f6b1defab3aacc4eb04e1bf0108ab4fe3e260837ebc76b050b0f4bfb92",
+    "parse_trace_records": 30,
+    "fatal_exception_observed": false,
+    "all_owned_goty_masters_loaded": true,
+    "cell_activation_observed": true,
+    "world_draws": 15,
+    "draws": 3263,
+    "geometry_uploads": 341,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 8734,
+    "readback_world_region_nonblack_pixels": 2069,
+    "readback_image_sha256": "6b7dd16a69e9e53076445e02c60fee1cf247b80cfa4d7fe5a70b9a94a4c85c9c",
+    "result_sha256": "dee82ad1d0615fa1c271964d9ba4a2a070353701d50b998eeacd71c06651c347",
+    "tty_sha256": "cfd11d58311ebc9e337a9dbd011dd6853fd82c65777c7432cc46c8940c759934",
+    "gate_passed": true
+  },
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp955-product-requirements-audit.json",
+    "REQ-CORE-OPENMW": "remains_partial_pending_physical_single_player",
+    "REQ-TES3MP": "remains_partial_latest_shared_engine_rpcs3_gate_passed_physical_gate_open"
+  },
+  "verification": {
+    "focused_python_tests_passed": 9,
+    "broad_renderer_python_tests_passed": 863,
+    "powershell_parser_passed": true,
+    "stage_exact_delta_check_passed": true,
+    "rpcs3_gate_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp956_hardware_package_created": false,
+    "wp956_hardware_test_requested": false,
+    "wp891_v1_71_historical_physical_result": "pending_unconfirmed",
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  },
+  "next_gate": "incorporate WP955 physical result before deciding whether a TES3MP hardware package is warranted"
+}

@@ -1,0 +1,49 @@
+diff --git a/apps/openmw/mwrender/characterpreview.cpp b/apps/openmw/mwrender/characterpreview.cpp
+--- a/apps/openmw/mwrender/characterpreview.cpp
++++ b/apps/openmw/mwrender/characterpreview.cpp
+@@ -2,5 +2,6 @@
+ 
+ #include <cmath>
++#include <new>
+ 
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+@@ -48,6 +49,8 @@ namespace MWRender
+ 
+     namespace
+     {
++        constexpr std::uint32_t ps3CharacterPreviewMemoryFloorBytes = 6u * 1024u * 1024u;
++
+         struct Ps3CharacterPreviewMemoryInfo
+         {
+             std::uint32_t total;
+@@ -70,5 +73,20 @@ namespace MWRender
+             std::fflush(stdout);
+         }
++
++        bool deferPs3CharacterPreviewForMemory()
++        {
++            Ps3CharacterPreviewMemoryInfo memory {};
++            const s32 result = queryPs3CharacterPreviewMemory(&memory);
++            if (result == 0 && memory.available >= ps3CharacterPreviewMemoryFloorBytes)
++                return false;
++            std::printf(
++                "OPENMW_PS3_CHARACTER_PREVIEW_MEMORY schema=1 stage=animation_deferred "
++                "result=%d total=%u available=%u reserve=%u\n",
++                static_cast<int>(result), memory.total, memory.available,
++                ps3CharacterPreviewMemoryFloorBytes);
++            std::fflush(stdout);
++            return true;
++        }
+     }
+ #else
+     constexpr int raceSelectionPreviewSize = 512;
+@@ -397,6 +415,8 @@ namespace MWRender
+         const bool traceMemory = renderHeadOnly();
+         if (traceMemory)
+             tracePs3CharacterPreviewMemory("before_animation");
++        if (traceMemory && deferPs3CharacterPreviewForMemory())
++            throw std::bad_alloc();
+         try
+         {
+ #endif

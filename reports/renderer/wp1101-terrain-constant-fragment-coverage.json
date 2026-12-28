@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1101",
+  "date": "2026-08-28",
+  "status": "constant_magenta_fragment_proves_land_coverage",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "terrain_geometry_raster_and_depth_valid_production_texture_output_black",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "backend": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+    "package_script": "scripts/package-openmw-diagnostic-nativepack-wp1101.sh",
+    "package_script_sha256": "633795253beef8de6d5ae3f92d429470c143b930555cf2c2bb9e12508570503b",
+    "stager": "tools/stage_owned_base_morrowind_terrain_constant_fragment_wp1101.py",
+    "stager_sha256": "8a6ee568806e892ce47606b7b09e90fbc483f6eff087110e6799c3698ef48877",
+    "runner": "scripts/run-owned-goty-canonical-class-choice-rpcs3-wp1061.ps1",
+    "runner_sha256": "580e8d0bcc99852bb811be99c4dc4a4422c3003cc45be21eafcddae7dda7d5fe",
+    "raw_openmw_sha256": "7889d9da63630600319e5fda48339d55af9bc03994e09b08b1cbcd02217036d2",
+    "linked_elf_sha256": "ec4e0d311fe4eca0c36b85277168e78539a642a44f0b1da3bbe5baddb4e0b97f",
+    "eboot_sha256": "507e4df883fc35b0e286980fbc31577a2118661d3f3473fde1e7eb3698cbe4b5",
+    "diagnostic_fragment_program": "diagnostic_constant_magenta",
+    "fragment_inputs": 0,
+    "fragment_constants": 0,
+    "terrain_vertex_program_preserved": true,
+    "release_default": false
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1101-owned-base-morrowind-terrain-constant-fragment-rpcs3-v1",
+    "result_sha256": "3c173e4ff14ee690a6cf803a211ff605807020712ac2b64f557178ca4275e1e7",
+    "payload_manifest_sha256": "3a9491a5c96c33d4d8779f7bc48d06ae7dc5eb5a5a64d164e56942200ab559b6",
+    "stage_files": 388,
+    "sentinel": "USRDIR/openmw/wp1101-terrain-constant-magenta.enabled",
+    "registered_content": ["Morrowind.esm"],
+    "physical_hardware_target": false
+  },
+  "accepted_run": {
+    "evidence": "reports/runtime/wp1101-base-morrowind-terrain-constant-fragment-rpcs3-0001",
+    "result_sha256": "019b3d708e28880602a9f5bd6c102d646646748b6476ad888d768896828cba65",
+    "tty_sha256": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+    "marker_count": 1,
+    "depth_compare": 1,
+    "depth_compare_name": "less_or_equal",
+    "cull_mode": 2,
+    "cull_mode_name": "back",
+    "single_player_route_through_census_office": true,
+    "morrowind_loaded": true,
+    "tribunal_loaded": false,
+    "bloodmoon_loaded": false,
+    "world_draws": 469,
+    "geometry_uploads": 211,
+    "terrain_base_draws_minimum": 16,
+    "std_bad_alloc_count": 0,
+    "cell_enomem_count": 0,
+    "fatal_count": 0,
+    "result_gate_passed": true,
+    "wrapper_timeout_only_because_diagnostic_gameplay_remained_alive": true
+  },
+  "frame": {
+    "ppm": "reports/runtime/wp1101-base-morrowind-terrain-constant-fragment-rpcs3-0001/guest-terrain-constant-magenta-panorama-frame.ppm",
+    "ppm_sha256": "9afe8d31ab8517de343df28268fd23ea6c0bbe1dca4a17767d89067dd0006f64",
+    "png": "reports/runtime/wp1101-base-morrowind-terrain-constant-fragment-rpcs3-0001/guest-terrain-constant-magenta-panorama-frame.png",
+    "png_sha256": "7d6c0bb8bfada5df14594137c415bde1931dc86f4681892614e353e38c21e3ed",
+    "manual_visual_inspection": [
+      "bright magenta LAND fills the previously black surface below and beyond the dock",
+      "magenta coverage follows coherent terrain boundaries around buildings, dock geometry, rocks, guard, and foliage",
+      "non-terrain scene geometry remains normally textured and correctly occludes the magenta LAND"
+    ],
+    "normal_textured_land_claimed": false,
+    "broad_environment_claimed": false
+  },
+  "decision": {
+    "terrain_geometry_loaded": true,
+    "terrain_vertex_transformation_excluded": true,
+    "terrain_camera_and_placement_excluded": true,
+    "terrain_depth_and_culling_excluded": true,
+    "terrain_raster_coverage_excluded": true,
+    "terrain_final_color_write_excluded": true,
+    "production_terrain_fragment_texture_output_is_black": true,
+    "remaining_boundaries": [
+      "decoded native texture pixels",
+      "texture upload or sampler descriptor",
+      "fragment texture fetch",
+      "terrain UV interpolation"
+    ],
+    "next_test": "trace decoded terrain pixels and run fixed-UV versus normal-UV texture sampling variants from one EBOOT",
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "Kevin reported limited cabin or wooden-door geometry",
+    "ordinary_single_player_start_to_visible_world": "open",
+    "tes3mp_start_to_visible_world": "open_and_deprioritized",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

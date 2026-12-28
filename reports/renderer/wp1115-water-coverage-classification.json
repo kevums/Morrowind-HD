@@ -1,0 +1,70 @@
+{
+  "broad_world_complete": false,
+  "checks": {
+    "accepted_runner_pair": true,
+    "claims_remain_open": true,
+    "diagnostic_only_contract": true,
+    "exact_marker_pair": true,
+    "healthy_pair": true,
+    "inherited_world_routes": true,
+    "no_visible_magenta_water": true,
+    "pale_gap_persists": true,
+    "panorama_pair": true,
+    "same_eboot_stage_pair": true
+  },
+  "checks_passed": 10,
+  "checks_total": 10,
+  "classification": "pale_horizon_gap_is_not_visible_simple_water_coverage",
+  "control": {
+    "evidence": "reports/runtime/wp1115-base-morrowind-water-coverage-control-rpcs3-0003",
+    "exact_magenta_pixels": 0,
+    "largest_pale_component": {
+      "bottom": 377,
+      "height": 62,
+      "left": 950,
+      "pixels": 5736,
+      "right": 1055,
+      "top": 316,
+      "width": 106
+    },
+    "maximum_exterior_residents": 128.0,
+    "pale_pixels": 5753,
+    "panorama_sha256": "666c537abb7b463c745e6d2f0ebac16406c0e5703cca9f67bc0fe6c3c82c2061",
+    "result_sha256": "527a8c9c4e254797ac7101121e13db81be148ace360c06b5d02c9344ceb9e2be",
+    "simulation_fps_average": 37.48029411764706,
+    "tty_sha256": "43347de2eaef055cdd71f3f29944ee582e5c590ec5e7ce86225690aa6f7bdef6",
+    "water_coverage_mode": "control",
+    "water_coverage_records": 0
+  },
+  "eboot_sha256": "6cc630fa7feb698907b618e5d9afbc146a76d23a387f47bfc87a8262fa51a088",
+  "next_candidate": "classify_uncovered_pale_horizon_against_terrain_land_grid_and_clear_fog",
+  "pale_gap_persists_with_water_probe": true,
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "probe": {
+    "evidence": "reports/runtime/wp1115-base-morrowind-water-coverage-probe-rpcs3-0001",
+    "exact_magenta_pixels": 0,
+    "largest_pale_component": {
+      "bottom": 376,
+      "height": 61,
+      "left": 962,
+      "pixels": 5702,
+      "right": 1067,
+      "top": 316,
+      "width": 106
+    },
+    "maximum_exterior_residents": 128.0,
+    "pale_pixels": 5715,
+    "panorama_sha256": "0bfec438795fb757ad18d28d77573c35a675b9097c12fd0080a9462d0d2d893b",
+    "result_sha256": "c8ec35523a5745e6f0900c67a1e5103318fea371c80d92901a12d96ead7da4d1",
+    "simulation_fps_average": 38.658862745098055,
+    "tty_sha256": "16c293cd9d108a4c1aeb698c2592fb703c0767ba93c5c8ad990329bd363bc6ca",
+    "water_coverage_mode": "probe",
+    "water_coverage_records": 1
+  },
+  "schema_version": 1,
+  "single_player_session_complete": false,
+  "visible_constant_magenta_water_coverage": false,
+  "water_candidate_rejected_for_pale_gap": true,
+  "work_package": "WP-1115"
+}

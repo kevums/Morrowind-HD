@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-958",
+  "status": "paired_owned_expansion_cells_visible_in_rpcs3_physical_gates_unchanged",
+  "date": "2026-08-23",
+  "source_checkpoint": "a9bf7b3",
+  "decision": "docs/adr/0137-prove-owned-expansion-cells-before-physical-certification.md",
+  "requirements": ["REQ-CONTENT-GOTY"],
+  "completion_claimed": false,
+  "engine_image": {
+    "source_work_package": "WP-957",
+    "eboot_sha256": "05c148640f865c2d0e53087503a94bb4ad60c252700164ba257a2e7242cf5dfa",
+    "eboot_bytes": 18628832,
+    "same_exact_image_for_both_expansions": true,
+    "session_mode": "SinglePlayer",
+    "saved_graphics_quality": "Balanced",
+    "ordinary_720p_path": true
+  },
+  "cell_resolution": {
+    "source": "Kevin's owned unmodified GOTY masters",
+    "parser": "tools/stage_owned_goty_expansion_cell_rpcs3_wp958.py",
+    "requires_unique_cell_record": true,
+    "requires_interior_flag": true,
+    "tribunal": {
+      "master": "Tribunal.esm",
+      "cell": "Mournhold Temple",
+      "cell_flags": 5,
+      "record_bytes": 421,
+      "placed_references": 5,
+      "expansion_native_geometry": "In_MH_temple_01"
+    },
+    "bloodmoon": {
+      "master": "Bloodmoon.esm",
+      "cell": "Raven Rock, Mine Entrance",
+      "cell_flags": 5,
+      "record_bytes": 1192,
+      "placed_references": 14,
+      "expansion_native_geometry": "BM_colony_mineentrance01"
+    }
+  },
+  "stages": {
+    "owner_content_linked_not_copied": true,
+    "payload_manifests_exclude_game_content": true,
+    "physical_hardware_target": false,
+    "tribunal": {
+      "path": "artifacts/diagnostics/wp958-owned-goty-tribunal-cell-rpcs3",
+      "files": 372,
+      "payload_manifest_sha256": "0605dbb7c8814ebc8308651163378ab58646ecf0a062f75792461503eafa539a",
+      "result_sha256": "225d5b5c5490cc57dd7b39676ef9afea53eea7cece2c49f80de4d83fd6c29d10"
+    },
+    "bloodmoon": {
+      "path": "artifacts/diagnostics/wp958-owned-goty-bloodmoon-cell-rpcs3",
+      "files": 372,
+      "payload_manifest_sha256": "86ecfcdf996285b2f50b9df65924b7ef4781b5890a840334b274c3e19f18045b",
+      "result_sha256": "c5c05af71dec190508a5c9b5a3af1381a96a09997bc8ad790cdf4e3aedf3e97f"
+    }
+  },
+  "rpcs3": {
+    "physical_ps3_evidence": false,
+    "decoder": "Interpreter (static)",
+    "post_session_grace_seconds": 240,
+    "common_gates": {
+      "exact_wp957_eboot": true,
+      "all_owned_goty_masters_loaded": true,
+      "balanced_live_graphics_consumer": true,
+      "exact_cell_activation": true,
+      "engine_alive_after_grace": true,
+      "native_world_presented": true,
+      "independent_framebuffer_verification": true,
+      "fatal_lines": 0,
+      "cell_enomem_lines": 0
+    },
+    "tribunal": {
+      "accepted_evidence": "reports/runtime/wp958-owned-tribunal-cell-rpcs3-0002",
+      "elapsed_seconds": 299.066,
+      "cell": "Mournhold Temple",
+      "world_draws": 27,
+      "draws": 3243,
+      "geometry_uploads": 331,
+      "readback_width": 1280,
+      "readback_height": 720,
+      "readback_nonblack_pixels": 6761,
+      "readback_world_region_nonblack_pixels": 106,
+      "readback_image_sha256": "2339b423c903c1ddac92b5b456143fc36232259f81fe1ed0c6a1d27bfc3d9a76",
+      "result_sha256": "bd892ed793376e1494ca5007fa12a347e547957afdde7bc7c1c5b9055039f339",
+      "tty_sha256": "2c916316f96664fe98044e2ebc819d40a8d6cdf89262b34ffddfdf1b1796e817",
+      "gate_passed": true
+    },
+    "bloodmoon": {
+      "accepted_evidence": "reports/runtime/wp958-owned-bloodmoon-cell-rpcs3-0001",
+      "elapsed_seconds": 297.508,
+      "cell": "Raven Rock, Mine Entrance",
+      "world_draws": 62,
+      "draws": 3436,
+      "geometry_uploads": 365,
+      "readback_width": 1280,
+      "readback_height": 720,
+      "readback_nonblack_pixels": 15156,
+      "readback_world_region_nonblack_pixels": 8465,
+      "readback_image_sha256": "74c9b7ccc92dea6c7602fb4e0af602c4818827f76b5b70bb7af165bb506c168c",
+      "result_sha256": "e53dca5686d5c32f5472cd785fae22dc607266b864b8a81c47308092ba545681",
+      "tty_sha256": "0960e3236241cbc4e0d8232a2d0bb2ff6da45a97a50a66677ae8a99ed800a848",
+      "gate_passed": true
+    },
+    "rejected_attempts": [
+      {
+        "evidence": "reports/runtime/wp958-owned-tribunal-cell-rpcs3-0001",
+        "cell": "Mournhold, Royal Palace: Reception Area",
+        "placed_references": 163,
+        "exact_cell_activation_observed": true,
+        "cell_enomem_lines": 4,
+        "fatal_exception": "std::bad_alloc",
+        "native_world_presented": false,
+        "reason": "The heavy candidate exceeded the current memory envelope while rendering Flora_grass_06; it was retained as diagnostic evidence and replaced by a lighter Tribunal-native cell."
+      }
+    ]
+  },
+  "requirements_audit_delta": {
+    "source_audit": "reports/dependencies/wp957-product-requirements-audit.json",
+    "updated_full_audit": "reports/dependencies/wp958-product-requirements-audit.json",
+    "REQ-CONTENT-GOTY": "remains_partial_but_exact_tribunal_and_bloodmoon_cells_now_reach_verified_visible_world_in_rpcs3",
+    "remaining_gaps": ["physical expansion gameplay", "quest travel", "expansion save compatibility", "heavy-cell memory capacity"]
+  },
+  "verification": {
+    "focused_python_tests_passed": 7,
+    "broad_content_python_tests_passed": 147,
+    "broad_renderer_python_tests_passed": 871,
+    "powershell_runner_passed_twice": true,
+    "rpcs3_paired_gate_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_cabin": "pending_wp955",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "wp955_is_only_currently_requested_hardware_package": true,
+    "wp958_hardware_package_created": false,
+    "wp958_hardware_test_requested": false,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

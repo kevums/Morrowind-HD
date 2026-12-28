@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1121",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1120-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1121-wide-exterior-view.json"
+      ],
+      "progress": "An unobstructed RPCS3 view now demonstrates textured near terrain, shoreline, water, ship, and dock geometry through the real single-player route.",
+      "gap": "Distant reference density and the pale middle-distance horizon remain visibly incorrect; the full single-player start-to-visible-world gate and physical PS3 behavior remain open."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1120-distant-ground-cover-tier.json",
+        "reports/renderer/wp1121-wide-exterior-view.json"
+      ],
+      "progress": "The open marsh capture rejects a wholly blank-land diagnosis and isolates a large pale horizon discontinuity while preserving the bounded WP1120 reference policy.",
+      "gap": "Distant reference submission/visibility must be separated from fog, atmosphere, or horizon continuity before expanding reference classes or claiming complete terrain streaming."
+    }
+  ],
+  "cold_compile_classification": {
+    "evidence": "reports/runtime/wp1121-base-morrowind-town-view-control-v1-rpcs3-0001",
+    "result": "first_attempt_timed_out_during_llvm_compile_before_guest_entry",
+    "exact_retry_reached_native_world": true,
+    "game_regression_claimed": false
+  },
+  "next_independently_testable_gap": "Use the same open marsh view to determine whether the pale band follows fog or atmosphere state independently of distant reference submission.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

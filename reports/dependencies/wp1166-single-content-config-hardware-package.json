@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1166-HARDWARE",
+  "title": "OpenMW PS3 WP1166 SINGLE CONTENT CONFIG",
+  "title_id": "OMWP00010",
+  "version": "01.97",
+  "package": "artifacts/updates/wp1166-v1.97-single-content-config-hardware/openmw-ps3-wp1166-v1.97-single-content-config-hardware-update.gnpdrm.pkg",
+  "package_bytes": 26479024,
+  "package_sha256": "47467c599b8b5c5255eaf1ed557ffedbce7f9c76c844e1fcc649be333c17b30d",
+  "raw_package_sha256": "19360ca1c2181afeec2f7f2c9d6e9e380bfce1cb2fac58642ccbdf019e537179",
+  "payload_manifest_sha256": "d90aafae781e7652474d3dfbf9b4c28d31be160e54c35f80780f81686de2f1cb",
+  "package_verification_sha256": "53c3a00fec024b38a179ec3d4814dc007053e0bfe1497773b6a68d128ab80239",
+  "package_contents_sha256": "89f0280f12bee3469cbef87a3763437855d178be28d5d317ac50c80619bc8145",
+  "sfo_sha256": "83a55128d827b41510d2a24a631ee1bbcda616ed9295c70f763f1f3b3e9b3bcf",
+  "eboot_bytes": 18475136,
+  "eboot_sha256": "5e82d8941c736bce880f9a4ac3f7b60e3298c74550278449371a99913146ab28",
+  "config_bytes": 29785,
+  "config_sha256": "3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3",
+  "managed_user_config": {
+    "path": "USRDIR/config/openmw/openmw.cfg",
+    "bytes": 1,
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "content_declarations": 0,
+    "verified_inside_raw_package": true
+  },
+  "package_inventory": {
+    "files": 386,
+    "directories": 67,
+    "items": 453,
+    "verified": true
+  },
+  "owner_provided_xmb_media": [
+    {
+      "path": "ICON0.PNG",
+      "bytes": 32753,
+      "sha256": "16ae17996eded75bfbdc2027eb04c37823d418be44b649a7680a4511c50e98eb"
+    },
+    {
+      "path": "ICON1.PAM",
+      "bytes": 1302528,
+      "sha256": "1939bbb8cf760c424e74b28b46bdf03da72edb7a9a10eae5d38a37a25202bdfe"
+    },
+    {
+      "path": "PIC1.PNG",
+      "bytes": 3482458,
+      "sha256": "c896f183e465343facb72d3033cec37bba07366354fe3f046a8a8ebfe9659473"
+    },
+    {
+      "path": "SND0.AT3",
+      "bytes": 742032,
+      "sha256": "6e7cc57f8e126031262cd3cc10461a5e0ba6a85bb27d670233be31a58bbe8fe1"
+    }
+  ],
+  "runtime": {
+    "single_player_first": true,
+    "tes3mp_session_layer_compiled": false,
+    "openmw_main_menu_authoritative": true,
+    "legacy_blue_selector_presented": false,
+    "expected_load_cell": "Unknown Shipwreck, Cabin",
+    "content_file_ownership": "installation_config_only",
+    "rpcs3_evidence": "reports/runtime/wp1165-single-content-config-rpcs3-0002",
+    "rpcs3_passed": true,
+    "physical_hardware_result": "menu_audio_and_gameplay_loop_reached_with_magenta_and_status_9_crash",
+    "native_openmw_menu_visible": true,
+    "title_audio_working": true,
+    "new_game_completed": false,
+    "load_route_reached_gameplay_loop": true,
+    "correctly_rendered_in_game_geometry_observed": false,
+    "stable_single_player_gameplay": false
+  },
+  "content_policy": {
+    "bethesda_game_data_included": false,
+    "uses_already_installed_owner_content": true,
+    "distributable": false
+  },
+  "hardware_failure_logs": [
+    "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "/dev_hdd0/game/OMWP00010/USRDIR/config/openmw/openmw.log"
+  ],
+  "instructions": "docs/wp1166-hardware-single-content-config-check.md"
+}

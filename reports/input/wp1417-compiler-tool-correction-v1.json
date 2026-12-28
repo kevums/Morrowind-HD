@@ -1,0 +1,32 @@
+{
+  "source": "tools/compile_movie_queue_wp1417.py",
+  "source_sha256": "31b62c788062887c70af305bf5b9be4fecf07a5d31e829692bf9ed0b7380a080",
+  "candidate": "tools/compile_movie_queue_v2_wp1417.py",
+  "candidate_sha256": "d396f9c2f7dc266b5cbb46466864608e31f9234267dd5d989724d74875841685",
+  "failed_session": 75487,
+  "failed_exit_code": 1,
+  "reason": "The native command spells -D__PSL1GHT__=1; v1 rejected it before compiling. Also record unchanged outputs for consumers that do not access shifted fields while still rebuilding all four.",
+  "source_restored": true,
+  "edits": [
+    {
+      "old": "wp1417-movie-queue-native-objects-v1",
+      "new": "wp1417-movie-queue-native-objects-v2"
+    },
+    {
+      "old": "assert '-D__PSL1GHT__' in command",
+      "new": "assert '-D__PSL1GHT__=1' in command"
+    },
+    {
+      "old": "patch=ROOT/'overlays/openmw-0.51.0/wp1417-ps3-bounded-movie-queue.patch';assert not patch.exists()\n    patch.write_bytes(''.join(difflib.unified_diff(text.splitlines(True),after.decode().splitlines(True),\n        fromfile='a/'+REL,tofile='b/'+REL)).encode())",
+      "new": "patch=ROOT/'overlays/openmw-0.51.0/wp1417-ps3-bounded-movie-queue.patch'\n    expected_patch=''.join(difflib.unified_diff(text.splitlines(True),after.decode().splitlines(True),\n        fromfile='a/'+REL,tofile='b/'+REL)).encode()\n    assert patch.read_bytes()==expected_patch"
+    },
+    {
+      "old": "            assert digest(obj)!=row['original_sha256'],target",
+      "new": "            # Rebuild every layout consumer; code not using changed offsets can remain identical.\n            row['object_changed'] = digest(obj)!=row['original_sha256']"
+    },
+    {
+      "old": "        report['all_consumers_compiled']=True",
+      "new": "        changed={Path(t).name for t,row in report['objects'].items() if row['object_changed']}\n        assert {'videostate.cpp.obj','videoplayer.cpp.obj'} <= changed\n        report['changed_objects']=sorted(changed)\n        report['all_consumers_compiled']=True"
+    }
+  ]
+}

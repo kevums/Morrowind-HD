@@ -1,0 +1,80 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -449,6 +449,10 @@ namespace
+         unsigned bytes = 0;
+         std::uint64_t optionsUs = 0;
+         std::uint64_t headerUs = 0;
++        std::uint64_t magicUs = 0;
++        std::uint64_t surfaceUs = 0;
++        std::uint64_t endianUs = 0;
++        std::uint64_t imageAllocUs = 0;
+         std::uint64_t classifyUs = 0;
+         std::uint64_t layoutUs = 0;
+         std::uint64_t allocUs = 0;
+@@ -494,15 +498,39 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+     char filecode[4];
+ 
+     _istream.read(filecode, 4);
++#if defined(__PSL1GHT__)
++    const Ps3DdsClock::time_point ps3AfterMagic
++        = ps3DdsTiming ? Ps3DdsClock::now() : Ps3DdsClock::time_point{};
++    if (ps3DdsTiming)
++        gPs3DdsReadTiming.magicUs = ps3DdsElapsedUs(ps3HeaderStart, ps3AfterMagic);
++#endif
+     if (strncmp(filecode, "DDS ", 4) != 0) {
+         return NULL;
+     }
+     // Get the surface desc.
+     _istream.read((char*)(&ddsd), sizeof(ddsd));
++#if defined(__PSL1GHT__)
++    const Ps3DdsClock::time_point ps3AfterSurface
++        = ps3DdsTiming ? Ps3DdsClock::now() : Ps3DdsClock::time_point{};
++    if (ps3DdsTiming)
++        gPs3DdsReadTiming.surfaceUs = ps3DdsElapsedUs(ps3AfterMagic, ps3AfterSurface);
++#endif
+     decodeLittleEndianWords(ddsd);
++#if defined(__PSL1GHT__)
++    const Ps3DdsClock::time_point ps3AfterEndian
++        = ps3DdsTiming ? Ps3DdsClock::now() : Ps3DdsClock::time_point{};
++    if (ps3DdsTiming)
++        gPs3DdsReadTiming.endianUs = ps3DdsElapsedUs(ps3AfterSurface, ps3AfterEndian);
++#endif
+ 
+     osg::ref_ptr<osg::Image> osgImage = new osg::Image();
+ 
+ #if defined(__PSL1GHT__)
+     const Ps3DdsClock::time_point ps3AfterHeader
+         = ps3DdsTiming ? Ps3DdsClock::now() : Ps3DdsClock::time_point{};
+     if (ps3DdsTiming)
++    {
++        gPs3DdsReadTiming.imageAllocUs = ps3DdsElapsedUs(ps3AfterEndian, ps3AfterHeader);
+         gPs3DdsReadTiming.headerUs = ps3DdsElapsedUs(ps3HeaderStart, ps3AfterHeader);
++    }
+ #endif
+     //Check valid structure sizes
+     if(ddsd.dwSize != 124 && ddsd.ddpfPixelFormat.dwSize != 32)
+@@ -1620,6 +1648,20 @@ public:
+                 + gPs3DdsReadTiming.payloadUs + gPs3DdsReadTiming.imageUs
+                 + gPs3DdsReadTiming.alphaUs;
+             const std::uint64_t residualUs = totalUs > accountedUs ? totalUs - accountedUs : 0;
++            const std::uint64_t headerAccountedUs = gPs3DdsReadTiming.magicUs
++                + gPs3DdsReadTiming.surfaceUs + gPs3DdsReadTiming.endianUs
++                + gPs3DdsReadTiming.imageAllocUs;
++            const std::uint64_t headerResidualUs = gPs3DdsReadTiming.headerUs > headerAccountedUs
++                ? gPs3DdsReadTiming.headerUs - headerAccountedUs : 0;
++            std::printf(
++                "OPENMW_PS3_WP1270_DDS_HEADER_PHASE schema=1 sample=%u request=%u "
++                "magic_us=%llu surface_us=%llu endian_us=%llu image_alloc_us=%llu "
++                "accounted_us=%llu residual_us=%llu header_us=%llu\n",
++                gPs3DdsReadTiming.sample, gPs3DdsReadTiming.request,
++                static_cast<unsigned long long>(gPs3DdsReadTiming.magicUs),
++                static_cast<unsigned long long>(gPs3DdsReadTiming.surfaceUs),
++                static_cast<unsigned long long>(gPs3DdsReadTiming.endianUs),
++                static_cast<unsigned long long>(gPs3DdsReadTiming.imageAllocUs),
++                static_cast<unsigned long long>(headerAccountedUs),
++                static_cast<unsigned long long>(headerResidualUs),
++                static_cast<unsigned long long>(gPs3DdsReadTiming.headerUs));
+             std::printf(
+                 "OPENMW_PS3_WP1262_DDS_READ_PHASE schema=1 sample=%u request=%u "
+                 "width=%u height=%u fourcc=%08x mips=%u bytes=%u options_us=%llu "

@@ -1,0 +1,87 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -151,6 +151,45 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
+     unset(_source)
+     unset(_openmw_ps3_sources)
+ endif()
+ 
++# Stage two keeps the per-frame renderer, world simulation, input, physics,
++# Lua scheduler, HUD, loading screen, and window manager at Release speed.
++# Optimize the remaining registration, parser, store-construction, and
++# event-driven menu code for size so the native world has more PPU heap.
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
++        OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE2)
++    if(NOT OPENMW_PS3_SELECTIVE_COLD_SIZE)
++        message(FATAL_ERROR
++            "OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE2 requires stage one")
++    endif()
++    get_target_property(_openmw_ps3_stage2_sources openmw-lib SOURCES)
++    foreach(_source IN LISTS _openmw_ps3_stage2_sources)
++        set(_openmw_ps3_stage2_cold FALSE)
++        if(_source MATCHES
++                "mwlua/(engineevents|itemdata|luaevents|menuscripts|objectlists|userdataserializer|worker)\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        elseif(_source MATCHES
++                "mwscript/(.*extensions|compilercontext)\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        elseif(_source MATCHES "mwworld/(store|esmstore)\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        elseif(_source MATCHES "mwstate/statemanagerimp\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        elseif(_source MATCHES "(^|/)(options|mwclass/classes)\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        elseif(_source MATCHES "mwgui/.*\\.cpp$" AND NOT _source MATCHES
++                "mwgui/(hud|postprocessorhud|loadingscreen|windowmanagerimp)\\.cpp$")
++            set(_openmw_ps3_stage2_cold TRUE)
++        endif()
++        if(_openmw_ps3_stage2_cold)
++            set_property(SOURCE "${_source}" APPEND PROPERTY
++                COMPILE_OPTIONS -Os)
++        endif()
++    endforeach()
++    unset(_openmw_ps3_stage2_cold)
++    unset(_source)
++    unset(_openmw_ps3_stage2_sources)
++endif()
++
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     set(_openmw_ps3_legacy_gl_state_header
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/legacy-gl-state-tokens.hpp")
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -649,6 +649,32 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
+     unset(_source)
+     unset(_openmw_ps3_component_sources)
+ endif()
+ 
++# Stage two covers data parsers and additional setup-only Lua packages.  Keep
++# resource conversion, scene management, physics, navigation, Lua execution,
++# and rendering translation units at the Release optimization level.
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
++        OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE2)
++    if(NOT OPENMW_PS3_SELECTIVE_COLD_SIZE)
++        message(FATAL_ERROR
++            "OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE2 requires stage one")
++    endif()
++    get_target_property(_openmw_ps3_stage2_component_sources components SOURCES)
++    foreach(_source IN LISTS _openmw_ps3_stage2_component_sources)
++        if(_source MATCHES "/(bsa|esm3|esm4|esmloader|nif)/.*\\.cpp$" OR
++                _source MATCHES "/settings/(values|settings|parser)\\.cpp$" OR
++                _source MATCHES
++                    "/lua/(configuration|inputactions|l10n|serialization|utf8|yamlloader)\\.cpp$" OR
++                _source MATCHES "/interpreter/installopcodes\\.cpp$" OR
++                _source MATCHES
++                    "/(nifosg/nifloader|fx/technique|shader/shadermanager|fontloader/fontloader|files/(configurationmanager|configfileparser)|resource/stats)\\.cpp$")
++            set_property(SOURCE "${_source}" APPEND PROPERTY
++                COMPILE_OPTIONS -Os)
++        endif()
++    endforeach()
++    unset(_source)
++    unset(_openmw_ps3_stage2_component_sources)
++endif()
++
+ set(OPENMW_SQLITE_LINK_LIBRARIES
+     SQLite3::SQLite3
+     ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY})

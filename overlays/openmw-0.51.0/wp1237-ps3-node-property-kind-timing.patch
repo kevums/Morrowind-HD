@@ -1,0 +1,106 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -34,0 +35,8 @@ namespace NifOsg
++        std::uint64_t mPropertyTexturingUs = 0;
++        std::uint64_t mPropertyNoopUs = 0;
++        std::uint64_t mPropertyDepthUs = 0;
++        std::uint64_t mPropertyStencilUs = 0;
++        std::uint64_t mPropertyWireframeUs = 0;
++        std::uint64_t mPropertyFogUs = 0;
++        std::uint64_t mPropertyBethesdaUs = 0;
++        std::uint64_t mPropertyOtherUs = 0;
+@@ -49,0 +58,8 @@ namespace NifOsg
++        std::uint32_t mPropertyTexturingCount = 0;
++        std::uint32_t mPropertyNoopCount = 0;
++        std::uint32_t mPropertyDepthCount = 0;
++        std::uint32_t mPropertyStencilCount = 0;
++        std::uint32_t mPropertyWireframeCount = 0;
++        std::uint32_t mPropertyFogCount = 0;
++        std::uint32_t mPropertyBethesdaCount = 0;
++        std::uint32_t mPropertyOtherCount = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -2483,7 +2483,62 @@ namespace NifOsg
+         void handleProperty(const Nif::NiProperty* property, osg::Node* node,
+             SceneUtil::CompositeStateSetUpdater* composite, std::vector<unsigned int>& boundTextures, int animflags,
+             bool hasStencilProperty)
+         {
+             if (mPs3Timing != nullptr)
+                 ++mPs3Timing->mPropertyCount;
++            std::uint64_t* ps3PropertyUs = nullptr;
++            std::uint32_t* ps3PropertyCount = nullptr;
++            if (mPs3Timing != nullptr)
++            {
++                switch (property->mRecordType)
++                {
++                    case Nif::RC_NiTexturingProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyTexturingUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyTexturingCount;
++                        break;
++                    case Nif::RC_NiMaterialProperty:
++                    case Nif::RC_NiVertexColorProperty:
++                    case Nif::RC_NiSpecularProperty:
++                    case Nif::RC_NiAlphaProperty:
++                    case Nif::RC_NiShadeProperty:
++                    case Nif::RC_NiDitherProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyNoopUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyNoopCount;
++                        break;
++                    case Nif::RC_NiZBufferProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyDepthUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyDepthCount;
++                        break;
++                    case Nif::RC_NiStencilProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyStencilUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyStencilCount;
++                        break;
++                    case Nif::RC_NiWireframeProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyWireframeUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyWireframeCount;
++                        break;
++                    case Nif::RC_NiFogProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyFogUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyFogCount;
++                        break;
++                    case Nif::RC_BSShaderPPLightingProperty:
++                    case Nif::RC_BSShaderNoLightingProperty:
++                    case Nif::RC_BSLightingShaderProperty:
++                    case Nif::RC_BSEffectShaderProperty:
++                        ps3PropertyUs = &mPs3Timing->mPropertyBethesdaUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyBethesdaCount;
++                        break;
++                    default:
++                        ps3PropertyUs = &mPs3Timing->mPropertyOtherUs;
++                        ps3PropertyCount = &mPs3Timing->mPropertyOtherCount;
++                        break;
++                }
++            }
++            if (ps3PropertyCount != nullptr)
++                ++*ps3PropertyCount;
++            Ps3OsgPhaseTimer ps3PropertyKindTimer(ps3PropertyUs);
+             switch (property->mRecordType)
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -866 +866,3 @@ namespace Resource
+-                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u\n",
++                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u "
++                    "property_kind_us=%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu "
++                    "property_kind_counts=%u/%u/%u/%u/%u/%u/%u/%u\n",
+@@ -888 +890,11 @@ namespace Resource
+-                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount);
++                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyTexturingUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyNoopUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyDepthUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyStencilUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyWireframeUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyFogUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyBethesdaUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mPropertyOtherUs),
++                    ps3OsgTiming.mPropertyTexturingCount, ps3OsgTiming.mPropertyNoopCount,
++                    ps3OsgTiming.mPropertyDepthCount, ps3OsgTiming.mPropertyStencilCount,
++                    ps3OsgTiming.mPropertyWireframeCount, ps3OsgTiming.mPropertyFogCount,
++                    ps3OsgTiming.mPropertyBethesdaCount, ps3OsgTiming.mPropertyOtherCount);

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-891",
+  "status": "exact_automatic_filter_off_generated_world_package_rpcs3_passed_hardware_visibility_pending",
+  "date": "2026-08-22",
+  "source_checkpoint": "fadcaaf0e875ffbe13f341653c24affec005f825",
+  "objective": "obtain the first user-visible in-game geometry result on the physical PS3 without raw-input or filter ambiguity",
+  "supersedes": "WP-890 v1.70",
+  "wp890_correction": {
+    "payload_world_gate_valid": true,
+    "instruction_mismatch_found": true,
+    "actual_handoff": "automatic DualShock3, TES3MP, 720p60, CRT",
+    "incorrectly_documented_handoff": "manual DualShock3, TES3MP, 720p60, filter OFF",
+    "hardware_use_retired": true
+  },
+  "implementation": {
+    "automation_source": "platform/ps3/frontend/Ps3PreGameRuntime.cpp",
+    "decision_record": "docs/adr/0084-filter-off-automated-world-diagnostics.md",
+    "param_template": "config/param-openmw-wp891-auto-world.xml",
+    "stage_tool": "tools/stage_auto_filter_off_world_wp891.py",
+    "packager": "scripts/package-auto-filter-off-world-wp891.sh",
+    "hardware_instructions": "docs/wp891-hardware-auto-visible-world-check.md",
+    "automatic_input_profile": "DualShock3",
+    "automatic_session_mode": "TES3MP",
+    "automatic_display_profile": "720p60",
+    "automatic_presentation_filter": "OFF",
+    "generated_world": "OpenMW PS3 Diagnostic Cell",
+    "generated_geometry": "one three-vertex NIF triangle and one 2x2 DDS texture",
+    "native_world_marker": "/dev_hdd0/tmp/openmw_ps3_wp790_native_world_active.txt"
+  },
+  "package": {
+    "label": "wp891-v1.71-auto-filter-off-world",
+    "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+    "bytes": 21016624,
+    "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "raw_package_sha256": "f9969dea455ffa66c47814b9e9261e16653da536593282439f6077555cedd399",
+    "eboot_bytes": 18587200,
+    "eboot_sha256": "8d273d08f0dc98fa748dc3eb71c6422e2820e1cb5f9b7b7f2d1e6cdd8144ab7c",
+    "payload_manifest_bytes": 45091,
+    "payload_manifest_sha256": "7e4b5f20b91bdc7fd64dc186a716a3506b7c054bb34fa8307b1c3a24022628aa",
+    "title": "OpenMW PS3 WP891 WORLD AUTO",
+    "version": "01.71",
+    "title_id": "OMWP00010",
+    "files": 361,
+    "directories": 64,
+    "items": 425,
+    "raw_inventory_verified": true,
+    "base_package_required_first": false,
+    "bethesda_or_third_party_content": false,
+    "only_game_or_mod_file": "USRDIR/smoke/OpenMWPS3Smoke.omwgame"
+  },
+  "passing_runs": [
+    {
+      "path": "reports/runtime/wp891-auto-filter-off-world/stage-v171-interpreter-01-opengl",
+      "input": "diagnostic stage later copied byte-for-byte by the packager",
+      "elapsed_seconds": 87.716,
+      "passed": true,
+      "presentation_filter": 0,
+      "display_profile": 0,
+      "session_mode": 1,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "fatal_lines": 0,
+      "tty_sha256": "6d22810e7a60bbc6ce53430e9ca362bd0e6d287e75aaaf8adcf34be73eb20a59",
+      "result_sha256": "f1e8c484b73d910a403e07040e537ea54efa28e476f215bb8c01297d00a26d48"
+    },
+    {
+      "path": "reports/runtime/wp891-auto-filter-off-world/final-package-stage-v171-interpreter-02-opengl",
+      "input": "exact final package stage",
+      "elapsed_seconds": 88.073,
+      "passed": true,
+      "presentation_filter": 0,
+      "nonzero_filter_lines": 0,
+      "display_profile": 0,
+      "session_mode": 1,
+      "cell_activation_observed": true,
+      "process_alive_after_grace": true,
+      "present_stage_sequence": "1,2,3,4",
+      "present_status_sequence": "requested,world_frame_ended,filter_ready,presented",
+      "world_draws": 1,
+      "geometry_uploads": 116,
+      "native_world_marker": "OPENMW_PS3_NATIVE_WORLD_ACTIVE schema=1 leaves=2 draws=1 mapped=1 submitted=1 geometry_uploads=1",
+      "fatal_lines": 0,
+      "tty_sha256": "ed1132ed1fbb4dfb9bef5e21a6988e1b312c8ee5b5d7eb7d5873b1c15aff1608",
+      "result_sha256": "3d87c80fd8a97c933d121cf221d84791336da6ca47ce5cc6cc92e6d02f48c69f"
+    }
+  ],
+  "host_test_control": {
+    "tes3mp_server_running": true,
+    "tes3mp_server_pid": 10988,
+    "rpcs3_renderer_restored_to": "Vulkan",
+    "rpcs3_audio_renderer_restored_to": "Cubeb",
+    "rpcs3_process_remaining": false
+  },
+  "physical_observation": {
+    "in_game_geometry_seen_before_wp891": false,
+    "automated_draw_markers_count_as_visible_geometry": false,
+    "hardware_test_needed": true,
+    "hardware_test_completed": false
+  },
+  "remaining_boundaries": {
+    "physical_visible_geometry": "pending; no physical geometry claim exists until Kevin sees and reports it",
+    "physical_startup": "pending beyond the prior START GAME black/XMB boundary",
+    "physical_dualshock_input": "deliberately bypassed by diagnostic automation and remains uncertified",
+    "full_goty_gameplay": "not exercised; the package intentionally contains only generated content",
+    "performance": "static-interpreter RPCS3 runs are correctness checks, not frame-rate certification"
+  },
+  "verification": {
+    "toolchain_verified": true,
+    "full_sfo_bytes": 1040,
+    "raw_package_inventory_verified": true,
+    "exact_final_package_stage_rpcs3_passed": true,
+    "filter_off_trace_gate_passed": true,
+    "bethesda_sentinels_absent": true,
+    "focused_python_tests_passed": 88,
+    "focused_python_tests_failed": 0
+  }
+}

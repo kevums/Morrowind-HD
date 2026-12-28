@@ -1,0 +1,39 @@
+{
+  "work_package": "WP-1189-RING-ACQUISITION-AUDIT",
+  "passed": true,
+  "evidence_boundary": "RPCS3",
+  "authoritative_runtime_evidence": "reports/runtime/wp1181-canonical-chargen-completion-rpcs3-0037",
+  "tty_sha256": "c87f50c3c3a887eff47d2d148fca20b07108d2a9f871032dde0783b0b238a717",
+  "owner_content": {
+    "path": "F:\\DEV\\OpenMW PS3\\Morrowind\\Data Files\\Morrowind.esm",
+    "bytes": 79837557,
+    "sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647"
+  },
+  "ring": {
+    "record_id": "ring_keley",
+    "name": "Engraved Ring of Healing",
+    "container_record_id": "chargen barrel fatigue",
+    "container_count": 1
+  },
+  "vanilla_gate": {
+    "script": "CharGenDoorEnterCaptain",
+    "door_record_id": "chargen customs door",
+    "condition": "player GetItemCount ring_keley < 1",
+    "blocked_result": "message only; door activation is withheld",
+    "success_result": "door activates only when ring count is at least one"
+  },
+  "runtime": {
+    "door_focus": "chargen customs door",
+    "door_activation_logged": true,
+    "door_teleport_flag": true,
+    "destination_loaded": "Seyda Neen, Census and Excise Office",
+    "chargen_completed": true,
+    "post_review_displacement": 61.100098,
+    "ordinary_controller_route": true,
+    "direct_inventory_add": false,
+    "direct_position_write": false,
+    "direct_teleport": false,
+    "console": false
+  },
+  "conclusion": "The authoritative controller route acquired ring_keley before the vanilla-gated customs door transition. No new gameplay fix or replacement package is required for the ring pickup milestone."
+}

@@ -1,0 +1,63 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -178,20 +178,24 @@ namespace
+     void reportPs3ShipwreckCollision(const MWWorld::Ptr&, const MWPhysics::PhysicsSystem&) {}
+ #endif
+ 
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++#if defined(__PSL1GHT__)
+     void reportPs3SceneInsertMemory(
+         const char* pass, unsigned int sequence, const char* event, const MWWorld::Ptr& ptr)
+     {
+         Ps3SceneInsertMemoryInfo info {};
+         const s32 result = queryPs3SceneInsertMemory(&info);
++        const struct mallinfo heap = mallinfo();
+         const ESM::RefId& id = ptr.getCellRef().getRefId();
+         const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
+         const char* const idText = stringId == nullptr ? "non_string" : stringId->getValue().c_str();
+         std::printf(
+-            "OPENMW_PS3_SCENE_INSERT_MEMORY schema=1 pass=%s sequence=%u event=%s id=%s "
+-            "result=%d total=%u available=%u used=%u\n",
+-            pass, sequence, event, idText, static_cast<int>(result), info.total, info.available,
+-            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++            "OPENMW_PS3_WP1074_OFFICE_INSERT_HEAP schema=1 pass=%s sequence=%u "
++            "event=%s id=%s result=%d system_available=%u arena=%d used=%d "
++            "free=%d top=%d free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            pass, sequence, event, idText, static_cast<int>(result), info.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
+     }
+ #else
+     void reportPs3SceneInsertMemory(const char*, unsigned int, const char*, const MWWorld::Ptr&) {}
+@@ -524,10 +528,18 @@ namespace
+     void InsertVisitor::insert(const char* pass, AddObject&& addObject)
+     {
+         unsigned int sequence = 0;
++#if defined(__PSL1GHT__)
++        const bool reportOfficeInsertionHeap = !mCell.isExterior()
++            && mCell.getCell()->getNameId()
++                == "Seyda Neen, Census and Excise Office";
++#else
++        const bool reportOfficeInsertionHeap = false;
++#endif
+         for (MWWorld::Ptr& ptr : mToInsert)
+         {
+             ++sequence;
+-            reportPs3SceneInsertMemory(pass, sequence, "begin", ptr);
++            if (reportOfficeInsertionHeap)
++                reportPs3SceneInsertMemory(pass, sequence, "begin", ptr);
+             const char* event = "skipped";
+             if (!ptr.mRef->isDeleted() && ptr.getRefData().isEnabled())
+             {
+@@ -543,7 +555,8 @@ namespace
+                     Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+                 }
+             }
+-            reportPs3SceneInsertMemory(pass, sequence, event, ptr);
++            if (reportOfficeInsertionHeap)
++                reportPs3SceneInsertMemory(pass, sequence, event, ptr);
+ 
+             if (mLoadingListener != nullptr)
+                 mLoadingListener->increaseProgress(1);

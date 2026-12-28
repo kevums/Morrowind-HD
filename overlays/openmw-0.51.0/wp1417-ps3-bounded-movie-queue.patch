@@ -1,0 +1,16 @@
+--- a/extern/osg-ffmpeg-videoplayer/include/osg-ffmpeg-videoplayer/videostate.hpp
++++ b/extern/osg-ffmpeg-videoplayer/include/osg-ffmpeg-videoplayer/videostate.hpp
+@@ -42,7 +42,13 @@
+ #include "videodefs.hpp"
+ #include "libavformatdefines.hpp"
+ 
++#if defined(__PSL1GHT__)
++// Two queued RGBA frames plus the existing extra display slot. At 640x480,
++// this bounds picture storage to 3,686,400 bytes instead of 62,668,800.
++#define VIDEO_PICTURE_QUEUE_SIZE 2
++#else
+ #define VIDEO_PICTURE_QUEUE_SIZE 50
++#endif
+ 
+ extern "C"
+ {

@@ -1,0 +1,42 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -191,20 +191,35 @@ if(BUILD_OPENMW)
+             gcm_sys
+             sysutil
+             io
++            camera
++            gem
++            spurs
++            sysmodule
+             rt
+             lv2
+             m
+             sysfs)
+         target_compile_definitions(openmw PRIVATE
+             OPENMW_PS3_NATIVE_RSX_SINK=1
+-            OPENMW_PS3_NATIVE_FRAME_LIFECYCLE=1)
++            OPENMW_PS3_NATIVE_FRAME_LIFECYCLE=1
++            OPENMW_PS3_NATIVE_PREGAME_HANDOFF=1)
+         target_sources(openmw PRIVATE
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/NewlibFilesystem.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3CpuDisplay.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3MenuPad.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameRuntime.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/frontend/Ps3PreGameSavedata.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/InputRouter.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/MoveTracking.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGameInput.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePage.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/PreGamePageRenderer.cpp"
++            "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/input/Ps3MoveHardware.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
+         set_property(SOURCE engine.cpp APPEND PROPERTY
+             INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
+         target_link_options(openmw PRIVATE "-Wl,--no-toc-sort")
+         message(STATUS
+-            "Cell OpenMW native frame lifecycle wired; WP-480 validation active")
++            "Cell OpenMW native pre-game handoff wired; WP-495 validation active")
+     endif()
+ 
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang

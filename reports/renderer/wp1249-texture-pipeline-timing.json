@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1249-TEXTURE-PIPELINE-TIMING",
+  "decision": "diagnostic_complete",
+  "scope": "Split remaining post-WP1239 PS3 distant-model texture-loop cost without changing rendering policy.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "runtime_evidence": {
+    "path": "reports/runtime/wp1249-texture-pipeline-timing-rpcs3-0001",
+    "resource_chain_microseconds": 256765,
+    "nif_microseconds": 116624,
+    "osg_microseconds": 140141,
+    "image_manager_microseconds": 59690,
+    "graph_microseconds": 80451,
+    "minimum_available_bytes": 16818176,
+    "fatal_lines": 0,
+    "correctness_passed": true
+  },
+  "texture_population": {
+    "models": 42,
+    "properties": 184,
+    "slot_iterations": 1288,
+    "active_stages": 184,
+    "attachments": 184,
+    "semantic_lookups": 184,
+    "empty_source_skips": 0,
+    "unhandled_stages": 0,
+    "accounting_passed": true
+  },
+  "texture_pipeline_microseconds": {
+    "property_total": 76002,
+    "property_loop": 75625,
+    "clear_previous_bindings": 192,
+    "controller_setup": 185,
+    "texture_attach_total": 8544,
+    "texture_object": 2846,
+    "texture_bind": 2818,
+    "semantic_lookup": 524,
+    "semantic_bind": 1683,
+    "bookkeeping": 673,
+    "texture_path": 4446,
+    "image_manager": 59690,
+    "unclassified_loop_remainder": 2945
+  },
+  "image_manager_microseconds": {
+    "cache_lookup": 915,
+    "vfs_open": 24552,
+    "reader_setup": 2370,
+    "decode": 27645,
+    "post_process": 495,
+    "cache_insert": 793,
+    "residual": 2920,
+    "vfs_open_plus_decode": 52197
+  },
+  "semantic_cache_validation": {
+    "wp1238_allocation_and_share_microseconds": 2681,
+    "wp1249_semantic_lookup_microseconds": 524,
+    "reduction_microseconds": 2157,
+    "reduction_percent": 80.46
+  },
+  "finding": "After the semantic cache, cold unique-image work still dominates: VFS open plus DDS decode is 52,197 microseconds, 87.45 percent of image-manager time and 68.68 percent of the full texture-property path. Texture object creation plus texture binding is the largest remaining attach slice at 5,664 microseconds, but shared mutable texture objects remain too risky for the next candidate.",
+  "next_candidate": "Measure and then eliminate repeated PS3 fopen cost for small uncompressed BSA entries with a bounded, thread-safe archive-handle path; preserve exact entry bytes, DDS compression, texture state, cache keys, and non-PS3 behavior.",
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 16818176,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "raw_elf_sha256": "1e5768e7533f1cbd597b41ab712e8180cebf5ff19325db5dc9b0925a208261f8",
+    "linked_elf_sha256": "000d8cdc1c5122695d50c49514aead239067855a6142aa0d7be8818f2a6a1e3e",
+    "eboot_sha256": "d5bf5cbab362c86d2a812fc4f03b73b5d9d7915594c756b8b207a131f997d837",
+    "stage_manifest_sha256": "4e02beb3af0a190414ba0dc6a60e0b5a571ad18c9f32f1e0b8fff654267b6a88",
+    "tty_sha256": "662943db6e1c0bf43975b1005bf102251502c4b198f87189d7bedf31b892c3f1",
+    "result_sha256": "f0ceb2c4d5e6728ca3ffa150db8a2f9d5ad34a9fdff83cb756035852d5aae952",
+    "opd_size_hex": "280cf8",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "3a9fe25730b6bb23a507646851afb739ff876bf59158c43ddb0f3f18325a1e93"
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings rank code paths; they do not establish physical-PS3 frame time or frame-packed performance. Fine-grained clock calls add diagnostic overhead, so a production candidate requires repeat comparison.",
+  "timing_overlay_retained_in_active_source": false,
+  "production_baseline_changed": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1248 v2.27 is ready for physical frame-packed land, distant-object, water, and sustained-frame-cadence validation."
+}

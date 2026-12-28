@@ -1,0 +1,387 @@
+{
+  "work_package": "WP-1370",
+  "evidence": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001",
+  "eboot_sha256": "cf1764c95b7235de2fe6bbb3374f7c8bd0985736aeff320aff139be84131e39e",
+  "elapsed_seconds": 1805.239,
+  "evidence_integrity_verified": true,
+  "closed_and_audited": true,
+  "original_runner_passed": false,
+  "original_failed_checks": [
+    "ordinary_name_committed",
+    "capture_ready_emitted",
+    "capture_collected"
+  ],
+  "expected_name": "11111",
+  "name_byte_count_verified": 5,
+  "original_name_check_assumes_one_byte": true,
+  "controller_actions": [
+    "cross_new_game",
+    "cross_osk_key",
+    "start_osk_accept",
+    "cross_name_confirm",
+    "cross_tutorial_dismiss"
+  ],
+  "interactive_commands": [
+    {
+      "sequence": 1,
+      "kind": "button",
+      "note": "Window 0006 shows entered name 1111 in the OSK; accept using Start",
+      "duration_ms": 1200,
+      "button": "start"
+    },
+    {
+      "sequence": 2,
+      "kind": "button",
+      "note": "Window 0007 shows the ordinary Name pane with 11111 and OK focused",
+      "duration_ms": 700,
+      "button": "a"
+    },
+    {
+      "sequence": 3,
+      "kind": "button",
+      "note": "Window 0009 shows the movement tutorial OK button",
+      "duration_ms": 1000,
+      "button": "a"
+    },
+    {
+      "sequence": 4,
+      "kind": "axes",
+      "note": "Window 0010 shows guard departing through the corridor to the right; turn toward him",
+      "duration_ms": 1000,
+      "axes": [
+        0,
+        0,
+        15000,
+        0
+      ]
+    },
+    {
+      "sequence": 5,
+      "kind": "axes",
+      "note": "Window 0011 shows the corridor left of the crosshair; center it",
+      "duration_ms": 450,
+      "axes": [
+        0,
+        0,
+        -12000,
+        0
+      ]
+    },
+    {
+      "sequence": 6,
+      "kind": "axes",
+      "note": "Window 0012 shows the corridor centered and the guard ahead; walk forward",
+      "duration_ms": 3000,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 7,
+      "kind": "axes",
+      "note": "Window 0014 shows guard and lower corridor ahead; approach stairs",
+      "duration_ms": 3000,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 8,
+      "kind": "axes",
+      "note": "Window 0015 stair ramp lies left of crosshair; turn left toward stair center",
+      "duration_ms": 400,
+      "axes": [
+        0,
+        0,
+        -12000,
+        0
+      ]
+    },
+    {
+      "sequence": 9,
+      "kind": "axes",
+      "note": "Window 0016 staircase centered; advance onto lower stair ramp",
+      "duration_ms": 2500,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 10,
+      "kind": "axes",
+      "note": "Window 0017 shows stair landing and wall ahead; look right along upper level",
+      "duration_ms": 900,
+      "axes": [
+        0,
+        0,
+        18000,
+        0
+      ]
+    },
+    {
+      "sequence": 11,
+      "kind": "axes",
+      "note": "Window 0018 shows barrel rack with stair edge to right; continue surveying right",
+      "duration_ms": 650,
+      "axes": [
+        0,
+        0,
+        12000,
+        0
+      ]
+    },
+    {
+      "sequence": 12,
+      "kind": "axes",
+      "note": "Window 0019 upper passage visible on right; turn toward opening",
+      "duration_ms": 900,
+      "axes": [
+        0,
+        0,
+        15000,
+        0
+      ]
+    },
+    {
+      "sequence": 13,
+      "kind": "axes",
+      "note": "Window 0020 shows upper passage with guard ahead; test short forward movement onto landing",
+      "duration_ms": 1500,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 14,
+      "kind": "axes",
+      "note": "Window 0021 shows player returned to lower corridor; turn around to realign with staircase",
+      "duration_ms": 1700,
+      "axes": [
+        0,
+        0,
+        18000,
+        0
+      ]
+    },
+    {
+      "sequence": 15,
+      "kind": "axes",
+      "note": "Window 0022 faces side wall; continue right to find staircase",
+      "duration_ms": 1100,
+      "axes": [
+        0,
+        0,
+        15000,
+        0
+      ]
+    },
+    {
+      "sequence": 16,
+      "kind": "axes",
+      "note": "Window 0023 centers staircase closely; climb straight ahead fully",
+      "duration_ms": 3000,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 17,
+      "kind": "axes",
+      "note": "Window 0024 is end wall at staircase top; turn right to find landing beside stair opening",
+      "duration_ms": 1400,
+      "axes": [
+        0,
+        0,
+        18000,
+        0
+      ]
+    },
+    {
+      "sequence": 18,
+      "kind": "axes",
+      "note": "Window 0025 shows full upper landing and doorway to right; center doorway",
+      "duration_ms": 700,
+      "axes": [
+        0,
+        0,
+        12000,
+        0
+      ]
+    },
+    {
+      "sequence": 19,
+      "kind": "axes",
+      "note": "Window 0026 shows stair opening directly ahead; step right onto side landing",
+      "duration_ms": 850,
+      "axes": [
+        32767,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 20,
+      "kind": "axes",
+      "note": "Window 0027 still shows stair opening directly below; continue right toward solid side walkway",
+      "duration_ms": 1600,
+      "axes": [
+        32767,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 21,
+      "kind": "axes",
+      "note": "Window 0028 shows opening to lower left and walkway ahead; advance along right landing",
+      "duration_ms": 2000,
+      "axes": [
+        0,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 22,
+      "kind": "axes",
+      "note": "Window 0029 shows doorway immediately ahead left; move through doorway toward guard",
+      "duration_ms": 1800,
+      "axes": [
+        -14000,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 23,
+      "kind": "axes",
+      "note": "Window 0030 upper room and next stair ahead just right; follow guard toward next stair",
+      "duration_ms": 2400,
+      "axes": [
+        11000,
+        32767,
+        0,
+        0
+      ]
+    },
+    {
+      "sequence": 24,
+      "kind": "axes",
+      "note": "Window 0031 shows exit ladder just right of crosshair; center it",
+      "duration_ms": 300,
+      "axes": [
+        0,
+        0,
+        12000,
+        0
+      ]
+    },
+    {
+      "sequence": 25,
+      "kind": "axes",
+      "note": "Window 0032 overshot ladder; turn slightly left to center ladder",
+      "duration_ms": 220,
+      "axes": [
+        0,
+        0,
+        -10000,
+        0
+      ]
+    }
+  ],
+  "no_live_guest_log_reads": true,
+  "no_internal_chargen_automation": true,
+  "movement_input_requested": true,
+  "native_capture_requested": false,
+  "native_framebuffer_accepted": false,
+  "ship_exit_verified": false,
+  "race_mode_observed": false,
+  "full_chargen_complete": false,
+  "physical_ps3_evidence": false,
+  "production_baseline_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\post-run-payload-audit.json": "590b125aa056459968eb1cdb0db558275f42e35d5783ca9e59801302689cbea1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\wp1370-new-game-visible-result.json": "9739b58350ffef7db0b51e75e5dedc87a80bde7a551f3951c0c4c2f0f9c22183",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\result.json": "930af61d1f5adf44055514a82d91eb1a7ceb1740b86b961d3b7cc9f8db03f5b5",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\native-audit.json": "ae9675717e12029ffecdcf5b991249bea250193d7e5a2f5d240968551e844ced",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\hardware-stage-identity.json": "45e8a4966670bd5b59c2d48122094252da153ab68781e1a97d98b85ce1ea24a3",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\boot-isolation.json": "84fb675e112467332df880ef958f213db04d101f29d63f22a115a1d635008b27",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\TTY.log": "e85152cf49eb3995994eb8e9b16ae88d5a4f4198c9f69040ad0b8c750f08735b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\RPCS3.log": "1fb90498e1cd78e39e68074f3950b26dac50f67eb77d8f1dcb4db9ac2b8046e8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\vgamepad.out": "3c3adb62cee5893cc2a492cb91b621d01def00f59cf3181eb5cc84479bb09f7d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\vgamepad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\executed-runner.ps1": "3965a086da1207d22bea18b96933334dd68b3705fa5d24f87c8f227aab262e7a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\executed-helper.py": "0638314b825f84b034fe91855abcc3030ea955f477d46daf89ac3e7f4040a63a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\host-runtime-pid.json": "e9064e9ca3ae5bbf18e3c68e544114b6566e22c891ee5a5d27ccdc06a5b16e08",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\executed-base-runner.ps1": "7e22049d001a72cf3b44b2e83aa43681c06c4df72a094c277060883b3d552630",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0001.json": "9e49ed99b8f43a87ea77812d006df9d3278e177151d0e33e6e4a99db1f8518d7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0001.done.json": "744ae21609646f8bc8481d878e8129d4e5714e713f6dc346fbba8de6ecf8eef2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0002.json": "5ecf55c6347e9f43696cdeb67d4d48c8d11337e6c6e6df95770f758efee37825",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0002.done.json": "e6b6fc61d66cacc4a6b7b310fa4f1a5c741506aca00c81d48bb91961ec99d426",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0003.json": "36f39ce6ce80b098db939630f98911a84a10456414756695226116d5b2ab7591",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0003.done.json": "aef885d73760afd99155f7a28ec5f62aac17c8ed71e54531b0f9db8010a225dd",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0004.json": "8de57f956dc6d5d72152b4b013d46f4217352b55c4d1800d4430c83c6dbe6cef",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0004.done.json": "8c5a1e43b7ee0c01dd354fbb6c95a227f3666df8bb7ec1f6b0a5febd114cece1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0005.json": "a76d36fbe002f611d2e3bc84fda74eb710a07f78964b477108b3a20b9b61ff14",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0005.done.json": "d6690a722ea76ff2e05d5913917a5ec62c2c4fc02e4fac557f387a4eec9d0f21",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0006.json": "6ff3f156b4156b157996f95ccde01947eaba95479770867eb98a74eac7598263",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0006.done.json": "4ab14b4427c88286f385356617549bee3e844da1f4e440cd2c9df862df615be8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0007.json": "b709b9402ea850648e53bc1a4150b36b860f5bd6ba9e5a814bbaa7cabdc85aab",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0007.done.json": "0b0684c1bb0647db10e8604895e28db47ba1674ae0931384bf556f9f7f29d5dc",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0008.json": "97d951068ac27e3d52a70eb9782bf8ecdd3509b6b912a549e461e74a3213bed1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0008.done.json": "8d5159d4bb775f11dbeada63349d18a2da4267ce10a32f45b89955a5b996f6ba",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0009.json": "3ff10e8f43e6a815ceacc95697afe697a7dc27af8e2bb195444ca7c1b2bcc781",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0009.done.json": "b2408812d452be131d1b0aa85c101e4d56d12b743272aac3f5e934ef92c88e21",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0010.json": "2647b6dd4a4c1efbe804b47d46b8197dc3d10883c7ce2f32bff3c4d8cd309f65",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0010.done.json": "9e1078c2541dfd92c2614924a22de1e1ff363c8a6bbb6237d14b7c362045852d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0011.json": "3b42d9886e9c9de87cb85cb1d191c45f7d192f9fa0c1d97e48fa8acccf472b65",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0011.done.json": "99074195c4c3f1f1992c1bf44fa6af88af6568278136cb88749339b74d0ac0f1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0012.json": "d6af8e8c0b78d442a28e179af24a5ca31c3f8d9528b233128246b709800e0b93",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0012.done.json": "90eb09119fd6549c7a8eca863f10a06957901d2cdcbd87478070485788a61980",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0013.json": "0aa80b9c33feb057d5162a320fc504607acfa7142c9f291c0de74e15dccc00fa",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0013.done.json": "754a30ea5861e54020da197c2d456060e9d67b48ae62244c14210e5dc91b4f91",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0014.json": "ac86947c7cf5d7a9725c10df3d4b122d39eae660843529ea395bc1966384195d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0014.done.json": "c3563be2244ac0fe9be8f4a7a431603a90daca8e829df43bcff5351b4c71908e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0015.json": "249b41abbeaf8fd78d6a51305e1fedeb2f29d2f5e441697494399048b88b3320",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0015.done.json": "00d02eb2bc29e5a7e40cbc4bbc24dae9f22ee4c9a1f950406c05220d328fdab2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0016.json": "5cefb62409eaed32b7247965dff668572215d68415d79a4a9ece82950d50f498",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0016.done.json": "cde1d98b6d2b366fb81ce2692eb20123f3eaa1aa08a694a05abbaa45e7e63a3b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0017.json": "7f673403a1ea503fecfb98a5085f502b32ac0ece2d513d9f17c77041c6e55be1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0017.done.json": "47c5cfb3ee42c1b4d91e5338c99d017f5abaf8ec2adaeb8e13d027211ca1235e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0018.json": "7dccf2360e74bc8b466526840f5afc14d507cdefb40d92e493c6216fbba22152",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0018.done.json": "8b6a2496d11fab9db48d5748066c28305810d9944704caf011b8854e52176830",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0019.json": "0cdadf265bc718c866265496daf6bbb57fe79667a7c96db5315b5a4121e19e87",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0019.done.json": "546474d4b4e9403d5bd4b3a89be4791395decdf8be93c01a4608cf000dbc1bfe",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0020.json": "38b355a872a183251823d7a2b38cef311b428a5ee213625ca5fc5f757c6a10d5",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0020.done.json": "02541b2aa4b4375c1e54e9c4c10a5cf82a9310bb5d8065855cde6055210d6d05",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0021.json": "142a9e8db5468f2742902b8544ddb89c0381cee08a2a651a61717d0141652b7a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0021.done.json": "51417e8fd4c74844499fe8e137e97d743173a14587c7c087cc41bd5b60793863",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0022.json": "6ac7696fb7452dec767308bdcb4599431b97ff13b2a0b3412a93cbb9e55139ad",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0022.done.json": "ca25ad3585c2a1c1341e57feecc9d1daa924d8aef1574ff690fa0b03a45a6621",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0023.json": "df6676dc1d6b2419df3bbf43434482648a2502dca881bc187bc7667358f97600",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0023.done.json": "9f8f7d7f82154aaec3ee86c0861c5991c0483fc0b0ee035779f928fc4bdbd382",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0024.json": "969d0aa0ed3742fd8804414d72c56b9f9aec1ffc56a2ef70490124e071c71f58",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0024.done.json": "90fa81527bea6acdb852567058157182906b8e7c164eb8abe4896eb02116b99b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0025.json": "2145d1e6c92d28634b9490df1a964f55f5a2e8e4b187f4e4bb1354e63937e05d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1370-interactive-new-game-rpcs3-0001\\commands\\0025.done.json": "66aa7d425f6349c3d8f8b977c573f7ee9d167ea54bcf8f3757b8cf36d1578be8"
+  }
+}

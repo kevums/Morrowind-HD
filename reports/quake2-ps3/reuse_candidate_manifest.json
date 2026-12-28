@@ -1,0 +1,250 @@
+{
+  "schema_version": "0.2",
+  "generated_at": "2026-08-13T16:26:52-05:00",
+  "source_root": "F:\\DEV\\QuakeIIPS3\\q2ps3",
+  "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+  "source_git_describe": "v0.1-alpha-dirty",
+  "source_read_only": true,
+  "policy": "No local working-tree source may be copied until provenance and intended license are confirmed. Concept study does not authorize code import.",
+  "candidates": [
+    {
+      "id": "Q2LOCAL-VIDEO-MODE",
+      "source_path": "src/client/vid/glimp_ps3.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "84f8da105d2ade10f3f79f827a2e916d1aff1d82056ae639ea255e286ca565f3",
+      "working_tree_modified": true,
+      "license": "Repository GPLv2 context; modified-file provenance requires confirmation",
+      "purpose": "Video capability checks, blocking mode configuration, live mode switching, and RSX drain before reconfiguration",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "platform/ps3/video/Ps3VideoMode.cpp",
+      "dependencies": [
+        "PSL1GHT video API",
+        "librsx",
+        "gcm_sys"
+      ],
+      "known_hazards": [
+        "The exact compiler and PSL1GHT revision used by Quake are not pinned",
+        "A blocking HDMI transition must be tested across firmware, displays, and exit paths",
+        "The local file is changing outside this audit"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "src/client/vid/glimp_ps3.c:112-154",
+        "src/client/vid/glimp_ps3.c:372-472",
+        "src/client/vid/glimp_ps3.c:478-490"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-RSX-COMPAT",
+      "source_path": "src/client/refresh/rsx/rsx_gl.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "87590ec39e13b642a598387a7439c1b23894df01c7a16bd1683016f5765ea011",
+      "working_tree_modified": true,
+      "license": "Untracked file; no file-level author or license declaration; repository GPLv2 context only",
+      "purpose": "Bounded GL1 semantic surface translated directly into RSX/GCM state and draw commands",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "platform/ps3/rsx/RsxRenderDevice plus a separately measured bounded frontend",
+      "dependencies": [
+        "librsx",
+        "gcm_sys",
+        "PSL1GHT video API",
+        "Quake GL1 frontend semantics"
+      ],
+      "known_hazards": [
+        "Untracked provenance",
+        "A Quake-specific GL1 surface is far smaller than the OpenMW/OpenSceneGraph behavior set",
+        "The internal RSXGL name can be confused with the external RSXGL project",
+        "Large single-file implementation and engine-specific state assumptions"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "src/client/refresh/rsx/header/rsx_gl.h:2-6",
+        "src/client/refresh/rsx/rsx_gl.c:2-4",
+        "Makefile.ps3:140-159",
+        "Makefile.ps3:258"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-SHADER-PACK",
+      "source_path": "src/client/refresh/rsx/shaders/",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256_by_file": {
+        "rsx_filter.fcg": "4d1b39267d70b9a016816981dde8adb2f5f04caf6ed3f95fc32c71bbbed5521f",
+        "rsx_fixed.fcg": "b9ac84899c8950d8b57a9d80d295382381de90d88ab9b31d5700111cd875fd97",
+        "rsx_fixed.vcg": "fe0182c33109f3e545e0080b998702bb71e9959bcf36bd6577a30b8932ae5bb4",
+        "rsx_lightmap.fcg": "0dbda6cf5b4feb4bad517cc173d9e925ec2e45570ad12fce4f32203115bbb60b",
+        "rsx_lightmap.vcg": "7b1aa2b3af5d9165a77246429f58733ec801066cf671342df93c03fd7cf9c760"
+      },
+      "working_tree_modified": true,
+      "license": "Untracked Cg sources with no file-level license; host Cg Toolkit and generated-output terms pending review",
+      "purpose": "Offline Cg-to-VPO/FPO compilation, binary embedding, RSX-local fragment microcode, and named parameter lookup",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "tools/rsx-shader-pack and platform/ps3/rsx/RsxShaderLibrary",
+      "dependencies": [
+        "PSL1GHT cgcomp wrapper",
+        "host NVIDIA Cg Toolkit/runtime",
+        "bin2o",
+        "librsx program APIs"
+      ],
+      "known_hazards": [
+        "Proprietary host compiler dependency",
+        "Compiler identity and flags are not pinned in the Quake tree",
+        "Generated microcode redistribution terms are not yet recorded",
+        "OpenMW will require many more shader permutations"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "Makefile.ps3:295-299",
+        "Makefile.ps3:311-315",
+        "Makefile.ps3:365-381",
+        "src/client/refresh/rsx/rsx_gl.c:1871-1920",
+        "src/client/refresh/rsx/rsx_gl.c:4013-4053"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-UPLOAD-LIFETIME",
+      "source_path": "src/client/refresh/rsx/rsx_gl.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "87590ec39e13b642a598387a7439c1b23894df01c7a16bd1683016f5765ea011",
+      "working_tree_modified": true,
+      "license": "Untracked file; no file-level author or license declaration; repository GPLv2 context only",
+      "purpose": "Aligned dynamic/static arenas, append-only allocation, cache publication, flip-fenced reset, conservative overflow finish, and texture retirement",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "platform/ps3/rsx/RsxUploadEpochs.cpp",
+      "dependencies": [
+        "librsx",
+        "GCM flip completion contract",
+        "PowerPC cache-management instructions"
+      ],
+      "known_hazards": [
+        "Full GPU finishes are safe but may be too expensive for OpenMW",
+        "Flip completion is used as a broad retirement point rather than per-segment labels",
+        "OpenMW has multithreaded resource and renderer behavior not represented by Quake",
+        "Exact local hashes lack matching real-hardware stress traces"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "src/client/refresh/rsx/rsx_gl.c:23-40",
+        "src/client/refresh/rsx/rsx_gl.c:1718-1734",
+        "src/client/refresh/rsx/rsx_gl.c:2075-2164",
+        "src/client/refresh/rsx/rsx_gl.c:2284-2369",
+        "src/client/refresh/rsx/rsx_gl.c:4429-4531"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-PRESENT",
+      "source_path": "src/client/refresh/rsx/rsx_gl.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "87590ec39e13b642a598387a7439c1b23894df01c7a16bd1683016f5765ea011",
+      "working_tree_modified": true,
+      "license": "Untracked file; no file-level author or license declaration; repository GPLv2 context only",
+      "purpose": "Memory-conscious two-buffer RSX scanout, surface construction, flip backpressure, and failure recovery",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "platform/ps3/rsx/RsxPresentChain.cpp",
+      "dependencies": [
+        "librsx",
+        "gcm_sys",
+        "PSL1GHT video API"
+      ],
+      "known_hazards": [
+        "Polling latency and PPU cost need comparison with callback/event designs",
+        "XMB-exit behavior is platform-sensitive",
+        "Surface memory must be separately budgeted for 720p, 1080p, and 1280x1470"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "src/client/refresh/rsx/rsx_gl.c:3705-3751",
+        "src/client/refresh/rsx/rsx_gl.c:4057-4073",
+        "src/client/refresh/rsx/rsx_gl.c:4420-4464",
+        "src/client/refresh/rsx/rsx_gl.c:4628-4685"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-STEREO",
+      "source_path": "src/client/vid/glimp_ps3.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "84f8da105d2ade10f3f79f827a2e916d1aff1d82056ae639ea255e286ca565f3",
+      "working_tree_modified": true,
+      "license": "Modified-file provenance requires confirmation; cooperating native RSX files are untracked",
+      "purpose": "720p frame-packed capability check, 1280x1470 packed layout, eye routing, off-axis projection, and live depth scaling",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "WP-400 ps3-stereo-probe and packed-output adapter",
+      "dependencies": [
+        "PSL1GHT 3D video mode",
+        "two engine eye passes",
+        "native RSX viewport/scissor routing"
+      ],
+      "known_hazards": [
+        "Claimed v1.37 physical proof artifacts are absent from the shared tree",
+        "RPCS3 does not prove HDMI InfoFrame or TV 3D negotiation",
+        "Quake depth units and comfort limits do not automatically transfer to OpenMW",
+        "One packed scanout surface does not prove the OpenMW eye-render-target strategy"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "src/client/vid/glimp_ps3.c:112-154",
+        "src/client/vid/glimp_ps3.c:372-472",
+        "src/client/cl_screen.c:1601-1627",
+        "src/client/refresh/gl1/gl1_main.c:1031-1037",
+        "src/client/refresh/rsx/rsx_gl.c:3671-3684",
+        "src/client/refresh/rsx/rsx_gl.c:4577-4624"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-MOVE-LIFECYCLE",
+      "source_path": "src/client/input/input_psmove_ps3.c",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "source_sha256": "538131347abc3704fc98aa39a099050ac885066d9140d23795f90ce232bfd7d4",
+      "working_tree_modified": true,
+      "license": "Untracked file; no file-level author or license declaration; repository GPLv2 context only",
+      "purpose": "GEM module, SPURS instance, inertial update, button dispatch, and teardown lifecycle for one Move",
+      "reuse_mode": "concept_only",
+      "openmw_destination_candidate": "platform/ps3/input/GemService.cpp",
+      "dependencies": [
+        "libgem",
+        "SPURS",
+        "sysmodule",
+        "one SPU priority slot"
+      ],
+      "known_hazards": [
+        "Maximum controller count is one",
+        "No PlayStation Eye image conversion or optical position tracking",
+        "No Navigation Controller path",
+        "No dual-Move scheduling or measured GEM deadline cost",
+        "No hardware evidence attached to the exact source"
+      ],
+      "hardware_test_status": "not_tested",
+      "evidence": [
+        "src/client/input/input_psmove_ps3.c:1-7",
+        "src/client/input/input_psmove_ps3.c:89-196",
+        "src/client/input/input_psmove_ps3.c:233-270",
+        "Makefile.ps3:122-125",
+        "Makefile.ps3:258"
+      ]
+    },
+    {
+      "id": "Q2LOCAL-QUAKE-FRONTEND",
+      "source_path": "src/client/refresh/gl1/",
+      "source_git_head": "38b05abcb4bbef29f4e04d649a6baab6c2f85d51",
+      "working_tree_modified": true,
+      "license": "Yamagi/Quake-derived GPLv2 project code plus extensive local modifications",
+      "purpose": "Quake-specific BSP, model, lightmap, visibility, draw-order, and stereo scene frontend",
+      "reuse_mode": "do_not_reuse",
+      "openmw_destination_candidate": "none",
+      "dependencies": [
+        "Quake II BSP/PVS",
+        "Yamagi GL1 renderer contracts"
+      ],
+      "known_hazards": [
+        "Different engine and content model",
+        "Does not cover OpenSceneGraph state sets, render bins, RTT, terrain, NIFs, water, or OpenMW UI",
+        "Literal reuse would create unnecessary GPL/provenance and maintenance coupling"
+      ],
+      "hardware_test_status": "emulator_tested",
+      "evidence": [
+        "Makefile.ps3:140-159",
+        "src/client/refresh/rsx/header/rsx_gl.h:2-6"
+      ]
+    }
+  ]
+}

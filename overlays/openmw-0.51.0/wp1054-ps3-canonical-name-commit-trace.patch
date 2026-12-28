@@ -1,0 +1,51 @@
+diff --git a/apps/openmw/mwgui/charactercreation.cpp b/apps/openmw/mwgui/charactercreation.cpp
+--- a/apps/openmw/mwgui/charactercreation.cpp
++++ b/apps/openmw/mwgui/charactercreation.cpp
+@@ -1,7 +1,11 @@
+ #include "charactercreation.hpp"
+ 
+ #include <MyGUI_ITexture.h>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ #include <components/debug/debuglog.hpp>
+ #include <components/fallback/fallback.hpp>
+ #include <components/misc/resourcehelpers.hpp>
+@@ -178,8 +182,13 @@ namespace MWGui
+                     mRaceDialog->eventDone += MyGUI::newDelegate(this, &CharacterCreation::onRaceDialogDone);
+                     mRaceDialog->eventBack += MyGUI::newDelegate(this, &CharacterCreation::onRaceDialogBack);
+                     mRaceDialog->setVisible(true);
+                     if (mCreationStage < CSE_NameChosen)
+                         mCreationStage = CSE_NameChosen;
++#if defined(__PSL1GHT__)
++                    std::fprintf(stderr,
++                        "OPENMW_PS3_WP1054_CHARGEN schema=1 stage=race_dialog_visible "
++                        "creation_stage=%d\n", static_cast<int>(mCreationStage));
++#endif
+                     break;
+                 }
+                 case GM_Class:
+@@ -400,11 +409,21 @@ namespace MWGui
+         if (mNameDialog)
+         {
+             mPlayerName = mNameDialog->getTextInput();
++#if defined(__PSL1GHT__)
++            std::fprintf(stderr,
++                "OPENMW_PS3_WP1054_CHARGEN schema=1 stage=name_committed bytes=%u\n",
++                static_cast<unsigned int>(mPlayerName.size()));
++#endif
+             MWBase::Environment::get().getMechanicsManager()->setPlayerName(mPlayerName);
+             MWBase::Environment::get().getWindowManager()->removeDialog(std::move(mNameDialog));
+         }
+ 
+         handleDialogDone(CSE_NameChosen, GM_Race);
++#if defined(__PSL1GHT__)
++        std::fprintf(stderr,
++            "OPENMW_PS3_WP1054_CHARGEN schema=1 stage=name_stage_advanced "
++            "creation_stage=%d\n", static_cast<int>(mCreationStage));
++#endif
+     }
+ 
+     void CharacterCreation::selectRace()

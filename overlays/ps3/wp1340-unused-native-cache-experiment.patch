@@ -1,0 +1,336 @@
+--- a/platform/ps3/osg/OsgNativeResourceSink.hpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.hpp
+@@ -13,6 +13,7 @@
+ #include "../renderer/NativeWorldBackend.hpp"
+ #include "OsgFiniteShaderSink.hpp"
+ #include "OsgResourceLowering.hpp"
++#include "NativeResourcePrune.hpp"
+ 
+ namespace OpenMWPS3::OSG
+ {
+@@ -170,6 +171,7 @@
+         [[nodiscard]] bool finishWp986IdentityOverlay();
+         [[nodiscard]] bool finishWp987DominantShapeSuppression();
+         void clear();
++        [[nodiscard]] NativeResourcePruneResult pruneUnused();
+         [[nodiscard]] const NativeResourceSinkStats& stats() const { return mStats; }
+         [[nodiscard]] ResourceLowerStatus lastResourceStatus() const { return mLastResourceStatus; }
+         [[nodiscard]] Renderer::NativeBackendRejectReason lastBackendRejectReason() const
+--- a/platform/ps3/osg/OsgNativeResourceSink.cpp
++++ b/platform/ps3/osg/OsgNativeResourceSink.cpp
+@@ -5630,6 +5630,89 @@
+         mLastResourceStatus = status;
+     }
+ 
++    NativeResourcePruneResult OsgNativeResourceSink::pruneUnused()
++    {
++        NativeResourcePruneResult result;
++        result.sinkPresent = true;
++        constexpr std::uint32_t releaseLimit = 64;
++        std::size_t ownershipComparisons = 0;
++        constexpr std::size_t comparisonLimit = 64 * MaxGeometryResidents;
++        for (std::size_t index = 0; index < mGeometryScanLength; ++index)
++        {
++            const osg::Geometry* geometry = mGeometry[index].geometry.get();
++            if (!geometry)
++                continue;
++            if (result.geometryReleased == releaseLimit
++                || ownershipComparisons + mGeometryScanLength > comparisonLimit)
++            {
++                result.geometryScanIncomplete = true;
++                break;
++            }
++            ++result.geometryExamined;
++            if (geometry->getNumParents() != 0)
++            {
++                ++result.geometryParented;
++                continue;
++            }
++            // A geometry can have one cache entry per primitive, including
++            // primitives removed since upload. Count every cache-owned ref.
++            unsigned int owners = 0;
++            for (std::size_t other = 0; other < mGeometryScanLength; ++other)
++                owners += mGeometry[other].geometry.get() == geometry ? 1U : 0U;
++            ownershipComparisons += mGeometryScanLength;
++            if (geometry->referenceCount() != static_cast<int>(owners))
++            {
++                ++result.geometryExternallyOwned;
++                continue;
++            }
++            if (owners > releaseLimit - result.geometryReleased)
++            {
++                result.geometryScanIncomplete = true;
++                break;
++            }
++            for (std::size_t other = 0; other < mGeometryScanLength; ++other)
++            {
++                GeometryEntry& entry = mGeometry[other];
++                if (entry.geometry.get() != geometry)
++                    continue;
++                // Backend release uses its existing GPU retirement epochs.
++                mBackend.releaseGeometry(entry.handle);
++                result.geometryNativeBytes += entry.nativeBytes;
++                mStats.residentGeometryBytes -= entry.nativeBytes;
++                --mStats.geometryResidents;
++                ++mStats.geometryInvalidations;
++                ++result.geometryReleased;
++                entry = {};
++            }
++        }
++        for (std::size_t index = 0; index < mTextureScanLength; ++index)
++        {
++            TextureEntry& entry = mTextures[index];
++            if (!entry.image)
++                continue;
++            ++result.textureExamined;
++            // ensureTexture has exactly one entry per image. Resource-manager
++            // and live texture references both count as external ownership.
++            if (entry.image->referenceCount() != 1)
++            {
++                ++result.textureExternallyOwned;
++                continue;
++            }
++            if (result.textureReleased == releaseLimit)
++                break;
++            mBackend.releaseTexture(entry.handle);
++            result.textureNativeBytes += entry.nativeBytes;
++            mStats.residentTextureBytes -= entry.nativeBytes;
++            --mStats.textureResidents;
++            ++mStats.textureInvalidations;
++            ++result.textureReleased;
++            entry = {};
++        }
++        // Front slots validate their full identity before reuse, so stale
++        // indices fall through to the scan and empty slots can be refilled.
++        return result;
++    }
++
+     void OsgNativeResourceSink::clear()
+     {
+         for (std::size_t index = 0; index < mGeometryScanLength; ++index)
+--- a/platform/ps3/osg/OsgNativeWorldBridge.hpp
++++ b/platform/ps3/osg/OsgNativeWorldBridge.hpp
+@@ -2,6 +2,7 @@
+ 
+ #include <cstddef>
+ #include <cstdint>
++#include "NativeResourcePrune.hpp"
+ 
+ namespace osg
+ {
+@@ -34,5 +35,6 @@
+     bool installNativeWorldBridge(osg::Node& sceneRoot);
+     void shutdownNativeWorldBridge();
+     NativeWorldResourceCacheClear clearNativeWorldResourceCache();
++    [[nodiscard]] NativeResourcePruneResult pruneUnusedNativeWorldResources();
+     [[nodiscard]] bool nativeWorldBridgeInstalled();
+ }
+--- a/platform/ps3/osg/OsgNativeWorldBridge.cpp
++++ b/platform/ps3/osg/OsgNativeWorldBridge.cpp
+@@ -4013,6 +4013,12 @@
+                 mSinglePlayerWorldLastDraws = 0;
+             }
+ 
++            NativeResourcePruneResult pruneUnusedResources()
++            {
++                std::lock_guard lock(mMutex);
++                return mResourceSink ? mResourceSink->pruneUnused() : NativeResourcePruneResult {};
++            }
++
+             NativeWorldResourceCacheClear clearResourceCache()
+             {
+                 std::lock_guard lock(mMutex);
+@@ -4232,6 +4238,12 @@
+                          : NativeWorldResourceCacheClear {};
+     }
+ 
++    NativeResourcePruneResult pruneUnusedNativeWorldResources()
++    {
++        std::lock_guard lock(sBridgeMutex);
++        return sCallback ? sCallback->pruneUnusedResources() : NativeResourcePruneResult {};
++    }
++
+     bool nativeWorldBridgeInstalled()
+     {
+         std::lock_guard lock(sBridgeMutex);
+--- /dev/null
++++ b/platform/ps3/osg/NativeResourcePrune.hpp
+@@ -0,0 +1,49 @@
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++
++namespace OpenMWPS3::OSG
++{
++    struct NativeResourcePruneResult
++    {
++        bool sinkPresent = false;
++        bool geometryScanIncomplete = false;
++        std::uint32_t geometryExamined = 0;
++        std::uint32_t geometryParented = 0;
++        std::uint32_t geometryExternallyOwned = 0;
++        std::uint32_t geometryReleased = 0;
++        std::uint32_t textureExamined = 0;
++        std::uint32_t textureExternallyOwned = 0;
++        std::uint32_t textureReleased = 0;
++        std::size_t geometryNativeBytes = 0;
++        std::size_t textureNativeBytes = 0;
++    };
++
++    // One attempt after three blocked residency updates. The caller resets
++    // only for a new scene/position epoch; successful activations do not rearm it.
++    class MemoryPressurePruneGate
++    {
++    public:
++        void reset() { mBlockedUpdates = 0; mAttempted = false; }
++        void consume() { mAttempted = true; }
++        [[nodiscard]] bool observe(bool blocked)
++        {
++            if (mAttempted)
++                return false;
++            if (!blocked)
++            {
++                mBlockedUpdates = 0;
++                return false;
++            }
++            if (++mBlockedUpdates < 3)
++                return false;
++            mAttempted = true;
++            return true;
++        }
++
++    private:
++        unsigned int mBlockedUpdates = 0;
++        bool mAttempted = false;
++    };
++}
+--- a/tests/renderer/test_osg_resource_lowering.cpp
++++ b/tests/renderer/test_osg_resource_lowering.cpp
+@@ -20,6 +20,7 @@
+ #include <osg/PrimitiveSet>
+ #include <osg/Texture2D>
+ #include <osg/Uniform>
++#include <osg/observer_ptr>
+ 
+ namespace
+ {
+@@ -610,6 +611,110 @@
+                 == ResourceLowerStatus::UnsupportedTextureParameters,
+             "non-default texture swizzle rejected instead of silently ignored");
+         releaseTextureDraw(swizzleDraw);
++    }
++
++
++    void testUnusedNativeCacheWp1340()
++    {
++        using namespace OpenMWPS3;
++        OSG::MemoryPressurePruneGate gate;
++        require(!gate.observe(true) && !gate.observe(false) && !gate.observe(true)
++                && !gate.observe(true) && gate.observe(true),
++            "pressure pruning requires three consecutive blocked updates");
++        for (unsigned int i = 0; i < 10000; ++i)
++            require(!gate.observe(i % 2 == 0), "stationary pressure pruning is attempted only once");
++        gate.reset();
++        require(!gate.observe(true) && !gate.observe(true) && gate.observe(true),
++            "a new position epoch rearms pressure pruning");
++        gate.reset();
++        gate.consume();
++        require(!gate.observe(true) && !gate.observe(true) && !gate.observe(true),
++            "existing full retirement cleanup consumes the pressure attempt");
++
++        RecordingBackend backend;
++        auto sink = std::make_unique<OSG::OsgNativeResourceSink>(backend,
++            OSG::NativeResourceBudget { 1024U * 1024U, 1024U * 1024U });
++        const auto* world = ShaderPack::findPermutation(ShaderPack::ProgramId::WorldLit);
++        require(world != nullptr, "world permutation exists");
++        GeometryFixture active;
++        osg::ref_ptr<osg::Image> activeImage = new osg::Image;
++        activeImage->allocateImage(2, 2, 1, GL_RGBA, GL_UNSIGNED_BYTE, 1);
++        auto textureDraw = makeTextureDraw(activeImage);
++        active.draw.baseTexture = textureDraw.baseTexture;
++        active.draw.textureIdentity = textureDraw.textureIdentity;
++        require(sink->emit(active.draw, *world), "upload externally owned active resources");
++        osg::ref_ptr<osg::Group> parent = new osg::Group;
++        osg::observer_ptr<osg::Geometry> orphanGeometry;
++        osg::observer_ptr<osg::Image> orphanImage;
++        osg::observer_ptr<osg::Geometry> parentedGeometry;
++        {
++            GeometryFixture orphan;
++            orphanGeometry = orphan.geometry;
++            osg::ref_ptr<osg::Image> image = new osg::Image;
++            image->allocateImage(2, 2, 1, GL_RGBA, GL_UNSIGNED_BYTE, 1);
++            orphanImage = image;
++            auto orphanTexture = makeTextureDraw(image);
++            orphan.draw.baseTexture = orphanTexture.baseTexture;
++            orphan.draw.textureIdentity = orphanTexture.textureIdentity;
++            require(sink->emit(orphan.draw, *world), "upload first primitive and orphan image");
++            osg::ref_ptr<osg::DrawElementsUShort> second = new osg::DrawElementsUShort(
++                osg::PrimitiveSet::TRIANGLES, 3, &(*orphan.indices)[0]);
++            orphan.geometry->addPrimitiveSet(second);
++            orphan.draw.primitives = second;
++            require(sink->emit(orphan.draw, *world), "cache a second primitive for the same geometry");
++            orphan.geometry->removePrimitiveSet(0);
++            GeometryFixture attached;
++            attached.draw.baseTexture = textureDraw.baseTexture;
++            attached.draw.textureIdentity = textureDraw.textureIdentity;
++            parent->addChild(attached.geometry);
++            parentedGeometry = attached.geometry;
++            require(sink->emit(attached.draw, *world), "upload geometry held by a scene parent");
++            const auto retained = sink->pruneUnused();
++            require(retained.geometryReleased == 0 && retained.textureReleased == 0
++                    && retained.geometryParented == 1 && retained.geometryExternallyOwned == 3,
++                "parent and non-parent external ownership both preserve native resources");
++            releaseTextureDraw(orphanTexture);
++        }
++        const auto before = sink->stats();
++        require(orphanGeometry.valid() && orphanImage.valid(), "cache alone keeps orphan source objects alive");
++        const auto pruned = sink->pruneUnused();
++        require(pruned.geometryReleased == 2 && pruned.textureReleased == 1
++                && !pruned.geometryScanIncomplete && !orphanGeometry.valid() && !orphanImage.valid()
++                && parentedGeometry.valid(),
++            "all cache references, including removed primitives, release only orphan source objects");
++        require(sink->stats().geometryResidents == before.geometryResidents - 2
++                && sink->stats().textureResidents == before.textureResidents - 1
++                && sink->stats().residentGeometryBytes == before.residentGeometryBytes - pruned.geometryNativeBytes
++                && sink->stats().residentTextureBytes == before.residentTextureBytes - pruned.textureNativeBytes,
++            "released resident counters and bytes exactly match backend releases");
++        const auto uploads = backend.geometryUploads;
++        const auto textureUploads = backend.textureUploads;
++        require(sink->emit(active.draw, *world) && backend.geometryUploads == uploads
++                && backend.textureUploads == textureUploads,
++            "retained active resources hit the cache without reupload");
++        require(sink->pruneUnused().geometryReleased == 0, "repeated orphan prune is idempotent");
++        parent->removeChildren(0, parent->getNumChildren());
++        require(sink->pruneUnused().geometryReleased == 1 && !parentedGeometry.valid(),
++            "detaching the final scene owner makes its resource reclaimable");
++        for (unsigned int i = 0; i < 65; ++i)
++        {
++            GeometryFixture temporary;
++            temporary.draw.baseTexture = textureDraw.baseTexture;
++            temporary.draw.textureIdentity = textureDraw.textureIdentity;
++            require(sink->emit(temporary.draw, *world), "refill pruned cache slots with new identities");
++        }
++        const auto bounded = sink->pruneUnused();
++        require(bounded.geometryReleased == 64 && bounded.geometryScanIncomplete,
++            "one prune releases at most 64 geometry handles");
++        require(sink->pruneUnused().geometryReleased == 1 && sink->stats().geometryResidents == 1,
++            "a subsequent explicit prune can finish the remaining orphan");
++        require(sink->emit(active.draw, *world) && backend.geometryUploads == uploads + 65,
++            "slot reuse never aliases the retained geometry identity");
++        sink->clear();
++        require(backend.activeGeometryResources == 0 && backend.activeTextureResources == 0,
++            "normal shutdown still releases every remaining handle exactly once");
++        releaseTextureDraw(textureDraw);
++        std::cout << "WP1340_UNUSED_CACHE_LIFETIME_AND_GATE_PASS\n";
+     }
+ 
+     void testBoundedNativeResourceSink()
+@@ -2005,6 +2110,7 @@
+ 
+ int main()
+ {
++    testUnusedNativeCacheWp1340();
+     testGeometryLowering();
+     testUncompressedAndRowLength();
+     testBc1Bc2Bc3();

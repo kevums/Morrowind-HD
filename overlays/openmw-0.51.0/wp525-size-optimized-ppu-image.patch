@@ -1,0 +1,70 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -15,8 +15,25 @@ include(GNUInstallDirs)
+ 
+ option(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT
+     "Advance target dependency discovery past desktop OpenGL; configure audit only" OFF)
++option(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE
++    "Optimize the complete Cell application image for executable footprint" OFF)
+ set(OPENMW_PS3_OVERLAY_ROOT "" CACHE PATH "OpenMW PS3 integration repository")
+ 
++if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE
++        AND NOT OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
++    message(FATAL_ERROR
++        "OPENMW_PS3_SIZE_OPTIMIZED_IMAGE requires the native Cell configuration")
++endif()
++
++if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
++    set(OPENMW_PS3_SIZE_COMPILE_OPTIONS
++        -fno-align-functions -fno-align-jumps -fno-align-labels
++        -fno-align-loops -fno-unroll-loops -freorder-blocks-algorithm=simple
++        --param=inline-unit-growth=5 --param=large-function-growth=20
++        --param=max-inline-functions-called-once-insns=1000)
++    message(STATUS "Cell compact O2 application image enabled; WP-525 validation active")
++endif()
++
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     # PSL1GHT has no separate libdl; dynamic loader entry points are not part of
+     # the Cell runtime contract. Its GNU linker does support archive rescans.
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -120,8 +120,12 @@ add_openmw_dir (mwbase
+ add_library(openmw-lib STATIC
+     ${OPENMW_FILES}
+     ${OPENMW_SOURCES}
+ )
+ 
++if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
++    target_compile_options(openmw-lib PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
++endif()
++
+ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+     set(_openmw_ps3_legacy_gl_state_header
+         "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/legacy-gl-state-tokens.hpp")
+@@ -172,6 +176,10 @@ if(BUILD_OPENMW)
+ 
+     target_link_libraries(openmw openmw-lib)
+ 
++    if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
++        target_compile_options(openmw PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
++    endif()
++
+     if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+         target_compile_options(openmw PRIVATE -mminimal-toc)
+         target_include_directories(openmw PRIVATE "${OPENMW_PS3_OVERLAY_ROOT}")
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -627,6 +627,10 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT)
+ 
+ add_library(components STATIC ${COMPONENT_FILES})
+ 
++if(OPENMW_PS3_SIZE_OPTIMIZED_IMAGE)
++    target_compile_options(components PRIVATE ${OPENMW_PS3_SIZE_COMPILE_OPTIONS})
++endif()
++
+ set(OPENMW_SQLITE_LINK_LIBRARIES
+     SQLite3::SQLite3
+     ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY})

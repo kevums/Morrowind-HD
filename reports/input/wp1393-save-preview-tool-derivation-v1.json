@@ -1,0 +1,100 @@
+{
+  "work_package": "WP-1393",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "scripts/wp1389-vgamepad-ui.py",
+      "source_sha256": "64f94ae846fee252b0f04eebbe64dfb36015374e55c33eaafcde277fcdd680a9",
+      "output": "scripts/wp1393-vgamepad-ui.py",
+      "output_sha256": "2a23dcea6213a099d86e27b8713b3fc1a605ed6137b5f2983162759e14b74982",
+      "changes": [
+        {
+          "old": "WP1389",
+          "new": "WP1393",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "tools/prepare_reload_selection_wp1389_candidate.py",
+      "source_sha256": "a1888fde0f9875b11f0a5b72e25f4ae826f949f1f2c28629d46b3ff55f37a2ea",
+      "output": "tools/prepare_save_preview_selection_wp1393.py",
+      "output_sha256": "06463bf4dea882f61327e6e5ffe87a00d01963a519cb4fe89dc494506aab28a0",
+      "changes": [
+        {
+          "old": "1388",
+          "new": "1392",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-save-reload-rpcs3-wp1389-candidate.ps1",
+      "source_sha256": "eb5e4363bacae51064af46eaca7011de23cdb19ab7f4b15d43ac87cae7b00756",
+      "output": "scripts/run-save-preview-rpcs3-wp1393.ps1",
+      "output_sha256": "714149af483f5bccdd5e0ecc5e71420ee9ca93327f96ccd467e499636b61c66d",
+      "changes": [
+        {
+          "old": "    two_ordinary_save_loads = [regex]::Matches($tty, 'Reading save file Day_2___17_Last_Seed_3_p_m_\\.omwsave').Count -eq 2\n    two_save_headers_read = [regex]::Matches($tty, \"Loading saved game 'Day 2 - 17 Last Seed 3 p.m.' for character '1'\").Count -eq 2\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -eq 2\n    no_new_game_started = $tty -notmatch 'Starting a new game'\n    save_fixture_source_preserved = (Hash-File $SaveFixture) -eq $identity.save_fixture_sha256\n    save_fixture_copy_preserved = (Hash-File $saveCopy) -eq $identity.save_fixture_sha256\n",
+          "new": "    native_session_contract = [bool]$base.passed -and $baseExit -eq 0\n    two_ordinary_save_loads = [regex]::Matches($tty, 'Reading save file [^\\r\\n]+\\.omwsave').Count -eq 2\n    two_save_headers_read = [regex]::Matches($tty, \"Loading saved game '[^\\r\\n]+' for character '1'\").Count -eq 2\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -ge 2\n    ordinary_save_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=savegame').Count -eq 1\n    ordinary_save_completed = [regex]::Matches($tty, \"'[^\\r\\n]+' is saved in [0-9.]+ms\").Count -eq 1\n    no_new_game_started = $tty -notmatch 'Starting a new game'\n    save_fixture_source_preserved = (Hash-File $SaveFixture) -eq $identity.save_fixture_sha256\n    save_fixture_copy_preserved = (Hash-File $saveCopy) -eq $identity.save_fixture_sha256\n    two_save_files = @(Get-ChildItem -LiteralPath (Split-Path -Parent $saveCopy) -Filter '*.omwsave').Count -eq 2\n    bounded_legacy_preview_decoded = $tty -match 'SAVE_PREVIEW_DECODE schema=1 decoded=1 width=259 height=133 '\n    screenshot_handled = $tty -match 'SAVE_PREVIEW_IMAGE schema=1 ' -or $tty -match 'SAVE_SCREENSHOT_POLICY schema=1 [^\\r\\n]*skip=1'\n    no_legacy_screenshot_rejection = $tty -notmatch 'LEGACY_GL_REJECT op=glReadPixels'\n    no_ui_staging_oom = $tty -notmatch 'UI_STAGING_OOM|StagingAllocationFailed'\n    populated_scene_cleanup = $tty -match 'WP1388_SCENE_CLEAR_RECLAIM schema=1 native_sink=1 geometry_residents=[1-9][0-9]* '\n    cleanup_final_snapshot = $tty -match 'WP1388_SCENE_CLEAR_MEMORY schema=1 stage=allocator_trimmed query_result=0'\n",
+          "count": 1
+        },
+        {
+          "old": "WP1389",
+          "new": "WP1393",
+          "count": 4
+        },
+        {
+          "old": "WP-1389",
+          "new": "WP-1393",
+          "count": 3
+        },
+        {
+          "old": "wp1389-vgamepad-ui.py",
+          "new": "wp1393-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "wp1389-reload-result.json",
+          "new": "wp1393-save-preview-result.json",
+          "count": 1
+        },
+        {
+          "old": "Day_2___17_Last_Seed_3_p_m_.omwsave",
+          "new": "Day_2___17_Last_Seed_2_p_m_.omwsave",
+          "count": 1
+        },
+        {
+          "old": "1388",
+          "new": "1392",
+          "count": 15
+        },
+        {
+          "old": "WP1392_SCENE_CLEAR",
+          "new": "WP1388_SCENE_CLEAR",
+          "count": 2
+        },
+        {
+          "old": "prepare_reload_selection_wp1389_candidate.py",
+          "new": "prepare_save_preview_selection_wp1393.py",
+          "count": 1
+        },
+        {
+          "old": "run-game-shell-rpcs3-wp1387.ps1",
+          "new": "run-native-session-rpcs3-wp1390.ps1",
+          "count": 2
+        },
+        {
+          "old": "[ValidateRange(600,7200)][int] $ObservationSeconds = 2700,",
+          "new": "[ValidateRange(600,7200)][int] $ObservationSeconds = 7200,",
+          "count": 1
+        },
+        {
+          "old": "# The inherited shell runner's session gate is separate from these New Game checks.",
+          "new": "# The ordinary native session and save-preview reload gates are both required.",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

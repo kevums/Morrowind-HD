@@ -1,0 +1,196 @@
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+index 506ae8c..f59f7fb 100644
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -4,6 +4,13 @@
+ #include <iomanip>
+ #include <limits>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include <osg/BlendFunc>
+ #include <osg/LightModel>
+ #include <osg/Material>
+@@ -67,6 +74,35 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    struct Ps3AnimSourceMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3AnimSourceMemory(Ps3AnimSourceMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    void reportPs3AnimSourceMemory(bool active, const char* stage)
++    {
++        if (!active)
++            return;
++
++        Ps3AnimSourceMemoryInfo info {};
++        const s32 result = queryPs3AnimSourceMemory(&info);
++        std::printf(
++            "OPENMW_PS3_ANIM_SOURCE_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
++            stage, static_cast<int>(result), info.total, info.available,
++            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++    }
++#else
++    void reportPs3AnimSourceMemory(bool, const char*) {}
++#endif
++
+     /// Removes all particle systems and related nodes in a subgraph.
+     class RemoveParticlesVisitor : public osg::NodeVisitor
+     {
+@@ -650,8 +686,9 @@ namespace MWRender
+                 addSingleAnimSource(name, baseModel);
+     }
+ 
+-    void Animation::addAnimSource(std::string_view model, const std::string& baseModel)
++    void Animation::addAnimSource(std::string_view model, const std::string& baseModel, bool reportPs3Substages)
+     {
++        reportPs3AnimSourceMemory(reportPs3Substages, "add_source_begin");
+         constexpr VFS::Path::ExtensionView kf("kf");
+         constexpr VFS::Path::ExtensionView nif("nif");
+ 
+@@ -659,28 +696,44 @@ namespace MWRender
+ 
+         if (kfname.extension() == nif)
+             kfname.changeExtension(kf);
++        reportPs3AnimSourceMemory(reportPs3Substages, "keyframe_path_ready");
+ 
+-        addSingleAnimSource(kfname, baseModel);
++        reportPs3AnimSourceMemory(reportPs3Substages, "single_source_before");
++        addSingleAnimSource(kfname, baseModel, reportPs3Substages);
++        reportPs3AnimSourceMemory(reportPs3Substages, "single_source_ready");
+ 
+         if (Settings::game().mUseAdditionalAnimSources)
++        {
++            reportPs3AnimSourceMemory(reportPs3Substages, "additional_sources_before");
+             loadAdditionalAnimations(kfname, baseModel);
++            reportPs3AnimSourceMemory(reportPs3Substages, "additional_sources_ready");
++        }
++        reportPs3AnimSourceMemory(reportPs3Substages, "add_source_complete");
+     }
+ 
+     std::shared_ptr<Animation::AnimSource> Animation::addSingleAnimSource(
+-        const std::string& kfname, const std::string& baseModel)
++        const std::string& kfname, const std::string& baseModel, bool reportPs3Substages)
+     {
++        reportPs3AnimSourceMemory(reportPs3Substages, "single_begin");
+         if (!mResourceSystem->getVFS()->exists(kfname))
+             return nullptr;
++        reportPs3AnimSourceMemory(reportPs3Substages, "vfs_exists_ready");
+ 
++        reportPs3AnimSourceMemory(reportPs3Substages, "anim_source_alloc_before");
+         auto animsrc = std::make_shared<AnimSource>();
++        reportPs3AnimSourceMemory(reportPs3Substages, "anim_source_alloc_ready");
++        reportPs3AnimSourceMemory(reportPs3Substages, "keyframe_get_before");
+         animsrc->mKeyframes = mResourceSystem->getKeyframeManager()->get(VFS::Path::toNormalized(kfname));
++        reportPs3AnimSourceMemory(reportPs3Substages, "keyframe_get_ready");
+ 
+         if (!animsrc->mKeyframes || animsrc->mKeyframes->mTextKeys.empty()
+             || animsrc->mKeyframes->mKeyframeControllers.empty())
+             return nullptr;
++        reportPs3AnimSourceMemory(reportPs3Substages, "keyframe_validated");
+ 
+         const NodeMap& nodeMap = getNodeMap();
+         const auto& controllerMap = animsrc->mKeyframes->mKeyframeControllers;
++        reportPs3AnimSourceMemory(reportPs3Substages, "controller_clones_before");
+         for (SceneUtil::KeyframeHolder::KeyframeControllerMap::const_iterator it = controllerMap.begin();
+              it != controllerMap.end(); ++it)
+         {
+@@ -704,17 +757,24 @@ namespace MWRender
+ 
+             animsrc->mControllerMap[blendMask].insert(std::make_pair(bonename, cloned));
+         }
++        reportPs3AnimSourceMemory(reportPs3Substages, "controller_clones_ready");
+ 
+         mAnimSources.push_back(animsrc);
++        reportPs3AnimSourceMemory(reportPs3Substages, "source_list_ready");
+ 
+         mSupportedDirections.clear();
++        reportPs3AnimSourceMemory(reportPs3Substages, "group_index_before");
+         for (const std::string& group : mAnimSources.back()->getTextKeys().getGroups())
+             mSupportedAnimations.insert(group);
++        reportPs3AnimSourceMemory(reportPs3Substages, "group_index_ready");
+ 
++        reportPs3AnimSourceMemory(reportPs3Substages, "controller_sources_before");
+         SceneUtil::AssignControllerSourcesVisitor assignVisitor(mAnimationTimePtr[0]);
+         mObjectRoot->accept(assignVisitor);
++        reportPs3AnimSourceMemory(reportPs3Substages, "controller_sources_ready");
+ 
+         // Determine the movement accumulation bone if necessary
++        reportPs3AnimSourceMemory(reportPs3Substages, "accumulation_before");
+         if (!mAccumRoot)
+         {
+             // Priority matters! bip01 is preferred.
+@@ -738,8 +798,10 @@ namespace MWRender
+                     break;
+             }
+         }
++        reportPs3AnimSourceMemory(reportPs3Substages, "accumulation_ready");
+ 
+         // Get the blending rules
++        reportPs3AnimSourceMemory(reportPs3Substages, "blend_rules_before");
+         if (Settings::game().mSmoothAnimTransitions)
+         {
+             constexpr VFS::Path::ExtensionView yaml("yaml");
+@@ -769,7 +831,9 @@ namespace MWRender
+             // At this point blendRules will either be nullptr or an AnimBlendRules instance with > 0 rules inside.
+             animsrc->mAnimBlendRules = blendRules;
+         }
++        reportPs3AnimSourceMemory(reportPs3Substages, "blend_rules_ready");
+ 
++        reportPs3AnimSourceMemory(reportPs3Substages, "single_complete");
+         return animsrc;
+     }
+ 
+diff --git a/apps/openmw/mwrender/animation.hpp b/apps/openmw/mwrender/animation.hpp
+index c56de21..9c5dcbe 100644
+--- a/apps/openmw/mwrender/animation.hpp
++++ b/apps/openmw/mwrender/animation.hpp
+@@ -304,8 +304,10 @@ namespace MWRender
+          * @param model The file to add the keyframes for. Note that the .nif file extension will be replaced with .kf.
+          * @param baseModel The filename of the mObjectRoot, only used for error messages.
+          */
+-        void addAnimSource(std::string_view model, const std::string& baseModel);
+-        std::shared_ptr<AnimSource> addSingleAnimSource(const std::string& model, const std::string& baseModel);
++        void addAnimSource(
++            std::string_view model, const std::string& baseModel, bool reportPs3Substages = false);
++        std::shared_ptr<AnimSource> addSingleAnimSource(
++            const std::string& model, const std::string& baseModel, bool reportPs3Substages = false);
+ 
+         /** Adds an additional light to the given node using the specified ESM record. */
+         void addExtraLight(osg::ref_ptr<osg::Group> parent, const SceneUtil::LightCommon& light);
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+index 0a605b9..25dbbf8 100644
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -661,10 +661,15 @@ namespace MWRender
+         }
+ #endif
+ 
++        bool reportBaseAnimSourceSubstages = false;
++#if defined(__PSL1GHT__)
++        reportBaseAnimSourceSubstages = sPs3NpcRebuildTelemetryActive;
++#endif
++
+         if (!base.empty())
+         {
+             reportPs3NpcRebuildMemory("base_anim_source_before");
+-            addAnimSource(base, smodel);
++            addAnimSource(base, smodel, reportBaseAnimSourceSubstages);
+             reportPs3NpcRebuildMemory("base_anim_source_ready");
+         }
+ 

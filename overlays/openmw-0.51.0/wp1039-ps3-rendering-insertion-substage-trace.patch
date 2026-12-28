@@ -1,0 +1,145 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -143,6 +143,32 @@
+         std::fflush(stdout);
+     }
+ 
++    bool ps3RenderingInsertionSubstageTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp1039-rendering-insertion-substage-trace.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3RenderingInsertionSubstageTrace(
++        const char* event, const char* substage, const char* exception = "none")
++    {
++        Ps3SceneInsertMemoryInfo memory {};
++        const s32 result = queryPs3SceneInsertMemory(&memory);
++        std::printf(
++            "OPENMW_PS3_WP1039_RENDERING_INSERTION_SUBSTAGE schema=1 ref=player "
++            "event=%s substage=%s memory_result=%d total=%u available=%u exception=%s\n",
++            event, substage, static_cast<int>(result), memory.total,
++            memory.available, exception);
++        std::fflush(stdout);
++    }
++
+     void reportPs3ShipwreckCollision(const MWWorld::Ptr& ptr, const MWPhysics::PhysicsSystem& physics)
+     {
+         if (!ps3VerticalPlacementTraceEnabled())
+@@ -266,38 +292,109 @@
+     void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const std::vector<ESM::RefNum>& pagedRefs,
+         MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering)
+     {
++#if defined(__PSL1GHT__)
++        const bool trace = ps3RenderingInsertionSubstageTraceEnabled()
++            && isPs3SceneAddObjectTraceTarget(ptr);
++        const char* substage = "duplicate_guard";
++        try
++        {
++            if (trace)
++                reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         if (ptr.getRefData().getBaseNode() || physics.getActor(ptr))
+         {
+             Log(Debug::Warning) << "Warning: Tried to add " << ptr.getCellRef().getRefId() << " to the scene twice";
+             return;
+         }
+ 
++#if defined(__PSL1GHT__)
++        substage = "corrected_model_lookup";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         const VFS::Path::Normalized model = getModel(ptr);
++#if defined(__PSL1GHT__)
++        substage = "direct_node_rotation";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         const auto rotation = makeDirectNodeRotation(ptr);
+ 
++#if defined(__PSL1GHT__)
++        substage = "rendering_insertion";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         ESM::RefNum refnum = ptr.getCellRef().getRefNum();
+         if (!refnum.hasContentFile() || !std::binary_search(pagedRefs.begin(), pagedRefs.end(), refnum))
+             ptr.getClass().insertObjectRendering(ptr, model, rendering);
+         else
+             ptr.getRefData().setBaseNode(pagedNode);
++#if defined(__PSL1GHT__)
++        substage = "node_rotation";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         setNodeRotation(ptr, rendering, rotation);
+ 
++#if defined(__PSL1GHT__)
++        substage = "mechanics_registration";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         if (ptr.getClass().useAnim())
+             MWBase::Environment::get().getMechanicsManager()->add(ptr);
+ 
++#if defined(__PSL1GHT__)
++        substage = "ripple_emitter";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         if (ptr.getClass().isActor())
+             rendering.addWaterRippleEmitter(ptr);
+ 
+         // Restore effect particles
++#if defined(__PSL1GHT__)
++        substage = "looping_particles";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         world.applyLoopingParticles(ptr);
+ 
++#if defined(__PSL1GHT__)
++        substage = "physics_object_insertion";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         if (!model.empty())
+         {
+             ptr.getClass().insertObject(ptr, model, rotation, physics);
++#if defined(__PSL1GHT__)
++            substage = "shipwreck_collision_report";
++            if (trace)
++                reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+             reportPs3ShipwreckCollision(ptr, physics);
+         }
+ 
++#if defined(__PSL1GHT__)
++        substage = "lua_notification";
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("before", substage);
++#endif
+         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);
++#if defined(__PSL1GHT__)
++        if (trace)
++            reportPs3RenderingInsertionSubstageTrace("complete", "complete");
++        }
++        catch (const std::exception& e)
++        {
++            if (trace)
++                reportPs3RenderingInsertionSubstageTrace(
++                    "exception", substage, e.what());
++            throw;
++        }
++#endif
+     }
+ 
+     void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const MWPhysics::PhysicsSystem& physics,

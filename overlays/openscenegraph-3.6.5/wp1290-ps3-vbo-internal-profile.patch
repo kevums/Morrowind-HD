@@ -1,0 +1,172 @@
+diff --git a/src/osg/Geometry.cpp b/src/osg/Geometry.cpp
+--- a/src/osg/Geometry.cpp
++++ b/src/osg/Geometry.cpp
+@@ -105,6 +105,92 @@ extern "C" void openmw_ps3_wp1289_osg_setter_profile_end(uint64_t* phaseUs, uint
+ }
+ #endif
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    enum Ps3Wp1290VboPhase
++    {
++        PS3_WP1290_GUARD = 0,
++        PS3_WP1290_COLLECTION = 1,
++        PS3_WP1290_SCAN = 2,
++        PS3_WP1290_CONSTRUCTION = 3,
++        PS3_WP1290_ATTACHMENT = 4,
++        PS3_WP1290_INTERNAL_CLOCK_PROBE = 5,
++        PS3_WP1290_OUTER = 6,
++        PS3_WP1290_OUTER_CLOCK_PROBE = 7,
++        PS3_WP1290_SLOT_COUNT = 8
++    };
++
++    struct Ps3Wp1290VboProfile
++    {
++        Ps3Wp1290VboProfile()
++            : mActive(false)
++        {
++            for (unsigned int i = 0; i < PS3_WP1290_SLOT_COUNT; ++i)
++            {
++                mUs[i] = 0;
++                mCount[i] = 0;
++            }
++        }
++
++        bool mActive;
++        uint64_t mUs[PS3_WP1290_SLOT_COUNT];
++        uint32_t mCount[PS3_WP1290_SLOT_COUNT];
++    };
++
++    Ps3Wp1290VboProfile sPs3Wp1290VboProfile;
++
++    struct Ps3Wp1290Timer
++    {
++        typedef std::chrono::steady_clock Clock;
++
++        Ps3Wp1290Timer(unsigned int phase, unsigned int probe)
++            : mPhase(phase)
++            , mProbe(probe)
++            , mEnabled(sPs3Wp1290VboProfile.mActive)
++            , mStart(mEnabled ? Clock::now() : Clock::time_point())
++        {
++        }
++
++        ~Ps3Wp1290Timer()
++        {
++            if (!mEnabled)
++                return;
++            const uint64_t elapsedUs = static_cast<uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - mStart).count());
++            ++sPs3Wp1290VboProfile.mCount[mPhase];
++            sPs3Wp1290VboProfile.mUs[mPhase] += elapsedUs;
++            const Clock::time_point probeStart = Clock::now();
++            const uint64_t probeUs = static_cast<uint64_t>(
++                std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probeStart).count());
++            ++sPs3Wp1290VboProfile.mCount[mProbe];
++            sPs3Wp1290VboProfile.mUs[mProbe] += probeUs;
++        }
++
++        unsigned int mPhase;
++        unsigned int mProbe;
++        bool mEnabled;
++        Clock::time_point mStart;
++    };
++}
++
++extern "C" void openmw_ps3_wp1290_vbo_profile_begin()
++{
++    sPs3Wp1290VboProfile = Ps3Wp1290VboProfile();
++    sPs3Wp1290VboProfile.mActive = true;
++}
++
++extern "C" void openmw_ps3_wp1290_vbo_profile_end(uint64_t* phaseUs, uint32_t* phaseCounts)
++{
++    sPs3Wp1290VboProfile.mActive = false;
++    for (unsigned int i = 0; i < PS3_WP1290_SLOT_COUNT; ++i)
++    {
++        phaseUs[i] = sPs3Wp1290VboProfile.mUs[i];
++        phaseCounts[i] = sPs3Wp1290VboProfile.mCount[i];
++    }
++}
++#endif
++
+ 
+ Geometry::Geometry():
+     _containsDeprecatedData(false)
+@@ -736,6 +822,23 @@ bool Geometry::getDrawElementsList(DrawElementsList& drawElementsList) const
+ 
+ void Geometry::addVertexBufferObjectIfRequired(osg::Array* array)
+ {
++#if defined(__PSL1GHT__)
++    Ps3Wp1290Timer outerTimer(PS3_WP1290_OUTER, PS3_WP1290_OUTER_CLOCK_PROBE);
++    bool attachVbo = false;
++    {
++        Ps3Wp1290Timer timer(PS3_WP1290_GUARD, PS3_WP1290_INTERNAL_CLOCK_PROBE);
++        if (array->getBinding()==Array::BIND_PER_VERTEX || array->getBinding()==Array::BIND_UNDEFINED)
++            attachVbo = !array->getVertexBufferObject();
++    }
++    if (attachVbo)
++    {
++        osg::VertexBufferObject* vbo = getOrCreateVertexBufferObject();
++        {
++            Ps3Wp1290Timer timer(PS3_WP1290_ATTACHMENT, PS3_WP1290_INTERNAL_CLOCK_PROBE);
++            array->setVertexBufferObject(vbo);
++        }
++    }
++#else
+     if (/*_useVertexBufferObjects &&*/ array->getBinding()==Array::BIND_PER_VERTEX || array->getBinding()==Array::BIND_UNDEFINED)
+     {
+         if (!array->getVertexBufferObject())
+@@ -743,6 +846,7 @@ void Geometry::addVertexBufferObjectIfRequired(osg::Array* array)
+             array->setVertexBufferObject(getOrCreateVertexBufferObject());
+         }
+     }
++#endif
+ }
+ 
+ void Geometry::addElementBufferObjectIfRequired(osg::PrimitiveSet* primitiveSet)
+@@ -759,6 +863,35 @@ void Geometry::addElementBufferObjectIfRequired(osg::PrimitiveSet* primitiveSet)
+ 
+ osg::VertexBufferObject* Geometry::getOrCreateVertexBufferObject()
+ {
++#if defined(__PSL1GHT__)
++    ArrayList arrayList;
++    {
++        Ps3Wp1290Timer timer(PS3_WP1290_COLLECTION, PS3_WP1290_INTERNAL_CLOCK_PROBE);
++        getArrayList(arrayList);
++    }
++
++    osg::VertexBufferObject* existingVbo = 0;
++    {
++        Ps3Wp1290Timer timer(PS3_WP1290_SCAN, PS3_WP1290_INTERNAL_CLOCK_PROBE);
++        ArrayList::iterator vitr;
++        for(vitr = arrayList.begin(); vitr != arrayList.end(); ++vitr)
++        {
++            osg::Array* existingArray = vitr->get();
++            if (existingArray->getVertexBufferObject())
++            {
++                existingVbo = existingArray->getVertexBufferObject();
++                break;
++            }
++        }
++    }
++    if (existingVbo)
++        return existingVbo;
++
++    {
++        Ps3Wp1290Timer timer(PS3_WP1290_CONSTRUCTION, PS3_WP1290_INTERNAL_CLOCK_PROBE);
++        return new osg::VertexBufferObject;
++    }
++#else
+     ArrayList arrayList;
+     getArrayList(arrayList);
+ 
+@@ -772,6 +905,7 @@ osg::VertexBufferObject* Geometry::getOrCreateVertexBufferObject()
+     }
+ 
+     return new osg::VertexBufferObject;
++#endif
+ }
+ 
+ osg::ElementBufferObject* Geometry::getOrCreateElementBufferObject()

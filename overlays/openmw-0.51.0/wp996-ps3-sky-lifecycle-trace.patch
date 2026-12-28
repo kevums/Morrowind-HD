@@ -1,0 +1,140 @@
+diff --git a/apps/openmw/mwrender/sky.cpp b/apps/openmw/mwrender/sky.cpp
+index f7c0552..bb60362 100644
+--- a/apps/openmw/mwrender/sky.cpp
++++ b/apps/openmw/mwrender/sky.cpp
+@@ -40,6 +40,67 @@
+ 
+ namespace
+ {
++#if defined(__PSL1GHT__)
++    constexpr const char* ps3SkyLifecycleTracePath
++        = "/dev_hdd0/tmp/openmw_ps3_wp996_sky_lifecycle.txt";
++
++    bool ps3SkyLifecycleTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel
++                = std::fopen("/app_home/openmw/wp996-sky-lifecycle.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
++    void reportPs3SkyLifecycle(const char* event, int requested,
++        bool created, bool enabled, const osg::Group* early,
++        const osg::Group* sky, const osg::Group* root, const osg::Camera* camera)
++    {
++        if (!ps3SkyLifecycleTraceEnabled())
++            return;
++        static unsigned int sequence = 0;
++        static bool firstWrite = true;
++        const osg::StateSet* const stateSet
++            = early == nullptr ? nullptr : early->getStateSet();
++        char line[1024] {};
++        static_cast<void>(std::snprintf(line, sizeof(line),
++            "OPENMW_PS3_WP996_SKY_LIFECYCLE schema=1 sequence=%u event=%s "
++            "requested=%d created=%u enabled=%u early_children=%u "
++            "sky_children=%u root_children=%u early_mask=%08x "
++            "sky_mask=%08x root_mask=%08x camera_cull=%08x "
++            "camera_left=%08x camera_right=%08x render_mode=%u\n",
++            ++sequence, event, requested, created ? 1U : 0U,
++            enabled ? 1U : 0U,
++            early == nullptr ? 0U : early->getNumChildren(),
++            sky == nullptr ? 0U : sky->getNumChildren(),
++            root == nullptr ? 0U : root->getNumChildren(),
++            early == nullptr ? 0U : early->getNodeMask(),
++            sky == nullptr ? 0U : sky->getNodeMask(),
++            root == nullptr ? 0U : root->getNodeMask(),
++            camera == nullptr ? 0U : camera->getCullMask(),
++            camera == nullptr ? 0U : camera->getCullMaskLeft(),
++            camera == nullptr ? 0U : camera->getCullMaskRight(),
++            stateSet == nullptr
++                ? 0U
++                : static_cast<unsigned>(stateSet->getRenderBinMode())));
++        std::printf("%s", line);
++        std::fflush(stdout);
++        std::FILE* const stream
++            = std::fopen(ps3SkyLifecycleTracePath, firstWrite ? "wb" : "ab");
++        if (stream != nullptr)
++        {
++            std::fputs(line, stream);
++            std::fclose(stream);
++            firstWrite = false;
++        }
++    }
++#endif
++
+     class WrapAroundOperator : public osgParticle::Operator
+     {
+     public:
+@@ -331,11 +390,19 @@ namespace MWRender
+ 
+         mPrecipitationOcclusion = Settings::shaders().mWeatherParticleOcclusion;
+         mPrecipitationOccluder = std::make_unique<PrecipitationOccluder>(mSkyRootNode, parentNode, rootNode, camera);
++#if defined(__PSL1GHT__)
++        reportPs3SkyLifecycle("constructor", -1, mCreated, mEnabled,
++            mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++#endif
+     }
+ 
+     void SkyManager::create()
+     {
+         assert(!mCreated);
++#if defined(__PSL1GHT__)
++        reportPs3SkyLifecycle("create_begin", 1, mCreated, mEnabled,
++            mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++#endif
+ 
+         mAtmosphereDay = mSceneManager->getInstance(Settings::models().mSkyatmosphere.get(), mEarlyRenderBinRoot);
+         ModVertexAlphaVisitor modAtmosphere(ModVertexAlphaVisitor::Atmosphere);
+@@ -418,6 +488,10 @@ namespace MWRender
+         mMoonScriptColor = Fallback::Map::getColour("Moons_Script_Color");
+ 
+         mCreated = true;
++#if defined(__PSL1GHT__)
++        reportPs3SkyLifecycle("create_end", 1, mCreated, mEnabled,
++            mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++#endif
+     }
+ 
+     void SkyManager::createRain()
+@@ -573,6 +647,15 @@ namespace MWRender
+         if (!mEnabled)
+             return;
+ 
++#if defined(__PSL1GHT__)
++        static bool firstEnabledUpdateReported = false;
++        if (!firstEnabledUpdateReported && mCreated)
++        {
++            reportPs3SkyLifecycle("first_enabled_update", -1, mCreated,
++                mEnabled, mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++            firstEnabledUpdateReported = true;
++        }
++#endif
+         switchUnderwaterRain();
+ 
+         if (mIsStorm && mParticleNode)
+@@ -622,5 +704,9 @@ namespace MWRender
+     void SkyManager::setEnabled(bool enabled)
+     {
++#if defined(__PSL1GHT__)
++        reportPs3SkyLifecycle("set_enabled_begin", enabled ? 1 : 0,
++            mCreated, mEnabled, mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++#endif
+         if (enabled && !mCreated)
+             create();
+ 
+@@ -638,6 +724,10 @@ namespace MWRender
+         }
+ 
+         mEnabled = enabled;
++#if defined(__PSL1GHT__)
++        reportPs3SkyLifecycle("set_enabled_end", enabled ? 1 : 0,
++            mCreated, mEnabled, mEarlyRenderBinRoot, mSkyNode, mSkyRootNode, mCamera);
++#endif
+     }
+ 
+     void SkyManager::setMoonColour(bool red)

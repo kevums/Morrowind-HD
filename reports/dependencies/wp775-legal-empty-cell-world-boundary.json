@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-775",
+  "status": "legal_empty_cell_loaded_and_first_world_render_failure_localized_to_osg_material_psl1ght_null_dispatch",
+  "date": "2026-08-21",
+  "source_checkpoint": {
+    "commit": "533bca7",
+    "work_package": "WP-770",
+    "eboot_bytes": 18562048,
+    "eboot_sha256": "2e1188928bc2fd931f28f1178f66f6f0277f611c266027fb7fa07d93b23bce7c",
+    "hardware_handoff_trace_returned": false
+  },
+  "implementation": {
+    "fixture_generator": {
+      "path": "tools/create_minimal_omwgame.py",
+      "bytes": 22959,
+      "sha256": "ee4ef09716d19d75e381e4d648bfaa4ede48ba54c8a2a102c15d58a2e79d399b",
+      "wp770_default_golden_preserved": true,
+      "optional_empty_cell_variant": true,
+      "self_parsing": true
+    },
+    "skeleton_generator": {
+      "path": "tools/create_minimal_nif_skeleton.py",
+      "bytes": 5217,
+      "sha256": "4fdb14198497546fea7e243bcdf076d0c391b259ad467da9b6fca32292cc8b35",
+      "geometry_free": true,
+      "self_parsing": true
+    },
+    "wp770_stage_builder": {
+      "path": "tools/stage_minimal_content_rpcs3_wp770.py",
+      "bytes": 10247,
+      "sha256": "29ff7675a9a2be0cc0c917e6e75b2567bc94389ce579046185f004e96542c650",
+      "default_wp770_behavior_preserved": true,
+      "safe_additional_files_supported": true
+    },
+    "wp775_stage_builder": {
+      "path": "tools/stage_empty_cell_rpcs3_wp775.py",
+      "bytes": 4248,
+      "sha256": "9f949c59fa7d04a65b8cba8c9f3ae0b711068c20721434878d22aaf1b6caf145",
+      "exact_eboot_hash_gate": true,
+      "source_manifest_hash_gate": true,
+      "distributable": false
+    },
+    "rpcs3_runner": {
+      "path": "scripts/run-game-shell-rpcs3-wp705.ps1",
+      "bytes": 14789,
+      "sha256": "00d68e0f980bc0ac2bcb39e8f9d26cd12bb8b15a5dc9f1a141880a5f09eac14c",
+      "cell_activation_gate": true,
+      "failed_new_game_classified": true,
+      "minimum_cell_observation_seconds": 30,
+      "live_guest_trace_polling_forbidden": true
+    }
+  },
+  "fixture": {
+    "path": "artifacts/diagnostics/wp775-empty-cell-rpcs3/stage/USRDIR/smoke/OpenMWPS3Smoke.omwgame",
+    "bytes": 5207,
+    "sha256": "9f2cd984c43e43d229f2a65f50456927bc4ca540903eae367ad34cd8fad5f7b4",
+    "record_count": 81,
+    "records": {
+      "wp770_engine_entry_records": 42,
+      "empty_cell_globals": 1,
+      "empty_cell_float_game_settings": 30,
+      "empty_cell_integer_game_settings": 5,
+      "magic_effects": 2,
+      "empty_interior_cells": 1
+    },
+    "cell_name": "OpenMW PS3 Diagnostic Cell",
+    "cell_references": 0,
+    "cell_geometry": 0,
+    "bethesda_or_third_party_content": false
+  },
+  "skeleton": {
+    "paths": [
+      "artifacts/diagnostics/wp775-empty-cell-rpcs3/stage/USRDIR/smoke/meshes/base_anim.nif",
+      "artifacts/diagnostics/wp775-empty-cell-rpcs3/stage/USRDIR/smoke/meshes/xbase_anim.1st.nif"
+    ],
+    "bytes_each": 165,
+    "sha256_each": "70e63273a67554e901106f93de2b1eaffdb920942ccc8f094be914ac85057883",
+    "root": "Bip01",
+    "geometry": false
+  },
+  "boundary_progression": [
+    {"boundary": "meshes/base_anim.nif missing", "resolution": "geometry-free NetImmerse 4.0.0.2 NiNode skeleton"},
+    {"boundary": "chargenstate and startup game settings missing", "resolution": "legal ESM3 globals and canonical typed GMST values"},
+    {"boundary": "Shield and Paralyze magic effects missing", "resolution": "minimal indexed MGEF records"},
+    {"boundary": "meshes/xbase_anim.1st.nif missing", "resolution": "same geometry-free skeleton alias; controlled run ruled it out"},
+    {"boundary": "first world render null access", "resolution": "localized; renderer fix deferred to WP-780"}
+  ],
+  "diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp775-empty-cell-rpcs3",
+    "files": 356,
+    "source_manifest_files": 353,
+    "payload_manifest_sha256": "16400680ce4efae1f597950d3bb51d01fc8892560f5635ffd51365ba12af723a",
+    "stage_verification_sha256": "3af48a95a62fef4674d4b67c9099f3f9ca10c5fa54b8024a2efc77199928d8c8",
+    "distributable": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Recompiler (LLVM)",
+    "official_tes3mp_server": "0.8.1 protocol 10 CrabNet protocol 7",
+    "test_endpoint": "127.0.0.1:25565",
+    "evidence": "reports/runtime/wp775-empty-cell-static-ppu-attempt-15",
+    "elapsed_seconds": 51.653,
+    "session_ready": true,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "diagnostic_content_loaded": true,
+    "new_game_start_observed": true,
+    "interior_change_observed": true,
+    "loaded_cell_log": "Loading cell OpenMW PS3 Diagnostic Cell",
+    "new_game_start_failed": false,
+    "missing_game_setting_or_magic_effect_before_fatal": false,
+    "process_alive_after_grace": true,
+    "engine_loop_observed": false,
+    "cell_activation_gate_passed": false,
+    "fatal_lines": 2,
+    "fatal": "VM: Access violation reading location 0x0 at 0x01d670ac",
+    "passed": false,
+    "evidence_sha256": {
+      "guest-renderer-handoff-trace.txt": "ed9080d895ef86c75d84c57b814e728f033647a63d6a446facbb66afc03bcd22",
+      "guest-tes3mp-session-marker.txt": "74c3828c4f3b2bc2bdc8d904d053f1cd441a1db38aabfcecd60cb81cda0885c2",
+      "result.json": "a44c875294bf6d6630086cb89875dc6bd563e59be9347a87442d6325e98b1812",
+      "RPCS3.log": "62a654380a5ae6bf5b32fbe3d9f9749950a03eaecf1600653d826d47262f370d",
+      "TTY.log": "994ed3c3f601f04972902322b78939f75531ebd0107fad8536696ddc1bdc342d"
+    }
+  },
+  "fault_localization": {
+    "debug_elf_bytes": 983095000,
+    "debug_elf_sha256": "76ea9bc6fd3430d9c6d1b59b2b777a50cec7d63befae59fa1ba47d408d736a0f",
+    "eboot_and_debug_elf_are_same_build": true,
+    "fault_lr": "0x01d670ac",
+    "fault_function": "osg::Material::apply(osg::State&) const",
+    "faulting_sequence_entry": "0x01d66ffc",
+    "faulting_operation": "load osg::State dispatch pointer from offset 0x650, then indirect call",
+    "null_dispatch": "osg::State::Color",
+    "preceding_world_render_signals": [
+      "Warning: Light::apply(State&) - not supported.",
+      "OpenGL error invalid enumerant after RenderBin::draw",
+      "OpenGL error invalid operation after RenderBin::draw",
+      "OPENMW_PS3_LEGACY_GL_REJECT op=glCopyTexImage2D reason=native_render_target_path_required"
+    ],
+    "symbolized_callers": [
+      "osg::State::applyAttribute",
+      "osg::State::apply",
+      "osgUtil::RenderStage::drawImplementation",
+      "osgUtil::RenderBin::draw",
+      "osgUtil::SceneView::draw",
+      "osgViewer::Renderer::cull_draw",
+      "osgViewer::ViewerBase::renderingTraversals",
+      "OMW::Engine::frame"
+    ],
+    "controlled_first_person_skeleton_alias_changed_fault": false
+  },
+  "verification": {
+    "python_tests_passed": 12,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "source_manifest_hashes_passed": 353,
+    "exact_eboot_preserved": true,
+    "cell_load_observed": true,
+    "stable_world_frame_passed": false,
+    "physical_hardware_test_requested": false
+  },
+  "claims_not_made": [
+    "the WP-765 package passed on physical PS3 hardware",
+    "the absent hardware handoff trace was captured",
+    "a stable world frame rendered",
+    "gameplay is interactive or playable",
+    "TES3MP reached post-load gameplay state",
+    "the legal fixture replaces user-owned Morrowind content",
+    "the diagnostic stage is a hardware or distributable package"
+  ],
+  "next_work_package": "WP-780 extend the existing PSL1GHT native OSG state-apply bypass to Material::apply, rebuild the cumulative EBOOT, and require the legal empty cell to survive the 30-second RPCS3 world-frame gate."
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1141",
+  "checkpoint": "the normalized-alpha pass-0 atmosphere fade is now the no-sentinel PS3 release default",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "ordinary_single_player_route_repeated": true,
+    "release_enable_sentinel_absent": true,
+    "clean_sky_unique_colors": [209, 210],
+    "hard_seam_absolute_rgb_delta": [0, 0, 0],
+    "world_draws_each": 469,
+    "warm_simulation_fps_average": 41.781,
+    "fatal_or_allocation_failure": false
+  },
+  "classification": {
+    "atmosphere_material_emission_alpha_normalized": true,
+    "vertex_pass_color_alpha_preserved": true,
+    "release_behavior_promoted": true,
+    "visible_cloud_texture_restored": false,
+    "missing_environment_geometry_owner": false
+  },
+  "open_gates": {
+    "visible_cloud_texture": true,
+    "additional_single_player_spatial_and_interaction_coverage": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1142",
+    "name": "next base single-player spatial or interaction coverage gate",
+    "method": "select an uncovered controller-driven viewing direction, adjacent cell, or core interaction from the product audit and verify it on the promoted renderer without TES3MP-specific work",
+    "acceptance": [
+      "ordinary base-Morrowind single-player route",
+      "owned content and current no-sentinel renderer",
+      "new coverage beyond the already certified town and marsh frames",
+      "bounded memory and useful cadence",
+      "no broad-world or physical-hardware claim from RPCS3 alone"
+    ],
+    "hardware_test_policy": "do not request hardware while the next gate is directly answerable in RPCS3"
+  }
+}

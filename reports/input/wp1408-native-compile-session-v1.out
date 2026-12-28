@@ -1,0 +1,13 @@
+SHARED_RPCS3_ACQUIRED project=OpenMW PS3 runner_pid=1272
+Traceback (most recent call last):
+  File "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_leaf_uniform_batch_wp1408.py", line 145, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/compile_leaf_uniform_batch_wp1408.py", line 75, in main
+    originals={p:digest(p) for p in saved_root}
+                 ^^^^^^^^^
+  File "/mnt/f/DEV/OpenMW PS3/openmw-ps3/tools/verify_restoration_manifest_wp1316.py", line 11, in digest
+    with path.open('rb') as stream:
+         ^^^^^^^^^
+AttributeError: 'str' object has no attribute 'open'
+SHARED_RPCS3_RELEASED project=OpenMW PS3 runner_pid=1272

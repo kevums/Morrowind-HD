@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-977",
+  "status": "accepted_exact_deep_terrain_blend_census_ordinal_three_selected",
+  "date": "2026-08-25",
+  "source_checkpoint": "ddf3ae1+WP977",
+  "purpose": "Determine the exact layer ordinal, shader hash, and semantic identity of the two terrain-blend leaves left fail-closed by WP976 without changing submission behavior.",
+  "implementation": {
+    "base_overlays": [
+      "overlays/openmw-0.51.0/wp970-ps3-terrain-blend-native.patch",
+      "overlays/openmw-0.51.0/wp976-ps3-terrain-blend-second-layer.patch"
+    ],
+    "incremental_overlay": "overlays/openmw-0.51.0/wp977-ps3-terrain-blend-deep-census.patch",
+    "incremental_overlay_sha256": "a9f899b8868fda4df7d43dc3c6b6e2a78c21c20dd4f5d50feb9e594c86beead1",
+    "sentinel": "wp977-terrain-blend-deep-census.enabled",
+    "release_default": false,
+    "candidate_layer_names": [
+      "OpenMWPS3TerrainBlendEnvironmentLayer3",
+      "OpenMWPS3TerrainBlendEnvironmentLayer4"
+    ],
+    "diagnostic_submissions": 0,
+    "behavior_change": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp977-terrain-blend-deep-census-nativepack-v1",
+    "eboot_bytes": 18682816,
+    "eboot_sha256": "7460051a3e7eef4fad6edf3596334f1bec973f713ca45a7a6d96663f60551fb9",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "1e9ead233d0a76014167620c3d729f40d80baa527b661363b5f512d31f90919a",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp977-owned-goty-terrain-blend-deep-census-rpcs3-v1",
+    "files": 380,
+    "payload_manifest_sha256": "df3e1dae3fac2904f6b808366d488bf198076245831f0ec8a296e0718c74df57",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)"
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp977-terrain-blend-deep-census-rpcs3-0001",
+    "elapsed_seconds": 379.291,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "terrain_base_submissions": 16,
+    "terrain_blend_leaves": 33,
+    "terrain_blend_bridge_rejections": 2,
+    "terrain_blend_finite_mapper_rejections": 0,
+    "terrain_blend_submissions": 31,
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "a5029b93a3b178b4c8d6c31acd3df620f1f7f88c8b31880c82eda3ce48065b07",
+      "world_region_nonblack_pixels": 552255
+    },
+    "wp976_frame_comparison": {
+      "baseline_sha256": "172f645ede67cc2dbb809ca3e6d9aba3332ab9e924bfb2cf45422d07cf66c59d",
+      "different_pixels": 1854,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0,
+      "interpretation": "The observation-only census preserves WP976 visual behavior and the malformed exterior."
+    },
+    "trace_sha256": "7d6a1bd27730b25b66d07de1c5fddfe6bd1a60d0ce030a43954287bed0f5b451",
+    "tty_sha256": "e5c867e59ea3272a4ce65721637d16eea6229020a1c7f0a9d4116fd412adf25e",
+    "formal_verification": "reports/runtime/wp977-terrain-blend-deep-census-rpcs3-0001/terrain-blend-deep-census-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "census": {
+    "records": 2,
+    "semantic_records_unique": 2,
+    "layer_ordinals": [3, 3],
+    "ordinal_four_records": 0,
+    "program_sha256": "8caace95e5f68298bbaab6a888ac227d238a663164bc0f3f07d937fb652932b7",
+    "program": "terrain_blend",
+    "program_status": 0,
+    "write_normals": true,
+    "distinct_meshes": 2,
+    "shared_diffuse_texture": true,
+    "distinct_blend_maps": 2,
+    "diffuse_dimensions": [256, 256],
+    "blend_map_dimensions": [10, 10],
+    "active_texture_units": "0x3",
+    "submitted": 0
+  },
+  "selected_follow_on": {
+    "work_package": "WP-978",
+    "objective": "Expose only terrain-blend layer ordinal three to the already exact finite TerrainBlend contract.",
+    "first_gate": "Retain sixteen base submissions; reduce terrain-blend bridge rejections from two to zero and increase exact resource/RSX submissions from thirty-one to thirty-three; keep mapper, fatal, allocation, and last-resource failures at zero; verify an independent frame and do not add an ordinal-four path."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "162/162 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp977_hardware_package_created": false,
+    "wp977_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

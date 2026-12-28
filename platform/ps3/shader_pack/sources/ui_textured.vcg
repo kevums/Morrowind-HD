@@ -1,0 +1,14 @@
+float4x4 textureMatrix;
+
+void main(
+    float4 position : POSITION,
+    float2 texcoord : TEXCOORD0,
+    float4 color : COLOR0,
+    out float4 clipPosition : POSITION,
+    out float2 diffuseMapUV : TEXCOORD0,
+    out float4 passColor : COLOR0)
+{
+    clipPosition = float4(position.xyz, 1.0);
+    diffuseMapUV = mul(textureMatrix, float4(texcoord, 0.0, 1.0)).xy;
+    passColor = color;
+}

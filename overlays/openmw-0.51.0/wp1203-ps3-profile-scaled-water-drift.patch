@@ -1,0 +1,119 @@
+diff --git a/apps/openmw/mwrender/water.cpp b/apps/openmw/mwrender/water.cpp
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -1,5 +1,6 @@
+ #include "water.hpp"
+ 
++#include <cmath>
+ #include <cstdio>
+ #include <sstream>
+ #include <vector>
+@@ -14,6 +15,7 @@
+ #include <osg/Material>
+ #include <osg/PositionAttitudeTransform>
+ #include <osg/PrimitiveSet>
++#include <osg/TexMat>
+ #include <osg/ViewportIndexed>
+ 
+ #include <osgUtil/CullVisitor>
+@@ -52,6 +54,9 @@ namespace MWRender
+ #if defined(__PSL1GHT__)
+     namespace
+     {
++        constexpr float Ps3WaterDriftUSpeed = 3.f / 256.f;
++        constexpr float Ps3WaterDriftVSpeed = 2.f / 256.f;
++
+         void preparePs3BoundedWaterGeometry(osg::Geometry& geometry)
+         {
+             auto* const positions
+@@ -253,6 +258,9 @@ namespace MWRender
+             mSelectedTexture = 0;
+             mTraversalCount = 0;
+             mSampleCount = 0;
++            mTextureMatrixApplyCount = 0;
++            mSelectedUOffset = 0.f;
++            mSelectedVOffset = 0.f;
+             mHasSample = false;
+             mReported = false;
+         }
+@@ -264,10 +272,17 @@ namespace MWRender
+ 
+             if (!mHasSample || mFramesUntilSample == 0)
+             {
++                const float absoluteTime = static_cast<float>(getInputValue(nv));
+                 if (mDelta != 0.f)
+-                    mSelectedTexture = static_cast<unsigned int>(getInputValue(nv) / mDelta) % mTextures.size();
++                    mSelectedTexture = static_cast<unsigned int>(absoluteTime / mDelta) % mTextures.size();
+                 else
+                     mSelectedTexture = 0;
++                if (mWorldSurface)
++                {
++                    const float uPhase = absoluteTime * Ps3WaterDriftUSpeed;
++                    const float vPhase = absoluteTime * Ps3WaterDriftVSpeed;
++                    mSelectedUOffset = uPhase - std::floor(uPhase);
++                    mSelectedVOffset = vPhase - std::floor(vPhase);
++                }
+                 mFramesUntilSample = mUpdateDivisor - 1;
+                 mHasSample = true;
+                 ++mSampleCount;
+@@ -278,6 +293,19 @@ namespace MWRender
+             // StateSetUpdater alternates two StateSets. The chosen frame must be
+             // applied on every traversal even when its selection is sampled less often.
+             stateset->setTextureAttribute(mTexSlot, mTextures[mSelectedTexture]);
++            if (mWorldSurface)
++            {
++                auto* texMat = dynamic_cast<osg::TexMat*>(stateset->getTextureAttribute(
++                    mTexSlot, osg::StateAttribute::TEXMAT));
++                if (texMat == nullptr)
++                {
++                    osg::ref_ptr<osg::TexMat> created = new osg::TexMat;
++                    stateset->setTextureAttribute(mTexSlot, created);
++                    texMat = created;
++                }
++                texMat->setMatrix(osg::Matrixf::translate(
++                    mSelectedUOffset, mSelectedVOffset, 0.f));
++                ++mTextureMatrixApplyCount;
++            }
+             ++mTraversalCount;
+ 
+             if (mWorldSurface && !mReported && mTraversalCount >= 32)
+@@ -289,6 +317,17 @@ namespace MWRender
+                     static_cast<unsigned int>(mUpdateDivisor), mTraversalCount,
+                     mSampleCount, mTraversalCount,
+                     static_cast<unsigned int>(mTextures.size()));
++                std::printf(
++                    "OPENMW_PS3_WP1203_PROFILE_SCALED_WATER_DRIFT schema=1 "
++                    "surface=world divisor=%u traversals=%u samples=%u "
++                    "texture_matrix_applies=%u absolute_time=1 "
++                    "u_speed=%.8f v_speed=%.8f extra_textures=0 "
++                    "extra_geometry=0 extra_draws=0 rtt=0\n",
++                    static_cast<unsigned int>(mUpdateDivisor), mTraversalCount,
++                    mSampleCount, mTextureMatrixApplyCount,
++                    static_cast<double>(Ps3WaterDriftUSpeed),
++                    static_cast<double>(Ps3WaterDriftVSpeed));
+                 std::fflush(stdout);
+                 mReported = true;
+             }
+@@ -303,6 +342,9 @@ namespace MWRender
+         unsigned int mSelectedTexture = 0;
+         unsigned int mTraversalCount = 0;
+         unsigned int mSampleCount = 0;
++        unsigned int mTextureMatrixApplyCount = 0;
++        float mSelectedUOffset = 0.f;
++        float mSelectedVOffset = 0.f;
+         bool mWorldSurface = false;
+         bool mHasSample = false;
+         bool mReported = false;
+@@ -755,6 +797,12 @@ namespace MWRender
+         mWaterGeom->setName("Water Geometry");
+ #if defined(__PSL1GHT__)
+         preparePs3BoundedWaterGeometry(*mWaterGeom);
++        std::printf(
++            "OPENMW_PS3_WP1203_WATER_UV_DRIFT_POLICY schema=1 "
++            "source=absolute_time quality_divisor=1 balanced_divisor=2 performance_divisor=4 "
++            "double_buffer_apply=every_traversal extra_textures=0 extra_geometry=0 "
++            "extra_draws=0 rtt=0\n");
++        std::fflush(stdout);
+ #endif
+ 
+         mWaterNode = new osg::PositionAttitudeTransform;

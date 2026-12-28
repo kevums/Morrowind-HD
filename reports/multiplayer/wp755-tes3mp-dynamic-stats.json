@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-755",
+  "status": "official_stock_server_bidirectional_dynamic_stats_and_cell_membership_passed_cell_rpcs3",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "tes3mp_protocol": 10,
+    "crabnet_commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+    "crabnet_protocol": 7,
+    "player_stats_dynamic_id": 177,
+    "player_cell_state_id": 153
+  },
+  "scope": {
+    "server": "official TES3MP 0.8.1 Win64 dedicated server",
+    "clients": 2,
+    "cell_rpcs3_role": "joining peer",
+    "native_role": "preloaded anchor",
+    "same_cell": "Balmora",
+    "dynamic_stats": [
+      "health",
+      "magicka",
+      "fatigue"
+    ],
+    "exact_stat_fields": [
+      "base",
+      "current_modified",
+      "current",
+      "damage",
+      "progress"
+    ],
+    "post_baseline_delta_required": true,
+    "native_anchor_disconnect_fanout_required": true
+  },
+  "implementation": {
+    "endian_independent_stat_aggregate_codec": true,
+    "full_and_delta_dynamic_stats_decode": true,
+    "stock_header_only_dynamic_stats_request_answered": true,
+    "cell_state_load_unload_membership_published": true,
+    "remote_registry_merges_stat_deltas": true,
+    "openmw_local_creature_stats_published": true,
+    "openmw_remote_creature_stats_applied": true,
+    "old_absolute_modifier_converted_to_openmw_0_51_delta": true,
+    "remote_authority_matches_tes3mp_dedicated_player_per_frame_apply": true,
+    "gameplay_trace_schema": 2,
+    "remote_actor_trace_schema": 2,
+    "openmw_overlay": "overlays/openmw-0.51.0/wp755-tes3mp-dynamic-stats.patch"
+  },
+  "tests": {
+    "host_ctest_suite": {
+      "passed": true,
+      "passed_count": 28,
+      "failed_count": 0
+    },
+    "focused_windows_build": {
+      "passed": true,
+      "exe_bytes": 730112,
+      "exe_sha256": "53a53eb89d4f9b142dd37e832c5d035ee72f799acc348e67f9a0a95da0eb9252"
+    },
+    "synthetic_peer_regression": {
+      "passed": true,
+      "client_exit_code": 0,
+      "server_failures": 0
+    },
+    "official_server_two_native_clients": {
+      "passed": true,
+      "bidirectional_identity": true,
+      "bidirectional_dynamic_stats": true,
+      "bidirectional_position": true,
+      "bidirectional_cell": true,
+      "both_cell_memberships_registered": true,
+      "joining_peer_published_post_load_stat_delta": true,
+      "anchor_observed_peer_disconnect": true,
+      "malformed_packets": 0,
+      "connection_losses": 0
+    },
+    "official_server_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp755-vitality-rpcs3-20260821-071743",
+      "guest_failures": 0,
+      "timed_out": false,
+      "cell_remote_identity": true,
+      "cell_remote_dynamic_stats": true,
+      "cell_remote_position": true,
+      "cell_remote_cell": true,
+      "cell_cell_membership_sent": true,
+      "cell_malformed_packets": 0,
+      "cell_connection_losses": 0,
+      "native_remote_dynamic_stats": true,
+      "native_observed_cell_disconnect": true,
+      "evidence_sha256": {
+        "TTY.log": "743f965dabe499d2f88bb17995325200ead7fe241110f0f0e7603e174a1cb8da",
+        "native-anchor.txt": "bed39e30e21ae67e5eace4f5bbbf2620df2dd59a419bcca64ac3a0f0550761f1",
+        "official-server.txt": "ab3b4c0014f34933221c182300ce81781a843c12e7f185d0a870075378913dc9",
+        "result.txt": "8560c0adf83a4fa02ab292668ab2ca23170e0cf1a06a99a3f43726b1ca0eef77"
+      }
+    },
+    "production_cell_link": {
+      "passed": true,
+      "elf_bytes": 983094944,
+      "elf_sha256": "7b4cd7a40ec379561f2a38233ec92d3eda9ee97bd5bedc1369c8298d7854913c",
+      "text_bytes": 53647247,
+      "data_bytes": 2754858,
+      "bss_bytes": 1656920,
+      "got_bytes": 52568,
+      "single_toc_limit_bytes": 65536,
+      "overlay_reverse_check": true,
+      "dynamic_stats_symbols_retained": true,
+      "trace_schema_2_strings_retained": true
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "wp755_v1_20_package_ready_hardware_run_pending"
+    }
+  },
+  "focused_cell_artifacts": {
+    "raw_elf_bytes": 3351496,
+    "raw_elf_sha256": "93cd04ca9bcd308eb515d9334b5882d9a4f812d1cab16e717b9d56a98e3dcae9",
+    "sprxlinker_elf_bytes": 1156952,
+    "sprxlinker_elf_sha256": "908b36737d34f74d23d32f7fe9f32438e23d6626ee47f1b4ae7126528acb9f5c",
+    "eboot_bytes": 328336,
+    "eboot_sha256": "ac74dfffb43077b30f81b86bb2cea0a21757cccddc5449d3c643ee528f00d7e2"
+  },
+  "hardware_package": {
+    "work_package": "WP-755",
+    "version": "01.20",
+    "xmb_title": "OpenMW PS3 TES3MP WP755",
+    "path": "artifacts/updates/wp755-v1.20-tes3mp-dynamic-stats-hardware/openmw-ps3-wp755-v1.20-tes3mp-dynamic-stats-hardware-update.gnpdrm.pkg",
+    "bytes": 20983456,
+    "sha256": "b7ca5958d726905aaa6863e5ed2bbd312bb96949faaced835ae0fefb623874f9",
+    "eboot_bytes": 18562048,
+    "eboot_sha256": "a082381c4625afd9cf40de2afeda5c5ea5ff0ea416032cab78fdb2fa5110cefa",
+    "raw_inventory_verified": true,
+    "items": 412,
+    "files": 353,
+    "directories": 59,
+    "prohibited_game_or_mod_payload_files": 0,
+    "physical_run_completed": false
+  },
+  "next_work_package": "Install WP-755 v1.20 on physical PS3, attempt Start Game with the official server available, and retain startup, handoff, gameplay, remote-actor, and server traces; the known renderer handoff may still prevent world entry",
+  "claims_not_made": [
+    "a remote OpenMW actor rendered on physical PS3",
+    "dynamic stats were applied inside a live rendered OpenMW world",
+    "the cumulative OpenMW game reached RPCS3 application entry",
+    "the known physical renderer handoff return to XMB is fixed",
+    "attributes, skills, equipment, combat, animation flags, or mechanics synchronize",
+    "the focused two-client probe instantiates an OpenMW world",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

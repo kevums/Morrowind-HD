@@ -1,0 +1,24 @@
+sampler2D diffuseMap;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float4 passColor : COLOR0,
+    float4 materialEmission : TEXCOORD1,
+    float4 fogColor : TEXCOORD2,
+    float2 skyParameters : TEXCOORD3,
+    out float4 color : COLOR0)
+{
+    float textureWeight = skyParameters.x;
+    float opacity = skyParameters.y;
+    float4 sampled = tex2D(diffuseMap, diffuseMapUV);
+    float4 atmosphere = float4(
+        materialEmission.xyz,
+        materialEmission.a * passColor.a);
+    float3 cloudRgb = saturate(sampled.xyz * materialEmission.xyz);
+    float4 clouds = float4(
+        lerp(fogColor.xyz, cloudRgb, passColor.a),
+        sampled.a * passColor.a * opacity);
+    float4 finalColor = lerp(atmosphere, clouds, textureWeight);
+
+    color = float4(textureWeight, opacity, finalColor.a, 1.0);
+}

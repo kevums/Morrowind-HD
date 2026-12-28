@@ -1,0 +1,100 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -803,6 +803,14 @@
+         mPs3ExteriorResidencyElapsed += duration;
+         if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
+             return;
++
++        static const Scene* pressureOwner = nullptr;
++        static OpenMWPS3::OSG::MemoryPressurePruneGate pressurePrune;
++        if (pressureOwner != this || !mPs3ExteriorResidencyPositionInitialized)
++        {
++            pressureOwner = this;
++            pressurePrune.reset();
++        }
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
+@@ -979,6 +987,13 @@
+                 }
+             }
+         }
++        if (mPs3ExteriorResidencyPositionInitialized)
++        {
++            const osg::Vec3f moved = position - mPs3ExteriorResidencyLastPosition;
++            if (moved.x() * moved.x() + moved.y() * moved.y()
++                >= ps3ExteriorResidencyUpdateDistance * ps3ExteriorResidencyUpdateDistance)
++                pressurePrune.reset();
++        }
+         mPs3ExteriorResidencyElapsed = 0.0F;
+         mPs3ExteriorResidencyLastPosition = position;
+         mPs3ExteriorResidencyPositionInitialized = true;
+@@ -1033,6 +1048,7 @@
+         int allocatorTrimResult = 0;
+         if (retired != 0)
+         {
++            pressurePrune.consume();
+             const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
+                 = OpenMWPS3::OSG::clearNativeWorldResourceCache();
+             nativeGeometryResidents = nativeResources.geometryResidents;
+@@ -1093,6 +1109,7 @@
+ 
+         unsigned int activated = 0;
+         bool memoryBlocked = false;
++        bool memoryPressure = false;
+         std::uint32_t availableBeforeActivation = 0;
+         const bool populatedExterior = ps3PopulatedExteriorEnabled();
+         const unsigned int activationBudget = populatedExterior
+@@ -1110,11 +1127,12 @@
+                 = distantStructureTier && distantCandidate
+                 ? ps3DistantStructureMemoryFloorBytes
+                 : ps3ExteriorActivationMemoryFloorBytes;
+-            if (queryPs3SceneInsertMemory(&memory) != 0
+-                || memory.available < activationMemoryFloor)
++            const s32 activationMemoryResult = queryPs3SceneInsertMemory(&memory);
++            if (activationMemoryResult != 0 || memory.available < activationMemoryFloor)
+             {
+                 availableBeforeActivation = memory.available;
+                 memoryBlocked = true;
++                memoryPressure = activationMemoryResult == 0;
+                 break;
+             }
+             availableBeforeActivation = memory.available;
+@@ -1133,6 +1151,37 @@
+                 availableBeforeActivation, candidate.visibleScenery ? 1U : 0U,
+                 populatedExterior ? 1U : 0U);
+             ++activated;
++        }
++
++        if (pressurePrune.observe(memoryPressure))
++        {
++            const auto pruneStarted = std::chrono::steady_clock::now();
++            const struct mallinfo heapBefore = mallinfo();
++            const auto unused = OpenMWPS3::OSG::pruneUnusedNativeWorldResources();
++            const int trim = unused.geometryReleased != 0 || unused.textureReleased != 0
++                ? malloc_trim(0) : 0;
++            Ps3SceneInsertMemoryInfo afterPrune {};
++            const s32 afterPruneResult = queryPs3SceneInsertMemory(&afterPrune);
++            const struct mallinfo heapAfter = mallinfo();
++            const auto pruneUsecs = std::chrono::duration_cast<std::chrono::microseconds>(
++                std::chrono::steady_clock::now() - pruneStarted).count();
++            std::printf(
++                "OPENMW_PS3_WP1340_UNUSED_CACHE schema=1 sink=%u "
++                "geometry_examined=%u geometry_parented=%u geometry_external=%u "
++                "geometry_released=%u geometry_incomplete=%u geometry_bytes=%llu "
++                "texture_examined=%u texture_external=%u texture_released=%u texture_bytes=%llu "
++                "available_before=%u after_result=%d available_after=%u "
++                "allocated_before=%d allocated_after=%d free_before=%d free_after=%d "
++                "trim=%d usecs=%lld blanket_clear=0\n",
++                unused.sinkPresent ? 1U : 0U, unused.geometryExamined,
++                unused.geometryParented, unused.geometryExternallyOwned,
++                unused.geometryReleased, unused.geometryScanIncomplete ? 1U : 0U,
++                static_cast<unsigned long long>(unused.geometryNativeBytes),
++                unused.textureExamined, unused.textureExternallyOwned, unused.textureReleased,
++                static_cast<unsigned long long>(unused.textureNativeBytes),
++                availableBeforeActivation, static_cast<int>(afterPruneResult), afterPrune.available,
++                heapBefore.uordblks, heapAfter.uordblks, heapBefore.fordblks, heapAfter.fordblks,
++                trim, static_cast<long long>(pruneUsecs));
+         }
+ 
+         if (retired != 0 || activated != 0 || memoryBlocked)

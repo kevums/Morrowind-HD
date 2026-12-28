@@ -1,0 +1,29 @@
+import os ;
+
+local ps3dev = [ os.environ PS3DEV ] ;
+local repo-root = [ os.environ OPENMW_PS3_REPO_ROOT ] ;
+
+if ! $(ps3dev)
+{
+    EXIT "PS3DEV is required for the WP-435 Boost Cell build" : 1 ;
+}
+if ! $(repo-root)
+{
+    EXIT "OPENMW_PS3_REPO_ROOT is required for the WP-435 Boost Cell build" : 1 ;
+}
+
+using gcc : ps3
+    : $(repo-root)/scripts/boost-ppu-gxx-filter.sh
+    : <archiver>$(ps3dev)/ppu/bin/ppu-ar
+      <ranlib>$(ps3dev)/ppu/bin/ppu-ranlib
+      <compileflags>-mcpu=cell
+      <compileflags>-mhard-float
+      <compileflags>-ffunction-sections
+      <compileflags>-fdata-sections
+      <compileflags>-std=gnu++20
+      <include>$(ps3dev)/portlibs/ppu/include
+      <include>$(repo-root)/platform/ps3/toolchain
+      <define>_GLIBCXX_HAS_GTHREADS=1
+      <define>_GLIBCXX_USE_PTHREAD_RWLOCK_T=1
+      <define>_GLIBCXX_USE_SCHED_YIELD=1
+    ;

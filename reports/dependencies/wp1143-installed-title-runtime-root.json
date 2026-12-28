@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1143-INSTALLED-RUNTIME-ROOT",
+  "status": "implemented_and_rpcs3_installed_layout_accepted",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "hardware_failure_input": {
+    "package_version": "01.85",
+    "observed_result": "black_screen_then_return_to_xmb",
+    "parse_options_entered": true,
+    "exception": "No default settings file found! Make sure the file \"defaults.bin\" was properly installed.",
+    "physical_menu_visible": false,
+    "physical_world_visible": false
+  },
+  "decision": {
+    "adr": "docs/adr/0305-use-installed-title-runtime-root-on-physical-ps3.md",
+    "runtime_root": "/dev_hdd0/game/OMWP00010/USRDIR",
+    "development_app_home_references_in_final_raw_image": 0,
+    "title_id": "OMWP00010",
+    "fallback_to_app_home": false,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "binary": {
+    "raw_openmw_bytes": 94441568,
+    "raw_openmw_sha256": "02ff52ef80d126ab385d17c4238dbc4ab2ae04186249481f491d3e781fbe11d4",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "ab7dcb582e0a61a0225ae4a2ff6f201ec50ee6a7c5fcb402b842c9799ed65cf3",
+    "eboot_bytes": 18472448,
+    "eboot_sha256": "e4b86d41cd977a3f7ca76d1527b2abb50c724b1bca864d98ed68fd83bcec55e0",
+    "linked_imports": 585,
+    "inline_savres_branches": 0,
+    "nativepack": "artifacts/diagnostics/wp1143-installed-title-runtime-root-nativepack-v1"
+  },
+  "rpcs3_evidence": {
+    "path": "reports/runtime/wp1143-installed-title-runtime-root-rpcs3-0002",
+    "result_sha256": "bf0e63b155b456929de3790dea59ae5a0e8f809f4f21f96a91bf31ee3a04f96a",
+    "tty_sha256": "452f2fab4d27e7d0d4348d5e6d4f6e074e51f79deabce8c93c724a0740120197",
+    "installed_title_layout": true,
+    "defaults_readable_bytes": 61004,
+    "config_readable_bytes": 29785,
+    "resources_version_readable_bytes": 89,
+    "morrowind_readable_bytes": 79837557,
+    "renderer_handoff_ready": true,
+    "engine_entry_observed": true,
+    "engine_loop_observed": true,
+    "required_content_loaded": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "open_gates": {
+    "single_player_physical_native_menu": "pending_wp1144_v1_86",
+    "single_player_physical_load_to_cabin": "pending_wp1144_v1_86",
+    "single_player_broad_world_complete": false,
+    "tes3mp_start_to_visible_world": "open_not_tested_and_parked"
+  }
+}

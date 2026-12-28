@@ -1,0 +1,88 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -55,5 +55,6 @@
+ 
+ #if defined(__PSL1GHT__)
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
+ #include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
+ #endif
+ 
+@@ -653,7 +654,15 @@ void OMW::Engine::createWindow()
+         settings.mAllowDisplayListsForMultiview = Settings::stereo().mAllowDisplayListsForMultiview;
+         settings.mSharedShadowMaps = Settings::stereo().mSharedShadowMaps;
+ 
+-        if (Settings::stereo().mUseCustomView)
++        bool useCustomView = Settings::stereo().mUseCustomView;
++        bool useCustomEyeResolution = Settings::stereo().mUseCustomEyeResolution;
++#if defined(__PSL1GHT__)
++        settings.mMultiview = false;
++        settings.mSharedShadowMaps = true;
++        useCustomView = false;
++        useCustomEyeResolution = false;
++#endif
++        if (useCustomView)
+         {
+             const osg::Vec3 leftEyeOffset(Settings::stereoView().mLeftEyeOffsetX,
+                 Settings::stereoView().mLeftEyeOffsetY, Settings::stereoView().mLeftEyeOffsetZ);
+@@ -707,7 +716,7 @@ void OMW::Engine::createWindow()
+             };
+         }
+ 
+-        if (Settings::stereo().mUseCustomEyeResolution)
++        if (useCustomEyeResolution)
+             settings.mEyeResolution
+                 = osg::Vec2i(Settings::stereoView().mEyeResolutionX, Settings::stereoView().mEyeResolutionY);
+ 
+@@ -763,7 +772,28 @@ void OMW::Engine::prepareEngine()
+     mStateManager = std::make_unique<MWState::StateManager>(mCfgMgr.getUserDataPath() / "saves", mContentFiles);
+     mEnvironment.setStateManager(*mStateManager);
+ 
+-    const bool stereoEnabled = Settings::stereo().mStereoEnabled || osg::DisplaySettings::instance().get()->getStereo();
++    bool nativeStereo = false;
++#if defined(__PSL1GHT__)
++    const OpenMWPS3::Input::GameplayConfigurationBinding ps3Binding
++        = OpenMWPS3::Input::gameplayConfigurationBinding();
++    if (!ps3Binding.ready
++        || !OpenMWPS3::Input::isValid(ps3Binding.presentation))
++        throw std::runtime_error("Native PS3 presentation binding is invalid");
++    nativeStereo = OpenMWPS3::Renderer::isStereo(
++        ps3Binding.presentation.displayProfile);
++    if (nativeStereo)
++    {
++        osg::DisplaySettings* const displaySettings
++            = osg::DisplaySettings::instance().get();
++        displaySettings->setEyeSeparation(
++            displaySettings->getEyeSeparation()
++            * OpenMWPS3::Renderer::stereoDepthScale(
++                ps3Binding.presentation.stereoDepthStep));
++    }
++#endif
++    const bool stereoEnabled = nativeStereo
++        || Settings::stereo().mStereoEnabled
++        || osg::DisplaySettings::instance().get()->getStereo();
+     mStereoManager = std::make_unique<Stereo::Manager>(
+         mViewer, stereoEnabled, Settings::camera().mNearClip, Settings::camera().mViewingDistance);
+ 
+@@ -855,7 +885,8 @@ void OMW::Engine::prepareEngine()
+     osg::ref_ptr<osg::Group> guiRoot = new osg::Group;
+     guiRoot->setName("GUI Root");
+     guiRoot->setNodeMask(MWRender::Mask_GUI);
+-    mStereoManager->disableStereoForNode(guiRoot);
++    if (!nativeStereo)
++        mStereoManager->disableStereoForNode(guiRoot);
+     rootNode->addChild(guiRoot);
+ 
+     mWindowManager = std::make_unique<MWGui::WindowManager>(mWindow, mViewer, guiRoot, mResourceSystem.get(),
+diff --git a/components/stereo/stereomanager.cpp b/components/stereo/stereomanager.cpp
+--- a/components/stereo/stereomanager.cpp
++++ b/components/stereo/stereomanager.cpp
+@@ -205,5 +205,8 @@ namespace Stereo
+         ds->setStereo(true);
+         ds->setStereoMode(osg::DisplaySettings::StereoMode::HORIZONTAL_SPLIT);
+         ds->setUseSceneViewForStereoHint(true);
++#if defined(__PSL1GHT__)
++        ds->setSplitStereoAutoAdjustAspectRatio(false);
++#endif
+ 
+         mMainCamera->addCullCallback(new BruteForceStereoStatesetUpdateCallback(this));

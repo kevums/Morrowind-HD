@@ -1,0 +1,17 @@
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -236,11 +236,13 @@ namespace MWRender
+ 
+         mObjects = std::make_unique<Objects>(mResourceSystem, sceneRoot, unrefQueue);
+ 
++#if !defined(__PSL1GHT__)
+         if (getenv("OPENMW_DONT_PRECOMPILE") == nullptr)
+         {
+             mViewer->setIncrementalCompileOperation(new osgUtil::IncrementalCompileOperation);
+             mViewer->getIncrementalCompileOperation()->setTargetFrameRate(Settings::cells().mTargetFramerate);
+         }
++#endif
+ 
+         mDebugDraw = new Debug::DebugDrawer(mResourceSystem->getSceneManager()->getShaderManager());
+         mDebugDraw->setNodeMask(Mask_Debug);

@@ -1,0 +1,376 @@
+{
+  "work_package": "WP-1386",
+  "passed": true,
+  "sources_sha256": {
+    "tools/compile_controller_release_wp1383.py": "cbc4d9a3b89c0aa60f7c5db3923532ed2bd0859a6043030768b3563012a8c1b3",
+    "tools/build_controller_release_wp1383.py": "cde1db92ce88dc4b89e3caf9d6c30cf27f36bf73091c3f677aff0280a9001110",
+    "tools/audit_controller_release_wp1383.py": "14a9b05e548e7b9adcf37a1ee24a7f6b07e3f4267ebe98aeab295432818b6a91",
+    "scripts/link-controller-release-wp1383.sh": "5788f4c4f1de8fd7d2ad958a00b313af8a3e971b894b0b7c96a36621a5a30c06"
+  },
+  "outputs_sha256": {
+    "tools/compile_tutorial_prompts_wp1386.py": "0f72bfbc7c0196707940248cdd899023f9f9cb8cdce03492af70646cddcbe552",
+    "tools/build_tutorial_prompts_wp1386.py": "138aaecb1a7497c8e510a3e35d4a0d182019aa12f211d623f2fb136440d9bd21",
+    "tools/audit_tutorial_prompts_wp1386.py": "799842faac00c6974842e60518d0d67f36375b9f7f6ae3dbf603b3b4136dddb8",
+    "scripts/link-tutorial-prompts-wp1386.sh": "172234608c6177b428689d5ce8e8e1f866283c5dd6518e023e018fe3a3dabf0d"
+  },
+  "replacements": [
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "prepare_controller_release_wp1383",
+      "new": "prepare_tutorial_prompts_wp1386",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "wp1379-main-scene-native-audit-v1.json",
+      "new": "wp1383-controller-release-native-audit-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "6c4be2c17a426619ed8b092bdf41ac3c8ebb767b9be56719a0cb7afdaad3ec1e",
+      "new": "c8ef821fe1147ba3f65a3fb64e02feec01b74310c8aa4aa71d5c6f14caae77b5",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "mwinput/controllermanager.cpp",
+      "new": "mwscript/interpretercontext.cpp",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "WP-1383",
+      "new": "WP-1386",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "WP1383",
+      "new": "WP1386",
+      "count": 3
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "retained_game_objects=42",
+      "new": "retained_game_objects=43",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "retained=42",
+      "new": "retained=43",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "'real_ics','actual_axis_and_gui_routing_bodies'",
+      "new": "'actual_message_dispatch_body'",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "len(base['units']) == 42",
+      "new": "len(base['units']) == 43",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "    command = rule(ENGINE,target)",
+      "new": "    additional = str(SOURCE/'apps/openmw/mwinput/actions.hpp')\n    additional_hash = digest(watch(additional))\n    command = rule(ENGINE,target)",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "            assert compiled_dependencies(obj) == deps\n            hashes = {p:digest(p) for p in sorted(deps)}",
+      "new": "            expected_deps = deps | ({additional} if variant == 'candidate' else set())\n            assert compiled_dependencies(obj) == expected_deps\n            hashes = {p:digest(p) for p in sorted(expected_deps)}\n            if additional in hashes: assert hashes[additional] == additional_hash",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "                unit.update(candidate_object=str(obj)",
+      "new": "                unit['dependency_paths'] = sorted(expected_deps)\n                unit.update(candidate_object=str(obj)",
+      "count": 1
+    },
+    {
+      "source": "tools/compile_controller_release_wp1383.py",
+      "target": "tools/compile_tutorial_prompts_wp1386.py",
+      "old": "WP1379",
+      "new": "WP1383",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "prepare_controller_release_wp1383",
+      "new": "prepare_tutorial_prompts_wp1386",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "mwinput/controllermanager.cpp",
+      "new": "mwscript/interpretercontext.cpp",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "controllermanager.cpp.obj",
+      "new": "interpretercontext.cpp.obj",
+      "count": 2
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "WP-1383",
+      "new": "WP-1386",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "WP1383",
+      "new": "WP1386",
+      "count": 2
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "openmw-wp1383-v1",
+      "new": "openmw-wp1386-v1",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "controller-release correction",
+      "new": "tutorial prompt correction",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "shipped v2.46",
+      "new": "shipped v2.47",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "retained=42",
+      "new": "retained=43",
+      "count": 1
+    },
+    {
+      "source": "tools/build_controller_release_wp1383.py",
+      "target": "tools/build_tutorial_prompts_wp1386.py",
+      "old": "len(current) == 43 and len(previous) == 42",
+      "new": "len(current) == 44 and len(previous) == 43",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "prepare_controller_release_wp1383",
+      "new": "prepare_tutorial_prompts_wp1386",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "wp1379-main-scene-native-audit-v1.json",
+      "new": "wp1383-controller-release-native-audit-v1.json",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "6c4be2c17a426619ed8b092bdf41ac3c8ebb767b9be56719a0cb7afdaad3ec1e",
+      "new": "c8ef821fe1147ba3f65a3fb64e02feec01b74310c8aa4aa71d5c6f14caae77b5",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "mwinput/controllermanager.cpp",
+      "new": "mwscript/interpretercontext.cpp",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "WP-1383",
+      "new": "WP-1386",
+      "count": 2
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "WP1383",
+      "new": "WP1386",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "openmw-wp1383-v1",
+      "new": "openmw-wp1386-v1",
+      "count": 2
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "link-controller-release-wp1383.sh",
+      "new": "link-tutorial-prompts-wp1386.sh",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "derive_controller_link_wp1383.py",
+      "new": "derive_tutorial_native_wp1386.py",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "wp1383-link-tool-derivation.json",
+      "new": "wp1386-native-tool-derivation.json",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "controller correction",
+      "new": "tutorial prompt correction",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "retained_game_objects=42",
+      "new": "retained_game_objects=43",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "retained=42",
+      "new": "retained=43",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "'real_ics','actual_axis_and_gui_routing_bodies'",
+      "new": "'actual_message_dispatch_body'",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "==(1,42)",
+      "new": "==(1,43)",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "len(old)==42 and len(new)==43",
+      "new": "len(old)==43 and len(new)==44",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "['cases'])==25",
+      "new": "['cases'])==14",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "['cases'].values())==9",
+      "new": "['cases'].values())==4",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "        assert compiled_dependencies(obj)==set(row['dependency_sha256'])==set(unit['dependency_paths'])",
+      "new": "        assert compiled_dependencies(obj)==set(row['dependency_sha256'])\n        if role=='candidate': assert set(row['dependency_sha256'])==set(unit['dependency_paths'])",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "    assert {p for p,h in a.items() if b[p]!=h}=={str(SOURCE/RELATIVE)}",
+      "new": "    additional=str(SOURCE/'apps/openmw/mwinput/actions.hpp')\n    assert set(b)==set(a)|{additional}\n    assert {p for p,h in a.items() if b[p]!=h}=={str(SOURCE/RELATIVE)}",
+      "count": 1
+    },
+    {
+      "source": "tools/audit_controller_release_wp1383.py",
+      "target": "tools/audit_tutorial_prompts_wp1386.py",
+      "old": "reports/input/wp1386-native-tool-derivation.json",
+      "new": "reports/input/wp1386-native-tool-derivation-v2.json",
+      "count": 1
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "openmw-wp1383-v1",
+      "new": "openmw-wp1386-v1",
+      "count": 1
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "wp1383-controller-release-native-v1",
+      "new": "wp1386-tutorial-prompts-native-v1",
+      "count": 1
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "wp1383-controller-release-nativepack-v1",
+      "new": "wp1386-tutorial-prompts-nativepack-v1",
+      "count": 4
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "wp1383-controller-release-link-v1",
+      "new": "wp1386-tutorial-prompts-link-v1",
+      "count": 1
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "build_controller_release_wp1383.py",
+      "new": "build_tutorial_prompts_wp1386.py",
+      "count": 1
+    },
+    {
+      "source": "scripts/link-controller-release-wp1383.sh",
+      "target": "scripts/link-tutorial-prompts-wp1386.sh",
+      "old": "wp1386-tutorial-prompts-native-v1/compiler-result.json",
+      "new": "wp1386-tutorial-prompts-native-v2/compiler-result.json",
+      "count": 1
+    }
+  ],
+  "generated_tools_reconstructed": 4
+}

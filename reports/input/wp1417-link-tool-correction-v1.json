@@ -1,0 +1,10 @@
+{
+  "failed_session": 26064,
+  "exit_code": 1,
+  "original": "tools\\build_movie_queue_wp1417.py",
+  "original_sha256": "9b85b55cca80ea094b39b3daffbf685c917b5570ef713fa341a6774798cd797d",
+  "corrected": "tools\\build_movie_queue_v2_wp1417.py",
+  "corrected_sha256": "db3e41d5d726315612d9005137bc15003d7572ac945db75bd5fbee7221c9fa48",
+  "reason": "The retained video archive is a relative link argument. Replace its exact recorded token without resolving it against the repository directory. V1 did not invoke the linker.",
+  "native_candidate_linked": false
+}

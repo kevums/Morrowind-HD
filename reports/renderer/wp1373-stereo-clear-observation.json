@@ -1,0 +1,34 @@
+{
+  "work_package": "WP-1373",
+  "closed_stereo_capture": true,
+  "clear_rgb": [
+    32,
+    64,
+    255
+  ],
+  "world_capture_matching_pixels_per_eye": [
+    13463,
+    4869
+  ],
+  "clear_argb": "0x102040ff",
+  "begin_frame_and_stereo_clear_unchanged_from_control": true,
+  "source_facts": [
+    "beginFrame clears both stereo eye targets with ClearColor before beginning native world work",
+    "LegacyGlRsxCommandSink viewport and scissor invert Y using physical mDevice.mHeight",
+    "LegacyGlRsxCommandSink clear acts on the current surface and suppresses clears after native world draws"
+  ],
+  "inference": "Uncovered stereo pixels appear to retain the initial eye-target clear. Physical versus logical target dimensions and clear routing need a controlled check.",
+  "baseline_stereo_runtime_compared": false,
+  "cause_confirmed": false,
+  "hardware_boot_freeze_explained": false,
+  "fix_implemented": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1373-ui-program-source-v1\\source-manifest.json": "3b42f32acced1ba23d4c747b6d9a035297745b4a981c45bf34a618edb7e1124b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1372-rsx-wait-source-v1\\candidate\\platform\\ps3\\rsx\\RsxRenderDevice.cpp": "606e77946792fcf620242082ef5e3c658eeed0ed5ce6c541b6155cf543fb4ea8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1373-ui-program-source-v1\\candidate\\platform\\ps3\\rsx\\RsxRenderDevice.cpp": "70ecf712ca6a49126be7f1f93c3dff43c76761a4f5e38f191fa51a55e17f82ad",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1367-preview-native-source-v4\\candidate\\platform\\ps3\\rsx\\RsxRenderDevice.hpp": "0ae0b0049166a41014825b855b825f040f97091271765e0ed842779751799f16",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\platform\\ps3\\rsx\\LegacyGlRsxCommandSink.cpp": "bd5018289ef8e47377f22915fab0b8937552951c0d65bedc5d851d276945e76f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1373-ui-program-native-audit-v1.json": "cd3bea0010bda60f15c1fa3c0299eaeb5fd2bfd6c1446dd45bbd5a12039bb967",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1373-frame-packed-ui-visual-v1.json": "f9ad6ccdbf18a8138a3add6aef6e0a09eb4c54f09a943fe69b0a9a0e783bb254"
+  }
+}

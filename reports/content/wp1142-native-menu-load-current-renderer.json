@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1142",
+  "classification": "the authentic OpenMW title-menu Load path reads and reconstructs a base-Morrowind save with the current promoted renderer",
+  "passed": true,
+  "checks_passed": 14,
+  "checks_total": 14,
+  "eboot_sha256": "e8217e05f677c87e73b38dd0154a7daaf9d762dab66341ba9ed1c84946110709",
+  "same_eboot_as_wp1141": true,
+  "single_player_first": true,
+  "tes3mp_specific_work_parked": true,
+  "fixture": {
+    "evidence": "reports/runtime/wp1142-base-morrowind-save-fixture-rpcs3-0002",
+    "purpose": "produce one saveable post-character-generation fixture without weakening OpenMW's normal character-creation save restriction",
+    "forced_start_cell": "Unknown Shipwreck, Cabin",
+    "bypasses_character_creation": true,
+    "normal_new_game_evidence": false,
+    "save_path": "Autosave.omwsave",
+    "save_bytes": 16347,
+    "save_sha256": "07c8dd42e2d728a291f64bb39e1dcbd0e08f607b64c4056d86c68d6236f00974",
+    "save_request_count": 1,
+    "save_complete_count": 1,
+    "nonrecoverable_fatal_count": 0,
+    "wrapper_gate_passed": true,
+    "generic_runner_exit_code": 1,
+    "generic_runner_exit_explanation": "the exact RPCS3 process was deliberately stopped after the save was preserved, so no peaceful-shutdown or unchanged-session-marker claim is made"
+  },
+  "load": {
+    "evidence": "reports/runtime/wp1142-base-morrowind-native-menu-load-rpcs3-0002",
+    "native_boot_count": 1,
+    "headless_game_shell_count": 1,
+    "legacy_selector_count": 0,
+    "automatic_new_game_count": 0,
+    "menu_input_visually_observed": true,
+    "read_save_count": 1,
+    "loaded_save_count": 1,
+    "reconstructed_cell": "Unknown Shipwreck, Cabin",
+    "reconstructed_cell_count": 1,
+    "subsequent_exterior_cell_observed": "Azura's Coast Region (16, 4)",
+    "settled_exterior_visual_observed": true,
+    "settled_visual_contents": [
+      "terrain",
+      "water",
+      "shipwreck deck and rails",
+      "large rocks",
+      "HUD",
+      "repaired atmosphere gradient"
+    ],
+    "native_world_draws": 15,
+    "geometry_uploads": 15,
+    "nonrecoverable_fatal_count": 0,
+    "wrapper_gate_passed": true,
+    "generic_runner_exit_code": 1,
+    "generic_runner_exit_explanation": "the exact RPCS3 process was deliberately stopped after the settled visual observation; the stronger WP1142 post-run gate passed"
+  },
+  "readback_boundary": {
+    "phase": "first_loaded_frame_pre_settle",
+    "sha256": "589d3f05be5eb1dedd74b8c025e8210f6067bd5106d81f70b76e4ba83a6a9245",
+    "valid": true,
+    "passed": true,
+    "world_geometry_claimed_from_readback": false,
+    "reason": "the automatic PPM is an early mostly-black/UI frame; the later settled exterior observation and transcript are separate evidence"
+  },
+  "rejected_attempts": [
+    {
+      "evidence": "reports/runtime/wp1142-base-morrowind-save-fixture-rpcs3-0001",
+      "accepted": false,
+      "reason": "OpenMW correctly refused quicksave while canonical character creation remained active"
+    }
+  ],
+  "grey_screen_diagnosis": {
+    "codex_restart_or_update_corrupted_repository": false,
+    "fresh_eboot_rpcs3_compile_grey": "new EBOOT hashes can remain grey for roughly ten minutes while RPCS3 compiles LLVM PPU modules",
+    "former_flat_world_sky_owner": "the PS3 X8 atmosphere alpha/blending path",
+    "former_flat_world_sky_fixed_by": "WP1141 normalized material alpha and preserved authored vertex fade",
+    "current_world_geometry_present_in_rpcs3": true
+  },
+  "physical_ps3_evidence": false,
+  "completion_claimed": false,
+  "remaining_gaps": [
+    "ordinary controller-driven Save from a settled base-Morrowind game remains open",
+    "dialogue, inventory, combat, quest progression, and broad-world completeness remain open",
+    "visible cloud texture remains ineffective",
+    "physical single-player start-to-visible-world remains open",
+    "TES3MP start-to-visible-world remains separately parked"
+  ]
+}

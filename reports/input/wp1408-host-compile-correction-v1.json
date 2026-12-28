@@ -1,0 +1,48 @@
+{
+  "work_package": "WP-1408",
+  "failed_session": 50979,
+  "failed_exit_code": 1,
+  "runner_pid": 36876,
+  "reason": "Pinned OSG getStateSetStack has no const overload; use the same non-const State reference as the retained resolver.",
+  "source_v1_preserved": true,
+  "native_built": false,
+  "derivations": [
+    {
+      "source": "tools/prepare_leaf_uniform_batch_wp1408.py",
+      "source_sha256": "aa9eb365c284dfe9dd8eefd4768a1bd618253bf8fe569d51223f76ddd85ca93c",
+      "output": "tools/prepare_leaf_uniform_batch_v2_wp1408.py",
+      "output_sha256": "49aa9c8c32cd421a0b1caefd840d7d892712abecd49b82ec8e58e276851d7217",
+      "changes": [
+        {
+          "old": "explicit LeafUniformBatch(const osg::State& state)",
+          "new": "explicit LeafUniformBatch(osg::State& state)",
+          "count": 1
+        },
+        {
+          "old": "wp1408-leaf-uniform-batch-source-v1",
+          "new": "wp1408-leaf-uniform-batch-source-v2",
+          "count": 1
+        },
+        {
+          "old": "wp1408-ps3-leaf-uniform-batch.patch",
+          "new": "wp1408-ps3-leaf-uniform-batch-v2.patch",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/check-leaf-uniform-batch-wp1408.sh",
+      "source_sha256": "cf092e71cb83667a5c169721ac4ea0a009a76f47ba66c0c30787e40d4a89c75a",
+      "output": "scripts/check-leaf-uniform-batch-v2-wp1408.sh",
+      "output_sha256": "f86e6faf21bae605f8d3a2bb635bc9cd848cc62bd5f0b633b6f717468c4c5005",
+      "changes": [
+        {
+          "old": "wp1408-leaf-uniform-batch-source-v1",
+          "new": "wp1408-leaf-uniform-batch-source-v2",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "failed_log_sha256": "e3c48b048ed1c789e82d6c7e9338fd66c9c66b343b729330b7e4ec5267c073cc"
+}

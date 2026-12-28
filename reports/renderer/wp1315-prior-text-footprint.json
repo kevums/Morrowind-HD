@@ -1,0 +1,141 @@
+{
+  "work_package": "WP-1315",
+  "measured_executable_work_package": "WP-1314",
+  "elf_sha256": "25415679ec18a112913d2218d6b7356683b1dc30df53cad3ce75d106f1a632a5",
+  "nm_output_sha256": "a26c5c246c39695e29ee174a15f5210f53ebcc43ec1b6930c578843eba78e556",
+  "ppu_function_descriptors_resolved": true,
+  "text_section_bytes": 39584648,
+  "symbol_text_union_bytes": 39496116,
+  "functions_with_diagnostic_in_name_union_bytes": 61236,
+  "rsx_native_world_backend_method_union_bytes": 97720,
+  "largest_functions": [
+    {
+      "bytes": 61288,
+      "name": "void osg::modifyImage<osg::ModulateAlphaByLuminanceOperator>(osg::Image*, osg::ModulateAlphaByLuminanceOperator const&) [clone .part.0] [clone .isra.0]",
+      "aliases": 1
+    },
+    {
+      "bytes": 52196,
+      "name": "osg::colorSpaceConversion(osg::ColorSpaceOperation, osg::Image*, osg::Vec4f const&)",
+      "aliases": 1
+    },
+    {
+      "bytes": 38592,
+      "name": "sqlite3VdbeExec",
+      "aliases": 1
+    },
+    {
+      "bytes": 30960,
+      "name": "MWInput::InputManager::updatePs3CanonicalRaceTraversalDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 27448,
+      "name": "osg::gluBuild3DMipmapLevelsCore(void (*)(unsigned int, int, unsigned int, int, int, int, int, unsigned int, unsigned int, void const*), unsigned int, int, int, int, int, int, int, int, unsigned int, unsigned int, int, int, int, void const*)",
+      "aliases": 1
+    },
+    {
+      "bytes": 26292,
+      "name": "void osg::_copyRowAndScale<char>(unsigned char const*, unsigned int, char*, int, float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 26292,
+      "name": "void osg::_copyRowAndScale<unsigned char>(unsigned char const*, unsigned int, unsigned char*, int, float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 25556,
+      "name": "DeviceBase::renderSamples(void*, unsigned int, unsigned long)",
+      "aliases": 1
+    },
+    {
+      "bytes": 23556,
+      "name": "LZ4HC_compress_generic_dictCtx",
+      "aliases": 1
+    },
+    {
+      "bytes": 23440,
+      "name": "void osg::_modifyRow<char, osg::ModulateAlphaByColorOperator>(unsigned int, unsigned int, char*, float, osg::ModulateAlphaByColorOperator const&)",
+      "aliases": 1
+    },
+    {
+      "bytes": 23440,
+      "name": "void osg::_modifyRow<unsigned char, osg::ModulateAlphaByColorOperator>(unsigned int, unsigned int, unsigned char*, float, osg::ModulateAlphaByColorOperator const&)",
+      "aliases": 1
+    },
+    {
+      "bytes": 22384,
+      "name": "yy_reduce.isra.0",
+      "aliases": 1
+    },
+    {
+      "bytes": 21680,
+      "name": "LZ4HC_compress_optimal",
+      "aliases": 1
+    },
+    {
+      "bytes": 21176,
+      "name": "OpenMWPS3::Rsx::RsxNativeWorldBackend::submitSky(OpenMWPS3::Renderer::NativeDrawPacket const&)",
+      "aliases": 1
+    },
+    {
+      "bytes": 20584,
+      "name": "LZ4HC_compress_generic_noDictCtx",
+      "aliases": 1
+    }
+  ],
+  "largest_diagnostic_named_functions": [
+    {
+      "bytes": 30960,
+      "name": "MWInput::InputManager::updatePs3CanonicalRaceTraversalDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 4596,
+      "name": "MWInput::InputManager::updatePs3ExteriorStreamingDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 4524,
+      "name": "MWInput::InputManager::updatePs3MultiCellRoamingDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 2816,
+      "name": "MWInput::InputManager::updatePs3ReturnTraversalDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 2356,
+      "name": "MWInput::InputManager::updatePs3DoorActivationDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 2208,
+      "name": "MWInput::InputManager::updatePs3DynamicResidencyDiagnostic(float)",
+      "aliases": 1
+    },
+    {
+      "bytes": 1996,
+      "name": "void std::__merge_adaptive_resize<unsigned long*, long, unsigned long*, __gnu_cxx::__ops::_Iter_comp_iter<OpenMWPS3::OSG::applySinglePlayerWorldDiagnosticBounds(OpenMWPS3::OSG::ResolvedDraw&)::{lambda(unsigned long, unsigned long)#1}> >(unsigned long*, unsigned long*, unsigned long*, long, long, unsigned long*, long, __gnu_cxx::__ops::_Iter_comp_iter<OpenMWPS3::OSG::applySinglePlayerWorldDiagnosticBounds(OpenMWPS3::OSG::ResolvedDraw&)::{lambda(unsigned long, unsigned long)#1}>)",
+      "aliases": 1
+    },
+    {
+      "bytes": 1620,
+      "name": "OpenMWPS3::OSG::applySinglePlayerWorldDiagnosticBounds(OpenMWPS3::OSG::ResolvedDraw&)",
+      "aliases": 1
+    },
+    {
+      "bytes": 1524,
+      "name": "MWInput::InputManager::updatePs3SdlGamepadDiagnostic(float) [clone .part.0]",
+      "aliases": 1
+    },
+    {
+      "bytes": 1352,
+      "name": "void std::__merge_without_buffer<unsigned long*, long, __gnu_cxx::__ops::_Iter_comp_iter<OpenMWPS3::OSG::applySinglePlayerWorldDiagnosticBounds(OpenMWPS3::OSG::ResolvedDraw&)::{lambda(unsigned long, unsigned long)#1}> >(unsigned long*, unsigned long*, unsigned long*, long, long, __gnu_cxx::__ops::_Iter_comp_iter<OpenMWPS3::OSG::applySinglePlayerWorldDiagnosticBounds(OpenMWPS3::OSG::ResolvedDraw&)::{lambda(unsigned long, unsigned long)#1}>)",
+      "aliases": 1
+    }
+  ],
+  "scope": "Read-only symbol attribution. Name matches are not proof of removable code. Inline diagnostics inside other functions are not isolated. No engine or SDK changes."
+}

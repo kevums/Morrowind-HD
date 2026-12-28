@@ -1,0 +1,30 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -429,6 +429,21 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+ {
+     DDSURFACEDESC2 ddsd;
+ 
++#if defined(__PSL1GHT__)
++    // Fetch the magic and descriptor with one exact constrained-stream request.
++    // Copy the descriptor out of the byte buffer so DDSURFACEDESC2 retains its
++    // natural alignment before endian conversion.
++    unsigned char ps3HeaderBytes[4 + sizeof(ddsd)];
++    _istream.read(reinterpret_cast<char*>(ps3HeaderBytes), sizeof(ps3HeaderBytes));
++    if (_istream.gcount() != static_cast<std::streamsize>(sizeof(ps3HeaderBytes))
++        || memcmp(ps3HeaderBytes, "DDS ", 4) != 0)
++    {
++        return NULL;
++    }
++    memcpy(&ddsd, ps3HeaderBytes + 4, sizeof(ddsd));
++#else
+     char filecode[4];
+ 
+     _istream.read(filecode, 4);
+@@ -438,6 +453,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+     // Get the surface desc.
+     _istream.read((char*)(&ddsd), sizeof(ddsd));
++#endif
+     decodeLittleEndianWords(ddsd);
+ 
+     osg::ref_ptr<osg::Image> osgImage = new osg::Image();

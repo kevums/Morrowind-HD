@@ -1,0 +1,8 @@
+sampler2D lastShader;
+
+void main(
+    float2 uv : TEXCOORD0,
+    out float4 color : COLOR0)
+{
+    color = tex2D(lastShader, uv);
+}

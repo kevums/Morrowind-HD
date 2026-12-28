@@ -1,0 +1,117 @@
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -1,3 +1,19 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
++#endif
++
++#if defined(__PSL1GHT__)
++#define PS3_STARTUP_BEGIN { OpenMWPS3::Diagnostic::StartupScriptTrace::Session ps3Startup(OpenMWPS3::Diagnostic::startupScriptTrace());
++#define PS3_STARTUP_END ps3Startup.complete(); }
++#define PS3_STARTUP_PASS_BEGIN(i) { OpenMWPS3::Diagnostic::startupScriptTrace().setPass((i)+1); OpenMWPS3::Diagnostic::StartupScriptTrace::Span ps3Pass(OpenMWPS3::Diagnostic::startupScriptTrace(), "pass", "none");
++#define PS3_STARTUP_PASS_END ps3Pass.complete(); }
++#else
++#define PS3_STARTUP_BEGIN
++#define PS3_STARTUP_END
++#define PS3_STARTUP_PASS_BEGIN(i)
++#define PS3_STARTUP_PASS_END
++#endif
++
+ #include "worldimp.hpp"
+ 
+ #include <platform/ps3/diagnostics/NewGameProgress.hpp>
+@@ -456,8 +472,12 @@
+         else
+         {
+             OPENMW_PS3_NEW_GAME_STAGE("startup_scripts_begin");
++            PS3_STARTUP_BEGIN
+             for (int i = 0; i < 5; ++i)
++                PS3_STARTUP_PASS_BEGIN(i)
+                 MWBase::Environment::get().getScriptManager()->getGlobalScripts().run();
++                PS3_STARTUP_PASS_END
++            PS3_STARTUP_END
+             OPENMW_PS3_NEW_GAME_STAGE("startup_scripts_end");
+             if (!getPlayerPtr().isInCell())
+             {
+--- a/apps/openmw/mwscript/scriptmanagerimp.cpp
++++ b/apps/openmw/mwscript/scriptmanagerimp.cpp
+@@ -1,3 +1,17 @@
++#if defined(__PSL1GHT__)
++#include <platform/ps3/diagnostics/StartupScriptTrace.hpp>
++#endif
++
++#if defined(__PSL1GHT__)
++#define PS3_SCRIPT_SPAN(variable, phase) OpenMWPS3::Diagnostic::StartupScriptTrace::Span variable(OpenMWPS3::Diagnostic::startupScriptTrace(), phase, name.is<ESM::StringRefId>() ? name.getRefIdString().c_str() : "non_string");
++#define PS3_SCRIPT_DONE(variable, result) variable.complete(result);
++#define PS3_SCRIPT_FINISH(variable) variable.finish();
++#else
++#define PS3_SCRIPT_SPAN(variable, phase)
++#define PS3_SCRIPT_DONE(variable, result)
++#define PS3_SCRIPT_FINISH(variable)
++#endif
++
+ #include "scriptmanagerimp.hpp"
+ 
+ #include <algorithm>
+@@ -38,6 +52,7 @@
+ 
+     bool ScriptManager::compile(const ESM::RefId& name)
+     {
++        PS3_SCRIPT_SPAN(ps3Compile, "compile")
+         mParser.reset();
+         mErrorHandler.reset();
+ 
+@@ -77,15 +92,18 @@
+             {
+                 mScripts.emplace(name, CompiledScript(mParser.getProgram(), mParser.getLocals()));
+ 
++                PS3_SCRIPT_DONE(ps3Compile, true)
+                 return true;
+             }
+         }
+ 
++        PS3_SCRIPT_DONE(ps3Compile, false)
+         return false;
+     }
+ 
+     bool ScriptManager::run(const ESM::RefId& name, Interpreter::Context& interpreterContext)
+     {
++        PS3_SCRIPT_SPAN(ps3Run, "run")
+         // compile script
+         auto iter = mScripts.find(name);
+ 
+@@ -95,6 +113,7 @@
+             {
+                 // failed -> ignore script from now on.
+                 mScripts.emplace(name, CompiledScript({}, Compiler::Locals()));
++                PS3_SCRIPT_DONE(ps3Run, false)
+                 return false;
+             }
+ 
+@@ -103,13 +122,18 @@
+         }
+ 
+         // execute script
++        PS3_SCRIPT_SPAN(ps3Target, "target")
+         const auto& target = interpreterContext.getTarget();
++        PS3_SCRIPT_FINISH(ps3Target)
+         if (!iter->second.mProgram.mInstructions.empty()
+             && iter->second.mInactive.find(target) == iter->second.mInactive.end())
+         {
+             try
+             {
++                PS3_SCRIPT_SPAN(ps3Execute, "execute")
+                 mInterpreter.run(iter->second.mProgram, interpreterContext);
++                PS3_SCRIPT_DONE(ps3Execute, true)
++                PS3_SCRIPT_DONE(ps3Run, true)
+                 return true;
+             }
+             catch (const MissingImplicitRefError& e)
+@@ -123,6 +147,7 @@
+                 iter->second.mInactive.insert(target); // don't execute again.
+             }
+         }
++        PS3_SCRIPT_DONE(ps3Run, false)
+         return false;
+     }
+ 

@@ -1,0 +1,132 @@
+diff --git a/apps/openmw/mwrender/transparentpass.hpp b/apps/openmw/mwrender/transparentpass.hpp
+--- a/apps/openmw/mwrender/transparentpass.hpp
++++ b/apps/openmw/mwrender/transparentpass.hpp
+@@ -10,7 +10,7 @@
+ #include <osgUtil/RenderBin>
+ 
+ #if defined(__PSL1GHT__)
+-#include <platform/ps3/osg/OsgSingleTraversalCallback.hpp>
++#include <platform/ps3/osg/OsgFirstPersonCallback.hpp>
+ #endif
+ 
+ namespace Shader
+@@ -26,7 +26,7 @@
+ namespace MWRender
+ {
+ #if defined(__PSL1GHT__)
+-    class TransparentDepthBinCallback : public OpenMWPS3::OSG::SingleTraversalCallback
++    class TransparentDepthBinCallback : public OpenMWPS3::OSG::FirstPersonBinCallback
+ #else
+     class TransparentDepthBinCallback : public osgUtil::RenderBin::DrawCallback
+ #endif
+@@ -34,7 +34,10 @@
+     public:
+         TransparentDepthBinCallback(Shader::ShaderManager& shaderManager, bool postPass);
+ 
+-#if !defined(__PSL1GHT__)
++#if defined(__PSL1GHT__)
++        OpenMWPS3::OSG::FirstPersonBinPlan firstPersonPlan(
++            const osgUtil::RenderBin& bin, osg::RenderInfo& renderInfo) const override;
++#else
+         void drawImplementation(
+             osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous) override;
+ #endif
+diff --git a/apps/openmw/mwrender/transparentpass.cpp b/apps/openmw/mwrender/transparentpass.cpp
+--- a/apps/openmw/mwrender/transparentpass.cpp
++++ b/apps/openmw/mwrender/transparentpass.cpp
+@@ -1,4 +1,11 @@
+ #include "transparentpass.hpp"
++
++#if defined(__PSL1GHT__)
++#include <osg/FrameStamp>
++#include <osg/RenderInfo>
++#include <osg/State>
++#include <platform/ps3/osg/OsgFirstPersonStage.hpp>
++#endif
+ 
+ #include <cstdio>
+ 
+@@ -47,7 +54,22 @@
+             mStateSet->setTextureMode(unit, GL_TEXTURE_2D, modeOff);
+     }
+ 
+-#if !defined(__PSL1GHT__)
++#if defined(__PSL1GHT__)
++    OpenMWPS3::OSG::FirstPersonBinPlan TransparentDepthBinCallback::firstPersonPlan(
++        const osgUtil::RenderBin& bin, osg::RenderInfo& renderInfo) const
++    {
++        using Operation = OpenMWPS3::OSG::FirstPersonBinOperation;
++        const auto* state = renderInfo.getState();
++        if (state == nullptr || state->getFrameStamp() == nullptr) return {};
++        const auto frameId = state->getFrameStamp()->getFrameNumber() % 2;
++        if (!OpenMWPS3::OSG::firstPersonPrimaryStage(bin, mFbo[frameId], mMsaaFbo[frameId]))
++            return { Operation::Ordinary };
++        if (!mOpaqueFbo[frameId]) return {};
++        // Retain WP1315's omission of the optional depth-clipped transparent
++        // postprocess pass. The pre-transparency snapshot is now native.
++        return { Operation::OpaqueSnapshot };
++    }
++#else
+     void TransparentDepthBinCallback::drawImplementation(
+         osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous)
+     {
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -1,4 +1,9 @@
+ #include "npcanimation.hpp"
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgFirstPersonCallback.hpp>
++#include <platform/ps3/osg/OsgFirstPersonStage.hpp>
++#endif
+ 
+ #include <osg/Depth>
+ #include <osg/MatrixTransform>
+@@ -509,7 +514,11 @@
+     /// Switches depth attachments to a proxy renderbuffer, reattaches original depth then redraws first person root.
+     /// This gives a complete depth buffer which can be used for postprocessing, buffer resolves as if depth was never
+     /// cleared.
++#if defined(__PSL1GHT__)
++    class DepthClearCallback : public OpenMWPS3::OSG::FirstPersonBinCallback
++#else
+     class DepthClearCallback : public osgUtil::RenderBin::DrawCallback
++#endif
+     {
+     public:
+         DepthClearCallback()
+@@ -521,6 +530,26 @@
+             mStateSet->setAttributeAndModes(new osg::ColorMask(false, false, false, false), osg::StateAttribute::ON);
+         }
+ 
++#if defined(__PSL1GHT__)
++        OpenMWPS3::OSG::FirstPersonBinPlan firstPersonPlan(
++            const osgUtil::RenderBin& bin, osg::RenderInfo& renderInfo) const override
++        {
++            const auto* state = renderInfo.getState();
++            auto* camera = renderInfo.getCurrentCamera();
++            auto* postProcessor = camera != nullptr ? dynamic_cast<PostProcessor*>(camera->getUserData()) : nullptr;
++            // RSX's admitted scene path currently uses conventional Z24S8.
++            // Do not reinterpret AutoDepth's stored function as reversed Z.
++            if (state == nullptr || state->getFrameStamp() == nullptr || postProcessor == nullptr
++                || SceneUtil::AutoDepth::isReversed()) return {};
++            const auto frameId = state->getFrameStamp()->getFrameNumber() % 2;
++            if (!OpenMWPS3::OSG::firstPersonPrimaryStage(bin,
++                    postProcessor->getFbo(PostProcessor::FBO_Primary, frameId),
++                    postProcessor->getFbo(PostProcessor::FBO_Multisample, frameId))
++                || !postProcessor->getFbo(PostProcessor::FBO_FirstPerson, frameId)
++                || !postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId)) return {};
++            return { OpenMWPS3::OSG::FirstPersonBinOperation::Hands, mStateSet, mDepth, 0xffffff00U };
++        }
++#else
+         void drawImplementation(
+             osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous) override
+         {
+@@ -552,6 +581,7 @@
+ 
+             state->checkGLErrors("after DepthClearCallback::drawImplementation");
+         }
++#endif
+ 
+         osg::ref_ptr<osg::Depth> mDepth;
+         osg::ref_ptr<osg::StateSet> mStateSet;

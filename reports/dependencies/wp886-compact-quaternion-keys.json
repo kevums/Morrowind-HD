@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "work_packages": [
+    "WP-879",
+    "WP-880",
+    "WP-881",
+    "WP-882",
+    "WP-883",
+    "WP-884",
+    "WP-885",
+    "WP-886"
+  ],
+  "status": "third_person_transition_certified_in_rpcs3",
+  "date": "2026-08-22",
+  "source_checkpoint": {
+    "commit": "bd76cee35b5345c98900bfdaa6f2e8f9c91add4f",
+    "finding": "WP-878 localized the deliberate first-to-third-person failure to the outer player animation rebuild"
+  },
+  "scope": {
+    "content": [
+      "Morrowind.esm",
+      "Tribunal.esm",
+      "Bloodmoon.esm"
+    ],
+    "cell": "Unknown Shipwreck, Cabin",
+    "sound_enabled": true,
+    "transition_trigger": "stage-only Lua camera.setMode(MODE.ThirdPerson) after five unpaused gameplay seconds",
+    "decoder": "Interpreter (static)",
+    "hardware_test_requested": false
+  },
+  "root_cause": {
+    "asset": "meshes/xbase_anim.kf from the owned Morrowind.bsa",
+    "record_count": 104,
+    "failure_record_type": "NiKeyframeData",
+    "failure_map": "linear quaternion rotations",
+    "failed_map_count": 1529,
+    "old_element_bytes": 104,
+    "old_reservation_bytes": 159016,
+    "old_available_before_reserve_bytes": 172032,
+    "old_failure_stage": "std::vector::reserve before reading record elements",
+    "cause": "KeyT<osg::Quat> retained two unused quaternion tangents even though quaternion interpolation and NIF reading use only mValue"
+  },
+  "fix": {
+    "overlay": "overlays/openmw-0.51.0/wp886-ps3-compact-quaternion-keys.patch",
+    "scope": "__PSL1GHT__ only",
+    "implementation": "specialize KeyT<osg::Quat> to retain only mValue and keep TCB construction well-formed",
+    "new_element_bytes": 40,
+    "new_reservation_bytes": 61160,
+    "bytes_removed_per_rotation_key": 64,
+    "semantic_audit": [
+      "Quaternion key reading never reads mInTan or mOutTan",
+      "Quaternion interpolation uses mValue and slerp only",
+      "Quaternion quadratic/TCB interpolation is already explicitly unimplemented",
+      "Float and vector key maps retain their tangent-bearing representation"
+    ]
+  },
+  "candidate_runs": [
+    {
+      "candidate": "WP-879 v1.58 NPC rebuild substages",
+      "eboot_sha256": "bc6d296610e4603fec261f1c259c7ba1bffdd7fd0b09122b390cdb68848bda8b",
+      "path": "reports/runtime/wp879-npc-rebuild-substages/full-goty-v158-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "first addAnimSource(base, smodel) call"
+    },
+    {
+      "candidate": "WP-880 v1.59 post-assembly cache eviction",
+      "eboot_sha256": "a40e0c5fe86228cf1acf9f596911743f784155c5757f28a9827b623ae5c1a2e0",
+      "path": "reports/runtime/wp880-post-assembly-cache-eviction/full-goty-v159-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "unchanged at the base animation source"
+    },
+    {
+      "candidate": "WP-881 v1.60 animation-source substages",
+      "eboot_sha256": "4642292de06341a660c42ef6244ce5707fc17680455d4359dd3fbfa26a45b56e",
+      "path": "reports/runtime/wp881-animation-source-substages/full-goty-v160-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "KeyframeManager::get(xbase_anim.kf)"
+    },
+    {
+      "candidate": "WP-882 v1.61 preassembly keyframe preload",
+      "eboot_sha256": "03f880048a5a6cc8ff7f46f134084a3485dead979e96e07a3994ec1d60a9dd96",
+      "path": "reports/runtime/wp882-preassembly-keyframe-preload/full-goty-v161-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "preload itself, proving root/part assembly order was not the immediate cause"
+    },
+    {
+      "candidate": "WP-883 v1.62 KeyframeManager substages",
+      "eboot_sha256": "3ad5bbf78f71fef5e473073801cadc52be626b6fdc4f77dbca30721c4e8f37c1",
+      "path": "reports/runtime/wp883-keyframe-manager-substages/full-goty-v162-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "Reader::parse after constrained VFS stream creation"
+    },
+    {
+      "candidate": "WP-884 v1.63 per-NIF-record telemetry",
+      "eboot_sha256": "fec94019ebe4dcec2e73ea07586f60b431946ff23b4b43dd114249135dba624e",
+      "path": "reports/runtime/wp884-nif-record-substages/full-goty-v163-third-person-interpreter-01",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "NiKeyframeData record read after all earlier record allocations succeeded"
+    },
+    {
+      "candidate": "WP-885 v1.64 key-map substages",
+      "eboot_sha256": "fe9d1b980effd9aaf46adc30d15f50c9d2df15681927fbcc4bf96ed4e8340285",
+      "path": "reports/runtime/wp885-key-map-substages/full-goty-v164-third-person-interpreter-04-opengl",
+      "renderer": "OpenGL",
+      "base_gate_passed": true,
+      "third_person_gate_passed": false,
+      "boundary": "record 92 rotations, count 1529, element size 104, reserve_before with 172032 bytes available"
+    },
+    {
+      "candidate": "WP-886 v1.65 compact quaternion keys",
+      "eboot_bytes": 18589696,
+      "eboot_sha256": "5aa5e223d288d58b77ea9529475f59e577c0332ede8a2e240af5dca2f2de9087",
+      "package_bytes": 21010832,
+      "package_sha256": "2bf7a8c28c933b8fa6bb439f6bf82c5a07a0e620cf5d7249434fbf9bc2875525",
+      "payload_manifest_sha256": "d51d9a2982acbf56b70983107bfc8b9ea85c6614c35284a9091ebb7aa1d56ad4",
+      "path": "reports/runtime/wp886-compact-quaternion-keys/full-goty-v165-third-person-interpreter-01-opengl",
+      "renderer": "OpenGL",
+      "elapsed_seconds": 330.873,
+      "base_gate_passed": true,
+      "third_person_gate_passed": true,
+      "bad_alloc_lines": 0,
+      "result_bytes": 5289,
+      "result_sha256": "058f0f45d1b1dae11dc180434b675bc6d7bee78325caf0b2dab7a3d2265beba2",
+      "tty_bytes": 1075367,
+      "tty_sha256": "dcd92716ad50668b7e7638f081260c4ea85dc5a72ed8e272dc9c3cc48fe868a5"
+    }
+  ],
+  "memory_comparison": {
+    "v164_first_person_preload_before_bytes": 28811264,
+    "v165_first_person_preload_before_bytes": 35627008,
+    "v164_first_person_preload_ready_bytes": 22257664,
+    "v165_first_person_preload_ready_bytes": 32546816,
+    "v164_third_person_preload_before_bytes": 1024000,
+    "v165_third_person_preload_before_bytes": 11247616,
+    "v164_record_92_reserve_before_bytes": 172032,
+    "v165_record_92_reserve_before_bytes": 11247616,
+    "v165_parse_complete_bytes": 9281536,
+    "v165_rebuild_complete_bytes": 9150464
+  },
+  "strict_gate": {
+    "runner": "scripts/run-owned-goty-third-person-rpcs3-wp875.ps1",
+    "bytes": 5991,
+    "sha256": "f0389d020bfa6fae22f2b6e3346849ccefb87e138a3bb0f0997204cad846bac1",
+    "mirrored_log_correction": "ordered matching uses TTY.log when present instead of concatenating TTY.log with RPCS3.log",
+    "result": "WP795=1, WP800=1, WP805=1, WP875=1"
+  },
+  "host_test_control": {
+    "initial_v164_vulkan_attempt": "host-only VK_ERROR_OUT_OF_DEVICE_MEMORY before guest entry",
+    "subsequent_premature_attempts": "host MSVC exception after PPU analysis while WSL retained build cache",
+    "control_action": "drop WSL file caches without stopping the Windows TES3MP server or the user WSL shell",
+    "useful_runs_renderer": "OpenGL",
+    "rpcs3_renderer_restored_to": "Vulkan"
+  },
+  "current_diagnostic_stage": {
+    "path": "artifacts/diagnostics/wp875-owned-goty-third-person-rpcs3",
+    "eboot_sha256": "5aa5e223d288d58b77ea9529475f59e577c0332ede8a2e240af5dca2f2de9087",
+    "payload_manifest_bytes": 45829,
+    "payload_manifest_sha256": "4472e8297b872663cbdb483f45dfffa8dcd3bdfad35e5ae87e5db3268043b7a0",
+    "stage_verification_bytes": 5311,
+    "stage_verification_sha256": "94b98ad5c9b9f8b522d6eec6903ed213797e907c80f3871bc3b6456843714357",
+    "contains_bethesda_content": true,
+    "distributable": false,
+    "rpcs3_only": true
+  },
+  "verification": {
+    "cross_builds_linked": 8,
+    "rpcs3_runtime_candidates_reaching_native_world": 8,
+    "rpcs3_third_person_gate_passes": 1,
+    "targeted_tests_passed": 45,
+    "targeted_tests_failed": 0,
+    "wp886_reverse_check_matches_built_source": true,
+    "hardware_test_needed": false
+  }
+}

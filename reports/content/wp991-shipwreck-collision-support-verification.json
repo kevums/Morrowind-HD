@@ -1,0 +1,475 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-991",
+  "passed": true,
+  "checks": {
+    "owner_export_hash_matches": true,
+    "owner_nif_hash_matches": true,
+    "owner_nif_has_root_collision_without_nc_marker": true,
+    "accepted_wp990_verification_hash_matches": true,
+    "accepted_wp990_verification_passed": true,
+    "owner_reference_contract_matches": true,
+    "export_collision_contract_matches": true,
+    "openmw_source_contract_matches": true,
+    "physics_transform_reproduces_runtime_aabb": true,
+    "alternate_rz_ry_rx_factor_is_rejected_by_runtime_aabb": true,
+    "destination_local_roundtrip_matches": true,
+    "static_support_classification_established": true
+  },
+  "inputs": {
+    "owner_export": ".cache/wp988-nif-candidates/ex_de_shipwreck-schema2.json",
+    "owner_export_sha256": "41c83beab1ba9d5e925ca948f2faae8d73218f4abe242c08599a7b3e6428823a",
+    "owner_nif": ".cache/wp988-owner-bsa/Morrowind/meshes/x/ex_de_shipwreck.nif",
+    "owner_nif_sha256": "6a513c6c14b3e6be472d52d1710edefee48edf891be999d75875a02cf06cd7bc",
+    "owner_placement_verification": "reports/content/wp989-shipwreck-placement-verification.json",
+    "accepted_wp990_verification": "reports/runtime/wp990-vertical-placement-rpcs3-0001/vertical-placement-verification.json",
+    "accepted_wp990_verification_sha256": "f71fe39d1941bc596fcdd3c615c05b93fd20b1fc353664ec632cb6f16f8f7b63",
+    "new_rpcs3_run_performed": false,
+    "physical_ps3_evidence": false
+  },
+  "owner_collision": {
+    "shapes": 22,
+    "vertices": 672,
+    "triangles": 530,
+    "all_excluded_export_shapes_are_collision": true
+  },
+  "instance": {
+    "position": [
+      132474.25,
+      37845.8203125,
+      -8.01099967956543
+    ],
+    "rotation_radians": [
+      0.19896753132343292,
+      0.19896753132343292,
+      2.883283853530884
+    ],
+    "scale": 1.0,
+    "physics_column_rotation": [
+      [
+        -0.9477490817298576,
+        0.2504061804219983,
+        -0.19765733704236085
+      ],
+      [
+        -0.28817844471851517,
+        -0.9377692161613073,
+        0.19375779008810246
+      ],
+      [
+        -0.136838817883777,
+        0.2405943516100765,
+        0.9609315771133227
+      ]
+    ],
+    "physics_order": "Rx(-x) * Ry(-y) * Rz(-z)",
+    "destination_world": [
+      132578.84375,
+      37549.3828125,
+      403.3595275878906
+    ],
+    "destination_shipwreck_local": [
+      -69.9931894744422,
+      403.1543087287398,
+      317.1881325495394
+    ],
+    "destination_roundtrip_world": [
+      132578.84375,
+      37549.3828125,
+      403.3595275878907
+    ]
+  },
+  "runtime_aabb_proof": {
+    "runtime_bullet_aabb": {
+      "min": [
+        131614.612409,
+        36625.52945,
+        -586.216263
+      ],
+      "max": [
+        133167.640265,
+        39106.73312,
+        861.058518
+      ]
+    },
+    "exact_transformed_triangle_vertex_aabb": {
+      "min": [
+        132095.6103452821,
+        36896.989911072655,
+        -385.8979714180033
+      ],
+      "max": [
+        132856.34824325098,
+        38940.26709269406,
+        760.2650245843379
+      ]
+    },
+    "exact_vertex_aabb_error": {
+      "calculated_minus_runtime_min": [
+        480.9979362821032,
+        271.46046107265283,
+        200.31829158199673
+      ],
+      "calculated_minus_runtime_max": [
+        -311.2920217490173,
+        -166.4660273059344,
+        -100.79349341566217
+      ],
+      "max_abs_component": 480.9979362821032
+    },
+    "bullet_hierarchical_aabb": {
+      "child_triangle_margin": 0.0,
+      "compound_local_aabb": {
+        "min": [
+          -388.8489659722849,
+          -1106.4024957607285,
+          -254.221313
+        ],
+        "max": [
+          494.90186753614773,
+          1096.65942,
+          574.452759
+        ]
+      },
+      "world_without_compound_margin": {
+        "min": [
+          131614.61238392282,
+          36625.52945753565,
+          -586.216264525918
+        ],
+        "max": [
+          133167.64025476485,
+          39106.7331010466,
+          861.0584909343631
+        ]
+      },
+      "world_with_compound_margin": {
+        "min": [
+          131614.61238392282,
+          36625.52945753565,
+          -586.216264525918
+        ],
+        "max": [
+          133167.64025476485,
+          39106.7331010466,
+          861.0584909343631
+        ]
+      }
+    },
+    "selected_emulated_world_aabb": {
+      "min": [
+        131614.61238392282,
+        36625.52945753565,
+        -586.216264525918
+      ],
+      "max": [
+        133167.64025476485,
+        39106.7331010466,
+        861.0584909343631
+      ]
+    },
+    "selected_emulated_error": {
+      "calculated_minus_runtime_min": [
+        -2.5077169993892312e-05,
+        7.535651093348861e-06,
+        -1.525917923572706e-06
+      ],
+      "calculated_minus_runtime_max": [
+        -1.0235147783532739e-05,
+        -1.8953396647702903e-05,
+        -2.706563691390329e-05
+      ],
+      "max_abs_component": 2.706563691390329e-05
+    },
+    "world_without_compound_margin_error": {
+      "calculated_minus_runtime_min": [
+        -2.5077169993892312e-05,
+        7.535651093348861e-06,
+        -1.525917923572706e-06
+      ],
+      "calculated_minus_runtime_max": [
+        -1.0235147783532739e-05,
+        -1.8953396647702903e-05,
+        -2.706563691390329e-05
+      ],
+      "max_abs_component": 2.706563691390329e-05
+    },
+    "world_with_compound_margin_error": {
+      "calculated_minus_runtime_min": [
+        -2.5077169993892312e-05,
+        7.535651093348861e-06,
+        -1.525917923572706e-06
+      ],
+      "calculated_minus_runtime_max": [
+        -1.0235147783532739e-05,
+        -1.8953396647702903e-05,
+        -2.706563691390329e-05
+      ],
+      "max_abs_component": 2.706563691390329e-05
+    },
+    "accepted_tolerance": 0.001,
+    "alternate_rz_ry_rx_exact_vertex_aabb": {
+      "min": [
+        132129.1449222067,
+        36715.75152899129,
+        -415.6641478715719
+      ],
+      "max": [
+        132917.90735081403,
+        38851.14932149244,
+        535.6186448157367
+      ]
+    },
+    "alternate_exact_vertex_error": {
+      "calculated_minus_runtime_min": [
+        514.5325132067082,
+        90.22207899128989,
+        170.5521151284281
+      ],
+      "calculated_minus_runtime_max": [
+        -249.73291418596637,
+        -255.5837985075559,
+        -325.4398731842633
+      ],
+      "max_abs_component": 514.5325132067082
+    },
+    "alternate_bullet_hierarchical_aabb": {
+      "child_triangle_margin": 0.0,
+      "compound_local_aabb": {
+        "min": [
+          -388.8489659722849,
+          -1106.4024957607285,
+          -254.221313
+        ],
+        "max": [
+          494.90186753614773,
+          1096.65942,
+          574.452759
+        ]
+      },
+      "world_without_compound_margin": {
+        "min": [
+          131709.48952471273,
+          36590.24590587481,
+          -541.6454437407326
+        ],
+        "max": [
+          133212.5847658905,
+          39038.82323239398,
+          856.1938837644502
+        ]
+      },
+      "world_with_compound_margin": {
+        "min": [
+          131709.48952471273,
+          36590.24590587481,
+          -541.6454437407326
+        ],
+        "max": [
+          133212.5847658905,
+          39038.82323239398,
+          856.1938837644502
+        ]
+      }
+    },
+    "alternate_bullet_error": {
+      "calculated_minus_runtime_min": [
+        94.87711571273394,
+        -35.2835441251882,
+        44.57081925926741
+      ],
+      "calculated_minus_runtime_max": [
+        44.94450089050224,
+        -67.90988760601613,
+        -4.864634235549829
+      ],
+      "max_abs_component": 94.87711571273394
+    },
+    "bullet_aabb_interpretation": "Bullet first encloses each rotated child triangle mesh, unions those child AABBs into a compound-local AABB, and encloses that cached AABB again under the instance rotation; zero concave/compound margin reproduces WP990 within float-rounding tolerance and the hierarchy is intentionally larger than the exact transformed triangle-vertex AABB"
+  },
+  "support_probe": {
+    "raised_trace_start_z": 423.359528,
+    "trace_end_z": -7768.640472,
+    "terrain_z": -107.746094,
+    "max_walkable_slope_degrees": 46.0,
+    "walkable_normal_z_threshold": 0.6946583704589973,
+    "actor_half_extents": [
+      29.279995,
+      28.479998,
+      66.5
+    ],
+    "actor_world_yaw_radians": -5.9829888343811035,
+    "footprint_model": "conservative oriented rectangle around the traced actor collision shape",
+    "center_ray": {
+      "candidate_triangles": 3,
+      "walkable_triangles": 3,
+      "highest_candidate_z": 319.01392035303445,
+      "highest_walkable_z": 319.01392035303445,
+      "highest_candidates": [
+        {
+          "shape_block_id": 211,
+          "shape_traversal_ordinal": 60,
+          "triangle_ordinal": 14,
+          "normal": [
+            -0.19865918675899136,
+            0.19755912581806748,
+            0.9599504775363452
+          ],
+          "abs_normal_z": 0.9599504775363452,
+          "intersection_z": 319.01392035303445
+        },
+        {
+          "shape_block_id": 233,
+          "shape_traversal_ordinal": 71,
+          "triangle_ordinal": 51,
+          "normal": [
+            -0.3113056698998672,
+            0.13898556385999478,
+            0.940091374775194
+          ],
+          "abs_normal_z": 0.940091374775194,
+          "intersection_z": 289.4124500478161
+        },
+        {
+          "shape_block_id": 233,
+          "shape_traversal_ordinal": 71,
+          "triangle_ordinal": 16,
+          "normal": [
+            -0.3555160723493837,
+            -0.32789209252148666,
+            -0.8752685861854912
+          ],
+          "abs_normal_z": 0.8752685861854912,
+          "intersection_z": -180.56914662962717
+        }
+      ]
+    },
+    "actor_footprint": {
+      "candidate_triangles": 5,
+      "walkable_triangles": 4,
+      "highest_candidate_z": 330.3624152875924,
+      "highest_walkable_z": 330.3624152875924,
+      "highest_candidates": [
+        {
+          "shape_block_id": 211,
+          "shape_traversal_ordinal": 60,
+          "triangle_ordinal": 14,
+          "normal": [
+            -0.19865918675899136,
+            0.19755912581806748,
+            0.9599504775363452
+          ],
+          "abs_normal_z": 0.9599504775363452,
+          "footprint_z_min": 307.6654254184765,
+          "footprint_z_max": 330.3624152875924
+        },
+        {
+          "shape_block_id": 211,
+          "shape_traversal_ordinal": 60,
+          "triangle_ordinal": 15,
+          "normal": [
+            -0.19956879844562483,
+            0.1959528552102643,
+            0.9600910234045076
+          ],
+          "abs_normal_z": 0.9600910234045076,
+          "footprint_z_min": 312.6046351030592,
+          "footprint_z_max": 327.4319727526871
+        },
+        {
+          "shape_block_id": 233,
+          "shape_traversal_ordinal": 71,
+          "triangle_ordinal": 51,
+          "normal": [
+            -0.3113056698998672,
+            0.13898556385999478,
+            0.940091374775194
+          ],
+          "abs_normal_z": 0.940091374775194,
+          "footprint_z_min": 274.61916884292714,
+          "footprint_z_max": 304.20573125270494
+        },
+        {
+          "shape_block_id": 233,
+          "shape_traversal_ordinal": 71,
+          "triangle_ordinal": 14,
+          "normal": [
+            0.7528754802579006,
+            0.018817978888908293,
+            -0.6578939085422298
+          ],
+          "abs_normal_z": 0.6578939085422298,
+          "footprint_z_min": -194.0481311191062,
+          "footprint_z_max": -158.88784177777825
+        },
+        {
+          "shape_block_id": 233,
+          "shape_traversal_ordinal": 71,
+          "triangle_ordinal": 16,
+          "normal": [
+            -0.3555160723493837,
+            -0.32789209252148666,
+            -0.8752685861854912
+          ],
+          "abs_normal_z": 0.8752685861854912,
+          "footprint_z_min": -194.0481311191062,
+          "footprint_z_max": -159.1932578287739
+        }
+      ]
+    },
+    "runtime_identifying_ray_hit": {
+      "collision_group": 8,
+      "hit": true,
+      "hit_id": "none",
+      "hit_normal": [
+        -0.479022,
+        0.212899,
+        0.851594
+      ],
+      "hit_position": [
+        132578.84375,
+        37549.382812,
+        -107.746094
+      ]
+    },
+    "runtime_adjust_result_z": -83.133606
+  },
+  "source_contract": {
+    "export_vertices_are_nif_root_transformed": true,
+    "pre_gamebryo_root_collision_node_is_selected": true,
+    "bullet_loader_composes_geometry_parent_transforms": true,
+    "physics_rotation_is_qz_qy_qx_about_negative_axes": true,
+    "scene_routes_nonactors_through_shared_rotation": true,
+    "physics_object_uses_reference_position_rotation_and_scale": true,
+    "static_objects_request_world_collision_group": true,
+    "normal_root_collision_does_not_override_world_group": true,
+    "collision_object_registration_is_synchronous": true,
+    "trace_down_uses_actor_convex_sweep_then_world_heightmap_ray": true,
+    "walkable_slope_is_46_degrees": true
+  },
+  "expected_runtime_collision_contract": {
+    "owner_static_requested_group": "CollisionType_World",
+    "root_collision_visual_override": "None",
+    "registration": "synchronous addCollisionObject",
+    "ray_filter_mask": "CollisionType_World | CollisionType_HeightMap",
+    "runtime_group_membership_still_requires_direct_observation": true
+  },
+  "finding": {
+    "classification": "walkable_center_support_exists_but_runtime_ray_missed_world_collision",
+    "leading_cause": "runtime collision filter, mesh construction, or ray policy mismatch",
+    "physics_instance_transform_proven": true,
+    "center_collision_triangle_below_destination": true,
+    "walkable_center_support_below_destination": true,
+    "collision_triangle_under_conservative_actor_footprint": true,
+    "walkable_support_under_conservative_actor_footprint": true,
+    "runtime_shipwreck_miss_explained": false,
+    "production_fix_justified": false,
+    "behavior_changed": false,
+    "hardware_test_required": false
+  },
+  "evidence_boundary": {
+    "rpcs3_is_physical_ps3_evidence": false,
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1031",
+  "date": "2026-08-26",
+  "title": "Repeated exact silent ordinary A8 controls",
+  "status": "accepted_rpcs3_four_exact_controls_clean_positive_control_reproducibility_required",
+  "source_checkpoint": "d9ffbb9+WP1031",
+  "verification": "reports/runtime/wp1031-cloud-finish-silent-control-a8-rpcs3-0003/cloud-finish-silent-control-repeats-verification.json",
+  "verification_sha256": "bb9e7fd7fcab885c1d13c57714121e02a14d0a01a9a11b3e256fd001383190b1",
+  "decision": "docs/adr/0210-require-a-reproducing-positive-control-before-a8-synchronization-selection.md",
+  "objective": "Repeat the exact WP1030 silent no-finish control enough times to determine whether it reproduces the earlier ordinary A8 high-chroma signature.",
+  "control_contract": {
+    "same_eboot_all_samples": true,
+    "eboot_sha256": "135225644eafda4f99720968759378d49d14a44fd7128b1e5d9e7c20edb1888b",
+    "same_stage_all_samples": true,
+    "stage_result": "artifacts/diagnostics/wp1030-owned-goty-cloud-finish-silent-control-a8-rpcs3-v1/result.json",
+    "stage_result_sha256": "0d8d53524318a782ac929bebe08c84539b8738157c00cc32ae01dfa08113c766",
+    "same_owner_content_tree": true,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "same_main_display_surface": "A8R8G8B8",
+    "finish_count_each": 0,
+    "cloud_boundary_stdout": false,
+    "cloud_boundary_marker_io": false,
+    "production_behavior_changed": false
+  },
+  "validation": {
+    "formal_runtime_verifier": "12/12 passed",
+    "focused_python_tests": "400/400 passed (WP971-WP1031 content evidence)",
+    "compiled_host_tests": "33/33 passed",
+    "sample_count": 4,
+    "route_pass_count": 4,
+    "fatal_lines_total": 0,
+    "cell_enomem_lines_total": 0,
+    "destination_grid_each": [16, 4],
+    "post_transition_world_draws_each": 11
+  },
+  "samples": [
+    {"evidence": "reports/runtime/wp1030-cloud-finish-silent-control-a8-rpcs3-0001", "elapsed_seconds": 365.898, "high_chroma_pixels": 0, "saturated_primary_pixels": 0, "frame_sha256": "4cf2501dd8d5af99253fe879422fe779d51b504d9de781277d93197832a6fceb", "result_sha256": "a536d282784e04cb054257c9893c6a0ce45306221e298969e9f7566efa3dc8d9", "tty_sha256": "b08f3098ca72242f54ee5609996adcd9654496b3c31212858b6ec87e233fd20b"},
+    {"evidence": "reports/runtime/wp1031-cloud-finish-silent-control-a8-rpcs3-0001", "elapsed_seconds": 367.372, "high_chroma_pixels": 0, "saturated_primary_pixels": 0, "frame_sha256": "c2c35c1a92c71ba958793ba5c821886470dd3a40494668abe3eb3c7127087043", "result_sha256": "9e097e1e7fa1c2dc1d1f2eae89a789da73742338e0eccbbbf51c7ac461b4a1d3", "tty_sha256": "632c2c573e42dff05f91c02417d4d695af6dc50bfe4b8fb64e0a44eb18a8b8e8"},
+    {"evidence": "reports/runtime/wp1031-cloud-finish-silent-control-a8-rpcs3-0002", "elapsed_seconds": 366.955, "high_chroma_pixels": 0, "saturated_primary_pixels": 0, "frame_sha256": "8d8c5b8377f9c32c6f26bbcc4fa323978e2bd5b3ff25b217a4fc14446db5d72c", "result_sha256": "5b399d610f23e4820441527dbee67b3772df8cba47ceaf2e17d6e134af86395e", "tty_sha256": "72a60d04cced608af3ba968bc57e860ba371af71555822e82c2bbd65d5f8252d"},
+    {"evidence": "reports/runtime/wp1031-cloud-finish-silent-control-a8-rpcs3-0003", "elapsed_seconds": 369.731, "high_chroma_pixels": 0, "saturated_primary_pixels": 0, "frame_sha256": "27a4a78d4f973b28b56316c65632a44d2fdf482b02b1a57e6d65f622879219c0", "result_sha256": "4b66d4d9ab507175f2e9503f04095246632fffd05cdd8804b174add44195ea78", "tty_sha256": "4cf3e1127ae17aaf28761c405ac2e6305670ddea0f074f1a22a3c5ae2d230247"}
+  ],
+  "statistics": {
+    "sample_count": 4,
+    "observed_failure_count": 0,
+    "observed_failure_rate": 0.0,
+    "one_sided_95pct_zero_failure_upper_bound": 0.5271291954984121,
+    "interpretation": "Four clean samples do not bound the true intermittent failure rate tightly enough to certify A8 or a synchronization repair."
+  },
+  "retained_failure_evidence": {
+    "wp1025_high_chroma_pixels": 22291,
+    "wp1028_high_chroma_pixels": 290,
+    "wp1028_exact_stage_available": true
+  },
+  "finding": {
+    "wp1030_exact_control_reproduced_failure": false,
+    "finish_effect_observable": false,
+    "finish_isolated_as_suppression_cause": false,
+    "a8_production_repair_selected": false,
+    "positive_control_reproducibility_required": true
+  },
+  "claims": {
+    "visually_correct_clouds": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1032",
+    "objective": "Repeat the exact WP1028 finish-disabled EBOOT and stage that previously produced 290 high-chroma pixels, measuring positive-control reproducibility before designing another synchronization A/B.",
+    "decision_boundary": "Do not compare or promote synchronization variants unless the exact previously failing control reproduces often enough to provide a usable baseline.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_after_wp955_v1.84_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1031_hardware_package_created": false,
+    "wp1031_hardware_test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

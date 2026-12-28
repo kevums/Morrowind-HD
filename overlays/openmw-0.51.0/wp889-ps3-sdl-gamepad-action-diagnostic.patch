@@ -1,0 +1,273 @@
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index 4f1a1a5..7184c2d 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -9,5 +9,6 @@
+ 
+ #include "../mwbase/environment.hpp"
++#include "../mwbase/statemanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ #include "../mwbase/world.hpp"
+ 
+@@ -21,6 +22,8 @@
+ #include "mousemanager.hpp"
+ #include "sensormanager.hpp"
+ 
++#include "../mwgui/mode.hpp"
++
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+ #include <platform/ps3/input/GameplayConfigurationBinding.hpp>
+ #include <platform/ps3/input/GameplaySidebandBinding.hpp>
+@@ -29,6 +32,7 @@
+ #include "../mwworld/player.hpp"
+ 
+ #include <array>
++#include <cmath>
+ #include <cstdio>
+ #include <stdexcept>
+ #endif
+@@ -43,5 +47,13 @@ namespace MWInput
+         constexpr const char* Ps3InputMarkerPath
+             = "/dev_hdd0/tmp/openmw_ps3_wp500_input_consumer.txt";
++        constexpr const char* Ps3SdlGamepadDiagnosticSentinelPath
++            = "/app_home/openmw/wp889-sdl-gamepad-actions.enabled";
++        constexpr int Ps3SdlGamepadDiagnosticDeviceId = 1;
++        constexpr Sint16 Ps3SdlGamepadDiagnosticForwardAxisValue = -32768;
++        constexpr float Ps3SdlGamepadDiagnosticStartSeconds = 8.0F;
++        constexpr float Ps3SdlGamepadDiagnosticMovementSeconds = 0.5F;
++        constexpr float Ps3SdlGamepadDiagnosticSettleSeconds = 0.25F;
++        constexpr float Ps3SdlGamepadDiagnosticUiTimeoutSeconds = 3.0F;
+         constexpr std::array<int, OpenMwActionChannelCount> Ps3ActionMap {
+             A_GameMenu,
+             A_Activate,
+@@ -61,6 +73,16 @@ namespace MWInput
+                 ? 0.5F : 0.0F;
+         }
+ 
++        bool ps3SdlGamepadDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3SdlGamepadDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
+         bool writePs3InputMarker(
+             const OpenMWPS3::Input::GameplayConfigurationBinding& binding,
+             OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus status)
+@@ -127,6 +149,17 @@ namespace MWInput
+             throw std::runtime_error(
+                 "PS3 gameplay input consumer failed to start");
+         }
++        mPs3SdlGamepadDiagnosticEnabled
++            = binding.configuration.profile
++                == OpenMWPS3::Input::InputProfile::DualShock3
++            && ps3SdlGamepadDiagnosticRequested();
++        if (mPs3SdlGamepadDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_CONFIG schema=1 enabled=1 "
++                "device=1 movement_axis=left_y ui_button=b ui_action=inventory\n");
++            std::fflush(stdout);
++        }
+         if (binding.configuration.profile
+             != OpenMWPS3::Input::InputProfile::DualShock3)
+         {
+@@ -227,5 +260,163 @@ namespace MWInput
+         }
+     }
++
++    void InputManager::updatePs3SdlGamepadDiagnostic(float dt)
++    {
++        if (!mPs3SdlGamepadDiagnosticEnabled
++            || mPs3SdlGamepadDiagnosticStage >= 5)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (mPs3SdlGamepadDiagnosticStage == 0)
++        {
++            if (windowManager->isGuiMode()
++                || !mControlSwitch->get("playercontrols"))
++                return;
++            mPs3SdlGamepadDiagnosticElapsed += dt;
++            if (mPs3SdlGamepadDiagnosticElapsed
++                < Ps3SdlGamepadDiagnosticStartSeconds)
++                return;
++
++            const osg::Vec3f start = environment.getWorld()->getPlayerPtr()
++                .getRefData().getPosition().asVec3();
++            mPs3SdlGamepadDiagnosticStartX = start.x();
++            mPs3SdlGamepadDiagnosticStartY = start.y();
++            mPs3SdlGamepadDiagnosticStartZ = start.z();
++
++            SDL_ControllerAxisEvent axis {};
++            axis.type = SDL_CONTROLLERAXISMOTION;
++            axis.which = Ps3SdlGamepadDiagnosticDeviceId;
++            axis.axis = SDL_CONTROLLER_AXIS_LEFTY;
++            axis.value = Ps3SdlGamepadDiagnosticForwardAxisValue;
++            mControllerManager->axisMoved(
++                Ps3SdlGamepadDiagnosticDeviceId, axis);
++            mPs3SdlGamepadDiagnosticStage = 1;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=movement_begin "
++                "route=sdl_controller_axis device=%d axis=left_y raw=%d "
++                "action=%d value=%.6f x=%.6f y=%.6f z=%.6f\n",
++                Ps3SdlGamepadDiagnosticDeviceId,
++                static_cast<int>(axis.value), A_MoveForwardBackward,
++                mBindingsManager->getActionValue(A_MoveForwardBackward),
++                static_cast<double>(start.x()),
++                static_cast<double>(start.y()),
++                static_cast<double>(start.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        mPs3SdlGamepadDiagnosticElapsed += dt;
++        if (mPs3SdlGamepadDiagnosticStage == 1)
++        {
++            SDL_ControllerAxisEvent axis {};
++            axis.type = SDL_CONTROLLERAXISMOTION;
++            axis.which = Ps3SdlGamepadDiagnosticDeviceId;
++            axis.axis = SDL_CONTROLLER_AXIS_LEFTY;
++            axis.value = mPs3SdlGamepadDiagnosticElapsed
++                    < Ps3SdlGamepadDiagnosticMovementSeconds
++                ? Ps3SdlGamepadDiagnosticForwardAxisValue : 0;
++            mControllerManager->axisMoved(
++                Ps3SdlGamepadDiagnosticDeviceId, axis);
++            if (axis.value != 0)
++                return;
++            mPs3SdlGamepadDiagnosticStage = 2;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 2)
++        {
++            if (mPs3SdlGamepadDiagnosticElapsed
++                < Ps3SdlGamepadDiagnosticSettleSeconds)
++                return;
++            const osg::Vec3f position = environment.getWorld()->getPlayerPtr()
++                .getRefData().getPosition().asVec3();
++            const double dx = position.x() - mPs3SdlGamepadDiagnosticStartX;
++            const double dy = position.y() - mPs3SdlGamepadDiagnosticStartY;
++            const double dz = position.z() - mPs3SdlGamepadDiagnosticStartZ;
++            mPs3SdlGamepadDiagnosticDisplacement
++                = static_cast<float>(std::sqrt(dx * dx + dy * dy + dz * dz));
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=movement_complete "
++                "route=sdl_controller_axis action=%d neutral_value=%.6f "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                A_MoveForwardBackward,
++                mBindingsManager->getActionValue(A_MoveForwardBackward),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONDOWN;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_B;
++            button.state = SDL_PRESSED;
++            mControllerManager->buttonPressed(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3SdlGamepadDiagnosticStage = 3;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=inventory_press "
++                "route=sdl_controller_button device=%d button=b action=%d\n",
++                Ps3SdlGamepadDiagnosticDeviceId, A_Inventory);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 3
++            && mPs3SdlGamepadDiagnosticElapsed >= 0.2F)
++        {
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONUP;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_B;
++            button.state = SDL_RELEASED;
++            mControllerManager->buttonReleased(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3SdlGamepadDiagnosticStage = 4;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=inventory_release "
++                "route=sdl_controller_button device=%d button=b action=%d\n",
++                Ps3SdlGamepadDiagnosticDeviceId, A_Inventory);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 4)
++        {
++            if (windowManager->getMode() == MWGui::GM_Inventory)
++            {
++                mPs3SdlGamepadDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_COMPLETE schema=1 "
++                    "route=sdl_controller_to_openmw_actions movement_action=%d "
++                    "inventory_action=%d gui_mode=inventory displacement=%.6f\n",
++                    A_MoveForwardBackward, A_Inventory,
++                    static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++                std::fflush(stdout);
++            }
++            else if (mPs3SdlGamepadDiagnosticElapsed
++                >= Ps3SdlGamepadDiagnosticUiTimeoutSeconds)
++            {
++                mPs3SdlGamepadDiagnosticStage = 6;
++                std::printf(
++                    "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_FAIL schema=1 "
++                    "reason=inventory_mode_timeout mode=%d displacement=%.6f\n",
++                    static_cast<int>(windowManager->getMode()),
++                    static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++                std::fflush(stdout);
++            }
++        }
++    }
+ #endif
+ 
+     void InputManager::update(float dt, bool disableControls, bool disableEvents)
+@@ -247,5 +438,6 @@ namespace MWInput
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+         updatePs3GameplayInput(false);
++        updatePs3SdlGamepadDiagnostic(dt);
+ #endif
+ 
+         mMouseManager->updateCursorMode();
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+index 42174f7..c5c5f41 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -119,5 +119,6 @@ namespace MWInput
+ #if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
+         void updatePs3GameplayInput(bool disableControls);
++        void updatePs3SdlGamepadDiagnostic(float dt);
+ #endif
+ 
+         std::unique_ptr<SDLUtil::InputWrapper> mInputWrapper;
+@@ -135,6 +136,13 @@ namespace MWInput
+             mPs3InputRuntime;
+         bool mPs3InputSampleObserved = false;
+         bool mPs3InputFailureReported = false;
++        bool mPs3SdlGamepadDiagnosticEnabled = false;
++        int mPs3SdlGamepadDiagnosticStage = 0;
++        float mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartX = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartY = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartZ = 0.0F;
++        float mPs3SdlGamepadDiagnosticDisplacement = 0.0F;
+ #endif
+     };
+ }

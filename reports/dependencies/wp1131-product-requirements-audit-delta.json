@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1131",
+  "checkpoint": "first reviewed native terrain-blend layer restored on the compressed 4096-unit single-player route",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "closed_gap": {
+    "name": "first native terrain-blend layer",
+    "control": "77 leaves rejected and zero submitted",
+    "candidate": "31 first-layer leaves submitted and 46 deeper leaves rejected",
+    "same_executable_ab": true
+  },
+  "open_gates": {
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true,
+    "terrain_blend_deeper_layers": 46,
+    "native_sky_leaves": 0,
+    "pale_far_horizon": true,
+    "broad_world_complete": false
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1132",
+    "name": "remaining reviewed terrain-blend layers",
+    "method": "same-executable cumulative sentinel A/B on the ordinary single-player panorama",
+    "acceptance": [
+      "all 77 encountered terrain-blend leaves reach native resource submission",
+      "terrain-base and cabin draw counts do not regress",
+      "no fatal or allocation failure appears",
+      "late exterior readback remains populated",
+      "any residual pale horizon is recorded separately rather than attributed to blending"
+    ],
+    "hardware_test_policy": "do not request hardware while the same executable can answer the question in RPCS3"
+  },
+  "tes3mp_policy": "park TES3MP-specific implementation until base Morrowind single-player is functionally complete"
+}

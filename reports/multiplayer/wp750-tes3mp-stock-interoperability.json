@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-750",
+  "status": "official_stock_server_two_client_identity_position_cell_disconnect_passed_cell_rpcs3",
+  "date": "2026-08-21",
+  "protocol": {
+    "tes3mp_version": "0.8.1",
+    "tes3mp_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "tes3mp_protocol": 10,
+    "crabnet_commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21",
+    "crabnet_protocol": 7
+  },
+  "scope": {
+    "server": "official TES3MP 0.8.1 Win64 dedicated server",
+    "clients": 2,
+    "cell_rpcs3_role": "joining peer",
+    "native_role": "preloaded anchor",
+    "same_cell": "Balmora",
+    "exact_remote_fields": [
+      "base_info",
+      "position_and_direction",
+      "cell"
+    ],
+    "native_anchor_disconnect_fanout_required": true
+  },
+  "implementation": {
+    "stock_anchor_mode": "--stock-anchor",
+    "stock_cell_peer_mode": "--stock-interop",
+    "cell_default_cmake_option": "OPENMW_PS3_TES3MP_STOCK_INTEROP_DEFAULT",
+    "rpcs3_runner_kind": "tes3mpinterop",
+    "peer_closes_session_before_result_marker": true,
+    "production_protocol_change_required_after_wp745": false,
+    "wp745_session_bridge_and_registry_exercised_unchanged": true
+  },
+  "tests": {
+    "host_ctest_suite": {
+      "passed": true,
+      "passed_count": 27,
+      "failed_count": 0
+    },
+    "focused_peer_regression": {
+      "passed": true,
+      "client_exit_code": 0,
+      "server_exit_code": 0
+    },
+    "official_server_single_client_regression": {
+      "passed": true,
+      "client_exit_code": 0,
+      "requests": 3,
+      "responses": 3,
+      "request_failures": 0
+    },
+    "official_server_two_native_clients": {
+      "passed": true,
+      "peer_exit_code": 0,
+      "anchor_exit_code": 0,
+      "bidirectional_identity": true,
+      "bidirectional_position": true,
+      "bidirectional_cell": true,
+      "anchor_observed_peer_disconnect": true
+    },
+    "official_server_cell_rpcs3": {
+      "passed": true,
+      "rpcs3_build": "0.0.42-19745-2dc6cf01",
+      "evidence": "reports/runtime/wp750-stock-interop-rpcs3-20260821-061453",
+      "guest_failures": 0,
+      "timed_out": false,
+      "cell_remote_identity": true,
+      "cell_remote_position": true,
+      "cell_remote_cell": true,
+      "cell_malformed_packets": 0,
+      "cell_connection_losses": 0,
+      "native_remote_identity": true,
+      "native_remote_position": true,
+      "native_remote_cell": true,
+      "native_observed_cell_disconnect": true,
+      "evidence_sha256": {
+        "TTY.log": "be217874319191a03082cef083b2d452a1d5a0351ee6af9ba7667abb5401849e",
+        "native-anchor.txt": "dce0b43f9f7aafddb5faf4576fa43587bedf3fcf43da70986d607cb86f21e4df",
+        "official-server.txt": "7b69e051dc4e8a0c0b6726cf0149b0b57195f89580b59daf2f487f13c5798f79",
+        "result.txt": "cdfb37986ff2efd9fd229bf7d0b2bf148fa93af9d7c65f70d88a1dc618866e0a"
+      }
+    },
+    "physical_ps3": {
+      "required": true,
+      "passed": false,
+      "status": "wp745_hardware_package_ready_two_peer_run_pending"
+    }
+  },
+  "cell_artifacts": {
+    "raw_elf_bytes": 3345872,
+    "raw_elf_sha256": "4daa3c793886d392ac84dcda133a5208f0bd34ecf81c9bcca40d2300cc0ae155",
+    "sprxlinker_elf_bytes": 1154776,
+    "sprxlinker_elf_sha256": "ded65bdd2089d2e5138b82bc1e5f05f76713d9902a32065fc956035ff33f52f3",
+    "eboot_bytes": 324192,
+    "eboot_sha256": "d50889e5fca83e4f652cc6697b3a6ac33eee2cdc3117f3c7796ac629d87272f5"
+  },
+  "current_hardware_checkpoint": {
+    "work_package": "WP-745",
+    "package": "artifacts/updates/wp745-v1.19-tes3mp-player-loaded-hardware/openmw-ps3-wp745-v1.19-tes3mp-player-loaded-hardware-update.gnpdrm.pkg",
+    "sha256": "6472f23043b1d64e1cbcac9eae9bc7f71387f0f693e2791187c04edf66d8093b",
+    "superseded": false,
+    "reason": "WP-750 adds focused interoperability evidence and does not change the production protocol implementation"
+  },
+  "next_work_package": "Run the WP-745 production package with a second stock TES3MP peer on physical PS3 and collect startup, handoff, server, and session evidence",
+  "claims_not_made": [
+    "a remote OpenMW actor rendered on physical PS3",
+    "the cumulative OpenMW game reached RPCS3 application entry",
+    "the known physical renderer handoff return to XMB is fixed",
+    "stats, equipment, combat, animation flags, or mechanics synchronize",
+    "the two-client focused probe instantiates an OpenMW world",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

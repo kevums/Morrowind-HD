@@ -1,0 +1,37 @@
+diff --git a/components/stereo/stereomanager.cpp b/components/stereo/stereomanager.cpp
+--- a/components/stereo/stereomanager.cpp
++++ b/components/stereo/stereomanager.cpp
+@@ -49,6 +49,9 @@ namespace Stereo
+         virtual void setDefaults(osg::StateSet* stateset) override
+         {
+             stateset->addUniform(new osg::Uniform("projectionMatrix", osg::Matrixf{}));
++#if defined(__PSL1GHT__)
++            stateset->addUniform(new osg::Uniform("openmwPs3StereoEye", 0));
++#endif
+         }
+ 
+         virtual void apply(osg::StateSet* stateset, osg::NodeVisitor* /*nv*/) override {}
+@@ -58,6 +62,11 @@ namespace Stereo
+             auto* uProjectionMatrix = stateset->getUniform("projectionMatrix");
+             if (uProjectionMatrix)
+                 uProjectionMatrix->set(mManager->computeEyeProjection(0, SceneUtil::AutoDepth::isReversed()));
++#if defined(__PSL1GHT__)
++            auto* ps3StereoEye = stateset->getUniform("openmwPs3StereoEye");
++            if (ps3StereoEye)
++                ps3StereoEye->set(0);
++#endif
+         }
+ 
+         void applyRight(osg::StateSet* stateset, osgUtil::CullVisitor* nv) override
+@@ -66,6 +75,11 @@ namespace Stereo
+             auto* uProjectionMatrix = stateset->getUniform("projectionMatrix");
+             if (uProjectionMatrix)
+                 uProjectionMatrix->set(mManager->computeEyeProjection(1, SceneUtil::AutoDepth::isReversed()));
++#if defined(__PSL1GHT__)
++            auto* ps3StereoEye = stateset->getUniform("openmwPs3StereoEye");
++            if (ps3StereoEye)
++                ps3StereoEye->set(1);
++#endif
+         }
+ 
+     private:

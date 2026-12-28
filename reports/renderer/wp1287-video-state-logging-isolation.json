@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1287-VIDEO-STATE-LOGGING-ISOLATION",
+  "status": "verified_hardware_package_ready_physical_runtime_pending",
+  "focus": "force a non-destructive fresh 720p mono display state on the exact WP1214 code path and produce WP1287-specific durable logs if the black-screen console freeze persists",
+  "trigger": {
+    "failed_package": "WP-1286-PRE-PROGRAM-CACHE-FREEZE-ISOLATION",
+    "user_report": "1286 same shit",
+    "interpreted_issue": "black screen/console freeze",
+    "exact_wp1214_executable_reproduced_failure": true,
+    "executable_rollback_chain_cleared": true,
+    "user_requested_next_run_logs": true
+  },
+  "wp1214_wp1286_manifest_evidence": {
+    "wp1214_files": 406,
+    "wp1286_files": 407,
+    "unchanged_files": 405,
+    "changed_files": [
+      "PARAM.SFO"
+    ],
+    "added_files": [
+      "USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled"
+    ],
+    "removed_files": [],
+    "eboot_identical": true
+  },
+  "executable_isolation": {
+    "source_raw_elf": "artifacts/diagnostics/wp1214-software-cursor-nativepack-v1/openmw-wp1214-v1-raw.elf",
+    "source_raw_elf_sha256": "8b9b59cc17ba0c241bcf0abce6609bf7de48013e73a3e74b4d426744a224f9e7",
+    "wp1287_raw_elf": "artifacts/diagnostics/wp1287-video-state-logging-nativepack-v1/openmw-wp1287-v1-raw.elf",
+    "wp1287_raw_elf_sha256": "e2ea083962e879d5147860660c4cd3164f6434c2574f6dc723da7821c8e1ce02",
+    "raw_elf_bytes": 94583416,
+    "replacement_rules": 16,
+    "replacement_occurrences": 17,
+    "all_replacements_equal_length": true,
+    "elf_layout_changed": false,
+    "text_section_bytes": 39541568,
+    "wp1214_text_section_sha256": "4fcdc6a5954666d59d3274bc835646dd196d8374663a8cb887261e8534fca42f",
+    "wp1287_text_section_sha256": "4fcdc6a5954666d59d3274bc835646dd196d8374663a8cb887261e8534fca42f",
+    "text_section_identical": true,
+    "wp1215_program_front_cache_included": false,
+    "wp1216_rsx_cursor_packet_included": false
+  },
+  "state_isolation": {
+    "fresh_control_profile_slot": "OPENMWPS3-W1287",
+    "existing_control_profile_slot": "OPENMWPS3-INPUT",
+    "existing_control_profile_preserved": true,
+    "frame_packed_sentinel_retained_in_install": true,
+    "side_by_side_sentinel_retained_in_install": true,
+    "legacy_stereo_sentinel_paths_ignored_by_wp1287": true,
+    "expected_initial_display_profile": "720p60_mono",
+    "existing_morrowind_saves_preserved": true,
+    "files_deleted_by_package": false
+  },
+  "durable_logs": {
+    "root": "/dev_hdd0/tmp",
+    "collection_instruction": "After one WP1287 launch attempt, copy every listed file that exists. Missing files are meaningful and should be reported too.",
+    "paths": [
+      "/dev_hdd0/tmp/openmw_ps3_w1287_entry.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_startup_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_handoff_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_engine_constructor_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_sdl_initialization_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_combined_load.txt",
+      "/dev_hdd0/tmp/openmw_ps3_wp1287_installed_runtime_root.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_rsx_sink.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_frame_lifecycle.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_pregame_handoff.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_rsx_init_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_video_transition_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1287_video_confirmation_trace.txt"
+    ],
+    "unique_to_wp1287": true,
+    "stale_prior_trace_ambiguity": false
+  },
+  "expected_cursor_behavior": {
+    "visible_on_physical_ps3": false,
+    "reason": "The diagnostic deliberately retains the pre-RSX-cursor WP1214 executable baseline.",
+    "cursor_visibility_is_not_this_gate": true
+  },
+  "native_build": {
+    "linked_elf_sha256": "c1ad08b9011afde0149f6ba6d06dab6e632d239f9631fe9a1562b6c0ba764d53",
+    "linked_elf_bytes": 55977320,
+    "opd_size_hex": "280c08",
+    "linked_import_count": 585,
+    "linked_import_table_passed": true,
+    "eboot_sha256": "2b9b382016354573686bb9212605f3fb8be6e527b169f11aafb02ab50e17e0d7",
+    "eboot_bytes": 18520256
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1287-v2.33-video-state-logging-isolation-save-safe/openmw-ps3-wp1287-v2.33-video-state-logging-isolation-save-safe-update.gnpdrm.pkg",
+    "sha256": "80032b926e3e7c97dafe2e5a7c92680336ca2ce7de3922a2b44374d155cc0a1f",
+    "bytes": 26514160,
+    "raw_package_sha256": "211b38edbafdf56b4ae2baf881604b322276a991907a09adfd723ae0b59caf5f",
+    "payload_manifest_sha256": "3ad9ffce7db0cec14c96fc1d2660b6214d415ba6235902e26e068e6d3241787d",
+    "param_sfo_sha256": "cc40674cfaf07dccfea0d2cee276f9b418e4c82a1702db0fefbf8f38cf0ff820",
+    "package_verification_sha256": "b816410ddab62c424247911c6ab389fae86cb070e850c2a48b66aed37f62d5f6",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "title_id": "OMWP00010",
+    "version": "02.33",
+    "files": 407,
+    "directories": 63,
+    "items": 470,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "requires_existing_owner_content": true
+  },
+  "physical_interpretation": {
+    "if_wp1287_boots": "Persistent video selection state is responsible for the current freeze. Keep 720p mono as the recovery baseline, then reintroduce the physically proven RSX cursor before enabling stereo through the settings menu.",
+    "if_wp1287_freezes": "Collect all existing WP1287-specific durable logs and report which listed files are absent. The last completed checkpoint will localize the failure without stale-file ambiguity.",
+    "performance_claimed": false,
+    "stereo_claimed": false,
+    "cursor_claimed": false,
+    "rolling_baseline_promoted": false,
+    "physical_ps3_evidence": false
+  }
+}

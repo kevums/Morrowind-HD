@@ -1,0 +1,13 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1074,7 +1074,10 @@
+                 }
+                 if (!wideSeydaNeenSettling && !stationaryLocalSettling
+                     && !cameraViewRebalance && !stationaryNearOnly)
++                {
++                    mPs3ExteriorResidencyElapsed = 0.0F;
+                     return;
++                }
+                 if (stationaryLocalSettling)
+                 {
+                     static bool stationaryLocalSettlingLogged = false;

@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-430",
+  "status": "host_and_ppu_rpcs3_static_osg_plugin_contract_passed",
+  "date": "2026-08-14",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "source": {
+    "project": "OpenSceneGraph",
+    "version": "3.6.5",
+    "commit": "a827840baf0786d72e11ac16d5338a4ee25779db",
+    "archive_bytes": 5783343,
+    "archive_sha256": "8f6897a3831464981796269c5536fe64ffb55842c4a159e1b441738e432b8994",
+    "license": "OSGPL 1.0, based on LGPL 2.1 with the wxWindows exception",
+    "provenance_inherited_from": "WP-420 and WP-425"
+  },
+  "openmw_audit_overlay": {
+    "path": "overlays/openmw-0.51.0/wp430-cell-static-osg-plugins.patch",
+    "bytes": 1092,
+    "sha256": "4a7f2326a2ad2b42550a9f24d25a36db86170234dbdd772f98404a8067136d87",
+    "desktop_behavior_unchanged": true,
+    "audit_mode_changes": [
+      "omit osgdb_dae from static plugin discovery",
+      "skip COLLADA discovery"
+    ]
+  },
+  "cell_codec_dependencies": [
+    {
+      "name": "FreeType",
+      "version": "2.4.3",
+      "license": "FreeType License or GPLv2",
+      "archive_bytes": 1518228,
+      "archive_sha256": "30e4f6463a189087c1f27b5652cd9cd110fd9d0e84143f806f41a1320198f803"
+    },
+    {
+      "name": "libjpeg",
+      "version": "8",
+      "license": "IJG license",
+      "archive_bytes": 603250,
+      "archive_sha256": "38fb5758f07463b12bb4e80e638aac0fd27028962a3164e07df37d05ef94099d"
+    },
+    {
+      "name": "libpng",
+      "version": "1.4.4",
+      "license": "libpng license",
+      "archive_bytes": 423254,
+      "archive_sha256": "4765a39fd3914a3f9e9f42291f57b56f6c2c0c2de4670cfa5b329795c80e252a"
+    },
+    {
+      "name": "zlib",
+      "version": "1.2.11",
+      "license": "zlib license",
+      "archive_bytes": 202186,
+      "archive_sha256": "a2265cf7f02a75ebc9ff1a9237694090b2b43fcef97ec8031de51881c210b967"
+    }
+  ],
+  "legal_goty_asset_audit": {
+    "scope": "TES3 GOTY BSA directory tables and loose files; no extraction",
+    "data_files_path_included": false,
+    "loose_entries": 7212,
+    "loose_tga": 12,
+    "archive_entries": 13809,
+    "archive_extensions": {
+      "dds": 6319,
+      "nif": 7320,
+      "kf": 162,
+      "pso": 5,
+      "vso": 3
+    },
+    "osg_relevant_aggregate": {
+      "bmp": 0,
+      "dae": 0,
+      "dds": 6319,
+      "jpeg": 0,
+      "jpg": 0,
+      "osg": 0,
+      "osgb": 0,
+      "osgt": 0,
+      "osgx": 0,
+      "png": 0,
+      "tga": 12,
+      "ttf": 0
+    },
+    "archives": [
+      {
+        "name": "Morrowind.bsa",
+        "bytes": 310459500,
+        "entries": 11090,
+        "sha256": "3dcd5e6bfa08245521a53374bf733ee5c920df49103898a15aa31144ad64cf48"
+      },
+      {
+        "name": "Tribunal.bsa",
+        "bytes": 64986032,
+        "entries": 1174,
+        "sha256": "3901e7a146f7a64a4ae9534c80d5974f7ab15adf5c48c4561d9313c0f7831d69"
+      },
+      {
+        "name": "Bloodmoon.bsa",
+        "bytes": 118425318,
+        "entries": 1545,
+        "sha256": "7c20956791400d958cb407f0b7c1c19ceaf46719df7eb724d0b450299360bd7c"
+      }
+    ]
+  },
+  "plugin_selection": {
+    "retained": [
+      "osgdb_bmp",
+      "osgdb_dds",
+      "osgdb_freetype",
+      "osgdb_jpeg",
+      "osgdb_osg",
+      "osgdb_png",
+      "osgdb_serializers_osg",
+      "osgdb_tga"
+    ],
+    "omitted": ["osgdb_dae"],
+    "dae_reason": "no legal GOTY baseline evidence and an additional COLLADA DOM dependency",
+    "registration": "static whole-archive"
+  },
+  "contract_sources": {
+    "implementation": {
+      "path": "platform/ps3/deps/OsgPluginsContract.cpp",
+      "bytes": 8316,
+      "sha256": "eedaa3acfd6ffd4728b310ca4aed7f0f0b5fd51591895478a4becbdb1c8289fa"
+    },
+    "header": {
+      "path": "platform/ps3/deps/OsgPluginsContract.hpp",
+      "bytes": 676,
+      "sha256": "adfad8f97c3c33897b21043820bdfd15beb40aab3afb16b5cef7fe4817b6727a"
+    },
+    "gl_link_shim": {
+      "path": "platform/ps3/deps/OsgComponentsGlShim.cpp",
+      "bytes": 799,
+      "sha256": "024730d5b74c4511e09dbc49717a39d35104230c8b7e96193d697526ff0fa44f"
+    },
+    "asset_audit": {
+      "path": "tools/audit_goty_osg_assets.py",
+      "bytes": 5375,
+      "sha256": "90489994a61427b52cdf5257b79b0e5ce5f7c0fc568951c24bf1530c977854ed"
+    }
+  },
+  "contract": {
+    "host_passed": true,
+    "ppu_rpcs3_passed": true,
+    "registered_plugins": 8,
+    "image_roundtrips": 5,
+    "bmp_passed": true,
+    "dds_passed": true,
+    "freetype_passed": true,
+    "jpeg_passed": true,
+    "osg_passed": true,
+    "png_passed": true,
+    "serializers_osg_passed": true,
+    "tga_passed": true,
+    "encoded_bytes_host_diagnostic": 1153,
+    "encoded_bytes_ppu_diagnostic": 1158,
+    "encoded_bytes_in_semantic_hash": false,
+    "gl_calls": 0,
+    "api_errors": 0,
+    "semantic_hash_host": "ff072dbe3b808c99",
+    "semantic_hash_ppu": "ff072dbe3b808c99"
+  },
+  "ppu_plugin_archives": [
+    {
+      "plugin": "bmp",
+      "bytes": 74502,
+      "sha256": "c32785653edae846fa2c571b6e7b4c6b8a014af633c4784feb59641c30b447b5"
+    },
+    {
+      "plugin": "dds",
+      "bytes": 107416,
+      "sha256": "eabfc53b24334d19bf39c8301327c3362fc7a081c60214f98560823aa2832e40"
+    },
+    {
+      "plugin": "freetype",
+      "bytes": 193112,
+      "sha256": "8988daf6cc4eeed12cdb271810009788056132bbcc157ed1db4143f9d195bd40"
+    },
+    {
+      "plugin": "jpeg",
+      "bytes": 104230,
+      "sha256": "1668eaa5c85763c7a70b706f3b2e8f8f6d1059815856968e2a51f1e17a3db943"
+    },
+    {
+      "plugin": "osg",
+      "bytes": 440432,
+      "sha256": "94a1df5010c01d73730f595828afd0f7f1607900ce49fac0da1af9aab6fd3bb3"
+    },
+    {
+      "plugin": "png",
+      "bytes": 83854,
+      "sha256": "823e6a37d9671fb6a7e59fb518b23ebe7692499343a956974b05362b6b6a5fa3"
+    },
+    {
+      "plugin": "serializers_osg",
+      "bytes": 11225904,
+      "sha256": "c9500f7591d3453f6babc5b341aff58e9fd70587caa4b94a75d719fc2efddc4b"
+    },
+    {
+      "plugin": "tga",
+      "bytes": 74488,
+      "sha256": "c9a321eebc7bdb20bc0b2a339a24a9c6b0e03daf4cf6a71c5368ef3c213d87fc"
+    }
+  ],
+  "observed_build_artifacts": {
+    "hash_reproducibility_claimed": false,
+    "host_contract": {
+      "bytes": 6233272,
+      "sha256": "198c09e209b488e356bc4cab218a2a0795782996668e23113a48d24cba955eac"
+    },
+    "ppu_contract_elf": {
+      "bytes": 19618992,
+      "sha256": "708e3438afd1b1f21cd754684ee4f6c9167d3be010e464cf1b27e5ddeb431682",
+      "text_bytes": 8028575,
+      "data_bytes": 319000,
+      "bss_bytes": 284312,
+      "total_size_bytes": 8631887,
+      "bss_gate_bytes_exclusive": 524288,
+      "total_gate_bytes_exclusive": 10485760
+    },
+    "packaged_linked_elf": {
+      "bytes": 8398152,
+      "sha256": "54e5143ef843d340a5eb4f701211ed36b0ab94561fe03e45c4e3bb934ac30a31"
+    },
+    "eboot": {
+      "bytes": 2604112,
+      "sha256": "203c556cb0a7dba668b75a77f3e8f5fc795beb9bfaba57886f252ce232bda18c",
+      "self_pack_identity_reproducibility_claimed": false
+    }
+  },
+  "openmw_configure": {
+    "fresh_cross_configure": true,
+    "osg_version": "3.6.5",
+    "all_required_components_found": true,
+    "retained_plugins_found": 8,
+    "dae_requested": false,
+    "collada_discovery_attempted": false,
+    "next_blocker": "Boost 1.70 or newer for Cell",
+    "configure_log": {
+      "bytes": 5320,
+      "sha256": "60a1ba9a238e17d589cb405ad41618d280bd73b6ed6a68a685008c48afb6d34d"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_timeout_seconds": 300,
+    "timed_out": false,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "successive_isolated_passes": 4,
+    "passing_evidence_directories_ignored": [
+      "reports/runtime/wp430-final-rpcs3-run-1",
+      "reports/runtime/wp430-final-rpcs3-run-2",
+      "reports/runtime/wp430-final-rpcs3-run-3",
+      "reports/runtime/wp430-final-rpcs3-run-4"
+    ],
+    "accepted_result": {
+      "bytes": 347,
+      "sha256": "bdd71dfc02a429776401495364752c18140c1525efccb07c6929ba61e257ce94"
+    },
+    "accepted_guest_result": {
+      "bytes": 222,
+      "sha256": "9c2e30d04ead50ac62cd54bc0918a8f363fad85ceca0a335d97be452b6b46e50"
+    }
+  },
+  "regression": {
+    "host_release_ctest": "16/16 passed",
+    "host_asan_ubsan_ctest": "16/16 passed",
+    "ordinary_repository_tests_before_wp430": 14,
+    "goty_asset_audit_test_included": true,
+    "osg_plugins_contract_included": true
+  },
+  "decision": {
+    "static_osg_plugins_passed": true,
+    "native_rsx_boundary_passed": true,
+    "legal_goty_inventory_passed": true,
+    "vfs_asset_loading_passed": false,
+    "full_engine_link_passed": false,
+    "physical_hardware_performance_passed": false,
+    "next_direction": "cross-build Boost 1.70 or newer and advance the real OpenMW Cell configure/link boundary"
+  },
+  "reproduction": [
+    "scripts/test-osg-plugins-wp430.sh",
+    "scripts/probe-openmw-osg-plugins-wp430.sh",
+    "scripts/package-osg-plugins-probe.sh",
+    "scripts/run-probe-rpcs3.ps1 -ProbeKind osgplugins"
+  ],
+  "hardware_test_required_now": false,
+  "claims_not_made": [
+    "OSG/OpenMW VFS-backed legal game-asset loading",
+    "NIF integration through this plugin surface",
+    "MyGUI integration",
+    "full OpenMW link",
+    "physical-console timing",
+    "final linked-game footprint",
+    "720p60 performance",
+    "1080p30 performance",
+    "frame-packed stereo performance"
+  ]
+}

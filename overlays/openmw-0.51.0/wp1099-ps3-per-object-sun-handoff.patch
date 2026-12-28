@@ -1,0 +1,26 @@
+diff --git a/components/sceneutil/lightmanager.cpp b/components/sceneutil/lightmanager.cpp
+--- a/components/sceneutil/lightmanager.cpp
++++ b/components/sceneutil/lightmanager.cpp
+@@ -26,5 +26,8 @@ namespace
+ {
+ #if defined(__PSL1GHT__)
++    extern "C" void openmwPs3PublishOpenMwSunLight(
++        const float*, unsigned int) __attribute__((weak));
++
+     bool wp1098LeafUboBindingEnabled()
+     {
+         static const bool enabled = [] {
+@@ -541,6 +544,13 @@ namespace SceneUtil
+                     configureAmbient(lightMat, sun->getAmbient());
+                     configureDiffuse(lightMat, sun->getDiffuse());
+                     configureSpecular(lightMat, sun->getSpecular());
++#if defined(__PSL1GHT__)
++                    if (openmwPs3PublishOpenMwSunLight != nullptr)
++                    {
++                        openmwPs3PublishOpenMwSunLight(lightMat.ptr(),
++                            static_cast<unsigned int>(cv->getTraversalNumber()));
++                    }
++#endif
+                     node->setSunlightBuffer(lightMat, cv->getTraversalNumber());
+                     stateset->addUniform(node->generateLightBufferUniform(lightMat));
+                 }

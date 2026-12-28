@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1120",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1119-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1119-distant-natural-landmark-tier.json",
+        "reports/renderer/wp1120-distant-ground-cover-tier.json"
+      ],
+      "progress": "RPCS3 safely residents a bounded exterior tier containing structures, trees, terrain rocks, grass, ferns, swamp plants, and large Nordic rocks while excluding non-static mushrooms, lights, furniture, clutter, and actors.",
+      "gap": "The current bridge panorama cannot attribute a visible improvement to ground cover, broad exterior completeness remains unproved, and this executable has no physical PS3 evidence."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1118-distant-structure-tier.json",
+        "reports/renderer/wp1119-distant-natural-landmark-tier.json",
+        "reports/renderer/wp1120-distant-ground-cover-tier.json"
+      ],
+      "progress": "Three bounded reference-residency layers now operate to 4,096 units with explicit memory floors and measured RPCS3 performance.",
+      "gap": "A wider unobstructed exterior capture, actual distant land/cell continuity, scalable settings integration, and physical performance are not established."
+    }
+  ],
+  "cold_compile_classification": {
+    "evidence": "reports/runtime/wp1120-base-morrowind-natural-control-v2-rpcs3-0001",
+    "result": "first_attempt_timed_out_during_llvm_compile_before_guest_entry",
+    "exact_retry_reached_native_world": true,
+    "game_regression_claimed": false
+  },
+  "next_independently_testable_gap": "Capture a wider unobstructed exterior route and distinguish reference residency from actual distant land or cell-streaming continuity before admitting more object classes.",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

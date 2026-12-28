@@ -1,0 +1,172 @@
+{
+  "work_package": "WP-1430",
+  "save_source": "C:\\Users\\Kevums\\Downloads\\kevy\\Day_1___16_Last_Seed_10_a_m_.omwsave",
+  "save_fixture": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1430-owner-save-v1\\kevy\\Day_1___16_Last_Seed_10_a_m_.omwsave",
+  "save_sha256": "f5d39c95dbbc1452d537b4fdc8076bc2be869c8af6d76bf6d07894850687d4d8",
+  "save_bytes": 91660,
+  "save_summary": {
+    "metadata": {
+      "name": "kevy",
+      "cell": "Seyda Neen",
+      "description": "Day 1 - 16 Last Seed 10 a.m.",
+      "dependencies": [
+        "builtin.omwscripts",
+        "Morrowind.esm",
+        "Tribunal.esm",
+        "Bloodmoon.esm"
+      ],
+      "level": 1,
+      "screenshot_bytes": 0
+    },
+    "chargen_state": -1.0,
+    "record_counts": {
+      "TES3": 1,
+      "SAVE": 1,
+      "QUES": 1,
+      "JOUR": 7,
+      "DIAS": 1,
+      "LUAM": 1,
+      "RAND": 1,
+      "DYNA": 1,
+      "NPC_": 2,
+      "CSTA": 87,
+      "PLAY": 1,
+      "GLOB": 143,
+      "WTHR": 1,
+      "ENAB": 1,
+      "CAM_": 1,
+      "GSCR": 13,
+      "DCOU": 1,
+      "STLN": 1,
+      "INPU": 1,
+      "GMAP": 1,
+      "KEYS": 1
+    }
+  },
+  "hardware_new_game_accepted_by_user": true,
+  "exteriors_reported_missing": true,
+  "executable_changed": false,
+  "save_is_private_not_for_distribution": true,
+  "derivations": [
+    {
+      "source": "scripts/wp1429-new-game-pad.py",
+      "source_sha256": "352bc1d2f2734b5c6b507380a0a524aac52582a1a318e286332a01d9a0c100fd",
+      "target": "scripts/wp1430-exterior-pad.py",
+      "target_sha256": "0e503244aef91b1c8c72b3429b3310656cff37972e71f24fe0d2b933f97d479b",
+      "replacements": [
+        [
+          "    assert schedule == [{'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 180}, {'at_seconds': 360, 'kind': 'capture'}, {'at_seconds': 420, 'kind': 'finish'}]",
+          "    assert schedule == [{'at_seconds': 85, 'kind': 'host_snapshot', 'name': 'before-load'}, {'at_seconds': 90, 'kind': 'button', 'button': 'a', 'duration_ms': 180}, {'at_seconds': 100, 'kind': 'button', 'button': 'a', 'duration_ms': 180}, {'at_seconds': 110, 'kind': 'host_snapshot', 'name': 'load-dispatched'}, {'at_seconds': 260, 'kind': 'host_snapshot', 'name': 'exterior-settled'}, {'at_seconds': 300, 'kind': 'capture'}, {'at_seconds': 330, 'kind': 'finish'}]"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/run-epa-heap-rpcs3-wp1429.ps1",
+      "source_sha256": "a643a0771dc863dd871a71eaa4cc2691222688e46d221faaf071ff1b393d11e2",
+      "target": "scripts/run-exterior-baseline-rpcs3-wp1430.ps1",
+      "target_sha256": "73b777c92562fd714467124931c2315a2046c00b7c54234d7bef79797a6eb1b2",
+      "replacements": [
+        [
+          "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "$stage = Join-Path $RuntimeStageRoot 'stage'\n$saveFixture = Join-Path $root 'artifacts/diagnostics/wp1430-owner-save-v1/kevy/Day_1___16_Last_Seed_10_a_m_.omwsave'\n$saveExpected = 'f5d39c95dbbc1452d537b4fdc8076bc2be869c8af6d76bf6d07894850687d4d8'\nif ((Hash-File $saveFixture) -ne $saveExpected) { throw 'Owner save fixture changed' }\n$saveCopy = Join-Path $stage 'USRDIR/userdata/openmw/saves/kevy/Day_1___16_Last_Seed_10_a_m_.omwsave'\nif (Test-Path -LiteralPath $saveCopy) { throw 'Unexpected runtime save' }\n[void](New-Item -ItemType Directory -Path (Split-Path -Parent $saveCopy) -Force)\nCopy-Item -LiteralPath $saveFixture -Destination $saveCopy\nif ((Hash-File $saveCopy) -ne $saveExpected) { throw 'Save copy mismatch' }"
+        ],
+        [
+          "'tests/fixtures/wp1429-new-game-loader-sequence.json'",
+          "'tests/fixtures/wp1430-exterior-load-sequence.json'"
+        ],
+        [
+          "$helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1429-new-game-pad.py'))",
+          "$helperArguments = @(('\"{0}\"' -f (Join-Path $PSScriptRoot 'wp1430-exterior-pad.py'))"
+        ],
+        [
+          "Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'wp1429-new-game-pad.py')",
+          "Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'wp1430-exterior-pad.py')"
+        ],
+        [
+          "phase=focus_seed name=newgame'",
+          "phase=focus_seed name=loadgame'"
+        ],
+        [
+          "    ordinary_new_game_order = $tty -match '(?s)MENU_ACTION schema=1 phase=click name=newgame.*Starting a new game.*Loading cell Imperial Prison Ship'",
+          "    ordinary_load_order = $tty -match '(?s)MENU_ACTION schema=1 phase=click name=loadgame.*Reading save file .*Loading cell Seyda Neen'"
+        ],
+        [
+          "    one_new_game_start = [regex]::Matches($tty, 'Starting a new game').Count -eq 1",
+          "    one_save_load = [regex]::Matches($tty, 'Reading save file ').Count -eq 1\n    no_new_game_started = $tty -notmatch 'Starting a new game'\n    owner_save_preserved = (Hash-File $saveFixture) -eq $saveExpected -and (Hash-File $saveCopy) -eq $saveExpected"
+        ],
+        [
+          "    new_game_complete = $tty -match 'NEW_GAME_PROGRESS schema=1 sequence=[0-9]+ stage=menu_dispatch_return '",
+          "    exterior_loaded = $tty -match 'Loading cell Seyda Neen'"
+        ],
+        [
+          "WP1429_TIMED_PAD_DONE commands=3 finished=1",
+          "WP1429_TIMED_PAD_DONE commands=7 finished=1"
+        ],
+        [
+          "    new_game_trace_collected = Test-Path -LiteralPath (Join-Path $EvidenceDirectory 'openmw_ps3_w1375_new_game_trace.txt')\n    cell_load_trace_collected = Test-Path -LiteralPath $cellTracePath\n    interior_body_completed = $cellTrace -match ' stage=interior_body_complete '\n    interior_scope_exited = $cellTrace -match ' stage=interior_scope_exit '\n",
+          ""
+        ],
+        [
+          "work_package='WP-1429-NEW-GAME-RPCS3'",
+          "work_package='WP-1430-EXTERIOR-BASELINE-RPCS3'"
+        ],
+        [
+          "'wp1429-new-game-loader-result.json'",
+          "'wp1430-exterior-baseline-result.json'"
+        ]
+      ]
+    },
+    {
+      "source": "scripts/invoke-epa-heap-wp1429.ps1",
+      "source_sha256": "c48463b3af87fdb14b925bd942ff2640a8886befb989f7a2368e4535cdcedb6a",
+      "target": "scripts/invoke-exterior-baseline-wp1430.ps1",
+      "target_sha256": "627fc85c137643b53b4eadaaa9f4346a6a6221f4e25c7ce84401dfbee06eebb0",
+      "replacements": [
+        [
+          "wp1429-loader-mono-session-v1.out",
+          "wp1430-exterior-baseline-session-v1.out"
+        ],
+        [
+          "WP1429 bounded New Game player placement observation",
+          "WP1430 owner exterior save on unchanged WP1429"
+        ],
+        [
+          "run-epa-heap-rpcs3-wp1429.ps1",
+          "run-exterior-baseline-rpcs3-wp1430.ps1"
+        ],
+        [
+          "wp1429-epa-heap-fixture-v1",
+          "wp1429-epa-heap-hardware-v1"
+        ],
+        [
+          "artifacts/diagnostics/wp1429-epa-heap-mono-0001",
+          "artifacts/diagnostics/wp1430-exterior-baseline-0001"
+        ],
+        [
+          "reports/runtime/wp1429-epa-heap-mono-0001",
+          "reports/runtime/wp1430-exterior-baseline-0001"
+        ],
+        [
+          "-ObservationSeconds 480",
+          "-ObservationSeconds 390"
+        ]
+      ]
+    }
+  ],
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\wp1429-new-game-pad.py": "352bc1d2f2734b5c6b507380a0a524aac52582a1a318e286332a01d9a0c100fd",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\wp1430-exterior-pad.py": "0e503244aef91b1c8c72b3429b3310656cff37972e71f24fe0d2b933f97d479b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\run-epa-heap-rpcs3-wp1429.ps1": "a643a0771dc863dd871a71eaa4cc2691222688e46d221faaf071ff1b393d11e2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\run-exterior-baseline-rpcs3-wp1430.ps1": "73b777c92562fd714467124931c2315a2046c00b7c54234d7bef79797a6eb1b2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-epa-heap-wp1429.ps1": "c48463b3af87fdb14b925bd942ff2640a8886befb989f7a2368e4535cdcedb6a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\invoke-exterior-baseline-wp1430.ps1": "627fc85c137643b53b4eadaaa9f4346a6a6221f4e25c7ce84401dfbee06eebb0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1430-owner-save-v1\\kevy\\Day_1___16_Last_Seed_10_a_m_.omwsave": "f5d39c95dbbc1452d537b4fdc8076bc2be869c8af6d76bf6d07894850687d4d8",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tests\\fixtures\\wp1430-exterior-load-sequence.json": "3a6ca25efcf691dc4f22ecfccfcc86150e4196f9f62cb248ec3743593422aa1a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\prepare_exterior_observation_wp1430.py": "45fe555c720e860bd6242dc6bb89ea40e9d407da919673ab6bb7a4e370c271ac",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1429-epa-heap-hardware-v1\\result.json": "9b795914857dcb7421cda349477c759b00b7169fd6e7ee50e8900755fc2211d7",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1429-epa-heap-hardware-v1\\PAYLOAD-SHA256SUMS": "2fd932c35426bd552667480441344473367611d7131453d07f6e223eb7a7b2c2",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1429-epa-heap-hardware-v1\\stage\\USRDIR\\EBOOT.BIN": "4ef87d06f2fbf8de1a45acff00ec745064018967f8f84f80b93ae1c97c06ee0a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\artifacts\\diagnostics\\wp1429-epa-heap-isolated-nativepack-v1\\boot-isolation.json": "dcb8e1180708b64fb2439ec567eb009066ebc3b1dc7d005e2c1edecb1185bf3e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1429-epa-heap-link-audit-v1.json": "596c186b90f6148775494ac027c3ff36693a4d50f56c0654db4ac57a0818c026"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "work_package": "WP-1218-DISTANT-MODEL-RADIUS-CACHE",
+  "status": "rejected_not_promoted",
+  "physical_ps3_evidence": false,
+  "production_policy_promoted": false,
+  "candidate_set_changed": false,
+  "accepted_instances": 108,
+  "model_radius_requests": 238,
+  "model_radius_hits": 185,
+  "model_radius_misses": 53,
+  "template_requests": 138,
+  "template_requests_avoided": 100,
+  "baseline_timing_us": {
+    "total": 910753,
+    "selection": 698278,
+    "template": 678606
+  },
+  "candidate_timing_us": {
+    "total": 934209,
+    "selection": 719741,
+    "template": 696095
+  },
+  "change_percent": {
+    "total": -2.58,
+    "selection": -3.07,
+    "template": -2.58
+  },
+  "v1_evidence": [
+    "reports/runtime/wp1218-distant-model-radius-cache-rpcs3-0001",
+    "reports/runtime/wp1218-distant-model-radius-cache-rpcs3-0002"
+  ],
+  "v1_result": "rejected: separate class member/mutex caused reproducible save-load Invalid argument failures",
+  "v2_evidence": "reports/runtime/wp1218-v2-distant-model-radius-cache-rpcs3-0001",
+  "v2_result": "correct and coverage-preserving, but avoided cache-hit template calls did not reduce the cold-load bottleneck",
+  "native_raw_sha256": "a7aefe6c1bc71ba54c641a2b0d3e1e1d70f7655177a7a6c2ec41356a86e093fb",
+  "native_linked_sha256": "2482de34468a59179b8fd869df77f4a9216806ddd8c958fb65f0785bb6d7aba3",
+  "eboot_sha256": "85174f19f59a5ffa8d60371c3a56331385f05694b65fa716c672435f69cbd355",
+  "passed_correctness": true,
+  "passed_performance": false
+}

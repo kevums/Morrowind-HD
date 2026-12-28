@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1193-PS3-CONTROLLER-UI",
+  "decision": "promoted_and_packaged",
+  "implementation": {
+    "dynamic_controller_type": "SDL_CONTROLLER_TYPE_PS3",
+    "face_glyphs": [
+      "cross",
+      "circle",
+      "square",
+      "triangle"
+    ],
+    "dpad_glyph": "psx",
+    "ps3_binding_names": [
+      "Cross",
+      "Circle",
+      "Square",
+      "Triangle",
+      "Select",
+      "Start",
+      "L1",
+      "R1",
+      "L2",
+      "R2",
+      "L3",
+      "R3"
+    ],
+    "playstation_layout_fallback": true,
+    "xbox_facing_face_and_dpad_fallback_absent": true,
+    "pre_game_prompt": "D-PAD MOVE  CROSS SELECT",
+    "gameplay_bindings_changed": false
+  },
+  "build": {
+    "raw_elf_sha256": "5fc6aa19ae031ab6abf7bbf0db42185877a9450c43c1b5ad15c762196740642c",
+    "linked_elf_sha256": "e958b1be7db7c21fe4821b742f47f9e70d37e64f2f37a7d4c2f7e96f1309c07f",
+    "eboot_sha256": "5a127413ad140dbceec5bf2f11a6a1b90fcc4ef21fce85f08af6777a1dd67b82",
+    "opd_size_hex": "280740",
+    "inline_savres_branches": 0,
+    "import_count_total": 585
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1193-ps3-controller-ui-rpcs3-0004",
+    "ppu_decoder": "Interpreter (static)",
+    "controller_ui_marker_observed": true,
+    "face_icons_resolved": true,
+    "layout_defaults_playstation": true,
+    "playstation_layout_paths_present": true,
+    "xbox_facing_layout_fallback_absent": true,
+    "renderer_handoff_observed": true,
+    "engine_entry_observed": true,
+    "morrowind_esm_loaded": true,
+    "engine_loop_observed": true,
+    "process_alive_after_grace": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_evidence": false
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1193-v2.07-ps3-controller-ui-save-safe/openmw-ps3-wp1193-v2.07-ps3-controller-ui-save-safe-update.gnpdrm.pkg",
+    "sha256": "881981db79f0156f7f37aa055b656ac3f7660a2191a9f70f8f0109f4da6070e3",
+    "bytes": 26476080,
+    "title_id": "OMWP00010",
+    "version": "02.07",
+    "files": 396,
+    "directories": 63,
+    "items": 459,
+    "controller_layout_sha256": "d4f0cdedff1c01c0705cc1be5f793dbbcfc214777a7fec21b88413a481a974bc",
+    "existing_save_files_preserved": true,
+    "bethesda_game_data_included": false,
+    "physical_ps3_result": "pending"
+  },
+  "next_focus": "water_and_distant_object_rendering_correctness_and_efficiency"
+}

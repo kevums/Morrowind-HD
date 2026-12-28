@@ -1,0 +1,162 @@
+{
+  "work_package": "WP-1331",
+  "review_scope": "Empty hand target elision and real mono weapon rendering after a delayed draw",
+  "native_audit_sha256": "37554db9f1f9c3a67bc8d118c8206e399466282cda567044c77b6cbfc5ae15ec",
+  "assessments_sha256": {
+    "reports\\renderer\\wp1331-street-routing.json": "f97cd8ea390d9a748917dce4a406dbb839fd9b3a3a760b9c6ad9033a7b47f96d",
+    "reports\\renderer\\wp1331-street-assessment.json": "4cc8ddf84d2b7c750c9ec0ff31a367af4811242e32d8f2c96f36421a6aa0207b",
+    "reports\\renderer\\wp1331-late-hands-routing.json": "cb032e5d04951803d404a929c0a340ca7fe41bf7a70c07652a8ec10eda459eac",
+    "reports\\renderer\\wp1331-late-hands-assessment.json": "2ae9192d5fd0f0bb176ca7b59b2c7ad515aafcf973fcafc95675789397146b2d"
+  },
+  "captures_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "bd34097996eb1d2167af0e360ef2a3b1ce17cdebf8e3cb38c91f41a150e4e892",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "acdc62136ba987769d586363fafd0fb93da3b2f19a0b9904300fc39c7d44b3cb",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-street-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "b114a34761b9d0ab637b4c0bb3abf88b81d05c0f6d4b34687dd95ff8b277d3d1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-late-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "914345f1f56d242da64cbe8fdbbb5dce36d513e7f9ba27665bcbe2aed71bf364",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-late-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "0b5d9a5d70fedc3bbb4d7826a0a9c51482363fd886dd2a1e48d6ad5f3548ac4c",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1331-late-hands-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "5d4a7a5477430f947c2e8128d4dda5fa8e86743ac4ce28d10004cc9c33e18bfd"
+  },
+  "source_sha256": {
+    "platform/ps3/osg/OsgRenderLeafBridge.cpp": "cf8544a0147a255c07034816c216ec6d000f359ac66c6a61be6e0628a0dc03ad",
+    "tests/renderer/test_first_person_extraction_wp1329.cpp": "af1bc4f34503cf37bdd4ee38cc781ff42cca5b6d458e83d6d21cf2edc58305c8",
+    "scripts/run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts/wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e",
+    "scripts/audit-nearby-stage-wp1330.ps1": "6888753f0d1df60be3ae22b536e3d4b82afb5e6c689c62ab54e0c66c1e99fa8a",
+    "scripts/set-nearby-street-fixture-wp1315.ps1": "fa86795923891950da2e418c9c3e1b4f772d2db9a1dbb77ca6b3a7f25de51808",
+    "tools/assess_first_person_game_wp1330.py": "009e6e36d035600364ec90e2729f410b7a5c426c009ca88f0d7846ec99f6ba5d",
+    "tools/assess_empty_hand_game_wp1331.py": "2e3af17f966806a4201fd55486ddaeb8565a149111783415b4a1d1938db8ee4c",
+    "tools/build_empty_hand_overlay_wp1331.py": "c2495aa434251d7304e2f68cc38ad1122ef76b0016a53188be3da952105f80ac",
+    "tools/audit_empty_hand_candidate_wp1331.py": "6047689028d39fc16e1f4fb7b4b0f8daf36881623e6e761af033f3fbf8c6339a"
+  },
+  "negative_control_sha256": "7c43be57c46a59adb36b735e4b1899e6123999634d7d35187cddf16dc7d48272",
+  "ordinary_street_passed": true,
+  "delayed_weapon_passed": true,
+  "empty_trace_records_per_run": 8,
+  "active_empty_hand_scopes": 0,
+  "nonempty_hand_observations_after_first_later_capture": 32,
+  "leaves_per_color_pass": 7,
+  "leaves_per_depth_pass": 7,
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "street_later_1_2_3": "Buildings, terrain, smoke and HUD remain visible. One actor is visible initially, two in the third capture.",
+    "delayed_later_1": "No drawn hand/weapon; the equipped dagger icon is present in the HUD.",
+    "delayed_later_2_3": "Drawn dagger and blue-gray hand are visible in different poses, with buildings, one actor, smoke, terrain and HUD retained.",
+    "delayed_visibility_transition_passed": true,
+    "pose_and_grip_fidelity_validated": false,
+    "hand_animation_validated": false,
+    "close_wall_occlusion_validated": false,
+    "translucent_equipment_validated": false
+  },
+  "final_residency": {
+    "street": {
+      "schema": "1",
+      "activation_radius": "3072.0",
+      "retirement_radius": "3584.0",
+      "activated": "0",
+      "retired": "0",
+      "residents": "109",
+      "dormant": "1740",
+      "memory_blocked": "1",
+      "before_activation_available": "8036352",
+      "after_result": "0",
+      "after_available": "8036352",
+      "native_geometry_cleared": "0",
+      "native_textures_cleared": "0",
+      "unrefs_flushed": "0",
+      "allocator_trim_result": "0",
+      "player_x": "-11300.000",
+      "player_y": "-70950.000"
+    },
+    "late-hands": {
+      "schema": "1",
+      "activation_radius": "3072.0",
+      "retirement_radius": "3584.0",
+      "activated": "0",
+      "retired": "0",
+      "residents": "108",
+      "dormant": "1741",
+      "memory_blocked": "1",
+      "before_activation_available": "7774208",
+      "after_result": "0",
+      "after_available": "7774208",
+      "native_geometry_cleared": "0",
+      "native_textures_cleared": "0",
+      "unrefs_flushed": "0",
+      "allocator_trim_result": "0",
+      "player_x": "-11299.902",
+      "player_y": "-70951.344"
+    }
+  },
+  "activation_memory_floor_bytes": 8388608,
+  "early_ranges": {
+    "street": {
+      "leaves": [
+        131,
+        191
+      ],
+      "rejected": [
+        1,
+        1
+      ],
+      "submitted": [
+        130,
+        190
+      ],
+      "source_triangles": [
+        34423,
+        39106
+      ],
+      "callback_us": [
+        81503,
+        142338
+      ]
+    },
+    "late-hands": {
+      "leaves": [
+        131,
+        191
+      ],
+      "rejected": [
+        1,
+        1
+      ],
+      "submitted": [
+        130,
+        190
+      ],
+      "source_triangles": [
+        34423,
+        39106
+      ],
+      "callback_us": [
+        75073,
+        132675
+      ]
+    }
+  },
+  "late_submissions": {
+    "street": [
+      139,
+      139,
+      166
+    ],
+    "late-hands": [
+      139,
+      153,
+      153
+    ]
+  },
+  "frame_cost_comparison_confounded": true,
+  "opaque_snapshot_retained": true,
+  "gpu_memory_savings_claimed": false,
+  "remaining_sampled_rejected_drawable": "DebugCustomDraw",
+  "next_work": [
+    "Validate actual hand grip/pose and animation against a reference, including nearby-wall depth behavior.",
+    "Continue nearby residency and whole-frame cost diagnosis before distant land.",
+    "Extend accepted game fixtures to stereo and Move after their prerequisites."
+  ],
+  "physical_ps3_evidence": false,
+  "frame_rate_targets_proven": false,
+  "hardware_package_promoted": false,
+  "current_hardware_package": "WP1312 v2.37"
+}

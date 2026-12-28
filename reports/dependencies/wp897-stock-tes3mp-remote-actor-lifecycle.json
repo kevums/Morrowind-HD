@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-897",
+  "status": "stock_remote_actor_transform_stats_native_rsx_and_disconnect_lifecycle_passed_in_rpcs3_physical_gates_open",
+  "date": "2026-08-22",
+  "source_checkpoint": "6108358f8535b23176a506801a3de31f45d49640",
+  "completion_claimed": false,
+  "decision": "docs/adr/0089-stock-tes3mp-remote-actor-lifecycle.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "audit_progress": {
+    "requirement": "REQ-TES3MP",
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "stock-protocol remote transform update applied to the OpenMW actor",
+      "stock-protocol dynamic-health update applied to OpenMW CreatureStats",
+      "updated remote-actor provenance through shared OSG extraction and native RSX submission",
+      "stock peer disconnect deletes the OpenMW actor and empties the remote registry"
+    ],
+    "remaining_gaps": [
+      "pixel-isolated remote-actor framebuffer evidence",
+      "long-duration multiplayer and latency behavior",
+      "physical PS3 multiplayer and visible scanout"
+    ],
+    "vanilla_plus_external_sources_missing": true,
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "architecture": {
+    "shared_infrastructure": [
+      "OpenMW engine and owner-content loader",
+      "remote-player registry and OpenMW NPC placement",
+      "OSG render-leaf extraction and finite shader selection",
+      "native RSX resource lowering and submission",
+      "input display and framebuffer presentation"
+    ],
+    "tes3mp_role": "additional selected session and network layer",
+    "initial_actor_tag": "OpenMWPS3Tes3mpRemoteActor",
+    "updated_actor_tag": "OpenMWPS3Tes3mpRemoteActorUpdated",
+    "identity_join": "engine update and disconnect markers join the initial scene marker by guest actor GUID; the stock peer GUID separately identifies the RPCS3 client",
+    "update_marker": "/dev_hdd0/tmp/openmw_ps3_wp897_remote_actor_update.txt",
+    "updated_render_marker": "/dev_hdd0/tmp/openmw_ps3_wp897_remote_actor_update_render.txt",
+    "disconnect_marker": "/dev_hdd0/tmp/openmw_ps3_wp897_remote_actor_disconnect.txt"
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 984869104,
+      "sha256": "ff99fb0cf0e08efe8b1f16b51a5665ba8f2320ceea34a3081bfaea5025651ae9"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp897-remote-lifecycle-runtime/openmw-wp897-linked.elf",
+      "bytes": 56568584,
+      "sha256": "822a63c122522ca7f0b98135107f2f175ab1182ad2aac7a5426cd9d9481dc568"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp897-remote-lifecycle-runtime/EBOOT.BIN",
+      "bytes": 18593888,
+      "sha256": "0e5e0784a363957326fb32ec0df21232aaf4128d607c28f19a7cb375332588f5"
+    },
+    "full_openmw_image_linked": true,
+    "cell_compile_passed": true,
+    "cell_combined_tes3mp_probe_compiled": true,
+    "windows_stock_peer_compiled": true,
+    "linker_memory_controls": [
+      "--no-keep-memory",
+      "--reduce-memory-overheads"
+    ],
+    "link_map_omitted_as_nonessential_to_avoid_host_commit_exhaustion": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp897-owned-goty-remote-lifecycle-rpcs3",
+    "source": "exact WP-889 v1.69 signed 353-file free-runtime payload manifest",
+    "source_eboot_sha256": "0233b424e2adc0b5dfe7cd2f95bd429898b1bd2b7d99295e0111ee41a2c5aefc",
+    "free_files": 367,
+    "payload_manifest_sha256": "14d4763271a79acd965f2a7e20224bcc6f7e7c900380bb24100df842764125f9",
+    "owner_content": {
+      "profile": "config/content-profile-goty-hardware-v1.json",
+      "reference_audit": "reports/content/wp630-local-goty-content-audit-v2.json",
+      "files": 7212,
+      "bytes": 967009633,
+      "tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+      "linked_not_copied": true,
+      "source_paths_included": false,
+      "excluded_from_payload_manifest": true,
+      "distributable": false
+    },
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "stock_peer": {
+    "implementation": "openmw_ps3_tes3mp_probe.exe --stock-world-lifecycle-delayed",
+    "protocol_version": 10,
+    "tes3mp_version": "0.8.1",
+    "startup_delay_milliseconds": 150000,
+    "initial_actor_settle_milliseconds": 5000,
+    "post_update_linger_milliseconds": 15000,
+    "mirrored_cell": "Unknown Shipwreck, Cabin",
+    "rpcs3_player_guid": "1787432772725179",
+    "guest_remote_actor_guid": "369295169444380672",
+    "translation_y": 24.0,
+    "health_current": 73.25,
+    "position_sends": 3,
+    "stats_sends": 2,
+    "base_receives": 1,
+    "position_receives": 1,
+    "cell_receives": 1,
+    "malformed_packets": 0,
+    "connection_losses": 0,
+    "passed": true
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "ppu_decoder": "Interpreter (static)",
+    "renderer": "Vulkan with color-buffer writeback and disk shader cache disabled for capture",
+    "evidence": "reports/runtime/wp897-owned-goty-remote-lifecycle-rpcs3-0002",
+    "elapsed_seconds": 330.158,
+    "session_mode": 1,
+    "session_ready": true,
+    "all_goty_masters_loaded": true,
+    "cell_activation_observed": true,
+    "world_draws": 15,
+    "geometry_uploads_at_presentation_gate": 365,
+    "presentation_stages": [1, 2, 3, 4],
+    "remote_actor_initial_submission": {
+      "draws_visited": 21,
+      "draws_submitted": 21,
+      "geometry_uploads_at_marker": 32
+    },
+    "remote_actor_update": {
+      "target_y": 4345.071,
+      "applied_y": 4345.071,
+      "health_expected": 73.25,
+      "health_applied": 73.25,
+      "interpolated_frames": 42,
+      "stats_updates": 1,
+      "marker_and_tty_agree": true
+    },
+    "remote_actor_updated_native_submission": {
+      "draws_visited": 21,
+      "draws_submitted": 21,
+      "geometry_uploads_at_marker": 319,
+      "marker_and_tty_agree": true
+    },
+    "remote_actor_disconnect": {
+      "disconnects": 1,
+      "actor_deletes": 1,
+      "references_after_disconnect": 0,
+      "tracked_players_after_disconnect": 0,
+      "marker_and_tty_agree": true
+    },
+    "framebuffer": {
+      "capture_precedes_delayed_peer": true,
+      "pixel_isolated_remote_actor_claimed": false,
+      "width": 1280,
+      "height": 720,
+      "different_pixels": 21020,
+      "nonblack_pixels": 8689,
+      "world_region_nonblack_pixels": 2069,
+      "depth_different_pixels": 108,
+      "image_hash": "e900062c1fd30577",
+      "ppm_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+      "independent_verifier_passed": true
+    },
+    "fatal_lines": 0,
+    "tty_lf_bytes": 28340,
+    "tty_lf_sha256": "d0ab4ca51ef24c3cfc8708ee16fccd3f1b536e2c4654433183d10aedd87edb64",
+    "result_lf_bytes": 5685,
+    "result_lf_sha256": "6249f5defb3e004c7a4580cbbc1bbf211acc32cd60db4e266238c71b4afc0fc8",
+    "anchor_lf_bytes": 825,
+    "anchor_lf_sha256": "e7e1130e066740e7dc387a5849f8c287465d82b102e9417f33a19335af8eef1b",
+    "scene_marker_lf_sha256": "ba3bcc6454ed722fc5dd41e3c382fd392b1d2811e256130cf654c256c516307e",
+    "initial_render_marker_lf_sha256": "8254d6571e2a347c90add109a42f9af20da81fb1bed0b4aa4ca9a44a590a3e9f",
+    "update_marker_lf_sha256": "c09f55f740ff32cb9f108bb82102fd4c9906d8f43721638fdb2f366816f3b973",
+    "updated_render_marker_lf_sha256": "d1e1ba0d324e27925d959f62d45f716659d88e3c5a0fbb5a497abb2a92eaa284",
+    "disconnect_marker_lf_sha256": "f93cb835b1bef4c1e07a39866812a12d3977c21a3eaed7b4a0b6361b0312b998",
+    "wp897_gate_passed": true,
+    "evidence_claim": "RPCS3 lifecycle implementation evidence only; no physical or pixel-isolated actor claim"
+  },
+  "rejected_attempts": {
+    "initial_update_raced_actor_creation": "reports/runtime/wp897-owned-goty-remote-lifecycle-rpcs3-0001",
+    "initial_update_race_reason": "the peer changed transform and health immediately after network readiness, so the interpreted client created the actor from the already-updated snapshot and had no distinct baseline",
+    "accepted_run": "reports/runtime/wp897-owned-goty-remote-lifecycle-rpcs3-0002",
+    "accepted_run_initial_parser_rejection": "the wrapper incorrectly compared the RPCS3 player GUID in the peer log with the distinct stock-peer actor GUID in guest markers",
+    "accepted_transcript_reused_after_parser_fix": true
+  },
+  "host_control": {
+    "tes3mp_server_endpoint_after_test": "0.0.0.0:25565/udp",
+    "tes3mp_server_pid_before_and_after": 10988,
+    "tes3mp_server_path": "F:\\DEV\\OpenMW PS3\\.cache\\tes3mp-0.8.1-official-win64\\tes3mp-server.exe",
+    "tes3mp_server_preserved": true,
+    "rpcs3_processes_after_test": 0,
+    "rpcs3_config_restored_to_normal_settings": true,
+    "rpcs3_config_after_test_sha256": "350bbeaa22e25b198e6950d3d4c1dfb0625c83b5733577ff77a90de7ce07085b"
+  },
+  "host_verification": {
+    "status": "passed",
+    "compiled_ctest_passes": 32,
+    "python_unittest_passes": 570,
+    "focused_contract_passes": 10,
+    "cell_tes3mp_combined_probe_compiled": true,
+    "windows_stock_peer_compiled": true,
+    "full_cell_openmw_image_linked": true,
+    "failures": 0,
+    "accepted_rpcs3_runs": 1
+  },
+  "explicit_gates": {
+    "single_player_start_to_visible_world": {
+      "rpcs3_owner_goty": "passed",
+      "physical_ps3": "open"
+    },
+    "tes3mp_start_to_visible_world": {
+      "rpcs3_owner_goty": "passed",
+      "rpcs3_stock_session_layer": "passed",
+      "rpcs3_remote_actor_scene": "passed",
+      "rpcs3_remote_actor_native_rsx_submission": "passed",
+      "rpcs3_remote_actor_transform_and_stats_update": "passed",
+      "rpcs3_remote_actor_updated_native_rsx_submission": "passed",
+      "rpcs3_remote_actor_disconnect_removal": "passed",
+      "rpcs3_pixel_isolated_remote_actor_visibility": "open",
+      "physical_ps3": "open"
+    }
+  },
+  "hardware_boundary": {
+    "wp897_package_created": false,
+    "hardware_test_requested": false,
+    "physical_in_game_geometry_observed": false,
+    "single_player_working_on_hardware_claimed": false,
+    "tes3mp_working_on_hardware_claimed": false,
+    "active_hardware_target": {
+      "label": "WP-891 v1.71",
+      "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+      "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+      "physical_result": "pending"
+    }
+  },
+  "next_independently_testable_gap": "capture a second native framebuffer after the delayed stock peer is rendered and use a controlled actor-present versus actor-absent comparison to isolate remote-actor pixels in RPCS3"
+}

@@ -1,0 +1,54 @@
+diff --git a/src/joystick/psl1ght/SDL_sysjoystick.c b/src/joystick/psl1ght/SDL_sysjoystick.c
+--- a/src/joystick/psl1ght/SDL_sysjoystick.c
++++ b/src/joystick/psl1ght/SDL_sysjoystick.c
+@@ -51,6 +51,7 @@
+ static SDL_PSL1GHT_JoyData joy_data[MAX_PORT_NUM];
+ int numberOfJoysticks = 0;
+ static Uint32 connectedPorts = 0;
++static SDL_JoystickID portInstanceIds[MAX_PORT_NUM];
+ 
+ void SDL_SYS_JoystickDetect(void);
+ 
+@@ -119,6 +120,17 @@
+ 	if(newConnectedPorts == connectedPorts)
+ 		return;
+ 
++	/* A port is a player slot, not a connection lifetime. SDL may still
++	 * retain a detached handle while a controller reconnects on this port.
++	 * Allocate a fresh core ID so opening the new device cannot reuse it.
++	 * Retained ports keep their IDs when another port changes. */
++	for(i = 0; i < MAX_PORT_NUM; i++)
++	{
++		const Uint32 portMask = (1U << i);
++		if((newConnectedPorts & portMask) && !(oldConnectedPorts & portMask))
++			portInstanceIds[i] = SDL_GetNextJoystickInstanceID();
++	}
++
+ 	pdprintf("\tPad topology max=%u api_connected=%u old=0x%02x new=0x%02x\n",
+ 		padinfo.max, padinfo.connected, (unsigned int)oldConnectedPorts,
+ 		(unsigned int)newConnectedPorts);
+@@ -139,13 +151,13 @@
+ 	{
+ 		const Uint32 portMask = (1U << i);
+ 		if((oldConnectedPorts & portMask) && !(newConnectedPorts & portMask))
+-			SDL_PrivateJoystickRemoved((SDL_JoystickID)i);
++			SDL_PrivateJoystickRemoved(portInstanceIds[i]);
+ 	}
+ 	for(i = 0; i < MAX_PORT_NUM; i++)
+ 	{
+ 		const Uint32 portMask = (1U << i);
+ 		if((newConnectedPorts & portMask) && !(oldConnectedPorts & portMask))
+-			SDL_PrivateJoystickAdded((SDL_JoystickID)i);
++			SDL_PrivateJoystickAdded(portInstanceIds[i]);
+ 	}
+ 	connectedPorts = newConnectedPorts;
+ }
+@@ -195,7 +207,7 @@
+ SDL_JoystickID
+ SDL_SYS_JoystickGetDeviceInstanceID(int device_index)
+ {
+-    return (SDL_JoystickID)joy_data[device_index].port;
++    return portInstanceIds[joy_data[device_index].port];
+ }
+ 
+ SDL_JoystickGUID

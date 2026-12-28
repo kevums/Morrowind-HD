@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-993",
+  "date": "2026-08-25",
+  "title": "Compare loaded shipwreck compound children with owner support geometry",
+  "status": "accepted_rpcs3_observation_compound_dynamic_tree_miss",
+  "source_checkpoint": "f6fc225+WP993",
+  "verification": "reports/runtime/wp993-compound-child-rpcs3-0001/compound-child-verification.json",
+  "verification_sha256": "6a081d143a165593ce1f5ba8a0af92db7364cfad43c4fe6ad73803b2c58c95f8",
+  "decision": "docs/adr/0172-isolate-loaded-shipwreck-compound-tree-miss.md",
+  "objective": "Determine whether the loaded owner shipwreck child transforms, triangles, child BVHs, or Bullet's compound acceleration layer causes the exact door-destination miss.",
+  "scope": {
+    "session": "SinglePlayer",
+    "route": "ordinary DualShock 3 A_Activate through the owner teleport door",
+    "target_cell": [16, 4],
+    "target_reference": "ex_de_shipwreck",
+    "release_runtime_behavior_changed": false,
+    "player_placement_behavior_changed": false,
+    "collision_behavior_changed": false,
+    "rendering_behavior_changed": false,
+    "hardware_target": false
+  },
+  "implementation": {
+    "overlay": "overlays/openmw-0.51.0/wp993-ps3-shipwreck-compound-child-trace.patch",
+    "sentinel": "wp993-compound-child-trace.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp993_compound_child_trace.txt",
+    "trace_records": 29,
+    "trace_sha256": "857ce05a54c0d592f5dd21b3416099cda936cc6a35ed28d8568d2f524ce0a20d6",
+    "events": {"child": 22, "triangle": 5, "summary": 1, "result": 1},
+    "query_mutates_production_state": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp993-compound-child-trace-nativepack-v1",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "cbb786f892cb438456fe64e789ecad57f5c30ff96298bb01b422bdfc444373ad",
+    "eboot_bytes": 18716000,
+    "eboot_sha256": "839499be9c5814173b21d8686be4ed86a491a38843496ed7f87559cd95dca70c",
+    "import_count_total": 640,
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "full_cell_openmw_build": "passed"
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp993-owned-goty-compound-child-rpcs3-v1",
+    "stage_files": 381,
+    "payload_manifest_sha256": "008a9689ebdb3b915011db0a9018c32ccf7298f3d54c66035634e87071129e5c",
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "enabled_diagnostic_sentinels": [
+      "wp976-terrain-blend-second-layer.enabled",
+      "wp978-terrain-blend-third-layer.enabled",
+      "wp993-compound-child-trace.enabled"
+    ],
+    "wp992_sentinel_enabled": false,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp993-compound-child-rpcs3-0001",
+    "elapsed_seconds": 369.554,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_frame_world_draws": 18,
+    "readback_world_region_nonblack_pixels": 545002,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "tty_sha256": "df1bc2693ccf64491b4e325292b156b0d7fb9b7f886e5d1648c9fdef09e304b1",
+    "frame_sha256": "6b7dd16a69e9e53076445e02c60fee1cf247b80cfa4d7fe5a70b9a94a4c85c9c",
+    "formal_verifier_passed": true,
+    "formal_checks": "12/12",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "loaded_compound": {
+    "valid": true,
+    "children": 22,
+    "dynamic_tree": true,
+    "child_shape_type": 22,
+    "child_shape_type_name": "SCALED_TRIANGLE_MESH_SHAPE_PROXYTYPE",
+    "all_children_concave": true,
+    "triangles_total": 530,
+    "owner_block_order": [191, 193, 195, 197, 199, 201, 203, 205, 207, 209, 211, 213, 215, 217, 219, 221, 223, 225, 227, 229, 231, 233],
+    "owner_triangle_counts": [20, 10, 40, 9, 12, 10, 20, 12, 83, 20, 28, 10, 10, 10, 10, 12, 10, 42, 44, 22, 28, 68],
+    "owner_mapping_exact": true,
+    "local_vertex_max_absolute_error": 0.0000304,
+    "world_vertex_max_absolute_error": 0.00002983908780151978
+  },
+  "short_ray": {
+    "from": [132578.84375, 37549.382812, 423.359528],
+    "to": [132578.84375, 37549.382812, 250.359528],
+    "aabb_overlapping_children": 4,
+    "enumerated_triangles": 4,
+    "manual_candidates": [[211, 14], [233, 51]],
+    "wp991_full_trace_candidate_below_short_end": {"key": [233, 16], "intersection_z": -180.569147},
+    "direct_child_hits": [
+      {"child": 10, "block": 211, "triangle": 14, "z": 319.013918, "down": true, "up": true},
+      {"child": 21, "block": 233, "triangle": 51, "z": 289.412449, "down": true, "up": true}
+    ],
+    "direct_down_hits": 2,
+    "direct_up_hits": 2,
+    "wp992_direct_compound_down_hit": false,
+    "wp992_direct_compound_up_hit": false
+  },
+  "movement_solver": {
+    "input": [132578.84375, 37549.382812, 423.359528],
+    "result": [132578.84375, 37549.382812, -83.133606],
+    "production_result_changed": false
+  },
+  "finding": {
+    "classification": "compound_dynamic_tree_misses_directly_hittable_children",
+    "owner_collision_data_defect_supported": false,
+    "loaded_child_mapping_defect_supported": false,
+    "loaded_child_transform_defect_supported": false,
+    "loaded_triangle_vertex_defect_supported": false,
+    "child_bvh_narrowphase_defect_supported": false,
+    "top_level_proxy_filter_or_aabb_defect_supported": false,
+    "one_sided_winding_defect_supported": false,
+    "bullet_compound_dynamic_tree_traversal_defect_supported": true,
+    "production_fix_justified": true,
+    "production_fix_applied": false,
+    "malformed_exterior_repaired": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-994",
+    "objective": "A/B a PS3-only NIF compound construction repair that selects Bullet's existing exhaustive per-child ray and sweep paths.",
+    "behavior_change": true,
+    "first_gate": "prove both NIF loader and runtime instance-copy compound constructors disable the optional dynamic tree only under __PSL1GHT__",
+    "runtime_gate": "require null tree, compound ray and actor-sweep hits, and corrected MovementSolver placement on the same owner route",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp993_hardware_package_created": false,
+    "wp993_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

@@ -1,0 +1,55 @@
+SHARED_RPCS3_ACQUIRED project=OpenMW PS3 WP1400 runner_pid=384
+WP1400_CONTROL_BEGIN unit=mainmenu.cpp.obj
+WP1400_CONTROL_PASS unit=mainmenu.cpp.obj
+WP1400_CONTROLS_VERIFIED count=1 restored=1
+WP1400_CANDIDATE_BEGIN unit=mainmenu.cpp.obj
+WP1400_CANDIDATE_PASS unit=mainmenu.cpp.obj
+WP1400_NATIVE_OBJECTS_PASS consumers=1 restored=1
+WP1400_LINK_BEGIN rebuilt=1 retained=44 archive_controls_exact=3
+WP1400_LINK_PASS sha256=6fd27043aad0b45fd7d2dc180ae8d2635ffce3e79a8777c107ed14c8f5b6389b
+WP1316_FULL_RESTORATION passed=1 inputs=39/39
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.hpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.cpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.hpp: OK
+/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.cpp: OK
+WP1314_RESTORATION_PASS files=15
+PS3_INLINE_SAVRES_PASS executable=/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-nativepack-v1/openmw-wp1400-v1-raw.elf branches=0
+{"bytes": 56239480, "checks": {"all_import_counts_nonzero": true, "fnid_bytes_match_import_counts": true, "fstub_bytes_match_import_counts": true, "ps3_osabi": true, "stub_entries_present": true}, "fnid_bytes": 2340, "fstub_bytes": 2340, "import_count_total": 585, "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 16], "osabi": 102, "passed": true, "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-nativepack-v1/openmw-wp1400-v1-linked.elf", "schema_version": 1, "stub_entry_sizes": [44, 44, 44, 44, 44, 44, 44, 44, 44, 44]}
+ELF header size @ 40
+8 program headers @ 40
+29 section headers @ 35a1e38
+deflated... OK processing segment 0 with rlen 2d59ad4 len ff4019 offset 0...encrypted...
+deflated... OK processing segment 1 with rlen 4ba74c len 10bde5 offset 2d60000...encrypted...
+deflated... OK processing segment 2 with rlen 3646e0 len c2f52 offset 3220000...encrypted...
+deflated... OK processing segment 3 with rlen 11cfa len 2aad offset 3590000...encrypted...
+processing segment 4 with rlen 0 len 0 offset 2d59ad4...encrypted...
+deflated... OK processing segment 5 with rlen 4 len c offset 321a748...encrypted...
+processing segment 6 with rlen 0 len 0 offset 0...encrypted...
+deflated... OK processing segment 7 with rlen 28 len 22 offset 2d59aac...encrypted...
+segments enumerated
+built crypt data
+file built
+self written in memory
+6fd27043aad0b45fd7d2dc180ae8d2635ffce3e79a8777c107ed14c8f5b6389b  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-nativepack-v1/openmw-wp1400-v1-raw.elf
+6559bdc78da23e429bff0117a3518c93a7c2acbb69b5f8cef011b2fe72dd3a8b  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-nativepack-v1/openmw-wp1400-v1-linked.elf
+e3ce9270222f9762323f73053fb6b940906888ade1535b1da8753aeeb4548736  /mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-nativepack-v1/EBOOT.BIN
+WP1400_NATIVE_AUDIT_PASS files=5296
+WP1400_RUNTIME_ISOLATION_PASS strings=152 code_sections_unchanged=5
+{"bytes": 56239480, "checks": {"all_import_counts_nonzero": true, "fnid_bytes_match_import_counts": true, "fstub_bytes_match_import_counts": true, "ps3_osabi": true, "stub_entries_present": true}, "fnid_bytes": 2340, "fstub_bytes": 2340, "import_count_total": 585, "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 16], "osabi": 102, "passed": true, "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1400-menu-focus-isolated-nativepack-v1/openmw-wp1400-runtime-linked.elf", "schema_version": 1, "stub_entry_sizes": [44, 44, 44, 44, 44, 44, 44, 44, 44, 44]}
+ELF header size @ 40
+8 program headers @ 40
+29 section headers @ 35a1e38
+deflated... OK processing segment 0 with rlen 2d59ad4 len ff4019 offset 0...encrypted...
+deflated... OK processing segment 1 with rlen 4ba74c len 10bde5 offset 2d60000...encrypted...
+deflated... OK processing segment 2 with rlen 3646e0 len c2f62 offset 3220000...encrypted...
+deflated... OK processing segment 3 with rlen 11cfa len 2aad offset 3590000...encrypted...
+processing segment 4 with rlen 0 len 0 offset 2d59ad4...encrypted...
+deflated... OK processing segment 5 with rlen 4 len c offset 321a748...encrypted...
+processing segment 6 with rlen 0 len 0 offset 0...encrypted...
+deflated... OK processing segment 7 with rlen 28 len 22 offset 2d59aac...encrypted...
+segments enumerated
+built crypt data
+file built
+self written in memory
+WP1400_MENU_FOCUS_ISOLATION_RECHECK_PASS strings=152 code_sections_unchanged=5
+SHARED_RPCS3_RELEASED project=OpenMW PS3 WP1400 runner_pid=384

@@ -1,0 +1,54 @@
+# Generated build and package output
+/build/
+/build-*/
+/out/
+/artifacts/
+/cache/
+*.elf
+*.self
+*.fake.self
+*.pkg
+*.map
+
+# Runtime and test output
+/reports/runtime/
+*.log
+*.trace
+
+# Local-only configuration and proprietary tools
+/config/reference-paths.json
+/local/
+/toolchains/
+/vendor-cache/
+/pthread-emb-ps3-*/
+GeneratedNifSceneFixture.hpp
+
+# User-owned game/mod data must never enter this repository
+/Morrowind/
+/Data Files/
+/content/
+/mods/
+*.esm
+*.esp
+*.omwaddon
+*.omwgame
+*.bsa
+*.bik
+*.rar
+*.7z
+*.zip
+
+# Python/editor noise
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Emulator output and local staging
+/claude/v536/run/out/
+/claude/v536/run/emulator-mods/
+/claude/v536/work/stage535/
+/claude/v536/work/mods-trial/
+/claude/v537/work/

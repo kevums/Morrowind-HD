@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1155-ROOT-ONLY-DIRECT-TRACE",
+  "status": "implementation_complete_rpcs3_gate_passed",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "physical_input": {
+    "evidence": "reports/runtime/wp1154-v1.91-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "wp1153_image_confirmed": true,
+    "runtime_root_header_current": true,
+    "first_runtime_root_append_observed": false,
+    "wp942_trace_classification": "stale_wp1148",
+    "first_post_handoff_call_order": [
+      "open wp942 with wb",
+      "append wp1143 with ab"
+    ]
+  },
+  "implementation": {
+    "parse_options_variant": 1155,
+    "primary_trace": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "rejected_trace": "/dev_hdd0/tmp/openmw_ps3_wp942_engine_trace.txt",
+    "rejected_trace_compiled": false,
+    "trace_writer": "root_only_direct_fprintf_fflush_fclose",
+    "trace_line_builder": "none",
+    "raw_lv2_trace_writer": false,
+    "mirrored_categories": [
+      "engine",
+      "parse_options",
+      "settings",
+      "exception"
+    ],
+    "dedicated_parse_settings_exception_files": false,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "cell_image": {
+    "bytes": 94441616,
+    "sha256": "39c373fa76bda461a728baf22542a735377b4897e07bc6d3e5fbe70bcbfbc139",
+    "opd_size_hex": "0x2805f0",
+    "development_app_home_references": 0,
+    "rejected_trace_references": 0,
+    "inline_savres_branch_count": 0
+  },
+  "linked_elf": {
+    "bytes": 55846232,
+    "sha256": "20bc52dc01fe30b3057763eb35c69abfbbffbd3ca6b2471c81902099ccb3223a"
+  },
+  "eboot": {
+    "bytes": 18474352,
+    "sha256": "8f9ad6f0ba72560dc5d3311a8850515f7654d6c50cc623a2b9d2342151f093d4"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1155-root-only-direct-rpcs3-0002",
+    "result_sha256": "a2b71881805cb4b013b598881c834ee2ef5c3b911f26271732dda0c1cd9980ed",
+    "installed_title_layout": true,
+    "static_ppu_interpreter": true,
+    "rejected_trace_absent_after_run": true,
+    "root_trace_full_sequence_passed": true,
+    "engine_loop_observed": true,
+    "required_content_loaded": true,
+    "exception_absent": true,
+    "dedicated_traces_absent": true,
+    "passed": true,
+    "is_not_physical_proof": true
+  },
+  "adr": "docs/adr/0311-retire-wp942-from-the-physical-startup-path.md",
+  "hardware_gate": "WP-1156 v1.92 pending"
+}

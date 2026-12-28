@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-700",
+  "status": "tes3mp_pregame_startup_gate_passed_rpcs3",
+  "date": "2026-08-21",
+  "gate": {
+    "single_player_skips_network": true,
+    "tes3mp_requires_session_ready": true,
+    "active_peer_retained": true,
+    "selection_mode": 1,
+    "binding_generation": 1,
+    "frames_presented": 91,
+    "saved_bytes": 16,
+    "packet_ids_observed": [16, 220, 139, 142]
+  },
+  "tests": {
+    "baseline_cell_compile": {
+      "startup_option": false,
+      "passed": true
+    },
+    "combined_cell_compile": {
+      "startup_option": true,
+      "compiler": "GCC 13.2.0 powerpc64-ps3-elf",
+      "passed": true
+    },
+    "rpcs3": {
+      "build": "0.0.42-19745-2dc6cf01",
+      "headless": true,
+      "internet_enabled": true,
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "session_selected": true,
+      "session_active": true,
+      "connected": true,
+      "preinit": true,
+      "handshake_requested": true,
+      "handshake_sent": true,
+      "acknowledgement": true,
+      "server_preinit": true,
+      "server_handshake": true,
+      "server_ack": true,
+      "evidence": "reports/runtime/wp700-tes3mp-pregame-rpcs3-20260821"
+    }
+  },
+  "artifacts": {
+    "raw_elf_sha256": "794354f5b93e536a067a3f20a18040609d854c3e875a26ebef9162e5d781cb13",
+    "linked_elf_sha256": "54e4eb4b05a315198ba76c82ca04490554430f0ad090d5b21f99521e51cbb530",
+    "eboot_sha256": "5048f65bf57818b3d98f23b72b31ccd730b3b216273e9fcbb699fd550dc66b46"
+  },
+  "claims_not_made": [
+    "full OpenMW game shell loads TES3MP endpoint configuration",
+    "physical PS3 networking passed",
+    "TES3MP gameplay or world-state synchronization passed",
+    "TES3MP-VR packet layouts are enabled"
+  ]
+}

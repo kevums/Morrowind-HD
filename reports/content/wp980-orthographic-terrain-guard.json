@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-980",
+  "status": "accepted_negative_causal_guard_orthographic_terrain_disproved_rendering_still_malformed",
+  "date": "2026-08-25",
+  "source_checkpoint": "646e8e2+WP980",
+  "purpose": "Causally test whether the two unmatched orthographic TerrainBase and TerrainBlend groups create the malformed exterior silhouette on the ordinary owner-only cabin-door route.",
+  "implementation": {
+    "sentinel": "wp980-orthographic-terrain-guard.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp980_orthographic_terrain_guard.txt",
+    "record_limit": 256,
+    "guard_position": "after packet construction and before backend submission",
+    "suppressed_scope": "orthographic TerrainBase and TerrainBlend only",
+    "retained_scope": "all perspective terrain and all ordinary WorldLit",
+    "diagnostic_submissions": 0,
+    "production_suppression_adopted": false
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp980-orthographic-terrain-guard-nativepack-v1",
+    "eboot_bytes": 18686736,
+    "eboot_sha256": "adf76e2f5e7338e92e2951a9b20fc085e302fab44d15b6e7b0eb4c168728b324",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "0199c6a7d3b3a556d9b7770a89d8bfaf64a227d0ae3fdc21e653d20c8210e32b",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp980-owned-goty-orthographic-terrain-guard-rpcs3-v1",
+    "files": 381,
+    "payload_manifest_sha256": "ff6735876fed6d9b339b534e30fe07c881f1f4a13ef93cd953529aefc48a09e9",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)"
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp980-orthographic-terrain-guard-rpcs3-0001",
+    "elapsed_seconds": 379.532,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "guard_records": 104,
+    "orthographic_suppressions": 98,
+    "orthographic_terrain_base_suppressions": 32,
+    "orthographic_terrain_blend_suppressions": 66,
+    "perspective_terrain_retentions": 6,
+    "perspective_terrain_base_retentions": 6,
+    "perspective_terrain_blend_retentions": 0,
+    "terrain_base_submissions_after_guard": 6,
+    "terrain_blend_submissions_after_guard": 0,
+    "candidate_identity_matches_wp979_exact": true,
+    "baseline_matrix_hash_matches": 101,
+    "baseline_matrix_hash_mismatch_ordinals": [102, 103, 104],
+    "process_local_mesh_and_primitive_addresses_compared": false,
+    "trace_sha256": "9d2cd7880d72f982bc81262f04175421403c89e4fcff7e27f365b58b39c9aed0",
+    "tty_sha256": "592b8be9d2597932d82fb426b4eb99a7ce92a9aba942e02598cc5f1914e09287",
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "f119747732c29fb34ca4eefb3c039379d9e4a64c92f5abbb4f11457dff9be913",
+      "world_region_nonblack_pixels": 552254,
+      "visual_inspection": "Detached and stretched shipwreck/cabin wood and rock geometry remains over cream sky and black lower terrain."
+    },
+    "wp979_frame_comparison": {
+      "baseline_sha256": "43a00ff1b1f40d3b246815becb83cddd5528840cd29b109ccfb8f0b93888df55",
+      "different_pixels": 1332,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0
+    },
+    "formal_verification": "reports/runtime/wp980-orthographic-terrain-guard-rpcs3-0001/orthographic-terrain-guard-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "finding": {
+    "candidate_disproved": true,
+    "orthographic_terrain_passes_cause_malformed_silhouette": false,
+    "malformed_exterior_repaired": false,
+    "production_suppression_adopted": false,
+    "reason": "Removing every encountered orthographic terrain submission left the malformed silhouette and exact dark-region mask unchanged while the same stable 104-candidate terrain set and ordinary door route were observed."
+  },
+  "selected_follow_on": {
+    "work_package": "WP-981",
+    "objective": "Observe post-door perspective ordinary WorldLit geometry and transforms without changing rendering.",
+    "first_gate": "Use a release-disabled dedicated census that records only successful perspective WorldLit submissions and distinguishes the initial cabin from post-door exterior draws; capture geometry, local/view/clip/NDC bounds, full matrices, index bounds, texture/material identity, an independent frame, and zero runtime failures."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "186/186 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp980_hardware_package_created": false,
+    "wp980_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

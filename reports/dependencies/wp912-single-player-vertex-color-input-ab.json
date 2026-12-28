@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-912",
+  "status": "general_vertex_color_input_matches_constant_color0_in_rpcs3",
+  "date": "2026-08-23",
+  "source_checkpoint": "c44f678",
+  "completion_claimed": false,
+  "decision": "docs/adr/0104-isolate-worldlit-vertex-color-input.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_known_worldlit_triangle": "passed_black_silhouette",
+    "single_player_rpcs3_unlit_native_world_triangle": "passed_visible_magenta",
+    "single_player_rpcs3_worldlit_vertex_constant_fragment": "passed_visible_magenta",
+    "single_player_rpcs3_worldlit_vertex_lighting_varying": "passed_black_silhouette",
+    "single_player_rpcs3_constant_color0_world_position": "passed_visible_magenta",
+    "single_player_rpcs3_compact_vertex_color_world_position": "passed_visible_magenta",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "audit_progress": {
+    "requirements": [
+      "REQ-CORE-OPENMW",
+      "REQ-TES3MP"
+    ],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "a compact diagnostic input layout delivers known white vertex COLOR0 to a visible magenta output through ui_textured",
+      "WP911 and WP912 present frames are byte-identical across all 921600 pixels",
+      "general reflected COLOR0 input delivery is cleared for the compact diagnostic layout",
+      "the next defect boundary is the exact production WorldLit input layout and reflection, then lighting computation and constants"
+    ],
+    "remaining_gaps": [
+      "preserve the complete WorldLit input and output signature while bypassing lighting",
+      "verify the production POSITION NORMAL TEXCOORD0 COLOR0 reflected layout and COLOR0 binding",
+      "verify or repair render-state cache invalidation across UI and world program interleaving",
+      "recover a nonblack production WorldLit primary-color output",
+      "revalidate the original WorldLit fragment path after vertex color is corrected",
+      "recover real single-player owner-world geometry contribution in RPCS3",
+      "produce nonzero ordinary single-player owner-world framebuffer evidence in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "diagnostic_inputs": {
+    "real_geometry": false,
+    "known_geometry": "one_triangle",
+    "known_vertices": 3,
+    "known_elements": 3,
+    "known_index_type": "uint16",
+    "known_vertex_color": "white_and_consumed",
+    "vertex_shader": "diagnostic_world_position_vertex_color",
+    "world_position_transform_used": true,
+    "texture_matrix_used": true,
+    "worldlit_vertex_shader_used": false,
+    "worldlit_fragment_shader_used": false,
+    "worldlit_vertex_color_input_used": true,
+    "worldlit_complete_input_layout_used": false,
+    "normal_input_used": false,
+    "fragment_shader": "ui_textured",
+    "fragment_input_varying": "COLOR0",
+    "vertex_output_color": "vertex_color_multiplied_by_opaque_magenta",
+    "sampled_texture": "one_pixel_white",
+    "identity_model_view": true,
+    "identity_projection": true,
+    "full_viewport_no_scissor": true,
+    "diagnostic_depth_cull_alpha_state": true,
+    "same_native_world_target": true,
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "architecture": {
+    "single_player_only": true,
+    "network_layer_used": false,
+    "vertex_color_sentinel": "/app_home/openmw/wp912-single-player-world-diagnostic-vertex-color.enabled",
+    "vertex_color_marker": "/dev_hdd0/tmp/openmw_ps3_wp912_single_player_world_diagnostic_vertex_color.txt",
+    "marker_schema": 1,
+    "stable_frames_required": 8,
+    "source_program_accounting": "WorldLit",
+    "vertex_program": "diagnostic_world_position_vertex_color",
+    "fragment_program": "ui_textured",
+    "varying": "COLOR0",
+    "input_color": "white",
+    "output_mask": "magenta",
+    "present_frame": "known indexed triangle through compact-layout vertex COLOR0 multiplied by magenta and ui_textured white sampling on native world target",
+    "absent_frame": "adjacent frame with every WorldLit source draw suppressed"
+  },
+  "implementation": {
+    "world_bridge": {
+      "path": "platform/ps3/osg/OsgNativeWorldBridge.cpp",
+      "bytes": 74719,
+      "sha256": "acb95fe13013cb8ec95fb1868478eaf987489b8728cda9d86152b68c78406368"
+    },
+    "resource_sink": {
+      "path": "platform/ps3/osg/OsgNativeResourceSink.cpp",
+      "bytes": 35234,
+      "sha256": "451ea517a0725133202e24b5f92013464ab6d375eaaa81a33a850448f01ea7d9"
+    },
+    "rsx_backend": {
+      "path": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+      "bytes": 105586,
+      "sha256": "00fb135ed900af8048b90e6e4f1fddd01096e149c082889e9a3d9574610bfc11"
+    },
+    "rsx_cmake": {
+      "path": "platform/ps3/rsx/CMakeLists.txt",
+      "bytes": 16746,
+      "sha256": "2cbb3300088408c970704b40d439f3e49a5521e9c67bafe53daaf85006948e45"
+    },
+    "diagnostic_vertex_source": {
+      "path": "platform/ps3/rsx/shaders/diagnostic_world_position_vertex_color.vcg",
+      "bytes": 471,
+      "sha256": "9a837dad4543d2d48815c634aea14dc1696b2c387e1bee8528d50d403faa5a22"
+    },
+    "runner": {
+      "path": "scripts/run-owned-goty-single-player-world-diagnostic-vertex-color-rpcs3-wp912.ps1",
+      "bytes": 8443,
+      "sha256": "3b1838d07cd92de776fddfd4a8949b675d7c89a3110594974452edcaecd1e5a9"
+    },
+    "stage_builder": {
+      "path": "tools/stage_owned_goty_single_player_world_diagnostic_vertex_color_rpcs3_wp912.py",
+      "bytes": 9259,
+      "sha256": "6f614398e31f7b7086e9e7879b7075f2571143d54468a8910071c7e03bcc339a"
+    },
+    "frame_verifier": {
+      "path": "tools/verify_single_player_world_diagnostic_vertex_color_frames_wp912.py",
+      "bytes": 2323,
+      "sha256": "8e4e11de06b1e84aa3278fec0fb86ab98fc34f6234d162b0991afd7632850676",
+      "ordinary_visibility_forced_false": true,
+      "exact_triangle_mask_inherited": true,
+      "magenta_black_and_eliminated_classifications_separate": true
+    },
+    "cross_frame_comparator": {
+      "path": "tools/compare_constant_color0_vertex_color_frames_wp912.py",
+      "bytes": 2468,
+      "sha256": "6efd6f5d3e7711464ace83e1e4a8266159c56e8674562aaec37b5b13453f0223",
+      "all_pixels_compared": true,
+      "production_worldlit_input_layout_forced_false": true,
+      "physical_evidence_forced_false": true
+    }
+  },
+  "compiled_shader": {
+    "compiler": "pinned cgcomp cgc 3.1.0013",
+    "binary_path": "/home/kevums/.cache/openmw-ps3/wp615-ppu/platform/ps3/rsx/diagnostic_world_position_vertex_color.vpo",
+    "binary_bytes": 544,
+    "binary_sha256": "47b7b1561141a2b0d133019b51ab0a0f2ff0ecbd63429e7c66b55b9737abbc2e",
+    "dump_path": "/home/kevums/.cache/openmw-ps3/wp615-ppu/platform/ps3/rsx/diagnostic_world_position_vertex_color.vpo.dump",
+    "dump_bytes": 1277,
+    "dump_sha256": "ec41f963cc8b3b5bdb16b28716e51eaa8ee9c1bf5bc71b8e1a406ab1f3499f6c",
+    "instructions": 9,
+    "temporary_registers": 1,
+    "reflected_inputs": [
+      "POSITION",
+      "TEXCOORD0",
+      "COLOR0"
+    ],
+    "reflected_input_indices": {
+      "POSITION": 0,
+      "TEXCOORD0": 1,
+      "COLOR0": 2
+    },
+    "production_worldlit_color_input_index": 3,
+    "reflected_outputs": [
+      "POSITION",
+      "TEXCOORD0",
+      "COLOR0"
+    ],
+    "reflected_constants": [
+      "modelViewProjection",
+      "textureMatrix"
+    ]
+  },
+  "build": {
+    "raw_openmw": {
+      "path": "/home/kevums/.cache/openmw-ps3/wp460-final/build/openmw",
+      "bytes": 985078184,
+      "sha256": "84ff4dd9d7b4f9caf1aeddb477ea92b2abc291fabd7e0dd007022725b2898c25"
+    },
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp912-single-player-world-diagnostic-vertex-color-runtime/openmw-wp912-linked.elf",
+      "bytes": 56634120,
+      "sha256": "6d522d141211bdd872d645a32dec8ca741dde584b70cd274cd26a43a1157878a"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp912-single-player-world-diagnostic-vertex-color-runtime/EBOOT.BIN",
+      "bytes": 18605376,
+      "sha256": "4b74e92bd0a197e75b9f491ab7d18713bedad1d23e767aa1fee12c1e1fa1b179"
+    },
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp912-owned-goty-single-player-world-diagnostic-vertex-color-rpcs3",
+    "free_stage_files": 378,
+    "payload_manifest_sha256": "f6878288f6f7d4551fbdb77941f1efbc6ee120c4f4e7811ac1fd0ba24b6139eb",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "owner_source_paths_included": false,
+    "payload_manifest_excludes_game_content": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp912-owned-goty-single-player-world-diagnostic-vertex-color-rpcs3-0001",
+      "elapsed_seconds": 349.107,
+      "post_session_grace_seconds": 300,
+      "expected_session_mode": "SinglePlayer",
+      "single_player_skipped_network": true,
+      "wp795_gate_passed": true,
+      "wp800_gate_passed": false,
+      "native_world_readback_depth_different_pixels": 0,
+      "native_world_readback_independent_passed": true,
+      "expected_depth_probe_bypass": true,
+      "wp911_infrastructure_passed": true,
+      "wp912_infrastructure_passed": true,
+      "identity_stable": true,
+      "present_draws": 7,
+      "suppressed_draws": 7,
+      "diagnostic_vertex_color_draws": 7,
+      "diagnostic_vertex_color_submitted_draws": 7,
+      "diagnostic_vertex_color_uploads": 1,
+      "diagnostic_vertex_color_vertices": 3,
+      "diagnostic_vertex_color_elements": 3,
+      "vertex_program": "diagnostic_world_position_vertex_color",
+      "fragment_program": "ui_textured",
+      "input_color": "white",
+      "varying": "COLOR0",
+      "output_mask": "magenta",
+      "texture": "white",
+      "diagnostic_controls_passed": true,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "classification": "visible_with_world_position_vertex_color",
+      "framebuffer_difference": {
+        "width": 1280,
+        "height": 720,
+        "differing_pixels": 911226,
+        "rgb_absolute_delta": 104382592,
+        "present_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+        "absent_sha256": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "diagnostic_target": {
+          "x": 448,
+          "y": 251,
+          "width": 384,
+          "height": 218,
+          "differing_pixels": 83712,
+          "present_magenta_pixels": 28688,
+          "absent_magenta_pixels": 0
+        },
+        "expected_triangle_vertices_pixels": [
+          [
+            480.0,
+            439.2
+          ],
+          [
+            800.0,
+            439.2
+          ],
+          [
+            640.0,
+            259.2
+          ]
+        ],
+        "triangle_inside_pixels": 28720,
+        "triangle_inside_present_black_pixels": 0,
+        "triangle_outside_target_pixels": 54992,
+        "triangle_outside_present_nonblack_pixels": 54992,
+        "absent_target_black_pixels": 83612
+      },
+      "wp911_constant_color0_vs_wp912_vertex_color": {
+        "classification": "general_vertex_color_input_matches_constant_color0",
+        "width": 1280,
+        "height": 720,
+        "constant_color0_present_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+        "vertex_color_present_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+        "differing_pixels": 0,
+        "total_pixels": 921600,
+        "production_worldlit_input_layout_cleared": false,
+        "physical_ps3_evidence": false,
+        "passed": true
+      },
+      "visible_with_world_position_vertex_color": true,
+      "ordinary_single_player_owner_world_visible": false,
+      "wp912_gate_passed": true,
+      "evidence_sha256": {
+        "TTY.log": "d0595c38994efbd798cedf4da6f3f351e68386e9c33f97d042ccbca84113dbad",
+        "RPCS3.log": "f2e3ce3dd3f3d8a85c683c4ab24487a63411ba6064fa44e3b62ac7408fed3034",
+        "result.json": "90f2e0d01d0eeb1c96faa030e338190d74ec58c53f71aa395a4762bd8675d6d8",
+        "guest-single-player-world-diagnostic-vertex-color.txt": "aff42d968bfb6619b50363e91564aa34aabd4069eff844ebb3caf71f3b771974",
+        "guest-single-player-world-diagnostic-bounds.txt": "3b0810b45b41e480b4d999162a32c93efa4789037a62890e4c0d63b0bbb24944",
+        "guest-single-player-world-present.ppm": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+        "guest-single-player-world-absent.ppm": "18594232ef079db2921b687f993ed4781694f8ddb3197dab093ae477963d3177",
+        "single-player-world-diagnostic-vertex-color-verification.json": "6ced934c38fde2245eebfe4245d7df374a7a76dcb18602dcebec7eba27716b70",
+        "constant-color0-vs-vertex-color-verification.json": "cc74d94a0157cbb2d5d8ddd5eb1225ccda652f52c215d82a123fa3ab5385121c"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp912_python_tests_passed": 9,
+    "focused_wp900_through_wp912_python_tests_passed": 88,
+    "compiled_host_ctest_passed": 32,
+    "focused_osg_resource_lowering_test_passed": true,
+    "cell_rsx_runtime_build_passed": true,
+    "full_cell_image_relinked": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true,
+    "physical_hardware_test_requested": false
+  },
+  "static_follow_up": {
+    "ui_world_program_cache_invalidation_gap_observed": true,
+    "observation": "submitUi loads UI vertex and fragment programs without invalidating mHaveConstantState or mBoundWorldFragmentVariant",
+    "causal_claim_for_wp910_black_output": false,
+    "requires_independent_interleaving_test": true
+  },
+  "frozen_hardware_target": {
+    "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+    "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "result": "pending"
+  },
+  "claims_not_made": [
+    "the complete production WorldLit POSITION NORMAL TEXCOORD0 COLOR0 input layout is correct",
+    "the production WorldLit COLOR0 input index and binding are correct",
+    "the WorldLit vertex lighting computation is correct",
+    "the WorldLit light and material constant usage is correct",
+    "the original WorldLit fragment path is correct",
+    "the observed UI and world cache invalidation gap caused the WP910 black output",
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-912 stage is distributable",
+    "the WP-912 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "preserve the complete WorldLit input and output signature while passing the known white vertexColor input through to COLOR0 without lighting",
+    "first_gate": "separate production-specific WorldLit layout and reflection from lighting computation and constants",
+    "parallel_static_gate": "test UI-to-world program and constant cache invalidation independently before assigning causality",
+    "hardware_request": false
+  }
+}

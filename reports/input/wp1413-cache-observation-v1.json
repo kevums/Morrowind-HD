@@ -1,0 +1,192 @@
+{
+  "work_package": "WP-1413",
+  "cache_accounting_passed": true,
+  "same_script_workload": false,
+  "strict_comparison_passed": false,
+  "controlled_speedup_established": false,
+  "unmatched_control_spans": [
+    {
+      "phase": "compile",
+      "script": "bloodmoonScript",
+      "pass_number": 2,
+      "result": 1,
+      "count": 1
+    }
+  ],
+  "unmatched_candidate_spans": [
+    {
+      "phase": "compile",
+      "script": "bloodmoonScript",
+      "pass_number": 1,
+      "result": 1,
+      "count": 1
+    },
+    {
+      "phase": "execute",
+      "script": "bloodmoonScript",
+      "pass_number": 1,
+      "result": 1,
+      "count": 1
+    },
+    {
+      "phase": "run",
+      "script": "bloodmoonScript",
+      "pass_number": 1,
+      "result": 1,
+      "count": 1
+    },
+    {
+      "phase": "target",
+      "script": "bloodmoonScript",
+      "pass_number": 1,
+      "result": 1,
+      "count": 1
+    }
+  ],
+  "same_script_span_order": false,
+  "same_owned_goty_inputs": true,
+  "cache": {
+    "schema": 1,
+    "begin_us": 79795764,
+    "end_us": 205910765,
+    "allocated": 1,
+    "bytes": 622592,
+    "released": 1,
+    "queries": 123235,
+    "negatives": 76829,
+    "maybe": 411,
+    "builds": 45995,
+    "published": 45967,
+    "abandoned": 28,
+    "collisions": 43928,
+    "names": 5230396,
+    "errors": 0
+  },
+  "negative_cell_probe_fraction": 0.6234349007992859,
+  "script_comparison": [
+    {
+      "script": "Startup",
+      "control_runs": 1,
+      "candidate_runs": 1,
+      "control_execute_seconds": 188.156088,
+      "candidate_execute_seconds": 83.856659,
+      "saved_seconds": 104.29942900000002
+    },
+    {
+      "script": "BMStartUpScript",
+      "control_runs": 1,
+      "candidate_runs": 1,
+      "control_execute_seconds": 69.547987,
+      "candidate_execute_seconds": 32.572404,
+      "saved_seconds": 36.97558300000001
+    },
+    {
+      "script": "CharGen",
+      "control_runs": 1,
+      "candidate_runs": 1,
+      "control_execute_seconds": 6.429031,
+      "candidate_execute_seconds": 6.364707,
+      "saved_seconds": 0.06432400000000005
+    },
+    {
+      "script": "MarkTRStartScript",
+      "control_runs": 1,
+      "candidate_runs": 1,
+      "control_execute_seconds": 6.52444,
+      "candidate_execute_seconds": 2.856304,
+      "saved_seconds": 3.668136
+    },
+    {
+      "script": "Main",
+      "control_runs": 5,
+      "candidate_runs": 5,
+      "control_execute_seconds": 0.028314999999999996,
+      "candidate_execute_seconds": 0.03585599999999999,
+      "saved_seconds": -0.007540999999999996
+    },
+    {
+      "script": "dbattackScript",
+      "control_runs": 4,
+      "candidate_runs": 4,
+      "control_execute_seconds": 0.004676,
+      "candidate_execute_seconds": 0.004403,
+      "saved_seconds": 0.0002729999999999998
+    },
+    {
+      "script": "TribFabAttackCheck",
+      "control_runs": 5,
+      "candidate_runs": 5,
+      "control_execute_seconds": 0.007176,
+      "candidate_execute_seconds": 0.006924999999999999,
+      "saved_seconds": 0.0002510000000000012
+    },
+    {
+      "script": "bloodmoonScript",
+      "control_runs": 4,
+      "candidate_runs": 5,
+      "control_execute_seconds": 0.005323,
+      "candidate_execute_seconds": 0.005869000000000001,
+      "saved_seconds": -0.0005460000000000013
+    },
+    {
+      "script": "WereCheckScript",
+      "control_runs": 4,
+      "candidate_runs": 4,
+      "control_execute_seconds": 0.004874000000000001,
+      "candidate_execute_seconds": 0.004529,
+      "saved_seconds": 0.0003450000000000007
+    },
+    {
+      "script": "VampireCheck",
+      "control_runs": 4,
+      "candidate_runs": 4,
+      "control_execute_seconds": 0.006203,
+      "candidate_execute_seconds": 0.0051389999999999995,
+      "saved_seconds": 0.0010640000000000007
+    },
+    {
+      "script": "TribunalMain",
+      "control_runs": 5,
+      "candidate_runs": 5,
+      "control_execute_seconds": 0.006226,
+      "candidate_execute_seconds": 0.005265999999999999,
+      "saved_seconds": 0.0009600000000000008
+    },
+    {
+      "script": "dbFixScript",
+      "control_runs": 4,
+      "candidate_runs": 4,
+      "control_execute_seconds": 0.004216,
+      "candidate_execute_seconds": 0.004761,
+      "saved_seconds": -0.0005449999999999995
+    }
+  ],
+  "control_startup_seconds": 271.287733,
+  "candidate_startup_seconds": 126.119562,
+  "startup_reduction_fraction": 0.5351077595535807,
+  "control_dispatch_seconds": 273.987577,
+  "candidate_dispatch_seconds": 127.454702,
+  "kernel_free_min_control": 23830528,
+  "kernel_free_min_candidate": 23830528,
+  "cell_load_control_seconds": 6.019121,
+  "cell_load_candidate_seconds": 5.932914,
+  "native_eboot_sha256": "38f80c4e39208563b011ed886bc1de26845bdf1522f6e9c547f3e48d698317d5",
+  "physical_ps3_tested": false,
+  "hardware_freeze_resolved": false,
+  "hardware_fps_verified": false,
+  "scope": "One control and one candidate emulator observation. Same input schedule and content, but different script order and one extra bloodmoonScript execution. Strict comparison rejected. The reported reduction is observational, not a controlled speedup, hardware timing, gameplay FPS, or full gameplay-equivalence claim.",
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1412-startup-attribution-v1.json": "c4f5526e01d52688fe039a4663455454e594068608ea490a67e191522953b40a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1412-loader-mono-review-v1.json": "19ac73b63b487e36b096a7881fdb0da0a8fd64c06dbf48369a41452893333362",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-startup-attribution-v1.json": "f8dcd94ec2c43900724be4cda19489738ef4ed0d804ab8a93a63885b79dfa262",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-loader-mono-review-v1.json": "b22109edf9eeebab8aaddfc1dfa2f86d4a04647eb969da7cff1c9fbb02812ab4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1412-startup-scripts-mono-0001\\host-closure.json": "5b91e172ea208e22b1078daa862aca5a7ed258c3e6b2f73e3efed5ef7e26ae7e",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1413-startup-ref-cache-mono-0001\\host-closure.json": "e4504e5cb81296774ab90850b43d67e231da60482412be6f0625e820ca033e79",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1413-startup-ref-cache-mono-0001\\openmw_ps3_w1413_reference_cache.txt": "a7f259c6c544c3594fbcf87b76acd458ecf3780f8f5e455ef9042e3d151ebc88",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\input\\wp1413-strict-comparison-rejected-v1.out": "178ad2e5802b5b59f1db5e7e3c0ee78cd9f97027ff6bc729fd0855471c70f06b",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compare_startup_ref_cache_wp1413.py": "9e92d26d385fdc343f0c69d143add936200222c46ca9a67f7b50caeec88c6708",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1413-startup-ref-cache-mono-0001\\post-run-payload-audit.json": "8eb3ec94e6ab87eff49cdd9f2038cae756a8553152d0b8366e0024cb3b2e8767",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1412-startup-scripts-mono-0001\\post-run-payload-audit.json": "0e107bd6eeee30be9aaeb368a45823cd4be2c0cf902c57da91f529571633320f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\review_cache_observation_wp1413.py": "68cc39806f7c6089598e92c2e3c7fd22b58cd32dc51465e7399b32a75f7c5d32"
+  }
+}

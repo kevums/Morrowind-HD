@@ -1,0 +1,321 @@
+diff --git a/Source/CCRakNetSlidingWindow.cpp b/Source/CCRakNetSlidingWindow.cpp
+--- a/Source/CCRakNetSlidingWindow.cpp
++++ b/Source/CCRakNetSlidingWindow.cpp
+@@ -14,6 +14,7 @@
+ #if USE_SLIDING_WINDOW_CONGESTION_CONTROL == 1
+ 
+ static const double UNSET_TIME_US = -1;
++static const CCTimeType UNSET_TIME_US_INTEGER = static_cast<CCTimeType>(-1);
+ 
+ #if CC_TIME_TYPE_BYTES == 4
+ static const CCTimeType SYN = 10;
+@@ -88,7 +89,7 @@ bool CCRakNetSlidingWindow::ShouldSendACKs(CCTimeType curTime, CCTimeType estima
+     CCTimeType rto = GetSenderRTOForACK();
+     (void) estimatedTimeToNextTick;
+ 
+-    if (rto == (CCTimeType) UNSET_TIME_US)
++    if (rto == UNSET_TIME_US_INTEGER)
+     {
+         // Unknown how long until the remote system will retransmit, so better send right away
+         return true;
+@@ -383,6 +384,6 @@ CCTimeType CCRakNetSlidingWindow::GetSenderRTOForACK() const
+ {
+     if (lastRtt == UNSET_TIME_US)
+-        return (CCTimeType) UNSET_TIME_US;
++        return UNSET_TIME_US_INTEGER;
+     return (CCTimeType) (lastRtt + SYN);
+ }
+ 
+diff --git a/Source/RakNetSocket2.cpp b/Source/RakNetSocket2.cpp
+index 468c653..8ea5312 100644
+--- a/Source/RakNetSocket2.cpp
++++ b/Source/RakNetSocket2.cpp
+@@ -19,8 +19,15 @@
+ 
+ using namespace RakNet;
+ 
+-#ifdef _WIN32
+-#else
++#if defined(__PSL1GHT__)
++#include <net/net.h>
++#include <net/netdb.h>
++#include <net/socket.h>
++#include <netinet/in.h>
++#include <arpa/inet.h>
++#include <errno.h>
++#elif defined(_WIN32)
++#else
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include <arpa/inet.h>
+@@ -72,7 +79,10 @@ RakNetSocket2 *RakNetSocket2Allocator::AllocRNS2()
+ #elif defined(_WIN32)
+     s2 =new RNS2_Windows;
+     s2->SetSocketType(RNS2T_WINDOWS);
+-#else
++#elif defined(__PSL1GHT__)
++    s2 =new RNS2_Linux;
++    s2->SetSocketType(RNS2T_PS3);
++#else
+     s2 =new RNS2_Linux;
+     s2->SetSocketType(RNS2T_LINUX);
+ #endif
+diff --git a/Source/RakNetSocket2_Berkley.cpp b/Source/RakNetSocket2_Berkley.cpp
+index 403386d..a6b0be0 100644
+--- a/Source/RakNetSocket2_Berkley.cpp
++++ b/Source/RakNetSocket2_Berkley.cpp
+@@ -46,7 +46,12 @@ void RNS2_Berkley::SetSocketOptions(void)
+ 
+ void RNS2_Berkley::SetNonBlockingSocket(unsigned long nonblocking)
+ {
+-#ifdef _WIN32
++#if defined(__PSL1GHT__)
++    const int enabled = nonblocking != 0;
++    const int res = setsockopt__(rns2Socket, SOL_SOCKET, SO_NBIO,
++        &enabled, sizeof(enabled));
++    RakAssert(res == 0);
++#elif defined(_WIN32)
+         int res = ioctlsocket__( rns2Socket, FIONBIO, &nonblocking );
+         RakAssert(res==0);
+ 
+@@ -159,6 +164,9 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindPara
+ 
+     int ret;
+     memset(&boundAddress.address.addr4,0,sizeof(sockaddr_in));
++#if defined(__PSL1GHT__)
++    boundAddress.address.addr4.sin_len = sizeof(sockaddr_in);
++#endif
+     boundAddress.address.addr4.sin_port = htons( bindParameters->port );
+     rns2Socket = (int) socket__( bindParameters->addressFamily, bindParameters->type, bindParameters->protocol );
+     if (rns2Socket == -1)
+diff --git a/Source/RakNetSocket2_Windows_Linux.cpp b/Source/RakNetSocket2_Windows_Linux.cpp
+index 4dcdb0a..b3fd7d1 100644
+--- a/Source/RakNetSocket2_Windows_Linux.cpp
++++ b/Source/RakNetSocket2_Windows_Linux.cpp
+@@ -69,6 +69,11 @@ void GetMyIP_Windows_Linux_IPV4And6( SystemAddress addresses[MAXIMUM_NUMBER_OF_I
+ 
+ void GetMyIP_Windows_Linux_IPV4( SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS] )
+ {
++#if defined(__PSL1GHT__)
++    addresses[0].SetToLoopback(4);
++    for (int idx = 1; idx < MAXIMUM_NUMBER_OF_INTERNAL_IDS; ++idx)
++        addresses[idx] = UNASSIGNED_SYSTEM_ADDRESS;
++#else
+ 
+ 
+ 
+@@ -99,6 +104,7 @@ void GetMyIP_Windows_Linux_IPV4( SystemAddress addresses[MAXIMUM_NUMBER_OF_INTER
+         idx++;
+     }
+ 
++#endif
+ }
+ 
+ #endif // CRABNET_SUPPORT_IPV6==1
+diff --git a/Source/Utils/SocketDefines.h b/Source/Utils/SocketDefines.h
+index 455338a..031ca41 100644
+--- a/Source/Utils/SocketDefines.h
++++ b/Source/Utils/SocketDefines.h
+@@ -15,7 +15,9 @@
+ /// Internal
+ 
+ 
+-#if   defined(_WIN32)
++#if defined(__PSL1GHT__)
++    #define closesocket__(socket_) netClose((socket_) & ~SOCKET_FD_MASK)
++#elif defined(_WIN32)
+     #define closesocket__ closesocket
+ #elif defined(__native_client__)
+     // namespace RakNet { void CloseSocket(SOCKET s); }
+@@ -23,7 +25,11 @@
+ #else
+     #define closesocket__ close
+ #endif
+-#define select__ select
++#if defined(__PSL1GHT__)
++    #define select__ netSelect
++#else
++    #define select__ select
++#endif
+ #define accept__ accept
+ #define connect__ connect
+ #define socket__ socket
+diff --git a/include/raknet/SocketIncludes.h b/include/raknet/SocketIncludes.h
+index d01eac6..a4e1e32 100644
+--- a/include/raknet/SocketIncludes.h
++++ b/include/raknet/SocketIncludes.h
+@@ -9,7 +9,15 @@
+ #define _PP_Instance_ int
+ #endif
+ 
+-#if defined(_WIN32)
++#if defined(__PSL1GHT__)
++    #include <net/net.h>
++    #include <net/socket.h>
++    #include <netinet/in.h>
++    #include <arpa/inet.h>
++    #define closesocket(socket_) netClose((socket_) & ~SOCKET_FD_MASK)
++    typedef int __UDPSOCKET__;
++    typedef int __TCPSOCKET__;
++#elif defined(_WIN32)
+     // IP_DONTFRAGMENT is different between winsock 1 and winsock 2.  Therefore, Winsock2.h must be linked againt Ws2_32.lib
+     // winsock.h must be linked against WSock32.lib.  If these two are mixed up the flag won't work correctly
+     // WinRT: http://msdn.microsoft.com/en-us/library/windows/apps/windows.networking.sockets
+diff --git a/lib/CMakeLists.txt b/lib/CMakeLists.txt
+index c5579ef..6f07ce7 100644
+--- a/lib/CMakeLists.txt
++++ b/lib/CMakeLists.txt
+@@ -2,9 +2,25 @@ FILE(GLOB ALL_CPP_SRCS
+         ${CrabNet_SOURCE_DIR}/Source/*.cpp
+         ${CrabNet_SOURCE_DIR}/Source/Utils/*.cpp
+-        ${CrabNet_SOURCE_DIR}/Source/Plugins/*.cpp
+         ${CrabNet_SOURCE_DIR}/include/raknet/*.h
+         )
+
++add_definitions(
++    -D_CRABNET_SUPPORT_TelnetTransport=0
++    -D_CRABNET_SUPPORT_PacketizedTCP=0
++    -D_CRABNET_SUPPORT_EmailSender=0
++    -D_CRABNET_SUPPORT_HTTPConnection=0
++    -D_CRABNET_SUPPORT_TCPInterface=0)
++
++list(REMOVE_ITEM ALL_CPP_SRCS
++    ${CrabNet_SOURCE_DIR}/Source/Utils/_FindFirst.cpp)
++
++if(CMAKE_SYSTEM_PROCESSOR STREQUAL "cell-ppu")
++    list(REMOVE_ITEM ALL_CPP_SRCS
++        ${CrabNet_SOURCE_DIR}/Source/RakNetSocket.cpp
++        ${CrabNet_SOURCE_DIR}/Source/SocketLayer.cpp
++        ${CrabNet_SOURCE_DIR}/Source/Utils/Getche.cpp)
++endif()
++
+ set(CMAKE_CXX_FLAGS_DEBUG -D_DEBUG)
+ 
+ if (MSVC)
+diff --git a/Source/Utils/RakSleep.cpp b/Source/Utils/RakSleep.cpp
+index 9261ac9..d7cfd1e 100644
+--- a/Source/Utils/RakSleep.cpp
++++ b/Source/Utils/RakSleep.cpp
+@@ -9,11 +9,13 @@
+  *
+  */
+ 
+-#if   defined(_WIN32)
+-#include "WindowsIncludes.h" // Sleep
+-#else
++#if defined(_WIN32)
++#include "WindowsIncludes.h" // Sleep
++#elif defined(__PSL1GHT__)
++#include <unistd.h>
++#else
+ 
+-#include <pthread.h>
++#include "PthreadIncludes.h"
+ #include <ctime>
+ #include <sys/time.h>
+ 
+@@ -25,9 +27,11 @@ pthread_cond_t fakeCond = PTHREAD_COND_INITIALIZER;
+ 
+ void RakSleep(unsigned int ms)
+ {
+-#ifdef _WIN32
++#if defined(_WIN32)
+     Sleep(ms);
++#elif defined(__PSL1GHT__)
++    usleep(ms * 1000U);
+ #else
+     //Single thread sleep code thanks to Furquan Shaikh, http://somethingswhichidintknow.blogspot.com/2009/09/sleep-in-pthread.html
+     //Modified slightly from the original
+     struct timespec timeToWait{};
+diff --git a/Source/Utils/SignaledEvent.cpp b/Source/Utils/SignaledEvent.cpp
+index ee37c5d..9d041ba 100644
+--- a/Source/Utils/SignaledEvent.cpp
++++ b/Source/Utils/SignaledEvent.cpp
+@@ -87,14 +87,32 @@ void SignaledEvent::SetEvent()
+ 
+ void SignaledEvent::WaitOnEvent(int timeoutMs)
+ {
+ #ifdef _WIN32
+ //    WaitForMultipleObjects(
+ //        2,
+ //        eventList,
+ //        false,
+ //        timeoutMs);
+     WaitForSingleObjectEx(eventList, timeoutMs, FALSE);
++#elif defined(__PSL1GHT__)
++    while (timeoutMs > 0)
++    {
++        isSignaledMutex.Lock();
++        if (isSignaled)
++        {
++            isSignaled = false;
++            isSignaledMutex.Unlock();
++            return;
++        }
++        isSignaledMutex.Unlock();
++        RakSleep(1);
++        --timeoutMs;
++    }
++
++    isSignaledMutex.Lock();
++    isSignaled = false;
++    isSignaledMutex.Unlock();
+ #else
+ 
+     // If was previously set signaled, just unset and return
+     isSignaledMutex.Lock();
+diff --git a/Source/Utils/RakThread.cpp b/Source/Utils/RakThread.cpp
+index 473c350..dcb4f57 100644
+--- a/Source/Utils/RakThread.cpp
++++ b/Source/Utils/RakThread.cpp
+@@ -23,7 +23,7 @@ using namespace RakNet;
+         #include <process.h>
+     #endif
+ #else
+-#include <pthread.h>
++#include "PthreadIncludes.h"
+ #endif
+ 
+ #if defined(_WIN32)
+diff --git a/include/raknet/PthreadIncludes.h b/include/raknet/PthreadIncludes.h
+new file mode 100644
+index 0000000..f184f45
+--- /dev/null
++++ b/include/raknet/PthreadIncludes.h
+@@ -0,0 +1,10 @@
++#pragma once
++
++#if defined(__PSL1GHT__) && defined(__cplusplus)
++extern "C"
++{
++#include <pthread.h>
++}
++#else
++#include <pthread.h>
++#endif
+diff --git a/include/raknet/SignaledEvent.h b/include/raknet/SignaledEvent.h
+index 14fa8b1..325432f 100644
+--- a/include/raknet/SignaledEvent.h
++++ b/include/raknet/SignaledEvent.h
+@@ -17,7 +17,7 @@
+ #include "WindowsIncludes.h"
+ 
+ #else
+-    #include <pthread.h>
++    #include "PthreadIncludes.h"
+     #include <sys/types.h>
+     #include "SimpleMutex.h"
+ #endif
+diff --git a/include/raknet/SimpleMutex.h b/include/raknet/SimpleMutex.h
+index cd6c643..08fd1f6 100644
+--- a/include/raknet/SimpleMutex.h
++++ b/include/raknet/SimpleMutex.h
+@@ -25,7 +25,7 @@
+ 
+ 
+ #else
+-#include <pthread.h>
++#include "PthreadIncludes.h"
+ #include <sys/types.h>
+ #endif
+ #include "Export.h"

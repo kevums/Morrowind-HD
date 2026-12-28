@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-625",
+  "status": "engine_only_diagnostic_built_hardware_trace_pending",
+  "date": "2026-08-20",
+  "physical_input": {
+    "directory": "reports/runtime/wp620-physical-console-content-backed-handoff-20260820",
+    "platform": "physical_ps3",
+    "owner_config_matches_wp620": true,
+    "latest_startup_sequences": [1, 2, 3, 4, 5, 6],
+    "visible_result": "return_to_xmb",
+    "classification": "content_backed_failure_inside_game_shell_renderer_handoff",
+    "specific_failing_operation_identified": false
+  },
+  "trace": {
+    "guest_path": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "schema_version": 1,
+    "append_only": true,
+    "file_closed_after_every_record": true,
+    "format": "OPENMW_PS3_HANDOFF_STAGE schema=1 sequence=<n> value=<n>",
+    "stages": [
+      {"sequence": 1, "name": "legacy_sink_clear_begin"},
+      {"sequence": 2, "name": "legacy_sink_clear_complete"},
+      {"sequence": 3, "name": "boundary_reset_begin"},
+      {"sequence": 4, "name": "boundary_reset_complete"},
+      {"sequence": 5, "name": "boundary_stats_begin"},
+      {"sequence": 6, "name": "boundary_stats_complete"},
+      {"sequence": 7, "name": "native_runtime_begin"},
+      {"sequence": 8, "name": "native_runtime_complete"},
+      {"sequence": 9, "name": "context_adopt_begin"},
+      {"sequence": 10, "name": "context_adopt_complete"},
+      {"sequence": 11, "name": "filter_configure_begin"},
+      {"sequence": 12, "name": "filter_configure_complete"},
+      {"sequence": 13, "name": "device_initialize_begin"},
+      {"sequence": 14, "name": "device_initialize_complete"},
+      {"sequence": 15, "name": "sink_install_begin"},
+      {"sequence": 16, "name": "sink_install_complete"},
+      {"sequence": 17, "name": "native_marker_begin"},
+      {"sequence": 18, "name": "native_marker_complete"},
+      {"sequence": 19, "name": "frame_binding_begin"},
+      {"sequence": 20, "name": "frame_binding_complete"},
+      {"sequence": 21, "name": "frame_surface_begin"},
+      {"sequence": 22, "name": "frame_surface_complete"},
+      {"sequence": 23, "name": "frame_marker_begin"},
+      {"sequence": 24, "name": "frame_marker_complete"},
+      {"sequence": 25, "name": "entry_marker_begin"},
+      {"sequence": 26, "name": "entry_marker_complete"},
+      {"sequence": 27, "name": "state_resolved"},
+      {"sequence": 28, "name": "cleanup_begin"},
+      {"sequence": 29, "name": "sink_uninstall_complete"},
+      {"sequence": 30, "name": "device_shutdown_complete"},
+      {"sequence": 31, "name": "input_clear_complete"},
+      {"sequence": 32, "name": "begin_return"}
+    ]
+  },
+  "production_v117_diagnostic": {
+    "label": "wp625-v1.17-handoff-stage-diagnostic",
+    "contains_proprietary_content": false,
+    "pregame_automation": false,
+    "runtime_files": 351,
+    "payload_files": 353,
+    "debug_elf": {
+      "bytes": 979139960,
+      "sha256": "6fc805f8d34befc0b31a971a5c9eb1c18b3f987f6cad368c03c6b00f3e0a8cdb",
+      "got_bytes": 51520,
+      "single_toc_margin_bytes": 14016
+    },
+    "stripped_elf": {
+      "bytes": 55583752,
+      "sha256": "e9bdebd9a8cc9e36d003a9bf42117226303e2c8cc925df3d49e58a074df1b514"
+    },
+    "eboot": {
+      "bytes": 18317312,
+      "sha256": "0af176ae40593709555387bcea4240ec6571ca424b965c0e11f97af5dc2e240f"
+    },
+    "raw_package": {
+      "bytes": 20738448,
+      "sha256": "93cffdc287aa0e07bb637d62b9619c6c0d135aae89f407f5e53b6d8ab478c996"
+    },
+    "finalized_package": {
+      "path": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+      "bytes": 20738448,
+      "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3"
+    },
+    "raw_package_verified": true,
+    "raw_package_inventory": {
+      "items": 412,
+      "files": 353,
+      "directories": 59,
+      "eboot_present": true,
+      "userdata_absent": true
+    }
+  },
+  "verification": {
+    "cell_compile": true,
+    "cell_link": true,
+    "host_ctest": {"passed": 18, "failed": 0},
+    "renderer_python": {"passed": 160, "failed": 0},
+    "full_renderer_suite_pending_at_certificate_write": false
+  },
+  "hardware_acceptance": {
+    "required_now": true,
+    "procedure": "docs/wp625-hardware-handoff-stage-check.md",
+    "install_over_existing_wp620_content": true,
+    "reinstall_wp620_after_v117": false,
+    "requested_file": "/dev_hdd0/tmp/openmw_ps3_wp625_handoff_trace.txt",
+    "trace_received": false
+  },
+  "host_decoder": {
+    "path": "tools/analyze_wp625_handoff_trace.py",
+    "latest_attempt_selected": true,
+    "sequence_and_value_integrity_checked": true,
+    "hard_failure_operation_localized": true,
+    "returned_failure_and_cleanup_localized": true,
+    "physical_crash_is_valid_evidence": true,
+    "focused_tests_passed": 9,
+    "current_renderer_evidence_tests_passed": 170
+  },
+  "claims_not_made": [
+    "specific physical-console crashing call identified",
+    "physical-console renderer handoff completed",
+    "physical-console title menu",
+    "XMB OSK acceptance",
+    "gameplay or performance targets"
+  ]
+}

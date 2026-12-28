@@ -1,0 +1,105 @@
+{
+  "work_package": "WP-1390",
+  "derivations": [
+    {
+      "source": "scripts/wp1389-vgamepad-ui.py",
+      "source_sha256": "64f94ae846fee252b0f04eebbe64dfb36015374e55c33eaafcde277fcdd680a9",
+      "output": "scripts/wp1390-vgamepad-ui.py",
+      "output_sha256": "03ee28343d33d174a65e61a9208e5e04ccd537166ee505caa1c2fa422fdbd12e",
+      "changes": [
+        {
+          "old": "WP1389",
+          "new": "WP1390",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-game-shell-rpcs3-wp1387.ps1",
+      "source_sha256": "8980ea2ad93623bf5beba18ea44d8598ab2926a2376c9e9182db7195ca729d48",
+      "output": "scripts/run-native-session-rpcs3-wp1390.ps1",
+      "output_sha256": "db0049de336aafa544f01a548e259e2a4da84a55f39a5c1cd26990849cad7072",
+      "changes": [
+        {
+          "old": "        (Test-SinglePlayerMarker $capturedPreGameMarkerText) -and\n            $capturedText -like `\n                '*OPENMW_PS3_TES3MP_GAME_SHELL_RESULT selected=0*ready=1*active=0*config=skipped*connected=0*preinit=0*request=0*response=0*marker=0*status=skipped*' -and",
+          "new": "        # Ordinary native single-player startup does not call the TES3MP\n        # diagnostic shell. Require its actual handoff and single-player selection.\n        (Test-SinglePlayerMarker $capturedPreGameMarkerText) -and\n            (Test-RendererHandoff $capturedHandoffText) -and\n            (Test-RendererHandoff $capturedText) -and",
+          "count": 1
+        },
+        {
+          "old": "        expected_session_mode = $ExpectedSessionMode",
+          "new": "        session_contract = 'ordinary-native-single-player-or-tes3mp'\n        expected_session_mode = $ExpectedSessionMode",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-tutorial-observation-rpcs3-wp1387.ps1",
+      "source_sha256": "2001c986bfec08393de98751b0cad240b75233ed8a4109b82fb92b3fa9f6c675",
+      "output": "scripts/run-full-route-rpcs3-wp1390.ps1",
+      "output_sha256": "d333dff82402fa1141c81d56110138aa38c6a8941e8e0cd67ebaf6d9d32ae775",
+      "changes": [
+        {
+          "old": "WP1387",
+          "new": "WP1390",
+          "count": 2
+        },
+        {
+          "old": "WP-1387",
+          "new": "WP-1390",
+          "count": 3
+        },
+        {
+          "old": "1386",
+          "new": "1388",
+          "count": 14
+        },
+        {
+          "old": "wp1387-vgamepad-ui.py",
+          "new": "wp1390-vgamepad-ui.py",
+          "count": 2
+        },
+        {
+          "old": "WP1373",
+          "new": "WP1390",
+          "count": 2
+        },
+        {
+          "old": "run-game-shell-rpcs3-wp1387.ps1",
+          "new": "run-native-session-rpcs3-wp1390.ps1",
+          "count": 2
+        },
+        {
+          "old": "prepare_boot_selection_wp1388.py",
+          "new": "prepare_reload_selection_wp1389_candidate.py",
+          "count": 1
+        },
+        {
+          "old": "wp1387-tutorial-result.json",
+          "new": "wp1390-full-route-result.json",
+          "count": 1
+        },
+        {
+          "old": "$stage = Join-Path $RuntimeStageRoot 'stage'",
+          "new": "$stage = Join-Path $RuntimeStageRoot 'stage'\n# A fresh runtime gets no imported save, so New Game is the initial menu selection.\n$savesRoot = Join-Path $stage 'USRDIR/userdata/openmw/saves'\nif ((Test-Path -LiteralPath $savesRoot) -and @(Get-ChildItem -LiteralPath $savesRoot -Recurse -File).Count) { throw 'Expected a fresh empty save directory' }",
+          "count": 1
+        },
+        {
+          "old": "        -UseVideoRenderer -RequireRendererHandoff -RequireEngineLoop `",
+          "new": "        -UseVideoRenderer -RequireRendererHandoff -RequireEngineLoop -RequireNewGameStart -RequireCellActivation -RequireNativeWorldActive `",
+          "count": 1
+        },
+        {
+          "old": "    native_world_observed = ",
+          "new": "    native_session_contract = [bool]$base.passed -and $baseExit -eq 0\n    full_chargen_state_observed = $tty -match 'MENU_ACTION schema=1 phase=layout state=2 chargen=-1 saving_allowed=1'\n    ordinary_save_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=savegame').Count -eq 1\n    ordinary_load_menu = [regex]::Matches($tty, 'MENU_ACTION schema=1 phase=click name=loadgame').Count -eq 1\n    saved_game_reloaded = [regex]::Matches($tty, 'Reading save file [^\\r\\n]+\\.omwsave').Count -eq 1\n    no_save_or_load_exception = $tty -notmatch 'Failed to (save|load) (saved )?game'\n    populated_scene_cleanup = $tty -match 'WP1388_SCENE_CLEAR_RECLAIM schema=1 native_sink=1 geometry_residents=[1-9][0-9]* '\n    cleanup_final_snapshot = $tty -match 'WP1388_SCENE_CLEAR_MEMORY schema=1 stage=allocator_trimmed query_result=0'\n    native_world_observed = ",
+          "count": 1
+        },
+        {
+          "old": "# The inherited shell runner's session gate is separate from these New Game checks.",
+          "new": "# Native session, save/reload and initial New Game checks are all required.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

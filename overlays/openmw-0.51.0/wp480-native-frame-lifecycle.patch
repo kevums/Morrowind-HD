@@ -1,0 +1,340 @@
+diff --git a/apps/openmw/CMakeLists.txt b/apps/openmw/CMakeLists.txt
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -181,6 +181,15 @@ if(BUILD_OPENMW)
+             message(FATAL_ERROR
+                 "OPENMW_PS3_RSX_RUNTIME_LIBRARY must identify the validated WP-475 archive")
+         endif()
++        if(NOT OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY
++            OR NOT EXISTS "${OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY}"
++            OR IS_DIRECTORY "${OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY}")
++            message(FATAL_ERROR
++                "OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY must identify the validated WP-480 SDL2 archive")
++        endif()
++        set_target_properties(SDL2::SDL2-static PROPERTIES
++            IMPORTED_LOCATION "${OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY}"
++            IMPORTED_LOCATION_RELEASE "${OPENMW_PS3_SDL2_EXTERNAL_RSX_LIBRARY}")
+         target_link_directories(openmw PRIVATE
+             "$ENV{PS3DEV}/ppu/lib"
+             "$ENV{PS3DEV}/portlibs/ppu/lib")
+@@ -198,12 +204,16 @@ if(BUILD_OPENMW)
+             m
+             sysfs)
+         target_compile_definitions(openmw PRIVATE
+-            OPENMW_PS3_NATIVE_RSX_SINK=1)
++            OPENMW_PS3_NATIVE_RSX_SINK=1
++            OPENMW_PS3_NATIVE_FRAME_LIFECYCLE=1)
+         target_sources(openmw PRIVATE
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/compat/NewlibFilesystem.cpp"
+             "${OPENMW_PS3_OVERLAY_ROOT}/platform/ps3/renderer/GameShellBootstrap.cpp")
++        set_property(SOURCE engine.cpp APPEND PROPERTY
++            INCLUDE_DIRECTORIES "${OPENMW_PS3_OVERLAY_ROOT}")
++        target_link_options(openmw PRIVATE "-Wl,--no-toc-sort")
+         message(STATUS
+-            "Cell OpenMW native RSX command sink wired; WP-475 validation active")
++            "Cell OpenMW native frame lifecycle wired; WP-480 validation active")
+     endif()
+ 
+     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -54,6 +54,10 @@
+ #include <components/settings/shadermanager.hpp>
+ #include <components/settings/values.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
++#endif
++
+ #include "mwinput/inputmanagerimp.hpp"
+ 
+ #include "mwgui/windowmanagerimp.hpp"
+@@ -490,12 +494,25 @@ void OMW::Engine::setSkipMenu(bool skipMenu, bool newGame)
+ void OMW::Engine::createWindow()
+ {
+     const int screen = Settings::video().mScreen;
+-    const int width = Settings::video().mResolutionX;
+-    const int height = Settings::video().mResolutionY;
++    int width = Settings::video().mResolutionX;
++    int height = Settings::video().mResolutionY;
+     const Settings::WindowMode windowMode = Settings::video().mWindowMode;
+     const bool windowBorder = Settings::video().mWindowBorder;
+     const SDLUtil::VSyncMode vsync = Settings::video().mVsyncMode;
+     unsigned antialiasing = static_cast<unsigned>(Settings::video().mAntialiasing);
++#if defined(__PSL1GHT__)
++    antialiasing = 0;
++    const OpenMWPS3::Renderer::NativeFrameLifecycleBinding frameBinding
++        = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++    if (frameBinding.lifecycle == nullptr)
++        throw std::runtime_error("Native PS3 frame lifecycle is not installed");
++    const OpenMWPS3::Renderer::NativeFrameSurface frameSurface
++        = frameBinding.lifecycle->frameSurface();
++    if (frameSurface.width == 0 || frameSurface.height == 0)
++        throw std::runtime_error("Native PS3 frame surface is invalid");
++    width = frameSurface.width;
++    height = frameSurface.height;
++#endif
+ 
+     int posX = SDL_WINDOWPOS_CENTERED_DISPLAY(screen);
+     int posY = SDL_WINDOWPOS_CENTERED_DISPLAY(screen);
+@@ -506,7 +523,11 @@ void OMW::Engine::createWindow()
+         posY = SDL_WINDOWPOS_UNDEFINED_DISPLAY(screen);
+     }
+ 
++#if defined(__PSL1GHT__)
++    Uint32 flags = SDL_WINDOW_SHOWN;
++#else
+     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
++#endif
+     if (windowMode == Settings::WindowMode::Fullscreen)
+         flags |= SDL_WINDOW_FULLSCREEN;
+     else if (windowMode == Settings::WindowMode::WindowedFullscreen)
+@@ -521,6 +542,7 @@ void OMW::Engine::createWindow()
+ 
+     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, Settings::video().mMinimizeOnFocusLoss ? "1" : "0");
+ 
++#if !defined(__PSL1GHT__)
+     checkSDLError(SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8));
+     checkSDLError(SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8));
+     checkSDLError(SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8));
+@@ -534,6 +556,7 @@ void OMW::Engine::createWindow()
+         checkSDLError(SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1));
+         checkSDLError(SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, antialiasing));
+     }
++#endif
+ 
+     osg::ref_ptr<SDLUtil::GraphicsWindowSDL2> graphicsWindow;
+     while (!graphicsWindow || !graphicsWindow->valid())
+@@ -562,6 +585,7 @@ void OMW::Engine::createWindow()
+             }
+         }
+ 
++#if !defined(__PSL1GHT__)
+         // Since we use physical resolution internally, we have to create the window with scaled resolution,
+         // but we can't get the scale before the window exists, so instead we have to resize aftewards.
+         int w, h;
+@@ -572,12 +596,20 @@ void OMW::Engine::createWindow()
+         {
+             SDL_SetWindowSize(mWindow, width / (dw / w), height / (dh / h));
+         }
++#endif
+ 
+         setWindowIcon();
+ 
+         osg::ref_ptr<osg::GraphicsContext::Traits> traits = new osg::GraphicsContext::Traits;
++#if defined(__PSL1GHT__)
++        traits->x = 0;
++        traits->y = 0;
++        traits->width = frameSurface.width;
++        traits->height = frameSurface.height;
++#else
+         SDL_GetWindowPosition(mWindow, &traits->x, &traits->y);
+         SDL_GL_GetDrawableSize(mWindow, &traits->width, &traits->height);
++#endif
+         traits->windowName = SDL_GetWindowTitle(mWindow);
+         traits->windowDecoration = !(SDL_GetWindowFlags(mWindow) & SDL_WINDOW_BORDERLESS);
+         traits->screenNum = SDL_GetWindowDisplayIndex(mWindow);
+@@ -619,6 +651,7 @@ void OMW::Engine::createWindow()
+ 
+     osg::ref_ptr<SceneUtil::OperationSequence> realizeOperations = new SceneUtil::OperationSequence(false);
+     mViewer->setRealizeOperation(realizeOperations);
++#if !defined(__PSL1GHT__)
+     osg::ref_ptr<IdentifyOpenGLOperation> identifyOp = new IdentifyOpenGLOperation();
+     realizeOperations->add(identifyOp);
+     realizeOperations->add(new SceneUtil::GetGLExtensionsOperation());
+@@ -628,6 +661,7 @@ void OMW::Engine::createWindow()
+ 
+     realizeOperations->add(mSelectDepthFormatOperation);
+     realizeOperations->add(mSelectColorFormatOperation);
++#endif
+ 
+     if (Stereo::getStereo())
+     {
+@@ -688,7 +722,11 @@ void OMW::Engine::createWindow()
+     }
+ 
+     mViewer->realize();
++#if defined(__PSL1GHT__)
++    mGlMaxTextureImageUnits = 16;
++#else
+     mGlMaxTextureImageUnits = identifyOp->getMaxTextureImageUnits();
++#endif
+ 
+     mViewer->getEventQueue()->getCurrentEventState()->setWindowRectangle(
+         0, 0, graphicsWindow->getTraits()->width, graphicsWindow->getTraits()->height);
+diff --git a/components/sdlutil/sdlgraphicswindow.cpp b/components/sdlutil/sdlgraphicswindow.cpp
+--- a/components/sdlutil/sdlgraphicswindow.cpp
++++ b/components/sdlutil/sdlgraphicswindow.cpp
+@@ -2,6 +2,10 @@
+ 
+ #include <SDL_video.h>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/NativeFrameLifecycle.hpp>
++#endif
++
+ #ifdef OPENMW_GL4ES_MANUAL_INIT
+ #include "gl4esinit.h"
+ #endif
+@@ -56,6 +60,15 @@ namespace SDLUtil
+         if (!mWindow)
+             return false;
+ 
++#if defined(__PSL1GHT__)
++        const OpenMWPS3::Renderer::NativeFrameLifecycleBinding binding
++            = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++        if (binding.lifecycle == nullptr)
++            return false;
++        const OpenMWPS3::Renderer::NativeFrameSurface surface
++            = binding.lifecycle->frameSurface();
++        return x == 0 && y == 0 && width == surface.width && height == surface.height;
++#else
+         int w, h;
+         SDL_GetWindowSize(mWindow, &w, &h);
+         int dw, dh;
+@@ -64,6 +77,7 @@ namespace SDLUtil
+         SDL_SetWindowPosition(mWindow, x, y);
+         SDL_SetWindowSize(mWindow, width / (dw / w), height / (dh / h));
+         return true;
++#endif
+     }
+ 
+     void GraphicsWindowSDL2::setWindowName(const std::string& name)
+@@ -98,6 +112,36 @@ namespace SDLUtil
+             return;
+         }
+ 
++#if defined(__PSL1GHT__)
++        const OpenMWPS3::Renderer::NativeFrameLifecycleBinding binding
++            = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++        if (binding.lifecycle == nullptr)
++        {
++            OSG_FATAL << "Error: Native PS3 frame lifecycle is not installed." << std::endl;
++            return;
++        }
++        const OpenMWPS3::Renderer::NativeFrameSurface surface
++            = binding.lifecycle->frameSurface();
++        if (surface.width == 0 || surface.height == 0 || !surface.doubleBuffered)
++        {
++            OSG_FATAL << "Error: Native PS3 frame surface is invalid." << std::endl;
++            return;
++        }
++        mContext = nullptr;
++        _traits->red = 8;
++        _traits->green = 8;
++        _traits->blue = 8;
++        _traits->alpha = 8;
++        _traits->depth = surface.depthBits;
++        _traits->stencil = surface.stencilBits;
++        _traits->doubleBuffer = surface.doubleBuffered;
++        _traits->sampleBuffers = 0;
++        _traits->samples = 0;
++        _traits->x = 0;
++        _traits->y = 0;
++        _traits->width = surface.width;
++        _traits->height = surface.height;
++#else
+         // SDL will change the current context when it creates a new one, so we
+         // have to get the current one to be able to restore it afterward.
+         SDL_Window* oldWin = SDL_GL_GetCurrentWindow();
+@@ -161,6 +205,7 @@ namespace SDLUtil
+         _traits->samples = intermediateLocation;
+ 
+         SDL_GL_MakeCurrent(oldWin, oldCtx);
++#endif
+ 
+         mValid = true;
+ 
+@@ -184,6 +229,15 @@ namespace SDLUtil
+ 
+         getEventQueue()->syncWindowRectangleWithGraphicsContext();
+ 
++#if defined(__PSL1GHT__)
++        const OpenMWPS3::Renderer::NativeFrameLifecycleBinding binding
++            = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++        if (binding.lifecycle == nullptr || !binding.lifecycle->beginFrame())
++        {
++            OSG_FATAL << "Error: Unable to begin native PS3 frame." << std::endl;
++            return false;
++        }
++#endif
+         mRealized = true;
+ 
+         return true;
+@@ -197,7 +251,13 @@ namespace SDLUtil
+             return false;
+         }
+ 
++#if defined(__PSL1GHT__)
++        const OpenMWPS3::Renderer::NativeFrameLifecycleBinding binding
++            = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++        return binding.lifecycle != nullptr && binding.lifecycle->beginFrame();
++#else
+         return SDL_GL_MakeCurrent(mWindow, mContext) == 0;
++#endif
+     }
+ 
+     bool GraphicsWindowSDL2::releaseContextImplementation()
+@@ -208,13 +268,19 @@ namespace SDLUtil
+             return false;
+         }
+ 
++#if defined(__PSL1GHT__)
++        return true;
++#else
+         return SDL_GL_MakeCurrent(nullptr, nullptr) == 0;
++#endif
+     }
+ 
+     void GraphicsWindowSDL2::closeImplementation()
+     {
++#if !defined(__PSL1GHT__)
+         if (mContext)
+             SDL_GL_DeleteContext(mContext);
++#endif
+         mContext = nullptr;
+ 
+         if (mWindow && mOwnsWindow)
+@@ -230,7 +296,23 @@ namespace SDLUtil
+         if (!mRealized)
+             return;
+ 
++#if defined(__PSL1GHT__)
++        const OpenMWPS3::Renderer::NativeFrameLifecycleBinding binding
++            = OpenMWPS3::Renderer::nativeFrameLifecycleBinding();
++        if (binding.lifecycle == nullptr || !binding.lifecycle->presentFrame())
++        {
++            OSG_FATAL << "Error: Unable to present native PS3 frame." << std::endl;
++            mValid = false;
++            return;
++        }
++        if (!binding.lifecycle->beginFrame())
++        {
++            OSG_FATAL << "Error: Unable to begin the next native PS3 frame." << std::endl;
++            mValid = false;
++        }
++#else
+         SDL_GL_SwapWindow(mWindow);
++#endif
+     }
+ 
+     void GraphicsWindowSDL2::setSyncToVBlank(bool on)
+@@ -241,6 +323,9 @@ namespace SDLUtil
+ 
+     void GraphicsWindowSDL2::setSyncToVBlank(VSyncMode mode)
+     {
++#if defined(__PSL1GHT__)
++        mVSyncMode = mode;
++#else
+         SDL_Window* oldWin = SDL_GL_GetCurrentWindow();
+         SDL_GLContext oldCtx = SDL_GL_GetCurrentContext();
+ 
+@@ -249,6 +334,7 @@ namespace SDLUtil
+         setSwapInterval(mode);
+ 
+         SDL_GL_MakeCurrent(oldWin, oldCtx);
++#endif
+     }
+ 
+     void GraphicsWindowSDL2::setSwapInterval(VSyncMode mode)

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-989",
+  "status": "accepted_owner_instance_and_runtime_camera_factorization_vertical_destination_loss_isolated_no_fix_adopted",
+  "date": "2026-08-25",
+  "source_checkpoint": "b35ff64+WP989",
+  "title": "Factor the exterior shipwreck instance from the accepted target model-view",
+  "requirements": ["REQ-CORE-OPENMW", "REQ-CONTENT-GOTY", "REQ-GAMEPAD"],
+  "completion_claimed": false,
+  "purpose": "Separate owner door/reference placement, OpenMW exterior object paging, runtime camera placement, and PS3 matrix handling for the valid WP988 shipwreck merge before changing production behavior.",
+  "owner_content": {
+    "master": "Morrowind.esm",
+    "bytes": 79837557,
+    "sha256": "5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647",
+    "payload_committed": false,
+    "exterior_shipwreck": {
+      "cell_grid": [16, 4],
+      "refnum": 225362,
+      "id": "ex_de_shipwreck",
+      "position": [132474.25, 37845.8203125, -8.01099967956543],
+      "rotation_radians": [0.19896753132343292, 0.19896753132343292, 2.883283853530884]
+    },
+    "interior_exit_door": {
+      "cell": "Unknown Shipwreck, Cabin",
+      "refnum": 318216,
+      "id": "in_de_ship_cabindoor",
+      "destination_position": [132578.84375, 37549.3828125, 403.3595275878906],
+      "destination_rotation_radians": [0.0, 0.0, 5.9829888343811035]
+    }
+  },
+  "accepted_runtime_reuse": {
+    "evidence": "reports/runtime/wp981-perspective-worldlit-census-rpcs3-0002",
+    "trace_sha256": "ce21b9978e974435eb92e6b8c2287fb9b778b38058cd9375bc0ebdbbcc4996e6",
+    "new_rpcs3_run_performed": false,
+    "target_vertices": 3004,
+    "target_triangles": 2509,
+    "target_indices": 7527,
+    "projection_hash": "11a107ac15cb05cb",
+    "model_view_hash": "2b985e08d57da549",
+    "positive_w_indices": 3984,
+    "negative_w_indices": 3543,
+    "near_zero_w_indices": 0,
+    "object_bounds_match_wp988_owner_nif": true,
+    "full_model_view_recovered": true,
+    "rpcs3_is_physical_ps3_evidence": false
+  },
+  "factorization": {
+    "object_paging_source": "qz(-z) * qy(-y) * qx(-x) in OSG row-vector convention",
+    "bridge_column_object_rotation": "Rx(-x) * Ry(-y) * Rz(-z)",
+    "relationship": "captured_model_view = recovered_view * owner_shipwreck_object_to_world",
+    "rigid_view_identity_max_abs_error": 4.6600076686331704e-08,
+    "recovered_camera_position": [132578.50114922077, 37550.652511155684, 41.57160636110673],
+    "camera_minus_door_destination": [-0.34260077922954224, 1.2696986556838965, -361.7879212267839],
+    "camera_xy_distance_from_destination": 1.3151083492146887,
+    "recovered_camera_yaw_degrees": 17.199990646743583,
+    "door_destination_camera_yaw_degrees": 17.199990916066895,
+    "yaw_difference_degrees": 2.693233227546443e-07,
+    "destination_z_retained_at_trace": false
+  },
+  "openmw_source_audit": {
+    "door_action_uses_owner_destination": true,
+    "player_moves_and_rotates_to_destination_before_adjustment": true,
+    "cell_change_forces_adjust_position": true,
+    "adjust_position_traces_down_up_to_one_cell": true,
+    "object_paging_uses_owner_reference_position_rotation_and_scale": true,
+    "ps3_bridge_transposes_renderleaf_model_view": true,
+    "immediate_trace_down_snap_vs_later_physics_fall_distinguished": false
+  },
+  "finding": {
+    "owner_shipwreck_instance_transform_supported": true,
+    "door_destination_xy_reached": true,
+    "door_destination_yaw_reached": true,
+    "door_destination_z_present_at_accepted_trace": false,
+    "simple_ps3_model_view_interpretation_defect_supported": false,
+    "nested_nif_or_exterior_instance_double_transform_supported": false,
+    "leading_gate": "vertical player placement and collision support across the door transition",
+    "production_fix_justified": false,
+    "production_change_adopted": false,
+    "malformed_exterior_repaired": false
+  },
+  "formal_verification": {
+    "tool": "tools/verify_owned_goty_shipwreck_placement_wp989.py",
+    "result": "reports/content/wp989-shipwreck-placement-verification.json",
+    "checks_passed": "10/10"
+  },
+  "selected_follow_on": {
+    "work_package": "WP-990",
+    "objective": "trace vertical player placement and shipwreck collision support across ordinary cabin-door travel",
+    "behavior_change": false,
+    "first_gate": "under one release-disabled RPCS3 diagnostic, record the owner destination, player position before and after forced adjustPosition/traceDown, shipwreck physics-object insertion and collision bounds, water/terrain state, and player/camera Z over the first bounded exterior frames",
+    "decision_boundary": "distinguish an immediate traceDown miss/snap from a later unsupported fall before repairing placement or collision",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "historical_geometry_report": "wooden doors maybe; exact package and scene unconfirmed",
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_rsx_input_display_content": true,
+    "tes3mp_additional_session_network_layer": true,
+    "wp989_hardware_package_created": false,
+    "wp989_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd",
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

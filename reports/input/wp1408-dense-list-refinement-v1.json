@@ -1,0 +1,69 @@
+{
+  "work_package": "WP-1408",
+  "derivations": [
+    {
+      "source": "tools\\prepare_leaf_uniform_batch_v2_wp1408.py",
+      "source_sha256": "49aa9c8c32cd421a0b1caefd840d7d892712abecd49b82ec8e58e276851d7217",
+      "output": "tools\\prepare_leaf_uniform_batch_v3_wp1408.py",
+      "output_sha256": "18b4fe861357d102d7ee251b70f94b7827828a8cbaecf0873af221469af58d4c",
+      "changes": [
+        {
+          "old": "                std::array<osg::StateAttribute::OverrideValue, Count> flags {};\n                for (const osg::StateSet* stateSet : state.getStateSetStack())",
+          "new": "                // Dense unrelated lists can cost more to scan than the original\n                // named lookups. Keep that path; this preflight visits no entries.\n                const auto& stack = state.getStateSetStack();\n                std::size_t entries = 0;\n                for (const osg::StateSet* stateSet : stack)\n                    if (stateSet != nullptr) entries += stateSet->getUniformList().size();\n                if (entries > 48 * stack.size())\n                {\n                    mState = nullptr;\n                    return;\n                }\n                mUniforms.fill(nullptr);\n                std::array<osg::StateAttribute::OverrideValue, Count> flags {};\n                for (const osg::StateSet* stateSet : stack)",
+          "count": 1
+        },
+        {
+          "old": "std::array<const osg::Uniform*, Count> mUniforms {};",
+          "new": "std::array<const osg::Uniform*, Count> mUniforms;",
+          "count": 1
+        },
+        {
+          "old": "wp1408-leaf-uniform-batch-source-v2",
+          "new": "wp1408-leaf-uniform-batch-source-v3",
+          "count": 1
+        },
+        {
+          "old": "wp1408-ps3-leaf-uniform-batch-v2.patch",
+          "new": "wp1408-ps3-leaf-uniform-batch-v3.patch",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts\\check-leaf-uniform-batch-v2-wp1408.sh",
+      "source_sha256": "f86e6faf21bae605f8d3a2bb635bc9cd848cc62bd5f0b633b6f717468c4c5005",
+      "output": "scripts\\check-leaf-uniform-batch-v3-wp1408.sh",
+      "output_sha256": "350d60dd146cf61e2e8d1a861d56125532ebb16e92bbea06d2861d1f25036454",
+      "changes": [
+        {
+          "old": "wp1408-leaf-uniform-batch-source-v2",
+          "new": "wp1408-leaf-uniform-batch-source-v3",
+          "count": 1
+        },
+        {
+          "old": "test_leaf_uniform_batch_wp1408.cpp",
+          "new": "test_leaf_uniform_batch_v3_wp1408.cpp",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "tests\\renderer\\test_leaf_uniform_batch_wp1408.cpp",
+      "source_sha256": "2ee4527abea38fa3723b89389e1d77794df22c0060c920e279fac68852b400ea",
+      "output": "tests\\renderer\\test_leaf_uniform_batch_v3_wp1408.cpp",
+      "output_sha256": "13fc6bc6ce6d24ff20161982105929afaa7f850bd39e493ef20bba0283da39af",
+      "changes": [
+        {
+          "old": "        Stack empty(0);",
+          "new": "        Stack dense(1);\n        for (unsigned n = 0; n < 64; ++n)\n            dense.sets[0]->addUniform(new osg::Uniform((\"unrelated_\"+std::to_string(n)).c_str(), int(n)));\n        dense.sets[0]->addUniform(new osg::Uniform(Names.front().c_str(), 42));\n        const ActualBridge::LeafUniformBatch fallback(*dense.state);\n        const osg::Uniform* selected = nullptr;\n        check(!fallback.lookup(*dense.state, Names.front(), selected), \"dense lists must select original lookup\");\n        for (const auto& name : Names)\n            check(ActualBridge::resolvedUniform(*dense.state, name, &fallback)\n                == ActualBridge::controlResolvedUniform(*dense.state, name), \"dense fallback semantics\");\n        std::cout << \"WP1408_DENSE_FALLBACK_PASS known_and_missing=18\\n\";\n        Stack empty(0);",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "prior_semantics_passed": true,
+  "prior_dense_host_regression_observed": true,
+  "threshold": "48 entries per StateSet on average; otherwise original resolver",
+  "native_built": false,
+  "host_v2_log_sha256": "a495977356ca84aac18f625d347eefcab4eaa5416854d9aecd040f7942e69142"
+}

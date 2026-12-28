@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-937",
+  "status": "physical_single_player_returned_to_xmb_video_configure_failed",
+  "date": "2026-08-23",
+  "source_checkpoint": "15ceca4",
+  "source_runtime_work_package": "WP-936",
+  "completion_claimed": false,
+  "hardware_instructions": "docs/wp937-hardware-single-player-rsx-fix-check.md",
+  "runtime": {
+    "eboot_bytes": 18622960,
+    "eboot_sha256": "f94e77a2c27b1595d86ba5d2a1f3fae5d7e7a224bb98829b021175eca17d48f5",
+    "config_bytes": 29592,
+    "config_sha256": "1f4db18ff7035b4f2744c3c0f1388cac8eef771510c5efd3dacbbbd03c920369",
+    "explicit_session_selector": "single-player",
+    "expected_scene": "Unknown Shipwreck, Cabin",
+    "mono_eye_targets_skipped": true,
+    "mono_local_rsx_bytes_avoided": 14745600,
+    "durable_rsx_trace": "/dev_hdd0/tmp/openmw_ps3_wp936_rsx_init_trace.txt",
+    "requires_installed_wp620_owner_content": true,
+    "bethesda_game_data_included": false,
+    "diagnostic_draw_or_shader_sentinel_present": false
+  },
+  "physical_result": {
+    "evidence": "reports/runtime/wp937-hardware-xmb-0001",
+    "single_player_tested": true,
+    "tes3mp_tested": false,
+    "result": "returned_to_xmb_after_start_game",
+    "latest_handoff_attempt": 4,
+    "cleanup_completed": true,
+    "rsx_failed_stage": "video_configure",
+    "engine_entry_observed": false,
+    "content_loading_observed": false,
+    "visible_world_observed": false
+  },
+  "owner_provided_xmb_media": {
+    "source_directory": "../ICONS",
+    "included": true,
+    "distributable": false,
+    "files": [
+      {"path": "ICON0.PNG", "bytes": 32753, "sha256": "16ae17996eded75bfbdc2027eb04c37823d418be44b649a7680a4511c50e98eb"},
+      {"path": "ICON1.PAM", "bytes": 1302528, "sha256": "1939bbb8cf760c424e74b28b46bdf03da72edb7a9a10eae5d38a37a25202bdfe"},
+      {"path": "PIC1.PNG", "bytes": 3482458, "sha256": "c896f183e465343facb72b3033cec37bba07366354fe3f046a8a8ebfe9659473"},
+      {"path": "SND0.AT3", "bytes": 742032, "sha256": "6e7cc57f8e126031262cd3cc10461a5e0ba6a85bb27d670233be31a58bbe8fe1"}
+    ]
+  },
+  "package": {
+    "title": "OpenMW PS3 WP937 SP RSX FIX",
+    "version": "01.74",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp937-v1.74-single-player-rsx-fix/openmw-ps3-wp937-v1.74-single-player-rsx-fix-update.gnpdrm.pkg",
+    "bytes": 26607808,
+    "sha256": "d96261ca39bf3275823320eb08e5c84cb2d211dc885c9cf59871864c87d161e8",
+    "raw_package_sha256": "0bc731f3ed32cfb254288bc13c61ed16731f3206afe9d357bd2911958e200a5b",
+    "payload_manifest_sha256": "5690a8a927d46f3168b64c14076b803a4fb4e735c767f9c6c22db8c63fcdd487",
+    "param_sfo_sha256": "21dbf9212ee7b1048cbb62179ec3d867e6d124e8a52efef4e807a1aa501cfca3",
+    "package_verification_sha256": "5d6594b74aae4a249026262c73ca6ce69a50c3f255cda9ffb60a090e02622940",
+    "package_contents_sha256": "38a27d269bd77bc583fb4b003d6697df0cebeec56b4e30a340e4dd9d5d587a82",
+    "files": 373,
+    "directories": 63,
+    "items": 436,
+    "raw_inventory_verified": true,
+    "owner_content_links_present": false,
+    "game_content_files_present": false,
+    "all_four_xmb_media_files_present": true
+  },
+  "rpcs3_runtime_validation": {
+    "evidence": "reports/runtime/wp936-owned-goty-physical-rsx-init-fix-rpcs3-0002",
+    "decoder": "Interpreter (static)",
+    "exact_eboot_and_config": true,
+    "all_owned_goty_masters_loaded": true,
+    "rsx_initialization_completed": true,
+    "new_game_start_observed": true,
+    "interior_change_observed": true,
+    "native_world_presented": true,
+    "nonblack_1280x720_readback": true,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "gate_passed": true,
+    "physical_ps3_evidence": false
+  },
+  "hardware_boundary": {
+    "wp934_single_player_result": "returned_to_xmb_before_engine_entry",
+    "wp935_tes3mp_tested": false,
+    "single_player_physical_start_to_visible_world": "failed_wp937_video_configure_returned_to_xmb",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "only_wp937_requested_for_this_iteration": true,
+    "single_player_and_tes3mp_results_must_be_reported_separately": true,
+    "cecha_b_deferred": true
+  }
+}

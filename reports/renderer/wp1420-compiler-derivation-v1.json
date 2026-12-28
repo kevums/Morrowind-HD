@@ -1,0 +1,67 @@
+{
+  "work_package": "WP-1420",
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compile_leaf_uniform_batch_v2_wp1408.py",
+  "source_sha256": "285aed1a8fc02622d5c2f1764abbd2c76388b7a3ca53d777797ecda6a8c5f6ad",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compile_map_sun_wp1420.py",
+  "output_sha256": "904444d21dfc9e1da72c4103f73f3736c8a646780ce6e5adf039e1229b2e9917",
+  "changes": [
+    {
+      "old": "Reproduce the current render-leaf object and compile the per-leaf uniform candidate.",
+      "new": "Reproduce the shipped render-leaf object and compile the map-sun candidate.",
+      "count": 1
+    },
+    {
+      "old": "BASE = ROOT/'artifacts/diagnostics/wp1406-ui-reuse-current-nativepack-v1/candidate-identity.json'",
+      "new": "BASE = ROOT/'artifacts/diagnostics/wp1417-movie-queue-nativepack-v2/candidate-identity.json'",
+      "count": 1
+    },
+    {
+      "old": "BASE_SHA = 'a7851f442701c94d0b25399cbfc9a4aa470179b291c13a8aee61eeb071742e90'",
+      "new": "BASE_SHA = 'b2ae2e093dc0fa0405cc59f7ee0d969490fa411e4f06342df15f3d503143f843'",
+      "count": 1
+    },
+    {
+      "old": "AUDIT = ROOT/'reports/renderer/wp1406-ui-reuse-current-native-audit-v1.json'",
+      "new": "AUDIT = ROOT/'reports/renderer/wp1417-movie-queue-native-audit-v1.json'",
+      "count": 1
+    },
+    {
+      "old": "AUDIT_SHA = '3041f63db804ef59ce156f6a36d52d7decf211d2114301a8631c2228d6f1d9eb'",
+      "new": "AUDIT_SHA = '908a95d9c8fba306909709bdfe0faa79f0a56dd9b7c5d5af53a938eef8326c4d'",
+      "count": 1
+    },
+    {
+      "old": "('actual_resolver_and_batch','exhaustive_semantics_passed','allocation_free',\n        'source_scope_verified','asan_ubsan_passed')",
+      "new": "('actual_world_state_resolver','actual_uniform_resolution','actual_ubo_resolution',\n        'control_reproduces_dropped_sun_override','camera_override_preserved',\n        'nonzero_point_counts_preserved','ubo_priority_preserved','source_scope_verified','asan_ubsan_passed')",
+      "count": 1
+    },
+    {
+      "old": "    prior=read(base['source_manifest'],base['source_manifest_sha256'])\n    for row in prior['files']:\n        controls[str((ROOT/row['relative']).resolve())]=watch(row['candidate'],row['candidate_sha256'])\n",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "len(units)==45",
+      "new": "len(units)==52",
+      "count": 1
+    },
+    {
+      "old": "rebuilt=1 retained=44",
+      "new": "rebuilt=1 retained=51",
+      "count": 1
+    },
+    {
+      "old": "WP-1408",
+      "new": "WP-1420",
+      "count": 2
+    },
+    {
+      "old": "WP1408_",
+      "new": "WP1420_",
+      "count": 2
+    }
+  ],
+  "expected_rebuilt_objects": 1,
+  "expected_retained_objects": 51,
+  "root_baseline_built": false
+}

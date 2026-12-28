@@ -1,0 +1,234 @@
+{
+  "work_package": "WP-1409",
+  "derivations": [
+    {
+      "source": "tests/fixtures/wp1407-timed-menu-sequence-v3.json",
+      "source_sha256": "8b9e5dafcdd977d5c16077c534cf14747127aa807953b5b963ab561c026185ac",
+      "output": "tests/fixtures/wp1409-weapon-sequence.json",
+      "output_sha256": "d5171a4315638a5ff0fd6ba01ff1588b25eacfc0c63256f7c28d3237403719de",
+      "changes": [
+        {
+          "old": "\"button\": \"b\"",
+          "new": "\"button\": \"x\"",
+          "count": 2
+        },
+        {
+          "old": "\"inventory\"",
+          "new": "\"drawn-weapon\"",
+          "count": 1
+        },
+        {
+          "old": "\"at_seconds\": 150",
+          "new": "\"at_seconds\": 175",
+          "count": 1
+        },
+        {
+          "old": "\"at_seconds\": 162",
+          "new": "\"at_seconds\": 185",
+          "count": 1
+        },
+        {
+          "old": "\"world-recovery\"",
+          "new": "\"sheathed-weapon\"",
+          "count": 1
+        },
+        {
+          "old": "\"at_seconds\": 190",
+          "new": "\"at_seconds\": 240",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/wp1407-timed-ui-pad-v3.py",
+      "source_sha256": "72e34326243b1214752dd2e0e8cfa206666fa06197ad639f5cf28418f43b3242",
+      "output": "scripts/wp1409-weapon-pad.py",
+      "output_sha256": "92da432f503dc2c02e993e12fcf7594d33167cb4bd7e0453eedd8cc08877c19f",
+      "changes": [
+        {
+          "old": "fixed menu sequence",
+          "new": "fixed weapon sequence",
+          "count": 1
+        },
+        {
+          "old": "'button': 'b'",
+          "new": "'button': 'x'",
+          "count": 2
+        },
+        {
+          "old": "'inventory'",
+          "new": "'drawn-weapon'",
+          "count": 1
+        },
+        {
+          "old": "'at_seconds': 150",
+          "new": "'at_seconds': 175",
+          "count": 1
+        },
+        {
+          "old": "'at_seconds': 162",
+          "new": "'at_seconds': 185",
+          "count": 1
+        },
+        {
+          "old": "'world-recovery'",
+          "new": "'sheathed-weapon'",
+          "count": 1
+        },
+        {
+          "old": "'at_seconds': 190",
+          "new": "'at_seconds': 240",
+          "count": 1
+        },
+        {
+          "old": "XUSB_GAMEPAD_B",
+          "new": "XUSB_GAMEPAD_X",
+          "count": 1
+        },
+        {
+          "old": "WP1407",
+          "new": "WP1409",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "source": "scripts/run-uniform-candidate-mono-rpcs3-wp1408.ps1",
+      "source_sha256": "70d467572ec18e3ef47f1f8ab42d8e1b7e490984ec660f09bd8c20496ee20193",
+      "output": "scripts/run-weapon-rpcs3-wp1409.ps1",
+      "output_sha256": "ce4f0fbdf67f3def519512ce1655c8bbf7257507778f8a9368d0219308a9a2ed",
+      "changes": [
+        {
+          "old": "# WP1407: fixed host-timed inventory sequence;",
+          "new": "# WP1409: fixed host-timed draw/sheathe sequence;",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-ui-pad-v3.py",
+          "new": "wp1409-weapon-pad.py",
+          "count": 2
+        },
+        {
+          "old": "WP1407",
+          "new": "WP1409",
+          "count": 3
+        },
+        {
+          "old": "wp1407-timed-menu-sequence-v3.json",
+          "new": "wp1409-weapon-sequence.json",
+          "count": 1
+        },
+        {
+          "old": "WP-1408-UNIFORM-RUNTIME",
+          "new": "WP-1409-WEAPON-RUNTIME",
+          "count": 1
+        },
+        {
+          "old": "wp1408-uniform-runtime-result.json",
+          "new": "wp1409-weapon-runtime-result.json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/review_uniform_runtime_mono_wp1408.py",
+      "source_sha256": "e7bf10f1966f1ab10b9d52d41d752fb9aa044d0a407603c800385adafb1a1a80",
+      "output": "tools/review_weapon_runtime_wp1409.py",
+      "output_sha256": "47c4ed636e823659987a2d947e65b7515521a7c68c12573f8fbe4162059e3a9a",
+      "changes": [
+        {
+          "old": "Review closed timed-menu evidence, preserving missing samples and visual limits.",
+          "new": "Review closed controller-driven weapon evidence without treating inventory previews as hands.",
+          "count": 1
+        },
+        {
+          "old": "wp1408-uniform-runtime-result.json",
+          "new": "wp1409-weapon-runtime-result.json",
+          "count": 1
+        },
+        {
+          "old": "wp1408-runtime-inputs-v1.json",
+          "new": "wp1409-weapon-inputs-v1.json",
+          "count": 1
+        },
+        {
+          "old": "f'scripts/run-uniform-{role}-mono-rpcs3-wp1408.ps1'",
+          "new": "'scripts/run-weapon-rpcs3-wp1409.ps1'",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-ui-pad-v3.py",
+          "new": "wp1409-weapon-pad.py",
+          "count": 1
+        },
+        {
+          "old": "wp1407-timed-menu-sequence-v3.json",
+          "new": "wp1409-weapon-sequence.json",
+          "count": 1
+        },
+        {
+          "old": "('inventory', 'world-recovery')",
+          "new": "('drawn-weapon', 'sheathed-weapon')",
+          "count": 1
+        },
+        {
+          "old": "    checks = dict(scoped['checks'])",
+          "new": "    hands = [r for r in records(tty, 'OPENMW_PS3_FIRST_PERSON_EXTRACTION') if r['kind'] == 'hands']\n    hand_success = bool(hands) and all(int(r['hand_bins']) > 0 and int(r['color_leaves']) > 0\n        and int(r['depth_leaves']) > 0 and r['unsupported'] == '0' and r['aborted'] == '0' for r in hands)\n    checks = dict(scoped['checks'])",
+          "count": 1
+        },
+        {
+          "old": "menu_timing_samples=groups.get('inventory_open', {}).get('samples', 0) >= 20,\n        world_recovery_timing_samples=groups.get('after_inventory', {}).get('samples', 0) >= 10,",
+          "new": "drawn_first_person_extraction=hand_success,\n        no_inventory_opened=not menu,",
+          "count": 1
+        },
+        {
+          "old": "WP1407",
+          "new": "WP1409",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1408'",
+          "new": "work_package='WP-1409'",
+          "count": 1
+        },
+        {
+          "old": "WP1408_CLOSED_REVIEW",
+          "new": "WP1409_WEAPON_REVIEW",
+          "count": 1
+        },
+        {
+          "old": "preview_captures=records(tty,",
+          "new": "hand_extractions=hands, drawn_weapon_pixels_verified=False,\n        preview_captures=records(tty,",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/close-uniform-observation-wp1408.ps1",
+      "source_sha256": "5915abb4f0566f36e58bd72f0b5cb50d34fb1147f674815954767fb0a9033f38",
+      "output": "scripts/close-weapon-observation-wp1409.ps1",
+      "output_sha256": "78165ee5d5efe99b437193248655838a635d7458ebe0157947170b29887f1938",
+      "changes": [
+        {
+          "old": "wp1407-timed-ui-pad",
+          "new": "wp1409-weapon-pad",
+          "count": 1
+        },
+        {
+          "old": "work_package='WP-1408'",
+          "new": "work_package='WP-1409'",
+          "count": 1
+        },
+        {
+          "old": "WP1408_CLOSED",
+          "new": "WP1409_WEAPON_CLOSED",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "source_candidate": "06057e3da9788f30a7751c6acb5eff7e39fe9b43e5882c11919833d6234fc0ee",
+  "native_rebuilt": false,
+  "inventory_validation_replaced_by_first_person_extraction": true,
+  "visual_verification_pending": true
+}

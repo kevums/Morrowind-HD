@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-991",
+  "date": "2026-08-25",
+  "title": "Intersect owner shipwreck collision support at the door destination",
+  "status": "accepted_static_exact_transform_and_support_mismatch",
+  "source_checkpoint": "18207a3+WP991",
+  "verification": "reports/content/wp991-shipwreck-collision-support-verification.json",
+  "verification_sha256": "d698b998fc78a8823c02bdcde9287c6a07ac04cb03d1bad838d4ff5885147dd5",
+  "decision": "docs/adr/0170-prove-owner-shipwreck-support-before-runtime-query.md",
+  "objective": "Reproduce WP990's runtime Bullet AABB from the exact owner RootCollisionNode and prove whether collision support exists below the ordinary cabin-door destination and player footprint.",
+  "scope": {
+    "session_evidence_reused": "SinglePlayer",
+    "owner_content_static_analysis": true,
+    "new_rpcs3_run": false,
+    "release_runtime_behavior_changed": false,
+    "collision_behavior_changed": false,
+    "player_placement_behavior_changed": false,
+    "hardware_target": false
+  },
+  "inputs": {
+    "owner_nif": "meshes/x/ex_de_shipwreck.nif",
+    "owner_nif_sha256": "6a513c6c14b3e6be472d52d1710edefee48edf891be999d75875a02cf06cd7bc",
+    "owner_export": ".cache/wp988-nif-candidates/ex_de_shipwreck-schema2.json",
+    "owner_export_sha256": "41c83beab1ba9d5e925ca948f2faae8d73218f4abe242c08599a7b3e6428823a",
+    "accepted_wp990_verification": "reports/runtime/wp990-vertical-placement-rpcs3-0001/vertical-placement-verification.json",
+    "accepted_wp990_verification_sha256": "f71fe39d1941bc596fcdd3c615c05b93fd20b1fc353664ec632cb6f16f8f7b63",
+    "owner_content_embedded": false,
+    "owner_content_distributable": false
+  },
+  "owner_collision": {
+    "root_collision_shapes": 22,
+    "vertices": 672,
+    "triangles": 530,
+    "all_export_exclusions_are_root_collision_geometry": true,
+    "root_collision_node_present": true,
+    "nc_visual_only_marker_present": false
+  },
+  "instance_transform": {
+    "shipwreck_position": [132474.25, 37845.8203125, -8.01099967956543],
+    "shipwreck_rotation_radians": [0.19896753132343292, 0.19896753132343292, 2.883283853530884],
+    "scale": 1.0,
+    "bullet_column_factor": "Rx(-x) * Ry(-y) * Rz(-z)",
+    "door_destination_world": [132578.84375, 37549.3828125, 403.3595275878906],
+    "door_destination_shipwreck_local": [-69.9931894744422, 403.1543087287398, 317.1881325495394]
+  },
+  "runtime_aabb_proof": {
+    "wp990_runtime_min": [131614.612409, 36625.52945, -586.216263],
+    "wp990_runtime_max": [133167.640265, 39106.73312, 861.058518],
+    "emulated_min": [131614.61238392283, 36625.52945753565, -586.2162645259179],
+    "emulated_max": [133167.64025476485, 39106.733101046604, 861.0584909343631],
+    "maximum_absolute_component_error": 0.00002706563691390329,
+    "accepted_tolerance": 0.001,
+    "hierarchy": "per-child triangle AABB -> RootCollisionNode compound union -> instance-rotated compound AABB",
+    "zero_concave_and_compound_margin_matches_runtime": true,
+    "exact_transformed_vertex_aabb_is_expectedly_tighter_than_bullet_compound_aabb": true,
+    "alternate_rz_ry_rx_factor_rejected": true
+  },
+  "support": {
+    "raised_trace_start_z": 423.359528,
+    "trace_height": 8192.0,
+    "max_walkable_slope_degrees": 46.0,
+    "exact_center_candidate_triangles": 3,
+    "exact_center_walkable_triangles": 3,
+    "highest_center_support_z": 319.01392035303445,
+    "conservative_oriented_actor_footprint_candidate_triangles": 5,
+    "conservative_oriented_actor_footprint_walkable_triangles": 4,
+    "highest_footprint_support_z": 330.3624152875924,
+    "highest_support_shape_block_id": 211,
+    "highest_support_triangle_ordinal": 14,
+    "highest_support_normal": [-0.19865918675899136, 0.19755912581806748, 0.9599504775363452],
+    "wp990_runtime_identifying_ray_hit_group": 8,
+    "wp990_runtime_identifying_ray_hit_z": -107.746094,
+    "wp990_runtime_identifying_ray_classification": "terrain heightfield"
+  },
+  "source_contract": {
+    "static_object_requests_collision_type_world": true,
+    "root_collision_node_uses_bullet_compound_triangle_mesh": true,
+    "normal_root_collision_has_no_visual_only_override": true,
+    "collision_registration_is_synchronous": true,
+    "trace_down_sweeps_actor_then_rays_world_and_heightmap": true,
+    "direct_runtime_collision_group_and_narrowphase_result_observed": false
+  },
+  "finding": {
+    "classification": "walkable_center_support_exists_but_runtime_ray_missed_world_collision",
+    "owner_collision_topology_explains_miss": false,
+    "instance_transform_explains_miss": false,
+    "missing_shipwreck_physics_object_explains_miss": false,
+    "static_source_expects_shipwreck_world_collision": true,
+    "leading_boundary": "runtime collision-group/broadphase/narrowphase query behavior for the loaded owner shipwreck",
+    "production_fix_justified": false,
+    "production_change_adopted": false,
+    "malformed_exterior_repaired": false
+  },
+  "validation": {
+    "formal_static_verifier": "passed_all_12_checks",
+    "runtime_aabb_reproduction": "passed within 0.001 units",
+    "python_compile": "passed",
+    "new_cell_build_required": false,
+    "new_rpcs3_run_required": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-992",
+    "objective": "Directly observe the loaded shipwreck collision proxy, filter group/mask, exact-target ray, and actor sweep narrowphase in RPCS3.",
+    "behavior_change": false,
+    "first_gate": "Distinguish an unexpected collision group or broadphase proxy from a triangle-mesh ray/sweep narrowphase miss while preserving the exact ordinary door route.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp991_hardware_package_created": false,
+    "wp991_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

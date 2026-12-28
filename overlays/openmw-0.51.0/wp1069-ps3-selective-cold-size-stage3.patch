@@ -1,0 +1,35 @@
+diff --git a/components/CMakeLists.txt b/components/CMakeLists.txt
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -677,6 +677,31 @@ if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
+     unset(_openmw_ps3_stage2_component_sources)
+ endif()
+ 
++# Stage three is a final narrow setup/event-code tier.  It targets parsers,
++# script compilation, archive registration, localization, disabled debug
++# helpers, and retained-mode widget support.  Continuous engine and renderer
++# consumers remain outside all selective-size patterns.
++if(OPENMW_PS3_NATIVE_RSX_DEPENDENCY_AUDIT AND
++        OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE3)
++    if(NOT OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE2)
++        message(FATAL_ERROR
++            "OPENMW_PS3_SELECTIVE_COLD_SIZE_STAGE3 requires stage two")
++    endif()
++    get_target_property(_openmw_ps3_stage3_component_sources components SOURCES)
++    foreach(_source IN LISTS _openmw_ps3_stage3_component_sources)
++        if(_source MATCHES
++                "/(bgsm|compiler|widgets|l10n|vfs|esmterrain|nifbullet|debug)/.*\\.cpp$" OR
++                _source MATCHES "/fx/(lexer|widgets)\\.cpp$" OR
++                _source MATCHES "/fallback/.*\\.cpp$" OR
++                _source MATCHES "/misc/(display|resourcehelpers)\\.cpp$")
++            set_property(SOURCE "${_source}" APPEND PROPERTY
++                COMPILE_OPTIONS -Os)
++        endif()
++    endforeach()
++    unset(_source)
++    unset(_openmw_ps3_stage3_component_sources)
++endif()
++
+ set(OPENMW_SQLITE_LINK_LIBRARIES
+     SQLite3::SQLite3
+     ${OPENMW_PS3_SQLITE_RUNTIME_LIBRARY})

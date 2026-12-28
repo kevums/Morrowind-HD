@@ -1,0 +1,357 @@
+{
+  "work_package": "WP-1316",
+  "build_attempt": "native-v2",
+  "build_session": 36791,
+  "build_exit_code": 0,
+  "finalizer_session": 97587,
+  "finalizer_exit_code": 0,
+  "completed_ninja_steps": 285,
+  "completed_link_marker": true,
+  "build_log": "artifacts/wp1316-native-particles-build-v2.log",
+  "finalizer_log": "artifacts/wp1316-native-particles-finalize-v2.log",
+  "files": [
+    {
+      "name": "openmw-wp1316-v2-raw.elf",
+      "bytes": 94658728,
+      "sha256": "793049fd9ef1c3e88de4652d79d95248561af7b99f2125d68983dc362b9168dd"
+    },
+    {
+      "name": "openmw-wp1316-v2-linked.elf",
+      "bytes": 56042872,
+      "sha256": "70234423b8b090f898a923995dd6a1575c3958f47db50d22b9f177251d182cae"
+    },
+    {
+      "name": "EBOOT.BIN",
+      "bytes": 18557296,
+      "sha256": "4f48bddc6efcab8ee91efcb2f524aa1c84842b1aac81e2d9afeceaabab2a889c"
+    }
+  ],
+  "original_input_restoration": {
+    "work_package": "WP-1316",
+    "manifest": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/renderer/wp1316-restoration-expected-v2.json",
+    "manifest_sha256": "f204656dfae179ce7b2acb87dc51f641bd85d3e713e62383c254fbc938eb1ed0",
+    "files": [
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/source/OpenSceneGraph-a827840baf0786d72e11ac16d5338a4ee25779db/src/osg/Geometry.cpp",
+        "expected_sha256": "367261ace0f3ebf633a80e4a5c688c052dd9b18af31bb292427702db0888626a",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "367261ace0f3ebf633a80e4a5c688c052dd9b18af31bb292427702db0888626a",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/src/osg/CMakeFiles/osg.dir/Geometry.cpp.obj",
+        "expected_sha256": "b55237409e84f860a94194716d2f7f2fc310406253fc6261010d2e7e81c55e37",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "b55237409e84f860a94194716d2f7f2fc310406253fc6261010d2e7e81c55e37",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/lib/libosg.a",
+        "expected_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/prefix-ppu/lib/libosg.a",
+        "expected_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "b04ebee5e6e3e9ed426ffbd770b9ac51777a15ccd2befd280f047fa8f3b2b8ef",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/.ninja_deps",
+        "expected_sha256": "6941f55f31baad0be6b05338b88fe4e696d94ccd60827f661cd1561663be65dc",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "6941f55f31baad0be6b05338b88fe4e696d94ccd60827f661cd1561663be65dc",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/.ninja_log",
+        "expected_sha256": "ac92bd6634da56c6bfe6c526556ebb801f42fa87043102c5640886718c6e4d3e",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "ac92bd6634da56c6bfe6c526556ebb801f42fa87043102c5640886718c6e4d3e",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp1064-minsizerel/build/openmw",
+        "expected_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/esm3/infoorder.hpp",
+        "expected_sha256": "b96b720e170a4902cd3eb100634e0238ad6d235cdf8525fa41e6744886e2834e",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "b96b720e170a4902cd3eb100634e0238ad6d235cdf8525fa41e6744886e2834e",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwscript/dialogueextensions.cpp",
+        "expected_sha256": "fcd4a48ed4803e723340139a0e16c3817d2fac037c3fa35c10408a10ab6f7437",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "fcd4a48ed4803e723340139a0e16c3817d2fac037c3fa35c10408a10ab6f7437",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/terrain/material.cpp",
+        "expected_sha256": "92e0c54acb2b1c48ee38109b6301b9372d30c957a32641ff1f607b745c371efa",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "92e0c54acb2b1c48ee38109b6301b9372d30c957a32641ff1f607b745c371efa",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/sceneutil/stateupdater.cpp",
+        "expected_sha256": "0c4e1623c3fd207a726cfde8b715a72344aaa5ad4796ff917141b24a47415aee",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "0c4e1623c3fd207a726cfde8b715a72344aaa5ad4796ff917141b24a47415aee",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/sdl2-psl1ght-wp1054-source-v2/src/joystick/psl1ght/SDL_sysjoystick.c",
+        "expected_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "2a76194e18f69d376a303dfe620f29d1b1e1bacd99e45031e10140cba474446f",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp1054-sdl2-canonical-name-v2/prefix-ppu/lib/libSDL2.a",
+        "expected_sha256": "03775cd2b1e5524d92386353895ed75905e71f9a27169e43dedbb5eb9bc78de7",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "03775cd2b1e5524d92386353895ed75905e71f9a27169e43dedbb5eb9bc78de7",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/resource/objectcache.hpp",
+        "expected_sha256": "19d06ae59a0ffc4d24181820c22cae61ff734abb707b57f4321cc4ff6d1fdfbf",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "19d06ae59a0ffc4d24181820c22cae61ff734abb707b57f4321cc4ff6d1fdfbf",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwworld/scene.cpp",
+        "expected_sha256": "c8c5fefe9b59bd8e2caabca0a7734848a43d09f8138d2b4495f26a1870380185",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "c8c5fefe9b59bd8e2caabca0a7734848a43d09f8138d2b4495f26a1870380185",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.hpp",
+        "expected_sha256": "57a51a1e223ae4ccb5581b192fbb7fafa8744a75e9aae746cfee98967fd3c775",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "57a51a1e223ae4ccb5581b192fbb7fafa8744a75e9aae746cfee98967fd3c775",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwrender/transparentpass.cpp",
+        "expected_sha256": "aa21ccc570cacd847efacf299422d6bf568ff6dafef1f2bd55968556538de030",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "aa21ccc570cacd847efacf299422d6bf568ff6dafef1f2bd55968556538de030",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.hpp",
+        "expected_sha256": "2eeb191d88119271b78992eb3a0c06bef126a1c201c7f6028ba9741bcf8b1ee2",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "2eeb191d88119271b78992eb3a0c06bef126a1c201c7f6028ba9741bcf8b1ee2",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nifosg/particle.cpp",
+        "expected_sha256": "8fe31ca6218dbb30c7e9191c6cd1e6b7dbfe3cc12548632e83b728f3ae80c64b",
+        "provenance": "Previously pinned and rechecked after WP1316 V1",
+        "actual_sha256": "8fe31ca6218dbb30c7e9191c6cd1e6b7dbfe3cc12548632e83b728f3ae80c64b",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/source/OpenSceneGraph-a827840baf0786d72e11ac16d5338a4ee25779db/src/osgPlugins/dds/ReaderWriterDDS.cpp",
+        "expected_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+        "provenance": "Original DDS pin in the cumulative WP1269 producer",
+        "actual_sha256": "ed85fb7c5a2a6edb9d7a71fc592c116bf32c91f528c23bce3bbcb2a60437994f",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/src/osgPlugins/dds/CMakeFiles/osgdb_dds.dir/ReaderWriterDDS.cpp.obj",
+        "expected_sha256": "1ce517e77a6526719b6c629aae1e80d96e9b77f568ecdab4d4e7912df7b33264",
+        "provenance": "Original DDS pin in the cumulative WP1269 producer",
+        "actual_sha256": "1ce517e77a6526719b6c629aae1e80d96e9b77f568ecdab4d4e7912df7b33264",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/osg/build-ppu/lib/libosgdb_dds.a",
+        "expected_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+        "provenance": "Original DDS pin in the cumulative WP1269 producer",
+        "actual_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp430-final/prefix-ppu/lib/libosgdb_dds.a",
+        "expected_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+        "provenance": "Original DDS pin in the cumulative WP1269 producer",
+        "actual_sha256": "813e80b879b00ef1068d5d71435a0d39932e8ea5dc7b8ffd689686e4e929f259",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwinput/inputmanagerimp.cpp",
+        "expected_sha256": "845b83c50ac77736d98669453c50dca6481f3e20435f407e6f3ab76929701e2e",
+        "provenance": "Byte identity of the active producer's durable parked original",
+        "actual_sha256": "845b83c50ac77736d98669453c50dca6481f3e20435f407e6f3ab76929701e2e",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwinput/inputmanagerimp.hpp",
+        "expected_sha256": "4de355d43bb026db4a8b7db082d0b0994d4917bcec47428784387c5144fa62df",
+        "provenance": "Byte identity of the active producer's durable parked original",
+        "actual_sha256": "4de355d43bb026db4a8b7db082d0b0994d4917bcec47428784387c5144fa62df",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/apps/openmw/mwgui/savegamedialog.cpp",
+        "expected_sha256": "8615fab9c84f44dad3d14088280101c916e53829dc571b2b51ab6834c860a0c0",
+        "provenance": "Byte identity of the active producer's durable parked original",
+        "actual_sha256": "8615fab9c84f44dad3d14088280101c916e53829dc571b2b51ab6834c860a0c0",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nif/nifstream.cpp",
+        "expected_sha256": "d838f7eed287d03d76fb7a97023f9102797a421727ee59a268850d476b86de0d",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "d838f7eed287d03d76fb7a97023f9102797a421727ee59a268850d476b86de0d",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/platform/filestdio.cpp",
+        "expected_sha256": "1b403a6ca4f0789cf9ad0756fa2aeb8f46ca452a57eb51ee702ed7608581e775",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "1b403a6ca4f0789cf9ad0756fa2aeb8f46ca452a57eb51ee702ed7608581e775",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/constrainedfilestreambuf.cpp",
+        "expected_sha256": "28111fb2cfbd45a2736085bcea75582da892e9e90e9ec30f3474ffef57cafc35",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "28111fb2cfbd45a2736085bcea75582da892e9e90e9ec30f3474ffef57cafc35",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/bsa/bsafile.cpp",
+        "expected_sha256": "d7f3f139351bd4c5b4e36e96a9aea59d7ec18e64fbd078ce61c9d60933add214",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "d7f3f139351bd4c5b4e36e96a9aea59d7ec18e64fbd078ce61c9d60933add214",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/constrainedfilestreambuf.hpp",
+        "expected_sha256": "4644e57da23c9b3a2969485b879cc3602f04380bb637e313305f24af09dd34fc",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "4644e57da23c9b3a2969485b879cc3602f04380bb637e313305f24af09dd34fc",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/constrainedfilestream.hpp",
+        "expected_sha256": "82a67cd87b96c7818ed067f34f5e78b3103a3347e542dfa945bfe22a23f17e7f",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "82a67cd87b96c7818ed067f34f5e78b3103a3347e542dfa945bfe22a23f17e7f",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/hash.hpp",
+        "expected_sha256": "2692d4f44ee9327581890ec8eece9fd5c2f3d3d859941944fd5a72e5459ce5c4",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "2692d4f44ee9327581890ec8eece9fd5c2f3d3d859941944fd5a72e5459ce5c4",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nif/niffile.cpp",
+        "expected_sha256": "b2bf3bda1431ef7d2d5c04c0e06793680b6ed50869a4dd08fe3c21f6d349b473",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "b2bf3bda1431ef7d2d5c04c0e06793680b6ed50869a4dd08fe3c21f6d349b473",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/memorystream.hpp",
+        "expected_sha256": "984b1c71d6d2b67543dca133ff42fc94e8407675b4e30d96702f946bab5f135a",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "984b1c71d6d2b67543dca133ff42fc94e8407675b4e30d96702f946bab5f135a",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/platform/file.hpp",
+        "expected_sha256": "974d435a80242351c5537cce7415d885354ce5f841573445d78a5a3bcce2a501",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "974d435a80242351c5537cce7415d885354ce5f841573445d78a5a3bcce2a501",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/nif/nifstream.hpp",
+        "expected_sha256": "66923f2ad946ac457e1ac8f55d6b94382e47585dc501f100584c97ed15f207ce",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "66923f2ad946ac457e1ac8f55d6b94382e47585dc501f100584c97ed15f207ce",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/bsa/bsafile.hpp",
+        "expected_sha256": "df4f816423fad323068837e203aab27f213bea73b67545e804782afcdcfebc36",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "df4f816423fad323068837e203aab27f213bea73b67545e804782afcdcfebc36",
+        "passed": true
+      },
+      {
+        "path": "/home/kevums/.cache/openmw-ps3/wp410-configure-through-icu-v2/source/components/files/hash.cpp",
+        "expected_sha256": "724c1903f59fded514cf4e5f308dfe7d9c9ba79e66ee650c761ac5716a7d2536",
+        "provenance": "Expected bytes from reversing the active overlay stack in scratch; forward round-trip verified",
+        "actual_sha256": "724c1903f59fded514cf4e5f308dfe7d9c9ba79e66ee650c761ac5716a7d2536",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "verified_input_count": 39,
+    "engine_and_rsx_generated_objects_intentionally_advance": true
+  },
+  "inline_savres_passed": true,
+  "imports": {
+    "bytes": 56042872,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1316-native-particles-nativepack-v2/openmw-wp1316-v2-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

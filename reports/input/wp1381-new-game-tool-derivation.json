@@ -1,0 +1,186 @@
+{
+  "sources_sha256": {
+    "scripts/run-new-game-progress-rpcs3-wp1375.ps1": "9d5a9a00a3af8c3810fb6a3edd4cb309acbd20267f5072f28444d62e0a65c7ff",
+    "tools/assess_new_game_progress_wp1375.py": "f832a55c2594ef5cc7f77ddf17360d3310460fd8c2c11d1486190820694578cd"
+  },
+  "outputs_sha256": {
+    "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1": "64e82bd97212247c5ec519066b1fc570ba299c0a2f3e87c3a0eddd58a5af283a",
+    "tools/assess_main_scene_new_game_wp1381.py": "08c5c51709d0537ff35eaf09f91a0382408f91af3a1ad0eeb06e1367d214ebc2"
+  },
+  "replacements": [
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "[ValidateRange(600,660)][int] $ObservationSeconds = 600",
+      "new": "[ValidateRange(600,1200)][int] $ObservationSeconds = 900",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "$profileName = 'WP1375-'",
+      "new": "$profileName = 'WP1381-'",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "$native.work_package -ne 'WP-1375'",
+      "new": "$native.work_package -ne 'WP-1379'",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": ".w1375of",
+      "new": ".w1379of",
+      "count": 3
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "WP1375 external timed framebuffer capture only",
+      "new": "WP1381 externally requested framebuffer capture only",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "OPENMWPS3-W1375",
+      "new": "OPENMWPS3-W1379",
+      "count": 2
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "Title or WP1375 profile",
+      "new": "Title or WP1379 profile",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "tools/prepare_boot_selection_wp1375.py",
+      "new": "tools/prepare_boot_selection_wp1379.py",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "(1372|1374|1375)",
+      "new": "(1372|1374|1375|1379)",
+      "count": 4
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "wp1375-vgamepad-new-game.py",
+      "new": "wp1373-vgamepad-ui.py",
+      "count": 2
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": ", '--capture-seconds', ($ObservationSeconds - 60)",
+      "new": "",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "WP1375_VGAMEPAD_READY",
+      "new": "WP1373_VGAMEPAD_READY",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "-WorkPackage WP-1375",
+      "new": "-WorkPackage WP-1381",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "openmw_ps3_w1375_pregame_handoff.txt",
+      "new": "openmw_ps3_w1379_pregame_handoff.txt",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "openmw_ps3_w1375_handoff_trace.txt",
+      "new": "openmw_ps3_w1379_handoff_trace.txt",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "$tty = [IO.File]::ReadAllText",
+      "new": "Copy-Item -LiteralPath $commands -Destination (Join-Path $EvidenceDirectory 'commands') -Recurse\n$tty = [IO.File]::ReadAllText",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "work_package='WP-1375'",
+      "new": "work_package='WP-1381'",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "[IO.File]::ReadAllText($helperOut).Contains('WP1375_VGAMEPAD_DONE actions=5 capture=1')",
+      "new": "[IO.File]::ReadAllText($helperOut) -match 'WP1373_VGAMEPAD_DONE bootstrap=0 commands=7 captured=1 finished=1'",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "[IO.File]::ReadAllText($helperOut).Contains('WP1375_NATIVE_CAPTURE_REQUEST')",
+      "new": "[IO.File]::ReadAllText($helperOut).Contains('\"kind\": \"capture\"')",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "work_package='WP-1375-NEW-GAME-RPCS3'",
+      "new": "work_package='WP-1381-NEW-GAME-RPCS3'",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "interactive_commands=$false",
+      "new": "interactive_commands=$true",
+      "count": 1
+    },
+    {
+      "source": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "old": "wp1375-new-game-result.json",
+      "new": "wp1381-new-game-result.json",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "wp1375-new-game-result.json",
+      "new": "wp1381-new-game-result.json",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "native['work_package'] == 'WP-1375'",
+      "new": "native['work_package'] == 'WP-1379'",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "scripts/run-new-game-progress-rpcs3-wp1375.ps1",
+      "new": "scripts/run-main-scene-new-game-rpcs3-wp1381.ps1",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "scripts/wp1375-vgamepad-new-game.py",
+      "new": "scripts/wp1373-vgamepad-ui.py",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "    actions = re.findall(r'WP1375_VGAMEPAD_PULSE (\\S+)',helper)\n    assert actions == ['cross_new_game','cross_osk_key','start_osk_accept','cross_name_confirm','cross_tutorial_dismiss']\n    assert 'WP1375_VGAMEPAD_DONE actions=5 capture=1' in helper",
+      "new": "    assert 'WP1373_VGAMEPAD_DONE bootstrap=0 commands=7 captured=1 finished=1' in helper\n    commands = []\n    receipts = []\n    for sequence in range(1, 8):\n        raw_command = read(f'commands/{sequence:04d}.json', True)\n        command = json.loads(raw_command)\n        receipt = json.loads(read(f'commands/{sequence:04d}.done.json'))\n        assert command['sequence'] == receipt['sequence'] == sequence\n        assert command['kind'] == receipt['kind']\n        assert receipt['command_sha256'] == hashlib.sha256(raw_command).hexdigest()\n        assert receipt['axes_neutral_after'] and not receipt['guest_log_read'] and command['note']\n        assert receipt['duration_ms'] == command.get('duration_ms', 0)\n        commands.append(command)\n        receipts.append(receipt)\n    assert len(list((evidence/'commands').glob('*.json'))) == 14\n    assert [c['kind'] for c in commands] == ['button']*5 + ['capture','finish']\n    actions = [c['button'] for c in commands[:5]]\n    assert actions == ['a','a','start','a','a']\n    helper_receipts = [json.loads(line.split(' ',1)[1]) for line in helper.splitlines() if line.startswith('WP1373_COMMAND_DONE ')]\n    assert receipts == helper_receipts\n    assert [r['elapsed_seconds'] for r in receipts] == sorted(r['elapsed_seconds'] for r in receipts)",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "work_package='WP-1375'",
+      "new": "work_package='WP-1381'",
+      "count": 1
+    },
+    {
+      "source": "tools/assess_new_game_progress_wp1375.py",
+      "old": "controller_actions=actions,",
+      "new": "controller_actions=actions,controller_commands=commands,controller_receipts=receipts,",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1016",
+  "date": "2026-08-25",
+  "title": "Ordinary late cloud depth-state production repair",
+  "status": "accepted_rpcs3_production_ordering_repair_integrated_passive_pixel_gate_open",
+  "source_checkpoint": "a46bf10+WP1016",
+  "verification": "reports/runtime/wp1016-late-cloud-depth-production-repair-rpcs3-0001/late-cloud-depth-production-repair-verification.json",
+  "verification_sha256": "a199dc244d48d4c6f7f434912801771136b68e14b50e88e945743fac89d7fc42",
+  "decision": "docs/adr/0195-adopt-late-cloud-depth-state-reassertion.md",
+  "objective": "Adopt and validate the selected state-preserving cloud depth-order repair in ordinary native sky submission.",
+  "production_repair": {
+    "scope": "PS3 native sky submission state order only",
+    "position": "after production fragment-program and texture binding, immediately before ordinary draw",
+    "commands": ["depth-test enable", "depth function LEQUAL"],
+    "source_depth_contract": "enabled LEQUAL with depth writes disabled",
+    "shader_changed": false,
+    "texture_changed": false,
+    "blend_changed": false,
+    "geometry_changed": false,
+    "cull_changed": false,
+    "production_behavior_changed": true
+  },
+  "validation": {
+    "canonical_rsx_runtime_build": "passed",
+    "full_cell_openmw_build": "passed",
+    "cell_imports": "640/640 nonzero",
+    "formal_runtime_verifier": "10/10 passed",
+    "focused_python_tests": "85/85 passed"
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp1016-late-cloud-depth-production-repair-nativepack-v1",
+    "linked_elf_bytes": 56961816,
+    "linked_elf_sha256": "cd96988d5b0129321d53adad585586a05bb6ad1a83ce108629be0916fbfa44df",
+    "eboot_bytes": 18734528,
+    "eboot_sha256": "0cdf9f1b86e867801f8ced830d88bc1cb32a1a620d7980721a00325e38795fca",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm"
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1016-owned-goty-late-cloud-depth-production-repair-rpcs3-v1",
+    "result_sha256": "da131071d4cfcb82a47914f7bb46be62c32f1939eca96ce23a39e63f6b4d14cd",
+    "payload_manifest_sha256": "58f5a48709afa16031771454bdd5190274cb08f7736195e494adb499f282318a",
+    "stage_files": 384,
+    "owner_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "causal_rendering_diagnostic_sentinels": [],
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "run": {
+    "evidence": "reports/runtime/wp1016-late-cloud-depth-production-repair-rpcs3-0001",
+    "elapsed_seconds": 365.212,
+    "result_sha256": "c3f9821d8f4f03cca5379041bac9f48e7bcf32326cbc58d9d86a69a74d279134",
+    "tty_sha256": "a786a7dc81e407630284be9f6ba04208e2630e3073d56b99782f52796e9b5ed8",
+    "native_frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+    "door_frame_sha256": "cee0ea4550487c301eb142c8caab4db1037e8a97551a10e2f7959b942b104224",
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 11,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "native_world_frame_matches_wp1015": true
+  },
+  "finding": {
+    "ordinary_repaired_route_passed": true,
+    "cloud_draw_reaches_repaired_source_path": true,
+    "causal_rendering_diagnostic_absent": true,
+    "exterior_geometry_visible_in_rpcs3_readback": true,
+    "correct_cloud_pixels_proved": false,
+    "remaining_boundary": "passive pre/post framebuffer proof for one ordinary repaired cloud draw"
+  },
+  "claims": {
+    "correct_cloud_pixels": false,
+    "correct_sky_rendering": false,
+    "correct_exterior_rendering": false,
+    "single_player_physical_visible_world": false,
+    "tes3mp_physical_visible_world": false,
+    "physical_ps3_rendering": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1017",
+    "objective": "Passively capture the framebuffer immediately before and after one ordinary repaired cloud draw without changing any render state.",
+    "behavior_change": "release-disabled readback only; ordinary production draw remains unchanged",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp1016_hardware_package_created": false,
+    "wp1016_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

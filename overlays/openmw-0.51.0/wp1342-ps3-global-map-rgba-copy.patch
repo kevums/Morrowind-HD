@@ -1,0 +1,56 @@
+--- a/apps/openmw/mwrender/globalmap.cpp
++++ b/apps/openmw/mwrender/globalmap.cpp
+@@ -4,6 +4,13 @@
+ #include <osg/Group>
+ #include <osg/Image>
+ #include <osg/Texture2D>
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgRgbaImageCopy.hpp>
++#include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
++#include <osg/Timer>
++#include <cstdio>
++#endif
+ 
+ #include <osgDB/WriteFile>
+ 
+@@ -599,7 +606,38 @@
+                 return false;
+             }
+ 
+-            mOverlayImage->copySubImage(imageDest.mX, imageDest.mY, 0, imageDest.mImage);
++#if defined(__PSL1GHT__)
++            static std::atomic<std::uint32_t> copyRecords { 0 };
++            auto& diagnostic = OpenMWPS3::Renderer::nearbyRenderDiagnostic;
++            const auto ordinal = diagnostic.enabled.load() && diagnostic.mainTerrainFrames.load() < 16
++                ? OpenMWPS3::Renderer::NearbyRenderDiagnostic::reserve(copyRecords, 8) : 0;
++            const auto started = ordinal != 0 ? osg::Timer::instance()->tick() : osg::Timer_t {};
++            const bool direct = imageDest.mImage && OpenMWPS3::OSG::copyRgbaImageRectangle(
++                *mOverlayImage, imageDest.mX, imageDest.mY, *imageDest.mImage);
++            if (!direct)
++#endif
++                mOverlayImage->copySubImage(imageDest.mX, imageDest.mY, 0, imageDest.mImage);
++#if defined(__PSL1GHT__)
++            if (ordinal != 0)
++            {
++                const auto elapsed = static_cast<unsigned long long>(
++                    osg::Timer::instance()->delta_u(started, osg::Timer::instance()->tick()));
++                const auto* source = imageDest.mImage.get();
++                std::printf("OPENMW_PS3_WP1342_GLOBAL_MAP_COPY schema=1 ordinal=%u frame=%u "
++                    "terrain_frames=%u direct=%u offset_x=%d offset_y=%d "
++                    "src_width=%d src_height=%d src_depth=%d src_format=%u src_type=%u src_packing=%u "
++                    "src_row_length=%d src_stride=%u dst_width=%d dst_height=%d dst_depth=%d "
++                    "dst_format=%u dst_type=%u dst_packing=%u dst_row_length=%d dst_stride=%u copy_us=%llu\n",
++                    ordinal, diagnostic.frame.load(), diagnostic.mainTerrainFrames.load(), direct ? 1U : 0U,
++                    imageDest.mX, imageDest.mY, source ? source->s() : 0, source ? source->t() : 0,
++                    source ? source->r() : 0, source ? source->getPixelFormat() : 0,
++                    source ? source->getDataType() : 0, source ? source->getPacking() : 0,
++                    source ? source->getRowLength() : 0, source ? source->getRowStepInBytes() : 0,
++                    mOverlayImage->s(), mOverlayImage->t(), mOverlayImage->r(),
++                    mOverlayImage->getPixelFormat(), mOverlayImage->getDataType(), mOverlayImage->getPacking(),
++                    mOverlayImage->getRowLength(), mOverlayImage->getRowStepInBytes(), elapsed);
++            }
++#endif
+             mPendingImageDest.erase(it);
+             return true;
+         }

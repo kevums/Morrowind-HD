@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "work_package": "WP-105",
+  "checkpoint": "label_fenced_upload_pressure_v0.6",
+  "status": "emulator_tested",
+  "scope_status": "wp105_complete",
+  "required_policy": {
+    "name": "label_fenced_segmented_epochs",
+    "upload_classes": ["vertex", "index", "constant"],
+    "pressure_modes": ["mono", "two_eye_stereo"],
+    "allow_unretired_wraparound": false,
+    "comparison_case": "flip_completion_fenced_reset_with_explicit_finish_on_overflow"
+  },
+  "implementation": {
+    "class": "OpenMWPS3::Rsx::RsxUploadArena",
+    "memory_location": "RSX local memory",
+    "segments": 3,
+    "segment_bytes": 384,
+    "arena_bytes": 1152,
+    "label_indices": [240, 241, 242],
+    "label_policy": "one backend retirement label and independent generation per segment",
+    "normal_reuse": "reuse only after the target segment's expected label value is observed",
+    "overflow_fallback": "rsxFinish only when wrap reaches a still-unretired segment",
+    "constant_behavior": "staged constant blocks are command-copied into fragment-program parameter updates and conservatively retained for the full segment epoch",
+    "donor_code_imported": false,
+    "donor_generated_microcode_imported": false
+  },
+  "runtime_result": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "frames_presented": 2,
+    "pressure_scenes": 3,
+    "allocations": 36,
+    "bytes_uploaded": 4224,
+    "high_water_bytes_per_segment": 352,
+    "by_upload_class": {
+      "vertex": {"allocations": 12, "bytes": 1920},
+      "index": {"allocations": 12, "bytes": 1152},
+      "constant": {"allocations": 12, "bytes": 1152}
+    },
+    "segment_transitions": 11,
+    "wraps": 3,
+    "fences_submitted": 12,
+    "cpu_stalls": 3,
+    "explicit_finishes": 3,
+    "prevented_unretired_reuses": 3,
+    "unretired_reuse_violations": 0,
+    "pending_fence_observed_before_finish": true,
+    "all_fences_retired": true,
+    "expected_labels": [4, 4, 4],
+    "observed_labels": [4, 4, 4],
+    "mono_pressure": {
+      "passed": true,
+      "pixels": ["0x10ff2020", "0x1020ff20", "0x102020ff", "0x10ffff00"],
+      "pixel_order": ["red_mip", "green_mip", "blue_mip", "white_mip_times_yellow_material"],
+      "sample_fnv1a64": "0x9c50cab76fefd3f3"
+    },
+    "stereo_pressure": {
+      "passed": true,
+      "left_eye_pixels": ["0x10ff2020", "0x1020ff20", "0x102020ff", "0x10ffff00"],
+      "right_eye_pixels": ["0x10ff2020", "0x1020ff20", "0x102020ff", "0x10ffff00"],
+      "composite_sample_fnv1a64": "0x77ba393406731583"
+    },
+    "regression_chain": {
+      "clear_triangle_passed": true,
+      "texture_index_passed": true,
+      "state_matrix_passed": true,
+      "render_targets_passed": true
+    }
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "executable_sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f",
+    "launch_mode": "--no-gui",
+    "write_color_buffers_during_probe": true,
+    "configuration_restored_after_probe": true,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp105-rpcs3-20260813-184000",
+      "rpcs3_log": {
+        "bytes": 339361,
+        "sha256": "efd1024c8db7e3e35f9b6ba95dfe867d0de533748fe45b7bf83dd3d4ed4206a9"
+      },
+      "tty_log": {
+        "bytes": 2172,
+        "sha256": "6bf9adb9445a78b95aae48deecdf192f8a207408c339ea0f0fda86fcdcf0ec33"
+      }
+    }
+  },
+  "build_artifacts": {
+    "clean_rebuild_match": true,
+    "elf": {
+      "bytes": 1510712,
+      "sha256": "c6ff9eb447541def82483f52907bc27477f0bf70907471b704177baf7b52c1b3"
+    },
+    "linker_map": {
+      "bytes": 718449,
+      "sha256": "f218964bed912420068311456379fd728428b7124bb756d91949787321974b9d"
+    }
+  },
+  "rolling_update": {
+    "version": "v0.6",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "hash_scope": "tested_package_instance; NPDRM encryption is not byte-reproducible across packaging runs",
+    "param_sfo": {
+      "bytes": 1040,
+      "sha256": "0726fa456b329990924a4d0148aca35a09b74350eea5b4618d45f9576b91e034"
+    },
+    "eboot": {
+      "bytes": 125008,
+      "sha256": "f69261a847f3648ef683a83dce81ae41a09f112e1fb8fa2a779318440665f78d"
+    },
+    "raw_package": {
+      "bytes": 126640,
+      "sha256": "6ea4b445a54ac0dd5834946c9a43446d95c9d9ef80012bc98755fceefc74512c"
+    },
+    "final_package": {
+      "bytes": 126640,
+      "sha256": "7b64b004182d667f519981679177857aa021425ec8036187e6b8e0b91ace50e8"
+    }
+  },
+  "validated_capabilities": [
+    "segmented append-only RSX local-memory uploads",
+    "separate vertex, index, and constant telemetry",
+    "per-segment backend label retirement",
+    "independent fence generations across repeated wrap",
+    "prevention of unretired segment reuse",
+    "explicit finish fallback only on exhausted unretired wrap",
+    "mono upload-pressure rendering",
+    "two-eye upload-pressure rendering and composition",
+    "rendered-data integrity before and after wrap"
+  ],
+  "remaining_wp105_capabilities": [],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false
+}

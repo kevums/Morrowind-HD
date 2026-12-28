@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1235-NIGEOMETRY-ARRAY-SUBPHASE-TIMING",
+  "decision": "diagnostic_complete",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "runtime_evidence": "reports/runtime/wp1235-nigeometry-array-subphase-timing-rpcs3-0001",
+  "samples": 42,
+  "geometry_corpus": {
+    "geometries": 184,
+    "morrowind_nigeometry": 184,
+    "bethesda_geometry": 0,
+    "distant_object_instances": 108
+  },
+  "aggregate": {
+    "array_us": 18530,
+    "vertex_us": 4121,
+    "normal_us": 4910,
+    "color_us": 3077,
+    "uv_us": 5594,
+    "residual_us": 828,
+    "vertex_arrays": 184,
+    "normal_arrays": 184,
+    "color_arrays": 110,
+    "uv_arrays": 184,
+    "vertex_elements": 12243,
+    "normal_elements": 12243,
+    "color_elements": 8613,
+    "uv_elements": 12243,
+    "source_bytes_copied": 529584
+  },
+  "array_share_percent": {
+    "vertex": 22.24,
+    "normal": 26.50,
+    "color": 16.61,
+    "uv": 30.19,
+    "residual": 4.47
+  },
+  "dominant_model": {
+    "name": "meshes/x/ex_longboat02.nif",
+    "path_fnv1a64": "d7454375ef9ea723",
+    "array_us": 4213,
+    "vertex_us": 903,
+    "normal_us": 1021,
+    "color_us": 588,
+    "uv_us": 1518,
+    "residual_us": 183,
+    "vertex_arrays": 43,
+    "normal_arrays": 43,
+    "color_arrays": 22,
+    "uv_arrays": 43,
+    "vertex_elements": 3562,
+    "normal_elements": 3562,
+    "color_elements": 2577,
+    "uv_elements": 3562
+  },
+  "correctness": {
+    "passed": true,
+    "fatal_lines": 0,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 18128896,
+    "memory_floor_passed": true
+  },
+  "measurement_boundary": "Nested diagnostic timers rank work inside this run and add overhead; absolute WP1235 times are not compared with the clean WP1231 baseline.",
+  "next_measurement": "Count byte-identical vertex, normal, color, and UV arrays across geometries within each NIF before considering model-local immutable array sharing.",
+  "identity": {
+    "raw_elf_sha256": "7fbe72c3c02f8b6efc9241c4b9b7183c97ddb6c3d0b5887e1e0df72b2f546d98",
+    "linked_elf_sha256": "e9baf728e5727520b7d65d54ea97b81e92283715235e654f719498dda0b60b51",
+    "eboot_sha256": "e1de3fc963b0f2eabd7dc9a3e4c4f0291a3f6999dd4dfde41e8acdb3cb33aa06",
+    "stage_manifest_sha256": "fa04590d79566bb0f9fa14e20af5202adcc3b5f4c014d9abebc2f3ce39cb6019",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "timing_overlays_retained_in_active_source": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

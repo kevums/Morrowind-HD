@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-988",
+  "date": "2026-08-25",
+  "title": "Attribute the dominant native shape to the owner shipwreck merge",
+  "status": "accepted_static_owner_asset_and_transform_chain_attribution",
+  "source_checkpoint": "69d467c+WP988",
+  "verification": "reports/content/wp988-owner-shipwreck-merge-verification.json",
+  "decision": "docs/adr/0167-attribute-dominant-shape-to-owner-shipwreck-merge.md",
+  "objective": "Identify the ordinary WorldLit packet with 3004 vertices and 2509 triangles in owner content and determine whether its nested NIF transforms are omitted or misordered at the PS3 bridge.",
+  "scope": {
+    "session_evidence_reused": "SinglePlayer",
+    "new_runtime_run": false,
+    "owner_content_static_analysis": true,
+    "release_runtime_behavior_changed": false,
+    "hardware_target": false
+  },
+  "owner_inputs": {
+    "bsa": "Morrowind.bsa",
+    "bsa_sha256": "3dcd5e6bfa08245521a53374bf733ee5c920df49103898a15aa31144ad64cf48",
+    "extracted_files": 11090,
+    "extracted_nifs": 5798,
+    "target_nif": "meshes/x/ex_de_shipwreck.nif",
+    "target_nif_sha256": "6a513c6c14b3e6be472d52d1710edefee48edf891be999d75875a02cf06cd7bc",
+    "nifly_commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "owner_content_embedded": false,
+    "owner_content_distributable": false
+  },
+  "exporter_v2": {
+    "source": "tools/nif_content_exporter/main.cpp",
+    "schema": 2,
+    "added_metadata": [
+      "stable NIF block id",
+      "scene-tree shape traversal ordinal",
+      "shape-local transform",
+      "root-to-parent ancestor chain",
+      "composed global transform"
+    ],
+    "vertex_export_semantics_unchanged": true,
+    "consumer_fields_remain_additive": true,
+    "host_build": "passed with pinned Nifly source",
+    "runtime_or_cell_code_changed": false
+  },
+  "exact_owner_merge": {
+    "asset": "meshes/x/ex_de_shipwreck.nif",
+    "root_node": "Ex_DE_shipwreck",
+    "texture_reference": "Tx_wood_wethered.tga",
+    "texture_candidate": "textures/tx_wood_wethered.dds",
+    "shape_count": 19,
+    "vertices": 3004,
+    "triangles": 2509,
+    "indices": 7527,
+    "member_categories": [
+      "five exterior railings",
+      "trapdoor base",
+      "ten ribs",
+      "bottom railing",
+      "new cabin section",
+      "mast"
+    ],
+    "identical_exported_render_state": true,
+    "per_vertex_position_normal_uv_color_arrays_complete": true,
+    "transformed_bounds": {
+      "min": [-287.648682, -1022.66663, -237.36145],
+      "max": [288.836761, 1067.69629, 536.781372]
+    },
+    "single_raw_nif_shape_with_target_counts": false,
+    "openmw_merged_drawable_identity_proved": true
+  },
+  "transform_audit": {
+    "shape_count": 19,
+    "ancestor_chain_per_shape": "identity root -> distinct nonidentity parent -> nonidentity shape local",
+    "chain_depth_excluding_shape": 2,
+    "nonidentity_parent_transforms": 19,
+    "nonidentity_shape_local_transforms": 19,
+    "independently_recomposed_global_transforms_matched": "19/19",
+    "openmw_loader_creates_nif_matrix_transforms": true,
+    "default_optimizer_order": [
+      "FLATTEN_STATIC_TRANSFORMS",
+      "REMOVE_REDUNDANT_NODES",
+      "MERGE_GEOMETRY"
+    ],
+    "flatten_applies_accumulated_transform_to_drawable_vertices": true,
+    "merge_offsets_indices_into_one_geometry": true,
+    "ps3_bridge_captures_leaf_projection_and_modelview": true,
+    "ps3_lowering_copies_already_optimized_positions": true,
+    "nested_nif_ancestor_omission_supported": false,
+    "extra_ps3_nif_transform_required": false,
+    "extra_ps3_nif_transform_would_double_apply": true
+  },
+  "runtime_cross_check": {
+    "new_rpcs3_run_required": false,
+    "wp986_identity": {
+      "color": "cyan",
+      "vertices": 3004,
+      "triangles": 2509,
+      "occurrences": 1
+    },
+    "wp987_control_and_suppression_match_same_topology": true,
+    "independent_guard_runs": 3,
+    "indices_each_run": 7527,
+    "projection_hash_each_run": "11a107ac15cb05cb",
+    "model_view_hash_each_run": "2b985e08d57da549",
+    "positive_w_indices_each_run": 3984,
+    "negative_w_indices_each_run": 3543,
+    "near_zero_w_indices_each_run": 0,
+    "runtime_instance_or_camera_transform_correct_proved": false
+  },
+  "finding": {
+    "semantic_asset_identity_proved": true,
+    "semantic_identity": "the 19-shape weathered-wood merge from meshes/x/ex_de_shipwreck.nif",
+    "valid_owner_geometry": true,
+    "wp986_wp987_visual_inference_strengthened": true,
+    "nested_nif_transform_defect_proved": false,
+    "permanent_geometry_suppression_rejected": true,
+    "malformed_exterior_repaired": false,
+    "production_change_adopted": false
+  },
+  "validation": {
+    "pinned_nifly_checkout_clean": true,
+    "host_exporter_compilation": "passed",
+    "owner_export": "passed: 72 source shapes, 50 rendered shapes, 4666 rendered vertices, 4071 rendered triangles",
+    "formal_static_verifier": "passed_all_10_checks",
+    "python_compile": "passed",
+    "focused_and_shared_tests": "28/28 WP986-WP988 and NIF fixture tests passed with the bundled Python runtime",
+    "new_cell_build_required": false,
+    "new_rpcs3_run_required": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-989",
+    "objective": "Audit the exterior shipwreck instance and camera placement using owner ESM door/reference transforms and an exact target model-view/clip trace.",
+    "behavior_change": false,
+    "first_gate": "Prove whether the valid flattened shipwreck merge is placed around the camera by the door destination, exterior reference transform, camera/view transform, or PS3 matrix handling before changing production rendering.",
+    "hardware_test_required": false
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "historical_wooden_door_like_geometry_exact_package_confirmed": false,
+    "wp988_hardware_package_created": false,
+    "wp988_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}

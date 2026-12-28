@@ -1,0 +1,169 @@
+diff --git a/apps/openmw/mwrender/objectpaging.hpp b/apps/openmw/mwrender/objectpaging.hpp
+--- a/apps/openmw/mwrender/objectpaging.hpp
++++ b/apps/openmw/mwrender/objectpaging.hpp
+@@ -86,8 +86,14 @@ namespace MWRender
+         std::mutex mPs3ResolvedModelCacheMutex;
+         using Ps3ResolvedModelCacheKey
+             = std::tuple<ESM::RefId, std::int32_t, unsigned char>;
++        struct Ps3ResolvedModelCacheEntry
++        {
++            VFS::Path::Normalized mModel;
++            float mRadius2 = 0.f;
++            bool mHasRadius = false;
++        };
+         using Ps3ResolvedModelCache
+-            = std::map<Ps3ResolvedModelCacheKey, VFS::Path::Normalized>;
++            = std::map<Ps3ResolvedModelCacheKey, Ps3ResolvedModelCacheEntry>;
+         Ps3ResolvedModelCache mPs3ResolvedModelCache;
+ #endif
+     };
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -1031,6 +1031,10 @@ namespace MWRender
+         std::size_t ps3RadiusRejects = 0;
+         std::size_t ps3ResolvedModelCacheHits = 0;
+         std::size_t ps3ResolvedModelCacheMisses = 0;
++        std::size_t ps3ModelRadiusCacheHits = 0;
++        std::size_t ps3ModelRadiusCacheMisses = 0;
++        std::size_t ps3ModelRadiusEarlyRejects = 0;
++        std::size_t ps3TemplateRequests = 0;
+         bool ps3InstanceBudgetEarlyExit = false;
+         if (!activeGrid)
+         {
+@@ -1094,7 +1098,7 @@ namespace MWRender
+                 if (found != mPs3ResolvedModelCache.end())
+                 {
+                     cacheHit = true;
+-                    return found->second;
++                    return found->second.mModel;
+                 }
+             }
+ 
+@@ -1113,9 +1117,9 @@ namespace MWRender
+             {
+                 std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
+                 const auto [found, inserted]
+-                    = mPs3ResolvedModelCache.emplace(key, model);
++                    = mPs3ResolvedModelCache.emplace(key, Ps3ResolvedModelCacheEntry{ model });
+                 if (!inserted)
+-                    return found->second;
++                    return found->second.mModel;
+             }
+             cacheHit = false;
+             return model;
+@@ -1240,7 +1244,39 @@ namespace MWRender
+             }
+ #endif
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            const Ps3ResolvedModelCacheKey ps3ModelRadiusKey{
++                ref.mRefId, refNum.mContentFile, lod };
++            bool ps3ModelRadiusCacheHit = false;
++            float ps3ModelRadius2 = 0.f;
++            if (!activeGrid)
++            {
++                {
++                    std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
++                    const auto found = mPs3ResolvedModelCache.find(ps3ModelRadiusKey);
++                    if (found != mPs3ResolvedModelCache.end() && found->second.mHasRadius)
++                    {
++                        ps3ModelRadiusCacheHit = true;
++                        ps3ModelRadius2 = found->second.mRadius2;
++                    }
++                }
++                if (ps3ModelRadiusCacheHit)
++                {
++                    ++ps3ModelRadiusCacheHits;
++                    const float cachedRadius2 = ps3ModelRadius2 * ref.mScale * ref.mScale;
++                    if (cachedRadius2 < dSqr * minSize * minSize)
++                    {
++                        std::lock_guard<std::mutex> lock(mSizeCacheMutex);
++                        mSizeCache[refNum] = cachedRadius2;
++                        ++ps3RadiusRejects;
++                        ++ps3ModelRadiusEarlyRejects;
++                        continue;
++                    }
++                }
++                else
++                    ++ps3ModelRadiusCacheMisses;
++                ++ps3TemplateRequests;
++            }
+             const Ps3ChunkTimePoint ps3TemplateStart = ps3Now();
+ #endif
+             osg::ref_ptr<const osg::Node> cnode = mSceneManager->getTemplate(model, false);
+@@ -1274,17 +1310,36 @@ namespace MWRender
+                 }
+             }
+ 
++            float radius2 = 0.f;
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-            const Ps3ChunkTimePoint ps3BoundsStart = ps3Now();
++            if (!activeGrid && ps3ModelRadiusCacheHit)
++                radius2 = ps3ModelRadius2 * ref.mScale * ref.mScale;
++            else
+ #endif
+-            const float radius2 = cnode->getBound().radius2() * ref.mScale * ref.mScale;
++            {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                const Ps3ChunkTimePoint ps3BoundsStart = ps3Now();
++#endif
++                const float modelRadius2 = cnode->getBound().radius2();
++                radius2 = modelRadius2 * ref.mScale * ref.mScale;
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-            if (ps3TraceChunk)
+-                ps3BoundsUs += static_cast<unsigned long long>(
+-                    std::chrono::duration_cast<std::chrono::microseconds>(
+-                        Ps3ChunkClock::now() - ps3BoundsStart)
+-                        .count());
++                if (ps3TraceChunk)
++                    ps3BoundsUs += static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3ChunkClock::now() - ps3BoundsStart)
++                            .count());
++                if (!activeGrid)
++                {
++                    std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
++                    const auto found = mPs3ResolvedModelCache.find(ps3ModelRadiusKey);
++                    if (found != mPs3ResolvedModelCache.end())
++                    {
++                        found->second.mRadius2 = modelRadius2;
++                        found->second.mHasRadius = true;
++                    }
++                }
+ #endif
++            }
+             if (radius2 < dSqr * minSize * minSize && !activeGrid)
+             {
+                 std::lock_guard<std::mutex> lock(mSizeCacheMutex);
+@@ -1731,6 +1786,30 @@ namespace MWRender
+                 static_cast<unsigned int>(ps3CandidateRefsExamined),
+                 static_cast<unsigned int>(ps3AcceptedInstances));
+             std::fflush(stdout);
++            std::size_t ps3ModelRadiusCacheEntries = 0;
++            {
++                std::lock_guard<std::mutex> lock(mPs3ResolvedModelCacheMutex);
++                ps3ModelRadiusCacheEntries = mPs3ResolvedModelCache.size();
++            }
++            const std::size_t ps3ModelRadiusCacheRequests
++                = ps3ModelRadiusCacheHits + ps3ModelRadiusCacheMisses;
++            std::printf(
++                "OPENMW_PS3_WP1218_MODEL_RADIUS_CACHE_CHUNK schema=2 sample=%u "
++                "requests=%u hits=%u misses=%u entries=%u template_requests=%u "
++                "template_requests_avoided=%u early_radius_rejects=%u "
++                "radius_rejects=%u request_accounting=%d candidate_set=unchanged\n",
++                traceIndex + 1,
++                static_cast<unsigned int>(ps3ModelRadiusCacheRequests),
++                static_cast<unsigned int>(ps3ModelRadiusCacheHits),
++                static_cast<unsigned int>(ps3ModelRadiusCacheMisses),
++                static_cast<unsigned int>(ps3ModelRadiusCacheEntries),
++                static_cast<unsigned int>(ps3TemplateRequests),
++                static_cast<unsigned int>(ps3ModelRadiusEarlyRejects),
++                static_cast<unsigned int>(ps3ModelRadiusEarlyRejects),
++                static_cast<unsigned int>(ps3RadiusRejects),
++                ps3ModelRadiusCacheRequests
++                        == ps3ModelRadiusCacheHits + ps3ModelRadiusCacheMisses ? 1 : 0);
++            std::fflush(stdout);
+         }
+ #endif
+ 

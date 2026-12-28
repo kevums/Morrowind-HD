@@ -1,0 +1,118 @@
+diff --git a/apps/openmw/main.cpp b/apps/openmw/main.cpp
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -112,9 +112,11 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
+         parseVariant);
+     if (parseVariant >= 952)
+-        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1145
+-                ? "OpenMW-WP1145"
+-                : (parseVariant >= 954
+-                        ? "OpenMW-WP954"
+-                        : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952")));
++        Debug::setupLogging("/dev_hdd0/tmp", parseVariant >= 1147
++                ? "OpenMW-WP1147"
++                : (parseVariant >= 1145
++                        ? "OpenMW-WP1145"
++                        : (parseVariant >= 954
++                                ? "OpenMW-WP954"
++                                : (parseVariant == 953 ? "OpenMW-WP953" : "OpenMW-WP952"))));
+     else
+         Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
+diff --git a/components/settings/settings.cpp b/components/settings/settings.cpp
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -195,10 +195,11 @@ namespace Settings
+         const std::string backPath = paths.back().string();
+         const std::string computedPath = computedDefaultsBin.string();
+         std::FILE* const pathTrace = std::fopen(
+-            "/dev_hdd0/tmp/openmw_ps3_wp1145_settings_path.txt", "wb");
++            "/dev_hdd0/tmp/openmw_ps3_wp665_combined_load.txt", "ab");
+         const bool pathTraceWritten = pathTrace != nullptr
+             && std::fprintf(pathTrace,
+-                "OPENMW_PS3_SETTINGS_PATH schema=1 active_paths=%u "
++                "OPENMW_PS3_SETTINGS_PATH schema=2 build=1147 "
++                "recycled_file=wp665 active_paths=%u "
+                 "front_bytes=%u front=%s back_bytes=%u back=%s "
+                 "computed_bytes=%u computed=%s direct=%s "
+                 "computed_readable=%u computed_file_bytes=%u "
+@@ -216,6 +217,7 @@ namespace Settings
+         const bool pathTraceClosed = pathTrace != nullptr && std::fclose(pathTrace) == 0;
+         std::printf(
+-            "OPENMW_PS3_SETTINGS_PATH schema=1 computed_readable=%u "
++            "OPENMW_PS3_SETTINGS_PATH schema=2 build=1147 "
++            "recycled_file=wp665 computed_readable=%u "
+             "direct_readable=%u equal=%u durable=%u\n",
+             computedReadable ? 1U : 0U, defaultsReadable ? 1U : 0U,
+             computedPath == installedDefaultsBin ? 1U : 0U,
+diff --git a/components/settings/parser.cpp b/components/settings/parser.cpp
+--- a/components/settings/parser.cpp
++++ b/components/settings/parser.cpp
+@@ -1,11 +1,16 @@
+ #include "parser.hpp"
+ 
++#include <cstdio>
+ #include <sstream>
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/files/conversion.hpp>
+ #include <components/misc/strings/algorithm.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <platform/ps3/renderer/GameShellBootstrap.hpp>
++#endif
++
+ #include <filesystem>
+ #include <fstream>
+ 
+@@ -15,14 +20,50 @@ void Settings::SettingsFileParser::loadSettingsFile(
+     const std::filesystem::path& file, CategorySettingValueMap& settings, bool base64Encoded, bool overrideExisting)
+ {
+     mFile = file;
++#if defined(__PSL1GHT__)
++    const auto recordDefaultsStage = [](OpenMWPS3::GameShell::DefaultsSettingsStage stage,
++                                         unsigned int value) {
++        static_cast<void>(OpenMWPS3::GameShell::recordDefaultsSettingsStage(stage, value));
++    };
++    recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserCFileOpenBegin,
++        base64Encoded ? 1U : 0U);
++    std::FILE* const nativeFile = std::fopen(file.c_str(), "rb");
++    recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserCFileOpenComplete,
++        nativeFile != nullptr ? 1U : 0U);
++    if (nativeFile == nullptr)
++        fail("Could not open settings file through the PS3 C runtime");
++    if (std::fseek(nativeFile, 0, SEEK_END) != 0)
++    {
++        std::fclose(nativeFile);
++        fail("Could not size settings file through the PS3 C runtime");
++    }
++    const long nativeSize = std::ftell(nativeFile);
++    if (nativeSize < 0 || std::fseek(nativeFile, 0, SEEK_SET) != 0)
++    {
++        std::fclose(nativeFile);
++        fail("Could not rewind settings file through the PS3 C runtime");
++    }
++    std::string nativeData(static_cast<std::size_t>(nativeSize), '\0');
++    const std::size_t nativeBytes
++        = std::fread(nativeData.data(), 1, nativeData.size(), nativeFile);
++    const bool nativeClosed = std::fclose(nativeFile) == 0;
++    recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserCFileBytes,
++        static_cast<unsigned int>(nativeBytes));
++    if (nativeBytes != nativeData.size() || !nativeClosed)
++        fail("Could not read settings file through the PS3 C runtime");
++    std::istringstream nativeStream(nativeData);
++    auto stream = std::ref<std::istream>(nativeStream);
++    recordDefaultsStage(OpenMWPS3::GameShell::DefaultsSettingsStage::ParserMemoryStreamReady, 1);
++#else
+     std::ifstream fstream;
+     fstream.open(file);
+     auto stream = std::ref<std::istream>(fstream);
++#endif
+ 
+     std::istringstream decodedStream;
+     if (base64Encoded)
+     {
+-        std::string base64String(std::istreambuf_iterator<char>(fstream), {});
++        std::string base64String(std::istreambuf_iterator<char>(stream.get()), {});
+         std::string decodedString;
+         auto result = Base64::Base64::Decode(base64String, decodedString);
+         if (!result.empty())

@@ -1,0 +1,22 @@
+{
+  "work_package": "WP-1408",
+  "failed_session": 44807,
+  "failed_runner_pid": 1272,
+  "exit_code": 1,
+  "compile_started": false,
+  "source_transaction_started": false,
+  "output_directory_empty": true,
+  "reason": "Derived wrapper imported Path-only digest; restore the inherited helper which accepts str and Path.",
+  "source": "tools\\compile_leaf_uniform_batch_wp1408.py",
+  "source_sha256": "77478257d6246e276bb99658780f2b444a14c2aa70f04ddd2fe0268e3cae9ac6",
+  "output": "tools\\compile_leaf_uniform_batch_v2_wp1408.py",
+  "output_sha256": "285aed1a8fc02622d5c2f1764abbd2c76388b7a3ca53d777797ecda6a8c5f6ad",
+  "changes": [
+    {
+      "old": "from verify_restoration_manifest_wp1316 import digest",
+      "new": "from prepare_ui_program_reuse_wp1373 import digest",
+      "count": 1
+    }
+  ],
+  "failed_log_sha256": "a278da0bb1bea427881ecd69327dffcf8bbf43130279fe0578c45f591e470f82"
+}

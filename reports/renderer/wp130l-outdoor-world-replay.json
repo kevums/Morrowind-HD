@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-130L",
+  "status": "rpcs3_outdoor_world_consumer_complete_live_caster_capture_open",
+  "implementation": {
+    "capture_script_scene_selector": ["interior", "exterior"],
+    "default_scene": "interior",
+    "exterior_start_cell": "Seyda Neen",
+    "fixture_schema": 1,
+    "scene_neutral_consumer_validation": true,
+    "parser_validates_container_bounds": true,
+    "consumer_requires_nonzero_resources_packets_and_triangles": true,
+    "consumer_requires_exact_file_bytes": true
+  },
+  "live_capture": {
+    "named_scene": "Seyda Neen exterior",
+    "callback_invocation": 16,
+    "json_bytes": 1511,
+    "json_sha256": "29f7f2c0940e1d9fbbcfa80408c43491c0fdec9dd69bc8ccbf693aa28fff6fb4",
+    "fixture_bytes": 6738540,
+    "fixture_sha256": "d4d1204b60c6a78dc55e4848d82ca32ca812fd34b20228d710ea0965ae3c111e",
+    "geometry": 184,
+    "textures": 63,
+    "packets": 242,
+    "triangles": 23776,
+    "perspective_draws": 242,
+    "orthographic_draws": 0,
+    "leaves_visited": 267,
+    "leaves_rejected": 25,
+    "draws_emitted": 242,
+    "world_lit_packets": 242,
+    "frame_textures_adopted": 10,
+    "frame_texture_lookups": 12450,
+    "frame_texture_hits": 12450,
+    "shadow_binding_count_three_packets": 242,
+    "shadow_sampler_value_mask": 7,
+    "shadow_matrix_value_mask": 7,
+    "published_matrix_mask": 0
+  },
+  "host_replay": {
+    "passed": true,
+    "geometry": 184,
+    "textures": 63,
+    "packets": 242,
+    "triangles": 23776,
+    "bytes_consumed": 6738540
+  },
+  "final_rpcs3_runs": [
+    {
+      "evidence_directory": "reports/runtime/wp130l-rpcs3-v037-outdoor-run1",
+      "live_world_passed": true,
+      "draws": 242,
+      "draws_rejected": 0,
+      "non_clear_samples": 2302,
+      "sample_hash": "0x4416068af4c25639",
+      "image_hash": "0xee8f54b472e5d42f",
+      "full_probe_passed": true,
+      "full_probe_failures": 0,
+      "tty_sha256": "7c74f326f4528e773561a680d7455d2108b04ca78de63e951648613dd58ca36a",
+      "rpcs3_log_sha256": "0410edc9919060bc838d85ea35947d0e8e59fae13e20fbb72a28a29440ea0b01"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130l-rpcs3-v037-outdoor-run2",
+      "live_world_passed": true,
+      "draws": 242,
+      "draws_rejected": 0,
+      "non_clear_samples": 2302,
+      "sample_hash": "0x4416068af4c25639",
+      "image_hash": "0xee8f54b472e5d42f",
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 native depth-as-texture sampling stress",
+      "tty_sha256": "319f4073c0c5465b0794ab433d06e1a5427d90d7316ff066813d19e8e20016e7",
+      "rpcs3_log_sha256": "bab9d67b8e1974482d8814ca1d8d3a7a1075fd214da2e92d996ebd49d4d794f1"
+    },
+    {
+      "evidence_directory": "reports/runtime/wp130l-rpcs3-v037-outdoor-run3",
+      "live_world_passed": true,
+      "draws": 242,
+      "draws_rejected": 0,
+      "non_clear_samples": 2302,
+      "sample_hash": "0x4416068af4c25639",
+      "image_hash": "0xee8f54b472e5d42f",
+      "full_probe_passed": false,
+      "later_failure": "legacy RPCS3 native depth-as-texture sampling stress",
+      "tty_sha256": "4aa30db08d263ddb811db1586c007e8d7d5031c3b27de715636bcf5afe6f8c36",
+      "rpcs3_log_sha256": "f2f53e3ac73b03d37d5fe4fddb5eaf0a53a817b5daccec973b6fd44fae09aca4"
+    }
+  ],
+  "retained_image": {
+    "path": "reports/runtime/wp130l-rpcs3-v037-outdoor-run1/openmw_ps3_wp130l.png",
+    "viewpoint": "close exterior view against a Seyda Neen wooden wall",
+    "png_bytes": 559554,
+    "png_sha256": "d45dd853711f7f02c4057bf61389f43151c29b5fd4d8754d8cacb2b0f865f49d",
+    "ppm_bytes": 2764816,
+    "ppm_sha256": "30b5230f77df5b8cfb2c8790a2cc1c6d330101de2bb4fc20ea5db3371ea268f8"
+  },
+  "rolling_update": {
+    "label": "wp130-v0.37-outdoor-world",
+    "raw_elf_bytes": 8843368,
+    "raw_elf_sha256": "dd456fdf3b3a0e011e3696f036dce0911a39ca48ce13fe5debc5fd6f40940053",
+    "sprxlinked_elf_bytes": 7674200,
+    "sprxlinked_elf_sha256": "fec8ba744ec1183fbf7259120a188f45aefe2bc3e5caf5135759e2a91bb6fa11",
+    "param_sfo_sha256": "4d0c63190dc11d7452d542769bdb63cc23452edd6da94a405226451dbd6a8c5b",
+    "eboot_bytes": 2216496,
+    "eboot_sha256": "2b7a85457deaf32d495f8613a21a36bace01733f9c273df7d269c3cfe496287f",
+    "raw_package_sha256": "773e8793afca511362fad57864ce39ced639f3b58008678a4c83d4ffade209f7",
+    "package_bytes": 2218096,
+    "package_sha256": "112bc838aec6f8e7354fa64b67220b4dce5324acb596b12ac52994f338282414",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"]
+  },
+  "verification": {
+    "capture_script_bash_syntax": "passed",
+    "host_fixture_replay": "passed",
+    "release_ctest": "9/9",
+    "asan_ubsan_ctest": "9/9",
+    "python_renderer_tests": "43/43",
+    "ps3_warnings_as_errors": true,
+    "active_outdoor_runs_passed": "3/3",
+    "active_sample_hashes_matched": "3/3",
+    "active_image_hashes_matched": "3/3",
+    "full_rpcs3_probe_runs_passed": "1/3",
+    "cold_warm_image_identity_claimed": true
+  },
+  "evidence_boundary": {
+    "live_outdoor_main_camera_capture": true,
+    "native_outdoor_geometry_and_textures": true,
+    "native_outdoor_world_packets": true,
+    "three_shadow_bindings_and_matrix_values_observed": true,
+    "orthographic_caster_traversals_retained": false,
+    "live_shadow_maps_sampled": false,
+    "distinct_outdoor_cascades": false,
+    "scenic_or_distant_terrain_coverage": false,
+    "frame_packed_stereo": false,
+    "physical_console": false,
+    "performance_claim": false
+  },
+  "known_emulator_issue": {
+    "summary": "RPCS3 warm-cache native depth-as-texture sampling can fail after the active WP-130L gate.",
+    "production_shadow_path_affected": false,
+    "active_gate_completed_before_failure": true
+  }
+}

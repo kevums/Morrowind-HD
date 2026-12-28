@@ -1,0 +1,70 @@
+diff --git a/apps/openmw/mwrender/transparentpass.hpp b/apps/openmw/mwrender/transparentpass.hpp
+--- a/apps/openmw/mwrender/transparentpass.hpp
++++ b/apps/openmw/mwrender/transparentpass.hpp
+@@ -8,6 +8,10 @@
+ #include <osg/StateSet>
+ 
+ #include <osgUtil/RenderBin>
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/OsgSingleTraversalCallback.hpp>
++#endif
+ 
+ namespace Shader
+ {
+@@ -21,13 +25,19 @@
+ 
+ namespace MWRender
+ {
++#if defined(__PSL1GHT__)
++    class TransparentDepthBinCallback : public OpenMWPS3::OSG::SingleTraversalCallback
++#else
+     class TransparentDepthBinCallback : public osgUtil::RenderBin::DrawCallback
++#endif
+     {
+     public:
+         TransparentDepthBinCallback(Shader::ShaderManager& shaderManager, bool postPass);
+ 
++#if !defined(__PSL1GHT__)
+         void drawImplementation(
+             osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous) override;
++#endif
+ 
+         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mFbo;
+         std::array<osg::ref_ptr<osg::FrameBufferObject>, 2> mMsaaFbo;
+diff --git a/apps/openmw/mwrender/transparentpass.cpp b/apps/openmw/mwrender/transparentpass.cpp
+--- a/apps/openmw/mwrender/transparentpass.cpp
++++ b/apps/openmw/mwrender/transparentpass.cpp
+@@ -47,24 +47,11 @@
+             mStateSet->setTextureMode(unit, GL_TEXTURE_2D, modeOff);
+     }
+ 
++#if !defined(__PSL1GHT__)
+     void TransparentDepthBinCallback::drawImplementation(
+         osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous)
+     {
+-#if defined(__PSL1GHT__)
+-        // The PS3 native-RSX path consumes the ordinary RenderBin traversal
+-        // directly and does not expose the legacy OpenGL FBO blit entry point.
+-        // Preserve the transparent draw traversal without entering that
+-        // unsupported compatibility path.
+-        static bool reportedNativeBypass = false;
+-        if (!reportedNativeBypass)
+-        {
+-            std::printf("OPENMW_PS3_TRANSPARENT_DEPTH_BYPASS schema=1 native_rsx=1 traversal=1\n");
+-            std::fflush(stdout);
+-            reportedNativeBypass = true;
+-        }
+-        bin->drawImplementation(renderInfo, previous);
+-        return;
+-#endif
++
+ 
+         osg::State& state = *renderInfo.getState();
+         osg::GLExtensions* ext = state.get<osg::GLExtensions>();
+@@ -158,4 +145,5 @@
+                 : fbo->apply(state, osg::FrameBufferObject::DRAW_FRAMEBUFFER);
+         state.checkGLErrors("after TransparentDepthBinCallback::drawImplementation");
+     }
++#endif
+ }

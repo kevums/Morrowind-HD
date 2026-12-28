@@ -1,0 +1,78 @@
+diff --git a/src/joystick/psl1ght/SDL_sysjoystick.c b/src/joystick/psl1ght/SDL_sysjoystick.c
+--- a/src/joystick/psl1ght/SDL_sysjoystick.c
++++ b/src/joystick/psl1ght/SDL_sysjoystick.c
+@@ -265,22 +265,59 @@ static SDL_bool
+ SDL_SYS_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)
+ {
+-	return SDL_FALSE;
++    (void)device_index;
++    *out = (SDL_GamepadMapping){
++        .a = { EMappingKind_Button, 9 },
++        .b = { EMappingKind_Button, 10 },
++        .x = { EMappingKind_Button, 8 },
++        .y = { EMappingKind_Button, 11 },
++        .back = { EMappingKind_Button, 7 },
++        .guide = { EMappingKind_None, 255 },
++        .start = { EMappingKind_Button, 4 },
++        .leftstick = { EMappingKind_Button, 6 },
++        .rightstick = { EMappingKind_Button, 5 },
++        .leftshoulder = { EMappingKind_Button, 13 },
++        .rightshoulder = { EMappingKind_Button, 12 },
++        .dpup = { EMappingKind_Button, 3 },
++        .dpdown = { EMappingKind_Button, 1 },
++        .dpleft = { EMappingKind_Button, 0 },
++        .dpright = { EMappingKind_Button, 2 },
++        .misc1 = { EMappingKind_None, 255 },
++        .paddle1 = { EMappingKind_None, 255 },
++        .paddle2 = { EMappingKind_None, 255 },
++        .paddle3 = { EMappingKind_None, 255 },
++        .paddle4 = { EMappingKind_None, 255 },
++        .leftx = { EMappingKind_Axis, 0 },
++        .lefty = { EMappingKind_Axis, 1 },
++        .rightx = { EMappingKind_Axis, 2 },
++        .righty = { EMappingKind_Axis, 3 },
++        .lefttrigger = { EMappingKind_Button, 15 },
++        .righttrigger = { EMappingKind_Button, 14 },
++        .touchpad = { EMappingKind_None, 255 },
++    };
++    return SDL_TRUE;
+ }
+ 
+ SDL_JoystickDriver SDL_PSL1GHT_JoystickDriver =
+ {
+-    SDL_SYS_JoystickInit,
+-    SDL_SYS_JoystickGetCount,
+-    SDL_SYS_JoystickDetect,
+-    SDL_SYS_JoystickGetDeviceName,
+-    SDL_SYS_JoystickGetDevicePlayerIndex,
+-    SDL_SYS_JoystickSetDevicePlayerIndex,
+-    SDL_SYS_JoystickGetDeviceGUID,
+-    SDL_SYS_JoystickGetDeviceInstanceID,
+-    SDL_SYS_JoystickOpen,
+-    SDL_SYS_JoystickRumble,
+-    SDL_SYS_JoystickUpdate,
+-    SDL_SYS_JoystickClose,
+-    SDL_SYS_JoystickQuit,
+-    SDL_SYS_JoystickGetGamepadMapping,
++    .Init = SDL_SYS_JoystickInit,
++    .GetCount = SDL_SYS_JoystickGetCount,
++    .Detect = SDL_SYS_JoystickDetect,
++    .GetDeviceName = SDL_SYS_JoystickGetDeviceName,
++    .GetDevicePath = NULL,
++    .GetDeviceSteamVirtualGamepadSlot = NULL,
++    .GetDevicePlayerIndex = SDL_SYS_JoystickGetDevicePlayerIndex,
++    .SetDevicePlayerIndex = SDL_SYS_JoystickSetDevicePlayerIndex,
++    .GetDeviceGUID = SDL_SYS_JoystickGetDeviceGUID,
++    .GetDeviceInstanceID = SDL_SYS_JoystickGetDeviceInstanceID,
++    .Open = SDL_SYS_JoystickOpen,
++    .Rumble = SDL_SYS_JoystickRumble,
++    .RumbleTriggers = NULL,
++    .GetCapabilities = NULL,
++    .SetLED = NULL,
++    .SendEffect = NULL,
++    .SetSensorsEnabled = NULL,
++    .Update = SDL_SYS_JoystickUpdate,
++    .Close = SDL_SYS_JoystickClose,
++    .Quit = SDL_SYS_JoystickQuit,
++    .GetGamepadMapping = SDL_SYS_JoystickGetGamepadMapping,
+ };

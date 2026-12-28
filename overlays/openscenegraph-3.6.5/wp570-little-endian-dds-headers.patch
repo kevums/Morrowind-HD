@@ -1,0 +1,46 @@
+diff --git a/src/osgPlugins/dds/ReaderWriterDDS.cpp b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+--- a/src/osgPlugins/dds/ReaderWriterDDS.cpp
++++ b/src/osgPlugins/dds/ReaderWriterDDS.cpp
+@@ -25,6 +25,7 @@
+ *
+ **********************************************************************/
+ #include <osg/Texture>
++#include <osg/Endian>
+ #include <osg/Notify>
+ 
+ #include <osgDB/Registry>
+@@ -401,6 +402,18 @@ typedef struct {
+   UI32                     reserved;
+ } OSG_DDS_HEADER_DXT10;
+ 
++template <typename T>
++void decodeLittleEndianWords(T& value)
++{
++    static_assert(sizeof(T) % sizeof(UI32) == 0, "DDS disk structures contain 32-bit words");
++    if (osg::getCpuByteOrder() != osg::BigEndian)
++        return;
++
++    char* bytes = reinterpret_cast<char*>(&value);
++    for (unsigned int offset = 0; offset < sizeof(T); offset += sizeof(UI32))
++        osg::swapBytes4(bytes + offset);
++}
++
+ static unsigned int ComputeImageSizeInBytes( int width, int height, int depth,
+                                              unsigned int pixelFormat, unsigned int pixelType,
+                                              int packing = 1, int slice_packing = 1, int image_packing = 1 )
+@@ -424,6 +437,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+     }
+     // Get the surface desc.
+     _istream.read((char*)(&ddsd), sizeof(ddsd));
++    decodeLittleEndianWords(ddsd);
+ 
+     osg::ref_ptr<osg::Image> osgImage = new osg::Image();
+ 
+@@ -583,6 +597,7 @@ osg::Image* ReadDDSFile(std::istream& _istream, bool flipDDSRead)
+             {
+                 OSG_DDS_HEADER_DXT10 header10;
+                 _istream.read((char*)(&header10), sizeof(header10));
++                decodeLittleEndianWords(header10);
+                 switch (header10.dxgiFormat) {
+                 case OSG_DXGI_FORMAT_R32G32B32A32_FLOAT:
+                     internalFormat = GL_RGBA32F_ARB;

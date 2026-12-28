@@ -1,0 +1,69 @@
+diff --git a/alc/alc.cpp b/alc/alc.cpp
+index 2a0ad34..954edfe 100644
+--- a/alc/alc.cpp
++++ b/alc/alc.cpp
+@@ -2191,7 +2191,11 @@ ALCenum UpdateDeviceParams(ALCdevice *device, const ALCint *attrList)
+     else
+     {
+         numMono = minu(numMono, INT_MAX-numStereo);
++#ifdef __PSL1GHT__
++        numMono = 16;
++#else
+         numMono = maxu(numMono+numStereo, 256);
++#endif
+     }
+     numStereo = minu(numStereo, numMono);
+     numMono -= numStereo;
+@@ -2502,8 +2506,13 @@ ALCenum UpdateDeviceParams(ALCdevice *device, const ALCint *attrList)
+             ctx->mFreeVoiceProps.store(nullptr, std::memory_order_relaxed);
+ 
+             ctx->mVoiceClusters.clear();
++#ifdef __PSL1GHT__
++            ctx->allocVoices(std::max<size_t>(8,
++                ctx->mActiveVoiceCount.load(std::memory_order_relaxed)));
++#else
+             ctx->allocVoices(std::max<size_t>(256,
+                 ctx->mActiveVoiceCount.load(std::memory_order_relaxed)));
++#endif
+         }
+ 
+         device->Connected.store(true);
+diff --git a/alc/context.cpp b/alc/context.cpp
+index 1084e6f..7288a9a 100644
+--- a/alc/context.cpp
++++ b/alc/context.cpp
+@@ -203,9 +203,18 @@ ALCcontext::ALCcontext(al::intrusive_ptr<ALCdevice> device, ContextFlagBitset fla
+ 
+ 
+-    mAsyncEvents = RingBuffer::Create(511, sizeof(AsyncEvent), false);
++#ifdef __PSL1GHT__
++    mAsyncEvents = RingBuffer::Create(31, sizeof(AsyncEvent), false);
++#else
++    mAsyncEvents = RingBuffer::Create(511, sizeof(AsyncEvent), false);
++#endif
+     StartEventThrd(this);
+ 
+ 
++#ifdef __PSL1GHT__
++    allocVoices(8);
++    mActiveVoiceCount.store(8, std::memory_order_relaxed);
++#else
+     allocVoices(256);
+     mActiveVoiceCount.store(64, std::memory_order_relaxed);
++#endif
+ }
+diff --git a/core/context.cpp b/core/context.cpp
+index 222c7e6..002f65d 100644
+--- a/core/context.cpp
++++ b/core/context.cpp
+@@ -112,6 +112,10 @@ void ContextBase::allocVoiceProps()
+ 
+ void ContextBase::allocVoices(size_t addcount)
+ {
++#ifdef __PSL1GHT__
++    constexpr size_t clustersize{8};
++#else
+     constexpr size_t clustersize{32};
++#endif
+     /* Convert element count to cluster count. */
+     addcount = (addcount+(clustersize-1)) / clustersize;

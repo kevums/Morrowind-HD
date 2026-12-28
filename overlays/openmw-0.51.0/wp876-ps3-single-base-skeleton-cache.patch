@@ -1,0 +1,147 @@
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -1518,6 +1518,12 @@ namespace MWRender
+             Cache::iterator found = cache.find(model);
+             if (found == cache.end())
+             {
++#if defined(__PSL1GHT__)
++                // The player alternates between distinct first- and third-person skeletons.
++                // Retaining both cleaned base templates raises the view-change allocation peak
++                // after audio is active. Other live instances retain their own references.
++                cache.clear();
++#endif
+                 osg::ref_ptr<osg::Node> created = sceneMgr->getInstance(VFS::Path::toNormalized(model));
+ 
+                 if (inject)
+diff --git a/apps/openmw/mwrender/camera.cpp b/apps/openmw/mwrender/camera.cpp
+--- a/apps/openmw/mwrender/camera.cpp
++++ b/apps/openmw/mwrender/camera.cpp
+@@ -6,7 +6,10 @@
+ #include <osg/Camera>
+ 
+ #if defined(__PSL1GHT__)
++#include <cstdint>
+ #include <cstdio>
++
++#include <ppu-lv2.h>
+ #endif
+ 
+ #include <components/misc/mathutil.hpp>
+@@ -25,6 +28,32 @@
+ namespace
+ {
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3CameraMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3CameraMemory(Ps3CameraMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    void reportPs3CameraMemory(const char* stage)
++    {
++        Ps3CameraMemoryInfo info {};
++        const s32 result = queryPs3CameraMemory(&info);
++        std::printf(
++            "OPENMW_PS3_CAMERA_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
++            stage, static_cast<int>(result), info.total, info.available,
++            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++    }
++#else
++    void reportPs3CameraMemory(const char*) {}
++#endif
++
+     class UpdateRenderCameraCallback : public SceneUtil::NodeCallback<UpdateRenderCameraCallback, osg::Camera*>
+     {
+     public:
+@@ -389,36 +412,50 @@ namespace MWRender
+         if (mTrackingPtr.isEmpty())
+             return;
+         if (mMode == Mode::FirstPerson)
+         {
+ #if defined(__PSL1GHT__)
+             std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=begin mode=first_person\n");
+ #endif
++            reportPs3CameraMemory("first_person_before_animation");
+             mAnimation->setViewMode(NpcAnimation::VM_FirstPerson);
+ #if defined(__PSL1GHT__)
+             std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=animation_ready mode=first_person\n");
+ #endif
++            reportPs3CameraMemory("first_person_after_animation");
+             mTrackingNode = mAnimation->getNode("Camera");
+             if (!mTrackingNode)
+                 mTrackingNode = mAnimation->getNode("Head");
+ #if defined(__PSL1GHT__)
+             std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=tracking_node_ready mode=first_person\n");
+ #endif
+             mHeightScale = 1.f;
+         }
+         else
+         {
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=begin mode=third_person\n");
++#endif
++            reportPs3CameraMemory("third_person_before_animation");
+             mAnimation->setViewMode(NpcAnimation::VM_Normal);
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=animation_ready mode=third_person\n");
++#endif
++            reportPs3CameraMemory("third_person_after_animation");
+             SceneUtil::PositionAttitudeTransform* transform = mTrackingPtr.getRefData().getBaseNode();
+             mTrackingNode = transform;
+             if (transform)
+                 mHeightScale = transform->getScale().z();
+             else
+                 mHeightScale = 1.f;
++#if defined(__PSL1GHT__)
++            std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=tracking_node_ready mode=third_person\n");
++#endif
+         }
+         refreshTrackingNodePath();
+         mProcessViewChange = false;
+ #if defined(__PSL1GHT__)
+-        std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=complete\n");
++        std::printf("OPENMW_PS3_CAMERA_VIEW_CHANGE schema=1 stage=complete mode=%s\n",
++            mMode == Mode::FirstPerson ? "first_person" : "third_person");
+ #endif
+     }
+ 
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -318,6 +318,10 @@ namespace MWRender
+     void NpcAnimation::setViewMode(NpcAnimation::ViewMode viewMode)
+     {
+         assert(viewMode != VM_HeadOnly);
++#if defined(__PSL1GHT__)
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=begin old=%u new=%u\n",
++            static_cast<unsigned>(mViewMode), static_cast<unsigned>(viewMode));
++#endif
+         if (mViewMode == viewMode)
+             return;
+         // FIXME: sheathing state must be consistent if the third person skeleton doesn't have the necessary node, but
+@@ -327,8 +332,17 @@ namespace MWRender
+             mPtr, mPtr.getCellRef().getScale(), true); // apply race height after view change
+ 
+         mAmmunition.reset();
++#if defined(__PSL1GHT__)
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=old_parts_releasing\n");
++#endif
+         rebuild();
++#if defined(__PSL1GHT__)
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=rebuild_complete\n");
++#endif
+         setRenderBin();
++#if defined(__PSL1GHT__)
++        std::printf("OPENMW_PS3_NPC_VIEW_CHANGE schema=1 stage=complete\n");
++#endif
+ 
+         if (viewChange && Settings::game().mShieldSheathing)
+         {

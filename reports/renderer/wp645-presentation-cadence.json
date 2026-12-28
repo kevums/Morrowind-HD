@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-645",
+  "status": "source_integrated_rpcs3_passed_physical_performance_pending",
+  "date": "2026-08-20",
+  "evidence_level": "host_tests_cell_compile_rpcs3_runtime",
+  "profile_targets": [
+    {
+      "profile": "hd_720p60",
+      "target_presentations_per_second": 60,
+      "cadence_connected": true
+    },
+    {
+      "profile": "full_hd_1080p30",
+      "target_presentations_per_second": 30,
+      "cadence_connected": true
+    },
+    {
+      "profile": "frame_packed_720p30",
+      "target_stereo_pairs_per_second": 30,
+      "cadence_connected": true
+    }
+  ],
+  "policy": {
+    "clock": "monotonic_microseconds",
+    "deadline_formula": "epoch + floor(slot * 1000000 / target_fps)",
+    "queue_lead_microseconds": 1000,
+    "first_frame_immediate": true,
+    "cumulative_integer_period_drift": false,
+    "late_frame_behavior": "consume_current_slot_report_fully_missed_slots_no_catch_up_burst",
+    "clock_rollback_resets_epoch": true,
+    "invalid_target_fails_closed": true,
+    "supported_policy_range_fps": [1, 120]
+  },
+  "production_integration": {
+    "target_read_from_display_profile_plan": true,
+    "planner_called_before_every_gcmSetFlip": true,
+    "cell_clock": "sysGetSystemTime",
+    "cell_wait": "sysUsleep",
+    "clock_or_wait_error_rejects_present": true,
+    "vsync_flip_mode_retained": true,
+    "counters": [
+      "plans",
+      "waits",
+      "slept_microseconds",
+      "overrun_events",
+      "missed_slots",
+      "clock_resets",
+      "rejected_requests"
+    ],
+    "configuration_tty_marker": true,
+    "shutdown_result_tty_marker": true
+  },
+  "source_identity": {
+    "policy": {
+      "path": "platform/ps3/renderer/PresentationCadencePolicy.hpp",
+      "bytes": 6133,
+      "sha256": "8e1a3dfc822df4a2a0ce074cf1f185a15d8bfb74a0046fd127fcc390579b85f1"
+    },
+    "rsx_device_header_sha256": "1d424f1a6370927c351fe90ecd8771c0a0fbf22a85c6cb62da624eb0ae8c519c",
+    "rsx_device_source_sha256": "afe95178b3ec4577f1b1a59fd3e82064dd7ea242b536a051d6eb6bdfcea396b3",
+    "cadence_probe_source": {
+      "path": "platform/ps3/rsx/cadence_probe_main.cpp",
+      "bytes": 2976,
+      "sha256": "8af287617e474bf22ad8eff3281efb0155fd20e0e76c3cb8fde275495ccd5b46"
+    },
+    "rsx_cmake_sha256": "a1e4316e7597900e15c086006f8e3ea0f11050db0f992e667e37c53b498554e7",
+    "rpcs3_runner_sha256": "dc5237a9bb1b2af583d45dc295b7ac6c0ae1db5543f46106d728d94263dd2ade",
+    "host_policy_test_sha256": "d5bfdabf323a565c9f46c578cecb0275a8a8387b0940b9c99a00db602307bee8"
+  },
+  "verification": {
+    "host_release_full": {
+      "passed": 21,
+      "failed": 0
+    },
+    "host_release_osg_full": {
+      "passed": 24,
+      "failed": 0
+    },
+    "host_asan_ubsan_full": {
+      "passed": 21,
+      "failed": 0
+    },
+    "renderer_evidence_python": {
+      "passed": 186,
+      "failed": 0
+    },
+    "content_python": {
+      "passed": 22,
+      "failed": 0
+    },
+    "cell_gcc13": {
+      "rsx_runtime_compiled": true,
+      "rsx_probe_linked": true,
+      "cadence_probe_linked": true,
+      "cadence_probe_elf_bytes": 1642104,
+      "cadence_probe_elf_sha256": "f102c3f3be95e543ce8a02e1ea8129d2dc825b59a32b193f0dd932e95359f4af",
+      "sprxlinker_processed_elf_bytes": 465000,
+      "sprxlinker_processed_elf_sha256": "d2ae000c11dcae9d71d55fec6a1c77bd6f6577fcb94e012167ac9daab4d06d05",
+      "npdrm_eboot_bytes": 153408,
+      "npdrm_eboot_sha256": "bec04f2fe85db838eaaade5fd123b88236acbb49adb7790d2c3ceb17b0b3bbf2"
+    }
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "accepted_evidence_directory_ignored": "reports/runtime/wp645-presentation-cadence-rpcs3-0042-v3",
+    "runner_result": {
+      "timed_out": false,
+      "probe_completed": true,
+      "guest_failures": 0,
+      "exit_code": 0
+    },
+    "runtime_result": {
+      "passed": true,
+      "profile": "full_hd_1080p30",
+      "surface": [1920, 1080],
+      "frames_presented": 4,
+      "target_presentations_per_second": 30,
+      "plans": 4,
+      "waits": 2,
+      "slept_microseconds": 26648,
+      "overrun_events": 0,
+      "missed_slots": 0,
+      "clock_resets": 0,
+      "rejected_requests": 0,
+      "elapsed_microseconds": 131530,
+      "minimum_accepted_elapsed_microseconds": 90000
+    },
+    "evidence_hashes": {
+      "result.txt": "3fd75a51b3ff2cf7dba5e3bf85e0a0d37d2c14c7ea2683cd3a9bf3267f8d1049",
+      "TTY.log": "86b556ff46e1878293d323d01282e21fc65a085283f18ab4e29c286693b8fd78",
+      "RPCS3.log": "a636ccc907f8856b1641223a58f176c106b476350e62d83c25423f6f613ecf5d"
+    },
+    "all_in_one_probe_observation": {
+      "cadence_configuration_reached": true,
+      "paced_flip_reached": false,
+      "classification": "RPCS3_host_VirtualProtect_fatal_in_unrelated_legacy_gl_subprobe",
+      "accepted_as_cadence_result": false
+    }
+  },
+  "current_hardware_checkpoint": {
+    "package": "artifacts/updates/wp625-v1.17-handoff-stage-diagnostic/openmw-ps3-wp625-v1.17-handoff-stage-diagnostic-update.gnpdrm.pkg",
+    "bytes": 20738448,
+    "sha256": "99badff14b4ca3e813a3253eb7752c4b951fcaea3c02e0fa218f65c11118acc3",
+    "unchanged": true,
+    "wp625_handoff_trace_pending": true,
+    "wp645_game_package_created": false
+  },
+  "claims_not_made": [
+    "physical renderer handoff fixed",
+    "physical 720p60 sustained",
+    "physical 1080p30 sustained",
+    "physical frame-packed 30 stereo pairs sustained",
+    "physical cadence jitter bound",
+    "dual Move plus frame-packed performance"
+  ]
+}

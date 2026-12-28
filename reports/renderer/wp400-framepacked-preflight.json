@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-400",
+  "status": "rpcs3_preflight_complete_physical_framepacking_gate_open",
+  "policy": {
+    "surface": [1280, 1470],
+    "left_eye": {"x": 0, "y": 0, "width": 1280, "height": 720, "pass": 0},
+    "blanking": {"y": 720, "height": 30},
+    "right_eye": {"x": 0, "y": 750, "width": 1280, "height": 720, "pass": 1},
+    "eye_identity_source": "pass_order",
+    "zero_depth_retains_two_passes": true,
+    "presentation_only": true,
+    "head_tracking": false
+  },
+  "depth_scaler": {
+    "control": "stereo_depth_scale",
+    "range_clamped": true,
+    "parallax_clamped": true,
+    "zero_setting_tested": true,
+    "probe_engineering_limits": {
+      "minimum": 0.0,
+      "default": 1.0,
+      "maximum": 2.0,
+      "maximum_parallax_ndc": 0.03
+    },
+    "release_limits_hardware_certified": false
+  },
+  "native_mode_path": {
+    "resolution_id": "0x81",
+    "availability_api": "videoGetResolutionAvailability",
+    "configuration_api": "videoConfigure",
+    "configuration_blocking": true,
+    "requires_720p_probe_baseline": true,
+    "mode_restored_on_exit": true,
+    "eye_targets": 2,
+    "viewport_scissor_isolation": true,
+    "flips_per_pair": 1,
+    "visible_hold_seconds": 12,
+    "result_path": "/dev_hdd0/tmp/openmw_ps3_wp400_framepacked.txt",
+    "image_path": "/dev_hdd0/tmp/openmw_ps3_wp400_framepacked.ppm",
+    "expected_image_bytes": 5644820
+  },
+  "rpcs3_preflight": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "evidence_directory": "reports/runtime/wp400-rpcs3-v051-framepacked-preflight-final2",
+    "baseline_resolution": "0x02",
+    "baseline_surface": [1280, 720],
+    "availability_code": 0,
+    "mode_configuration_attempted": false,
+    "depth_policy_passed": true,
+    "result_file_written": true,
+    "guest_failures": 0,
+    "tty_bytes": 1809,
+    "tty_sha256": "129bd605a792415cf9895e947613b64949e6f46a1d6c6bd0d34e4b180141055a",
+    "rpcs3_log_bytes": 337617,
+    "rpcs3_log_sha256": "f1114f93dd31771545a34213a67d482b010fbbca216acca9ec7f3a322a524eeb"
+  },
+  "ordinary_mode_regression": {
+    "evidence_directory": "reports/runtime/wp400-rpcs3-v052-stereo-policy-baseline-final2",
+    "schema": 10,
+    "surface": [1280, 720],
+    "clear_triangle_passed": true,
+    "texture_state_passed": true,
+    "native_world_passed": true,
+    "shadow_cascades_passed": true,
+    "render_targets_passed": true,
+    "upload_epochs_passed": true,
+    "guest_failures": 0,
+    "tty_bytes": 4206,
+    "tty_sha256": "b424492539de70e10d5fd65daff677cb93f4992972c1a34ea2fcef6ee5657fda",
+    "rpcs3_log_bytes": 348874,
+    "rpcs3_log_sha256": "c08c26a6c927f24d797826f3b7191411f949c47b24a13254064c342413c3dd8f"
+  },
+  "physical_probe_artifact": {
+    "label": "wp400-v0.51-framepacked-preflight",
+    "raw_elf_bytes": 2022000,
+    "raw_elf_sha256": "23daa7237cd472fc1f2fa9b901187ef7ba13e4fc3eda98510244f8f323fa06e0",
+    "eboot_bytes": 193408,
+    "eboot_sha256": "7f453caf8d42554079a9c801ef277b7afbaa4429f6b774e6b7b50d3456a41ca5",
+    "package_bytes": 195056,
+    "package_sha256": "19937b432e1ad5c42e75b5e755dc484b4306cb89f33c3082ded349da0b454a4a",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "redistributable": true
+  },
+  "rolling_baseline": {
+    "label": "wp400-v0.52-stereo-policy-baseline",
+    "raw_elf_bytes": 2024688,
+    "raw_elf_sha256": "d5d1247cf8dad20baceeeacd6e188931df699c8f74da4326e12774b339c3f296",
+    "eboot_bytes": 206672,
+    "eboot_sha256": "a0f7d91b8ce5a69292c2a835ac8478362fdc692b1a79c76f3fd0c6eb00186efd",
+    "package_bytes": 208304,
+    "package_sha256": "2fcec691205fad5c3bb6e7d3c8a8a611280e6ca3032bcb5dabdaaf312657d790",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "redistributable": true
+  },
+  "verification": {
+    "release_ctest": "10/10",
+    "asan_ubsan_ctest": "10/10",
+    "ps3_framepacked_warnings_as_errors": true,
+    "ps3_ordinary_warnings_as_errors": true,
+    "rpcs3_framepacked_preflight_completed": true,
+    "rpcs3_ordinary_full_probe_passed": true
+  },
+  "evidence_boundary": {
+    "exact_layout_policy": true,
+    "depth_scaler_policy": true,
+    "native_capability_query_executed": true,
+    "native_mode_configuration_executed": false,
+    "native_1280x1470_render_executed": false,
+    "hdmi_3d_infoframe": false,
+    "physical_display_transition": false,
+    "physical_console": false,
+    "release_comfort_limits": false,
+    "thirty_stereo_pairs_per_second": false,
+    "dual_move_plus_framepacked": false
+  },
+  "hardware_gate": {
+    "action_requested": true,
+    "instructions": "docs/wp400-hardware-framepacked-check.md",
+    "required_display": "HDMI 720p frame-packed 3D capable",
+    "required_baseline": "PS3 configured for ordinary 1280x720",
+    "requested_files": [
+      "/dev_hdd0/tmp/openmw_ps3_wp400_framepacked.txt",
+      "/dev_hdd0/tmp/openmw_ps3_wp400_framepacked.ppm"
+    ]
+  }
+}

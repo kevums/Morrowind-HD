@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1146-HARDWARE",
+  "status": "physical_package_ready",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "source_implementation": {
+    "work_package": "WP-1145-DIRECT-INSTALLED-SETTINGS",
+    "report": "reports/dependencies/wp1145-direct-installed-settings.json",
+    "adr": "docs/adr/0306-force-the-installed-settings-path-on-ps3.md",
+    "rpcs3_evidence": "reports/runtime/wp1145-direct-installed-settings-rpcs3-0001",
+    "rpcs3_gate_passed": true,
+    "rpcs3_is_not_physical_proof": true
+  },
+  "package": {
+    "instructions": "docs/wp1146-hardware-direct-installed-settings-check.md",
+    "title": "OpenMW PS3 WP1146 DIRECT SETTINGS",
+    "version": "01.87",
+    "title_id": "OMWP00010",
+    "content_id": "UP0001-OMWP00010_00-0000000000000000",
+    "path": "artifacts/updates/wp1146-v1.87-direct-installed-settings-hardware/openmw-ps3-wp1146-v1.87-direct-installed-settings-hardware-update.gnpdrm.pkg",
+    "bytes": 26476768,
+    "sha256": "59fddff2e49662e060a92a4c024b8280bd138c714a30f8fe94a02264deb89f85",
+    "raw_package_sha256": "7bf98fc69c97552251441651faf792d3fbb1dd7c5a71cfc156d2133c27bf7d23",
+    "payload_manifest_sha256": "9d747a9fbd64e45fcdcf90863a8e6032f96022902eb553549c69382842e46fc0",
+    "param_sfo_sha256": "04a7db1f55ea6ce8639e71839d75f14d10322e275d9798d2794f91c1d897e9ac",
+    "package_verification_sha256": "4d8a56443bf8350fdc5e728b16eb7f77d5701491d0cbad248c12d6167615e038",
+    "package_contents_sha256": "ebbec85d285f7ac8f69569cf3f5424532d8233e72d164018b5d6478d3c3f0cd6",
+    "eboot_sha256": "205c486905f134c7cf7673dbf8f7ef4527f562279b37194a5abefa056b825c5b",
+    "config_sha256": "3a3011edc461d25c19d3834f9287bfa38f9603eb373c24412f586cd293d3f6a3",
+    "files": 385,
+    "directories": 67,
+    "items": 452,
+    "raw_inventory_verified": true,
+    "all_four_iteration_icons_included": true,
+    "bethesda_game_data_included": false,
+    "requires_installed_wp620_owner_content": true,
+    "tes3mp_session_layer_compiled": false,
+    "only_single_player_requested": true
+  },
+  "hardware_boundary": {
+    "wp1144_v1_86_result": "black_then_return_to_xmb",
+    "wp1146_v1_87_result": "black_then_return_to_xmb",
+    "wp1146_v1_87_correct_eboot_installed": true,
+    "wp1146_v1_87_current_unique_traces_present": false,
+    "single_player_physical_main_menu": "pending",
+    "single_player_physical_load_to_cabin": "pending",
+    "single_player_broad_world_complete": false,
+    "tes3mp_physical_start_to_visible_world": "open_not_tested_and_parked"
+  },
+  "pause_boundary": {
+    "requested_by_user_after_package_handoff": true,
+    "next_feature_work_started": false,
+    "resume_from": "physical WP1148 v1.88 result"
+  }
+}

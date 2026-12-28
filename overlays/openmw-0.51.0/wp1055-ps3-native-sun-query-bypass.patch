@@ -1,0 +1,47 @@
+diff --git a/apps/openmw/mwrender/skyutil.cpp b/apps/openmw/mwrender/skyutil.cpp
+--- a/apps/openmw/mwrender/skyutil.cpp
++++ b/apps/openmw/mwrender/skyutil.cpp
+@@ -2,6 +2,9 @@
+ 
+ #include <array>
+ #include <cmath>
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
+ 
+ #include <osg/AlphaFunc>
+ #include <osg/BlendFunc>
+@@ -670,6 +673,12 @@ namespace MWRender
+             0, new SceneUtil::TextureType("diffuseMap"), osg::StateAttribute::ON);
+         mGeom->getOrCreateStateSet()->addUniform(new osg::Uniform("pass", static_cast<int>(Pass::Sun)));
+ 
++#if defined(__PSL1GHT__)
++        std::printf(
++            "OPENMW_PS3_SUN_OCCLUSION_POLICY schema=1 queries=0 flash=0 glare=0 "
++            "reason=native_rsx\n");
++        std::fflush(stdout);
++#else
+         osg::ref_ptr<osg::Group> queryNode = new osg::Group;
+         // Need to render after the world geometry so we can correctly test for occlusions
+         osg::StateSet* stateset = queryNode->getOrCreateStateSet();
+@@ -691,6 +700,7 @@ namespace MWRender
+ 
+         createSunFlash(imageManager);
+         createSunGlare();
++#endif
+     }
+ 
+     Sun::~Sun()
+@@ -734,8 +744,10 @@ namespace MWRender
+ 
+     void Sun::setSunglare(bool enabled)
+     {
+-        mSunGlareNode->setNodeMask(enabled ? ~0u : 0);
+-        mSunFlashNode->setNodeMask(enabled ? ~0u : 0);
++        if (mSunGlareNode)
++            mSunGlareNode->setNodeMask(enabled ? ~0u : 0);
++        if (mSunFlashNode)
++            mSunFlashNode->setNodeMask(enabled ? ~0u : 0);
+     }
+ 
+     osg::ref_ptr<osg::OcclusionQueryNode> Sun::createOcclusionQueryNode(osg::Group* parent, bool queryVisible)

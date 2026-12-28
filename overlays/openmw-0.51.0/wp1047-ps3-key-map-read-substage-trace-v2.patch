@@ -1,0 +1,206 @@
+diff --git a/components/nif/nifkey.hpp b/components/nif/nifkey.hpp
+index 79d7cee..75e7f5e 100644
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -19,6 +19,88 @@
+ 
+ namespace Nif
+ {
++#if defined(__PSL1GHT__)
++    struct Ps3Wp1047KeyMapMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    inline s32 queryPs3Wp1047KeyMapMemory(Ps3Wp1047KeyMapMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    inline bool ps3Wp1047KeyMapTraceEnabled(
++        const NIFStream* nif, const char* map)
++    {
++        if (map == nullptr
++            || nif->getFile().getFilename().find("xbase_anim") == std::string_view::npos)
++            return false;
++        static const bool enabled = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp1047-vector3-key-map-read-substage-trace.enabled",
++                "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        if (!enabled)
++            return false;
++        Ps3Wp1047KeyMapMemoryInfo info {};
++        return queryPs3Wp1047KeyMapMemory(&info) == 0
++            && info.available <= 1024u * 1024u;
++    }
++
++    inline void reportPs3Wp1047KeyMapRead(bool active, const char* map,
++        const char* stage, unsigned scope,
++        std::uint32_t count, std::uint32_t interpolation,
++        unsigned elementBytes)
++    {
++        if (!active)
++            return;
++        Ps3Wp1047KeyMapMemoryInfo info {};
++        const s32 result = queryPs3Wp1047KeyMapMemory(&info);
++        std::printf(
++            "OPENMW_PS3_WP1047_KEY_MAP_READ_SUBSTAGE schema=2 ref=player "
++            "event=checkpoint substage=%s scope=%u map=%s count=%u interpolation=%u "
++            "element_bytes=%u memory_result=%d total=%u available=%u exception=none\n",
++            stage, scope, map, static_cast<unsigned>(count),
++            static_cast<unsigned>(interpolation), elementBytes,
++            static_cast<int>(result), info.total, info.available);
++        std::fflush(stdout);
++    }
++
++    class Ps3Wp1047KeyMapReadTraceScope
++    {
++    public:
++        Ps3Wp1047KeyMapReadTraceScope(
++            bool active, const char* map, unsigned elementBytes)
++            : mActive(active)
++            , mScope(active ? ++sNextScope : 0)
++            , mMap(map)
++            , mElementBytes(elementBytes)
++        {
++            checkpoint("read_begin", 0, 0);
++        }
++
++        void checkpoint(const char* stage, std::uint32_t count,
++            std::uint32_t interpolation)
++        {
++            reportPs3Wp1047KeyMapRead(mActive, mMap, stage,
++                mScope, count, interpolation, mElementBytes);
++        }
++
++    private:
++        inline static unsigned sNextScope = 0;
++        bool mActive;
++        unsigned mScope;
++        const char* mMap;
++        unsigned mElementBytes;
++    };
++#endif
+ 
+     enum InterpolationType
+     {
+@@ -78,6 +160,13 @@ namespace Nif
+         {
+             assert(nif);
+ 
++#if defined(__PSL1GHT__)
++            const bool ps3Wp1047Trace
++                = ps3Wp1047KeyMapTraceEnabled(nif, ps3TelemetryMap);
++            Ps3Wp1047KeyMapReadTraceScope ps3Wp1047TraceScope(
++                ps3Wp1047Trace, ps3TelemetryMap, sizeof(typename MapType::value_type));
++#endif
++
+ #if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+             const auto reportPs3KeyMapMemory = [&](const char* stage, std::uint32_t count) {
+                 if (ps3TelemetryMap == nullptr)
+@@ -115,35 +204,87 @@ namespace Nif
+                 }
+             }
+ 
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint("count_before", 0, 0);
++#endif
+             const uint32_t count = nif->get<uint32_t>();
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint("count_ready", count, 0);
++#endif
+             reportPs3KeyMapMemory("count_ready", count);
+ 
+             if (count == 0 && !morph)
+             {
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint("empty", count, 0);
++#endif
+                 reportPs3KeyMapMemory("empty", count);
+                 return;
+             }
+ 
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint("interpolation_before", count, 0);
++#endif
+             nif->read(mInterpolationType);
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint(
++                "interpolation_ready", count, mInterpolationType);
++#endif
+             reportPs3KeyMapMemory("header_ready", count);
+ 
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint(
++                "reserve_before", count, mInterpolationType);
++#endif
+             reportPs3KeyMapMemory("reserve_before", count);
+             mKeys.reserve(count);
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint(
++                "reserve_ready", count, mInterpolationType);
++#endif
+             reportPs3KeyMapMemory("reserve_ready", count);
+ 
+             if (mInterpolationType == InterpolationType_Linear || mInterpolationType == InterpolationType_Constant)
+             {
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "linear_records_before", count, mInterpolationType);
++#endif
+                 nif->readVectorOfRecords(count, readValuePair, mKeys);
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "linear_records_ready", count, mInterpolationType);
++#endif
+             }
+             else if (mInterpolationType == InterpolationType_Quadratic)
+             {
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "quadratic_records_before", count, mInterpolationType);
++#endif
+                 nif->readVectorOfRecords(count, readQuadraticPair, mKeys);
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "quadratic_records_ready", count, mInterpolationType);
++#endif
+             }
+             else if (mInterpolationType == InterpolationType_TCB)
+             {
+                 std::vector<TCBKey<T>> tcbKeys;
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "tcb_records_before", count, mInterpolationType);
++#endif
+                 nif->readVectorOfRecords(count, readTCBKey, tcbKeys);
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "tcb_records_ready", count, mInterpolationType);
++#endif
+                 generateTCBTangents(tcbKeys);
++#if defined(__PSL1GHT__)
++                ps3Wp1047TraceScope.checkpoint(
++                    "tcb_tangents_ready", count, mInterpolationType);
++#endif
+                 for (TCBKey<T>& tcbKey : tcbKeys)
+                 {
+                     if constexpr (std::is_same_v<T, osg::Quat>)
+@@ -170,6 +311,10 @@ namespace Nif
+             }
+ 
+             reportPs3KeyMapMemory("read_ready", count);
++#if defined(__PSL1GHT__)
++            ps3Wp1047TraceScope.checkpoint(
++                "read_complete", count, mInterpolationType);
++#endif
+ 
+             // Note: NetImmerse does NOT sort keys or remove duplicates
+         }

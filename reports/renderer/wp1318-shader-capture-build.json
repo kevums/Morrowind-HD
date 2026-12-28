@@ -1,0 +1,79 @@
+{
+  "work_package": "WP-1318",
+  "version": 2,
+  "object_session": 97866,
+  "object_exit_code": 0,
+  "link_session": 39663,
+  "link_exit_code": 0,
+  "finalizer_session": 77913,
+  "finalizer_exit_code": 0,
+  "restoration_inputs_passed": 39,
+  "restoration_report": "artifacts/diagnostics/wp1318-particle-shader-nativepack-v2/FULL-RESTORATION-RECHECK.json",
+  "restoration_report_sha256": "4b04c7dfda3355c3c487b1073e79a729085fe35fa231b0cfefa7cb18cf31166c",
+  "imports": {
+    "bytes": 56108408,
+    "checks": {
+      "all_import_counts_nonzero": true,
+      "fnid_bytes_match_import_counts": true,
+      "fstub_bytes_match_import_counts": true,
+      "ps3_osabi": true,
+      "stub_entries_present": true
+    },
+    "fnid_bytes": 2340,
+    "fstub_bytes": 2340,
+    "import_count_total": 585,
+    "import_counts": [
+      87,
+      82,
+      47,
+      28,
+      36,
+      136,
+      8,
+      119,
+      26,
+      16
+    ],
+    "osabi": 102,
+    "passed": true,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/artifacts/diagnostics/wp1318-particle-shader-nativepack-v2/openmw-wp1318-v2-linked.elf",
+    "schema_version": 1,
+    "stub_entry_sizes": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "inline_savres_passed": true,
+  "files": [
+    {
+      "path": "artifacts/diagnostics/wp1318-particle-shader-nativepack-v2/openmw-wp1318-v2-raw.elf",
+      "bytes": 94724656,
+      "sha256": "79e0763030f57f96b710eb2714c873a6b45e4cf4d5835facd05ff7349cabb02e"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1318-particle-shader-nativepack-v2/openmw-wp1318-v2-linked.elf",
+      "bytes": 56108408,
+      "sha256": "387de053e61f294dbca8daf6d2abb3947fc3c4c201555232523849311372e1f6"
+    },
+    {
+      "path": "artifacts/diagnostics/wp1318-particle-shader-nativepack-v2/EBOOT.BIN",
+      "bytes": 18560208,
+      "sha256": "b3cb652d2b6469812ff9bba10219ffbf22f17847c28363c1deb37d33333b5925"
+    }
+  ],
+  "finalizer_log": "artifacts/wp1318-particle-shader-finalize-v2.log",
+  "capture_parser_tests_passed": 4,
+  "real_failed_capture_negative_control_passed": true,
+  "render_behavior_intentionally_changed": false,
+  "all_nearby_rendering_accepted": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

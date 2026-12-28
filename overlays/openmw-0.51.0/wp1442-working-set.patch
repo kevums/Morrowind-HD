@@ -1,0 +1,116 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -1,5 +1,6 @@
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#include <platform/ps3/world/ExteriorWorkingSet.hpp>
+ #endif
+ #include "scene.hpp"
+ 
+@@ -943,13 +944,27 @@
+ 
+         const Ptr player = mWorld.getPlayerPtr();
+         const osg::Vec3f position = player.getRefData().getPosition().asVec3();
+-        const float requestedRetirementRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
+-            Settings::camera().mViewingDistance, mPs3DistantObjectActivationRadius) + 512.f;
+-        if (requestedRetirementRadius != mPs3DistantObjectRetirementRadius)
++        static OpenMWPS3::World::ExteriorWorkingSet workingSet;
++        Ps3SceneInsertMemoryInfo workingMemory {};
++        const int workingMemoryResult = queryPs3SceneInsertMemory(&workingMemory);
++        const float requestedRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
++            Settings::camera().mViewingDistance, mPs3DistantObjectActivationRadius);
++        const bool workingSetChanged = workingSet.update(duration, requestedRadius,
++            workingMemoryResult, workingMemory.available);
++        OpenMWPS3::World::exteriorWorkingSetRadius.store(workingSet.radius(), std::memory_order_relaxed);
++        const float requestedRetirementRadius = workingSet.radius() + 256.f;
++        if (workingSetChanged || requestedRetirementRadius != mPs3DistantObjectRetirementRadius)
+         {
+             mPs3DistantObjectRetirementRadius = requestedRetirementRadius;
+             mPs3ExteriorResidencyPositionInitialized = false;
+             mPs3ExteriorResidencyElapsed = ps3ExteriorResidencyUpdateSeconds;
++            std::printf("OPENMW_PS3_WP1442_WORKING_SET schema=1 requested=%.0f active=%.0f "
++                "fog_end_max=%.0f kernel_free=%u query=%d player_x=%.3f player_y=%.3f\n",
++                static_cast<double>(requestedRadius), static_cast<double>(workingSet.radius()),
++                static_cast<double>(OpenMWPS3::World::ExteriorWorkingSet::fogLimit(workingSet.radius())),
++                workingMemory.available, workingMemoryResult,
++                static_cast<double>(position.x()), static_cast<double>(position.y()));
++            reportPs3ExteriorTransition("working_set_changed");
+         }
+         mPs3ExteriorResidencyElapsed += duration;
+         const osg::Vec3f wakeMoved = position - mPs3ExteriorResidencyLastPosition;
+@@ -976,11 +991,8 @@
+             ? ps3WideHorizonVisibleSceneryMode() : 0;
+         const bool wideHorizonVisibleScenery = wideHorizonMode == 1;
+         const bool distantStructureTier = wideHorizonMode == 2;
+-        const float activationRadius = OpenMWPS3::World::ExteriorDrawDistance::activation(
+-            Settings::camera().mViewingDistance,
+-            wideHorizonVisibleScenery || distantStructureTier
+-                ? mPs3DistantObjectActivationRadius : ps3ExteriorReferenceActivationRadius);
+-        const float retirementRadius = activationRadius + 512.f;
++        const float activationRadius = workingSet.radius();
++        const float retirementRadius = activationRadius + 256.f;
+         const unsigned int stationaryResidentTarget = wideHorizonVisibleScenery
+             ? ps3WideHorizonVisibleSceneryResidentTarget
+             : (distantStructureTier
+@@ -989,12 +1001,12 @@
+         const float activationDistanceSquared = activationRadius * activationRadius;
+         const auto eligibleActivation = [&](const Ps3ExteriorReferenceResidency& reference,
+                                             float referenceDistanceSquared) {
++            if (referenceDistanceSquared > activationDistanceSquared)
++                return false;
+             if (referenceDistanceSquared
+                 <= ps3ExteriorReferenceActivationRadius
+                     * ps3ExteriorReferenceActivationRadius)
+                 return true;
+-            if (referenceDistanceSquared > activationDistanceSquared)
+-                return false;
+             if (wideHorizonVisibleScenery)
+                 return ps3ExteriorVisibleScenery(reference.mPtr);
+             return distantStructureTier
+@@ -1218,8 +1230,14 @@
+                         heapAfter.uordblks - heapBefore.uordblks);
+                     std::fflush(stdout);
+                 }
++                const bool retirementPending = std::any_of(mPs3ExteriorReferences.begin(),
++                    mPs3ExteriorReferences.end(), [&](const Ps3ExteriorReferenceResidency& reference) {
++                        return reference.mResident && mActiveCells.contains(reference.mCell)
++                            && distanceSquared(reference.mPtr) > retirementRadius * retirementRadius;
++                    });
+                 if (!wideSeydaNeenSettling && !stationaryLocalSettling
+-                    && !cameraViewRebalance && !stationaryNearOnly && !stationaryLocalCandidate)
++                    && !cameraViewRebalance && !stationaryNearOnly && !stationaryLocalCandidate
++                    && !retirementPending)
+                 {
+                     reportPs3ExteriorTransition("stationary_complete", residents,
+                         static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents);
+@@ -1262,7 +1280,7 @@
+                 : (distantStructureTier
+                     && ps3ExteriorVisibleScenery(reference.mPtr, true));
+             const float referenceRetirementRadius = extendedReference
+-                ? retirementRadius : ps3ExteriorReferenceRetirementRadius;
++                ? retirementRadius : std::min(retirementRadius, ps3ExteriorReferenceRetirementRadius);
+             const bool cameraViewRetirement = wideHorizonVisibleScenery
+                 && cameraViewRebalance
+                 && cameraViewRetired < ps3PopulatedExteriorActivationsPerUpdate
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -1,5 +1,6 @@
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/world/ExteriorDrawDistance.hpp>
++#include <platform/ps3/world/ExteriorWorkingSet.hpp>
+ #endif
+ #if defined(__PSL1GHT__)
+ #include <platform/ps3/renderer/CombinedLoadPerformanceTelemetry.hpp>
+@@ -747,9 +748,10 @@
+         float fogEnd = mFog->getFogEnd(isUnderwater);
+ #if defined(__PSL1GHT__)
+         if (!isUnderwater && MWBase::Environment::get().getWorld()->isCellExterior())
+-            OpenMWPS3::World::ExteriorDrawDistance::constrainFog(
+-                OpenMWPS3::World::ExteriorDrawDistance::activation(Settings::camera().mViewingDistance,
++            OpenMWPS3::World::ExteriorWorkingSet::constrainFog(
++                std::min(OpenMWPS3::World::ExteriorDrawDistance::activation(Settings::camera().mViewingDistance,
+                     4096.f * OpenMWPS3::Renderer::combinedLoadQualityDirectives().distantObjectPercent / 100.f),
++                    OpenMWPS3::World::exteriorWorkingSetRadius.load(std::memory_order_relaxed)),
+                 fogStart, fogEnd);
+ #endif
+         osg::Vec4f fogColor = mFog->getFogColor(isUnderwater);

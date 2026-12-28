@@ -1,0 +1,3692 @@
+diff --git a/apps/openmw/mwbase/soundmanager.hpp b/apps/openmw/mwbase/soundmanager.hpp
+index 9b6b579..6f5512b 100644
+--- a/apps/openmw/mwbase/soundmanager.hpp
++++ b/apps/openmw/mwbase/soundmanager.hpp
+@@ -115,6 +115,12 @@ namespace MWBase
+         virtual void stopMusic() = 0;
+         ///< Stops music if it's playing
+ 
++        virtual bool suspendMusicForLoading() = 0;
++        ///< Stops the current track while retaining enough state to resume it.
++
++        virtual bool resumeMusicAfterLoading() = 0;
++        ///< Queues the track retained by suspendMusicForLoading.
++
+         virtual MWSound::MusicType getMusicType() const = 0;
+ 
+         virtual void streamMusic(VFS::Path::NormalizedView filename, MWSound::MusicType type, float fade = 1.f) = 0;
+diff --git a/apps/openmw/mwinput/inputmanagerimp.cpp b/apps/openmw/mwinput/inputmanagerimp.cpp
+index fa24130..7e6f424 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.cpp
++++ b/apps/openmw/mwinput/inputmanagerimp.cpp
+@@ -8,10 +8,13 @@
+ #include <components/settings/values.hpp>
+ 
+ #include "../mwbase/environment.hpp"
++#include "../mwbase/statemanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ #include "../mwbase/world.hpp"
+ 
+ #include "../mwworld/esmstore.hpp"
++#include "../mwworld/cell.hpp"
++#include "../mwworld/cellstore.hpp"
+ 
+ #include "actionmanager.hpp"
+ #include "bindingsmanager.hpp"
+@@ -22,8 +25,307 @@
+ #include "mousemanager.hpp"
+ #include "sensormanager.hpp"
+ 
++#include "../mwgui/mode.hpp"
++
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++#include <platform/ps3/input/GameplayConfigurationBinding.hpp>
++#include <platform/ps3/input/GameplaySidebandBinding.hpp>
++#include <platform/ps3/input/Ps3OpenMwInputRuntime.hpp>
++
++#include "../mwworld/player.hpp"
++
++#include <array>
++#include <cmath>
++#include <cstdio>
++#include <stdexcept>
++#endif
++
+ namespace MWInput
+ {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    namespace
++    {
++        using OpenMWPS3::Input::OpenMwActionChannel;
++        using OpenMWPS3::Input::OpenMwActionChannelCount;
++
++        constexpr const char* Ps3InputMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp500_input_consumer.txt";
++        constexpr const char* Ps3SdlGamepadDiagnosticSentinelPath
++            = "/app_home/openmw/wp889-sdl-gamepad-actions.enabled";
++        constexpr const char* Ps3DoorActivationDiagnosticSentinelPath
++            = "/app_home/openmw/wp961-door-activation.enabled";
++        constexpr const char* Ps3DoorActivationReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp961_door_transition_ready.txt";
++        constexpr const char* Ps3DoorActivationReadbackMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp961_door_transition_readback.txt";
++        constexpr const char* Ps3ExteriorStreamingDiagnosticSentinelPath
++            = "/app_home/openmw/wp962-exterior-streaming.enabled";
++        constexpr const char* Ps3ExteriorStreamingReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp962_exterior_streaming_ready.txt";
++        constexpr const char* Ps3DynamicResidencyDiagnosticSentinelPath
++            = "/app_home/openmw/wp963-dynamic-residency.enabled";
++        constexpr const char* Ps3DynamicResidencyReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp963_dynamic_residency_ready.txt";
++        constexpr const char* Ps3ReturnTraversalDiagnosticSentinelPath
++            = "/app_home/openmw/wp964-return-traversal.enabled";
++        constexpr const char* Ps3ReturnTraversalReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp964_return_traversal_ready.txt";
++        constexpr const char* Ps3ReturnTraversalReadbackMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp964_return_traversal_readback.txt";
++        constexpr const char* Ps3MultiCellRoamingDiagnosticSentinelPath
++            = "/app_home/openmw/wp965-multi-cell-roaming.enabled";
++        constexpr const char* Ps3MultiCellRoamingOutboundReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp965_roaming_outbound_ready.txt";
++        constexpr const char* Ps3MultiCellRoamingOutboundReadbackMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp965_roaming_outbound_readback.txt";
++        constexpr const char* Ps3MultiCellRoamingReturnReadyMarkerPath
++            = "/dev_hdd0/tmp/openmw_ps3_wp965_roaming_return_ready.txt";
++        constexpr int Ps3SdlGamepadDiagnosticDeviceId = 1;
++        constexpr Sint16 Ps3SdlGamepadDiagnosticForwardAxisValue = -32768;
++        constexpr float Ps3SdlGamepadDiagnosticStartSeconds = 8.0F;
++        constexpr float Ps3SdlGamepadDiagnosticMovementSeconds = 0.5F;
++        constexpr float Ps3SdlGamepadDiagnosticSettleSeconds = 0.25F;
++        constexpr float Ps3SdlGamepadDiagnosticUiTimeoutSeconds = 3.0F;
++        constexpr float Ps3DoorActivationStartSeconds = 8.0F;
++        constexpr float Ps3DoorActivationReleaseSeconds = 0.2F;
++        constexpr float Ps3DoorActivationTimeoutSeconds = 12.0F;
++        constexpr float Ps3ExteriorStreamingStartDelaySeconds = 1.0F;
++        constexpr float Ps3ExteriorStreamingProbeSeconds = 0.5F;
++        constexpr float Ps3ExteriorStreamingProbeSettleSeconds = 0.25F;
++        constexpr float Ps3ExteriorStreamingProgressSeconds = 5.0F;
++        constexpr float Ps3ExteriorStreamingTimeoutSeconds = 120.0F;
++        constexpr float Ps3ExteriorStreamingCellSize = 8192.0F;
++        constexpr float Ps3DynamicResidencyMovementDistance = 3500.0F;
++        constexpr float Ps3DynamicResidencySettleSeconds = 2.0F;
++        constexpr float Ps3DynamicResidencyProgressSeconds = 5.0F;
++        constexpr float Ps3DynamicResidencyTimeoutSeconds = 60.0F;
++        constexpr float Ps3ReturnTraversalSettleSeconds = 2.0F;
++        constexpr float Ps3ReturnTraversalProgressSeconds = 5.0F;
++        constexpr float Ps3ReturnTraversalTimeoutSeconds = 60.0F;
++        constexpr float Ps3ReturnTraversalBoundaryClearance = 512.0F;
++        constexpr float Ps3ReturnTraversalDestinationUpperY = 5.0F * 8192.0F;
++        constexpr float Ps3MultiCellRoamingMovementDistance = 3500.0F;
++        constexpr float Ps3MultiCellRoamingBoundaryClearance = 512.0F;
++        constexpr float Ps3MultiCellRoamingSettleSeconds = 2.0F;
++        constexpr float Ps3MultiCellRoamingProgressSeconds = 5.0F;
++        constexpr float Ps3MultiCellRoamingLegTimeoutSeconds = 90.0F;
++        constexpr float Ps3MultiCellRoamingCaptureTimeoutSeconds = 15.0F;
++        constexpr float Ps3MultiCellRoamingBoundaryX = 16.0F * 8192.0F;
++        constexpr std::string_view Ps3DoorActivationSourceCell
++            = "Unknown Shipwreck, Cabin";
++        constexpr std::array<int, OpenMwActionChannelCount> Ps3ActionMap {
++            A_GameMenu,
++            A_Activate,
++            A_Use,
++            A_Jump,
++            A_Sneak,
++            A_MoveForwardBackward,
++            A_MoveLeftRight,
++            A_LookUpDown,
++            A_LookLeftRight,
++        };
++
++        constexpr float neutralValue(OpenMwActionChannel channel)
++        {
++            return channel >= OpenMwActionChannel::MoveForwardBackward
++                ? 0.5F : 0.0F;
++        }
++
++        bool ps3DiagnosticFileExists(const char* path)
++        {
++            std::FILE* const file = std::fopen(path, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3SdlGamepadDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3SdlGamepadDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3DoorActivationDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3DoorActivationDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3ExteriorStreamingDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3ExteriorStreamingDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3DynamicResidencyDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3DynamicResidencyDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3ReturnTraversalDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3ReturnTraversalDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        bool ps3MultiCellRoamingDiagnosticRequested()
++        {
++            std::FILE* const file
++                = std::fopen(Ps3MultiCellRoamingDiagnosticSentinelPath, "rb");
++            if (file == nullptr)
++                return false;
++            std::fclose(file);
++            return true;
++        }
++
++        void sendPs3ControllerAxis(ControllerManager& controllerManager,
++            SDL_GameControllerAxis controllerAxis, Sint16 value)
++        {
++            SDL_ControllerAxisEvent axis {};
++            axis.type = SDL_CONTROLLERAXISMOTION;
++            axis.which = Ps3SdlGamepadDiagnosticDeviceId;
++            axis.axis = controllerAxis;
++            axis.value = value;
++            controllerManager.axisMoved(Ps3SdlGamepadDiagnosticDeviceId, axis);
++        }
++
++        void neutralizePs3MovementAxes(ControllerManager& controllerManager)
++        {
++            sendPs3ControllerAxis(
++                controllerManager, SDL_CONTROLLER_AXIS_LEFTX, 0);
++            sendPs3ControllerAxis(
++                controllerManager, SDL_CONTROLLER_AXIS_LEFTY, 0);
++        }
++
++        bool writePs3DoorActivationReadyMarker(
++            const MWWorld::Cell& cell)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3DoorActivationReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const std::string_view name = cell.getNameId();
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP961_DOOR_TRANSITION_READY schema=1 "
++                "destination_type=%s grid_x=%d grid_y=%d name=%.*s\n",
++                cell.isExterior() ? "exterior" : "interior",
++                cell.getGridX(), cell.getGridY(), static_cast<int>(name.size()),
++                name.data()) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3ExteriorStreamingReadyMarker(const MWWorld::Cell& cell,
++            const osg::Vec3f& position, int sourceGridX, int sourceGridY,
++            double displacement)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3ExteriorStreamingReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_READY schema=1 "
++                "source_x=%d source_y=%d destination_x=%d destination_y=%d "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                sourceGridX, sourceGridY, cell.getGridX(), cell.getGridY(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3DynamicResidencyReadyMarker(const MWWorld::Cell& cell,
++            const osg::Vec3f& position, double displacement)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3DynamicResidencyReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_READY schema=1 "
++                "cell_x=%d cell_y=%d x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                cell.getGridX(), cell.getGridY(), static_cast<double>(position.x()),
++                static_cast<double>(position.y()), static_cast<double>(position.z()),
++                displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3ReturnTraversalReadyMarker(const MWWorld::Cell& cell,
++            const osg::Vec3f& position, double displacement)
++        {
++            std::FILE* const file
++                = std::fopen(Ps3ReturnTraversalReadyMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_READY schema=1 "
++                "source_x=16 source_y=5 destination_x=%d destination_y=%d "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                cell.getGridX(), cell.getGridY(), static_cast<double>(position.x()),
++                static_cast<double>(position.y()), static_cast<double>(position.z()),
++                displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3MultiCellRoamingReadyMarker(const char* path,
++            const char* stage, const MWWorld::Cell& cell,
++            const osg::Vec3f& position, double displacement)
++        {
++            std::FILE* const file = std::fopen(path, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_READY schema=1 "
++                "stage=%s cell_x=%d cell_y=%d x=%.6f y=%.6f z=%.6f "
++                "displacement=%.6f\n",
++                stage, cell.getGridX(), cell.getGridY(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++
++        bool writePs3InputMarker(
++            const OpenMWPS3::Input::GameplayConfigurationBinding& binding,
++            OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus status)
++        {
++            std::FILE* const file = std::fopen(Ps3InputMarkerPath, "wb");
++            if (file == nullptr)
++                return false;
++            const bool written = std::fprintf(file,
++                "OPENMW_PS3_GAMEPLAY_INPUT_CONSUMER_READY schema=1 "
++                "profile=%u generation=%u status=%u native_channels=%u\n",
++                static_cast<unsigned int>(binding.configuration.profile),
++                binding.generation, static_cast<unsigned int>(status),
++                binding.configuration.profile
++                        != OpenMWPS3::Input::InputProfile::DualShock3
++                    ? 1U : 0U) > 0;
++            return std::fclose(file) == 0 && written;
++        }
++    }
++#endif
++
+     InputManager::InputManager(SDL_Window* window, osg::ref_ptr<osgViewer::Viewer> viewer,
+         osg::ref_ptr<osgViewer::ScreenCaptureHandler> screenCaptureHandler, const std::filesystem::path& userFile,
+         bool userFileExists, const std::filesystem::path& userControllerBindingsFile,
+@@ -45,6 +347,121 @@ namespace MWInput
+         mInputWrapper->setMouseEventCallback(mMouseManager.get());
+         mInputWrapper->setControllerEventCallback(mControllerManager.get());
+         mInputWrapper->setSensorEventCallback(mSensorManager.get());
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        OpenMWPS3::Input::clearGameplaySideband();
++        const OpenMWPS3::Input::GameplayConfigurationBinding binding
++            = OpenMWPS3::Input::gameplayConfigurationBinding();
++        mPs3InputRuntime
++            = std::make_unique<OpenMWPS3::Input::Ps3OpenMwInputRuntime>();
++        const OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus status
++            = mPs3InputRuntime->start(binding);
++        if (status
++                != OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready
++            || !writePs3InputMarker(binding, status))
++        {
++            throw std::runtime_error(
++                "PS3 gameplay input consumer failed to start");
++        }
++        mPs3SdlGamepadDiagnosticEnabled
++            = binding.configuration.profile
++                == OpenMWPS3::Input::InputProfile::DualShock3
++            && ps3SdlGamepadDiagnosticRequested();
++        if (mPs3SdlGamepadDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_CONFIG schema=1 enabled=1 "
++                "device=1 movement_axis=left_y ui_button=b ui_action=inventory\n");
++            std::fflush(stdout);
++        }
++        mPs3DoorActivationDiagnosticEnabled
++            = binding.configuration.profile
++                == OpenMWPS3::Input::InputProfile::DualShock3
++            && ps3DoorActivationDiagnosticRequested();
++        if (mPs3DoorActivationDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP961_DOOR_CONFIG schema=1 enabled=1 "
++                "device=1 button=a action=%d source=Unknown_Shipwreck_Cabin "
++                "direct_position_write=0 direct_teleport=0 console=0\n",
++                A_Activate);
++            std::fflush(stdout);
++        }
++        mPs3ExteriorStreamingDiagnosticEnabled
++            = binding.configuration.profile
++                == OpenMWPS3::Input::InputProfile::DualShock3
++            && ps3ExteriorStreamingDiagnosticRequested();
++        if (mPs3ExteriorStreamingDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_CONFIG schema=1 enabled=1 "
++                "device=1 source_x=16 source_y=4 cell_size=8192 "
++                "loading_threshold=0 "
++                "route=sdl_controller_axes direct_position_write=0 "
++                "direct_teleport=0 console=0\n");
++            std::fflush(stdout);
++        }
++        mPs3DynamicResidencyDiagnosticEnabled
++            = mPs3ExteriorStreamingDiagnosticEnabled
++            && ps3DynamicResidencyDiagnosticRequested();
++        if (mPs3DynamicResidencyDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_CONFIG schema=1 enabled=1 "
++                "device=1 source_x=16 source_y=5 activation_radius=2048.0 "
++                "retirement_radius=2560.0 target_distance=3500.0 "
++                "route=sdl_controller_axes_combined direct_position_write=0 "
++                "direct_teleport=0 console=0\n");
++            std::fflush(stdout);
++        }
++        mPs3ReturnTraversalDiagnosticEnabled
++            = mPs3DynamicResidencyDiagnosticEnabled
++            && ps3ReturnTraversalDiagnosticRequested();
++        if (mPs3ReturnTraversalDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_CONFIG schema=1 enabled=1 "
++                "device=1 source_x=16 source_y=5 destination_x=16 destination_y=4 "
++                "route=sdl_controller_axes_combined_reverse left_y=32767 left_x=-32768 "
++                "direct_position_write=0 direct_teleport=0 console=0\n");
++            std::fflush(stdout);
++        }
++        mPs3MultiCellRoamingDiagnosticEnabled
++            = mPs3DoorActivationDiagnosticEnabled
++            && ps3MultiCellRoamingDiagnosticRequested();
++        if (mPs3MultiCellRoamingDiagnosticEnabled)
++        {
++            std::printf(
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_CONFIG schema=1 "
++                "enabled=1 device=1 outbound_source_x=16 outbound_source_y=4 "
++                "outbound_destination_x=15 outbound_destination_y=4 "
++                "return_destination_x=16 return_destination_y=4 "
++                "route=sdl_controller_axis_x_reverse outbound_left_x=-32768 "
++                "return_left_x=32767 left_y=0 target_distance=3500.0 "
++                "prerequisite=wp961_door_readback "
++                "direct_position_write=0 direct_teleport=0 console=0\n");
++            std::fflush(stdout);
++        }
++        if (binding.configuration.profile
++            != OpenMWPS3::Input::InputProfile::DualShock3)
++        {
++            for (std::size_t index = 0; index < Ps3ActionMap.size(); ++index)
++            {
++                const OpenMwActionChannel channel
++                    = static_cast<OpenMwActionChannel>(index);
++                mBindingsManager->setNativeActionValue(Ps3ActionMap[index],
++                    neutralValue(channel), true, false);
++            }
++        }
++        std::printf(
++            "OPENMW_PS3_GAMEPLAY_INPUT_CONSUMER_START schema=1 profile=%u "
++            "generation=%u native_channels=%u\n",
++            static_cast<unsigned int>(binding.configuration.profile),
++            binding.generation,
++            binding.configuration.profile
++                    != OpenMWPS3::Input::InputProfile::DualShock3
++                ? 1U : 0U);
++        std::fflush(stdout);
++#endif
+     }
+ 
+     void InputManager::clear()
+@@ -53,7 +470,1454 @@ namespace MWInput
+         mControlSwitch->clear();
+     }
+ 
+-    InputManager::~InputManager() {}
++    InputManager::~InputManager()
++    {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        if (mPs3InputRuntime)
++            mPs3InputRuntime->stop();
++        OpenMWPS3::Input::clearGameplaySideband();
++        mBindingsManager->clearNativeActionValues();
++#endif
++    }
++
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++    void InputManager::updatePs3GameplayInput(bool disableControls)
++    {
++        if (!mPs3InputRuntime)
++            return;
++        const OpenMWPS3::Input::Ps3OpenMwInputRuntimeFrame frame
++            = mPs3InputRuntime->update();
++        if (!frame.sampleReady)
++            return;
++        OpenMWPS3::Input::OpenMwActionFrame sidebandActions = frame.actions;
++        if (disableControls)
++        {
++            sidebandActions.combat = {};
++            sidebandActions.blockHeld = false;
++            sidebandActions.arcDashAim = false;
++            sidebandActions.arcDashCommit = false;
++        }
++        if (!OpenMWPS3::Input::publishGameplaySideband(
++                sidebandActions, frame.bindingGeneration))
++            OpenMWPS3::Input::clearGameplaySideband();
++        for (std::size_t index = 0; index < Ps3ActionMap.size(); ++index)
++        {
++            const OpenMwActionChannel channel
++                = static_cast<OpenMwActionChannel>(index);
++            const float value = disableControls
++                ? neutralValue(channel) : frame.actions.values[index];
++            mBindingsManager->setNativeActionValue(Ps3ActionMap[index], value,
++                frame.actions.authoritative[index]);
++        }
++        if (!disableControls && frame.actions.joystickActivity)
++            mControllerManager->setJoystickLastUsed(true);
++        if (!disableControls && frame.actions.snapYawRadians != 0.0F
++            && !MWBase::Environment::get().getWindowManager()->isGuiMode()
++            && mControlSwitch->get("playerlooking"))
++        {
++            MWBase::Environment::get().getWorld()->getPlayer().yaw(
++                frame.actions.snapYawRadians);
++        }
++        if (!mPs3InputSampleObserved
++            && frame.status
++                == OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready)
++        {
++            mPs3InputSampleObserved = true;
++            std::printf(
++                "OPENMW_PS3_GAMEPLAY_INPUT_SAMPLE schema=1 profile=%u "
++                "generation=%u route=%u tracking=%u transform=%u\n",
++                static_cast<unsigned int>(mPs3InputRuntime->profile()),
++                frame.bindingGeneration,
++                static_cast<unsigned int>(frame.actions.status),
++                static_cast<unsigned int>(frame.trackingStatus),
++                static_cast<unsigned int>(frame.transformStatus));
++            std::fflush(stdout);
++        }
++        if (!mPs3InputFailureReported
++            && frame.status
++                != OpenMWPS3::Input::Ps3OpenMwInputRuntimeStatus::Ready)
++        {
++            mPs3InputFailureReported = true;
++            std::printf(
++                "OPENMW_PS3_GAMEPLAY_INPUT_FAIL schema=1 status=%u "
++                "route=%u tracking=%u transform=%u\n",
++                static_cast<unsigned int>(frame.status),
++                static_cast<unsigned int>(frame.actions.status),
++                static_cast<unsigned int>(frame.trackingStatus),
++                static_cast<unsigned int>(frame.transformStatus));
++            std::fflush(stdout);
++        }
++    }
++
++    void InputManager::updatePs3SdlGamepadDiagnostic(float dt)
++    {
++        if (!mPs3SdlGamepadDiagnosticEnabled
++            || mPs3SdlGamepadDiagnosticStage >= 5)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (mPs3SdlGamepadDiagnosticStage == 0)
++        {
++            if (windowManager->isGuiMode()
++                || !mControlSwitch->get("playercontrols"))
++                return;
++            mPs3SdlGamepadDiagnosticElapsed += dt;
++            if (mPs3SdlGamepadDiagnosticElapsed
++                < Ps3SdlGamepadDiagnosticStartSeconds)
++                return;
++
++            const osg::Vec3f start = environment.getWorld()->getPlayerPtr()
++                .getRefData().getPosition().asVec3();
++            mPs3SdlGamepadDiagnosticStartX = start.x();
++            mPs3SdlGamepadDiagnosticStartY = start.y();
++            mPs3SdlGamepadDiagnosticStartZ = start.z();
++
++            SDL_ControllerAxisEvent axis {};
++            axis.type = SDL_CONTROLLERAXISMOTION;
++            axis.which = Ps3SdlGamepadDiagnosticDeviceId;
++            axis.axis = SDL_CONTROLLER_AXIS_LEFTY;
++            axis.value = Ps3SdlGamepadDiagnosticForwardAxisValue;
++            mControllerManager->axisMoved(
++                Ps3SdlGamepadDiagnosticDeviceId, axis);
++            mPs3SdlGamepadDiagnosticStage = 1;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=movement_begin "
++                "route=sdl_controller_axis device=%d axis=left_y raw=%d "
++                "action=%d value=%.6f x=%.6f y=%.6f z=%.6f\n",
++                Ps3SdlGamepadDiagnosticDeviceId,
++                static_cast<int>(axis.value), A_MoveForwardBackward,
++                mBindingsManager->getActionValue(A_MoveForwardBackward),
++                static_cast<double>(start.x()),
++                static_cast<double>(start.y()),
++                static_cast<double>(start.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        mPs3SdlGamepadDiagnosticElapsed += dt;
++        if (mPs3SdlGamepadDiagnosticStage == 1)
++        {
++            SDL_ControllerAxisEvent axis {};
++            axis.type = SDL_CONTROLLERAXISMOTION;
++            axis.which = Ps3SdlGamepadDiagnosticDeviceId;
++            axis.axis = SDL_CONTROLLER_AXIS_LEFTY;
++            axis.value = mPs3SdlGamepadDiagnosticElapsed
++                    < Ps3SdlGamepadDiagnosticMovementSeconds
++                ? Ps3SdlGamepadDiagnosticForwardAxisValue : 0;
++            mControllerManager->axisMoved(
++                Ps3SdlGamepadDiagnosticDeviceId, axis);
++            if (axis.value != 0)
++                return;
++            mPs3SdlGamepadDiagnosticStage = 2;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 2)
++        {
++            if (mPs3SdlGamepadDiagnosticElapsed
++                < Ps3SdlGamepadDiagnosticSettleSeconds)
++                return;
++            const osg::Vec3f position = environment.getWorld()->getPlayerPtr()
++                .getRefData().getPosition().asVec3();
++            const double dx = position.x() - mPs3SdlGamepadDiagnosticStartX;
++            const double dy = position.y() - mPs3SdlGamepadDiagnosticStartY;
++            const double dz = position.z() - mPs3SdlGamepadDiagnosticStartZ;
++            mPs3SdlGamepadDiagnosticDisplacement
++                = static_cast<float>(std::sqrt(dx * dx + dy * dy + dz * dz));
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=movement_complete "
++                "route=sdl_controller_axis action=%d neutral_value=%.6f "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                A_MoveForwardBackward,
++                mBindingsManager->getActionValue(A_MoveForwardBackward),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONDOWN;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_B;
++            button.state = SDL_PRESSED;
++            mControllerManager->buttonPressed(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3SdlGamepadDiagnosticStage = 3;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=inventory_press "
++                "route=sdl_controller_button device=%d button=b action=%d\n",
++                Ps3SdlGamepadDiagnosticDeviceId, A_Inventory);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 3
++            && mPs3SdlGamepadDiagnosticElapsed >= 0.2F)
++        {
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONUP;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_B;
++            button.state = SDL_RELEASED;
++            mControllerManager->buttonReleased(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3SdlGamepadDiagnosticStage = 4;
++            mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_SDL_GAMEPAD_ACTION schema=1 stage=inventory_release "
++                "route=sdl_controller_button device=%d button=b action=%d\n",
++                Ps3SdlGamepadDiagnosticDeviceId, A_Inventory);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3SdlGamepadDiagnosticStage == 4)
++        {
++            if (windowManager->getMode() == MWGui::GM_Inventory)
++            {
++                mPs3SdlGamepadDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_COMPLETE schema=1 "
++                    "route=sdl_controller_to_openmw_actions movement_action=%d "
++                    "inventory_action=%d gui_mode=inventory displacement=%.6f\n",
++                    A_MoveForwardBackward, A_Inventory,
++                    static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++                std::fflush(stdout);
++            }
++            else if (mPs3SdlGamepadDiagnosticElapsed
++                >= Ps3SdlGamepadDiagnosticUiTimeoutSeconds)
++            {
++                mPs3SdlGamepadDiagnosticStage = 6;
++                std::printf(
++                    "OPENMW_PS3_SDL_GAMEPAD_DIAGNOSTIC_FAIL schema=1 "
++                    "reason=inventory_mode_timeout mode=%d displacement=%.6f\n",
++                    static_cast<int>(windowManager->getMode()),
++                    static_cast<double>(mPs3SdlGamepadDiagnosticDisplacement));
++                std::fflush(stdout);
++            }
++        }
++    }
++
++    void InputManager::updatePs3DoorActivationDiagnostic(float dt)
++    {
++        if (!mPs3DoorActivationDiagnosticEnabled
++            || mPs3DoorActivationDiagnosticStage >= 4)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols"))
++            return;
++
++        mPs3DoorActivationDiagnosticElapsed += dt;
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++
++        if (mPs3DoorActivationDiagnosticStage == 0)
++        {
++            if (mPs3DoorActivationDiagnosticElapsed
++                < Ps3DoorActivationStartSeconds)
++                return;
++            const std::string_view sourceName = cell.getNameId();
++            const MWWorld::Ptr focus = world->getFocusObject();
++            if (sourceName != Ps3DoorActivationSourceCell || focus.isEmpty())
++            {
++                if (mPs3DoorActivationDiagnosticElapsed
++                    < Ps3DoorActivationTimeoutSeconds)
++                    return;
++                mPs3DoorActivationDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP961_DOOR_FAIL schema=1 "
++                    "reason=%s source=%.*s\n",
++                    sourceName != Ps3DoorActivationSourceCell
++                        ? "unexpected_source_cell" : "focus_missing",
++                    static_cast<int>(sourceName.size()), sourceName.data());
++                std::fflush(stdout);
++                return;
++            }
++            if (!focus.getCellRef().getTeleport())
++            {
++                mPs3DoorActivationDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP961_DOOR_FAIL schema=1 "
++                    "reason=focus_not_teleport focus=%s\n",
++                    focus.getCellRef().getRefId().getRefIdString().c_str());
++                std::fflush(stdout);
++                return;
++            }
++
++            const ESM::Position destination = focus.getCellRef().getDoorDest();
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONDOWN;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_A;
++            button.state = SDL_PRESSED;
++            mControllerManager->buttonPressed(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3DoorActivationDiagnosticStage = 1;
++            mPs3DoorActivationDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP961_DOOR_ACTION schema=1 stage=press "
++                "route=sdl_controller_button device=1 button=a action=%d "
++                "source=Unknown_Shipwreck_Cabin focus=%s teleport=1 "
++                "dest_cell=%s dest_x=%.6f dest_y=%.6f dest_z=%.6f\n",
++                A_Activate,
++                focus.getCellRef().getRefId().getRefIdString().c_str(),
++                "exterior",
++                static_cast<double>(destination.pos[0]),
++                static_cast<double>(destination.pos[1]),
++                static_cast<double>(destination.pos[2]));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3DoorActivationDiagnosticStage == 1)
++        {
++            if (mPs3DoorActivationDiagnosticElapsed
++                < Ps3DoorActivationReleaseSeconds)
++                return;
++            SDL_ControllerButtonEvent button {};
++            button.type = SDL_CONTROLLERBUTTONUP;
++            button.which = Ps3SdlGamepadDiagnosticDeviceId;
++            button.button = SDL_CONTROLLER_BUTTON_A;
++            button.state = SDL_RELEASED;
++            mControllerManager->buttonReleased(
++                Ps3SdlGamepadDiagnosticDeviceId, button);
++            mPs3DoorActivationDiagnosticStage = 2;
++            mPs3DoorActivationDiagnosticElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP961_DOOR_ACTION schema=1 stage=release "
++                "route=sdl_controller_button device=1 button=a action=%d\n",
++                A_Activate);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3DoorActivationDiagnosticStage == 2)
++        {
++            if (!cell.isExterior())
++            {
++                if (mPs3DoorActivationDiagnosticElapsed
++                    < Ps3DoorActivationTimeoutSeconds)
++                    return;
++                mPs3DoorActivationDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP961_DOOR_FAIL schema=1 "
++                    "reason=transition_timeout source=Unknown_Shipwreck_Cabin\n");
++                std::fflush(stdout);
++                return;
++            }
++
++            const bool readyWritten = writePs3DoorActivationReadyMarker(cell);
++            const std::string_view destinationName = cell.getNameId();
++            std::printf(
++                "OPENMW_PS3_WP961_DOOR_ACTION schema=1 stage=complete "
++                "route=sdl_controller_to_openmw_activate destination_type=exterior "
++                "grid_x=%d grid_y=%d name=%.*s ready_written=%u\n",
++                cell.getGridX(), cell.getGridY(),
++                static_cast<int>(destinationName.size()), destinationName.data(),
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3DoorActivationDiagnosticStage = readyWritten ? 3 : 5;
++        }
++    }
++
++    void InputManager::updatePs3ExteriorStreamingDiagnostic(float dt)
++    {
++        if (!mPs3ExteriorStreamingDiagnosticEnabled
++            || mPs3ExteriorStreamingDiagnosticStage >= 7)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols"))
++            return;
++
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        const osg::Vec3f position
++            = player.getRefData().getPosition().asVec3();
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 0)
++        {
++            if (!cell.isExterior() || cell.getGridX() != 16
++                || cell.getGridY() != 4
++                || mPs3DoorActivationDiagnosticStage != 3)
++                return;
++            mPs3ExteriorStreamingDiagnosticStageElapsed += dt;
++            if (mPs3ExteriorStreamingDiagnosticStageElapsed
++                < Ps3ExteriorStreamingStartDelaySeconds)
++                return;
++
++            mPs3ExteriorStreamingSourceGridX = cell.getGridX();
++            mPs3ExteriorStreamingSourceGridY = cell.getGridY();
++            mPs3ExteriorStreamingStartX = position.x();
++            mPs3ExteriorStreamingStartY = position.y();
++            mPs3ExteriorStreamingStartZ = position.z();
++            mPs3ExteriorStreamingProbeStartX = position.x();
++            mPs3ExteriorStreamingProbeStartY = position.y();
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY,
++                Ps3SdlGamepadDiagnosticForwardAxisValue);
++            mPs3ExteriorStreamingDiagnosticStage = 1;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_PROBE schema=1 "
++                "stage=forward_begin axis=left_y raw=-32768 "
++                "source_x=%d source_y=%d x=%.6f y=%.6f z=%.6f yaw=%.6f\n",
++                cell.getGridX(), cell.getGridY(),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                static_cast<double>(player.getRefData().getPosition().rot[2]));
++            std::fflush(stdout);
++            return;
++        }
++
++        mPs3ExteriorStreamingDiagnosticTotalElapsed += dt;
++        mPs3ExteriorStreamingDiagnosticStageElapsed += dt;
++
++        if (mPs3ExteriorStreamingDiagnosticStage >= 1
++            && mPs3ExteriorStreamingDiagnosticStage <= 5
++            && cell.isExterior()
++            && (cell.getGridX() != mPs3ExteriorStreamingSourceGridX
++                || cell.getGridY() != mPs3ExteriorStreamingSourceGridY))
++        {
++            neutralizePs3MovementAxes(*mControllerManager);
++            mPs3ExteriorStreamingDestinationGridX = cell.getGridX();
++            mPs3ExteriorStreamingDestinationGridY = cell.getGridY();
++            mPs3ExteriorStreamingDiagnosticStage = 6;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_BOUNDARY schema=1 "
++                "source_x=%d source_y=%d destination_x=%d destination_y=%d "
++                "x=%.6f y=%.6f z=%.6f elapsed=%.6f\n",
++                mPs3ExteriorStreamingSourceGridX,
++                mPs3ExteriorStreamingSourceGridY, cell.getGridX(),
++                cell.getGridY(), static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                static_cast<double>(mPs3ExteriorStreamingDiagnosticTotalElapsed));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 1)
++        {
++            if (mPs3ExteriorStreamingDiagnosticStageElapsed
++                < Ps3ExteriorStreamingProbeSeconds)
++            {
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY,
++                    Ps3SdlGamepadDiagnosticForwardAxisValue);
++                return;
++            }
++            sendPs3ControllerAxis(
++                *mControllerManager, SDL_CONTROLLER_AXIS_LEFTY, 0);
++            mPs3ExteriorStreamingForwardDx
++                = position.x() - mPs3ExteriorStreamingProbeStartX;
++            mPs3ExteriorStreamingForwardDy
++                = position.y() - mPs3ExteriorStreamingProbeStartY;
++            mPs3ExteriorStreamingDiagnosticStage = 2;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_PROBE schema=1 "
++                "stage=forward_complete dx=%.6f dy=%.6f x=%.6f y=%.6f\n",
++                static_cast<double>(mPs3ExteriorStreamingForwardDx),
++                static_cast<double>(mPs3ExteriorStreamingForwardDy),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 2)
++        {
++            if (mPs3ExteriorStreamingDiagnosticStageElapsed
++                < Ps3ExteriorStreamingProbeSettleSeconds)
++                return;
++            mPs3ExteriorStreamingProbeStartX = position.x();
++            mPs3ExteriorStreamingProbeStartY = position.y();
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, 32767);
++            mPs3ExteriorStreamingDiagnosticStage = 3;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_PROBE schema=1 "
++                "stage=right_begin axis=left_x raw=32767 x=%.6f y=%.6f\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 3)
++        {
++            if (mPs3ExteriorStreamingDiagnosticStageElapsed
++                < Ps3ExteriorStreamingProbeSeconds)
++            {
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTX, 32767);
++                return;
++            }
++            sendPs3ControllerAxis(
++                *mControllerManager, SDL_CONTROLLER_AXIS_LEFTX, 0);
++            mPs3ExteriorStreamingRightDx
++                = position.x() - mPs3ExteriorStreamingProbeStartX;
++            mPs3ExteriorStreamingRightDy
++                = position.y() - mPs3ExteriorStreamingProbeStartY;
++            mPs3ExteriorStreamingDiagnosticStage = 4;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_PROBE schema=1 "
++                "stage=right_complete dx=%.6f dy=%.6f x=%.6f y=%.6f\n",
++                static_cast<double>(mPs3ExteriorStreamingRightDx),
++                static_cast<double>(mPs3ExteriorStreamingRightDy),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 4)
++        {
++            if (mPs3ExteriorStreamingDiagnosticStageElapsed
++                < Ps3ExteriorStreamingProbeSettleSeconds)
++                return;
++            struct Candidate
++            {
++                SDL_GameControllerAxis axis;
++                Sint16 value;
++                float dx;
++                float dy;
++                const char* name;
++            };
++            const std::array<Candidate, 4> candidates {{
++                { SDL_CONTROLLER_AXIS_LEFTY, -32768,
++                    mPs3ExteriorStreamingForwardDx,
++                    mPs3ExteriorStreamingForwardDy, "forward" },
++                { SDL_CONTROLLER_AXIS_LEFTY, 32767,
++                    -mPs3ExteriorStreamingForwardDx,
++                    -mPs3ExteriorStreamingForwardDy, "backward" },
++                { SDL_CONTROLLER_AXIS_LEFTX, 32767,
++                    mPs3ExteriorStreamingRightDx,
++                    mPs3ExteriorStreamingRightDy, "right" },
++                { SDL_CONTROLLER_AXIS_LEFTX, -32768,
++                    -mPs3ExteriorStreamingRightDx,
++                    -mPs3ExteriorStreamingRightDy, "left" },
++            }};
++            const float cellMinX = cell.getGridX()
++                * Ps3ExteriorStreamingCellSize;
++            const float cellMaxX = cellMinX + Ps3ExteriorStreamingCellSize;
++            const float cellMinY = cell.getGridY()
++                * Ps3ExteriorStreamingCellSize;
++            const float cellMaxY = cellMinY + Ps3ExteriorStreamingCellSize;
++            float bestSeconds = Ps3ExteriorStreamingTimeoutSeconds + 1.0F;
++            const Candidate* best = nullptr;
++            int bestTargetX = cell.getGridX();
++            int bestTargetY = cell.getGridY();
++            const char* bestBoundary = "none";
++            for (const Candidate& candidate : candidates)
++            {
++                if (std::abs(candidate.dx) > 0.5F)
++                {
++                    const bool east = candidate.dx > 0.0F;
++                    const float distance = east
++                        ? cellMaxX - position.x() : position.x() - cellMinX;
++                    const float seconds = distance / std::abs(candidate.dx)
++                        * Ps3ExteriorStreamingProbeSeconds;
++                    if (seconds < bestSeconds)
++                    {
++                        bestSeconds = seconds;
++                        best = &candidate;
++                        bestTargetX = cell.getGridX() + (east ? 1 : -1);
++                        bestTargetY = cell.getGridY();
++                        bestBoundary = east ? "east" : "west";
++                    }
++                }
++                if (std::abs(candidate.dy) > 0.5F)
++                {
++                    const bool north = candidate.dy > 0.0F;
++                    const float distance = north
++                        ? cellMaxY - position.y() : position.y() - cellMinY;
++                    const float seconds = distance / std::abs(candidate.dy)
++                        * Ps3ExteriorStreamingProbeSeconds;
++                    if (seconds < bestSeconds)
++                    {
++                        bestSeconds = seconds;
++                        best = &candidate;
++                        bestTargetX = cell.getGridX();
++                        bestTargetY = cell.getGridY() + (north ? 1 : -1);
++                        bestBoundary = north ? "north" : "south";
++                    }
++                }
++            }
++            if (best == nullptr || bestSeconds > Ps3ExteriorStreamingTimeoutSeconds)
++            {
++                mPs3ExteriorStreamingDiagnosticStage = 8;
++                std::printf(
++                    "OPENMW_PS3_WP962_EXTERIOR_STREAMING_FAIL schema=1 "
++                    "reason=no_viable_controller_vector forward_dx=%.6f "
++                    "forward_dy=%.6f right_dx=%.6f right_dy=%.6f\n",
++                    static_cast<double>(mPs3ExteriorStreamingForwardDx),
++                    static_cast<double>(mPs3ExteriorStreamingForwardDy),
++                    static_cast<double>(mPs3ExteriorStreamingRightDx),
++                    static_cast<double>(mPs3ExteriorStreamingRightDy));
++                std::fflush(stdout);
++                return;
++            }
++            mPs3ExteriorStreamingMovementAxis = best->axis;
++            mPs3ExteriorStreamingMovementValue = best->value;
++            mPs3ExteriorStreamingDestinationGridX = bestTargetX;
++            mPs3ExteriorStreamingDestinationGridY = bestTargetY;
++            sendPs3ControllerAxis(*mControllerManager,
++                mPs3ExteriorStreamingMovementAxis,
++                mPs3ExteriorStreamingMovementValue);
++            mPs3ExteriorStreamingDiagnosticStage = 5;
++            mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++            mPs3ExteriorStreamingProgressElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_MOVE schema=1 "
++                "stage=begin direction=%s axis=%s raw=%d boundary=%s "
++                "source_x=%d source_y=%d expected_x=%d expected_y=%d "
++                "estimated_seconds=%.6f x=%.6f y=%.6f "
++                "direct_position_write=0 direct_teleport=0 console=0\n",
++                best->name,
++                best->axis == SDL_CONTROLLER_AXIS_LEFTX
++                    ? "left_x" : "left_y",
++                static_cast<int>(best->value), bestBoundary,
++                cell.getGridX(), cell.getGridY(), bestTargetX, bestTargetY,
++                static_cast<double>(bestSeconds),
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 5)
++        {
++            sendPs3ControllerAxis(*mControllerManager,
++                mPs3ExteriorStreamingMovementAxis,
++                mPs3ExteriorStreamingMovementValue);
++            mPs3ExteriorStreamingProgressElapsed += dt;
++            if (mPs3ExteriorStreamingProgressElapsed
++                >= Ps3ExteriorStreamingProgressSeconds)
++            {
++                mPs3ExteriorStreamingProgressElapsed = 0.0F;
++                const double dx = position.x() - mPs3ExteriorStreamingStartX;
++                const double dy = position.y() - mPs3ExteriorStreamingStartY;
++                const double dz = position.z() - mPs3ExteriorStreamingStartZ;
++                std::printf(
++                    "OPENMW_PS3_WP962_EXTERIOR_STREAMING_MOVE schema=1 "
++                    "stage=progress source_x=%d source_y=%d current_x=%d "
++                    "current_y=%d x=%.6f y=%.6f z=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    mPs3ExteriorStreamingSourceGridX,
++                    mPs3ExteriorStreamingSourceGridY, cell.getGridX(),
++                    cell.getGridY(), static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()),
++                    std::sqrt(dx * dx + dy * dy + dz * dz),
++                    static_cast<double>(mPs3ExteriorStreamingDiagnosticTotalElapsed));
++                std::fflush(stdout);
++            }
++            if (mPs3ExteriorStreamingDiagnosticTotalElapsed
++                >= Ps3ExteriorStreamingTimeoutSeconds)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3ExteriorStreamingDiagnosticStage = 8;
++                std::printf(
++                    "OPENMW_PS3_WP962_EXTERIOR_STREAMING_FAIL schema=1 "
++                    "reason=boundary_timeout source_x=%d source_y=%d "
++                    "current_x=%d current_y=%d x=%.6f y=%.6f z=%.6f\n",
++                    mPs3ExteriorStreamingSourceGridX,
++                    mPs3ExteriorStreamingSourceGridY, cell.getGridX(),
++                    cell.getGridY(), static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++            }
++            return;
++        }
++
++        if (mPs3ExteriorStreamingDiagnosticStage == 6)
++        {
++            if (!cell.isExterior()
++                || cell.getGridX() != mPs3ExteriorStreamingDestinationGridX
++                || cell.getGridY() != mPs3ExteriorStreamingDestinationGridY
++                || mPs3ExteriorStreamingDiagnosticStageElapsed < 1.0F)
++                return;
++            const double dx = position.x() - mPs3ExteriorStreamingStartX;
++            const double dy = position.y() - mPs3ExteriorStreamingStartY;
++            const double dz = position.z() - mPs3ExteriorStreamingStartZ;
++            const double displacement = std::sqrt(dx * dx + dy * dy + dz * dz);
++            const bool readyWritten = writePs3ExteriorStreamingReadyMarker(
++                cell, position, mPs3ExteriorStreamingSourceGridX,
++                mPs3ExteriorStreamingSourceGridY, displacement);
++            std::printf(
++                "OPENMW_PS3_WP962_EXTERIOR_STREAMING_COMPLETE schema=1 "
++                "route=sdl_controller_axes source_x=%d source_y=%d "
++                "destination_x=%d destination_y=%d x=%.6f y=%.6f z=%.6f "
++                "displacement=%.6f elapsed=%.6f ready_written=%u "
++                "direct_position_write=0 direct_teleport=0 console=0\n",
++                mPs3ExteriorStreamingSourceGridX,
++                mPs3ExteriorStreamingSourceGridY, cell.getGridX(),
++                cell.getGridY(), static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement,
++                static_cast<double>(mPs3ExteriorStreamingDiagnosticTotalElapsed),
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3ExteriorStreamingDiagnosticStage = readyWritten ? 7 : 8;
++        }
++    }
++
++    void InputManager::updatePs3DynamicResidencyDiagnostic(float dt)
++    {
++        if (!mPs3DynamicResidencyDiagnosticEnabled
++            || mPs3DynamicResidencyDiagnosticStage >= 3)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols"))
++            return;
++
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++
++        if (mPs3DynamicResidencyDiagnosticStage == 0)
++        {
++            if (mPs3ExteriorStreamingDiagnosticStage != 7
++                || !cell.isExterior() || cell.getGridX() != 16
++                || cell.getGridY() != 5)
++                return;
++            mPs3DynamicResidencyStartX = position.x();
++            mPs3DynamicResidencyStartY = position.y();
++            mPs3DynamicResidencyStartZ = position.z();
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY,
++                Ps3SdlGamepadDiagnosticForwardAxisValue);
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, 32767);
++            mPs3DynamicResidencyDiagnosticStage = 1;
++            mPs3DynamicResidencyStageElapsed = 0.0F;
++            mPs3DynamicResidencyTotalElapsed = 0.0F;
++            mPs3DynamicResidencyProgressElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_MOVE schema=1 stage=begin "
++                "route=sdl_controller_axes_combined left_y=-32768 left_x=32767 "
++                "cell_x=16 cell_y=5 x=%.6f y=%.6f z=%.6f "
++                "target_distance=3500.0 direct_position_write=0 direct_teleport=0 "
++                "console=0\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        mPs3DynamicResidencyStageElapsed += dt;
++        mPs3DynamicResidencyTotalElapsed += dt;
++        mPs3DynamicResidencyProgressElapsed += dt;
++        const double dx = position.x() - mPs3DynamicResidencyStartX;
++        const double dy = position.y() - mPs3DynamicResidencyStartY;
++        const double dz = position.z() - mPs3DynamicResidencyStartZ;
++        const double displacement = std::sqrt(dx * dx + dy * dy + dz * dz);
++
++        if (mPs3DynamicResidencyDiagnosticStage == 1)
++        {
++            if (!cell.isExterior() || cell.getGridX() != 16 || cell.getGridY() != 5)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3DynamicResidencyDiagnosticStage = 3;
++                std::printf(
++                    "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_FAIL schema=1 "
++                    "reason=left_target_cell cell_x=%d cell_y=%d x=%.6f y=%.6f "
++                    "displacement=%.6f\n",
++                    cell.getGridX(), cell.getGridY(), static_cast<double>(position.x()),
++                    static_cast<double>(position.y()), displacement);
++                std::fflush(stdout);
++                return;
++            }
++            if (displacement < Ps3DynamicResidencyMovementDistance
++                && mPs3DynamicResidencyTotalElapsed
++                    < Ps3DynamicResidencyTimeoutSeconds)
++            {
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY,
++                    Ps3SdlGamepadDiagnosticForwardAxisValue);
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTX, 32767);
++                if (mPs3DynamicResidencyProgressElapsed
++                    >= Ps3DynamicResidencyProgressSeconds)
++                {
++                    mPs3DynamicResidencyProgressElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_MOVE schema=1 "
++                        "stage=progress cell_x=16 cell_y=5 x=%.6f y=%.6f z=%.6f "
++                        "displacement=%.6f elapsed=%.6f\n",
++                        static_cast<double>(position.x()),
++                        static_cast<double>(position.y()),
++                        static_cast<double>(position.z()), displacement,
++                        static_cast<double>(mPs3DynamicResidencyTotalElapsed));
++                    std::fflush(stdout);
++                }
++                return;
++            }
++            neutralizePs3MovementAxes(*mControllerManager);
++            if (displacement < Ps3DynamicResidencyMovementDistance)
++            {
++                mPs3DynamicResidencyDiagnosticStage = 3;
++                std::printf(
++                    "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_FAIL schema=1 "
++                    "reason=movement_timeout cell_x=16 cell_y=5 x=%.6f y=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()), static_cast<double>(position.y()),
++                    displacement, static_cast<double>(mPs3DynamicResidencyTotalElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            mPs3DynamicResidencyDiagnosticStage = 2;
++            mPs3DynamicResidencyStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_MOVE schema=1 stage=settle "
++                "cell_x=16 cell_y=5 x=%.6f y=%.6f z=%.6f displacement=%.6f\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3DynamicResidencyDiagnosticStage == 2
++            && mPs3DynamicResidencyStageElapsed
++                >= Ps3DynamicResidencySettleSeconds)
++        {
++            const bool readyWritten = writePs3DynamicResidencyReadyMarker(
++                cell, position, displacement);
++            std::printf(
++                "OPENMW_PS3_WP963_DYNAMIC_RESIDENCY_COMPLETE schema=1 "
++                "route=sdl_controller_axes_combined cell_x=16 cell_y=5 "
++                "x=%.6f y=%.6f z=%.6f displacement=%.6f elapsed=%.6f "
++                "ready_written=%u direct_position_write=0 direct_teleport=0 "
++                "console=0\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement,
++                static_cast<double>(mPs3DynamicResidencyTotalElapsed),
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3DynamicResidencyDiagnosticCompleted = readyWritten;
++            mPs3DynamicResidencyDiagnosticStage = readyWritten ? 3 : 4;
++        }
++    }
++
++    void InputManager::updatePs3ReturnTraversalDiagnostic(float dt)
++    {
++        if (!mPs3ReturnTraversalDiagnosticEnabled
++            || mPs3ReturnTraversalDiagnosticStage >= 4)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols"))
++            return;
++
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++
++        if (mPs3ReturnTraversalDiagnosticStage == 0)
++        {
++            if (!mPs3DynamicResidencyDiagnosticCompleted
++                || !cell.isExterior() || cell.getGridX() != 16
++                || cell.getGridY() != 5)
++                return;
++            mPs3ReturnTraversalStartX = position.x();
++            mPs3ReturnTraversalStartY = position.y();
++            mPs3ReturnTraversalStartZ = position.z();
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY, 32767);
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, -32768);
++            mPs3ReturnTraversalDiagnosticStage = 1;
++            mPs3ReturnTraversalStageElapsed = 0.0F;
++            mPs3ReturnTraversalTotalElapsed = 0.0F;
++            mPs3ReturnTraversalProgressElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_MOVE schema=1 stage=begin "
++                "route=sdl_controller_axes_combined_reverse left_y=32767 left_x=-32768 "
++                "source_x=16 source_y=5 destination_x=16 destination_y=4 "
++                "x=%.6f y=%.6f z=%.6f direct_position_write=0 direct_teleport=0 "
++                "console=0\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        mPs3ReturnTraversalStageElapsed += dt;
++        mPs3ReturnTraversalTotalElapsed += dt;
++        mPs3ReturnTraversalProgressElapsed += dt;
++        const double dx = position.x() - mPs3ReturnTraversalStartX;
++        const double dy = position.y() - mPs3ReturnTraversalStartY;
++        const double dz = position.z() - mPs3ReturnTraversalStartZ;
++        const double displacement = std::sqrt(dx * dx + dy * dy + dz * dz);
++
++        if (mPs3ReturnTraversalDiagnosticStage == 1)
++        {
++            const bool inSource = cell.isExterior()
++                && cell.getGridX() == 16 && cell.getGridY() == 5;
++            const bool inDestination = cell.isExterior()
++                && cell.getGridX() == 16 && cell.getGridY() == 4;
++            if (!inSource && !inDestination)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3ReturnTraversalDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP964_RETURN_TRAVERSAL_FAIL schema=1 "
++                    "reason=wrong_cell cell_x=%d cell_y=%d x=%.6f y=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(), static_cast<double>(position.x()),
++                    static_cast<double>(position.y()), displacement,
++                    static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            if (inDestination)
++            {
++                mPs3ReturnTraversalDiagnosticStage = 2;
++                mPs3ReturnTraversalStageElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP964_RETURN_TRAVERSAL_BOUNDARY schema=1 "
++                    "source_x=16 source_y=5 destination_x=16 destination_y=4 "
++                    "x=%.6f y=%.6f z=%.6f displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()), static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            if (mPs3ReturnTraversalTotalElapsed
++                >= Ps3ReturnTraversalTimeoutSeconds)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3ReturnTraversalDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP964_RETURN_TRAVERSAL_FAIL schema=1 "
++                    "reason=movement_timeout cell_x=16 cell_y=5 x=%.6f y=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()), static_cast<double>(position.y()),
++                    displacement, static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY, 32767);
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, -32768);
++            if (mPs3ReturnTraversalProgressElapsed
++                >= Ps3ReturnTraversalProgressSeconds)
++            {
++                mPs3ReturnTraversalProgressElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP964_RETURN_TRAVERSAL_MOVE schema=1 stage=progress "
++                    "cell_x=16 cell_y=5 x=%.6f y=%.6f z=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()), static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++                std::fflush(stdout);
++            }
++            return;
++        }
++
++        if (mPs3ReturnTraversalDiagnosticStage == 2
++            && (!cell.isExterior() || cell.getGridX() != 16
++                || cell.getGridY() != 4))
++        {
++            neutralizePs3MovementAxes(*mControllerManager);
++            mPs3ReturnTraversalDiagnosticStage = 5;
++            std::printf(
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_FAIL schema=1 "
++                "reason=left_destination_during_clearance cell_x=%d cell_y=%d "
++                "x=%.6f y=%.6f displacement=%.6f elapsed=%.6f\n",
++                cell.getGridX(), cell.getGridY(), static_cast<double>(position.x()),
++                static_cast<double>(position.y()), displacement,
++                static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ReturnTraversalDiagnosticStage == 2)
++        {
++            const double clearance
++                = Ps3ReturnTraversalDestinationUpperY - position.y();
++            if (clearance < Ps3ReturnTraversalBoundaryClearance
++                && mPs3ReturnTraversalTotalElapsed
++                    < Ps3ReturnTraversalTimeoutSeconds)
++            {
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY, 32767);
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTX, -32768);
++                return;
++            }
++            neutralizePs3MovementAxes(*mControllerManager);
++            if (clearance < Ps3ReturnTraversalBoundaryClearance)
++            {
++                mPs3ReturnTraversalDiagnosticStage = 5;
++                std::printf(
++                    "OPENMW_PS3_WP964_RETURN_TRAVERSAL_FAIL schema=1 "
++                    "reason=clearance_timeout cell_x=16 cell_y=4 x=%.6f y=%.6f "
++                    "clearance=%.6f displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()), static_cast<double>(position.y()),
++                    clearance, displacement,
++                    static_cast<double>(mPs3ReturnTraversalTotalElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            mPs3ReturnTraversalDiagnosticStage = 3;
++            mPs3ReturnTraversalStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_MOVE schema=1 "
++                "stage=safety_settle cell_x=16 cell_y=4 x=%.6f y=%.6f z=%.6f "
++                "clearance=%.6f displacement=%.6f\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), clearance, displacement);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3ReturnTraversalDiagnosticStage == 3
++            && mPs3ReturnTraversalStageElapsed >= Ps3ReturnTraversalSettleSeconds)
++        {
++            const bool readyWritten = writePs3ReturnTraversalReadyMarker(
++                cell, position, displacement);
++            std::printf(
++                "OPENMW_PS3_WP964_RETURN_TRAVERSAL_COMPLETE schema=1 "
++                "route=sdl_controller_axes_combined_reverse source_x=16 source_y=5 "
++                "destination_x=16 destination_y=4 x=%.6f y=%.6f z=%.6f "
++                "displacement=%.6f elapsed=%.6f ready_written=%u "
++                "direct_position_write=0 direct_teleport=0 console=0\n",
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement,
++                static_cast<double>(mPs3ReturnTraversalTotalElapsed),
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3ReturnTraversalDiagnosticStage = readyWritten ? 4 : 5;
++        }
++    }
++
++    void InputManager::updatePs3MultiCellRoamingDiagnostic(float dt)
++    {
++        if (!mPs3MultiCellRoamingDiagnosticEnabled
++            || mPs3MultiCellRoamingDiagnosticStage >= 6)
++            return;
++
++        const MWBase::Environment& environment = MWBase::Environment::get();
++        if (environment.getStateManager()->getState()
++            != MWBase::StateManager::State_Running)
++            return;
++        MWBase::WindowManager* const windowManager
++            = environment.getWindowManager();
++        MWBase::World* const world = environment.getWorld();
++        const MWWorld::Ptr player = world->getPlayerPtr();
++        const MWWorld::Cell& cell = *player.getCell()->getCell();
++        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 0)
++        {
++            mPs3MultiCellRoamingStageElapsed += dt;
++            const bool priorReadback = ps3DiagnosticFileExists(
++                Ps3DoorActivationReadbackMarkerPath);
++            const bool controlsEnabled
++                = mControlSwitch->get("playercontrols");
++            const bool startReady = mPs3DoorActivationDiagnosticStage == 3
++                && priorReadback && cell.isExterior()
++                && cell.getGridX() == 16 && cell.getGridY() == 4
++                && !windowManager->isGuiMode() && controlsEnabled;
++            if (!startReady)
++            {
++                if (mPs3MultiCellRoamingStageElapsed
++                    >= Ps3MultiCellRoamingProgressSeconds)
++                {
++                    mPs3MultiCellRoamingStageElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_WAIT schema=1 "
++                        "door_stage=%d prior_readback=%u state=%d gui=%u "
++                        "controls=%u exterior=%u cell_x=%d cell_y=%d\n",
++                        mPs3DoorActivationDiagnosticStage,
++                        priorReadback ? 1U : 0U,
++                        static_cast<int>(environment.getStateManager()->getState()),
++                        windowManager->isGuiMode() ? 1U : 0U,
++                        controlsEnabled ? 1U : 0U, cell.isExterior() ? 1U : 0U,
++                        cell.getGridX(), cell.getGridY());
++                    std::fflush(stdout);
++                }
++                return;
++            }
++            mPs3MultiCellRoamingStartX = position.x();
++            mPs3MultiCellRoamingStartY = position.y();
++            mPs3MultiCellRoamingStartZ = position.z();
++            mPs3MultiCellRoamingOutboundBoundaryObserved = false;
++            mPs3MultiCellRoamingReturnBoundaryObserved = false;
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY, 0);
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, -32768);
++            mPs3MultiCellRoamingDiagnosticStage = 1;
++            mPs3MultiCellRoamingStageElapsed = 0.0F;
++            mPs3MultiCellRoamingTotalElapsed = 0.0F;
++            mPs3MultiCellRoamingProgressElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                "stage=outbound_begin route=sdl_controller_axis_x_reverse "
++                "left_y=0 left_x=-32768 source_x=16 source_y=4 "
++                "destination_x=15 destination_y=4 x=%.6f y=%.6f z=%.6f "
++                "direct_position_write=0 direct_teleport=0 console=0\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()));
++            std::fflush(stdout);
++            return;
++        }
++
++        if (windowManager->isGuiMode()
++            || !mControlSwitch->get("playercontrols"))
++            return;
++
++        mPs3MultiCellRoamingStageElapsed += dt;
++        mPs3MultiCellRoamingTotalElapsed += dt;
++        mPs3MultiCellRoamingProgressElapsed += dt;
++        const double dx = position.x() - mPs3MultiCellRoamingStartX;
++        const double dy = position.y() - mPs3MultiCellRoamingStartY;
++        const double dz = position.z() - mPs3MultiCellRoamingStartZ;
++        const double displacement = std::sqrt(dx * dx + dy * dy + dz * dz);
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 1)
++        {
++            const bool inSource = cell.isExterior()
++                && cell.getGridX() == 16 && cell.getGridY() == 4;
++            const bool inDestination = cell.isExterior()
++                && cell.getGridX() == 15 && cell.getGridY() == 4;
++            if (!inSource && !inDestination)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=outbound reason=wrong_cell cell_x=%d cell_y=%d "
++                    "x=%.6f y=%.6f displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            if (inDestination
++                && !mPs3MultiCellRoamingOutboundBoundaryObserved)
++            {
++                mPs3MultiCellRoamingOutboundBoundaryObserved = true;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_BOUNDARY schema=1 "
++                    "stage=outbound source_x=16 source_y=4 destination_x=15 "
++                    "destination_y=4 x=%.6f y=%.6f z=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++            }
++            if (displacement < Ps3MultiCellRoamingMovementDistance
++                && mPs3MultiCellRoamingStageElapsed
++                    < Ps3MultiCellRoamingLegTimeoutSeconds)
++            {
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY, 0);
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTX, -32768);
++                if (mPs3MultiCellRoamingProgressElapsed
++                    >= Ps3MultiCellRoamingProgressSeconds)
++                {
++                    mPs3MultiCellRoamingProgressElapsed = 0.0F;
++                    std::printf(
++                        "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                        "stage=outbound_progress cell_x=%d cell_y=%d x=%.6f "
++                        "y=%.6f z=%.6f displacement=%.6f elapsed=%.6f\n",
++                        cell.getGridX(), cell.getGridY(),
++                        static_cast<double>(position.x()),
++                        static_cast<double>(position.y()),
++                        static_cast<double>(position.z()), displacement,
++                        static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                    std::fflush(stdout);
++                }
++                return;
++            }
++            neutralizePs3MovementAxes(*mControllerManager);
++            if (displacement < Ps3MultiCellRoamingMovementDistance
++                || !inDestination
++                || !mPs3MultiCellRoamingOutboundBoundaryObserved)
++            {
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=outbound reason=movement_timeout_or_destination "
++                    "cell_x=%d cell_y=%d displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            mPs3MultiCellRoamingOutboundDisplacement = displacement;
++            mPs3MultiCellRoamingDiagnosticStage = 2;
++            mPs3MultiCellRoamingStageElapsed = 0.0F;
++            std::printf(
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                "stage=outbound_settle cell_x=15 cell_y=4 x=%.6f y=%.6f "
++                "z=%.6f displacement=%.6f\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()), displacement);
++            std::fflush(stdout);
++            return;
++        }
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 2)
++        {
++            if (!cell.isExterior() || cell.getGridX() != 15
++                || cell.getGridY() != 4)
++            {
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=outbound_settle reason=left_destination "
++                    "cell_x=%d cell_y=%d\n",
++                    cell.getGridX(), cell.getGridY());
++                std::fflush(stdout);
++                return;
++            }
++            if (mPs3MultiCellRoamingStageElapsed
++                < Ps3MultiCellRoamingSettleSeconds)
++                return;
++            const bool readyWritten = writePs3MultiCellRoamingReadyMarker(
++                Ps3MultiCellRoamingOutboundReadyMarkerPath, "outbound", cell,
++                position, mPs3MultiCellRoamingOutboundDisplacement);
++            std::printf(
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_OUTBOUND_COMPLETE schema=1 "
++                "cell_x=15 cell_y=4 x=%.6f y=%.6f z=%.6f "
++                "displacement=%.6f ready_written=%u\n",
++                static_cast<double>(position.x()),
++                static_cast<double>(position.y()),
++                static_cast<double>(position.z()),
++                mPs3MultiCellRoamingOutboundDisplacement,
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3MultiCellRoamingDiagnosticStage = readyWritten ? 3 : 7;
++            mPs3MultiCellRoamingStageElapsed = 0.0F;
++            return;
++        }
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 3)
++        {
++            neutralizePs3MovementAxes(*mControllerManager);
++            if (ps3DiagnosticFileExists(
++                    Ps3MultiCellRoamingOutboundReadbackMarkerPath))
++            {
++                mPs3MultiCellRoamingStartX = position.x();
++                mPs3MultiCellRoamingStartY = position.y();
++                mPs3MultiCellRoamingStartZ = position.z();
++                mPs3MultiCellRoamingDiagnosticStage = 4;
++                mPs3MultiCellRoamingStageElapsed = 0.0F;
++                mPs3MultiCellRoamingProgressElapsed = 0.0F;
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTY, 0);
++                sendPs3ControllerAxis(*mControllerManager,
++                    SDL_CONTROLLER_AXIS_LEFTX, 32767);
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                    "stage=return_begin route=sdl_controller_axis_x_reverse "
++                    "left_y=0 left_x=32767 source_x=15 source_y=4 "
++                    "destination_x=16 destination_y=4 x=%.6f y=%.6f z=%.6f\n",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()));
++                std::fflush(stdout);
++                return;
++            }
++            if (mPs3MultiCellRoamingStageElapsed
++                >= Ps3MultiCellRoamingCaptureTimeoutSeconds)
++            {
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=outbound_capture reason=timeout elapsed=%.6f\n",
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++            }
++            return;
++        }
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 4)
++        {
++            const bool inSource = cell.isExterior()
++                && cell.getGridX() == 15 && cell.getGridY() == 4;
++            const bool inDestination = cell.isExterior()
++                && cell.getGridX() == 16 && cell.getGridY() == 4;
++            if (!inSource && !inDestination)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=return reason=wrong_cell cell_x=%d cell_y=%d "
++                    "x=%.6f y=%.6f displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            if (inDestination && !mPs3MultiCellRoamingReturnBoundaryObserved)
++            {
++                mPs3MultiCellRoamingReturnBoundaryObserved = true;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_BOUNDARY schema=1 "
++                    "stage=return source_x=15 source_y=4 destination_x=16 "
++                    "destination_y=4 x=%.6f y=%.6f z=%.6f "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++            }
++            const double clearance
++                = static_cast<double>(position.x())
++                - Ps3MultiCellRoamingBoundaryX;
++            if (inDestination
++                && clearance >= Ps3MultiCellRoamingBoundaryClearance)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3MultiCellRoamingDiagnosticStage = 5;
++                mPs3MultiCellRoamingStageElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                    "stage=return_settle cell_x=16 cell_y=4 x=%.6f y=%.6f "
++                    "z=%.6f clearance=%.6f displacement=%.6f\n",
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), clearance,
++                    displacement);
++                std::fflush(stdout);
++                return;
++            }
++            if (mPs3MultiCellRoamingStageElapsed
++                >= Ps3MultiCellRoamingLegTimeoutSeconds)
++            {
++                neutralizePs3MovementAxes(*mControllerManager);
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=return reason=movement_timeout cell_x=%d cell_y=%d "
++                    "displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++                return;
++            }
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTY, 0);
++            sendPs3ControllerAxis(*mControllerManager,
++                SDL_CONTROLLER_AXIS_LEFTX, 32767);
++            if (mPs3MultiCellRoamingProgressElapsed
++                >= Ps3MultiCellRoamingProgressSeconds)
++            {
++                mPs3MultiCellRoamingProgressElapsed = 0.0F;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_MOVE schema=1 "
++                    "stage=return_progress cell_x=%d cell_y=%d x=%.6f y=%.6f "
++                    "z=%.6f displacement=%.6f elapsed=%.6f\n",
++                    cell.getGridX(), cell.getGridY(),
++                    static_cast<double>(position.x()),
++                    static_cast<double>(position.y()),
++                    static_cast<double>(position.z()), displacement,
++                    static_cast<double>(mPs3MultiCellRoamingStageElapsed));
++                std::fflush(stdout);
++            }
++            return;
++        }
++
++        if (mPs3MultiCellRoamingDiagnosticStage == 5
++            && mPs3MultiCellRoamingStageElapsed
++                >= Ps3MultiCellRoamingSettleSeconds)
++        {
++            if (!cell.isExterior() || cell.getGridX() != 16
++                || cell.getGridY() != 4)
++            {
++                mPs3MultiCellRoamingDiagnosticStage = 7;
++                std::printf(
++                    "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_FAIL schema=1 "
++                    "stage=return_settle reason=left_destination "
++                    "cell_x=%d cell_y=%d\n",
++                    cell.getGridX(), cell.getGridY());
++                std::fflush(stdout);
++                return;
++            }
++            const bool readyWritten = writePs3MultiCellRoamingReadyMarker(
++                Ps3MultiCellRoamingReturnReadyMarkerPath, "return", cell,
++                position, displacement);
++            std::printf(
++                "OPENMW_PS3_WP965_MULTI_CELL_ROAMING_COMPLETE schema=1 "
++                "outbound_source_x=16 outbound_source_y=4 "
++                "outbound_destination_x=15 outbound_destination_y=4 "
++                "return_destination_x=16 return_destination_y=4 "
++                "outbound_displacement=%.6f return_displacement=%.6f "
++                "elapsed=%.6f ready_written=%u direct_position_write=0 "
++                "direct_teleport=0 console=0\n",
++                mPs3MultiCellRoamingOutboundDisplacement, displacement,
++                static_cast<double>(mPs3MultiCellRoamingTotalElapsed),
++                readyWritten ? 1U : 0U);
++            std::fflush(stdout);
++            mPs3MultiCellRoamingDiagnosticStage = readyWritten ? 6 : 7;
++        }
++    }
++#endif
+ 
+     void InputManager::update(float dt, bool disableControls, bool disableEvents)
+     {
+@@ -64,11 +1928,23 @@ namespace MWInput
+ 
+         if (disableControls)
+         {
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++            updatePs3GameplayInput(true);
++#endif
+             mMouseManager->updateCursorMode();
+             return;
+         }
+ 
+         mBindingsManager->update(dt);
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        updatePs3GameplayInput(false);
++        updatePs3SdlGamepadDiagnostic(dt);
++        updatePs3DoorActivationDiagnostic(dt);
++        updatePs3ExteriorStreamingDiagnostic(dt);
++        updatePs3DynamicResidencyDiagnostic(dt);
++        updatePs3ReturnTraversalDiagnostic(dt);
++        updatePs3MultiCellRoamingDiagnostic(dt);
++#endif
+ 
+         mMouseManager->updateCursorMode();
+ 
+diff --git a/apps/openmw/mwinput/inputmanagerimp.hpp b/apps/openmw/mwinput/inputmanagerimp.hpp
+index 611679a..8405e23 100644
+--- a/apps/openmw/mwinput/inputmanagerimp.hpp
++++ b/apps/openmw/mwinput/inputmanagerimp.hpp
+@@ -29,6 +29,13 @@ namespace SDLUtil
+     class InputWrapper;
+ }
+ 
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++namespace OpenMWPS3::Input
++{
++    class Ps3OpenMwInputRuntime;
++}
++#endif
++
+ struct SDL_Window;
+ 
+ namespace MWInput
+@@ -110,6 +117,15 @@ namespace MWInput
+         bool mControlsDisabled;
+ 
+         void saveBindings() override;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        void updatePs3GameplayInput(bool disableControls);
++        void updatePs3SdlGamepadDiagnostic(float dt);
++        void updatePs3DoorActivationDiagnostic(float dt);
++        void updatePs3ExteriorStreamingDiagnostic(float dt);
++        void updatePs3DynamicResidencyDiagnostic(float dt);
++        void updatePs3ReturnTraversalDiagnostic(float dt);
++        void updatePs3MultiCellRoamingDiagnostic(float dt);
++#endif
+ 
+         std::unique_ptr<SDLUtil::InputWrapper> mInputWrapper;
+         std::unique_ptr<BindingsManager> mBindingsManager;
+@@ -120,6 +136,71 @@ namespace MWInput
+         std::unique_ptr<ControllerManager> mControllerManager;
+         std::unique_ptr<SensorManager> mSensorManager;
+         std::unique_ptr<GyroManager> mGyroManager;
++#if defined(OPENMW_PS3_NATIVE_GAMEPLAY_INPUT)
++        std::unique_ptr<OpenMWPS3::Input::Ps3OpenMwInputRuntime>
++            mPs3InputRuntime;
++        bool mPs3InputSampleObserved = false;
++        bool mPs3InputFailureReported = false;
++        bool mPs3SdlGamepadDiagnosticEnabled = false;
++        int mPs3SdlGamepadDiagnosticStage = 0;
++        float mPs3SdlGamepadDiagnosticElapsed = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartX = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartY = 0.0F;
++        float mPs3SdlGamepadDiagnosticStartZ = 0.0F;
++        float mPs3SdlGamepadDiagnosticDisplacement = 0.0F;
++        bool mPs3DoorActivationDiagnosticEnabled = false;
++        int mPs3DoorActivationDiagnosticStage = 0;
++        float mPs3DoorActivationDiagnosticElapsed = 0.0F;
++        bool mPs3ExteriorStreamingDiagnosticEnabled = false;
++        int mPs3ExteriorStreamingDiagnosticStage = 0;
++        float mPs3ExteriorStreamingDiagnosticStageElapsed = 0.0F;
++        float mPs3ExteriorStreamingDiagnosticTotalElapsed = 0.0F;
++        float mPs3ExteriorStreamingProgressElapsed = 0.0F;
++        float mPs3ExteriorStreamingStartX = 0.0F;
++        float mPs3ExteriorStreamingStartY = 0.0F;
++        float mPs3ExteriorStreamingStartZ = 0.0F;
++        float mPs3ExteriorStreamingProbeStartX = 0.0F;
++        float mPs3ExteriorStreamingProbeStartY = 0.0F;
++        float mPs3ExteriorStreamingForwardDx = 0.0F;
++        float mPs3ExteriorStreamingForwardDy = 0.0F;
++        float mPs3ExteriorStreamingRightDx = 0.0F;
++        float mPs3ExteriorStreamingRightDy = 0.0F;
++        SDL_GameControllerAxis mPs3ExteriorStreamingMovementAxis
++            = SDL_CONTROLLER_AXIS_INVALID;
++        Sint16 mPs3ExteriorStreamingMovementValue = 0;
++        int mPs3ExteriorStreamingSourceGridX = 0;
++        int mPs3ExteriorStreamingSourceGridY = 0;
++        int mPs3ExteriorStreamingDestinationGridX = 0;
++        int mPs3ExteriorStreamingDestinationGridY = 0;
++        bool mPs3DynamicResidencyDiagnosticEnabled = false;
++        int mPs3DynamicResidencyDiagnosticStage = 0;
++        float mPs3DynamicResidencyStageElapsed = 0.0F;
++        float mPs3DynamicResidencyTotalElapsed = 0.0F;
++        float mPs3DynamicResidencyProgressElapsed = 0.0F;
++        float mPs3DynamicResidencyStartX = 0.0F;
++        float mPs3DynamicResidencyStartY = 0.0F;
++        float mPs3DynamicResidencyStartZ = 0.0F;
++        bool mPs3DynamicResidencyDiagnosticCompleted = false;
++        bool mPs3ReturnTraversalDiagnosticEnabled = false;
++        int mPs3ReturnTraversalDiagnosticStage = 0;
++        float mPs3ReturnTraversalStageElapsed = 0.0F;
++        float mPs3ReturnTraversalTotalElapsed = 0.0F;
++        float mPs3ReturnTraversalProgressElapsed = 0.0F;
++        float mPs3ReturnTraversalStartX = 0.0F;
++        float mPs3ReturnTraversalStartY = 0.0F;
++        float mPs3ReturnTraversalStartZ = 0.0F;
++        bool mPs3MultiCellRoamingDiagnosticEnabled = false;
++        int mPs3MultiCellRoamingDiagnosticStage = 0;
++        float mPs3MultiCellRoamingStageElapsed = 0.0F;
++        float mPs3MultiCellRoamingTotalElapsed = 0.0F;
++        float mPs3MultiCellRoamingProgressElapsed = 0.0F;
++        float mPs3MultiCellRoamingStartX = 0.0F;
++        float mPs3MultiCellRoamingStartY = 0.0F;
++        float mPs3MultiCellRoamingStartZ = 0.0F;
++        double mPs3MultiCellRoamingOutboundDisplacement = 0.0;
++        bool mPs3MultiCellRoamingOutboundBoundaryObserved = false;
++        bool mPs3MultiCellRoamingReturnBoundaryObserved = false;
++#endif
+     };
+ }
+ #endif
+diff --git a/apps/openmw/mwrender/objects.cpp b/apps/openmw/mwrender/objects.cpp
+index 9393846..fde0837 100644
+--- a/apps/openmw/mwrender/objects.cpp
++++ b/apps/openmw/mwrender/objects.cpp
+@@ -196,6 +196,11 @@ namespace MWRender
+         }
+     }
+ 
++    std::size_t Objects::flushUnrefQueueAndWait(SceneUtil::WorkQueue& workQueue)
++    {
++        return mUnrefQueue.flushAndWait(workQueue);
++    }
++
+     void Objects::updatePtr(const MWWorld::Ptr& old, const MWWorld::Ptr& cur)
+     {
+         osg::ref_ptr<osg::Node> objectNode = cur.getRefData().getBaseNode();
+diff --git a/apps/openmw/mwrender/objects.hpp b/apps/openmw/mwrender/objects.hpp
+index b4359fd..39684e8 100644
+--- a/apps/openmw/mwrender/objects.hpp
++++ b/apps/openmw/mwrender/objects.hpp
+@@ -27,6 +27,7 @@ namespace MWWorld
+ namespace SceneUtil
+ {
+     class UnrefQueue;
++    class WorkQueue;
+ }
+ 
+ namespace MWRender
+@@ -85,6 +86,7 @@ namespace MWRender
+         ///< \return found?
+ 
+         void removeCell(const MWWorld::CellStore* store);
++        std::size_t flushUnrefQueueAndWait(SceneUtil::WorkQueue& workQueue);
+ 
+         /// Updates containing cell for object rendering data
+         void updatePtr(const MWWorld::Ptr& old, const MWWorld::Ptr& cur);
+diff --git a/apps/openmw/mwrender/renderingmanager.cpp b/apps/openmw/mwrender/renderingmanager.cpp
+index 1bd2c76..2e1f6e5 100644
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -2,6 +2,8 @@
+ 
+ #include <cstdlib>
+ #include <limits>
++#include <new>
++#include <stdexcept>
+ 
+ #include <osg/ClipControl>
+ #include <osg/ComputeBoundsVisitor>
+@@ -53,6 +55,12 @@
+ #include <components/detournavigator/navigator.hpp>
+ #include <components/detournavigator/navmeshcacheitem.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++
++#include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
++#endif
++
+ #include "../mwworld/cellstore.hpp"
+ #include "../mwworld/class.hpp"
+ #include "../mwworld/groundcoverstore.hpp"
+@@ -170,6 +178,12 @@ namespace MWRender
+         sceneRoot->setNodeMask(Mask_Scene);
+         sceneRoot->setName("Scene Root");
+ 
++#if defined(__PSL1GHT__)
++        if (!OpenMWPS3::OSG::installNativeWorldBridge(*sceneRoot))
++            throw std::runtime_error(
++                "Unable to install the native PS3 OSG world bridge");
++#endif
++
+         int shadowCastingTraversalMask = Mask_Scene;
+         if (Settings::shadows().mActorShadows)
+             shadowCastingTraversalMask |= Mask_Actor;
+@@ -225,11 +239,13 @@ namespace MWRender
+ 
+         mObjects = std::make_unique<Objects>(mResourceSystem, sceneRoot, unrefQueue);
+ 
++#if !defined(__PSL1GHT__)
+         if (getenv("OPENMW_DONT_PRECOMPILE") == nullptr)
+         {
+             mViewer->setIncrementalCompileOperation(new osgUtil::IncrementalCompileOperation);
+             mViewer->getIncrementalCompileOperation()->setTargetFrameRate(Settings::cells().mTargetFramerate);
+         }
++#endif
+ 
+         mDebugDraw = new Debug::DebugDrawer(mResourceSystem->getSceneManager()->getShaderManager());
+         mDebugDraw->setNodeMask(Mask_Debug);
+@@ -368,6 +384,9 @@ namespace MWRender
+ 
+     RenderingManager::~RenderingManager()
+     {
++#if defined(__PSL1GHT__)
++        OpenMWPS3::OSG::shutdownNativeWorldBridge();
++#endif
+         // let background loading thread finish before we delete anything else
+         mWorkQueue = nullptr;
+     }
+@@ -399,6 +418,13 @@ namespace MWRender
+ 
+     void RenderingManager::preloadCommonAssets()
+     {
++#ifdef __PSL1GHT__
++        // Preloading is a latency optimization. Retaining the complete sky,
++        // water, and base-animation set exhausts PS3 main memory before the
++        // first game frame, so load these assets on demand instead.
++        return;
++#endif
++
+         osg::ref_ptr<PreloadCommonAssetsWorkItem> workItem(new PreloadCommonAssetsWorkItem(mResourceSystem));
+         mSky->listAssetsToPreload(workItem->mModels, workItem->mTextures);
+         mWater->listAssetsToPreload(workItem->mTextures);
+@@ -555,6 +581,16 @@ namespace MWRender
+         mWater->removeCell(store);
+     }
+ 
++    std::size_t RenderingManager::flushUnrefQueueAndWait()
++    {
++        return mObjects->flushUnrefQueueAndWait(*mWorkQueue);
++    }
++
++    std::size_t RenderingManager::clearTerrainViewCache()
++    {
++        return mTerrain->clearCachedViews();
++    }
++
+     void RenderingManager::enableTerrain(bool enable, ESM::RefId worldspace)
+     {
+         if (!enable)
+@@ -650,46 +686,67 @@ namespace MWRender
+ 
+     void RenderingManager::update(float dt, bool paused)
+     {
++#if defined(__PSL1GHT__)
++        const char* ps3RenderingStage = "report_stats";
++#define OPENMW_PS3_RENDERING_STAGE(value) ps3RenderingStage = value
++        try
++        {
++#else
++#define OPENMW_PS3_RENDERING_STAGE(value) static_cast<void>(0)
++#endif
+         reportStats();
+ 
++        OPENMW_PS3_RENDERING_STAGE("shader_update");
+         mResourceSystem->getSceneManager()->getShaderManager().update(*mViewer);
+ 
++        OPENMW_PS3_RENDERING_STAGE("water_rain");
+         mWater->setRainIntensity(mSky->getRainRipplesEnabled() ? mSky->getPrecipitationAlpha() : 0.f);
+ 
++        OPENMW_PS3_RENDERING_STAGE("water_update");
+         mWater->update(dt, paused);
+         if (!paused)
+         {
++            OPENMW_PS3_RENDERING_STAGE("effects_update");
+             mEffectManager->update(dt);
++            OPENMW_PS3_RENDERING_STAGE("sky_update");
+             mSky->update(dt);
+ 
+             const MWWorld::Ptr& player = mPlayerAnimation->getPtr();
+             osg::Vec3f playerPos(player.getRefData().getPosition().asVec3());
+ 
++            OPENMW_PS3_RENDERING_STAGE("shared_uniforms");
+             float windSpeed = mSky->getBaseWindSpeed();
+             mSharedUniformStateUpdater->setWindSpeed(windSpeed);
+             mSharedUniformStateUpdater->setPlayerPos(playerPos);
+         }
+ 
++        OPENMW_PS3_RENDERING_STAGE("navmesh_update");
+         updateNavMesh();
++        OPENMW_PS3_RENDERING_STAGE("recast_update");
+         updateRecastMesh();
+ 
++        OPENMW_PS3_RENDERING_STAGE("projection_update");
+         if (mUpdateProjectionMatrix)
+         {
+             mUpdateProjectionMatrix = false;
+             updateProjectionMatrix();
+         }
++        OPENMW_PS3_RENDERING_STAGE("camera_update");
+         mCamera->update(dt, paused);
+ 
++        OPENMW_PS3_RENDERING_STAGE("fog_query");
+         bool isUnderwater = mWater->isUnderwater(mCamera->getPosition());
+ 
+         float fogStart = mFog->getFogStart(isUnderwater);
+         float fogEnd = mFog->getFogEnd(isUnderwater);
+         osg::Vec4f fogColor = mFog->getFogColor(isUnderwater);
+ 
++        OPENMW_PS3_RENDERING_STAGE("fog_state");
+         mStateUpdater->setFogStart(fogStart);
+         mStateUpdater->setFogEnd(fogEnd);
+         setFogColor(fogColor);
+ 
++        OPENMW_PS3_RENDERING_STAGE("postprocess_state");
+         auto world = MWBase::Environment::get().getWorld();
+         const auto& stateUpdater = mPostProcessor->getStateUpdater();
+ 
+@@ -704,6 +761,17 @@ namespace MWRender
+         stateUpdater->setWindSpeed(world->getWindSpeed());
+         stateUpdater->setSkyColor(mSky->getSkyColor());
+         mPostProcessor->setUnderwaterFlag(isUnderwater);
++#if defined(__PSL1GHT__)
++        }
++        catch (const std::bad_alloc&)
++        {
++            std::printf(
++                "OPENMW_PS3_RENDERING_BAD_ALLOC schema=1 stage=%s\n",
++                ps3RenderingStage);
++            throw;
++        }
++#endif
++#undef OPENMW_PS3_RENDERING_STAGE
+     }
+ 
+     void RenderingManager::updatePlayerPtr(const MWWorld::Ptr& ptr)
+@@ -1167,7 +1235,12 @@ namespace MWRender
+         // Since our fog is not radial yet, we should take FOV in account, otherwise terrain near viewing distance may
+         // disappear. Limit FOV here just for sure, otherwise viewing distance can be too high.
+         float distanceMult = std::cos(osg::DegreesToRadians(std::min(fov, 140.f)) / 2.f);
+-        mTerrain->setViewDistance(mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f));
++        float terrainViewDistance
++            = mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f);
++#if defined(__PSL1GHT__)
++        terrainViewDistance *= mPs3TerrainViewDistanceScale;
++#endif
++        mTerrain->setViewDistance(terrainViewDistance);
+ 
+         if (mPostProcessor)
+         {
+@@ -1260,7 +1333,12 @@ namespace MWRender
+ 
+         newChunkMgr.mTerrain->setTargetFrameRate(Settings::cells().mTargetFramerate);
+         float distanceMult = std::cos(osg::DegreesToRadians(std::min(mFieldOfView, 140.f)) / 2.f);
+-        newChunkMgr.mTerrain->setViewDistance(mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f));
++        float terrainViewDistance
++            = mViewDistance * (distanceMult ? 1.f / distanceMult : 1.f);
++#if defined(__PSL1GHT__)
++        terrainViewDistance *= mPs3TerrainViewDistanceScale;
++#endif
++        newChunkMgr.mTerrain->setViewDistance(terrainViewDistance);
+         newChunkMgr.mTerrain->enableHeightCullCallback(Settings::terrain().mWaterCulling);
+ 
+         return mWorldspaceChunks.emplace(worldspace, std::move(newChunkMgr)).first->second;
+@@ -1384,6 +1462,33 @@ namespace MWRender
+         updateProjectionMatrix();
+     }
+ 
++#if defined(__PSL1GHT__)
++    void RenderingManager::setPs3TerrainViewDistanceScale(float scale)
++    {
++        const float bounded = scale < 0.5f ? 0.5f
++            : scale > 1.f ? 1.f : scale;
++        if (bounded == mPs3TerrainViewDistanceScale)
++            return;
++        mPs3TerrainViewDistanceScale = bounded;
++        const float distanceMult = std::cos(
++            osg::DegreesToRadians(std::min(mFieldOfView, 140.f)) / 2.f);
++        const float terrainViewDistance = mViewDistance
++            * (distanceMult ? 1.f / distanceMult : 1.f)
++            * mPs3TerrainViewDistanceScale;
++        for (auto& entry : mWorldspaceChunks)
++        {
++            if (entry.second.mTerrain)
++                entry.second.mTerrain->setViewDistance(terrainViewDistance);
++        }
++    }
++
++    void RenderingManager::setPs3WaterRippleUpdateDivisor(
++        std::uint8_t divisor)
++    {
++        mWater->setPs3RippleUpdateDivisor(divisor);
++    }
++#endif
++
+     float RenderingManager::getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace)
+     {
+         return getWorldspaceChunkMgr(worldspace).mTerrain->getHeightAt(pos);
+diff --git a/apps/openmw/mwrender/renderingmanager.hpp b/apps/openmw/mwrender/renderingmanager.hpp
+index c416778..a78c84e 100644
+--- a/apps/openmw/mwrender/renderingmanager.hpp
++++ b/apps/openmw/mwrender/renderingmanager.hpp
+@@ -13,6 +13,7 @@
+ 
+ #include <osgUtil/IncrementalCompileOperation>
+ 
++#include <cstdint>
+ #include <deque>
+ #include <memory>
+ #include <span>
+@@ -151,6 +152,8 @@ namespace MWRender
+ 
+         void addCell(const MWWorld::CellStore* store);
+         void removeCell(const MWWorld::CellStore* store);
++        std::size_t flushUnrefQueueAndWait();
++        std::size_t clearTerrainViewCache();
+ 
+         void enableTerrain(bool enable, ESM::RefId worldspace);
+ 
+@@ -232,6 +235,10 @@ namespace MWRender
+         float getViewDistance() const { return mViewDistance; }
+ 
+         void setViewDistance(float distance, bool delay = false);
++#if defined(__PSL1GHT__)
++        void setPs3TerrainViewDistanceScale(float scale);
++        void setPs3WaterRippleUpdateDivisor(std::uint8_t divisor);
++#endif
+ 
+         float getTerrainHeightAt(const osg::Vec3f& pos, ESM::RefId worldspace);
+ 
+@@ -355,6 +362,9 @@ namespace MWRender
+ 
+         float mNearClip;
+         float mViewDistance;
++#if defined(__PSL1GHT__)
++        float mPs3TerrainViewDistanceScale = 1.f;
++#endif
+         bool mFieldOfViewOverridden;
+         float mFieldOfViewOverride;
+         float mFieldOfView;
+diff --git a/apps/openmw/mwrender/sky.cpp b/apps/openmw/mwrender/sky.cpp
+index b705fb9..fc99b69 100644
+--- a/apps/openmw/mwrender/sky.cpp
++++ b/apps/openmw/mwrender/sky.cpp
+@@ -9,6 +9,10 @@
+ #include <osgParticle/Operator>
+ #include <osgParticle/ParticleSystemUpdater>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ #include <components/settings/values.hpp>
+ 
+ #include <components/sceneutil/controller.hpp>
+@@ -270,7 +274,33 @@ namespace MWRender
+ 
+         mEarlyRenderBinRoot = new osg::Group;
+         // render before the world is rendered
++#if defined(__PSL1GHT__)
++        osg::StateSet* const skyStateSet
++            = mEarlyRenderBinRoot->getOrCreateStateSet();
++        skyStateSet->setName("OpenMWPS3SkyEnvironment");
++        std::FILE* const censusSentinel = std::fopen(
++            "/app_home/openmw/wp967-environment-census.enabled", "rb");
++        const bool diagnosticCensus = censusSentinel != nullptr;
++        if (censusSentinel != nullptr)
++            std::fclose(censusSentinel);
++        std::FILE* const skyRouteSentinel = diagnosticCensus
++            ? std::fopen("/app_home/openmw/wp967-route-sky.enabled", "rb")
++            : nullptr;
++        const bool routeSkyNatively
++            = !diagnosticCensus || skyRouteSentinel != nullptr;
++        if (skyRouteSentinel != nullptr)
++            std::fclose(skyRouteSentinel);
++        skyStateSet->setRenderBinDetails(RenderBin_Sky,
++            routeSkyNatively ? "OpenMWPS3WorldBin" : "RenderBin");
++        std::printf(
++            "OPENMW_PS3_ENVIRONMENT_BIN_ROUTE schema=1 "
++            "category=sky bin=%d native=%u\n",
++            static_cast<int>(RenderBin_Sky),
++            routeSkyNatively ? 1U : 0U);
++        std::fflush(stdout);
++#else
+         mEarlyRenderBinRoot->getOrCreateStateSet()->setRenderBinDetails(RenderBin_Sky, "RenderBin");
++#endif
+         // Prevent unwanted clipping by water reflection camera's clipping plane
+         mEarlyRenderBinRoot->getOrCreateStateSet()->setMode(GL_CLIP_PLANE0, osg::StateAttribute::OFF);
+ 
+diff --git a/apps/openmw/mwrender/transparentpass.cpp b/apps/openmw/mwrender/transparentpass.cpp
+index 7dee522..81d0fec 100644
+--- a/apps/openmw/mwrender/transparentpass.cpp
++++ b/apps/openmw/mwrender/transparentpass.cpp
+@@ -1,5 +1,7 @@
+ #include "transparentpass.hpp"
+ 
++#include <cstdio>
++
+ #include <osg/AlphaFunc>
+ #include <osg/BlendFunc>
+ #include <osg/Material>
+@@ -48,6 +50,22 @@ namespace MWRender
+     void TransparentDepthBinCallback::drawImplementation(
+         osgUtil::RenderBin* bin, osg::RenderInfo& renderInfo, osgUtil::RenderLeaf*& previous)
+     {
++#if defined(__PSL1GHT__)
++        // The PS3 native-RSX path consumes the ordinary RenderBin traversal
++        // directly and does not expose the legacy OpenGL FBO blit entry point.
++        // Preserve the transparent draw traversal without entering that
++        // unsupported compatibility path.
++        static bool reportedNativeBypass = false;
++        if (!reportedNativeBypass)
++        {
++            std::printf("OPENMW_PS3_TRANSPARENT_DEPTH_BYPASS schema=1 native_rsx=1 traversal=1\n");
++            std::fflush(stdout);
++            reportedNativeBypass = true;
++        }
++        bin->drawImplementation(renderInfo, previous);
++        return;
++#endif
++
+         osg::State& state = *renderInfo.getState();
+         osg::GLExtensions* ext = state.get<osg::GLExtensions>();
+ 
+diff --git a/apps/openmw/mwsound/soundmanagerimp.cpp b/apps/openmw/mwsound/soundmanagerimp.cpp
+index 8471dbe..121cd00 100644
+--- a/apps/openmw/mwsound/soundmanagerimp.cpp
++++ b/apps/openmw/mwsound/soundmanagerimp.cpp
+@@ -3,6 +3,12 @@
+ #include <algorithm>
+ #include <map>
+ #include <numeric>
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
+ #include <sstream>
+ 
+ #include <osg/Matrixf>
+@@ -42,6 +48,23 @@ namespace MWSound
+         constexpr float sSfxFadeOutDuration = 1.0f;
+         constexpr float sSoundCullDistance = 2000.f;
+ 
++#if defined(__PSL1GHT__)
++        struct Ps3RegionSoundMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3RegionSoundMemory(Ps3RegionSoundMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        constexpr std::uint32_t sPs3RegionSoundReserveBytes
++            = 24u * 1024u * 1024u;
++#endif
++
+         WaterSoundUpdaterSettings makeWaterSoundUpdaterSettings()
+         {
+             WaterSoundUpdaterSettings settings;
+@@ -251,6 +274,32 @@ namespace MWSound
+             mOutput->finishStream(mMusic.get());
+             mMusic = nullptr;
+         }
++        mCurrentMusic = VFS::Path::Normalized();
++    }
++
++    bool SoundManager::suspendMusicForLoading()
++    {
++        if (!isMusicPlaying() || mCurrentMusic.value().empty())
++            return false;
++
++        const VFS::Path::Normalized filename = mCurrentMusic;
++        const MusicType type = mMusicType;
++        stopMusic();
++        mSuspendedMusic = filename;
++        mSuspendedMusicType = type;
++        return true;
++    }
++
++    bool SoundManager::resumeMusicAfterLoading()
++    {
++        if (mSuspendedMusic.value().empty())
++            return false;
++
++        const VFS::Path::Normalized filename = mSuspendedMusic;
++        const MusicType type = mSuspendedMusicType;
++        mSuspendedMusic = VFS::Path::Normalized();
++        streamMusic(filename, type, 0.f);
++        return true;
+     }
+ 
+     void SoundManager::streamMusicFull(VFS::Path::NormalizedView filename)
+@@ -282,14 +331,23 @@ namespace MWSound
+             params.mFlags = PlayMode::NoEnvNoScaling | Type::Music | Play_2D;
+             return params;
+         }());
+-        mOutput->streamSound(std::move(decoder), mMusic.get());
++        if (mOutput->streamSound(std::move(decoder), mMusic.get()))
++            mCurrentMusic = filename;
+     }
+ 
+     void SoundManager::advanceMusic(VFS::Path::NormalizedView filename, float fadeOut)
+     {
+         if (!isMusicPlaying())
+         {
++#ifdef __PSL1GHT__
++            // A gameplay playlist request can arrive before Camera::processViewChange in
++            // the same frame. Let that persistent first-person setup claim memory first.
++            mNextMusic = filename;
++            mMusicStartDeferred = true;
++            std::printf("OPENMW_PS3_MUSIC_START schema=1 stage=queued\n");
++#else
+             streamMusicFull(filename);
++#endif
+             return;
+         }
+ 
+@@ -828,6 +886,26 @@ namespace MWSound
+         if (mCurrentRegionSound && mOutput->isSoundPlaying(mCurrentRegionSound))
+             return;
+ 
++#if defined(__PSL1GHT__)
++        Ps3RegionSoundMemoryInfo memoryInfo {};
++        const s32 memoryResult = queryPs3RegionSoundMemory(&memoryInfo);
++        if (memoryResult == 0
++            && memoryInfo.available < sPs3RegionSoundReserveBytes)
++        {
++            static bool reportedSuppression = false;
++            if (!reportedSuppression)
++            {
++                std::printf(
++                    "OPENMW_PS3_REGION_SOUND_MEMORY_POLICY schema=1 "
++                    "result=suppress available=%u reserve=%u\n",
++                    memoryInfo.available, sPs3RegionSoundReserveBytes);
++                std::fflush(stdout);
++                reportedSuppression = true;
++            }
++            return;
++        }
++#endif
++
+         ESM::RefId next = mRegionSoundSelector.getNextRandom(duration, cell->getRegion());
+         if (!next.empty())
+             mCurrentRegionSound = playSound(next, 1.0f, 1.0f);
+diff --git a/apps/openmw/mwsound/soundmanagerimp.hpp b/apps/openmw/mwsound/soundmanagerimp.hpp
+index 48ff293..6e6ee76 100644
+--- a/apps/openmw/mwsound/soundmanagerimp.hpp
++++ b/apps/openmw/mwsound/soundmanagerimp.hpp
+@@ -100,6 +100,12 @@ namespace MWSound
+         Sound* mNearWaterSound;
+ 
+         VFS::Path::Normalized mNextMusic;
++        VFS::Path::Normalized mCurrentMusic;
++        VFS::Path::Normalized mSuspendedMusic;
++        MusicType mSuspendedMusicType = MusicType::Normal;
++#ifdef __PSL1GHT__
++        bool mMusicStartDeferred = false;
++#endif
+         bool mPlaybackPaused;
+ 
+         RegionSoundSelector mRegionSoundSelector;
+@@ -170,6 +176,9 @@ namespace MWSound
+         void stopMusic() override;
+         ///< Stops music if it's playing
+ 
++        bool suspendMusicForLoading() override;
++        bool resumeMusicAfterLoading() override;
++
+         MWSound::MusicType getMusicType() const override { return mMusicType; }
+ 
+         void streamMusic(VFS::Path::NormalizedView filename, MWSound::MusicType type, float fade = 1.f) override;
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+index 316c1b9..3ee4681 100644
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -2,8 +2,18 @@
+ 
+ #include <atomic>
+ #include <chrono>
++#include <cmath>
+ #include <limits>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++#include <malloc.h>
++
++#include <ppu-lv2.h>
++#include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
++#endif
++
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -56,6 +66,57 @@ namespace
+ {
+     using MWWorld::RotationOrder;
+ 
++#if defined(__PSL1GHT__)
++    struct Ps3SceneInsertMemoryInfo
++    {
++        std::uint32_t total;
++        std::uint32_t available;
++    };
++
++    s32 queryPs3SceneInsertMemory(Ps3SceneInsertMemoryInfo* info)
++    {
++        lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++        return_to_user_prog(s32);
++    }
++
++    constexpr std::uint32_t ps3DoorPreloadReserveBytes = 24u * 1024u * 1024u;
++    constexpr std::uint32_t ps3ExteriorPreloadReserveBytes = 24u * 1024u * 1024u;
++    constexpr int ps3ExteriorActiveGridRadius = 0;
++    constexpr float ps3ExteriorReferenceActivationRadius = 2048.0F;
++    constexpr float ps3ExteriorReferenceRetirementRadius = 2560.0F;
++    constexpr std::size_t ps3ExteriorMinimumInitialReferences = 8;
++    constexpr float ps3ExteriorResidencyUpdateDistance = 256.0F;
++    constexpr float ps3ExteriorResidencyUpdateSeconds = 0.25F;
++    constexpr std::uint32_t ps3ExteriorActivationMemoryFloorBytes = 2u * 1024u * 1024u;
++    constexpr unsigned int ps3ExteriorActivationsPerUpdate = 1;
++
++    const char* ps3ReferenceIdText(const MWWorld::Ptr& ptr)
++    {
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        return stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++    }
++#endif
++
++#if defined(__PSL1GHT__) && defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++    void reportPs3SceneInsertMemory(
++        const char* pass, unsigned int sequence, const char* event, const MWWorld::Ptr& ptr)
++    {
++        Ps3SceneInsertMemoryInfo info {};
++        const s32 result = queryPs3SceneInsertMemory(&info);
++        const ESM::RefId& id = ptr.getCellRef().getRefId();
++        const ESM::StringRefId* const stringId = id.getIf<ESM::StringRefId>();
++        const char* const idText = stringId == nullptr ? "non_string" : stringId->getValue().c_str();
++        std::printf(
++            "OPENMW_PS3_SCENE_INSERT_MEMORY schema=1 pass=%s sequence=%u event=%s id=%s "
++            "result=%d total=%u available=%u used=%u\n",
++            pass, sequence, event, idText, static_cast<int>(result), info.total, info.available,
++            result == 0 && info.total >= info.available ? info.total - info.available : 0);
++    }
++#else
++    void reportPs3SceneInsertMemory(const char*, unsigned int, const char*, const MWWorld::Ptr&) {}
++#endif
++
+     osg::Quat makeActorOsgQuat(const ESM::Position& position)
+     {
+         return osg::Quat(position.rot[2], osg::Vec3(0, 0, -1));
+@@ -217,13 +278,21 @@ namespace
+         Loading::Listener* mLoadingListener;
+ 
+         std::vector<MWWorld::Ptr> mToInsert;
++#if defined(__PSL1GHT__)
++        std::vector<MWWorld::Ptr> mDeferred;
++#endif
+ 
+         InsertVisitor(MWWorld::CellStore& cell, Loading::Listener* loadingListener);
+ 
+         bool operator()(const MWWorld::Ptr& ptr);
+ 
++#if defined(__PSL1GHT__)
++        void retainNearPosition(const osg::Vec3f& position, float radius,
++            std::size_t minimumRetained);
++#endif
++
+         template <class AddObject>
+-        void insert(AddObject&& addObject);
++        void insert(const char* pass, AddObject&& addObject);
+     };
+ 
+     InsertVisitor::InsertVisitor(MWWorld::CellStore& cell, Loading::Listener* loadingListener)
+@@ -240,22 +309,72 @@ namespace
+         return true;
+     }
+ 
++#if defined(__PSL1GHT__)
++    void InsertVisitor::retainNearPosition(const osg::Vec3f& position,
++        float radius, std::size_t minimumRetained)
++    {
++        const float radiusSquared = radius * radius;
++        const auto distanceSquared = [&](const MWWorld::Ptr& ptr) {
++            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
++            return offset.x() * offset.x() + offset.y() * offset.y();
++        };
++        std::stable_sort(mToInsert.begin(), mToInsert.end(), [&](const MWWorld::Ptr& left, const MWWorld::Ptr& right) {
++            return distanceSquared(left) < distanceSquared(right);
++        });
++        const auto firstOutsideRadius = std::find_if(
++            mToInsert.begin(), mToInsert.end(),
++            [&](const MWWorld::Ptr& ptr) { return distanceSquared(ptr) > radiusSquared; });
++        const auto minimumBoundary = mToInsert.begin()
++            + std::min(minimumRetained, mToInsert.size());
++        const auto firstDeferred
++            = std::max(firstOutsideRadius, minimumBoundary);
++        const std::size_t radialRetained = static_cast<std::size_t>(
++            std::distance(mToInsert.begin(), firstOutsideRadius));
++        const std::size_t retained = static_cast<std::size_t>(std::distance(mToInsert.begin(), firstDeferred));
++        const std::size_t deferred = mToInsert.size() - retained;
++        mDeferred.assign(firstDeferred, mToInsert.end());
++        mToInsert.erase(firstDeferred, mToInsert.end());
++        std::printf(
++            "OPENMW_PS3_WP962_REFERENCE_BOUND schema=1 diagnostic=0 radius=%.1f retained=%u "
++            "deferred=%u player_x=%.3f player_y=%.3f\n",
++            static_cast<double>(radius), static_cast<unsigned int>(retained),
++            static_cast<unsigned int>(deferred), static_cast<double>(position.x()),
++            static_cast<double>(position.y()));
++        std::fflush(stdout);
++        std::printf(
++            "OPENMW_PS3_EXTERIOR_INITIAL_REFERENCE_FLOOR schema=1 minimum=%u "
++            "radial=%u retained=%u promoted=%u\n",
++            static_cast<unsigned int>(minimumRetained),
++            static_cast<unsigned int>(radialRetained),
++            static_cast<unsigned int>(retained),
++            static_cast<unsigned int>(retained - radialRetained));
++        std::fflush(stdout);
++    }
++#endif
++
+     template <class AddObject>
+-    void InsertVisitor::insert(AddObject&& addObject)
++    void InsertVisitor::insert(const char* pass, AddObject&& addObject)
+     {
++        unsigned int sequence = 0;
+         for (MWWorld::Ptr& ptr : mToInsert)
+         {
++            ++sequence;
++            reportPs3SceneInsertMemory(pass, sequence, "begin", ptr);
++            const char* event = "skipped";
+             if (!ptr.mRef->isDeleted() && ptr.getRefData().isEnabled())
+             {
+                 try
+                 {
+                     addObject(ptr);
++                    event = "complete";
+                 }
+                 catch (const std::exception& e)
+                 {
++                    event = "exception";
+                     Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+                 }
+             }
++            reportPs3SceneInsertMemory(pass, sequence, event, ptr);
+ 
+             if (mLoadingListener != nullptr)
+                 mLoadingListener->increaseProgress(1);
+@@ -356,10 +475,169 @@ namespace MWWorld
+             mChangeCellGridRequest.reset();
+         }
+ 
++#if defined(__PSL1GHT__)
++        updatePs3ExteriorReferenceResidency(duration);
++#endif
+         mPreloader->updateCache(mRendering.getReferenceTime());
+         preloadCells(duration);
+     }
+ 
++#if defined(__PSL1GHT__)
++    void Scene::setPs3ExteriorReferenceResident(const Ptr& ptr, bool resident)
++    {
++        for (Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
++        {
++            if (reference.mPtr.mRef == ptr.mRef)
++            {
++                reference.mResident = resident;
++                return;
++            }
++        }
++    }
++
++    void Scene::updatePs3ExteriorReferenceResidency(float duration)
++    {
++        if (mPs3ExteriorReferences.empty())
++            return;
++
++        mPs3ExteriorResidencyElapsed += duration;
++        if (mPs3ExteriorResidencyElapsed < ps3ExteriorResidencyUpdateSeconds)
++            return;
++
++        const Ptr player = mWorld.getPlayerPtr();
++        const osg::Vec3f position = player.getRefData().getPosition().asVec3();
++        if (mPs3ExteriorResidencyPositionInitialized)
++        {
++            const osg::Vec3f moved = position - mPs3ExteriorResidencyLastPosition;
++            if (moved.x() * moved.x() + moved.y() * moved.y()
++                < ps3ExteriorResidencyUpdateDistance * ps3ExteriorResidencyUpdateDistance)
++                return;
++        }
++        mPs3ExteriorResidencyElapsed = 0.0F;
++        mPs3ExteriorResidencyLastPosition = position;
++        mPs3ExteriorResidencyPositionInitialized = true;
++
++        const auto distanceSquared = [&](const Ptr& ptr) {
++            const osg::Vec3f offset = ptr.getRefData().getPosition().asVec3() - position;
++            return offset.x() * offset.x() + offset.y() * offset.y();
++        };
++        const float retirementDistanceSquared = ps3ExteriorReferenceRetirementRadius
++            * ps3ExteriorReferenceRetirementRadius;
++        unsigned int retired = 0;
++        for (Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
++        {
++            if (!reference.mResident || !mActiveCells.contains(reference.mCell))
++                continue;
++            const float referenceDistanceSquared = distanceSquared(reference.mPtr);
++            if (referenceDistanceSquared <= retirementDistanceSquared)
++                continue;
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=retire id=%s "
++                "distance=%.3f player_x=%.3f player_y=%.3f\n",
++                ps3ReferenceIdText(reference.mPtr),
++                static_cast<double>(std::sqrt(referenceDistanceSquared)),
++                static_cast<double>(position.x()), static_cast<double>(position.y()));
++            removeObjectFromScene(reference.mPtr);
++            ++retired;
++        }
++
++        std::size_t nativeGeometryResidents = 0;
++        std::size_t nativeTextureResidents = 0;
++        std::size_t unrefsFlushed = 0;
++        int allocatorTrimResult = 0;
++        if (retired != 0)
++        {
++            const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
++                = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++            nativeGeometryResidents = nativeResources.geometryResidents;
++            nativeTextureResidents = nativeResources.textureResidents;
++            unrefsFlushed = mRendering.flushUnrefQueueAndWait();
++            mRendering.getResourceSystem()->clearCache();
++            allocatorTrimResult = malloc_trim(0);
++        }
++
++        struct ActivationCandidate
++        {
++            std::size_t index;
++            float distanceSquared;
++        };
++        std::vector<ActivationCandidate> candidates;
++        const float activationDistanceSquared = ps3ExteriorReferenceActivationRadius
++            * ps3ExteriorReferenceActivationRadius;
++        for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
++        {
++            const Ps3ExteriorReferenceResidency& reference = mPs3ExteriorReferences[index];
++            if (reference.mResident || !mActiveCells.contains(reference.mCell)
++                || reference.mPtr.mRef->isDeleted()
++                || !reference.mPtr.getRefData().isEnabled())
++                continue;
++            const float referenceDistanceSquared = distanceSquared(reference.mPtr);
++            if (referenceDistanceSquared <= activationDistanceSquared)
++                candidates.push_back({ index, referenceDistanceSquared });
++        }
++        std::stable_sort(candidates.begin(), candidates.end(),
++            [](const ActivationCandidate& left, const ActivationCandidate& right) {
++                return left.distanceSquared < right.distanceSquared;
++            });
++
++        unsigned int activated = 0;
++        bool memoryBlocked = false;
++        std::uint32_t availableBeforeActivation = 0;
++        for (const ActivationCandidate& candidate : candidates)
++        {
++            if (activated >= ps3ExteriorActivationsPerUpdate)
++                break;
++            Ps3SceneInsertMemoryInfo memory {};
++            if (queryPs3SceneInsertMemory(&memory) != 0
++                || memory.available < ps3ExteriorActivationMemoryFloorBytes)
++            {
++                availableBeforeActivation = memory.available;
++                memoryBlocked = true;
++                break;
++            }
++            availableBeforeActivation = memory.available;
++            Ps3ExteriorReferenceResidency& reference
++                = mPs3ExteriorReferences[candidate.index];
++            addObjectToScene(reference.mPtr);
++            if (!reference.mResident)
++                break;
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_RESIDENCY_REFERENCE schema=1 event=activate id=%s "
++                "distance=%.3f player_x=%.3f player_y=%.3f available_before=%u\n",
++                ps3ReferenceIdText(reference.mPtr),
++                static_cast<double>(std::sqrt(candidate.distanceSquared)),
++                static_cast<double>(position.x()), static_cast<double>(position.y()),
++                availableBeforeActivation);
++            ++activated;
++        }
++
++        if (retired != 0 || activated != 0 || memoryBlocked)
++        {
++            unsigned int residents = 0;
++            for (const Ps3ExteriorReferenceResidency& reference : mPs3ExteriorReferences)
++                residents += reference.mResident ? 1U : 0U;
++            Ps3SceneInsertMemoryInfo memoryAfter {};
++            const s32 memoryAfterResult = queryPs3SceneInsertMemory(&memoryAfter);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_RESIDENCY_UPDATE schema=1 activation_radius=%.1f "
++                "retirement_radius=%.1f activated=%u retired=%u residents=%u dormant=%u "
++                "memory_blocked=%u before_activation_available=%u after_result=%d "
++                "after_available=%u native_geometry_cleared=%u native_textures_cleared=%u "
++                "unrefs_flushed=%u allocator_trim_result=%d player_x=%.3f player_y=%.3f\n",
++                static_cast<double>(ps3ExteriorReferenceActivationRadius),
++                static_cast<double>(ps3ExteriorReferenceRetirementRadius), activated, retired,
++                residents, static_cast<unsigned int>(mPs3ExteriorReferences.size()) - residents,
++                memoryBlocked ? 1U : 0U, availableBeforeActivation,
++                static_cast<int>(memoryAfterResult), memoryAfter.available,
++                static_cast<unsigned int>(nativeGeometryResidents),
++                static_cast<unsigned int>(nativeTextureResidents),
++                static_cast<unsigned int>(unrefsFlushed), allocatorTrimResult,
++                static_cast<double>(position.x()), static_cast<double>(position.y()));
++            std::fflush(stdout);
++        }
++    }
++#endif
++
+     void Scene::unloadCell(CellStore* cell, const DetourNavigator::UpdateGuard* navigatorUpdateGuard)
+     {
+         if (mActiveCells.find(cell) == mActiveCells.end())
+@@ -418,6 +696,14 @@ namespace MWWorld
+ 
+         MWBase::Environment::get().getSoundManager()->stopSound(cell);
+         mActiveCells.erase(cell);
++#if defined(__PSL1GHT__)
++        std::erase_if(mPs3ExteriorReferences,
++            [&](const Ps3ExteriorReferenceResidency& reference) {
++                return reference.mCell == cell;
++            });
++        if (mPs3ExteriorReferences.empty())
++            mPs3ExteriorResidencyPositionInitialized = false;
++#endif
+         // Clean up any effects that may have been spawned while unloading all cells
+         if (mActiveCells.empty())
+             mRendering.notifyWorldSpaceChanged();
+@@ -495,7 +781,7 @@ namespace MWWorld
+         if (respawn)
+             cell.respawn();
+ 
+-        insertCell(cell, loadingListener, navigatorUpdateGuard);
++        insertCell(cell, loadingListener, position, navigatorUpdateGuard);
+ 
+         mRendering.addCell(&cell);
+ 
+@@ -561,7 +847,13 @@ namespace MWWorld
+                 ESM::ExteriorCellLocation(currentGridCenter->x(), currentGridCenter->y(), worldspace), true);
+             float distance = std::max(std::abs(center.x() - pos.x()), std::abs(center.y() - pos.y()));
+             int cellSize = ESM::getCellSize(worldspace);
+-            const float maxDistance = cellSize / 2 + mCellLoadingThreshold; // 1/2 cell size + threshold
++#if defined(__PSL1GHT__)
++            const float loadingThreshold
++                = ps3ExteriorActiveGridRadius == 0 ? 0.0F : mCellLoadingThreshold;
++#else
++            const float loadingThreshold = mCellLoadingThreshold;
++#endif
++            const float maxDistance = cellSize / 2 + loadingThreshold;
+             if (distance <= maxDistance)
+                 return *currentGridCenter;
+         }
+@@ -614,11 +906,20 @@ namespace MWWorld
+ 
+     void Scene::changeCellGrid(const osg::Vec3f& pos, ESM::ExteriorCellLocation playerCellIndex, bool changeEvent)
+     {
++#if defined(__PSL1GHT__)
++        const int halfGridSize = ps3ExteriorActiveGridRadius;
++        const bool departingInterior = mCurrentCell != nullptr && !mCurrentCell->isExterior();
++#else
+         const int halfGridSize
+             = isEsm4Ext(playerCellIndex.mWorldspace) ? Constants::ESM4CellGridRadius : Constants::CellGridRadius;
++#endif
+         auto navigatorUpdateGuard = mNavigator.makeUpdateGuard();
+         const int playerCellX = playerCellIndex.mX;
+         const int playerCellY = playerCellIndex.mY;
++#if defined(__PSL1GHT__)
++        bool departedExteriorCellUnloaded = false;
++        bool ps3MusicSuspended = false;
++#endif
+ 
+         for (auto iter = mActiveCells.begin(); iter != mActiveCells.end();)
+         {
+@@ -628,11 +929,175 @@ namespace MWWorld
+                 const auto dx = std::abs(playerCellX - cell->getCell()->getGridX());
+                 const auto dy = std::abs(playerCellY - cell->getCell()->getGridY());
+                 if (dx > halfGridSize || dy > halfGridSize)
++                {
++#if defined(__PSL1GHT__)
++                    departedExteriorCellUnloaded = true;
++#endif
+                     unloadCell(cell, navigatorUpdateGuard.get());
++                }
+             }
+             else
++            {
++#if defined(__PSL1GHT__)
++                departedExteriorCellUnloaded
++                    = departedExteriorCellUnloaded
++                    || cell->getCell()->isExterior();
++#endif
+                 unloadCell(cell, navigatorUpdateGuard.get());
++            }
++        }
++
++#if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryBeforeNativeResourceClear {};
++        Ps3SceneInsertMemoryInfo memoryAfterNativeResourceClear {};
++        Ps3SceneInsertMemoryInfo memoryBeforeViewClear {};
++        Ps3SceneInsertMemoryInfo memoryAfterViewClear {};
++        Ps3SceneInsertMemoryInfo memoryBeforeUnrefFlush {};
++        Ps3SceneInsertMemoryInfo memoryAfterUnrefFlush {};
++        Ps3SceneInsertMemoryInfo memoryBeforeTrim {};
++        Ps3SceneInsertMemoryInfo memoryAfterTrim {};
++        Ps3SceneInsertMemoryInfo memoryAfterAllocatorTrim {};
++        Ps3SceneInsertMemoryInfo memoryBeforeMusicSuspend {};
++        Ps3SceneInsertMemoryInfo memoryAfterMusicSuspend {};
++        const bool trimDepartedCellResources
++            = departingInterior
++            || (ps3ExteriorActiveGridRadius == 0
++                && departedExteriorCellUnloaded);
++        if (trimDepartedCellResources)
++        {
++            const s32 beforeMusicSuspendResult
++                = queryPs3SceneInsertMemory(&memoryBeforeMusicSuspend);
++            const bool musicPlaying
++                = MWBase::Environment::get().getSoundManager()->isMusicPlaying();
++            ps3MusicSuspended = MWBase::Environment::get()
++                                    .getSoundManager()
++                                    ->suspendMusicForLoading();
++            const s32 afterMusicSuspendResult
++                = queryPs3SceneInsertMemory(&memoryAfterMusicSuspend);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_MUSIC_SUSPEND schema=1 reason=%s playing=%u "
++                "suspended=%u before_result=%d before_available=%u after_result=%d "
++                "after_available=%u released=%u\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                musicPlaying ? 1U : 0U, ps3MusicSuspended ? 1U : 0U,
++                static_cast<int>(beforeMusicSuspendResult), memoryBeforeMusicSuspend.available,
++                static_cast<int>(afterMusicSuspendResult), memoryAfterMusicSuspend.available,
++                memoryAfterMusicSuspend.available >= memoryBeforeMusicSuspend.available
++                    ? memoryAfterMusicSuspend.available - memoryBeforeMusicSuspend.available
++                    : 0U);
++            std::fflush(stdout);
++            const s32 beforeNativeResourceClearResult
++                = queryPs3SceneInsertMemory(&memoryBeforeNativeResourceClear);
++            const OpenMWPS3::OSG::NativeWorldResourceCacheClear nativeResources
++                = OpenMWPS3::OSG::clearNativeWorldResourceCache();
++            const s32 afterNativeResourceClearResult
++                = queryPs3SceneInsertMemory(&memoryAfterNativeResourceClear);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_NATIVE_RESOURCE_CLEAR schema=1 reason=%s sink=%u "
++                "geometry_residents=%u texture_residents=%u geometry_native_bytes=%llu "
++                "texture_native_bytes=%llu before_result=%d before_available=%u "
++                "after_result=%d after_available=%u released=%u "
++                "readback_bytes=%llu readback_released=%u readback_preserved=0\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                nativeResources.sinkPresent ? 1U : 0U, nativeResources.geometryResidents,
++                nativeResources.textureResidents,
++                static_cast<unsigned long long>(nativeResources.geometryNativeBytes),
++                static_cast<unsigned long long>(nativeResources.textureNativeBytes),
++                static_cast<int>(beforeNativeResourceClearResult),
++                memoryBeforeNativeResourceClear.available,
++                static_cast<int>(afterNativeResourceClearResult),
++                memoryAfterNativeResourceClear.available,
++                memoryAfterNativeResourceClear.available >= memoryBeforeNativeResourceClear.available
++                    ? memoryAfterNativeResourceClear.available - memoryBeforeNativeResourceClear.available
++                    : 0U,
++                static_cast<unsigned long long>(nativeResources.transientReadbackBytes),
++                nativeResources.transientReadbackReleased ? 1U : 0U);
++            std::fflush(stdout);
++            const s32 beforeViewClearResult = queryPs3SceneInsertMemory(&memoryBeforeViewClear);
++            const std::size_t clearedViewEntries = mRendering.clearTerrainViewCache();
++            const s32 afterViewClearResult = queryPs3SceneInsertMemory(&memoryAfterViewClear);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_VIEW_CLEAR schema=1 reason=%s entries=%llu "
++                "before_result=%d before_available=%u after_result=%d after_available=%u released=%u\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                static_cast<unsigned long long>(clearedViewEntries),
++                static_cast<int>(beforeViewClearResult), memoryBeforeViewClear.available,
++                static_cast<int>(afterViewClearResult), memoryAfterViewClear.available,
++                memoryAfterViewClear.available >= memoryBeforeViewClear.available
++                    ? memoryAfterViewClear.available - memoryBeforeViewClear.available
++                    : 0U);
++            std::fflush(stdout);
++            const s32 beforeUnrefFlushResult = queryPs3SceneInsertMemory(&memoryBeforeUnrefFlush);
++            const std::size_t flushedUnrefs = mRendering.flushUnrefQueueAndWait();
++            const s32 afterUnrefFlushResult = queryPs3SceneInsertMemory(&memoryAfterUnrefFlush);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_UNREF_FLUSH schema=1 reason=%s queued=%llu worker_waited=1 "
++                "before_result=%d before_available=%u after_result=%d after_available=%u released=%u\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                static_cast<unsigned long long>(flushedUnrefs),
++                static_cast<int>(beforeUnrefFlushResult), memoryBeforeUnrefFlush.available,
++                static_cast<int>(afterUnrefFlushResult), memoryAfterUnrefFlush.available,
++                memoryAfterUnrefFlush.available >= memoryBeforeUnrefFlush.available
++                    ? memoryAfterUnrefFlush.available - memoryBeforeUnrefFlush.available
++                    : 0U);
++            std::fflush(stdout);
++        }
++        const s32 beforeTrimResult = queryPs3SceneInsertMemory(&memoryBeforeTrim);
++        if (trimDepartedCellResources)
++            mRendering.getResourceSystem()->clearCache();
++        const s32 afterTrimResult = queryPs3SceneInsertMemory(&memoryAfterTrim);
++        struct mallinfo heapBeforeAllocatorTrim {};
++        struct mallinfo heapAfterAllocatorTrim {};
++        int allocatorTrimResult = 0;
++        s32 afterAllocatorTrimResult = afterTrimResult;
++        memoryAfterAllocatorTrim = memoryAfterTrim;
++        if (trimDepartedCellResources)
++        {
++            heapBeforeAllocatorTrim = mallinfo();
++            allocatorTrimResult = malloc_trim(0);
++            heapAfterAllocatorTrim = mallinfo();
++            afterAllocatorTrimResult = queryPs3SceneInsertMemory(&memoryAfterAllocatorTrim);
++        }
++        std::printf(
++            "OPENMW_PS3_EXTERIOR_GRID_POLICY schema=1 radius=%d "
++            "player_x=%d player_y=%d departing_interior=%u cache_trimmed=%u "
++            "before_result=%d before_available=%u after_result=%d after_available=%u\n",
++            halfGridSize, playerCellX, playerCellY, departingInterior ? 1U : 0U,
++            trimDepartedCellResources ? 1U : 0U,
++            static_cast<int>(beforeTrimResult),
++            memoryBeforeTrim.available, static_cast<int>(afterTrimResult),
++            memoryAfterTrim.available);
++        std::fflush(stdout);
++        if (trimDepartedCellResources)
++        {
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_CACHE_TRIM schema=1 reason=%s "
++                "before_available=%u after_available=%u released=%u\n",
++                departingInterior ? "departing_interior"
++                                  : "exterior_grid_shift",
++                memoryBeforeTrim.available, memoryAfterTrim.available,
++                memoryAfterTrim.available >= memoryBeforeTrim.available
++                    ? memoryAfterTrim.available - memoryBeforeTrim.available
++                    : 0U);
++            std::fflush(stdout);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_ALLOCATOR_TRIM schema=1 reason=%s trim_result=%d "
++                "before_arena=%d before_used=%d before_free=%d before_releasable=%d "
++                "after_arena=%d after_used=%d after_free=%d after_releasable=%d "
++                "before_available=%u after_result=%d after_available=%u released=%u\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                allocatorTrimResult, heapBeforeAllocatorTrim.arena,
++                heapBeforeAllocatorTrim.uordblks, heapBeforeAllocatorTrim.fordblks,
++                heapBeforeAllocatorTrim.keepcost, heapAfterAllocatorTrim.arena,
++                heapAfterAllocatorTrim.uordblks, heapAfterAllocatorTrim.fordblks,
++                heapAfterAllocatorTrim.keepcost, memoryAfterTrim.available,
++                static_cast<int>(afterAllocatorTrimResult), memoryAfterAllocatorTrim.available,
++                memoryAfterAllocatorTrim.available >= memoryAfterTrim.available
++                    ? memoryAfterAllocatorTrim.available - memoryAfterTrim.available
++                    : 0U);
++            std::fflush(stdout);
+         }
++#endif
+ 
+         const DetourNavigator::CellGridBounds cellGridBounds{
+             .mCenter = osg::Vec2i(playerCellX, playerCellY),
+@@ -696,6 +1161,29 @@ namespace MWWorld
+         if (changeEvent)
+             mCellChanged = true;
+ 
++#if defined(__PSL1GHT__)
++        if (ps3MusicSuspended)
++        {
++            Ps3SceneInsertMemoryInfo memoryBeforeMusicResume {};
++            Ps3SceneInsertMemoryInfo memoryAfterMusicResume {};
++            const s32 beforeMusicResumeResult
++                = queryPs3SceneInsertMemory(&memoryBeforeMusicResume);
++            const bool musicResumeQueued = MWBase::Environment::get()
++                                               .getSoundManager()
++                                               ->resumeMusicAfterLoading();
++            const s32 afterMusicResumeResult
++                = queryPs3SceneInsertMemory(&memoryAfterMusicResume);
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_MUSIC_RESUME schema=1 reason=%s queued=%u "
++                "before_result=%d before_available=%u after_result=%d after_available=%u\n",
++                departingInterior ? "departing_interior" : "exterior_grid_shift",
++                musicResumeQueued ? 1U : 0U,
++                static_cast<int>(beforeMusicResumeResult), memoryBeforeMusicResume.available,
++                static_cast<int>(afterMusicResumeResult), memoryAfterMusicResume.available);
++            std::fflush(stdout);
++        }
++#endif
++
+         mCellLoaded = true;
+     }
+ 
+@@ -848,7 +1336,11 @@ namespace MWWorld
+ 
+     void Scene::changePlayerCell(CellStore& cell, const ESM::Position& pos, bool adjustPlayerPos)
+     {
++#if defined(__PSL1GHT__)
++        mHalfGridSize = ps3ExteriorActiveGridRadius;
++#else
+         mHalfGridSize = cell.getCell()->isEsm4() ? Constants::ESM4CellGridRadius : Constants::CellGridRadius;
++#endif
+         mCurrentCell = &cell;
+ 
+         mRendering.enableTerrain(cell.isExterior(), cell.getCell()->getWorldSpace());
+@@ -962,6 +1454,16 @@ namespace MWWorld
+         }
+         assert(mActiveCells.empty());
+ 
++#if defined(__PSL1GHT__)
++        // Live scene nodes own the resources they still use. At this clean
++        // transition boundary, evict cached templates from the departed cell
++        // before the new interior competes for the PS3's bounded main memory.
++        mRendering.getResourceSystem()->clearCache();
++#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++        std::printf("OPENMW_PS3_INTERIOR_CACHE_TRIM schema=1 event=complete\n");
++#endif
++#endif
++
+         loadingListener->setProgressRange(cell.count());
+ 
+         mNavigator.updateBounds(
+@@ -1025,32 +1527,71 @@ namespace MWWorld
+         mCellChanged = false;
+     }
+ 
+-    void Scene::insertCell(
+-        CellStore& cell, Loading::Listener* loadingListener, const DetourNavigator::UpdateGuard* navigatorUpdateGuard)
++    void Scene::insertCell(CellStore& cell, Loading::Listener* loadingListener, const osg::Vec3f& position,
++        const DetourNavigator::UpdateGuard* navigatorUpdateGuard)
+     {
+         const bool isInterior = !cell.isExterior();
+         InsertVisitor insertVisitor(cell, loadingListener);
+         cell.forEach(insertVisitor);
+-        insertVisitor.insert(
++#if defined(__PSL1GHT__)
++        if (cell.isExterior())
++            insertVisitor.retainNearPosition(position,
++                ps3ExteriorReferenceActivationRadius,
++                ps3ExteriorMinimumInitialReferences);
++#endif
++        insertVisitor.insert("rendering",
+             [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });
+-        insertVisitor.insert([&](const MWWorld::Ptr& ptr) {
++        insertVisitor.insert("physics", [&](const MWWorld::Ptr& ptr) {
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator, navigatorUpdateGuard);
+         });
++#if defined(__PSL1GHT__)
++        if (cell.isExterior())
++        {
++            const auto registerReferences = [&](const std::vector<Ptr>& references, bool resident) {
++                for (const Ptr& ptr : references)
++                {
++                    const bool eligible = !ptr.mRef->isDeleted() && ptr.getRefData().isEnabled();
++                    mPs3ExteriorReferences.push_back({ &cell, ptr, resident && eligible });
++                }
++            };
++            registerReferences(insertVisitor.mToInsert, true);
++            registerReferences(insertVisitor.mDeferred, false);
++            mPs3ExteriorResidencyLastPosition = position;
++            mPs3ExteriorResidencyElapsed = 0.0F;
++            mPs3ExteriorResidencyPositionInitialized = true;
++            std::printf(
++                "OPENMW_PS3_EXTERIOR_RESIDENCY_REGISTER schema=1 cell_x=%d cell_y=%d "
++                "activation_radius=%.1f retirement_radius=%.1f residents=%u dormant=%u "
++                "dynamic=1 player_x=%.3f player_y=%.3f\n",
++                cell.getCell()->getGridX(), cell.getCell()->getGridY(),
++                static_cast<double>(ps3ExteriorReferenceActivationRadius),
++                static_cast<double>(ps3ExteriorReferenceRetirementRadius),
++                static_cast<unsigned int>(insertVisitor.mToInsert.size()),
++                static_cast<unsigned int>(insertVisitor.mDeferred.size()),
++                static_cast<double>(position.x()), static_cast<double>(position.y()));
++            std::fflush(stdout);
++        }
++#endif
+     }
+ 
+     void Scene::addObjectToScene(const Ptr& ptr)
+     {
+         const bool isInterior = mCurrentCell && !mCurrentCell->isExterior();
++        bool inserted = false;
+         try
+         {
+             addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator);
+             mWorld.scaleObject(ptr, ptr.getCellRef().getScale());
++            inserted = true;
+         }
+         catch (std::exception& e)
+         {
+             Log(Debug::Error) << "failed to render '" << ptr.getCellRef().getRefId() << "': " << e.what();
+         }
++#if defined(__PSL1GHT__)
++        setPs3ExteriorReferenceResident(ptr, inserted);
++#endif
+     }
+ 
+     void Scene::removeObjectFromScene(const Ptr& ptr, bool keepActive)
+@@ -1076,6 +1617,9 @@ namespace MWWorld
+         if (ptr.getClass().isActor())
+             mRendering.removeWaterRippleEmitter(ptr);
+         ptr.getRefData().setBaseNode(nullptr);
++#if defined(__PSL1GHT__)
++        setPs3ExteriorReferenceResident(ptr, false);
++#endif
+     }
+ 
+     bool Scene::isCellActive(const CellStore& cell)
+@@ -1165,6 +1709,25 @@ namespace MWWorld
+ 
+     void Scene::preloadTeleportDoorDestinations(const osg::Vec3f& playerPos, const osg::Vec3f& predictedPos)
+     {
++#if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryInfo {};
++        const s32 memoryResult = queryPs3SceneInsertMemory(&memoryInfo);
++        if (memoryResult == 0 && memoryInfo.available < ps3DoorPreloadReserveBytes)
++        {
++#if defined(OPENMW_PS3_HEAVY_CELL_TELEMETRY)
++            static bool reportedSuppression = false;
++            if (!reportedSuppression)
++            {
++                std::printf(
++                    "OPENMW_PS3_DOOR_PRELOAD_MEMORY_POLICY schema=1 result=suppress available=%u reserve=%u\n",
++                    memoryInfo.available, ps3DoorPreloadReserveBytes);
++                reportedSuppression = true;
++            }
++#endif
++            return;
++        }
++#endif
++
+         std::vector<MWWorld::ConstPtr> teleportDoors;
+         for (const MWWorld::CellStore* cellStore : mActiveCells)
+         {
+@@ -1206,6 +1769,26 @@ namespace MWWorld
+         if (!mWorld.isCellExterior())
+             return;
+ 
++#if defined(__PSL1GHT__)
++        Ps3SceneInsertMemoryInfo memoryInfo {};
++        const s32 memoryResult = queryPs3SceneInsertMemory(&memoryInfo);
++        if (memoryResult == 0
++            && memoryInfo.available < ps3ExteriorPreloadReserveBytes)
++        {
++            static bool reportedSuppression = false;
++            if (!reportedSuppression)
++            {
++                std::printf(
++                    "OPENMW_PS3_EXTERIOR_PRELOAD_MEMORY_POLICY schema=1 "
++                    "result=suppress available=%u reserve=%u\n",
++                    memoryInfo.available, ps3ExteriorPreloadReserveBytes);
++                std::fflush(stdout);
++                reportedSuppression = true;
++            }
++            return;
++        }
++#endif
++
+         int halfGridSizePlusOne = mHalfGridSize + 1;
+ 
+         int cellX, cellY;
+diff --git a/apps/openmw/mwworld/scene.hpp b/apps/openmw/mwworld/scene.hpp
+index 2e81325..930972f 100644
+--- a/apps/openmw/mwworld/scene.hpp
++++ b/apps/openmw/mwworld/scene.hpp
+@@ -104,7 +104,22 @@ namespace MWWorld
+         float mPredictionTime;
+         float mLowestPoint;
+ 
++#if defined(__PSL1GHT__)
++        struct Ps3ExteriorReferenceResidency
++        {
++            CellStore* mCell = nullptr;
++            Ptr mPtr;
++            bool mResident = false;
++        };
++
++        int mHalfGridSize = 0;
++        std::vector<Ps3ExteriorReferenceResidency> mPs3ExteriorReferences;
++        osg::Vec3f mPs3ExteriorResidencyLastPosition;
++        float mPs3ExteriorResidencyElapsed = 0.0F;
++        bool mPs3ExteriorResidencyPositionInitialized = false;
++#else
+         int mHalfGridSize = Constants::CellGridRadius;
++#endif
+ 
+         osg::Vec3f mLastPlayerPos;
+ 
+@@ -114,7 +129,7 @@ namespace MWWorld
+ 
+         std::optional<ChangeCellGridRequest> mChangeCellGridRequest;
+ 
+-        void insertCell(CellStore& cell, Loading::Listener* loadingListener,
++        void insertCell(CellStore& cell, Loading::Listener* loadingListener, const osg::Vec3f& position,
+             const DetourNavigator::UpdateGuard* navigatorUpdateGuard);
+ 
+         osg::Vec2i mCurrentGridCenter;
+@@ -139,6 +154,10 @@ namespace MWWorld
+         void unloadCell(CellStore* cell, const DetourNavigator::UpdateGuard* navigatorUpdateGuard);
+         void loadCell(CellStore& cell, Loading::Listener* loadingListener, bool respawn, const osg::Vec3f& position,
+             const DetourNavigator::UpdateGuard* navigatorUpdateGuard);
++#if defined(__PSL1GHT__)
++        void updatePs3ExteriorReferenceResidency(float duration);
++        void setPs3ExteriorReferenceResident(const Ptr& ptr, bool resident);
++#endif
+ 
+     public:
+         Scene(MWWorld::World& world, MWRender::RenderingManager& rendering, MWPhysics::PhysicsSystem* physics,
+diff --git a/components/sceneutil/unrefqueue.cpp b/components/sceneutil/unrefqueue.cpp
+index 58bff4a..3993bc9 100644
+--- a/components/sceneutil/unrefqueue.cpp
++++ b/components/sceneutil/unrefqueue.cpp
+@@ -29,4 +29,19 @@ namespace SceneUtil
+             std::move_iterator(mObjects.begin()), std::move_iterator(mObjects.end()))));
+         mObjects.clear();
+     }
++
++    std::size_t UnrefQueue::flushAndWait(SceneUtil::WorkQueue& workQueue)
++    {
++        const std::size_t size = mObjects.size();
++        if (size == 0)
++            return 0;
++
++        osg::ref_ptr<SceneUtil::WorkItem> item = new ClearVector(
++            std::vector<osg::ref_ptr<osg::Referenced>>(
++                std::move_iterator(mObjects.begin()), std::move_iterator(mObjects.end())));
++        mObjects.clear();
++        workQueue.addWorkItem(item, true);
++        item->waitTillDone();
++        return size;
++    }
+ }
+diff --git a/components/sceneutil/unrefqueue.hpp b/components/sceneutil/unrefqueue.hpp
+index dc89754..61dbda7 100644
+--- a/components/sceneutil/unrefqueue.hpp
++++ b/components/sceneutil/unrefqueue.hpp
+@@ -24,6 +24,11 @@ namespace SceneUtil
+         /// thus unreferencing them. Call from the main thread.
+         void flush(SceneUtil::WorkQueue& workQueue);
+ 
++        /// Flush queued references through the normal worker-thread destruction path and wait
++        /// for that flush to finish. Intended for explicit loading boundaries where the next
++        /// scene must not overlap the departed scene in memory.
++        std::size_t flushAndWait(SceneUtil::WorkQueue& workQueue);
++
+         std::size_t getSize() const { return mObjects.size(); }
+ 
+     private:
+diff --git a/components/terrain/material.cpp b/components/terrain/material.cpp
+index 04d5ead..f632175 100644
+--- a/components/terrain/material.cpp
++++ b/components/terrain/material.cpp
+@@ -15,6 +15,10 @@
+ 
+ #include <mutex>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdio>
++#endif
++
+ namespace
+ {
+     class BlendmapTexMat
+@@ -186,10 +190,26 @@ namespace Terrain
+         auto& shaderManager = sceneManager->getShaderManager();
+         std::vector<osg::ref_ptr<osg::StateSet>> passes;
+ 
++#if defined(__PSL1GHT__)
++        static const bool ps3TerrainBaseOpaqueDiagnostic = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp968-terrain-base-opaque.enabled", "rb");
++            if (sentinel == nullptr)
++                return false;
++            std::fclose(sentinel);
++            return true;
++        }();
++#endif
++
+         unsigned int blendmapIndex = 0;
+         for (std::vector<TextureLayer>::const_iterator it = layers.begin(); it != layers.end(); ++it)
+         {
+             bool firstLayer = (it == layers.begin());
++            bool useBlendMap = !blendmaps.empty();
++#if defined(__PSL1GHT__)
++            if (firstLayer && ps3TerrainBaseOpaqueDiagnostic)
++                useBlendMap = false;
++#endif
+ 
+             osg::ref_ptr<osg::StateSet> stateset(new osg::StateSet);
+ 
+@@ -198,7 +218,47 @@ namespace Terrain
+                 stateset->setMode(GL_BLEND, osg::StateAttribute::ON);
+                 if (sceneManager->getSupportsNormalsRT())
+                     stateset->setAttribute(new osg::Disablei(GL_BLEND, 1));
++#if defined(__PSL1GHT__)
++                stateset->setName(firstLayer
++                    ? "OpenMWPS3TerrainBaseEnvironment"
++                    : "OpenMWPS3TerrainBlendEnvironment");
++                static const bool routePs3TerrainNatively = [] {
++                    std::FILE* const censusSentinel = std::fopen(
++                        "/app_home/openmw/wp967-environment-census.enabled",
++                        "rb");
++                    if (censusSentinel == nullptr)
++                        return true;
++                    std::fclose(censusSentinel);
++                    std::FILE* const sentinel = std::fopen(
++                        "/app_home/openmw/wp967-route-terrain.enabled", "rb");
++                    if (sentinel == nullptr)
++                        return false;
++                    std::fclose(sentinel);
++                    return true;
++                }();
++                stateset->setRenderBinDetails(firstLayer ? 0 : 1,
++                    routePs3TerrainNatively
++                        ? "OpenMWPS3WorldBin" : "RenderBin");
++                static bool reportedPs3TerrainBin = false;
++                if (!reportedPs3TerrainBin)
++                {
++                    std::printf(
++                        "OPENMW_PS3_ENVIRONMENT_BIN_ROUTE schema=1 "
++                        "category=terrain base_bin=0 blend_bin=1 native=%u\n",
++                        routePs3TerrainNatively ? 1U : 0U);
++                    std::printf(
++                        "OPENMW_PS3_WP968_TERRAIN_BASE_OPAQUE_CONFIG schema=1 "
++                        "enabled=%u base_blend=%u base_blendmap=%u "
++                        "blend_layers_unchanged=1\n",
++                        ps3TerrainBaseOpaqueDiagnostic ? 1U : 0U,
++                        ps3TerrainBaseOpaqueDiagnostic ? 0U : 1U,
++                        ps3TerrainBaseOpaqueDiagnostic ? 0U : 1U);
++                    std::fflush(stdout);
++                    reportedPs3TerrainBin = true;
++                }
++#else
+                 stateset->setRenderBinDetails(firstLayer ? 0 : 1, "RenderBin");
++#endif
+                 if (!firstLayer)
+                 {
+                     stateset->setAttributeAndModes(BlendFunc::value(), osg::StateAttribute::ON);
+@@ -209,6 +269,16 @@ namespace Terrain
+                     stateset->setAttributeAndModes(BlendFuncFirst::value(), osg::StateAttribute::ON);
+                     stateset->setAttributeAndModes(LequalDepth::value(), osg::StateAttribute::ON);
+                 }
++#if defined(__PSL1GHT__)
++                // setAttributeAndModes(BlendFuncFirst) advertises GL_BLEND in
++                // its mode usage, so the diagnostic override must be last.
++                if (firstLayer && ps3TerrainBaseOpaqueDiagnostic)
++                {
++                    stateset->setMode(GL_BLEND,
++                        osg::StateAttribute::OFF
++                            | osg::StateAttribute::PROTECTED);
++                }
++#endif
+             }
+ 
+             stateset->setTextureAttributeAndModes(0, it->mDiffuseMap);
+@@ -221,15 +291,18 @@ namespace Terrain
+             {
+                 osg::ref_ptr<osg::Texture2D> blendmap = blendmaps.at(blendmapIndex++);
+ 
+-                stateset->setTextureAttributeAndModes(1, blendmap.get());
+-                if (!esm4terrain)
+-                    stateset->setTextureAttributeAndModes(1, BlendmapTexMat::value(blendmapScale));
+-                stateset->addUniform(UniformCollection::value().mBlendMap);
++                if (useBlendMap)
++                {
++                    stateset->setTextureAttributeAndModes(1, blendmap.get());
++                    if (!esm4terrain)
++                        stateset->setTextureAttributeAndModes(1, BlendmapTexMat::value(blendmapScale));
++                    stateset->addUniform(UniformCollection::value().mBlendMap);
++                }
+             }
+             if (isComposite)
+             {
+                 stateset->setAttributeAndModes(
+-                    shaderManager.getProgram("terrain_composite", { { "blendMap", !blendmaps.empty() ? "1" : "0" } }));
++                    shaderManager.getProgram("terrain_composite", { { "blendMap", useBlendMap ? "1" : "0" } }));
+             }
+             else
+             {
+@@ -259,7 +332,7 @@ namespace Terrain
+ 
+                 Shader::ShaderManager::DefineMap defineMap;
+                 defineMap["normalMap"] = (it->mNormalMap) ? "1" : "0";
+-                defineMap["blendMap"] = (!blendmaps.empty()) ? "1" : "0";
++                defineMap["blendMap"] = useBlendMap ? "1" : "0";
+                 defineMap["specularMap"] = it->mSpecular ? "1" : "0";
+                 defineMap["parallax"] = parallax ? "1" : "0";
+                 defineMap["writeNormals"] = (it == layers.end() - 1) ? "1" : "0";
+diff --git a/components/terrain/quadtreeworld.cpp b/components/terrain/quadtreeworld.cpp
+index 8a91941..ad8edf5 100644
+--- a/components/terrain/quadtreeworld.cpp
++++ b/components/terrain/quadtreeworld.cpp
+@@ -608,6 +608,11 @@ namespace Terrain
+         mViewDataMap->rebuildViews();
+     }
+ 
++    std::size_t QuadTreeWorld::clearCachedViews()
++    {
++        return mViewDataMap->clearCachedViews();
++    }
++
+     void QuadTreeWorld::setViewDistance(float viewDistance)
+     {
+         if (mViewDistance == viewDistance)
+diff --git a/components/terrain/quadtreeworld.hpp b/components/terrain/quadtreeworld.hpp
+index 56962a5..2486e00 100644
+--- a/components/terrain/quadtreeworld.hpp
++++ b/components/terrain/quadtreeworld.hpp
+@@ -53,6 +53,7 @@ namespace Terrain
+         void preload(View* view, const osg::Vec3f& eyePoint, const osg::Vec4i& cellgrid, std::atomic<bool>& abort,
+             Loading::Reporter& reporter) override;
+         void rebuildViews() override;
++        std::size_t clearCachedViews() override;
+ 
+         void reportStats(unsigned int frameNumber, osg::Stats* stats) override;
+ 
+diff --git a/components/terrain/viewdata.cpp b/components/terrain/viewdata.cpp
+index 8e4a051..0a0589d 100644
+--- a/components/terrain/viewdata.cpp
++++ b/components/terrain/viewdata.cpp
+@@ -225,6 +225,18 @@ namespace Terrain
+         }
+     }
+ 
++    std::size_t ViewDataMap::clearCachedViews()
++    {
++        std::size_t entries = 0;
++        for (ViewData& view : mViewVector)
++        {
++            entries += view.getNumEntries();
++            view.clear();
++        }
++        ++mWorldUpdateRevision;
++        return entries;
++    }
++
+     void ViewDataMap::rebuildViews()
+     {
+         ++mWorldUpdateRevision;
+diff --git a/components/terrain/viewdata.hpp b/components/terrain/viewdata.hpp
+index 3014ba5..04bfd63 100644
+--- a/components/terrain/viewdata.hpp
++++ b/components/terrain/viewdata.hpp
+@@ -111,6 +111,7 @@ namespace Terrain
+         ViewData* createIndependentView() const;
+ 
+         void clearUnusedViews(double referenceTime);
++        std::size_t clearCachedViews();
+         void rebuildViews();
+ 
+         float getReuseDistance() const { return mReuseDistance; }
+diff --git a/components/terrain/world.hpp b/components/terrain/world.hpp
+index cfe9634..599f23c 100644
+--- a/components/terrain/world.hpp
++++ b/components/terrain/world.hpp
+@@ -97,6 +97,7 @@ namespace Terrain
+         }
+ 
+         virtual void rebuildViews() {}
++        virtual std::size_t clearCachedViews() { return 0; }
+ 
+         virtual void reportStats(unsigned int frameNumber, osg::Stats* stats) {}
+ 

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1130",
+  "date": "2026-08-30",
+  "baseline_audit": "reports/dependencies/wp892-product-requirements-audit.json",
+  "focus": "Base-Morrowind single-player exterior visibility before TES3MP-specific work",
+  "changes": [
+    {
+      "requirement": "REQ-CORE-OPENMW",
+      "status": "improved_open",
+      "evidence": "The same repaired OpenMW image reaches the ordinary New Game panorama at 4096 with a populated frame, but physical start-to-visible-world remains open."
+    },
+    {
+      "requirement": "REQ-SCALABLE-GRAPHICS",
+      "status": "improved_open",
+      "evidence": "The future PS3 default advances from 3072 to 4096; 493,947 pixels change and pale pixels fall by 11,852 while terrain blend, native sky, and the remaining horizon stay incomplete."
+    },
+    {
+      "requirement": "REQ-DISPLAY-720P60",
+      "status": "improved_open",
+      "evidence": "The 1280x720 candidate averages 40.33 simulated FPS in RPCS3, above the 30 fps floor but below the requested sustained 60 fps target and without physical scanout proof."
+    },
+    {
+      "requirement": "Performance and memory",
+      "status": "bounded_improvement_with_shared_late_pressure",
+      "evidence": "The 4096 panorama preserves 9,740,288 available bytes and is no slower than 3072. Both profiles later fall below the 8 MiB streaming floor and defer audio, which remains a shared open optimization gap."
+    },
+    {
+      "requirement": "TES3MP-specific implementation",
+      "status": "deferred",
+      "evidence": "No TES3MP session-layer code or server state changed; the existing server remained alive."
+    },
+    {
+      "requirement": "Physical PS3 proof",
+      "status": "open",
+      "evidence": "No WP1130 hardware package was created or requested; all new evidence is RPCS3-only."
+    }
+  ],
+  "accepted_default": {
+    "setting": "Camera/viewing distance",
+    "old_value": 3072,
+    "new_value": 4096
+  },
+  "next_work": {
+    "work_package": "WP-1131",
+    "objective": "close the first rejected native terrain-blend layer on the same single-player panorama before pursuing more distant radius or TES3MP-specific work",
+    "first_gate": "host capture/replay contract for one bounded terrain blend texture and state",
+    "later_gates": [
+      "Cell compile and full OpenMW link",
+      "RPCS3 terrain-blend submission and visual A/B",
+      "physical single-player start-to-visible-world only after emulator evidence is exhausted"
+    ]
+  },
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "cecha_b_deferred": true
+}

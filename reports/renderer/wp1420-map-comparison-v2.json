@@ -1,0 +1,91 @@
+{
+  "work_package": "WP-1420",
+  "inspected_after_runtime_closure": true,
+  "both_full_map_tabs_visible": true,
+  "map_brightness_improvement_observed": true,
+  "visual_observations": "The candidate explored map center is visibly brighter and warmer; roofs and ground remain visible. The surrounding unexplored area remains black. Buildings, NPCs, terrain and chimney smoke remain visible in both inspected world captures. This is a stationary nighttime test, not map coverage or FPS acceptance.",
+  "measurements": {
+    "map_interior": {
+      "control": {
+        "pixel_count": 418672,
+        "nonblack_pixels": 6047,
+        "mean_encoded_luma": 0.19711350412733594,
+        "nonblack_mean_encoded_luma": 13.647412766661153,
+        "mean_rgb": [
+          0.22317231627622577,
+          0.19457475064011923,
+          0.14552919708029197
+        ]
+      },
+      "candidate": {
+        "pixel_count": 418672,
+        "nonblack_pixels": 6258,
+        "mean_encoded_luma": 0.275535492223029,
+        "nonblack_mean_encoded_luma": 18.43384397571109,
+        "mean_rgb": [
+          0.33456978255054076,
+          0.2686566094699431,
+          0.16984417395956738
+        ]
+      },
+      "changed_pixels": 5650,
+      "mean_absolute_rgb_difference": 0.07026582463917658
+    },
+    "explored_center": {
+      "control": {
+        "pixel_count": 9984,
+        "nonblack_pixels": 6047,
+        "mean_encoded_luma": 8.265815805288462,
+        "nonblack_mean_encoded_luma": 13.647412766661153,
+        "mean_rgb": [
+          9.358573717948717,
+          8.159354967948717,
+          6.102664262820513
+        ]
+      },
+      "candidate": {
+        "pixel_count": 9984,
+        "nonblack_pixels": 6258,
+        "mean_encoded_luma": 11.55438657852564,
+        "nonblack_mean_encoded_luma": 18.43384397571109,
+        "mean_rgb": [
+          14.029947916666666,
+          11.26592548076923,
+          7.122295673076923
+        ]
+      },
+      "changed_pixels": 5650,
+      "mean_absolute_rgb_difference": 2.9465478098290596
+    }
+  },
+  "full_frame_difference_bbox": [
+    0,
+    4,
+    1280,
+    720
+  ],
+  "local_map_publications": {
+    "control": 12,
+    "candidate": 12
+  },
+  "visual_result_recorded_by": "assistant inspection of native full-frame and nearest-neighbor map crops",
+  "walking_and_new_cell_exploration_tested": false,
+  "world_map_retested": false,
+  "map_rendering_complete": false,
+  "physical_ps3_tested": false,
+  "fps_established": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1420-map-comparison-regions-v1.json": "a046eb0be9cd85533575265f5be5cee3028b9fb11faa9cbcfe6b806f0e66fffe",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1420-map-control-review-v2.json": "899bc505924536bcac9967b66ab657112d1a4d343336203b1effc77092b49a70",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-control-0002\\host-closure.json": "c53761da6e8b369e5721a9c78dfcdd3160117757c14c366f1f34fe95b6766321",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-control-0002\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "8e064a63b170499c0a1e206d4985414189ad33f7c525cf8fdbda8b2bd1af1185",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-control-0002\\map-explored-center-4x.png": "5b66eca10c24a57db12ab6fe7c807c1b2fdb4298c003e73c7c19f0776df9f692",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-control-0002\\openmw_ps3_wp1324_later_3.verified.png": "c454635d5e71d18b732a0894fb78e42cfd190911db345eee705f1bf838bbf54d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\renderer\\wp1420-map-candidate-review-v2.json": "457beeee682fb4ab3b2e2d13f0ed1a2f55557938f107e4abe1a49871678c8b1a",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-candidate-0002\\host-closure.json": "13cf0e50baeadc7f57a41b86616e6048fc2d751cb744a43482cf224dbee00a10",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-candidate-0002\\openmw_ps3_wp1182_post_chargen_visible_ui_frame.verified.png": "03a3f0054e1717e19ee5d7c5c3d361c002e9a21dde7985f6ca3cbf7a48cecab0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-candidate-0002\\map-explored-center-4x.png": "6953d2d0140a1e908b97e435d014d7357a02ef7f68de603fcf59f9aada9aab9f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1420-map-candidate-0002\\openmw_ps3_wp1324_later_3.verified.png": "66e28a19090d9eadcf7e8459d5b8aa23ba8919002592f5252ba0f10c0f8ce25d",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\compare_map_sun_wp1420.py": "2b4583728f0b74169bb9601663526ce47f9b5549e4b5f9d78fa00ed17436c35b"
+  }
+}

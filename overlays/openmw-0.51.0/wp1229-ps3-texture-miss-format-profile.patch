@@ -1,0 +1,92 @@
+diff --git a/components/resource/imagemanager.hpp b/components/resource/imagemanager.hpp
+--- a/components/resource/imagemanager.hpp
++++ b/components/resource/imagemanager.hpp
+@@ -22,6 +22,15 @@ namespace Resource
+         std::uint64_t mDecodeUs = 0;
+         std::uint64_t mPostProcessUs = 0;
+         std::uint64_t mCacheInsertUs = 0;
++        std::uint64_t mDecodedBytes = 0;
++        std::uint32_t mExtensionCode = 0;
++        std::uint32_t mWidth = 0;
++        std::uint32_t mHeight = 0;
++        std::uint32_t mDepth = 0;
++        std::uint32_t mPixelFormat = 0;
++        std::uint32_t mInternalFormat = 0;
++        std::uint32_t mDataType = 0;
++        std::uint32_t mMipmapLevels = 0;
++        bool mCompressed = false;
+     };
+ 
+ 
+diff --git a/components/resource/imagemanager.cpp b/components/resource/imagemanager.cpp
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -263,6 +263,20 @@ namespace Resource
+                 timing->mDecodeUs = elapsedUs(ps3BeforeDecode, ps3AfterDecode);
+                 timing->mPostProcessUs = elapsedUs(ps3AfterDecode, ps3AfterPostProcess);
+                 timing->mCacheInsertUs = elapsedUs(ps3AfterPostProcess, ps3AfterCacheInsert);
++                timing->mExtensionCode = ext == "dds" ? 1u : ext == "tga" ? 2u : ext == "bmp" ? 3u
++                    : ext == "jpg" ? 4u : ext == "jpeg" ? 5u : ext == "png" ? 6u : 0u;
++                timing->mWidth = static_cast<std::uint32_t>(image->s());
++                timing->mHeight = static_cast<std::uint32_t>(image->t());
++                timing->mDepth = static_cast<std::uint32_t>(image->r());
++                timing->mPixelFormat = static_cast<std::uint32_t>(image->getPixelFormat());
++                timing->mInternalFormat = static_cast<std::uint32_t>(image->getInternalTextureFormat());
++                timing->mDataType = static_cast<std::uint32_t>(image->getDataType());
++                timing->mMipmapLevels = image->getNumMipmapLevels();
++                timing->mCompressed = image->isCompressed();
++                timing->mDecodedBytes = static_cast<std::uint64_t>(image->getTotalSizeInBytesIncludingMipmaps());
+             }
+ #endif
+             return image;
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -26,6 +26,7 @@ namespace NifOsg
+     struct LoadTiming
+     {
++        std::uint32_t mSample = 0;
+         std::uint64_t mImageUs = 0;
+         std::uint64_t mTexturePathUs = 0;
+         std::uint64_t mImageCacheLookupUs = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1103,6 +1103,30 @@ namespace NifOsg
+                     ++mPs3Timing->mImageHits;
+                 else
++                {
+                     ++mPs3Timing->mImageMisses;
++                    std::uint64_t pathHash = UINT64_C(14695981039346656037);
++                    for (const unsigned char value : corrected.value())
++                    {
++                        pathHash ^= value;
++                        pathHash *= UINT64_C(1099511628211);
++                    }
++                    std::printf(
++                        "OPENMW_PS3_WP1229_TEXTURE_MISS_PROFILE schema=1 sample=%u request=%u "
++                        "path_fnv1a64=%016llx ext=%u decode_us=%llu vfs_us=%llu bytes=%llu "
++                        "width=%u height=%u depth=%u pixel=%u internal=%u type=%u compressed=%d mips=%u\n",
++                        mPs3Timing->mSample, mPs3Timing->mImageRequests,
++                        static_cast<unsigned long long>(pathHash), ps3ImageTiming.mExtensionCode,
++                        static_cast<unsigned long long>(ps3ImageTiming.mDecodeUs),
++                        static_cast<unsigned long long>(ps3ImageTiming.mVfsOpenUs),
++                        static_cast<unsigned long long>(ps3ImageTiming.mDecodedBytes), ps3ImageTiming.mWidth,
++                        ps3ImageTiming.mHeight, ps3ImageTiming.mDepth, ps3ImageTiming.mPixelFormat,
++                        ps3ImageTiming.mInternalFormat, ps3ImageTiming.mDataType,
++                        ps3ImageTiming.mCompressed ? 1 : 0, ps3ImageTiming.mMipmapLevels);
++                }
+             }
+             return image;
+ #else
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -822,6 +822,7 @@ namespace Resource
+                 = ps3DistantSample != 0 ? Ps3NifLoadClock::now() : Ps3NifLoadClock::time_point{};
+             const Nif::FileView nifView(*nifFile);
+             NifOsg::LoadTiming ps3OsgTiming;
++            ps3OsgTiming.mSample = ps3DistantSample;
+             osg::ref_ptr<osg::Node> loaded = NifOsg::Loader::load(
+                 nifView, imageManager, materialMgr, ps3DistantSample != 0 ? &ps3OsgTiming : nullptr);
+             const Ps3NifLoadClock::time_point ps3AfterNifConvert

@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-979",
+  "status": "accepted_exact_environment_transform_census_rendering_still_malformed",
+  "date": "2026-08-25",
+  "source_checkpoint": "ff440b1+WP979",
+  "purpose": "Observe the post-submit local, view, clip, and NDC transforms of every unique terrain environment draw on the ordinary owner-only cabin-door route without changing rendering.",
+  "implementation": {
+    "sentinel": "wp979-environment-transform-census.enabled",
+    "release_default": false,
+    "durable_trace": "/dev_hdd0/tmp/openmw_ps3_wp979_environment_transform_census.txt",
+    "record_limit": 256,
+    "uniqueness_key": ["mesh_identity", "primitive", "traversal", "environment_route"],
+    "trace_position": "after successful backend submission",
+    "diagnostic_submissions": 0
+  },
+  "native_artifact": {
+    "path": "artifacts/diagnostics/wp979-environment-transform-census-nativepack-v3",
+    "eboot_bytes": 18685232,
+    "eboot_sha256": "5dc2eb3c33e245e779eb8ccab5369f1dccabe408e78b9aceb58c8cde43fba22d",
+    "linked_elf_bytes": 56830728,
+    "linked_elf_sha256": "066510ac1431c78e04975bcb1097be09a4c1445ed29c4395ecf1f5b2995c2659",
+    "linked_elf_osabi": "0x66",
+    "import_counts": [87, 82, 47, 28, 36, 136, 8, 119, 26, 55, 16],
+    "import_count_total": 640
+  },
+  "owner_stage": {
+    "path": "artifacts/diagnostics/wp979-owned-goty-environment-transform-census-rpcs3-v3",
+    "files": 381,
+    "payload_manifest_sha256": "e1b91d1ed423124169cd900d41d39a43c4b13b44fa65b22b0828f2c19699267e",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "initial_cell": "Unknown Shipwreck, Cabin",
+    "route": "DualShock3 SDL controller A -> OpenMW A_Activate -> exterior cell (16,4)"
+  },
+  "rpcs3": {
+    "rejected_iterations": [
+      {
+        "evidence": "reports/runtime/wp979-environment-transform-census-rpcs3-0001",
+        "reason": "The original 64-record limit filled after the first 49-draw orthographic group and only 15 records from the second group."
+      },
+      {
+        "evidence": "reports/runtime/wp979-environment-transform-census-rpcs3-0002",
+        "reason": "The complete census contained 104 records, disproving the staged 196-record prediction."
+      }
+    ],
+    "accepted_evidence": "reports/runtime/wp979-environment-transform-census-rpcs3-0003",
+    "elapsed_seconds": 371.226,
+    "ordinary_door_route_passed": true,
+    "destination_grid": [16, 4],
+    "post_transition_world_draws": 18,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "std_bad_alloc": false,
+    "terrain_base_submissions": 16,
+    "terrain_blend_submissions": 33,
+    "terrain_bridge_rejections": 0,
+    "terrain_program_rejections": 0,
+    "census_records": 104,
+    "trace_sha256": "ba875e8bd39a45f1bf5b7a591d3fb7b8502d2ddd149c8b4fe6c298fc1bb97fd1",
+    "tty_sha256": "041cd2556fae0b3bbae3f1541d154b4b8d6b50d77b8cca4f3a6d695b547091fb",
+    "frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "43a00ff1b1f40d3b246815becb83cddd5528840cd29b109ccfb8f0b93888df55",
+      "world_region_nonblack_pixels": 552253,
+      "visual_inspection": "Detached and stretched shipwreck/cabin wood and rock geometry remains over cream sky and black lower terrain."
+    },
+    "wp978_frame_comparison": {
+      "baseline_sha256": "d1f8bfcd4ed22a1b93ca9b5c598fd63d2f8a2c38e4315389a06a05601537bb54",
+      "different_pixels": 1317,
+      "max_channel_delta": 1,
+      "dark_luma_threshold": 320,
+      "baseline_dark_pixels": 659072,
+      "current_dark_pixels": 659072,
+      "dark_mask_changed_pixels": 0
+    },
+    "formal_verification": "reports/runtime/wp979-environment-transform-census-rpcs3-0003/environment-transform-census-verification.json",
+    "correct_exterior_rendering_claimed": false,
+    "physical_ps3_evidence": false
+  },
+  "transform_census": {
+    "records": 104,
+    "orthographic_records": 98,
+    "orthographic_terrain_base_records": 32,
+    "orthographic_terrain_blend_records": 66,
+    "perspective_records": 6,
+    "perspective_terrain_base_records": 6,
+    "perspective_terrain_blend_records": 0,
+    "projection_groups": [
+      {"projection": "orthographic", "projection_hash": "5c6399efc93f3a5f", "terrain_base": 16, "terrain_blend": 33},
+      {"projection": "orthographic", "projection_hash": "388baa1b0d4fbe3a", "terrain_base": 16, "terrain_blend": 33},
+      {"projection": "perspective", "projection_hash": "11a107ac15cb05cb", "terrain_base": 6, "terrain_blend": 0}
+    ],
+    "referenced_vertices": 159744,
+    "finite_clip_vertices": 159744,
+    "positive_w": 158362,
+    "negative_w": 1382,
+    "near_zero_w": 0,
+    "inside_clip": 152548,
+    "cross_wp971_identity": {
+      "perspective": "Exactly equals the retained WP971 main perspective projection.",
+      "orthographic": "Exactly equals the two WP971 post-door orthographic WorldLit projection groups."
+    },
+    "camera_object_identity_logged": false,
+    "shadow_camera_identity_claimed": false
+  },
+  "finding": {
+    "all_encountered_terrain_submission_preserved": true,
+    "two_unmatched_orthographic_terrain_passes_reach_main_display_backend": true,
+    "ordinary_perspective_environment_draws_present": true,
+    "orthographic_passes_cause_malformed_exterior_claimed": false,
+    "malformed_exterior_repaired": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-980",
+    "objective": "Causally test whether the two unmatched orthographic terrain passes create the malformed main-display silhouette.",
+    "first_gate": "With a release-disabled diagnostic sentinel, suppress only orthographic TerrainBase and TerrainBlend draws before the main-display backend while retaining every perspective environment draw and ordinary WorldLit draw; require 98 exact suppressions, 6 exact perspective terrain retentions, the ordinary cabin-door route, an independent frame, and zero runtime failures."
+  },
+  "validation": {
+    "formal_verifier_passed": true,
+    "compiled_host_ctest": "33/33 passed",
+    "focused_python_tests": "178/178 passed",
+    "full_cell_openmw_build": "passed",
+    "cell_self_pipeline": "ppu-strip -> sprxlinker -> make_self_npdrm",
+    "rpcs3_gate": "passed"
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "pending_wp955_v1.84",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "shared_engine_infrastructure": true,
+    "tes3mp_extra_session_network_layer": true,
+    "wp979_hardware_package_created": false,
+    "wp979_hardware_test_requested": false,
+    "pending_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "pending_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

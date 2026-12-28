@@ -1,0 +1,254 @@
+{
+  "work_package": "WP-1398",
+  "passed": true,
+  "derivations": [
+    {
+      "source": "tools/build_map_restore_wp1396.py",
+      "source_sha256": "937afa7f68221c56a8cb43b66b797145c4e435e1b39b0ef49e13f6169e023730",
+      "output": "tools/build_save_preview_lifetime_wp1398.py",
+      "output_sha256": "1f83b0a4b46af3fcce9da0c4691be3acbf26cf56e86442182923ebc5ac0b92ca",
+      "changes": [
+        {
+          "old": "WP-1396",
+          "new": "WP-1398",
+          "count": 1
+        },
+        {
+          "old": "WP1396",
+          "new": "WP1398",
+          "count": 2
+        },
+        {
+          "old": "wp1396",
+          "new": "wp1398",
+          "count": 3
+        },
+        {
+          "old": "Link the map restoration correction",
+          "new": "Link the save-preview lifetime correction",
+          "count": 1
+        },
+        {
+          "old": "from control_map_restore_wp1398 import BASE, BASE_SHA, SOURCE",
+          "new": "from prepare_save_preview_lifetime_wp1398 import BASE, BASE_SHA, SOURCE, TARGETS",
+          "count": 1
+        },
+        {
+          "old": "assert targets == {'apps/openmw/CMakeFiles/openmw-lib.dir/'+p+'.cpp.obj'\n                       for p in ('mwrender/globalmap','mwgui/mapwindow')}",
+          "new": "assert targets == set(TARGETS)",
+          "count": 1
+        },
+        {
+          "old": "wp1398-map-restore-png14-host-v4",
+          "new": "wp1396-map-restore-png14-host-v4",
+          "count": 1
+        },
+        {
+          "old": "    helper = watch(manifest['helper'], manifest['helper_sha256'])\n    report['retained_root_controls'][str(ROOT/'platform/ps3/osg/OsgGlobalMapPng.hpp')] = dict(\n        path=str(helper), sha256=digest(helper))\n",
+          "new": "",
+          "count": 1
+        },
+        {
+          "old": "        replace_link_input(command, Path(codec['original_link_path']), codec_archive)",
+          "new": "        assert str(codec_archive) in command and codec['original_link_path'] not in command\n        assert base['png_archive_sha256'] == digest(codec_archive)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/link-map-restore-wp1396.sh",
+      "source_sha256": "40151eaf16de1db9e390c049ea4002a0849f2369d5d4ff5dd9b13078b32c70d6",
+      "output": "scripts/link-save-preview-lifetime-wp1398.sh",
+      "output_sha256": "4911d96dbd3758785f4f9cfa261f8a61421d26b2c7d4069ca3deeba00bd82616",
+      "changes": [
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 8
+        },
+        {
+          "old": "map_restore",
+          "new": "save_preview_lifetime",
+          "count": 1
+        },
+        {
+          "old": "map-restore",
+          "new": "save-preview-lifetime",
+          "count": 6
+        },
+        {
+          "old": "native-objects-v2",
+          "new": "native-objects-v1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/audit_map_restore_wp1396.py",
+      "source_sha256": "31db31a430c5e346d4d350b61799598137ec002bd7fdf767f8952066c2e233a0",
+      "output": "tools/audit_save_preview_lifetime_wp1398.py",
+      "output_sha256": "a34e25e75a12856cff5e184cbb8750be3a659200ddc3f72e5bdcbc13316b49f3",
+      "changes": [
+        {
+          "old": "WP-1396",
+          "new": "WP-1398",
+          "count": 1
+        },
+        {
+          "old": "WP1396",
+          "new": "WP1398",
+          "count": 1
+        },
+        {
+          "old": "wp1396",
+          "new": "wp1398",
+          "count": 10
+        },
+        {
+          "old": "Audit both native map-restore consumers, codec tests and the retained PS3 link.",
+          "new": "Audit both preview consumers and preserve the corrected PNG and retained PS3 link.",
+          "count": 1
+        },
+        {
+          "old": "from control_map_restore_wp1398 import BASE, BASE_SHA, SOURCE, TARGETS",
+          "new": "from prepare_save_preview_lifetime_wp1398 import BASE, BASE_SHA, SOURCE, TARGETS, AUDIT, AUDIT_SHA",
+          "count": 1
+        },
+        {
+          "old": "from prepare_map_restore_wp1398 import transform",
+          "new": "from prepare_save_preview_lifetime_wp1398 import transform",
+          "count": 1
+        },
+        {
+          "old": "read(ROOT/'reports/renderer/wp1395-map-save-memory-native-audit-v1.json',\n        '68f198b716aebb901e7663e66c7bb1966aade6bb0be0dd64cd01cd260c3f782b')",
+          "new": "read(AUDIT,AUDIT_SHA)",
+          "count": 1
+        },
+        {
+          "old": "wp1398-map-restore-nativepack",
+          "new": "wp1398-save-preview-lifetime-nativepack",
+          "count": 1
+        },
+        {
+          "old": "wp1398-map-restore-native-audit",
+          "new": "wp1398-save-preview-lifetime-native-audit",
+          "count": 1
+        },
+        {
+          "old": "    expected_engine=dict(base['engine_applied_copies'])",
+          "new": "    expected_engine=dict(base['engine_applied_copies'])\n    expected_root=dict(base['retained_root_controls'])",
+          "count": 1
+        },
+        {
+          "old": "        p=str(SOURCE/row['relative']); candidates[p]=b; controls[p]=a\n        expected_engine[p]=dict(path=str(b),sha256=digest(b))",
+          "new": "        engine=row['relative'].startswith('apps/')\n        p=str((SOURCE if engine else ROOT)/row['relative']); candidates[p]=b; controls[p]=a\n        (expected_engine if engine else expected_root)[p]=dict(path=str(b),sha256=digest(b))",
+          "count": 1
+        },
+        {
+          "old": "    assert transform(before)==after and native['engine_applied_copies']==expected_engine\n    helper=watch(m['helper'],m['helper_sha256']); watch(m['root_helper'],m['helper_sha256'])\n    expected_root=dict(base['retained_root_controls'])\n    expected_root[str(ROOT/'platform/ps3/osg/OsgGlobalMapPng.hpp')]=dict(path=str(helper),sha256=digest(helper))",
+          "new": "    assert {p:transform(p,t) for p,t in before.items()}==after\n    assert native['engine_applied_copies']==expected_engine",
+          "count": 1
+        },
+        {
+          "old": "'candidate_matching_map_restored',\n        'actual_globalmap_read_body','actual_mapwindow_read_record_body'",
+          "new": "'candidate_capture_without_existing_tile',\n        'actual_capture_and_write_bodies_tested','real_osg_jpeg_writer'",
+          "count": 1
+        },
+        {
+          "old": "    replace_link_input(command,Path(codec['original_link_path']),Path(codec['candidate_archive']))",
+          "new": "    assert codec['candidate_archive'] in command and codec['original_link_path'] not in command\n    assert native['png_archive_sha256']==base['png_archive_sha256']",
+          "count": 1
+        },
+        {
+          "old": "ROOT/'tools/derive_map_restore_link_wp1398.py',ROOT/'tools/build_map_restore_wp1398.py',\n              ROOT/'reports/input/wp1398-link-tool-derivation-v4.json',ROOT/'scripts/link-map-restore-wp1398.sh'",
+          "new": "ROOT/'tools/derive_save_preview_lifetime_tools_wp1398.py',ROOT/'tools/build_save_preview_lifetime_wp1398.py',\n              ROOT/'reports/input/wp1398-native-tool-derivation-v1.json',ROOT/'scripts/link-save-preview-lifetime-wp1398.sh'",
+          "count": 1
+        },
+        {
+          "old": "same_size_low_memory_map_restored_in_host=True",
+          "new": "candidate_capture_without_existing_tile_in_host=True",
+          "count": 1
+        },
+        {
+          "old": "changed_bounds_low_memory_load_rejected=True",
+          "new": "encode_phase_rechecked=True",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/isolate_map_restore_wp1396.py",
+      "source_sha256": "161d5b69883eedb372c9f965ac98a39be6591ca3f44ba4613f75368d299c4fdd",
+      "output": "tools/isolate_save_preview_lifetime_wp1398.py",
+      "output_sha256": "35b3428fd5f47f27071dfb8f2f97de313829bf48e163c7b9a180e02a3ee228d2",
+      "changes": [
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 10
+        },
+        {
+          "old": "map-restore",
+          "new": "save-preview-lifetime",
+          "count": 3
+        },
+        {
+          "old": "map_restore",
+          "new": "save_preview_lifetime",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_map_restore_isolation_wp1396.py",
+      "source_sha256": "1c30b94af80aea111fd7a26d156eef94b7abe9224414c29243abcbe0ac20d6e0",
+      "output": "tools/verify_save_preview_lifetime_isolation_wp1398.py",
+      "output_sha256": "6acb7fb81f0ff5de6c5ad2ec056cf3cec36883f11131ac99b982557511901a8c",
+      "changes": [
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 9
+        },
+        {
+          "old": "map-restore",
+          "new": "save-preview-lifetime",
+          "count": 3
+        },
+        {
+          "old": "MAP_RESTORE",
+          "new": "SAVE_PREVIEW_LIFETIME",
+          "count": 1
+        },
+        {
+          "old": "MAP-RESTORE",
+          "new": "SAVE-PREVIEW-LIFETIME",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-map-restore-wp1396.sh",
+      "source_sha256": "7fa9314d8a471f4bb641ddc818c9ae384ad8be7b40f10b5d9b459b7f62b1fe3b",
+      "output": "scripts/isolate-save-preview-lifetime-wp1398.sh",
+      "output_sha256": "1baa70909748f305aec61f3c19bcc181135ff698e6b89239d074769d4a5fefce",
+      "changes": [
+        {
+          "old": "1396",
+          "new": "1398",
+          "count": 3
+        },
+        {
+          "old": "map-restore",
+          "new": "save-preview-lifetime",
+          "count": 1
+        },
+        {
+          "old": "map_restore",
+          "new": "save_preview_lifetime",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

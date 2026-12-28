@@ -1,0 +1,12 @@
+sampler2D diffuseMap;
+
+void main(
+    float2 diffuseMapUV : TEXCOORD0,
+    float4 passColor : COLOR0,
+    out float4 leftColor : COLOR0,
+    out float4 rightColor : COLOR1)
+{
+    const float4 color = tex2D(diffuseMap, diffuseMapUV) * passColor;
+    leftColor = color;
+    rightColor = color;
+}

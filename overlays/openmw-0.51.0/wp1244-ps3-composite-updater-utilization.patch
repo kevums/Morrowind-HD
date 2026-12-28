@@ -1,0 +1,59 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -29,6 +29,9 @@
+         std::uint32_t mImageRequests = 0;
+         std::uint32_t mImageHits = 0;
+         std::uint32_t mImageMisses = 0;
++        std::uint32_t mCompositeUpdaterAllocations = 0;
++        std::uint32_t mCompositeUpdaterUsers = 0;
++        std::uint32_t mCompositeControllers = 0;
+     };
+ 
+     /// The main class responsible for loading NIF files into an OSG-Scenegraph.
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -785,6 +785,8 @@
+             }
+ 
+             osg::ref_ptr<SceneUtil::CompositeStateSetUpdater> composite = new SceneUtil::CompositeStateSetUpdater;
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mCompositeUpdaterAllocations;
+ 
+             applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
+ 
+@@ -826,6 +828,13 @@
+             if (!extraData.empty())
+                 handleExtraData(extraData, node);
+ 
++            const unsigned int compositeControllerCount = composite->getNumControllers();
++            if (mPs3Timing != nullptr)
++            {
++                mPs3Timing->mCompositeControllers += compositeControllerCount;
++                if (compositeControllerCount > 0)
++                    ++mPs3Timing->mCompositeUpdaterUsers;
++            }
++
+             if (composite->getNumControllers() > 0)
+             {
+                 osg::Callback* cb = composite;
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -862,7 +862,8 @@
+                     "nif_parse_body_us=%llu nif_cache_insert_us=%llu nif_residual_us=%llu records=%u "
+                     "osg_convert_us=%llu image_requests=%u image_hits=%u image_misses=%u "
+-                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u\n",
++                    "image_us=%llu osg_graph_us=%llu prebuffer_bytes=%u composite_updaters=%u/%u/%u\n",
+                     ps3DistantSample, static_cast<unsigned long long>(ps3PathHash),
+                     static_cast<unsigned int>(normalizedFilename.value().size()),
+@@ -880,7 +880,9 @@
+                     static_cast<unsigned long long>(ps3OsgTiming.mImageUs),
+                     static_cast<unsigned long long>(ps3OsgGraphUs),
+-                    ps3NifTiming.mReader.mPrebufferedBytes);
++                    ps3NifTiming.mReader.mPrebufferedBytes,
++                    ps3OsgTiming.mCompositeUpdaterAllocations, ps3OsgTiming.mCompositeUpdaterUsers,
++                    ps3OsgTiming.mCompositeControllers);
+                 const std::uint64_t ps3ImageAccountedUs = ps3OsgTiming.mImageCacheLookupUs
+                     + ps3OsgTiming.mImageVfsOpenUs + ps3OsgTiming.mImageReaderSetupUs

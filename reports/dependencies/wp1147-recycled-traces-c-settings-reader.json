@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1147-RECYCLED-TRACES-C-SETTINGS-READER",
+  "status": "implemented_and_rpcs3_accepted",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_predecessor": {
+    "evidence": "reports/runtime/wp1146-v1.87-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "correct_v1_87_eboot_installed": true,
+    "current_unique_traces_present": false
+  },
+  "implementation": {
+    "adr": "docs/adr/0307-use-the-c-runtime-for-ps3-settings-files.md",
+    "parse_variant": 1147,
+    "ps3_settings_reader": "c_file_to_memory_stream",
+    "recycled_trace_schema": 2,
+    "raw_openmw_bytes": 94441568,
+    "raw_openmw_sha256": "e7f8717d8d612404b3d1b30416e031927fd21f35cb8f7df8828373321cd27d53",
+    "opd_size_hex": "2805d8",
+    "eboot_bytes": 18472208,
+    "eboot_sha256": "525a901243b763b8a78bb9a68926f9e95accb02089e534e0bb6953203d4b6f68",
+    "development_app_home_references": 0,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1147-recycled-traces-c-settings-reader-rpcs3-0001",
+    "installed_title_layout": true,
+    "static_ppu_interpreter": true,
+    "build_identity": 1147,
+    "parse_options_complete": true,
+    "c_defaults_bytes": 61004,
+    "parsed_default_settings": 483,
+    "renderer_handoff_ready": true,
+    "engine_loop_observed": true,
+    "morrowind_esm_loaded": true,
+    "fatal_lines": 0,
+    "passed": true,
+    "physical_ps3_proof": false
+  },
+  "hardware_gate": "WP-1148 v1.88 pending"
+}

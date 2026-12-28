@@ -1,0 +1,260 @@
+{
+  "artifacts": {
+    "elf": {
+      "bytes": 13312768,
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/build/wp010-probe/platform/ps3/probe/openmw_ps3_cxx20_probe.elf",
+      "sha256": "948ba63fb6634fafb4a97475b8097725e214db8cc26cf01e458628554a4c9de0"
+    },
+    "linker_map": {
+      "bytes": 3506661,
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/build/wp010-probe/openmw_ps3_cxx20_probe.map",
+      "sha256": "75450dfd8eeb05d6440329df19f1e0a3d1e3b431e90296fc66ed430f8164fba2"
+    },
+    "size_report": {
+      "bytes": 186,
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/build/wp010-probe/openmw_ps3_cxx20_probe.size.txt",
+      "sha256": "5fa4820ead3780512740ca5a79a0f1517e3f4cab438ade603fcc51ffdaa8d8f0"
+    }
+  },
+  "capabilities": [
+    {
+      "detail": "__cplusplus=202002,__cpp_exceptions=199711,__cpp_rtti=199711",
+      "embedded_status": "compile_only",
+      "name": "cxx20_language_mode",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "throw/catch and stack unwinding returned normally",
+      "embedded_status": "compile_only",
+      "name": "exceptions",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "type=N12_GLOBAL__N_118PolymorphicDerivedE",
+      "embedded_status": "compile_only",
+      "name": "rtti_dynamic_cast",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "global constructor ran before main",
+      "embedded_status": "compile_only",
+      "name": "static_initialization",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "global destructor reached",
+      "embedded_status": "compile_only",
+      "name": "static_destruction",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "std::thread,mutex,recursive_mutex,condition_variable,thread_local",
+      "embedded_status": "compile_only",
+      "name": "threads_mutex_condition_tls",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "u32_always_lock_free=1,u64_always_lock_free=1,u32_runtime_lock_free=1,u64_runtime_lock_free=1",
+      "embedded_status": "compile_only",
+      "name": "atomics",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "steady=1,requested_us=20000,observed_us=20148",
+      "embedded_status": "compile_only",
+      "name": "chrono_and_sleep",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "size=8,entries=1,renamed=1",
+      "embedded_status": "compile_only",
+      "name": "filesystem",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "span=1,optional=1,variant=1,type_traits=1,sizeof_pointer=8",
+      "embedded_status": "compile_only",
+      "name": "cxx20_library_types",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "16:1 64:1 128:1 256:1 ",
+      "embedded_status": "compile_only",
+      "name": "aligned_allocation",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "std::endian::big",
+      "embedded_status": "compile_only",
+      "name": "endian",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "sizeof(off_t)=8,max=9223372036854775807",
+      "embedded_status": "compile_only",
+      "name": "large_file_offsets",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "iec559=1,has_denorm=1,subnormal_arithmetic=1,round_style=1,fpscr_raw=0x4000,method=PowerPC_mffs,c_fenv_api=unavailable_in_bundled_newlib",
+      "embedded_status": "compile_only",
+      "name": "floating_point_environment",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "classic=C,environment_locale=1,utf8_bytes=13",
+      "embedded_status": "compile_only",
+      "name": "locale_utf",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "netInitialize=0,socket=1073741848,loopback_bytes_sent=16",
+      "embedded_status": "compile_only",
+      "name": "udp_socket",
+      "passed": true,
+      "status": "emulator_tested"
+    },
+    {
+      "detail": "initial_sbrk=0x40001000,current_sbrk=0x40009000,heap_delta_bytes=32768,method=sbrk_samples_plus_linker_map_and_ppu_size",
+      "embedded_status": "compile_only",
+      "name": "process_memory_usage",
+      "passed": true,
+      "status": "emulator_tested"
+    }
+  ],
+  "compiler_version": "ppu-g++ (GCC) 13.2.0",
+  "emulator": {
+    "executable": {
+      "bytes": 67154432,
+      "path": "/mnt/f/DEV/OpenMW PS3/.cache/rpcs3-0.0.42-19745-2dc6cf01/portable/rpcs3.exe",
+      "sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f"
+    },
+    "log": {
+      "bytes": 373683,
+      "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp010-rpcs3-20260813-161613/RPCS3.log",
+      "sha256": "65a8fa5da0c2069282547c42da5c80f74913bf992089b5796704fcbc974dae4b"
+    },
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master"
+  },
+  "runtime_capture": {
+    "begin_seen": true,
+    "complete": true,
+    "end_seen": true,
+    "reported_failures": 0
+  },
+  "runtime_log": {
+    "bytes": 2617,
+    "path": "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp010-rpcs3-20260813-161613/TTY.log",
+    "sha256": "afcb257f2aca49d62fe5a29757afa3a8d68eec88eaf65f94729c8c195f21d5bd"
+  },
+  "schema_version": 1,
+  "status_labels": [
+    "compile_only",
+    "emulator_tested",
+    "not_tested",
+    "real_hardware_tested"
+  ],
+  "toolchain": {
+    "components": {
+      "libstdcxx": {
+        "header_date": 20230727,
+        "release": 13
+      },
+      "newlib": {
+        "patch": "patches/newlib-1.20.0-PS3.patch at ps3toolchain source commit",
+        "version": "1.20.0"
+      },
+      "ppu_binutils": {
+        "version": "2.42"
+      },
+      "ppu_gcc": {
+        "version": "13.2.0"
+      },
+      "psl1ght": {
+        "commit": "e965e3d895e13f4d6118e14556e7791967060ce6",
+        "repository": "https://github.com/ps3dev/PSL1GHT.git",
+        "selection_note": "The toolchain recipe fetched mutable master. This is the last master commit before the release timestamp; installed base_rules, ppu_rules, and all core ppu/include files exactly match this commit. Extra installed include trees come from bundled port libraries."
+      },
+      "spu_binutils": {
+        "version": "2.22"
+      },
+      "spu_gcc": {
+        "version": "9.5.0"
+      }
+    },
+    "distribution": {
+      "archive_root": "ps3dev/",
+      "asset_id": 160871333,
+      "asset_name": "ps3dev-ubuntu-latest-x86_64-2024-04-08.tar.gz",
+      "bytes": 918903586,
+      "published_at": "2024-04-08T04:14:33Z",
+      "release_id": 150140736,
+      "release_repository": "https://github.com/humbertodias/ps3toolchain",
+      "release_tag": "0.1.0+2024-04-08.da9c7f75",
+      "sha256": "78a5e8a481b974df7b003077616cd0d6de79467f73207da1ad5509b2cfd65fa3",
+      "url": "https://github.com/humbertodias/ps3toolchain/releases/download/0.1.0%2B2024-04-08.da9c7f75/ps3dev-ubuntu-latest-x86_64-2024-04-08.tar.gz"
+    },
+    "fingerprints": {
+      "base_rules": "8840e050b8333e3f4e77466903365b1efb44d48a94776344e0aa8e7505acdc86",
+      "bin/fself": "a6ff93ffa8c0dff2fc8fa64b87c830f2677114b5d896e65e5918ce7248308e10",
+      "bin/make_self": "b449be15508907b4eb094ea846ee0eaa9ed7afc509d19791c4af62d9f334a10e",
+      "bin/make_self_npdrm": "9d8eb736eac97afcbdad71aafce52a3b239da7a3ba376e12d35b4a6d45310958",
+      "bin/package_finalize": "571fa10c06ae8166ef08223c33bc7e1114249518b01e9c26b8dc6b103ac12b73",
+      "bin/sprxlinker": "b01afd4264399d9353a59efe2ceabe57e746fe7a8b175546b4ff6690bc69e8c6",
+      "ppu/bin/ppu-g++": "e111c870a4a54926c14168a274858a8108d5dd42ac8ad346c379d5f2714727ff",
+      "ppu/bin/ppu-ld": "8a727f00513e58dbac1e6ec1825b468822b02f1243e2f73628fe365e623060c9",
+      "ppu/lib/liblv2.a": "a546a17fad4b292437e1f85532448d519572021065abdc45e084df7da5bfe2a5",
+      "ppu/lib/libnet.a": "717dbb1808683e29c5153aa81522f34fae0392cef9021636f3b673f75de7003e",
+      "ppu/lib/librt.a": "31359e3ccede2ee3a708d06b93220b3df2f965f3289c739d5044b52a055b5f86",
+      "ppu/lib/libsysmodule.a": "15cbb797d8b135a8d91e0026404ca2cddfe51408d286deb78cd2d3b3f448890b",
+      "ppu/lib/libsysutil.a": "8dba218c68e6426f293dca2d5f451278dafb76e4dabbd9e22d4265bffb6a4a89",
+      "ppu/powerpc64-ps3-elf/lib/libc.a": "ce492949bbc15bcff810cd0cf6b2175c222cdf0a9fa00f9f4ba761a462047d46",
+      "ppu/powerpc64-ps3-elf/lib/libstdc++.a": "fef14bffb43b3c5a46a4471abd0d871b4e702511b5c34a5203aad44336158f50",
+      "ppu_rules": "67d8670a17eea40a5f3bfc29e2f68c897a466a24f0e6a478f89073d68bf6fc37"
+    },
+    "host_environment": {
+      "cmake": "3.28.3",
+      "container_base": "ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea",
+      "ninja": "1.11.1",
+      "python": "3.12.3",
+      "validated_on": "Ubuntu 24.04 under WSL2"
+    },
+    "host_packaging_tools": {
+      "fingerprints": {
+        "Struct.py": "0287a2fce23a7ca18d135fa9766f079fe749fb84075bc33ebf6f01cd501e4918",
+        "fself.py": "531f06b44fc9375fde6f9697cf23bc1163d1d6de35f162a7432f7f4d73de2069",
+        "pkg.py": "d92491a3fff4253de2b95970e4d6279264b717b8abbe918d0d92207ce65fb290",
+        "pkgcrypt.cpython-312-x86_64-linux-gnu.so": "c7d36027f0f7309652bf6e65cf600d201431a79535a6081934d33564109406ba",
+        "sfo.py": "a0f52e77014e913bd5641eab61d397227f2485ccd1c7aba6c293eb6a987e9faf"
+      },
+      "python_abi": "cpython-312-x86_64-linux-gnu",
+      "reason": "The published archive contains pkg.py plus a Python 3.10 extension but no pkg/sfo launchers; rebuild pkgcrypt for the pinned host Python ABI.",
+      "source_commit": "e965e3d895e13f4d6118e14556e7791967060ce6"
+    },
+    "schema_version": 1,
+    "selected_on": "2026-08-13",
+    "source": {
+      "commit": "da9c7f75fad22e45b61fbdd286ae5de5d8ac28ce",
+      "merged_upstream": false,
+      "pull_request": 121,
+      "repository": "https://github.com/ps3dev/ps3toolchain.git"
+    },
+    "status": "candidate_under_WP_010_validation"
+  },
+  "work_package": "WP-010"
+}

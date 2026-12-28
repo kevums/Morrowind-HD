@@ -1,0 +1,126 @@
+{
+  "work_package": "WP-1408",
+  "native_audit_sha256": "3ecdae5282f69b8a9ff8871e1753ce6f78577c8ea13676f8d59578cd91551c82",
+  "derivations": [
+    {
+      "source": "tools/isolate_ui_reuse_current_wp1406.py",
+      "source_sha256": "6a0728d69df843ff35d92ad2a92c0deac471eff9df6b0500fab79435ee98131f",
+      "output": "tools/isolate_leaf_uniform_batch_wp1408.py",
+      "output_sha256": "d4688df8b476112abbac4811aa66ca1ab1fd5d30b274d6381ed2e1907c6cbea9",
+      "changes": [
+        {
+          "old": "prepare_ui_reuse_current_wp1406",
+          "new": "compile_leaf_uniform_batch_v2_wp1408",
+          "count": 1
+        },
+        {
+          "old": "wp1406-ui-reuse-current",
+          "new": "wp1408-leaf-uniform-batch",
+          "count": 2
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 2
+        },
+        {
+          "old": "WP-1406",
+          "new": "WP-1408",
+          "count": 2
+        },
+        {
+          "old": "WP1406_",
+          "new": "WP1408_",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1406",
+          "new": "OPENMWPS3-W1408",
+          "count": 1
+        },
+        {
+          "old": "'1369','1406'",
+          "new": "'1369','1408'",
+          "count": 1
+        },
+        {
+          "old": "current UI reuse candidate",
+          "new": "leaf uniform candidate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "tools/verify_ui_reuse_isolation_wp1406.py",
+      "source_sha256": "d9922dfb17fc00ed9cac5fdf2a2b902638481fc4adf2fded0608ae0bf4809448",
+      "output": "tools/verify_leaf_uniform_isolation_wp1408.py",
+      "output_sha256": "154392b27374791ef7456d09440c58e25e975ac5bc821abec11a02ec61c3fe39",
+      "changes": [
+        {
+          "old": "wp1406-ui-reuse-current",
+          "new": "wp1408-leaf-uniform-batch",
+          "count": 3
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 2
+        },
+        {
+          "old": "WP-1406",
+          "new": "WP-1408",
+          "count": 1
+        },
+        {
+          "old": "WP1406_",
+          "new": "WP1408_",
+          "count": 1
+        },
+        {
+          "old": "OPENMWPS3-W1406",
+          "new": "OPENMWPS3-W1408",
+          "count": 1
+        },
+        {
+          "old": "'1369', '1406'",
+          "new": "'1369', '1408'",
+          "count": 1
+        },
+        {
+          "old": "WP-1408-UI-REUSE",
+          "new": "WP-1408-LEAF-UNIFORMS",
+          "count": 1
+        },
+        {
+          "old": "WP1408_UI_REUSE_",
+          "new": "WP1408_LEAF_UNIFORMS_",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "scripts/isolate-ui-reuse-current-wp1406.sh",
+      "source_sha256": "7d087e6c1bea75d362960a9c80e72f9e305c493d3ea2ab1e1257d67361083af8",
+      "output": "scripts/isolate-leaf-uniform-batch-wp1408.sh",
+      "output_sha256": "1e778b7b1dff6ea55121dd5d1305f7032aa066d9e73490e52a89b101f9480f8c",
+      "changes": [
+        {
+          "old": "wp1406-ui-reuse-current",
+          "new": "wp1408-leaf-uniform-batch",
+          "count": 1
+        },
+        {
+          "old": "isolate_ui_reuse_current_wp1406.py",
+          "new": "isolate_leaf_uniform_batch_wp1408.py",
+          "count": 1
+        },
+        {
+          "old": "openmw-wp1406",
+          "new": "openmw-wp1408",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "isolation_executed": false
+}

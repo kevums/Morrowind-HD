@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1291-MAIN-MENU-LOG-ISOLATION",
+  "trigger": {
+    "user_hypothesis": "the hardware build may be entering the game world instead of loading the main menu",
+    "wp1287_openmw_skip_menu": false,
+    "wp1287_bundled_chargen_route_sentinels": 6,
+    "hypothesis_was_actionable": true
+  },
+  "route_isolation": {
+    "pre_game_automation_compiled": true,
+    "pre_game_handoff": "single_player",
+    "expected_first_openmw_state": "main_menu",
+    "automatic_world_route": false,
+    "automatic_new_game": false,
+    "start_directive_present": false,
+    "skip_menu": false,
+    "removed_chargen_route_sentinels": [
+      "USRDIR/openmw/wp1054-canonical-name-commit.enabled",
+      "USRDIR/openmw/wp1055-canonical-race-traversal.enabled",
+      "USRDIR/openmw/wp1059-canonical-race-selection.enabled",
+      "USRDIR/openmw/wp1061-canonical-class-choice.enabled",
+      "USRDIR/openmw/wp1181-canonical-chargen-completion.enabled",
+      "USRDIR/openmw/wp1182-post-chargen-visible-ui.enabled"
+    ],
+    "removed_stereo_request_sentinels": [
+      "USRDIR/openmw/wp1204-frame-packed-hardware-request.enabled",
+      "USRDIR/openmw/wp1205-1080p-side-by-side-request.enabled"
+    ],
+    "initial_display_profile": "720p60_mono",
+    "fresh_control_profile": "OPENMWPS3-W1291"
+  },
+  "executable": {
+    "source_kind": "tested_stripped_sprxlinked_wp1287_elf",
+    "source_sha256": "c1ad08b9011afde0149f6ba6d06dab6e632d239f9631fe9a1562b6c0ba764d53",
+    "linked_sha256": "2e220064a392748ea2f80ec305c1324a98be275e8db3592cc4d468f23d9ff703",
+    "linked_bytes": 55977320,
+    "eboot_sha256": "ddd2b17b416a74a1ef47ac7db05db430e20e05589e8f957ef72cfd4456f573d6",
+    "eboot_bytes": 18520256,
+    "replacement_rules": 16,
+    "replacement_occurrences": 17,
+    "all_replacements_equal_length": true,
+    "code_bytes_changed": false,
+    "elf_layout_changed": false,
+    "opd_size_hex": "280c08",
+    "import_count": 585,
+    "inline_savres_verified": true,
+    "linked_import_table_verified": true
+  },
+  "durable_logs": {
+    "unique_to_wp1291": true,
+    "paths": [
+      "/dev_hdd0/tmp/openmw_ps3_w1291_entry.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_startup_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_handoff_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_engine_constructor_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_sdl_initialization_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_combined_load.txt",
+      "/dev_hdd0/tmp/openmw_ps3_wp1291_installed_runtime_root.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_rsx_sink.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_frame_lifecycle.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_pregame_handoff.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_rsx_init_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_video_transition_trace.txt",
+      "/dev_hdd0/tmp/openmw_ps3_w1291_video_confirmation_trace.txt"
+    ]
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1291-v2.34-main-menu-log-isolation-save-safe/openmw-ps3-wp1291-v2.34-main-menu-log-isolation-save-safe-update.gnpdrm.pkg",
+    "version": "02.34",
+    "bytes": 26512960,
+    "sha256": "f7f608a148eb2c6bf49616c4759437beaf742c56b379da1d74a3dfd41d30588b",
+    "raw_package_sha256": "e4f69765cacd57ac1c297841cbb71194ab49e0291317916cac1483d5b1ea74f6",
+    "payload_manifest_sha256": "ad1f2cdaff63df424c20f9b39b25a03bc18e2254c9b47e4e2c32fccbc45cf24e",
+    "files": 400,
+    "directories": 63,
+    "items": 463,
+    "verified": true,
+    "save_safe": true,
+    "save_fixture_included": false,
+    "bethesda_or_mod_content_included": false,
+    "forbidden_route_paths_verified_absent": true
+  },
+  "preserved_scope": {
+    "playstation_controller_ui": true,
+    "display_settings_ui": true,
+    "stereo_code_present_but_not_requested": true,
+    "stereo_depth_scaler_present": true,
+    "distant_terrain_settings_preserved": true,
+    "distant_object_settings_preserved": true,
+    "water_settings_preserved": true,
+    "existing_owner_content_preserved": true,
+    "existing_saves_preserved": true
+  },
+  "validation": {
+    "wp1291_tests_passed": 7,
+    "python_compile_passed": true,
+    "shell_parse_passed": true,
+    "diff_check_passed": true,
+    "full_content_tests_passed": 1728,
+    "full_content_tests_total": 1729,
+    "unrelated_existing_failure": "tests/content/test_wp1016_late_cloud_depth_production_repair.py::test_production_repair_is_source_preserving"
+  },
+  "physical_interpretation": {
+    "physical_ps3_evidence": false,
+    "main_menu_claimed": false,
+    "runtime_stability_claimed": false,
+    "cursor_claimed": false,
+    "stereo_claimed": false,
+    "rolling_baseline_promoted": false,
+    "next_gate": "install WP1291 and report whether the OpenMW main menu appears; if it freezes, return the WP1291 durable logs"
+  }
+}

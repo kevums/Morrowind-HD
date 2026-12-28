@@ -1,0 +1,89 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -34 +34,4 @@ namespace NifOsg
+         std::uint64_t mFinalizeUs = 0;
++        std::uint64_t mGeometryPrimitiveUs = 0;
++        std::uint64_t mGeometryArrayUs = 0;
++        std::uint64_t mGeometryDrawablePropertyUs = 0;
+@@ -41 +44,3 @@ namespace NifOsg
+         std::uint32_t mPropertyCount = 0;
++        std::uint32_t mNiGeometryCount = 0;
++        std::uint32_t mBsGeometryCount = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1568,6 +1568,9 @@ namespace NifOsg
+             const auto& vertices = niGeometryData->mVertices;
+             if (vertices.empty())
+                 return;
++            {
++                Ps3OsgPhaseTimer timer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryPrimitiveUs : nullptr);
+ 
+             bool hasPartitions = false;
+             if (!niGeometry->mSkin.empty())
+@@ -1631,8 +1634,12 @@ namespace NifOsg
+                         osg::PrimitiveSet::LINES, static_cast<unsigned>(line.size()), line.data()));
+                 }
+             }
++            }
+ 
++            {
++            Ps3OsgPhaseTimer timer(
++                mPs3Timing != nullptr ? &mPs3Timing->mGeometryArrayUs : nullptr);
+             const auto& normals = niGeometryData->mNormals;
+             const auto& colors = niGeometryData->mColors;
+ 
+@@ -1661,8 +1668,12 @@ namespace NifOsg
+                     new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+                     osg::Array::BIND_PER_VERTEX);
+             }
++            }
+ 
++            {
++            Ps3OsgPhaseTimer timer(
++                mPs3Timing != nullptr ? &mPs3Timing->mGeometryDrawablePropertyUs : nullptr);
+             // osg::Material properties are handled here for two reasons:
+             // - if there are no vertex colors, we need to disable colorMode.
+             // - there are 3 "overlapping" nif properties that all affect the osg::Material, handling them
+@@ -1677,6 +1688,7 @@ namespace NifOsg
+                 drawableProps.emplace_back(niGeometry->mAlphaProperty.getPtr());
+             applyDrawableProperties(parentNode, drawableProps, composite, !niGeometryData->mColors.empty(), animflags);
++            }
+         }
+ 
+         void handleNiGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
+@@ -1686,6 +1698,8 @@ namespace NifOsg
+         {
+             assert(isTypeNiGeometry(nifNode->mRecordType));
+ 
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mNiGeometryCount;
+             osg::ref_ptr<osg::Geometry> geom(new osg::Geometry);
+             handleNiGeometryData(nifNode, parent, geom, parentNode, composite, boundTextures, animflags);
+             // If the record had no valid geometry data in it, early-out
+@@ -1769,6 +1783,8 @@ namespace NifOsg
+         {
+             assert(isTypeBSGeometry(nifNode->mRecordType));
+ 
++            if (mPs3Timing != nullptr)
++                ++mPs3Timing->mBsGeometryCount;
+             auto bsTriShape = static_cast<const Nif::BSTriShape*>(nifNode);
+             const std::vector<unsigned short>& triangles = bsTriShape->mTriangles;
+             if (triangles.empty())
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -866 +866,3 @@ namespace Resource
+-                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u\n",
++                    "effect_us=%llu finalize_us=%llu nodes=%u geometries=%u properties=%u "
++                    "geometry_primitive_us=%llu geometry_array_us=%llu geometry_drawable_us=%llu "
++                    "ni_geometries=%u bs_geometries=%u\n",
+@@ -888 +890,5 @@ namespace Resource
+-                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount);
++                    ps3OsgTiming.mGeometryCount, ps3OsgTiming.mPropertyCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryPrimitiveUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryArrayUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryDrawablePropertyUs),
++                    ps3OsgTiming.mNiGeometryCount, ps3OsgTiming.mBsGeometryCount);

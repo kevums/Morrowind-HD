@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1122",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1121-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1122-extended-terrain-ring.json"
+      ],
+      "progress": "A compile-time 3x3/5x5 LAND-ring A/B traverses the real single-player route and preserves near terrain, shoreline, ship, dock geometry, water, and bounded ground cover in RPCS3.",
+      "gap": "The pale middle-distance band remains unchanged, so complete single-player world continuity and physical PS3 behavior remain open."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1121-wide-exterior-view.json",
+        "reports/renderer/wp1122-extended-terrain-ring.json"
+      ],
+      "progress": "The accepted radius-two probe registers 25 LAND cells and rejects the bounded 3x3 terrain-ring width as the demonstrated owner of the pale horizon.",
+      "gap": "Classify background clear, fog, and atmosphere output with the bounded 3x3 ring before changing terrain or reference residency again."
+    }
+  ],
+  "resource_result": {
+    "control_minimum_available_bytes": 14589952,
+    "probe_minimum_available_bytes": 8298496,
+    "probe_delta_bytes": -6291456,
+    "cell_enomem_events": 0,
+    "std_bad_alloc_events": 0,
+    "extended_ring_promoted": false
+  },
+  "compile_classification": {
+    "cold_compile_evidence": "reports/runtime/wp1122-base-morrowind-extended-terrain-ring-v1-rpcs3-0001",
+    "partial_warm_timeout_evidence": "reports/runtime/wp1122-base-morrowind-extended-terrain-ring-v1-rpcs3-0002",
+    "accepted_evidence": "reports/runtime/wp1122-base-morrowind-extended-terrain-ring-v1-rpcs3-0003",
+    "accepted_run_llvm_compilation_observed": false,
+    "game_regression_claimed": false
+  },
+  "next_independently_testable_gap": "Use the same open-marsh view and the accepted 3x3 LAND ring to determine whether the pale band is emitted by background clear, fog, or atmosphere state.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

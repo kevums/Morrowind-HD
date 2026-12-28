@@ -1,0 +1,50 @@
+{
+  "work_package": "WP-1316",
+  "host_session": 42231,
+  "host_exit_code": 0,
+  "host_log": "artifacts/wp1316-native-particles-host-v8.log",
+  "particle_snapshot_pass": true,
+  "diagnostic_policy_pass": true,
+  "terrain_cases": 29,
+  "particle_provider_variants": 7,
+  "original_bridge_negative_control_pass": true,
+  "ppu_engine_header_compiles": true,
+  "desktop_engine_header_compiles": true,
+  "native_runtime_validated": false,
+  "physical_ps3_validated": false,
+  "files": [
+    {
+      "path": "overlays/openmw-0.51.0/wp1316-ps3-native-particle-provider.patch",
+      "sha256": "aabf0999a597f8b53c90c31ed494cf5942f1c55b53222cb98a2bef26f9bc674b"
+    },
+    {
+      "path": "platform/ps3/osg/OsgNativeParticleSystem.hpp",
+      "sha256": "b7192477565d20d272f318063b24e6721216c858f3bc6344505892e4fd7ff37c"
+    },
+    {
+      "path": "platform/ps3/osg/OsgParticleGeometryProvider.hpp",
+      "sha256": "12161246ac1473d33690d450b1aea4d7204facf2ff81aa6758630989615dcc18"
+    },
+    {
+      "path": "platform/ps3/osg/OsgRenderLeafBridge.cpp",
+      "sha256": "fc26c5316e60235059a32065e83fc94e80582c6116a74fee1782d12085d98377"
+    },
+    {
+      "path": "platform/ps3/rsx/RsxNativeWorldBackend.cpp",
+      "sha256": "d4578291963f7c5e3798c09b64eb3fe600c6acb18b231c7e9d8b4b793442a047"
+    },
+    {
+      "path": "scripts/check-native-particles-wp1316.sh",
+      "sha256": "ffea19e92733c43144f93c4f50d3193192810960c116adf22dd89ffe950a0ffc"
+    },
+    {
+      "path": "artifacts/wp1316-native-particles-host-v8.log",
+      "sha256": "d8ca7b4b288aad58f92d1e88092b5b54d817de0ec1bc51877dd07b144beab66b"
+    },
+    {
+      "path": "platform/ps3/renderer/NearbyRenderDiagnostic.hpp",
+      "sha256": "bf2a236c465671c03616156997cea5fabde9233bccc369a4717d27586e8767d7"
+    }
+  ],
+  "standalone_rsx_diagnostic_compiles": true
+}

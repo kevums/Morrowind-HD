@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-924",
+  "status": "worldlit_ambient_plus_emission_cleared_in_rpcs3",
+  "date": "2026-08-23",
+  "source_checkpoint": "12eaaf4",
+  "completion_claimed": false,
+  "decision": "docs/adr/0116-clear-worldlit-ambient-plus-emission.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_worldlit_ambient_plus_emission": "passed_visible_magenta",
+    "single_player_rpcs3_worldlit_directional_diffuse": "open_black_primary_color",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3": "open",
+    "tes3mp_physical_ps3": "open"
+  },
+  "shared_infrastructure_boundary": {
+    "engine_renderer_input_display_content_shared": true,
+    "tes3mp_additional_session_network_layer": true,
+    "single_player_and_tes3mp_physical_gates_independent": true
+  },
+  "audit_progress": {
+    "requirements": ["REQ-CORE-OPENMW", "REQ-TES3MP"],
+    "classification_before": "partial",
+    "classification_after": "partial",
+    "strengthened_gates": [
+      "globalAmbient, materialAmbient, materialEmission, and emissiveMult reflect at registers 24 through 27",
+      "RSX uploads all four controlled values immediately after loading the diagnostic vertex program",
+      "channel-separated blue ambient and red emission combine into the expected magenta primary RGB",
+      "the material-emission vector/scalar multiply, ambient addition, and saturation reach the known triangle through the complete WorldLit interface",
+      "the complete WP924 frame is byte-identical to WP923",
+      "WP924 differs from the black WP910 production-lighting frame only at the 28720-pixel known triangle footprint"
+    ],
+    "remaining_gaps": [
+      "restore slot-zero directional diffuse arithmetic",
+      "restore point-light ambient and diffuse arithmetic",
+      "restore directional and point-light specular arithmetic",
+      "verify UI-to-world program and constant cache invalidation independently",
+      "recover a nonblack production WorldLit primary color",
+      "revalidate the production WorldLit fragment path",
+      "recover ordinary single-player owner-world contribution in RPCS3",
+      "physical PS3 single-player visible scanout",
+      "physical PS3 TES3MP visible scanout"
+    ],
+    "cecha_b_deferred_until_ordinary_ps3_paths": true
+  },
+  "diagnostic": {
+    "known_geometry": "one_indexed_triangle",
+    "known_vertices": 3,
+    "known_elements": 3,
+    "known_normal": [0.0, 0.0, 1.0],
+    "known_vertex_color": "white_at_reflected_index_3",
+    "vertex_program": "diagnostic_world_ambient_emission_vertex_color",
+    "fragment_program": "ui_textured",
+    "input_indices": {"POSITION": 0, "NORMAL": 1, "TEXCOORD0": 2, "COLOR0": 3},
+    "outputs": ["POSITION", "TEXCOORD0", "TEXCOORD1", "TEXCOORD2", "TEXCOORD3", "TEXCOORD4", "COLOR0", "COLOR1"],
+    "global_ambient_type": "float3",
+    "global_ambient_reflected_register": 24,
+    "global_ambient_value": [0.0, 0.0, 1.0],
+    "global_ambient_source": "NativeWorldFrameState",
+    "material_ambient_type": "float4",
+    "material_ambient_reflected_register": 25,
+    "material_ambient_value": [1.0, 1.0, 1.0, 1.0],
+    "material_ambient_source": "NativeWorldDrawPacket.material.ambient",
+    "material_emission_type": "float4",
+    "material_emission_reflected_register": 26,
+    "material_emission_value": [1.0, 0.0, 0.0, 1.0],
+    "material_emission_source": "NativeWorldDrawPacket.material.emission",
+    "emissive_multiplier_type": "float",
+    "emissive_multiplier_reflected_register": 27,
+    "emissive_multiplier_value": 1.0,
+    "emissive_multiplier_source": "NativeWorldDrawPacket.emissiveMultiplier",
+    "primary_rgb_expression": "saturate(materialAmbient.xyz * globalAmbient + materialEmission.xyz * emissiveMult) * vertexColor.xyz",
+    "expected_primary_rgb": "magenta",
+    "worldlit_directional_diffuse_arithmetic_used": false,
+    "worldlit_point_light_arithmetic_used": false,
+    "worldlit_specular_arithmetic_used": false,
+    "sampled_texture": "one_pixel_white",
+    "ordinary_single_player_visibility_claimed_in_rpcs3": false
+  },
+  "architecture": {
+    "single_player_only": true,
+    "network_layer_used": false,
+    "sentinel": "/app_home/openmw/wp924-single-player-world-diagnostic-ambient-emission.enabled",
+    "marker": "/dev_hdd0/tmp/openmw_ps3_wp924_single_player_world_diagnostic_ambient_emission.txt",
+    "marker_schema": 1,
+    "inherited_sentinel_precedence": "WP924_before_WP923_before_WP922"
+  },
+  "implementation": {
+    "world_bridge": {"path": "platform/ps3/osg/OsgNativeWorldBridge.cpp", "bytes": 137479, "sha256": "7c6556e6fff063ad03297e82786243f953baad323ef92dbe31220cf0ae6df8ca"},
+    "resource_sink": {"path": "platform/ps3/osg/OsgNativeResourceSink.cpp", "bytes": 39912, "sha256": "38d6451718d7ca092926ae4ccf68437530243f293bc036bd3abdf6bdc90b6ecb"},
+    "resource_sink_header": {"path": "platform/ps3/osg/OsgNativeResourceSink.hpp", "bytes": 7977, "sha256": "4ee15eb56ef9a55ae959d3dd1881d8db43dc49dc109ebc234e9589db4c77cab8"},
+    "render_leaf": {"path": "platform/ps3/osg/OsgRenderLeafBridge.hpp", "bytes": 8104, "sha256": "dcbbcb19064f0d3109952cd1b8138f2df2458887d8c471d5e51b6267b251cca6"},
+    "native_packet": {"path": "platform/ps3/renderer/NativeWorldBackend.hpp", "bytes": 9521, "sha256": "2b9632cbb080b2dd376486202e53f2ea10e7dc48550614f49f5fdf05ee1f2ae5"},
+    "rsx_backend": {"path": "platform/ps3/rsx/RsxNativeWorldBackend.cpp", "bytes": 209071, "sha256": "398ae1762e937d6673a1d76125b63fd802f75f53d7a091ed8120389ed382da2d"},
+    "rsx_header": {"path": "platform/ps3/rsx/RsxNativeWorldBackend.hpp", "bytes": 28517, "sha256": "793cf96133be0baca6e9269172b8a4026f736fe07e9c11dcde469bf9cad7cdf4"},
+    "rsx_cmake": {"path": "platform/ps3/rsx/CMakeLists.txt", "bytes": 18708, "sha256": "927d17dafa0a1f24c264d2c5ac5bb91b2a0544736bad664de8eabf300d0ad60e"},
+    "diagnostic_vertex_source": {"path": "platform/ps3/rsx/shaders/diagnostic_world_ambient_emission_vertex_color.vcg", "bytes": 1324, "sha256": "f65b11a3f50be8076135e2e1fb78bd9c80f5cda510281a8f957dd7f0833cd1e5"},
+    "runner": {"path": "scripts/run-owned-goty-single-player-world-diagnostic-ambient-emission-rpcs3-wp924.ps1", "bytes": 9301, "sha256": "452ade74417fb18d2f34f7645fee9c2beb41ece32d1dca6c1ff51613fbbb2994"},
+    "stage_builder": {"path": "tools/stage_owned_goty_single_player_world_diagnostic_ambient_emission_rpcs3_wp924.py", "bytes": 9849, "sha256": "bab2be304adbb4b6cc8f9013f2830fe0d9dad5c18df657d2bdbac65963c2c91f"},
+    "frame_verifier": {"path": "tools/verify_single_player_world_diagnostic_ambient_emission_frames_wp924.py", "bytes": 2488, "sha256": "151fea30f0c59375f8b208c03fa6e3b37dea94f495745615fb5b47d456fcab14"},
+    "cross_frame_comparator": {"path": "tools/compare_material_ambient_ambient_emission_lighting_frames_wp924.py", "bytes": 5525, "sha256": "87ca9e773a1b6ece60378d44001f1673648e85415dced36a2f0013be1d4dcfd2"},
+    "wp902_contract_compatibility_update": {"path": "tests/renderer/test_wp902_remote_actor_material_contract.py", "bytes": 4162, "sha256": "9c495c8844f18f9e8ecd5dee7f51af7093b66b343d75b62e8ceacb8c8ca40094"}
+  },
+  "compiled_shader": {
+    "compiler": "pinned cgcomp cgc 3.1.0013",
+    "binary_bytes": 1632,
+    "binary_sha256": "ffc239f9f7b91d31fd35c64e30411077fc104a85a9c54d3ddf664d78cfa5708d",
+    "dump_bytes": 3072,
+    "dump_sha256": "a16d32c903c2da0e77ce1004daa15abd7c3e2957e7cc3cc863124d75fb262c62",
+    "instructions": 34,
+    "temporary_registers": 2,
+    "reflected_inputs": ["POSITION", "NORMAL", "TEXCOORD0", "COLOR0"],
+    "reflected_input_indices": {"POSITION": 0, "NORMAL": 1, "TEXCOORD0": 2, "COLOR0": 3},
+    "reflected_outputs": ["POSITION", "TEXCOORD0", "TEXCOORD1", "TEXCOORD2", "TEXCOORD3", "TEXCOORD4", "COLOR0", "COLOR1"],
+    "reflected_constants": {"globalAmbient": 24, "materialAmbient": 25, "materialEmission": 26, "emissiveMult": 27},
+    "production_worldlit_input_indices_match": true
+  },
+  "build": {
+    "sprxlinker_elf": {"path": "artifacts/diagnostics/wp924-single-player-world-diagnostic-ambient-emission-runtime/openmw-wp924-linked.elf", "bytes": 56634120, "sha256": "199fbe053ca0a188de741bfc9587c1f6ae79ecfe7932a99def17163429382b82"},
+    "eboot": {"path": "artifacts/diagnostics/wp924-single-player-world-diagnostic-ambient-emission-runtime/EBOOT.BIN", "bytes": 18612224, "sha256": "e254022966b7c2288c4e7c5b934da2163ba69ea7ca048469a65b01093b7a6097"},
+    "full_openmw_image_linked": true
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp924-owned-goty-single-player-world-diagnostic-ambient-emission-rpcs3",
+    "free_stage_files": 390,
+    "payload_manifest_sha256": "6f295a7829f3ba1fe6ddce4a007629dfe1038ce0f9efd509c32f9d5e09178c10",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "distributable": false,
+    "rpcs3_only": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "decoder": "Interpreter (static)",
+    "accepted_attempt": {
+      "evidence": "reports/runtime/wp924-owned-goty-single-player-world-diagnostic-ambient-emission-rpcs3-0001",
+      "elapsed_seconds": 363.524,
+      "post_session_grace_seconds": 300,
+      "process_alive_after_grace": true,
+      "fatal_lines": 0,
+      "diagnostic_draws": 7,
+      "diagnostic_submitted_draws": 7,
+      "diagnostic_uploads": 1,
+      "classification": "visible_with_worldlit_ambient_emission_vertex_color",
+      "present_magenta_pixels": 28688,
+      "cross_frame_classification": "ambient_emission_addition_reproduces_known_magenta",
+      "material_ambient_vs_ambient_emission_differing_pixels": 0,
+      "ambient_emission_vs_production_lighting_differing_pixels": 28720,
+      "present_sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+      "production_lighting_present_sha256": "0d468b47bfec65db7818099cf6555bb3f033e0eea0fac561d86bc860a3971c54",
+      "ordinary_single_player_owner_world_visible": false,
+      "physical_ps3_evidence": false,
+      "wp924_gate_passed": true,
+      "evidence_sha256": {
+        "TTY.log": "e776a9b5a306435a975751ac681882e89933c962cfa22b6e2952e45f9097f07d",
+        "RPCS3.log": "7bfdb9e37436cafec2310c5ba23ce1617c7e195e74bdeaa4da8489e4fb1d3fc2",
+        "result.json": "a194c5a8128434aa57f17958ef525bf9db539e2cb6ffced6c4e8fa71ffacc7c8",
+        "guest-marker": "afc1e0db491c36f79ca1e94a2a68114ff09aff4541c21c9b5d2f54f701d03ae7",
+        "verification": "83d64c7b3d19bd03e4254e44f9edc412a44e1d7d9356489440e9c1cc7eb36ade",
+        "comparison": "0fe68b6331996143fd0c7b7980418b3cd1d9eaccdc0f1c95bb271dab6b0ace11"
+      }
+    }
+  },
+  "verification": {
+    "focused_wp924_python_tests_passed": 12,
+    "focused_wp9_renderer_python_tests_passed": 236,
+    "compiled_host_ctest_passed": 32,
+    "focused_osg_resource_lowering_test_passed": true,
+    "cell_rsx_runtime_build_passed": true,
+    "full_cell_image_relinked": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true,
+    "physical_hardware_test_requested": false
+  },
+  "tes3mp_server": {"checked_after_wp924_rpcs3": true, "pid": 10988, "preserved": true},
+  "frozen_hardware_target": {
+    "path": "artifacts/updates/wp891-v1.71-auto-filter-off-world/openmw-ps3-wp891-v1.71-auto-filter-off-world-update.gnpdrm.pkg",
+    "sha256": "8f98a0402576ee7ea73ba93d25340f188679133923fdfc70d6b1970eb453a600",
+    "result": "pending"
+  },
+  "claims_not_made": [
+    "WorldLit directional diffuse, point-light, or specular arithmetic is correct",
+    "the production WorldLit vertex program emits a nonblack primary color",
+    "ordinary single-player owner-world geometry is visible in RPCS3",
+    "single-player or TES3MP displays in-game geometry on physical PS3",
+    "single-player or TES3MP is playable on physical PS3",
+    "the WP-924 diagnostic should replace frozen WP-891 v1.71"
+  ],
+  "next_work": {
+    "objective": "add the slot-zero directional diffuse term to the proven ambient-plus-emission RGB expression",
+    "first_gate": "use channel-separated blue ambient, green emission, and red directional diffuse to isolate normal transform, light-direction normalization, saturated dot product, lightDiffuse[0], and materialDiffuse",
+    "hardware_request": false
+  }
+}

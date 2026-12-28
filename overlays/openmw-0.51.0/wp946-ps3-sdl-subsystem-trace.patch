@@ -1,0 +1,75 @@
+diff --git a/apps/openmw/engine.cpp b/apps/openmw/engine.cpp
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -506,6 +506,59 @@ bool OMW::Engine::frame(unsigned frameNumber, float frametime)
+ #define OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(stage, value) (value)
+ #endif
+ 
++#if defined(__PSL1GHT__)
++namespace
++{
++    int initializePs3SdlSubsystems(Uint32 flags)
++    {
++        using OpenMWPS3::GameShell::SdlInitializationStage;
++        static_cast<void>(OpenMWPS3::GameShell::recordSdlInitializationStage(
++            SdlInitializationStage::InitializationBegin,
++            static_cast<unsigned int>(flags)));
++
++        Uint32 initializedFlags = 0;
++        const auto initialize = [&](Uint32 subsystem,
++                                    SdlInitializationStage begin,
++                                    SdlInitializationStage returned) {
++            static_cast<void>(OpenMWPS3::GameShell::recordSdlInitializationStage(
++                begin, static_cast<unsigned int>(subsystem)));
++            const int result = SDL_InitSubSystem(subsystem);
++            static_cast<void>(OpenMWPS3::GameShell::recordSdlInitializationStage(
++                returned, static_cast<unsigned int>(result)));
++            if (result != 0)
++            {
++                SDL_QuitSubSystem(initializedFlags);
++                static_cast<void>(OpenMWPS3::GameShell::recordSdlInitializationStage(
++                    SdlInitializationStage::InitializationFailure,
++                    static_cast<unsigned int>(subsystem)));
++                return false;
++            }
++            initializedFlags |= subsystem;
++            return true;
++        };
++
++        if (!initialize(SDL_INIT_VIDEO | SDL_INIT_NOPARACHUTE,
++                SdlInitializationStage::VideoBegin,
++                SdlInitializationStage::VideoReturn)
++            || !initialize(SDL_INIT_JOYSTICK,
++                SdlInitializationStage::JoystickBegin,
++                SdlInitializationStage::JoystickReturn)
++            || !initialize(SDL_INIT_GAMECONTROLLER,
++                SdlInitializationStage::GameControllerBegin,
++                SdlInitializationStage::GameControllerReturn)
++            || !initialize(SDL_INIT_SENSOR,
++                SdlInitializationStage::SensorBegin,
++                SdlInitializationStage::SensorReturn))
++            return -1;
++
++        static_cast<void>(OpenMWPS3::GameShell::recordSdlInitializationStage(
++            SdlInitializationStage::InitializationComplete,
++            static_cast<unsigned int>(initializedFlags)));
++        return 0;
++    }
++}
++#endif
++
+ OMW::Engine::Engine(Files::ConfigurationManager& configurationManager)
+     : mWindow(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(FirstMemberBegin, nullptr))
+     , mEncoding(OPENMW_PS3_ENGINE_CONSTRUCTOR_BOUNDARY(
+@@ -569,7 +622,11 @@ OMW::Engine::Engine(Files::ConfigurationManager& configurationManager)
+             OpenMWPS3::GameShell::EngineConstructorStage::SdlInitBegin,
+             static_cast<unsigned int>(flags)));
+ #endif
++#if defined(__PSL1GHT__)
++        const int initResult = initializePs3SdlSubsystems(flags);
++#else
+         const int initResult = SDL_Init(flags);
++#endif
+ #if defined(__PSL1GHT__)
+         static_cast<void>(OpenMWPS3::GameShell::recordEngineConstructorStage(
+             OpenMWPS3::GameShell::EngineConstructorStage::SdlInitReturn,

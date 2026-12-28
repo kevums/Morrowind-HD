@@ -1,0 +1,46 @@
+{
+  "work_package": "WP-1377",
+  "checked_files_sha256": {
+    "/home/kevums/.cache/openmw-ps3/wp430-final/osg/source/OpenSceneGraph-a827840baf0786d72e11ac16d5338a4ee25779db/src/osgUtil/RenderStage.cpp": "d885f183e12781bb33e7f77b22dfd798b258b116ac288023eefe4f6b88c53f9e",
+    "/home/kevums/.cache/openmw-ps3/wp430-final/osg/source/OpenSceneGraph-a827840baf0786d72e11ac16d5338a4ee25779db/src/osgUtil/SceneView.cpp": "cd030eac823fc0f71db48652da8546fcc5902a9d9c4ef5f3478782a3cfb010fd",
+    "/home/kevums/.cache/openmw-ps3/wp430-final/prefix-ppu/lib/libosgUtil.a": "9f1e59ded53312f62c146cbe6f9dc2d222b381029a99e7eb2c670a7f72dde05d",
+    "/mnt/f/DEV/OpenMW PS3/openmw-ps3/reports/runtime/wp1377-control-frame-packed-rpcs3-0002/TTY.log": "ce781d7c7510ecf566d4c80b90b04ffaf3ea44b8077f221ff75fe149bd80e3df"
+  },
+  "cached_osg_excerpts": {
+    "src/osgUtil/RenderStage.cpp": [
+      {
+        "first_line": 1328,
+        "last_line": 1384,
+        "text": "    if (!_viewport)\n    {\n        OSG_FATAL << \"Error: cannot draw stage due to undefined viewport.\"<< std::endl;\n        return;\n    }\n\n    // set up the back buffer.\n    state.applyAttribute(_viewport.get());\n\n    glScissor( static_cast<int>(_viewport->x()),\n               static_cast<int>(_viewport->y()),\n               static_cast<int>(_viewport->width()),\n               static_cast<int>(_viewport->height()) );\n    //cout << \"    clearing \"<<this<< \"  \"<<_viewport->x()<<\",\"<< _viewport->y()<<\",\"<< _viewport->width()<<\",\"<< _viewport->height()<<std::endl;\n    state.applyMode( GL_SCISSOR_TEST, true );\n\n    // glEnable( GL_DEPTH_TEST );\n\n    // set which color planes to operate on.\n    if (_colorMask.valid()) _colorMask->apply(state);\n    else glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);\n\n    if (_clearMask != 0)\n    {\n        if (_clearMask & GL_COLOR_BUFFER_BIT)\n        {\n            glClearColor( _clearColor[0], _clearColor[1], _clearColor[2], _clearColor[3]);\n        }\n\n        if (_clearMask & GL_DEPTH_BUFFER_BIT)\n        {\n            #if !defined(OSG_GLES1_AVAILABLE) && !defined(OSG_GLES2_AVAILABLE) && !defined(OSG_GLES3_AVAILABLE)\n                glClearDepth( _clearDepth);\n            #else\n                glClearDepthf( _clearDepth);\n            #endif\n\n            glDepthMask ( GL_TRUE );\n            state.haveAppliedAttribute( osg::StateAttribute::DEPTH );\n        }\n\n        if (_clearMask & GL_STENCIL_BUFFER_BIT)\n        {\n            glClearStencil( _clearStencil);\n            glStencilMask ( ~0u );\n            state.haveAppliedAttribute( osg::StateAttribute::STENCIL );\n        }\n\n        #if !defined(OSG_GLES1_AVAILABLE) && !defined(OSG_GLES2_AVAILABLE) && !defined(OSG_GLES3_AVAILABLE) && !defined(OSG_GL3_AVAILABLE)\n            if (_clearMask & GL_ACCUM_BUFFER_BIT)\n            {\n                glClearAccum( _clearAccum[0], _clearAccum[1], _clearAccum[2], _clearAccum[3]);\n            }\n        #endif\n\n        glClear( _clearMask );\n    }"
+      }
+    ],
+    "src/osgUtil/SceneView.cpp": [
+      {
+        "first_line": 479,
+        "last_line": 496,
+        "text": "    switch(_displaySettings->getStereoMode())\n    {\n\n        case(osg::DisplaySettings::HORIZONTAL_SPLIT):\n        {\n            Viewport::value_type separation = _displaySettings->getSplitStereoHorizontalSeparation();\n\n            if (_displaySettings->getSplitStereoHorizontalEyeMapping()==osg::DisplaySettings::LEFT_EYE_LEFT_VIEWPORT)\n            {\n                Viewport::value_type left_half_width = (viewport->width()-separation)/2;\n                _viewportLeft->setViewport(viewport->x(),viewport->y(),left_half_width,viewport->height());\n            }\n            else\n            {\n                Viewport::value_type right_half_begin = (viewport->width()+separation)/2;\n                Viewport::value_type right_half_width = viewport->width()-right_half_begin;\n                _viewportLeft->setViewport(viewport->x()+right_half_begin,viewport->y(),right_half_width,viewport->height());\n            }"
+      },
+      {
+        "first_line": 536,
+        "last_line": 552,
+        "text": "    switch(_displaySettings->getStereoMode())\n    {\n        case(osg::DisplaySettings::HORIZONTAL_SPLIT):\n        {\n            Viewport::value_type separation = _displaySettings->getSplitStereoHorizontalSeparation();\n\n            if (_displaySettings->getSplitStereoHorizontalEyeMapping()!=osg::DisplaySettings::LEFT_EYE_LEFT_VIEWPORT)\n            {\n                Viewport::value_type left_half_width = (viewport->width()-separation)/2;\n                _viewportRight->setViewport(viewport->x(),viewport->y(),left_half_width,viewport->height());\n            }\n            else\n            {\n                Viewport::value_type right_half_begin = (viewport->width()+separation)/2;\n                Viewport::value_type right_half_width = viewport->width()-right_half_begin;\n                _viewportRight->setViewport(viewport->x()+right_half_begin,viewport->y(),right_half_width,viewport->height());\n            }"
+      },
+      {
+        "first_line": 1162,
+        "last_line": 1224,
+        "text": "        case(osg::DisplaySettings::HORIZONTAL_SPLIT):\n            {\n                if( 0 == ( _camera->getInheritanceMask() & DRAW_BUFFER) )\n                {\n                    _renderStageLeft->setDrawBuffer(_camera->getDrawBuffer());\n                    _renderStageLeft->setReadBuffer(_camera->getDrawBuffer());\n\n                    _renderStageRight->setDrawBuffer(_camera->getDrawBuffer());\n                    _renderStageRight->setReadBuffer(_camera->getDrawBuffer());\n                }\n\n                // ensure that all color planes are active.\n                osg::ColorMask* cmask = static_cast<osg::ColorMask*>(_localStateSet->getAttribute(osg::StateAttribute::COLORMASK));\n                if (cmask)\n                {\n                    cmask->setMask(true,true,true,true);\n                }\n                else\n                {\n                    cmask = new osg::ColorMask(true,true,true,true);\n                    _localStateSet->setAttribute(cmask);\n                }\n                _renderStageLeft->setColorMask(cmask);\n                _renderStageRight->setColorMask(cmask);\n\n                _localStateSet->setAttribute(_viewportLeft.get());\n                _renderStageLeft->drawPreRenderStages(_renderInfo,previous);\n\n                _localStateSet->setAttribute(_viewportRight.get());\n                _renderStageRight->drawPreRenderStages(_renderInfo,previous);\n\n                double separation = _displaySettings->getSplitStereoHorizontalSeparation();\n                if (separation > 0.0)\n                {\n                    double  left_half_width = (getViewport()->width()-separation)/2.0;\n\n                    clearArea(static_cast<int>(getViewport()->x()+left_half_width),\n                              static_cast<int>(getViewport()->y()),\n                              static_cast<int>(separation),\n                              static_cast<int>(getViewport()->height()),_renderStageLeft->getClearColor());\n                }\n\n                _localStateSet->setAttribute(_viewportLeft.get());\n                _renderStageLeft->draw(_renderInfo,previous);\n\n                _localStateSet->setAttribute(_viewportRight.get());\n                _renderStageRight->draw(_renderInfo,previous);\n\n            }\n            break;\n        case(osg::DisplaySettings::VERTICAL_SPLIT):\n            {\n                if( 0 == ( _camera->getInheritanceMask() & DRAW_BUFFER) )\n                {\n                    _renderStageLeft->setDrawBuffer(_camera->getDrawBuffer());\n                    _renderStageLeft->setReadBuffer(_camera->getDrawBuffer());\n\n                    _renderStageRight->setDrawBuffer(_camera->getDrawBuffer());\n                    _renderStageRight->setReadBuffer(_camera->getDrawBuffer());\n                }\n\n                // ensure that all color planes are active.\n                osg::ColorMask* cmask = static_cast<osg::ColorMask*>(_localStateSet->getAttribute(osg::StateAttribute::COLORMASK));"
+      }
+    ]
+  },
+  "retained_library_hash_verified": true,
+  "cached_source_reproduces_library_object_verified": false,
+  "runtime_route_record_count": 32,
+  "sample_route": "OPENMW_PS3_STEREO_PERSPECTIVE_ROUTE schema=1 ordinal=1 program=8 source_viewport=0,0,640,720 source_scissor=0,0,0,0,0 valid=1 routes=1 target=1 projection_0=0.974279 projection_8=0.000000 model_view_3=0.000000 model_view_7=0.000000 model_view_11=0.000000",
+  "suppressed_clear_records": [
+    "OPENMW_PS3_LEGACY_CLEAR_SUPPRESSED schema=1 mask=0x00004000 world_draws=198 baseline=110"
+  ],
+  "observed_native_world_source_viewport": "0,0,640,720",
+  "runtime_clear_call_order_observed": false,
+  "interpretation": "Cached RenderStage enables a viewport-sized scissor for clear. Cached SceneView generates half-width stereo viewports. CLOSED runtime confirms half-width source draw routing, but does not directly log legacy clear coordinates or current target. The host witness exercises this conditional path; native clear-routing verification is still required.",
+  "hardware_boot_freeze_explained": false
+}

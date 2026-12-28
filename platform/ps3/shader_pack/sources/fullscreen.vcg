@@ -1,0 +1,10 @@
+float2 scaling;
+
+void main(
+    float4 position : POSITION,
+    out float4 clipPosition : POSITION,
+    out float2 uv : TEXCOORD0)
+{
+    clipPosition = float4(position.xy, 0.0, 1.0);
+    uv = (clipPosition.xy * 0.5 + 0.5) * scaling;
+}

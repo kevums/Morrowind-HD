@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1125",
+  "date": "2026-08-29",
+  "extends": "reports/dependencies/wp1124-product-requirements-audit-delta.json",
+  "completion_claimed": false,
+  "single_player_priority": true,
+  "tes3mp_specific_work_parked": true,
+  "deltas": [
+    {
+      "id": "REQ-CORE-OPENMW",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1125-near-mixed-detail-priority.json",
+        "reports/runtime/wp1125-base-morrowind-near-mixed-detail-priority-v1-rpcs3-0002"
+      ],
+      "progress": "Near-first residency is promoted as production behavior. The matched route raises near activations from 53 to 96, admits 59 non-visible-scenery near references and flora_bc_fern_01, and visibly restores foreground dock geometry.",
+      "gap": "Additional near and mid-distance reference coverage, complete cloudy sky rendering, normal main-menu/new/load flow, and full single-player world continuity remain incomplete."
+    },
+    {
+      "id": "REQ-DISTANT-TERRAIN",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1124-desktop-marsh-reference.json",
+        "reports/renderer/wp1125-near-mixed-detail-priority.json"
+      ],
+      "progress": "The normal fog-colored water horizon is preserved while nearby mixed-detail geometry is restored; distant visible scenery remains the bounded second residency tier.",
+      "gap": "Expected distant density and PS3 cloudy-sky/fog appearance remain incomplete."
+    },
+    {
+      "id": "REQ-PERFORMANCE",
+      "result": "partial",
+      "evidence": [
+        "reports/renderer/wp1125-near-mixed-detail-priority.json"
+      ],
+      "progress": "RPCS3 averages 40.76 simulated FPS, reaches 186 residents, begins every successful activation above the 8 MiB floor, and records no fatal, Cell ENOMEM, or std::bad_alloc event.",
+      "gap": "This is emulator evidence only; sustained physical-PS3 performance and all requested video/3D combinations remain unverified."
+    }
+  ],
+  "runtime_delta": {
+    "control_near_activations": 53,
+    "wp1125_near_activations": 96,
+    "control_far_activations": 139,
+    "wp1125_far_activations": 82,
+    "control_nonvisible_near_activations": 0,
+    "wp1125_nonvisible_near_activations": 59,
+    "control_flora_bc_fern_01_activations": 0,
+    "wp1125_flora_bc_fern_01_activations": 1,
+    "near_after_far_within_position_violations": 0,
+    "maximum_exterior_residents": 186,
+    "minimum_available_before_activation_bytes": 8560640,
+    "simulation_fps_average": 40.759413793103434,
+    "lower_half_differing_pixels": 392332,
+    "lower_half_dark_world_pixels_added": 3281
+  },
+  "production_policy_promoted": true,
+  "next_independently_testable_gap": "Use the WP1125 production residency baseline to identify the next expected near or mid-distance owned reference absent from the matched marsh panorama before changing additional content classes or terrain scope.",
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false
+}

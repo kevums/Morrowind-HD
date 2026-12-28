@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1221-DISTANT-PROGRAM-LAST-CACHE",
+  "status": "accepted_source_baseline",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_promoted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "baseline_evidence": "reports/runtime/wp1220-shader-visitor-timing-rpcs3-0001",
+  "candidate_evidence": "reports/runtime/wp1221-distant-program-last-cache-rpcs3-0001",
+  "cache_accounting": {
+    "requests": 184,
+    "hits": 143,
+    "misses": 41,
+    "hit_rate_percent": 77.72
+  },
+  "baseline_us": {
+    "visitor": 252671,
+    "create_program": 226386,
+    "program_lookup": 135270,
+    "cold_template_total": 745387
+  },
+  "candidate_us": {
+    "visitor": 136377,
+    "create_program": 115296,
+    "program_lookup": 37844,
+    "cold_template_total": 572380
+  },
+  "improvement_percent": {
+    "visitor": 46.03,
+    "create_program": 49.07,
+    "program_lookup": 72.02,
+    "cold_template_total": 23.21
+  },
+  "coverage": {
+    "distant_instances": 108,
+    "left_eye_world_draws": 473,
+    "right_eye_world_draws": 445,
+    "fixed_ui_left": 2841,
+    "fixed_ui_right": 2841,
+    "save_read_passed": true,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "e388d9e8183b164233de1291e91829473617d131fa964a173c710bcd41c54a0f",
+  "native_linked_sha256": "2de394b49bf5b24992546296e339fa6172ed9e4188b3c8b227cbbb91193c43e9",
+  "eboot_sha256": "0c6b29911d5d1f9e600e169ae2bb63fd0c95f714659d479cde48dee20ea6bff3",
+  "passed_correctness": true,
+  "passed_performance": true,
+  "hardware_gate": "Await physical confirmation that WP1216 renders and moves the software cursor before issuing a combined hardware update."
+}

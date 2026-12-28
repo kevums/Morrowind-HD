@@ -1,0 +1,102 @@
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -13,6 +13,8 @@
+ 
+ #include <ppu-lv2.h>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
++#include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
++#include <platform/ps3/world/NearbyReferenceCensus.hpp>
+ #endif
+ 
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+@@ -959,6 +961,90 @@
+                 cameraViewRebalance = mPs3StationaryLocalSettlingArmed
+                     && residents >= stationaryResidentTarget
+                     && missingCameraVisibleFar && retainedFarOutsideCamera;
++                // One observation after stationary loading crosses its existing
++                // target. Eligibility is supplied by the real policy above.
++                static bool nearbyCoverageReported = false;
++                if (!nearbyCoverageReported && mPs3StationaryLocalSettlingArmed
++                    && residents >= stationaryResidentTarget
++                    && OpenMWPS3::Renderer::nearbyRenderDiagnostic.enabled.load())
++                {
++                    nearbyCoverageReported = true;
++                    const auto observedAt = std::chrono::steady_clock::now();
++                    const struct mallinfo heapBefore = mallinfo();
++                    using Kind = OpenMWPS3::World::NearbyReferenceKind;
++                    OpenMWPS3::World::NearbyReferenceCensus<> census(
++                        ps3ExteriorReferenceActivationRadius, activationRadius);
++                    const auto kindOf = [](const Ptr& ptr) {
++                        switch (ptr.getType())
++                        {
++                            case ESM::REC_NPC_: return Kind::Npc;
++                            case ESM::REC_CREA: return Kind::Creature;
++                            case ESM::REC_DOOR: return Kind::Door;
++                            case ESM::REC_STAT: return Kind::Static;
++                            case ESM::REC_ACTI: return Kind::Activator;
++                            case ESM::REC_CONT: return Kind::Container;
++                            case ESM::REC_LIGH: return Kind::Light;
++                            default: return Kind::Other;
++                        }
++                    };
++                    for (std::size_t index = 0; index < mPs3ExteriorReferences.size(); ++index)
++                    {
++                        const auto& reference = mPs3ExteriorReferences[index];
++                        const float distance = distanceSquared(reference.mPtr);
++                        census.observe(index, kindOf(reference.mPtr), mActiveCells.contains(reference.mCell),
++                            reference.mPtr.mRef->isDeleted(), reference.mPtr.getRefData().isEnabled(),
++                            reference.mResident, eligibleActivation(reference, distance), distance);
++                    }
++                    const auto& total = census.total;
++                    std::printf("OPENMW_PS3_WP1347_NEARBY_COVERAGE schema=1 frame=%u registered=%u "
++                        "registered_residents=%u inactive=%u deleted=%u disabled=%u invalid_position=%u "
++                        "resident=%u dormant=%u eligible_resident=%u eligible_dormant=%u "
++                        "near_resident=%u near_dormant=%u radius_resident=%u radius_dormant=%u "
++                        "stationary_target=%u near_radius=%.0f activation_radius=%.0f "
++                        "player_x=%.3f player_y=%.3f player_z=%.3f nearest_count=%llu policy_changed=0\n",
++                        OpenMWPS3::Renderer::nearbyRenderDiagnostic.frame.load(), census.registered,
++                        census.registeredResidents, census.inactive, census.deletedCount, census.disabled,
++                        census.invalidPosition, total.resident, total.dormant, total.eligibleResident,
++                        total.eligibleDormant, total.nearResident, total.nearDormant, total.radiusResident,
++                        total.radiusDormant, stationaryResidentTarget,
++                        static_cast<double>(ps3ExteriorReferenceActivationRadius), static_cast<double>(activationRadius),
++                        static_cast<double>(position.x()), static_cast<double>(position.y()), static_cast<double>(position.z()),
++                        static_cast<unsigned long long>(census.nearestCount));
++                    for (unsigned kind = 0; kind < census.byKind.size(); ++kind)
++                    {
++                        const auto& count = census.byKind[kind];
++                        std::printf("OPENMW_PS3_WP1347_REFERENCE_KIND schema=1 kind=%u resident=%u dormant=%u "
++                            "eligible_resident=%u eligible_dormant=%u near_resident=%u near_dormant=%u "
++                            "radius_resident=%u radius_dormant=%u\n", kind, count.resident, count.dormant,
++                            count.eligibleResident, count.eligibleDormant, count.nearResident, count.nearDormant,
++                            count.radiusResident, count.radiusDormant);
++                    }
++                    for (std::size_t rank = 0; rank < census.nearestCount; ++rank)
++                    {
++                        const auto& missing = census.nearest[rank];
++                        const auto& ptr = mPs3ExteriorReferences[missing.index].mPtr;
++                        const auto& refPosition = ptr.getRefData().getPosition();
++                        char name[96] {};
++                        const int written = std::snprintf(name, sizeof(name), "%s", ps3ReferenceIdText(ptr));
++                        for (char& c : name)
++                            if (c != '\0' && (static_cast<unsigned char>(c) <= 32 || c == '=')) c = '_';
++                        std::printf("OPENMW_PS3_WP1347_NEAREST_DORMANT schema=1 rank=%llu index=%llu kind=%u "
++                            "distance=%.3f x=%.3f y=%.3f z=%.3f id_truncated=%u id=%s\n",
++                            static_cast<unsigned long long>(rank + 1), static_cast<unsigned long long>(missing.index),
++                            static_cast<unsigned>(missing.kind), static_cast<double>(std::sqrt(missing.distanceSquared)),
++                            static_cast<double>(refPosition.pos[0]), static_cast<double>(refPosition.pos[1]),
++                            static_cast<double>(refPosition.pos[2]),
++                            written < 0 || static_cast<std::size_t>(written) >= sizeof(name) ? 1U : 0U, name);
++                    }
++                    const struct mallinfo heapAfter = mallinfo();
++                    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
++                        std::chrono::steady_clock::now() - observedAt).count();
++                    std::printf("OPENMW_PS3_WP1347_COVERAGE_BOUNDARY schema=1 elapsed_us=%llu "
++                        "allocated_before=%d allocated_after=%d observer_delta=%d policy_changed=0\n",
++                        static_cast<unsigned long long>(elapsed), heapBefore.uordblks, heapAfter.uordblks,
++                        heapAfter.uordblks - heapBefore.uordblks);
++                    std::fflush(stdout);
++                }
+                 if (!wideSeydaNeenSettling && !stationaryLocalSettling
+                     && !cameraViewRebalance)
+                     return;

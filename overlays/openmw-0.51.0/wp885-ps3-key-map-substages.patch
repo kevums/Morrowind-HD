@@ -1,0 +1,116 @@
+diff --git a/components/nif/data.cpp b/components/nif/data.cpp
+index babe237..06a5c66 100644
+--- a/components/nif/data.cpp
++++ b/components/nif/data.cpp
+@@ -534,7 +534,7 @@ namespace Nif
+     void NiKeyframeData::read(NIFStream* nif)
+     {
+         mRotations = std::make_shared<QuaternionKeyMap>();
+-        mRotations->read(nif);
++        mRotations->read(nif, false, "rotations");
+         if (mRotations->mInterpolationType == InterpolationType_XYZ)
+         {
+             if (nif->getVersion() <= NIFStream::generateVersion(10, 1, 0, 0))
+@@ -542,14 +542,14 @@ namespace Nif
+             mXRotations = std::make_shared<FloatKeyMap>();
+             mYRotations = std::make_shared<FloatKeyMap>();
+             mZRotations = std::make_shared<FloatKeyMap>();
+-            mXRotations->read(nif);
+-            mYRotations->read(nif);
+-            mZRotations->read(nif);
++            mXRotations->read(nif, false, "x_rotations");
++            mYRotations->read(nif, false, "y_rotations");
++            mZRotations->read(nif, false, "z_rotations");
+         }
+         mTranslations = std::make_shared<Vector3KeyMap>();
+-        mTranslations->read(nif);
++        mTranslations->read(nif, false, "translations");
+         mScales = std::make_shared<FloatKeyMap>();
+-        mScales->read(nif);
++        mScales->read(nif, false, "scales");
+     }
+ 
+     void NiPalette::read(NIFStream* nif)
+diff --git a/components/nif/nifkey.hpp b/components/nif/nifkey.hpp
+index 998f8a2..cebfa54 100644
+--- a/components/nif/nifkey.hpp
++++ b/components/nif/nifkey.hpp
+@@ -6,6 +6,13 @@
+ #include <utility>
+ #include <vector>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include "exception.hpp"
+ #include "niffile.hpp"
+ #include "nifstream.hpp"
+@@ -59,10 +66,33 @@ namespace Nif
+         MapType mKeys;
+ 
+         // Read in a KeyGroup (see http://niftools.sourceforge.net/doc/nif/NiKeyframeData.html)
+-        void read(NIFStream* nif, bool morph = false)
++        void read(NIFStream* nif, bool morph = false, const char* ps3TelemetryMap = nullptr)
+         {
+             assert(nif);
+ 
++#if defined(__PSL1GHT__)
++            const auto reportPs3KeyMapMemory = [&](const char* stage, std::uint32_t count) {
++                if (ps3TelemetryMap == nullptr)
++                    return;
++                struct Ps3KeyMapMemoryInfo
++                {
++                    std::uint32_t total;
++                    std::uint32_t available;
++                } info {};
++                lv2syscall1(352, reinterpret_cast<std::uint64_t>(&info));
++                const s32 result = static_cast<s32>(p1);
++                std::printf(
++                    "OPENMW_PS3_KEY_MAP_MEMORY schema=1 stage=%s map=%s count=%u interpolation=%u "
++                    "element_bytes=%u result=%d total=%u available=%u used=%u\n",
++                    stage, ps3TelemetryMap, static_cast<unsigned>(count),
++                    static_cast<unsigned>(mInterpolationType), static_cast<unsigned>(sizeof(typename MapType::value_type)),
++                    static_cast<int>(result), info.total, info.available,
++                    result == 0 && info.total >= info.available ? info.total - info.available : 0);
++            };
++#else
++            const auto reportPs3KeyMapMemory = [](const char*, std::uint32_t) {};
++#endif
++
+             if (morph)
+             {
+                 if (nif->getVersion() >= NIFStream::generateVersion(10, 1, 0, 106))
+@@ -78,13 +108,20 @@ namespace Nif
+             }
+ 
+             const uint32_t count = nif->get<uint32_t>();
++            reportPs3KeyMapMemory("count_ready", count);
+ 
+             if (count == 0 && !morph)
++            {
++                reportPs3KeyMapMemory("empty", count);
+                 return;
++            }
+ 
+             nif->read(mInterpolationType);
++            reportPs3KeyMapMemory("header_ready", count);
+ 
++            reportPs3KeyMapMemory("reserve_before", count);
+             mKeys.reserve(count);
++            reportPs3KeyMapMemory("reserve_ready", count);
+ 
+             if (mInterpolationType == InterpolationType_Linear || mInterpolationType == InterpolationType_Constant)
+             {
+@@ -118,6 +155,8 @@ namespace Nif
+                     nif->getFile().getFilename());
+             }
+ 
++            reportPs3KeyMapMemory("read_ready", count);
++
+             // Note: NetImmerse does NOT sort keys or remove duplicates
+         }
+ 

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1280-OSG-ARRAY-CONSTRUCTOR-CODEGEN",
+  "decision": "do_not_implement_redundant_vec2_vec3_bulk_copy_profile_color_and_allocation_overhead_next",
+  "source_baseline": "WP-1277-DIRECT-SYSFS-SHARED-READ-PRODUCTION-CANDIDATE",
+  "scope": "Audit the generated PPU code behind the WP1278 proposal to bulk-copy same-type OSG geometry arrays before changing production code or issuing another hardware package.",
+  "production_identity": {
+    "raw_elf": "artifacts/diagnostics/wp1277-direct-sysfs-shared-read-production-nativepack-v1/openmw-wp1277-production-v1-raw.elf",
+    "raw_elf_sha256": "2dce40667b08a94bcc265f5eacb85f848bcf397cc67bab228dd0609698d9102d",
+    "linked_elf_sha256": "a3c506d415f9e87f982feea354797ccc087a6ff3c467cd79bf11ce364a33f991",
+    "compiler_family": "GCC 13 PPU",
+    "objdump": "/home/kevums/.local/ps3dev-gcc13-wp1064-os/ppu/bin/ppu-objdump"
+  },
+  "source_identity": {
+    "nifloader_sha256": "a33ecee925ec0dad15c2ff6b8b7fbdf21719b20a0954166d6a36abcb0cc95b9d",
+    "osg_array_header_sha256": "dc9d48489db3b712b2f6449d939088ec6d9962260344775685bbad98514aaba5",
+    "osg_mixin_vector_header_sha256": "4452c34fdf9ac8e1fa736ed4db00fa066fc2a1b623ab25c682f3a2b8a315a7bb",
+    "osg_vec4f_header_sha256": "53fb5835e7e866f8fa575eae30a643b1cf819a475028e2445fc4b971b7e74941"
+  },
+  "generated_code": {
+    "vec3": {
+      "descriptor_address": "0x3129548",
+      "text_address": "0x160c238",
+      "vector_allocate_call_address": "0x160c2dc",
+      "memcpy_call_address": "0x160c320",
+      "bytes_per_element": 12,
+      "result": "one vector allocation followed by a direct memcpy"
+    },
+    "vec2": {
+      "descriptor_address": "0x31295d8",
+      "text_address": "0x160c4fc",
+      "vector_allocate_call_address": "0x160c584",
+      "memcpy_call_address": "0x160c5a0",
+      "bytes_per_element": 8,
+      "result": "one vector allocation followed by a direct memcpy"
+    },
+    "vec4_color_inlined": {
+      "containing_descriptor_address": "0x312a3a0",
+      "containing_text_address": "0x16172f4",
+      "object_allocate_call_address": "0x16176d4",
+      "vector_allocate_call_address": "0x1617758",
+      "scalar_copy_loop_address": "0x1617800",
+      "bytes_per_element": 16,
+      "result": "the color-array range constructor is inlined as a 16-byte scalar load/store loop"
+    },
+    "loader_call_sites": {
+      "vertex_vec3": "0x16173e8",
+      "normal_vec3": "0x16176a4",
+      "uv_vec2": "0x1617918"
+    }
+  },
+  "measured_corpus_boundary": {
+    "source": "WP-1235-NIGEOMETRY-ARRAY-SUBPHASE-TIMING",
+    "geometries": 184,
+    "arrays": 662,
+    "source_bytes": 529584,
+    "vec2_vec3_arrays_already_memcpy": 552,
+    "vec2_vec3_bytes_already_memcpy": 391776,
+    "vec2_vec3_measured_us": 14625,
+    "vec2_vec3_share_of_array_us_percent": 78.92,
+    "vec4_color_arrays_scalar_loop": 110,
+    "vec4_color_bytes_scalar_loop": 137808,
+    "vec4_color_measured_us": 3077,
+    "vec4_color_share_of_array_us_percent": 16.61,
+    "residual_array_us": 828,
+    "minimum_array_related_dynamic_allocations": 1324
+  },
+  "interpretation": [
+    "The proposed Vec2/Vec3 bulk-copy path would duplicate code generation already present in the exact diagnostics-stripped WP1277 production ELF and therefore cannot remove the current dominant geometry cost.",
+    "Only the inlined Vec4 color path remains scalar. It represents 110 of 662 arrays and 3.077 ms of the older nested WP1235 measurement, so even eliminating its entire measured interval cannot explain the current 34.781 ms WP1278 geometry phase.",
+    "Every non-empty OSG array still requires a separately allocated 152-byte reference-counted Array object plus vector backing storage. The 662-array corpus therefore has at least 1324 array-related dynamic allocations before Geometry and primitive-set allocations are counted.",
+    "WP1235 and WP1278 use nested diagnostic timers; the values rank work inside their respective runs and are not clean absolute comparisons with WP1277 production."
+  ],
+  "next_measurement": {
+    "name": "current cumulative OSG array size and construction profile",
+    "purpose": "separate fixed per-array and allocation overhead from byte-proportional copying, retain type totals, and bound the smaller Vec4 scalar-copy opportunity before designing a pool or arena",
+    "required_buckets_bytes": [256, 2048],
+    "required_types": ["vertex", "normal", "color", "uv"],
+    "required_corpus_gates": [
+      "42 model samples",
+      "184 geometries",
+      "662 arrays",
+      "529584 source bytes",
+      "108 distant object instances",
+      "ordinary-save, water, stereo UI, memory-floor, and fatal-line gates"
+    ]
+  },
+  "production_policy_changed": false,
+  "production_candidate_created": false,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_checkpoint": "WP1279 v2.29"
+}

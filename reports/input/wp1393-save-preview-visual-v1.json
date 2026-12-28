@@ -1,0 +1,28 @@
+{
+  "work_package": "WP-1393",
+  "method": "Direct inspection of owned RPCS3 PrintWindow captures during the run and native world readback after confirmed closure.",
+  "ordinary_reload_observed": true,
+  "nearby_office_retained": true,
+  "journal_persisted": true,
+  "save_preview_pixels_verified": false,
+  "observations": {
+    "host-004-load-dialog.png": "Old 2 p.m. save selected; black preview; Load dialog responsive.",
+    "host-006-first-world.png": "Office stone walls, pillar, wooden door and lantern visible after first load; nearby NPC moves between observations.",
+    "host-007-first-journal.png": "Readable assignment to deliver the package to Caius Cosades, Day 2 / 17 Last Seed.",
+    "host-014-save-dialog.png": "New 3 p.m. name populated; old 2 p.m. save remains separate; OK focused.",
+    "host-015-resume-state.png": "Same Save dialog confirmed before accepting.",
+    "host-016-after-save.png": "Saving message over the world.",
+    "host-017-save-finished.png": "Saving message gone; office retained and NPC pose changed.",
+    "host-019-pause-focus.png": "Down from Return focuses New, confirming old Save hover did not represent initial controller focus.",
+    "host-021-load-focused.png": "Load focused before selection.",
+    "host-022-new-save-preview.png": "Both saves listed; new 3 p.m. save selected; blank thumbnail and readable character/cell metadata.",
+    "host-023-reloading.png": "Normal load confirmation with Yes focused.",
+    "host-024-reload-progress.png": "Loading Save Game progress bar.",
+    "host-025-reload-world.png": "Office walls, pillar, wooden door and lantern retained after reload; nearby NPC visible.",
+    "host-026-reload-journal.png": "Caius delivery assignment remains readable after reload.",
+    "host-027-final-world.png": "Journal closes to the retained office geometry.",
+    "host-028-after-native-capture.png": "World remains visible after diagnostic capture request; NPC present.",
+    "native-reloaded-world.png": "Native 1280x720 RGB readback shows office geometry, NPC and HUD. Map panel has icons on mostly dark fill; correct map rendering is not established."
+  },
+  "limits": "One mono stationary save/reload, no hardware/stereo/FPS claim. Blank preview alone does not identify cause; closed logs and saved record provide that evidence."
+}

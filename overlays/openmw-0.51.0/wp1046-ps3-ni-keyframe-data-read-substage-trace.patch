@@ -1,0 +1,188 @@
+diff --git a/components/nif/data.cpp b/components/nif/data.cpp
+--- a/components/nif/data.cpp
++++ b/components/nif/data.cpp
+@@ -2,7 +2,16 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ 
++#if defined(__PSL1GHT__)
++#include <cstdint>
++#include <cstdio>
++#include <exception>
++
++#include <ppu-lv2.h>
++#endif
++
+ #include "exception.hpp"
++#include "niffile.hpp"
+ #include "nifkey.hpp"
+ #include "node.hpp"
+ 
+@@ -10,6 +19,87 @@ namespace Nif
+ {
+     namespace
+     {
++#if defined(__PSL1GHT__)
++        struct Ps3KeyframeDataMemoryInfo
++        {
++            std::uint32_t total;
++            std::uint32_t available;
++        };
++
++        s32 queryPs3KeyframeDataMemory(Ps3KeyframeDataMemoryInfo* info)
++        {
++            lv2syscall1(352, reinterpret_cast<std::uint64_t>(info));
++            return_to_user_prog(s32);
++        }
++
++        bool ps3Wp1046KeyframeDataTraceEnabled()
++        {
++            static const bool enabled = [] {
++                std::FILE* const sentinel = std::fopen(
++                    "/app_home/openmw/wp1046-ni-keyframe-data-read-substage-trace.enabled",
++                    "rb");
++                if (sentinel == nullptr)
++                    return false;
++                static_cast<void>(std::fclose(sentinel));
++                return true;
++            }();
++            return enabled;
++        }
++
++        void reportPs3Wp1046KeyframeDataRead(bool active, const char* event,
++            const char* stage, unsigned index, const char* exception)
++        {
++            if (!active)
++                return;
++            Ps3KeyframeDataMemoryInfo info {};
++            const s32 result = queryPs3KeyframeDataMemory(&info);
++            std::printf(
++                "OPENMW_PS3_WP1046_NI_KEYFRAME_DATA_READ_SUBSTAGE schema=1 ref=player "
++                "event=%s substage=%s index=%u memory_result=%d total=%u available=%u "
++                "exception=%s\n",
++                event, stage, index, static_cast<int>(result), info.total,
++                info.available, exception);
++            std::fflush(stdout);
++        }
++
++        class Ps3Wp1046KeyframeDataReadTraceScope
++        {
++        public:
++            Ps3Wp1046KeyframeDataReadTraceScope(bool active, unsigned index)
++                : mActive(active)
++                , mIndex(index)
++                , mUncaughtExceptions(std::uncaught_exceptions())
++            {
++                checkpoint("read_begin");
++            }
++
++            ~Ps3Wp1046KeyframeDataReadTraceScope()
++            {
++                if (mActive && std::uncaught_exceptions() > mUncaughtExceptions)
++                    reportPs3Wp1046KeyframeDataRead(
++                        true, "exception", mStage, mIndex, "escaping");
++            }
++
++            void checkpoint(const char* stage)
++            {
++                mStage = stage;
++                reportPs3Wp1046KeyframeDataRead(
++                    mActive, "checkpoint", stage, mIndex, "none");
++            }
++
++            Ps3Wp1046KeyframeDataReadTraceScope(
++                const Ps3Wp1046KeyframeDataReadTraceScope&) = delete;
++            Ps3Wp1046KeyframeDataReadTraceScope& operator=(
++                const Ps3Wp1046KeyframeDataReadTraceScope&) = delete;
++
++        private:
++            bool mActive;
++            unsigned mIndex;
++            int mUncaughtExceptions;
++            const char* mStage = "none";
++        };
++#endif
++
+         void readNiSkinDataVertWeight(NIFStream& stream, NiSkinData::VertWeight& value)
+         {
+             auto& [vertex, weight] = value;
+@@ -533,23 +623,79 @@ namespace Nif
+ 
+     void NiKeyframeData::read(NIFStream* nif)
+     {
++#if defined(__PSL1GHT__)
++        const std::string_view filename = nif->getFile().getFilename();
++        const bool ps3Trace = ps3Wp1046KeyframeDataTraceEnabled()
++            && filename.find("xbase_anim") != std::string_view::npos
++            && mRecordIndex == 95;
++        Ps3Wp1046KeyframeDataReadTraceScope ps3TraceScope(ps3Trace, mRecordIndex);
++        ps3TraceScope.checkpoint("rotations_alloc_before");
++#endif
+         mRotations = std::make_shared<QuaternionKeyMap>();
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("rotations_alloc_ready");
++        ps3TraceScope.checkpoint("rotations_read_before");
++#endif
+         mRotations->read(nif, false, "rotations");
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("rotations_read_ready");
++#endif
+         if (mRotations->mInterpolationType == InterpolationType_XYZ)
+         {
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("xyz_axis_order_before");
++#endif
+             if (nif->getVersion() <= NIFStream::generateVersion(10, 1, 0, 0))
+                 mAxisOrder = static_cast<AxisOrder>(nif->get<uint32_t>());
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("xyz_axis_order_ready");
++            ps3TraceScope.checkpoint("xyz_alloc_before");
++#endif
+             mXRotations = std::make_shared<FloatKeyMap>();
+             mYRotations = std::make_shared<FloatKeyMap>();
+             mZRotations = std::make_shared<FloatKeyMap>();
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("xyz_alloc_ready");
++            ps3TraceScope.checkpoint("x_rotation_read_before");
++#endif
+             mXRotations->read(nif, false, "x_rotations");
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("x_rotation_read_ready");
++            ps3TraceScope.checkpoint("y_rotation_read_before");
++#endif
+             mYRotations->read(nif, false, "y_rotations");
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("y_rotation_read_ready");
++            ps3TraceScope.checkpoint("z_rotation_read_before");
++#endif
+             mZRotations->read(nif, false, "z_rotations");
++#if defined(__PSL1GHT__)
++            ps3TraceScope.checkpoint("z_rotation_read_ready");
++#endif
+         }
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("translations_alloc_before");
++#endif
+         mTranslations = std::make_shared<Vector3KeyMap>();
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("translations_alloc_ready");
++        ps3TraceScope.checkpoint("translations_read_before");
++#endif
+         mTranslations->read(nif, false, "translations");
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("translations_read_ready");
++        ps3TraceScope.checkpoint("scales_alloc_before");
++#endif
+         mScales = std::make_shared<FloatKeyMap>();
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("scales_alloc_ready");
++        ps3TraceScope.checkpoint("scales_read_before");
++#endif
+         mScales->read(nif, false, "scales");
++#if defined(__PSL1GHT__)
++        ps3TraceScope.checkpoint("scales_read_ready");
++        ps3TraceScope.checkpoint("read_complete");
++#endif
+     }
+ 
+     void NiPalette::read(NIFStream* nif)

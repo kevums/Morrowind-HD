@@ -1,0 +1,459 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1308",
+  "decision": "All five static-source readback variants pass. The intermittent game capture band is neither reproduced nor repaired; no gameplay or capture synchronization change is justified by this result.",
+  "runtime": {
+    "work_package": "WP-1308",
+    "eboot_sha256": "b829c88631e049a900353bcaaeffda6c794b52f8f2be2ebe4743f92626b9ff63",
+    "timed_out": false,
+    "elapsed_seconds": 7.909,
+    "original_files_restored": true,
+    "complete": true,
+    "modes": [
+      {
+        "schema": "1",
+        "mode": "image_backend",
+        "checked": "7372800",
+        "mismatches": "0",
+        "failed_bands": "0",
+        "first_x": "0",
+        "first_y": "0",
+        "first_round": "0",
+        "expected": "0x00000000",
+        "actual": "0x00000000",
+        "passed": "1",
+        "elapsed_us": "411203"
+      },
+      {
+        "schema": "1",
+        "mode": "image_finish",
+        "checked": "7372800",
+        "mismatches": "0",
+        "failed_bands": "0",
+        "first_x": "0",
+        "first_y": "0",
+        "first_round": "0",
+        "expected": "0x00000000",
+        "actual": "0x00000000",
+        "passed": "1",
+        "elapsed_us": "460791"
+      },
+      {
+        "schema": "1",
+        "mode": "raw_backend",
+        "checked": "7372800",
+        "mismatches": "0",
+        "failed_bands": "0",
+        "first_x": "0",
+        "first_y": "0",
+        "first_round": "0",
+        "expected": "0x00000000",
+        "actual": "0x00000000",
+        "passed": "1",
+        "elapsed_us": "477541"
+      },
+      {
+        "schema": "1",
+        "mode": "raw_finish",
+        "checked": "7372800",
+        "mismatches": "0",
+        "failed_bands": "0",
+        "first_x": "0",
+        "first_y": "0",
+        "first_round": "0",
+        "expected": "0x00000000",
+        "actual": "0x00000000",
+        "passed": "1",
+        "elapsed_us": "464065"
+      },
+      {
+        "schema": "1",
+        "mode": "image_backend_preflush",
+        "checked": "7372800",
+        "mismatches": "0",
+        "failed_bands": "0",
+        "first_x": "0",
+        "first_y": "0",
+        "first_round": "0",
+        "expected": "0x00000000",
+        "actual": "0x00000000",
+        "passed": "1",
+        "elapsed_us": "521301"
+      }
+    ],
+    "all_modes_pixels_match": true,
+    "static_decoder_observed": true,
+    "guest_exited_zero": true,
+    "faults": [],
+    "physical_ps3_evidence": false,
+    "game_renderer_changed": false
+  },
+  "pixel_checks_total": 36864000,
+  "fixture": {
+    "source": "Deterministic CPU-written local RSX memory; unchanged between rounds",
+    "width": 1280,
+    "height": 720,
+    "source_pitch": 7680,
+    "destination_pitch": 7808,
+    "readback_bytes": 1048576,
+    "rows_per_band": 134,
+    "rounds_per_mode": 8,
+    "command_bytes": 1048576,
+    "host_bytes": 2097152,
+    "main_memory_backing_page_bytes": 1048576
+  },
+  "raw_copy_path": "rsxSetTransferDataMode/Format/Offset; high-level rsxSetTransferData is deliberately unused due to its verified unsigned infinite row loop in the pinned SDK.",
+  "nonfatal_shutdown_errors": [
+    "\u00b7E 0:00:05.773499 {PPU[0x1000000] Thread (main_thread) [0x000120dc]} SYS: 'sys_fs_close' failed with 0x8001002a : CELL_EBADF, 00 [1]",
+    "\u00b7E 0:00:05.773515 {PPU[0x1000000] Thread (main_thread) [0x000120dc]} SYS: 'sys_fs_close' failed with 0x8001002a : CELL_EBADF, 0x1 [1]",
+    "\u00b7E 0:00:05.773522 {PPU[0x1000000] Thread (main_thread) [0x000120dc]} SYS: 'sys_fs_close' failed with 0x8001002a : CELL_EBADF, 0x2 [1]",
+    "\u00b7E 0:00:05.773645 {PPU[0x1000000] Thread (main_thread) [liblv2: 0x00266968]} SYS: 'sys_mmapper_unmap_shared_memory' failed with 0x80010002 : CELL_EINVAL, 00 [1]",
+    "\u00b7E 0:00:05.773649 {PPU[0x1000000] Thread (main_thread) [liblv2: 0x00266928]} SYS: 'sys_mmapper_free_shared_memory' failed with 0x80010005 : CELL_ESRCH [1]"
+  ],
+  "attempts": [
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0001",
+      "note": "Missing SFO, deprecated config selected; pre-main exit 1.",
+      "result_sha256": "8c27afe61fe1480f3b5d593cd6dac2f1d17b7c182b1aa04f4eb7d1317c008899",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "0be32fc56aca15cfee38a3876f4ddac28bc6a709593add6d0bb891b2de92a5cc",
+        "timed_out": false,
+        "elapsed_seconds": 10.345,
+        "original_files_restored": true,
+        "complete": false,
+        "modes": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    },
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0002",
+      "note": "Metadata/static decoder corrected; missing early runtime prefix caused pre-main exit 1.",
+      "result_sha256": "95a0e385a28b629c463c078ab64cd431632109dba33fdc3f16d0f3f8b1566733",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "7ba33e34d0f4493fac8fca9146f2d2d14f4c0dd03b0f7487fad21582411ff3d6",
+        "timed_out": false,
+        "elapsed_seconds": 4.637,
+        "original_files_restored": true,
+        "complete": false,
+        "modes": [],
+        "static_decoder_observed": true,
+        "guest_exited_zero": false,
+        "faults": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    },
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0003",
+      "note": "Early runtime linked; main reached; GCM rejected 64 KiB-backed malloc command memory.",
+      "result_sha256": "f097dc887c010e76ae54a40de9f85ee1763324ba54f90e3464b11f921c7974dd",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "a5118ebb50cdd8ed2bdece201bf5d52f7d38903a44f972f26bffd358c73d9fb6",
+        "timed_out": false,
+        "elapsed_seconds": 5.7,
+        "original_files_restored": true,
+        "complete": false,
+        "modes": [],
+        "static_decoder_observed": true,
+        "guest_exited_zero": false,
+        "faults": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    },
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0004",
+      "note": "Actual 1 MiB-backed command memory; image modes pass; high-level SDK unsigned transfer loop stalls.",
+      "result_sha256": "0b644a17af495650a5b44c81990899c15c4b227470c91976911487b94df6409f",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "e953b1f2e5e524b9dfd43b62635b6ee331e25ff5d6b2e7d41bf6fe43ef0ea593",
+        "timed_out": true,
+        "elapsed_seconds": 181.773,
+        "original_files_restored": true,
+        "complete": false,
+        "modes": [
+          {
+            "schema": "1",
+            "mode": "image_backend",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1"
+          },
+          {
+            "schema": "1",
+            "mode": "image_finish",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1"
+          }
+        ],
+        "static_decoder_observed": true,
+        "guest_exited_zero": false,
+        "faults": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    },
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0005",
+      "note": "Bounded raw-copy APIs; four modes pass; final image mode stalls with undersized command buffer.",
+      "result_sha256": "1cecd729b97cc2c011195fab163da201f7d65505d8281eb067d4129296c2b00f",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "7f85e3e09890c44c11f516a1b209b4d9d74308eaee747142631599cb472d9cb1",
+        "timed_out": true,
+        "elapsed_seconds": 181.845,
+        "original_files_restored": true,
+        "complete": false,
+        "modes": [
+          {
+            "schema": "1",
+            "mode": "image_backend",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "437312"
+          },
+          {
+            "schema": "1",
+            "mode": "image_finish",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "432703"
+          },
+          {
+            "schema": "1",
+            "mode": "raw_backend",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "462914"
+          },
+          {
+            "schema": "1",
+            "mode": "raw_finish",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "480520"
+          }
+        ],
+        "all_modes_pixels_match": false,
+        "static_decoder_observed": true,
+        "guest_exited_zero": false,
+        "faults": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    },
+    {
+      "path": "reports\\runtime\\wp1308-readback-transfer-probe-0006",
+      "note": "Game-sized command buffers; all five comparisons complete with zero mismatches.",
+      "result_sha256": "bdd0f088e14bc5cdcd488f481ce75a49fb663a9ec1d4376d7366983d0612c71c",
+      "result": {
+        "work_package": "WP-1308",
+        "eboot_sha256": "b829c88631e049a900353bcaaeffda6c794b52f8f2be2ebe4743f92626b9ff63",
+        "timed_out": false,
+        "elapsed_seconds": 7.909,
+        "original_files_restored": true,
+        "complete": true,
+        "modes": [
+          {
+            "schema": "1",
+            "mode": "image_backend",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "411203"
+          },
+          {
+            "schema": "1",
+            "mode": "image_finish",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "460791"
+          },
+          {
+            "schema": "1",
+            "mode": "raw_backend",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "477541"
+          },
+          {
+            "schema": "1",
+            "mode": "raw_finish",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "464065"
+          },
+          {
+            "schema": "1",
+            "mode": "image_backend_preflush",
+            "checked": "7372800",
+            "mismatches": "0",
+            "failed_bands": "0",
+            "first_x": "0",
+            "first_y": "0",
+            "first_round": "0",
+            "expected": "0x00000000",
+            "actual": "0x00000000",
+            "passed": "1",
+            "elapsed_us": "521301"
+          }
+        ],
+        "all_modes_pixels_match": true,
+        "static_decoder_observed": true,
+        "guest_exited_zero": true,
+        "faults": [],
+        "physical_ps3_evidence": false,
+        "game_renderer_changed": false
+      }
+    }
+  ],
+  "files": {
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\readback-transfer-raw.elf": {
+      "bytes": 901536,
+      "sha256": "3076c25969410093755d206ba32d3b861e1d7832f0d44a09d7957d23edcbf2d4"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\readback-transfer-linked.elf": {
+      "bytes": 268272,
+      "sha256": "34c5dcc6f86f4b3bd9359eb06d72b254954ce02f4562f6fafe9f0638843bddf0"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\stage\\USRDIR\\EBOOT.BIN": {
+      "bytes": 47232,
+      "sha256": "b829c88631e049a900353bcaaeffda6c794b52f8f2be2ebe4743f92626b9ff63"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\stage\\PARAM.SFO": {
+      "bytes": 1040,
+      "sha256": "af82786fe9fe96033c8d32e277ca381f84d4c9102245643fe222aa35af00da78"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\probe-source.c": {
+      "bytes": 7408,
+      "sha256": "da1355da7be3787ff959f35aeb731a7605a9c20364e09b2dfe8b8cbc977e46ed"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\build-script.sh": {
+      "bytes": 2774,
+      "sha256": "35eeea74c64db3bc78a006bcea2e49d14d5ed30bc7b9c146c502e19aeb51c2ec"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\readback-transfer.map": {
+      "bytes": 452400,
+      "sha256": "d595068c99f4a8df6e1b27397e029dc2e4fe28d7d6ffaeb8abefab08d6be1e8a"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\inline-savres.txt": {
+      "bytes": 160,
+      "sha256": "561f428c1aa6fd3d48178c9d7e68d80f0e0c842e1a289437bee036a2c31f47f1"
+    },
+    "artifacts\\diagnostics\\wp1308-readback-transfer-probe-v8\\SHA256SUMS": {
+      "bytes": 1292,
+      "sha256": "d4c412261fbaad3c6940642ffd633984dba9723361ce44d2f309714071482388"
+    },
+    "reports\\runtime\\wp1308-readback-transfer-probe-0006\\result.json": {
+      "bytes": 2145,
+      "sha256": "bdd0f088e14bc5cdcd488f481ce75a49fb663a9ec1d4376d7366983d0612c71c"
+    },
+    "reports\\runtime\\wp1308-readback-transfer-probe-0006\\RPCS3.log": {
+      "bytes": 311658,
+      "sha256": "09db51cbce94842ef2683503e8298fa26169ce6562be7ada15cf86c7216ef15a"
+    },
+    "reports\\runtime\\wp1308-readback-transfer-probe-0006\\transfer-probe.txt": {
+      "bytes": 1510,
+      "sha256": "34cf3d48c95872b802daaddd2c753f91fcb9057c6f578ee718fe7af7b6645d7d"
+    },
+    "artifacts\\diagnostics\\wp1308-sdk-transfer-data-disassembly.txt": {
+      "bytes": 7253,
+      "sha256": "be5d6453d107991e0db122aca5247a23fecb420b3d0ce1e9b982e7aebed01b0a"
+    },
+    "scripts\\run-readback-transfer-probe-wp1308.ps1": {
+      "bytes": 6471,
+      "sha256": "427522b5b40addcebf92da7cf805a4d50530492ad08a84d80fa0687358cb83ff"
+    }
+  },
+  "build_checks": {
+    "warnings_as_errors": true,
+    "inline_savres_branches": 0,
+    "source_snapshot_matches": true,
+    "build_snapshot_matches": true
+  },
+  "limitations": [
+    "CPU-written static source, not a GPU-produced framebuffer.",
+    "No concurrent source draws or evolving frame ownership.",
+    "No changing pattern between rounds: stale whole-image reuse across rounds is not detected.",
+    "No full game command-stream or command-buffer rollover test.",
+    "No physical PS3, FPS, stereo, full nearby rendering, or controller timeout acceptance."
+  ],
+  "game_renderer_changed": false,
+  "sdk_changed": false,
+  "hardware_package_changed": false,
+  "capture_bug_fixed": false,
+  "related_coast_report": "reports/renderer/wp1308-coast-display-control.json"
+}

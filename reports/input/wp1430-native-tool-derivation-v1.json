@@ -1,0 +1,47 @@
+{
+  "work_package": "WP-1430",
+  "derivations": [
+    {
+      "source": "tools/compile_epa_heap_trace_wp1429.py",
+      "source_sha256": "1dff01b143647e2a78917b0c8568221304ce0cb8a32245fa3fb84720df1f3090",
+      "target": "tools/compile_exterior_recovery_trace_wp1430.py",
+      "target_sha256": "85e683c4da1fe935870131ac4db306cc81f04fd19fa60aa349c6fb5c1549f1ec"
+    },
+    {
+      "source": "tools/audit_epa_heap_trace_wp1429.py",
+      "source_sha256": "3fe3e14568c91c3696f709f6634d8de94c685d8cc520e5021d5173bf8eec6c87",
+      "target": "tools/audit_exterior_recovery_trace_wp1430.py",
+      "target_sha256": "040bd05095f8086b843a9e028b71eacb53c72e0511d1f821d1a4a3429bf76e6a"
+    },
+    {
+      "source": "tools/build_epa_heap_trace_wp1429.py",
+      "source_sha256": "f6836e975a922e7b000b0a83642346d66997e18724131a2e4256f65b66b0aa8c",
+      "target": "tools/build_exterior_recovery_trace_wp1430.py",
+      "target_sha256": "6795587ab606629481dbc6d3d9a3a32e6bbdc0ec0e44d306f4b1d892a8e56c8e"
+    },
+    {
+      "source": "tools/prepare_epa_heap_native_wp1429.py",
+      "source_sha256": "bc951e940adf9cfe44a9b9f93314b9e406cd7c8102d21a0cf569aa055b0dea21",
+      "target": "tools/prepare_exterior_recovery_native_wp1430.py",
+      "target_sha256": "9da7d99cb1429d0252b7e3bd17840e9a3c77c928f2c1235f7f9d8c5851df6d76"
+    },
+    {
+      "source": "tools/audit_epa_heap_isolation_wp1429.py",
+      "source_sha256": "25870a7a8e977f9a45157c8bce4efbcf9b7614d6793393b61ecece3c61ada7e4",
+      "target": "tools/audit_exterior_recovery_isolation_wp1430.py",
+      "target_sha256": "f5ca756dd63735b60cbdca9acfdb92cc120cc5a5dab2f00976df0a434747575a"
+    },
+    {
+      "source": "scripts/link-epa-heap-wp1429.sh",
+      "source_sha256": "d9f5f9873839e14f63e9c2fca0e21d24339c6a7f2bfb6a454a671e2a4d0e2061",
+      "target": "scripts/link-exterior-recovery-wp1430.sh",
+      "target_sha256": "c374331c320367a7f81b5adb6d67fab497dc711967518fc4de37e229fe8bb52e"
+    },
+    {
+      "source": "scripts/finish-epa-heap-native-wp1429.sh",
+      "source_sha256": "1185626de619f82a277cc60435e1f6a1712ac7d5a7527d6dfc4631444e71528a",
+      "target": "scripts/finish-exterior-recovery-native-wp1430.sh",
+      "target_sha256": "dfdae4183eac957684e9041a22f7017c5997f25ec78799543da9685995e92084"
+    }
+  ]
+}

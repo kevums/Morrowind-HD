@@ -1,0 +1,36 @@
+{
+  "work_package": "WP-1388",
+  "source_run": "WP1387 CLOSED",
+  "tty_sha256": "27e645643e7a4e68857d41cdce8cb9a0ad367b266bddc10a736aa9e415b24c61",
+  "kernel_free_after_reload": 2990080,
+  "post_reload_residency_updates": 1176,
+  "every_post_reload_update_blocks_activation": true,
+  "selected_memory_observations": [
+    {
+      "line": 624,
+      "text": "OPENMW_PS3_EXTERIOR_ALLOCATOR_TRIM schema=1 reason=departing_interior trim_result=1 before_arena=137355264 before_used=122299952 before_free=15055312 before_releasable=16432 after_arena=137338880 after_used=122299952 after_free=15038928 after_releasable=48 before_available=22519808 after_result=0 after_available=22519808 released=0"
+    },
+    {
+      "line": 1127,
+      "text": "OPENMW_PS3_EXTERIOR_ALLOCATOR_TRIM schema=1 reason=departing_interior trim_result=1 before_arena=146112512 before_used=126196704 before_free=19915808 before_releasable=5088 after_arena=146108416 after_used=126196704 after_free=19911712 after_releasable=992 before_available=13737984 after_result=0 after_available=13737984 released=0"
+    },
+    {
+      "line": 1406,
+      "text": "OPENMW_PS3_EXTERIOR_ALLOCATOR_TRIM schema=1 reason=departing_interior trim_result=1 before_arena=148914176 before_used=129317824 before_free=19596352 before_releasable=7648 after_arena=148910080 after_used=129317824 after_free=19592256 after_releasable=3552 before_available=10854400 after_result=0 after_available=10854400 released=0"
+    },
+    {
+      "line": 1614,
+      "text": "OPENMW_PS3_SAVE_SCREENSHOT_POLICY schema=1 result=0 available=7577600 reserve=8388608 skip=1"
+    },
+    {
+      "line": 1657,
+      "text": "OPENMW_PS3_GLOBAL_MAP_RESTORE_POLICY schema=1 result=0 available=5087232 reserve=8388608 skip_image=1 compressed_bytes=4571 markers=1"
+    }
+  ],
+  "last_departing_interior_heap_free": 19592256,
+  "last_departing_interior_kernel_free": 10854400,
+  "heap_free_after_reload_unknown": true,
+  "diagnosis": "Full Scene::clear lacks the native, terrain-view, deferred-unref, resource-cache and allocator reclamation already used by interior transitions. Residency reclamation runs only after a retirement. Kernel availability excludes free blocks retained in libc. These are evidence for the candidate and further measurement, not proof of the physical freeze cause or that aggregate free blocks permit any requested allocation.",
+  "activation_floors_unchanged": true,
+  "hardware_freeze_resolved": false
+}

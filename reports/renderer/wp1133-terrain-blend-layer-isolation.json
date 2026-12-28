@@ -1,0 +1,90 @@
+{
+  "checks": {
+    "all_runs_use_same_executable": true,
+    "base_terrain_preserved": true,
+    "claim_boundary_preserved": true,
+    "deep_census_observes_layer_four": true,
+    "deep_census_observes_layer_three": true,
+    "first_layer_baseline_is_31_of_77": true,
+    "first_only_has_no_saturated_sky_streak": true,
+    "full_candidate_adds_second_and_third_only": true,
+    "full_candidate_visual_regression_rejected": true,
+    "isolation_candidate_adds_second_and_census_only": true,
+    "nine_fourth_or_deeper_leaves_remain": true,
+    "ordinary_new_game_and_cabin_preserved": true,
+    "second_layer_increment_is_23": true,
+    "second_layer_reaches_54_of_77": true,
+    "second_only_cadence_not_regressed": true,
+    "second_only_has_no_fatal_or_allocation_failure": true,
+    "second_only_has_no_saturated_sky_streak": true,
+    "second_only_late_frame_populated": true,
+    "third_layer_candidate_has_saturated_sky_streak": true,
+    "third_layer_increment_is_14": true,
+    "third_layer_reaches_68_of_77": true
+  },
+  "checks_passed": 21,
+  "checks_total": 21,
+  "decision": "retain first and second layers; keep third and deeper layers fail-closed pending exact rogue-streak ownership",
+  "deep_census": {
+    "layer_four_observed": true,
+    "layer_three_observed": true,
+    "remaining_after_third": 9,
+    "remaining_classification": "fourth-or-deeper"
+  },
+  "first_layer_control": {
+    "evidence": "reports\\runtime\\wp1131-base-morrowind-first-terrain-blend-rpcs3-0001",
+    "frame": {
+      "lower_pale": 16470,
+      "nonblack": 920867,
+      "pale": 51985,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "b0af78d0fcaa25e87a5317f16e024258a9b2e573f9b3b2b409ce6db84f28afb6",
+      "world_nonblack": 690724
+    },
+    "simulation_fps_average": 40.478862068965505,
+    "terrain_blend_rejected": 46,
+    "terrain_blend_submitted": 31
+  },
+  "passed": true,
+  "physical_ps3_evidence": false,
+  "remaining_gaps": [
+    "classify the exact third-layer draw or state that creates the two saturated sky streaks",
+    "nine fourth-or-deeper terrain-blend leaves remain fail-closed",
+    "pale horizon remains a missing-surface/sky problem, not a blend-layer problem",
+    "native sky route still reports zero leaves",
+    "physical single-player and separate TES3MP start-to-visible-world gates remain open"
+  ],
+  "same_executable_ab": true,
+  "schema_version": 1,
+  "second_layer_candidate": {
+    "decision": "promote",
+    "evidence": "reports\\runtime\\wp1133-base-morrowind-second-terrain-blend-census-rpcs3-0001",
+    "frame": {
+      "lower_pale": 16286,
+      "nonblack": 920837,
+      "pale": 51518,
+      "saturated_sky_streak_pixels": 0,
+      "sha256": "c1889d357b9292b3691785597d44112c4ca8e811ba57c03fb516deecb648b197",
+      "world_nonblack": 690712
+    },
+    "simulation_fps_average": 40.773689655172404,
+    "terrain_blend_rejected": 23,
+    "terrain_blend_submitted": 54
+  },
+  "third_layer_candidate": {
+    "decision": "reject due to two 64-pixel saturated horizontal sky streaks",
+    "evidence": "reports\\runtime\\wp1132-base-morrowind-complete-terrain-blends-rpcs3-0001",
+    "frame": {
+      "lower_pale": 16379,
+      "nonblack": 920850,
+      "pale": 51756,
+      "saturated_sky_streak_pixels": 128,
+      "sha256": "defbe30ecc044354098bc0ab06b94f7766cbc9badd4a6a5dd7dfd3477abd2d42",
+      "world_nonblack": 690714
+    },
+    "simulation_fps_average": 39.95568965517242,
+    "terrain_blend_rejected": 9,
+    "terrain_blend_submitted": 68
+  },
+  "work_package": "WP-1133"
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-929",
+  "status": "rpcs3_forced_fog_prediction_failed",
+  "date": "2026-08-23",
+  "source_checkpoint": "2955edbc120ec82ef9e6e9f65338e77343323919",
+  "completion_claimed": false,
+  "decision": "docs/adr/0121-probe-production-worldlit-forced-fog.md",
+  "audit_source": "reports/dependencies/wp892-product-requirements-audit.json",
+  "explicit_start_to_visible_world_gates": {
+    "single_player_rpcs3_ordinary_owner_world": "open_zero_framebuffer_contribution",
+    "single_player_rpcs3_controlled_worldlit_pair": "passed_wp928_visible_magenta",
+    "single_player_rpcs3_worldlit_forced_fog": "failed_magenta_unchanged",
+    "tes3mp_rpcs3_ordinary_remote_actor": "passed",
+    "single_player_physical_ps3_visible_world": "open_never_observed",
+    "tes3mp_physical_ps3_visible_world": "open_never_observed"
+  },
+  "implementation": {
+    "sentinel": "/app_home/openmw/wp929-single-player-world-diagnostic-fog-fragment.enabled",
+    "known_triangle_replacement": true,
+    "runtime_worldlit_vertex_program": "world_lit_branch_free_primary",
+    "runtime_worldlit_fragment_program": "world_lit",
+    "ui_textured_fragment_selected": false,
+    "forced_fog_color": [0.0, 1.0, 0.0, 1.0],
+    "forced_fog_start": -1.0,
+    "forced_fog_scale": 1.0,
+    "known_triangle_view_z": 0.0,
+    "predicted_fog_amount": 1.0,
+    "predicted_color": "green"
+  },
+  "runtime_image": {
+    "raw_cell_openmw_linked": true,
+    "sprxlinker_elf": {
+      "path": "artifacts/diagnostics/wp929-worldlit-forced-fog-fragment-runtime/openmw-wp929-linked.elf",
+      "bytes": 56699656,
+      "sha256": "b73a0a10de80214a5d487036d58e78fe0efa3ac42e134d3f8d542f72d95bcc0c"
+    },
+    "eboot": {
+      "path": "artifacts/diagnostics/wp929-worldlit-forced-fog-fragment-runtime/EBOOT.BIN",
+      "bytes": 18619344,
+      "sha256": "405b25d3b86f00dc70ccbfa80de9d698da54f2e9b47e259e9541f12f6337cdb1"
+    }
+  },
+  "staging": {
+    "path": "artifacts/diagnostics/wp929-owned-goty-single-player-worldlit-forced-fog-fragment-rpcs3",
+    "stage_files": 373,
+    "payload_manifest_sha256": "2fd24dc9098058e3fea751f9c8fe00d0a050420597f3fca77401b0db503ba683",
+    "owned_content_tree_sha256": "50ad65b9755edbfe46a7a1fa5c811b22f3aa08f3312601105a639636ffcbcd6a",
+    "owner_content_linked_not_copied": true,
+    "payload_manifest_excludes_game_content": true,
+    "physical_hardware_target": false
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp929-owned-goty-single-player-worldlit-forced-fog-fragment-rpcs3-0001",
+    "decoder": "Interpreter (static)",
+    "elapsed_seconds": 356.437,
+    "post_session_grace_seconds": 300,
+    "process_alive_after_grace": true,
+    "fatal_lines": 0,
+    "controlled_draws": 7,
+    "controlled_geometry_uploads": 1,
+    "native_fog_trace_passed": true,
+    "vertex_program_abort_observed": false,
+    "fragment_program_failure_observed": false,
+    "fifo_failure_observed": false,
+    "classification": "worldlit_fragment_ignored_forced_fog",
+    "gate_passed": false,
+    "present_frame": {
+      "width": 1280,
+      "height": 720,
+      "sha256": "637e138792d5d40fc6b53ed5336705e913ebdecf8974d4123409558c6113a4bd",
+      "known_triangle_pixels": 28720,
+      "magenta_pixels": 28688,
+      "green_pixels": 0
+    },
+    "comparison_to_wp928": {
+      "classification": "forced_fog_did_not_replace_exact_triangle",
+      "differing_pixels": 0,
+      "outside_triangle_differing_pixels": 0,
+      "missing_triangle_differing_pixels": 28720
+    }
+  },
+  "verification": {
+    "focused_wp929_python_tests_passed": 11,
+    "focused_wp8_renderer_python_tests_passed": 158,
+    "focused_wp9_renderer_python_tests_passed": 117,
+    "unique_focused_renderer_python_tests_passed": 282,
+    "compiled_host_ctest_passed": 32,
+    "full_cell_openmw_link_passed": true,
+    "python_compile_passed": true,
+    "powershell_parser_passed": true,
+    "json_parse_passed": true,
+    "git_diff_check_passed": true
+  },
+  "localization": {
+    "established": [
+      "the native draw received the intended fog frame state",
+      "the known triangle and renderer infrastructure remained active",
+      "the predicted distinct fragment color did not reach the framebuffer"
+    ],
+    "not_yet_distinguished": [
+      "production fragment program binding after UI rendering",
+      "RSX-local fragment constant delivery",
+      "TEXCOORD1 view-position consumption and fog arithmetic"
+    ],
+    "next_independent_gate": "force a direct production fragment RGB constant without TEXCOORD1 dependence"
+  },
+  "tes3mp_server": {
+    "checked_after_wp929_rpcs3": true,
+    "pid": 10988,
+    "responding": true,
+    "preserved": true
+  },
+  "hardware_boundary": {
+    "physical_ps3_evidence": false,
+    "ordinary_single_player_owner_world_visible": false,
+    "tes3mp_physical_world_visible": false,
+    "hardware_test_requested": false,
+    "hardware_package_created": false,
+    "frozen_wp891_target_unchanged": true,
+    "cecha_b_deferred": true
+  }
+}

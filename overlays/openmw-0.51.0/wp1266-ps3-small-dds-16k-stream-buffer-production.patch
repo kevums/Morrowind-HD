@@ -1,0 +1,63 @@
+diff --git a/components/bsa/bsafile.cpp b/components/bsa/bsafile.cpp
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -45,2 +45,3 @@ namespace
+     constexpr std::uint32_t sPs3SharedDdsLimit = 512 * 1024;
++    constexpr std::uint32_t sPs3SmallDdsStreamLimit = 16 * 1024;
+     constexpr std::uint32_t sPs3SharedNifLimit = 256 * 1024;
+@@ -357,3 +358,4 @@ Files::IStreamPtr Bsa::BSAFile::getFile(const FileStruct* file)
+     if (isBoundedPs3Dds(*file))
+-        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize);
++        return Files::openConstrainedFileStream(mPs3SharedArchiveReader, file->mOffset, file->mFileSize,
++            file->mFileSize <= sPs3SmallDdsStreamLimit);
+     if (isBoundedPs3Nif(*file))
+diff --git a/components/files/constrainedfilestream.hpp b/components/files/constrainedfilestream.hpp
+--- a/components/files/constrainedfilestream.hpp
++++ b/components/files/constrainedfilestream.hpp
+@@ -27,3 +27,3 @@ namespace Files
+     inline IStreamPtr openConstrainedFileStream(std::shared_ptr<SharedFileReader> file, std::size_t start = 0,
+-        std::size_t length = std::numeric_limits<std::size_t>::max())
++        std::size_t length = std::numeric_limits<std::size_t>::max(), bool ps3SmallDds = false)
+     {
+@@ -31,1 +31,1 @@ namespace Files
+-            std::make_unique<ConstrainedFileStreamBuf>(std::move(file), start, length));
++            std::make_unique<ConstrainedFileStreamBuf>(std::move(file), start, length, ps3SmallDds));
+diff --git a/components/files/constrainedfilestreambuf.hpp b/components/files/constrainedfilestreambuf.hpp
+--- a/components/files/constrainedfilestreambuf.hpp
++++ b/components/files/constrainedfilestreambuf.hpp
+@@ -43,2 +43,2 @@ namespace Files
+-        ConstrainedFileStreamBuf(std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length);
++        ConstrainedFileStreamBuf(std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length, bool ps3SmallDds);
+ #endif
+@@ -56,3 +56,8 @@ namespace Files
+         std::size_t mFilePosition;
+         std::shared_ptr<SharedFileReader> mSharedFile;
++        bool mPs3SmallDds = false;
+ #endif
+         Platform::File::ScopedHandle mFile;
++#if defined(__PSL1GHT__)
++        char mBuffer[16384]{ 0 };
++#else
+         char mBuffer[8192]{ 0 };
++#endif
+diff --git a/components/files/constrainedfilestreambuf.cpp b/components/files/constrainedfilestreambuf.cpp
+--- a/components/files/constrainedfilestreambuf.cpp
++++ b/components/files/constrainedfilestreambuf.cpp
+@@ -64,2 +64,2 @@ namespace Files
+     ConstrainedFileStreamBuf::ConstrainedFileStreamBuf(
+-        std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length)
++        std::shared_ptr<SharedFileReader> file, std::size_t start, std::size_t length, bool ps3SmallDds)
+@@ -69,2 +69,3 @@ namespace Files
+         , mSharedFile(std::move(file))
++        , mPs3SmallDds(ps3SmallDds)
+     {
+@@ -83,2 +84,3 @@ namespace Files
+             const std::size_t end = mOrigin + mSize;
+-            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, sizeof(mBuffer)) : 0;
++            const std::size_t bufferBytes = mPs3SmallDds ? sizeof(mBuffer) : 8192;
++            const std::size_t toRead = mFilePosition < end ? std::min(end - mFilePosition, bufferBytes) : 0;
+@@ -124,2 +126,3 @@ namespace Files
+             const std::streamsize requested = count - copied;
+-            if (requested < static_cast<std::streamsize>(sizeof(mBuffer)))
++            const std::size_t bufferBytes = mPs3SmallDds ? sizeof(mBuffer) : 8192;
++            if (requested < static_cast<std::streamsize>(bufferBytes))

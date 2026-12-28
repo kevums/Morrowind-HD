@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "decision": "accepted",
+  "scope": "PS3-only immutable semantic TextureType cache for distant model conversion",
+  "source_baseline": "WP-1231-SMALL-NIF-PREBUFFER",
+  "optimization": {
+    "known_semantic_entries": 9,
+    "known_names": [
+      "diffuseMap",
+      "normalMap",
+      "emissiveMap",
+      "darkMap",
+      "bumpMap",
+      "detailMap",
+      "decalMap",
+      "glossMap",
+      "envMap"
+    ],
+    "behavior": "Reuse one immutable TextureType attribute per known semantic name on PS3; unknown names retain the generic allocation and shareAttribute fallback.",
+    "texture_objects_shared": false,
+    "wrap_state_changed": false,
+    "visual_policy_changed": false,
+    "candidate_set_changed": false,
+    "non_ps3_behavior_changed": false
+  },
+  "control": {
+    "source": "WP1231 three-run candidate median",
+    "osg_microseconds": 134643,
+    "image_manager_microseconds": 56779,
+    "graph_microseconds": 77864,
+    "resource_chain_microseconds": 249612
+  },
+  "candidate_runs": [
+    {
+      "path": "reports/runtime/wp1239-semantic-texture-type-cache-v2-rpcs3-0001",
+      "nif_microseconds": 137621,
+      "osg_microseconds": 140599,
+      "image_manager_microseconds": 65947,
+      "graph_microseconds": 74652,
+      "resource_chain_microseconds": 278220,
+      "minimum_available_bytes": 14065664,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1239-semantic-texture-type-cache-v2-rpcs3-0002",
+      "nif_microseconds": 114615,
+      "osg_microseconds": 158213,
+      "image_manager_microseconds": 71158,
+      "graph_microseconds": 87055,
+      "resource_chain_microseconds": 272828,
+      "minimum_available_bytes": 16818176,
+      "correctness_passed": true
+    },
+    {
+      "path": "reports/runtime/wp1239-semantic-texture-type-cache-v2-rpcs3-0003",
+      "nif_microseconds": 115488,
+      "osg_microseconds": 135508,
+      "image_manager_microseconds": 61464,
+      "graph_microseconds": 74044,
+      "resource_chain_microseconds": 250996,
+      "minimum_available_bytes": 18128896,
+      "correctness_passed": true
+    }
+  ],
+  "candidate_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "median_change_percent": {
+    "graph_reduction": 4.13,
+    "osg_reduction": -4.42,
+    "image_manager_reduction": -16.15,
+    "resource_chain_reduction": -9.30
+  },
+  "decision_basis": [
+    "The targeted graph slice improved in two of three control-matched runs and its median fell from 77864 to 74652 microseconds, a 4.13 percent reduction.",
+    "The 3212-microsecond median graph reduction is consistent with WP1238's 2681-microsecond measured TextureType allocation/share slice.",
+    "Whole OSG and resource-chain medians are not promotion metrics here because candidate image-manager time rose from 56779 to 65947 microseconds even though this patch cannot affect image I/O or decode.",
+    "All three valid runs preserved the full correctness and memory gates."
+  ],
+  "excluded_evidence": {
+    "path": "reports/runtime/wp1239-semantic-texture-type-cache-rpcs3-0001",
+    "reason": "The v1 candidate omitted WP1228 image timing and the WP1231 prebuffer marker used by the control, so it is retained but excluded from performance comparison."
+  },
+  "correctness": {
+    "runs_passed": 3,
+    "fatal_lines_total": 0,
+    "semantic_cache_markers_per_run": 1,
+    "prebuffered_samples_per_run": 42,
+    "distant_object_instances_per_run": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes_floor": 14065664,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "measurement_boundary": "RPCS3 static-interpreter graph timings support relative code-path selection, not physical-PS3 frame-rate claims. The promotion is based on the graph slice the cache can affect, not noisy image I/O or whole-chain totals.",
+  "identity": {
+    "diagnostic_raw_elf_sha256": "063d6f3dd913f0095c53502dfe579fb955b3c8ff8cf3ba54abb7a24e8105b0ac",
+    "diagnostic_linked_elf_sha256": "23d51c4d24388d48315c4f5795a4a3f6429b445102f2b75d40252e4b18a73fda",
+    "diagnostic_eboot_sha256": "ebff583738948bc47427e0ae52f4c05476b366f2cdee148cee3e6e2fab9a8f43",
+    "diagnostic_stage_manifest_sha256": "3038d271f80ce6dcc5d77aed8d40f45f202266fafa500523c97ce97f71d99ea5",
+    "clean_production_raw_elf_sha256": "576493bd985c813d7f157f00f182d1eb640f83095feb3e425fc7486269fc2099",
+    "clean_production_linked_elf_sha256": "322f8b300ce5672961114a219264f727fbae2c052e486f23566a1a26699688fe",
+    "clean_production_eboot_sha256": "4968308ed13aa9faed18bd4dc5ed5751f87aaa6d92e40e405b50a2e775c8433a",
+    "diagnostic_opd_size_hex": "280cf8",
+    "inline_savres_branches": 0,
+    "linked_import_table_passed": true,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "production_overlay_applied_to_active_source": true,
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse. Validate WP1216 cursor visibility, motion, stereo fusion, and gameplay hiding before another frame-packed 3D test."
+}

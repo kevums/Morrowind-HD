@@ -1,0 +1,258 @@
+--- a/platform/ps3/osg/OsgRenderLeafBridge.cpp
++++ b/platform/ps3/osg/OsgRenderLeafBridge.cpp
+@@ -190,8 +190,112 @@
+             return names;
+         }
+ 
+-        const osg::Uniform* resolvedUniform(osg::State& state, const std::string& name)
+-        {
++        // A snapshot of uniform selection for one render leaf only. Values stay
++        // in their live Uniform objects; no selection survives a leaf boundary.
++        class LeafUniformBatch
++        {
++        public:
++            static constexpr std::size_t Count = 18;
++            explicit LeafUniformBatch(osg::State& state)
++                : mState(&state)
++            {
++                // Dense unrelated lists can cost more to scan than the original
++                // named lookups. Keep that path; this preflight visits no entries.
++                const auto& stack = state.getStateSetStack();
++                std::size_t entries = 0;
++                for (const osg::StateSet* stateSet : stack)
++                    if (stateSet != nullptr) entries += stateSet->getUniformList().size();
++                if (entries > 48 * stack.size())
++                {
++                    mState = nullptr;
++                    return;
++                }
++                mUniforms.fill(nullptr);
++                std::array<osg::StateAttribute::OverrideValue, Count> flags {};
++                for (const osg::StateSet* stateSet : stack)
++                {
++                    if (stateSet == nullptr) continue;
++                    for (const auto& entry : stateSet->getUniformList())
++                    {
++                        const std::size_t slot = querySlot(entry.first);
++                        if (slot == Count) continue;
++                        const auto& pair = entry.second;
++                        if (mUniforms[slot] != nullptr
++                            && (flags[slot] & osg::StateAttribute::OVERRIDE) != 0
++                            && (pair.second & osg::StateAttribute::PROTECTED) == 0)
++                            continue;
++                        mUniforms[slot] = pair.first.get();
++                        flags[slot] = pair.second;
++                    }
++                }
++            }
++
++            bool lookup(const osg::State& state, const std::string& name,
++                const osg::Uniform*& result) const
++            {
++                if (&state != mState) return false;
++                const std::size_t slot = querySlot(name);
++                if (slot == Count) return false;
++                result = mUniforms[slot];
++                return true;
++            }
++
++        private:
++            static std::size_t querySlot(const std::string& name)
++            {
++                switch (name.size())
++                {
++                    case 4:
++                        if (name == "pass") return 0;
++                        break;
++                    case 7:
++                        if (name == "opacity") return 1;
++                        break;
++                    case 8:
++                        if (name == "alphaRef") return 9;
++                        break;
++                    case 11:
++                        if (name == "LightBuffer") return 4;
++                        break;
++                    case 12:
++                        if (name == "emissiveMult") return 7;
++                        if (name == "specStrength") return 8;
++                        break;
++                    case 14:
++                        if (name == "shadowTexture0") return 12;
++                        if (name == "shadowTexture1") return 13;
++                        if (name == "shadowTexture2") return 14;
++                        break;
++                    case 15:
++                        if (name == "PointLightIndex") return 2;
++                        if (name == "PointLightCount") return 3;
++                        if (name == "shadowFadeStart") return 6;
++                        break;
++                    case 18:
++                        if (name == "openmwPs3StereoEye") return 10;
++                        if (name == "shadowSpaceMatrix0") return 15;
++                        if (name == "shadowSpaceMatrix1") return 16;
++                        if (name == "shadowSpaceMatrix2") return 17;
++                        break;
++                    case 24:
++                        if (name == "maximumShadowMapDistance") return 5;
++                        break;
++                    case 25:
++                        if (name == "ps3OpaqueDepthTextureUnit") return 11;
++                        break;
++                    default: break;
++                }
++                return Count;
++            }
++            const osg::State* mState;
++            std::array<const osg::Uniform*, Count> mUniforms;
++        };
++
++        const osg::Uniform* resolvedUniform(osg::State& state, const std::string& name,
++            const LeafUniformBatch* batch = nullptr)
++        {
++            const osg::Uniform* batched = nullptr;
++            if (batch != nullptr && batch->lookup(state, name, batched)) return batched;
+             const osg::Uniform* resolved = nullptr;
+             osg::StateAttribute::OverrideValue resolvedValue = 0;
+             for (const osg::StateSet* stateSet : state.getStateSetStack())
+@@ -234,15 +338,17 @@
+             }
+         }
+ 
+-        bool resolvedFloat(osg::State& state, const std::string& name, float& value)
+-        {
+-            const osg::Uniform* uniform = resolvedUniform(state, name);
++        bool resolvedFloat(osg::State& state, const std::string& name, float& value,
++            const LeafUniformBatch* batch = nullptr)
++        {
++            const osg::Uniform* uniform = resolvedUniform(state, name, batch);
+             return uniform != nullptr && uniform->get(value);
+         }
+ 
+-        bool resolvedInt(osg::State& state, const std::string& name, int& value)
+-        {
+-            const osg::Uniform* uniform = resolvedUniform(state, name);
++        bool resolvedInt(osg::State& state, const std::string& name, int& value,
++            const LeafUniformBatch* batch = nullptr)
++        {
++            const osg::Uniform* uniform = resolvedUniform(state, name, batch);
+             return uniform != nullptr && uniform->get(value);
+         }
+ 
+@@ -1100,7 +1206,7 @@
+         }
+ 
+         bool resolveWp1096UboLights(osg::State& state,
+-            const int requestedPointLights, ResolvedWorldState& result)
++            const int requestedPointLights, ResolvedWorldState& result, const LeafUniformBatch* batch = nullptr)
+         {
+             if (!wp1096UboLightBridgeEnabled())
+                 return false;
+@@ -1162,7 +1268,7 @@
+             result.lightCount = 1;
+ 
+             const osg::Uniform* const pointLightIndices
+-                = resolvedUniform(state, uniformQueryNames().pointLightIndex);
++                = resolvedUniform(state, uniformQueryNames().pointLightIndex, batch);
+             const int retainedPointLights = std::clamp(requestedPointLights, 0,
+                 static_cast<int>(result.lights.size()) - 1);
+             for (int point = 0; point < retainedPointLights; ++point)
+@@ -1211,17 +1317,17 @@
+             return true;
+         }
+ 
+-        ResolvedWorldState resolveWorldState(osg::State& state)
++        ResolvedWorldState resolveWorldState(osg::State& state, const LeafUniformBatch* batch = nullptr)
+         {
+             ResolvedWorldState result;
+             int requestedLights = 0;
+-            resolvedInt(state, uniformQueryNames().pointLightCount, requestedLights);
++            resolvedInt(state, uniformQueryNames().pointLightCount, requestedLights, batch);
+             const bool uboLightsResolved
+-                = resolveWp1096UboLights(state, requestedLights, result);
++                = resolveWp1096UboLights(state, requestedLights, result, batch);
+             requestedLights = std::clamp(requestedLights, 0,
+                 static_cast<int>(result.lights.size()));
+             const osg::Uniform* lightBuffer
+-                = uboLightsResolved ? nullptr : resolvedUniform(state, uniformQueryNames().lightBuffer);
++                = uboLightsResolved ? nullptr : resolvedUniform(state, uniformQueryNames().lightBuffer, batch);
+             for (int index = 0;
+                  !uboLightsResolved && index < requestedLights; ++index)
+             {
+@@ -1301,11 +1407,11 @@
+                 result.frame.fogScale = range > 0.f ? 1.f / range : 0.f;
+             }
+             resolvedFloat(state, uniformQueryNames().maximumShadowMapDistance,
+-                result.frame.maximumShadowDistance);
+-            resolvedFloat(state, uniformQueryNames().shadowFadeStart, result.frame.shadowFadeStart);
+-            resolvedFloat(state, uniformQueryNames().emissiveMult, result.emissiveMultiplier);
+-            resolvedFloat(state, uniformQueryNames().specStrength, result.specularStrength);
+-            resolvedFloat(state, uniformQueryNames().alphaRef, result.alphaRef);
++                result.frame.maximumShadowDistance, batch);
++            resolvedFloat(state, uniformQueryNames().shadowFadeStart, result.frame.shadowFadeStart, batch);
++            resolvedFloat(state, uniformQueryNames().emissiveMult, result.emissiveMultiplier, batch);
++            resolvedFloat(state, uniformQueryNames().specStrength, result.specularStrength, batch);
++            resolvedFloat(state, uniformQueryNames().alphaRef, result.alphaRef, batch);
+             return result;
+         }
+ 
+@@ -1815,6 +1921,7 @@
+                     return rejectLeaf(RejectReason::MissingPrimitives, leaf, bin);
+ 
+                 timing.mark(LeafPhase::Bindings);
++                const LeafUniformBatch uniformBatch(mState);
+                 const auto& textureMaps = mState.getTextureAttributeMapList();
+                 if (textureMaps.empty())
+                     return rejectLeaf(RejectReason::MissingBaseTexture, leaf, bin);
+@@ -1867,7 +1974,7 @@
+                             RejectReason::MissingBlendTexture, leaf, bin);
+                     int depthUnit = -1;
+                     if (activeTextureUnitMask != 0x3U
+-                        && resolvedInt(mState, uniformQueryNames().opaqueDepthTextureUnit, depthUnit)
++                        && resolvedInt(mState, uniformQueryNames().opaqueDepthTextureUnit, depthUnit, &uniformBatch)
+                         && depthUnit > 1 && depthUnit < 64
+                         && activeTextureUnitMask == (0x3ULL | (std::uint64_t { 1 } << depthUnit)))
+                     {
+@@ -1892,9 +1999,9 @@
+                 for (std::size_t cascade = 0; cascade < shadowBindings.size(); ++cascade)
+                 {
+                     const osg::Uniform* sampler
+-                        = resolvedUniform(mState, ShadowSamplerNames[cascade]);
++                        = resolvedUniform(mState, ShadowSamplerNames[cascade], &uniformBatch);
+                     const osg::Uniform* matrix
+-                        = resolvedUniform(mState, ShadowMatrixNames[cascade]);
++                        = resolvedUniform(mState, ShadowMatrixNames[cascade], &uniformBatch);
+                     int sourceUnit = -1;
+                     osg::Matrixf shadowMatrix;
+                     const std::uint8_t bit = static_cast<std::uint8_t>(1U << cascade);
+@@ -1944,7 +2051,7 @@
+                 if (skyRoute)
+                 {
+                     int resolvedPass = -1;
+-                    if (!resolvedInt(mState, uniformQueryNames().pass, resolvedPass)
++                    if (!resolvedInt(mState, uniformQueryNames().pass, resolvedPass, &uniformBatch)
+                         || (resolvedPass != 0 && resolvedPass != 2))
+                     {
+                         return rejectLeaf(
+@@ -1952,7 +2059,7 @@
+                     }
+                     skyPass = static_cast<std::uint8_t>(resolvedPass);
+                     if (skyPass == 2
+-                        && !resolvedFloat(mState, uniformQueryNames().opacity, skyOpacity))
++                        && !resolvedFloat(mState, uniformQueryNames().opacity, skyOpacity, &uniformBatch))
+                     {
+                         return rejectLeaf(
+                             RejectReason::MissingSkyOpacity, leaf, bin);
+@@ -2136,10 +2243,10 @@
+                     frontWinding = FrontWinding::Clockwise;
+ 
+                 timing.mark(LeafPhase::Lighting);
+-                const ResolvedWorldState worldState = resolveWorldState(mState);
++                const ResolvedWorldState worldState = resolveWorldState(mState, &uniformBatch);
+                 timing.mark(LeafPhase::View);
+                 int stereoEye = -1;
+-                const bool hasStereoEye = resolvedInt(mState, uniformQueryNames().stereoEye, stereoEye);
++                const bool hasStereoEye = resolvedInt(mState, uniformQueryNames().stereoEye, stereoEye, &uniformBatch);
+                 const bool taggedStereoEye
+                     = hasStereoEye && (stereoEye == 0 || stereoEye == 1);
+                 if (mFirstPersonPhase != Renderer::FirstPersonPhase::Idle)

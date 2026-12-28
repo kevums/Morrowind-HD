@@ -1,0 +1,68 @@
+{
+  "work_package": "WP-1392",
+  "derivation_passed": true,
+  "source": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_scene_clear_wp1388.py",
+  "source_sha256": "67ddd63816199b457649f635ffcf70f6276e5e73b73c1fd0bf4d27a154072563",
+  "output": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\tools\\build_save_preview_wp1392.py",
+  "output_sha256": "d40b6f01dd67314b5688819f90962834161ff912890b094d5af7765adf948ebb",
+  "changes": [
+    {
+      "old": "from prepare_scene_clear_wp1388 import BASE, BASE_SHA, ROOT, SOURCE, digest",
+      "new": "from inspect_save_preview_build_wp1392 import BASE, BASE_SHA, ROOT, SOURCE\nfrom prepare_save_preview_native_wp1392 import digest",
+      "count": 1
+    },
+    {
+      "old": "WP-1388",
+      "new": "WP-1392",
+      "count": 1
+    },
+    {
+      "old": "WP1388",
+      "new": "WP1392",
+      "count": 2
+    },
+    {
+      "old": "wp1388",
+      "new": "wp1392",
+      "count": 1
+    },
+    {
+      "old": "scene cleanup correction",
+      "new": "bounded save preview correction",
+      "count": 1
+    },
+    {
+      "old": "len(targets) == 1 and len(current) == 44 and len(previous) == 44",
+      "new": "len(targets) == 6 and len(current) == 45 and len(previous) == 44",
+      "count": 1
+    },
+    {
+      "old": "assert set(previous) == set(current)",
+      "new": "assert set(current)-set(previous) == {'apps/openmw/CMakeFiles/openmw-lib.dir/mwgui/savegamedialog.cpp.obj'}",
+      "count": 1
+    },
+    {
+      "old": "assert {Path(t).name for t in targets} == {'scene.cpp.obj'}",
+      "new": "assert {Path(t).name for t in targets} == {'RsxRenderDevice.cpp.obj', 'GameShellBootstrap.cpp.obj',\n        'LegacyGlRsxCommandSink.cpp.obj', 'screenshotmanager.cpp.obj', 'savegamedialog.cpp.obj', 'statemanagerimp.cpp.obj'}",
+      "count": 1
+    },
+    {
+      "old": "    source = watch(manifest['candidate'], manifest['candidate_sha256'])\n    destination = str(SOURCE / manifest['relative'])\n    assert manifest['relative'] == 'apps/openmw/mwworld/scene.cpp'\n    report['engine_applied_copies'][destination] = dict(path=str(source), sha256=digest(source))",
+      "new": "    for row in manifest['files']:\n        source = watch(row['candidate'], row['candidate_sha256'])\n        is_engine = row['relative'].startswith('apps/')\n        destination = str((SOURCE if is_engine else ROOT)/row['relative'])\n        report['engine_applied_copies' if is_engine else 'retained_root_controls'][destination] = dict(\n            path=str(source), sha256=digest(source))\n    for name in ('renderer/SavePreview.hpp', 'renderer/SavePreviewMemory.hpp', 'osg/SavePreviewJpeg.hpp'):\n        source = watch(ROOT/'platform/ps3'/name)\n        report['retained_root_controls'][str(source)] = dict(path=str(source), sha256=digest(source))",
+      "count": 1
+    },
+    {
+      "old": "rebuilt=1 retained=43",
+      "new": "rebuilt=6 retained=39",
+      "count": 1
+    },
+    {
+      "old": "        for name in ('PARTICLE-SOURCE-RESTORATION-SHA256SUMS', 'TRANSPARENT-SOURCE-RESTORATION-SHA256SUMS'):",
+      "new": "        preview = [s for s in symbols if s.endswith('OpenMWPS3::Renderer::nativeSavePreviewBinding()::binding')]\n        assert len(preview) == 1 and preview[0].split()[1] != 'U', preview\n        report.update(shared_save_preview_binding_verified=True, shared_save_preview_binding_symbol=preview[0])\n        for name in ('PARTICLE-SOURCE-RESTORATION-SHA256SUMS', 'TRANSPARENT-SOURCE-RESTORATION-SHA256SUMS'):",
+      "count": 1
+    }
+  ],
+  "link_script": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\scripts\\link-save-preview-wp1392.sh",
+  "link_script_sha256": "24b4f09dce69813aaa600aa46e6a7e3a44ee538c6d1d3159792ac5d7adcc7972",
+  "original_script_sha256": "81bb4251716cbc14e8ecb787dc989e03979697d38b572c04008923b6c96be066"
+}

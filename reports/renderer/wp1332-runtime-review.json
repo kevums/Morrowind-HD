@@ -1,0 +1,317 @@
+{
+  "work_package": "WP-1332",
+  "review_scope": "Native mono projection correction backed by a same-binary settings experiment and pinned desktop reference",
+  "assessment_sha256": {
+    "reports/renderer/wp1332-native-candidate-verification.json": "692fbd62cfd3167e93ae888ac8ff95f6feda1f39f251f70d3b3d160f91661a8d",
+    "reports/renderer/wp1332-projection-routing.json": "22a9a0466d66920e9c58db98158dbedc731075f9ff029d5eb78347eade8323a4",
+    "reports/renderer/wp1332-projection-reference-assessment.json": "1b57573643edafb75403e03995134642c32f9f1ebba10a9688c4ef5f7aed997f",
+    "reports/renderer/wp1332-native-projection-routing.json": "c255fedd0294774f43abbde39150bf7c874756ad022e7905115b864902ca77a5",
+    "reports/renderer/wp1332-native-window-game-assessment.json": "68f0ded3452b3377097aeb3ea90130b75770d41836bd829eebc479cdb6f37500"
+  },
+  "artifact_sha256": {
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\capture-result.json": "bf6001bbf5d448d75f28f3c795c7f4d0df5580a12c4c50d60f7353a4d352ceea",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\replay.txt": "3799788a1b79982e1a091c61ad0893ae53a7372d5270cc23835c9c73d7bbec83",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\snapshots.txt": "cd0dff5056430f50f1b221295da0f6ad7cbdf921133f5d29820a2d67224f2826",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\hands.trace": "ba19c44f369b6b29abebe42f4d7edfa6793a6ba893aacdb884ba17c05131b24c",
+    "artifacts\\diagnostics\\wp1332-window-engine-control-v1\\engine-control.json": "f80f15f98b9eb0bc4190ddadf625b4f231840791f7527b740c728b2b4e42abec",
+    "artifacts\\diagnostics\\wp1332-window-resolution-nativepack-v1\\candidate-identity.json": "8601a0359706409d29432008040329f8b582812bcb4b8e5014b40f7e9544e0bb",
+    "reports\\renderer\\wp1332-finalize-v1.log": "e25cdafd2748e127c6adf52a94977fc13ac45f75c28272f5c5cdfa583fe41ace"
+  },
+  "source_sha256": {
+    "tools\\assess_native_window_game_wp1332.py": "c5d1d37ba71c75559ea9c6ab63dd2cc54bfe6bedf4539bb2c39aa2be468add63",
+    "tools\\assess_projection_reference_wp1332.py": "7475f489b6c5a94818245d9539a1234898022a95c46cd54be9c2af1b5982c0f6",
+    "tools\\audit_window_resolution_candidate_wp1332.py": "5a7d2ad8b7f556b7ef47af55f718d27b9d873a6c42c702dc81da53a5f1a910f1",
+    "tools\\build_window_resolution_wp1332.py": "48ff01bc687138be6ab001840c5bbb4c4716733c3a86ac9a9e88bb2c67a3361e",
+    "tools\\reproduce_window_engine_wp1332.py": "194afd24dd8a58735b872545dd45c8b7bf33df6b618b194285fef48bbcfcd364",
+    "scripts\\capture-first-person-reference-wp1332.ps1": "729227574c907fed0eebae12af1615f30cfc9219819c2052afa8db15393a99af",
+    "scripts\\set-nearby-projection-fixture-wp1332.ps1": "feefbe9224543d606dbe36f5c0c783169abdc8391cbbfa95eb8df2d2bd096936",
+    "tests\\renderer\\fixtures\\wp1332-hand-reference.lua": "fad589da621727a5f99b433cb405d81c37e641afcc6c1144d1ee4956044ecfc2",
+    "tests\\renderer\\fixtures\\wp1332-hand-reference.omwscripts": "15420f579fc98563942e25383eaa61abc88fffdc2be7ab72cb053d66bc5e640f",
+    "overlays\\openmw-0.51.0\\wp1332-ps3-native-window-resolution.patch": "981e42793771b55018d8ea76652272e56dd046255afc50e4f7bbb8e3413dcb3c",
+    "scripts\\run-nearby-town-wp1310.ps1": "1df551e40ffbe4d0df39da6132c766172914aa7f40acbc9dc8d01c4ca8dd1add",
+    "scripts\\wp1310-vgamepad-idle.py": "cd086e419649a9c2b6dea0e1f73cda0c283f03a9e15b952e28b3001d9cf4241e",
+    "scripts\\stage-nearby-town-candidate-wp1311.ps1": "0c04ea28f69bda0667dfbded23aea6b07e8318c87d26669acbee269008267da6",
+    "scripts\\set-nearby-street-fixture-wp1315.ps1": "fa86795923891950da2e418c9c3e1b4f772d2db9a1dbb77ca6b3a7f25de51808",
+    "scripts\\audit-nearby-stage-wp1330.ps1": "6888753f0d1df60be3ae22b536e3d4b82afb5e6c689c62ab54e0c66c1e99fa8a",
+    "tools\\assess_first_person_game_wp1330.py": "009e6e36d035600364ec90e2729f410b7a5c426c009ca88f0d7846ec99f6ba5d",
+    "platform\\ps3\\rsx\\RsxNativeWorldBackend.hpp": "6e5f8cfed51c10371e38a77860b3a2209b84686630a37936e62df9c4148201e2",
+    "platform\\ps3\\rsx\\RsxNativeWorldBackend.cpp": "efa20ef3fd0a83f7679fb842c8ff53e2da76ed629438f5aa4341efc08c0674a5",
+    "platform\\ps3\\osg\\OsgNativeResourceSink.cpp": "237068522a7406cd422a3d704b8cca01b426b3d1b105982b9d174f54ac63acf2"
+  },
+  "captures_sha256": {
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0000416240.png": "51a44184f2dcabc581a74e47bf1adf8cd1d00d65558b0bb0e858424c1082216c",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0000731653.png": "550ba833fe550946baec48f3696f5eaba0b3b493cc8d6e955f6f2b0d0f8b109f",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0001049961.png": "475d8ac77b37a19c8e8f367148d1414bd4ba41fa70884c1e99775ec95b790a0d",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0001368188.png": "3b50c30bd03e6f910656652bab4f814a0753b09f8e3fd0fa6c1665ad63874e47",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0001686446.png": "f3c403c8c74e3bc0ac314fe022eb637e3d77b0a47e5b944037c1b703f491e482",
+    "artifacts\\diagnostics\\wp1332-desktop-hand-reference-v1\\frame-0001951667.png": "7c86d923670f8cefd88c03d0cbe934c2fb76db87158f0022c9d1b09743acef36",
+    "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "e0062929d1b858b97366a125261352057644ef2575af6a081f39981dd5f84621",
+    "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "93ab0a8715322e7dd624e3e0940b8322a8338a753d11e8397f9313a1b4516e45",
+    "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "db58956b9676b05c656e6350fbb422133a0570eca60e77732051c1d7ef5c27f6",
+    "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_1.ppm": "104bb401d77866d97f4e740604839b33767e8ba237fcff2a062da7c64e6487a5",
+    "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_2.ppm": "1ab8c9beed66bcdc0aa5a9b4167f76546ec7b80604fb7c6fc64dca2db6a954e6",
+    "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\openmw_ps3_wp1324_later_3.ppm": "47d05a9e1fc4457508e0827eae9648552ac50dc2f67654ac4c4bfb6ccf72c564"
+  },
+  "native_window_records": [
+    {
+      "schema": "1",
+      "requested_width": "800",
+      "requested_height": "600",
+      "logical_width": "1280",
+      "logical_height": "720"
+    }
+  ],
+  "old_projection_fit": {
+    "horizontal_scale": 1.3341824142087781,
+    "rms_error_pixels": 0.5028256131860751,
+    "max_error_pixels": 1.1100250630913706
+  },
+  "settings_only_projection_fit": {
+    "horizontal_scale": 0.9999025227865995,
+    "rms_error_pixels": 0.154020025862531,
+    "max_error_pixels": 0.9726089030344838
+  },
+  "native_projection_fit": {
+    "threshold": 20,
+    "horizontal_scale": 0.9997148531337536,
+    "rms_error_pixels": 0.25971885718822,
+    "max_error_pixels": 0.9238657867122129
+  },
+  "native_projection_accepted": true,
+  "runs": {
+    "settings_only": {
+      "evidence": "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001",
+      "evidence_sha256": {
+        "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\wp1310-runner-result.json": "c8cbc0c84ab325af33228b91bb96dc879ac7677311974732bd4e42aad7d2810b",
+        "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\post-run-payload-audit.json": "600ac500cced11333dc1dc597c219362c368a0ab0994ddd049fab297c7e0f5f5",
+        "reports\\runtime\\wp1332-projection-candidate-rpcs3-0001\\TTY.log": "31a20409df616f8ac271e59f1e8f7887975d893c7931ce650715ebbef5169302"
+      },
+      "runtime_closed": true,
+      "input_restored": true,
+      "payloads": 410,
+      "owner_files": 6,
+      "early_ranges": {
+        "leaves": [
+          151,
+          228
+        ],
+        "rejected": [
+          1,
+          1
+        ],
+        "submitted": [
+          150,
+          227
+        ],
+        "source_triangles": [
+          44663,
+          49930
+        ],
+        "callback_us": [
+          91200,
+          177529
+        ]
+      },
+      "early_texture_uploads": [
+        111,
+        6,
+        0,
+        5,
+        0,
+        10,
+        110,
+        27,
+        110,
+        31,
+        110,
+        31,
+        110,
+        32,
+        110,
+        32
+      ],
+      "late_passes": [
+        {
+          "submitted": "166",
+          "source_triangles": "42170",
+          "callback_us": "118282",
+          "geometry_uploads": "9",
+          "texture_uploads": "1"
+        },
+        {
+          "submitted": "180",
+          "source_triangles": "43310",
+          "callback_us": "113268",
+          "geometry_uploads": "13",
+          "texture_uploads": "1"
+        },
+        {
+          "submitted": "207",
+          "source_triangles": "46503",
+          "callback_us": "177242",
+          "geometry_uploads": "20",
+          "texture_uploads": "14"
+        }
+      ],
+      "final_residency": {
+        "schema": "1",
+        "activation_radius": "3072.0",
+        "retirement_radius": "3584.0",
+        "activated": "0",
+        "retired": "0",
+        "residents": "72",
+        "dormant": "1777",
+        "memory_blocked": "1",
+        "before_activation_available": "7643136",
+        "after_result": "0",
+        "after_available": "7643136",
+        "native_geometry_cleared": "0",
+        "native_textures_cleared": "0",
+        "unrefs_flushed": "0",
+        "allocator_trim_result": "0",
+        "player_x": "-11299.903",
+        "player_y": "-70951.289"
+      },
+      "scene_and_hand_routing_passed": true
+    },
+    "native_fix": {
+      "evidence": "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001",
+      "evidence_sha256": {
+        "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\wp1310-runner-result.json": "459385fd91e9982893b4e5dde4e96eb7a3da92c1da01c10501ba30ff29c96baa",
+        "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\post-run-payload-audit.json": "0be673fa5ecb799708666df2155d0268a041bcc0e37ac2db22e9a86048d359d2",
+        "reports\\runtime\\wp1332-native-projection-candidate-rpcs3-0001\\TTY.log": "b34db564dbdbce232138e0597c7418625ec86b16608cb5199cbad4a46f23f7c1"
+      },
+      "runtime_closed": true,
+      "input_restored": true,
+      "payloads": 410,
+      "owner_files": 6,
+      "early_ranges": {
+        "leaves": [
+          151,
+          229
+        ],
+        "rejected": [
+          1,
+          1
+        ],
+        "submitted": [
+          150,
+          228
+        ],
+        "source_triangles": [
+          44663,
+          50016
+        ],
+        "callback_us": [
+          110602,
+          207498
+        ]
+      },
+      "early_texture_uploads": [
+        111,
+        6,
+        0,
+        5,
+        0,
+        10,
+        110,
+        27,
+        110,
+        31,
+        110,
+        31,
+        110,
+        32,
+        110,
+        32
+      ],
+      "late_passes": [
+        {
+          "submitted": "190",
+          "source_triangles": "45153",
+          "callback_us": "158149",
+          "geometry_uploads": "17",
+          "texture_uploads": "1"
+        },
+        {
+          "submitted": "182",
+          "source_triangles": "43748",
+          "callback_us": "154866",
+          "geometry_uploads": "14",
+          "texture_uploads": "1"
+        },
+        {
+          "submitted": "207",
+          "source_triangles": "46503",
+          "callback_us": "175620",
+          "geometry_uploads": "20",
+          "texture_uploads": "24"
+        }
+      ],
+      "final_residency": {
+        "schema": "1",
+        "activation_radius": "3072.0",
+        "retirement_radius": "3584.0",
+        "activated": "0",
+        "retired": "0",
+        "residents": "108",
+        "dormant": "1741",
+        "memory_blocked": "1",
+        "before_activation_available": "7380992",
+        "after_result": "0",
+        "after_available": "7380992",
+        "native_geometry_cleared": "0",
+        "native_textures_cleared": "0",
+        "unrefs_flushed": "0",
+        "allocator_trim_result": "0",
+        "player_x": "-11299.900",
+        "player_y": "-70951.305"
+      },
+      "scene_and_hand_routing_passed": true
+    }
+  },
+  "visual_review": {
+    "reviewer": "Codex image inspection",
+    "desktop_frames_reviewed": 6,
+    "settings_only_later_frames_reviewed": 3,
+    "native_later_frames_reviewed": 3,
+    "native_first_capture": "Holstered weapon; buildings, smoke, terrain, two actors and fixed HUD remain visible.",
+    "native_second_and_third_captures": "Drawn Iron Dagger and blue-gray hand retain the stock coarse grip and corrected size; buildings, moving actors, smoke, terrain and HUD remain visible.",
+    "limits": "Static roof geometry supports projection scale. Animation phases are not synchronized; surrounding objects and atmospheric detail are still missing from PS3 compared with desktop.",
+    "full_hand_animation_accepted": false,
+    "close_wall_depth_accepted": false,
+    "translucent_equipment_accepted": false
+  },
+  "source_originals_restored": 40,
+  "rebuilt_units": 1,
+  "retained_units": 31,
+  "valid_imports": 585,
+  "nonempty_hand_observations_after_first_later_capture": 32,
+  "leaves_per_color_and_depth_pass": 7,
+  "empty_hand_records": 8,
+  "frame_cost_comparison_confounded": true,
+  "performance_gain_claimed": false,
+  "all_nearby_rendering_accepted": false,
+  "texture_cache_followup": {
+    "world_slot_limit": 127,
+    "total_slots": 257,
+    "reserved_ui_slots": 130,
+    "observed_initial_texture_residents": 127,
+    "repeated_early_uploads_observed": true,
+    "capacity_churn_as_root_cause_proven": false,
+    "required_next_measurements": [
+      "Capacity evictions versus modified-image invalidations",
+      "Uploaded bytes and retirement pressure",
+      "Whole-frame CPU phases and RSX work while preserving scene correctness"
+    ]
+  },
+  "stereo_gameplay_accepted": false,
+  "physical_ps3_evidence": false,
+  "frame_rate_targets_proven": false,
+  "hardware_package_promoted": false,
+  "current_hardware_package": "WP1312 v2.37",
+  "next_work": [
+    "Investigate repeated texture uploads, nearby residency and frame cost before distant land.",
+    "Validate close-wall hand depth and animation, then actual stereo/Move gameplay."
+  ]
+}

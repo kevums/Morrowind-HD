@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "purpose": "Host-only Morrowind NIF decoding for the WP130 content-to-render-record gate",
+  "nifly": {
+    "repository": "https://github.com/ousnius/nifly.git",
+    "commit": "134124c2b6e6e369897abb3dc62e16e74629014e",
+    "license": "GPL-3.0-only",
+    "runtime_boundary": "host_content_tool_only"
+  },
+  "asset_policy": {
+    "tracked_game_assets": false,
+    "tracked_converted_geometry": false,
+    "tracked_converted_textures": false,
+    "allowed_tracked_evidence": [
+      "cryptographic hashes",
+      "aggregate geometry counts",
+      "performance measurements",
+      "image comparison metrics"
+    ]
+  }
+}

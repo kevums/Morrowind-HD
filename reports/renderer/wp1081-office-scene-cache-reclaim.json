@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1081",
+  "date": "2026-08-28",
+  "status": "post_cell_insertion_reclaim_boundary_rejected_as_too_late",
+  "passed": true,
+  "completion_claimed": false,
+  "classification": "retain_negative_boundary_evidence_and_move_reclaim_before_later_office_objects",
+  "priority": {
+    "active_product": "base Morrowind single-player",
+    "tes3mp_specific_work_parked": true,
+    "shared_engine_preserved": true,
+    "cecha_b_deferred": true
+  },
+  "implementation": {
+    "diagnostic_only": true,
+    "destination": "Seyda Neen, Census and Excise Office",
+    "attempted_boundary": "after loadCell returns and all destination references are inserted",
+    "scene_manager_cache_only": true,
+    "all_resource_managers_cleared": false,
+    "live_clone_template_refs_preserved": true,
+    "actors_suppressed": false,
+    "appearance_or_equipment_suppressed": false,
+    "world_content_suppressed": false,
+    "geometry_capacity": 4096,
+    "texture_capacity": 2048,
+    "overlay": "overlays/openmw-0.51.0/wp1081-ps3-office-scene-cache-reclaim.patch",
+    "overlay_sha256": "7531b5a14eaeca63ab37adc6da65b157712817f617ed9bb01c7bca42b49ef4b7"
+  },
+  "static_image": {
+    "wp1068_loaded_bytes": 57404792,
+    "wp1081_loaded_bytes": 57407817,
+    "loaded_image_growth_vs_wp1068_bytes": 3025,
+    "raw_openmw_bytes": 94434480,
+    "raw_openmw_sha256": "b40d634317e84f546fe15ac046d56163168a73a9ccb1c5c7d7db217b6a1a43bb",
+    "linked_elf_bytes": 55846232,
+    "linked_elf_sha256": "61e0110d273e0e5c2d59d2f56055cf6ae70de64fafb2c458e0c57b0eee2fdb3f",
+    "eboot_bytes": 18458528,
+    "eboot_sha256": "09f4056d8125a68cb3fb04fa3354dd0471ac61e34f8ca32b2fbc395b841bffd6",
+    "linked_imports": 585,
+    "inline_savres_helper_branches": 0,
+    "tes3mp_session_symbols": 0
+  },
+  "stage": {
+    "path": "artifacts/diagnostics/wp1081-owned-goty-office-scene-cache-reclaim-rpcs3-v1",
+    "result_sha256": "cd5cd850eb33161a2355b5d783f9550ced1baac26911816459dd6a0580f80d07",
+    "payload_manifest_sha256": "8a35d2a0fb18e638f4dcfd35a18ca7745b57fba5f8c82f075d8f2b76d270f6e3",
+    "files": 377,
+    "only_payload_change_from_wp1068": "USRDIR/EBOOT.BIN",
+    "owner_content_linked_not_copied": true,
+    "physical_hardware_target": false
+  },
+  "excluded_compile_only_runs": [
+    {
+      "evidence": "reports/runtime/wp1081-owned-goty-office-scene-cache-reclaim-rpcs3-0001",
+      "result_sha256": "544724e787743fbefc07cd55dfc5d67bd1637d0babde3c2ad44c9400864faeaa",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_seconds": 301.658,
+      "llvm_compilation_observed": true,
+      "engine_entry_observed": false,
+      "fatal_lines": 0
+    },
+    {
+      "evidence": "reports/runtime/wp1081-owned-goty-office-scene-cache-reclaim-rpcs3-0002",
+      "result_sha256": "f1a2628aa70ac9da0c2cbaf82a5ef9ce5192882e2a146ab3e0a54ac9ebbab674",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_seconds": 301.365,
+      "llvm_compilation_observed": true,
+      "engine_entry_observed": false,
+      "fatal_lines": 0
+    }
+  ],
+  "runtime_observations": [
+    {
+      "evidence": "reports/runtime/wp1081-owned-goty-office-scene-cache-reclaim-rpcs3-0003",
+      "classification": "cold_compile_plus_route_observation",
+      "result_sha256": "768bde3ef2aa92f40496ee325f862b62ec9a8c42a07ac0d452b7a6b8be433dd2",
+      "tty_sha256": "89d2c2a8af842089f7d7c390383f9e57a462e8d17c7cbb1554fa5abfab759268",
+      "elapsed_seconds": 904.869,
+      "llvm_compilation_observed": true,
+      "engine_entry_observed": true,
+      "native_world_active_observed": true,
+      "interior_change_observed": true,
+      "route_preserved": true,
+      "simulation_fps_average": 41.03193333333332,
+      "office_reached_count": 0,
+      "reclaim_trace_count": 0,
+      "fatal_lines": 2,
+      "measurement_gate_passed": false
+    },
+    {
+      "evidence": "reports/runtime/wp1081-owned-goty-office-scene-cache-reclaim-rpcs3-0004",
+      "classification": "decisive_warm_boundary_observation",
+      "result_sha256": "1437fe2268de6de448317cfc175f0515617d23ea6a12c04040c480b878bc55f8",
+      "tty_sha256": "cc2e6ffb55303851716f01ec98bb40f4a9d1d52f3ac64dd2813906d3ca1785d3",
+      "elapsed_seconds": 304.991,
+      "llvm_compilation_observed": false,
+      "engine_entry_observed": true,
+      "native_world_active_observed": true,
+      "interior_change_observed": true,
+      "route_preserved": true,
+      "capacities_preserved": true,
+      "simulation_fps_average": 43.63213333333334,
+      "office_reached_count": 0,
+      "reclaim_trace_count": 0,
+      "cell_enomem_lines": 3,
+      "fatal_lines": 2,
+      "measurement_gate_passed": false
+    }
+  ],
+  "decision": {
+    "post_cell_insertion_boundary_is_reachable_before_failure": false,
+    "post_cell_insertion_boundary_rejected": true,
+    "failure_occurs_during_destination_insertion": true,
+    "move_reclaim_earlier_after_required_office_npcs": true,
+    "scene_manager_cache_only_policy_retained_for_next_probe": true,
+    "preserve_live_clone_template_refs": true,
+    "retain_active_wp1081_probe": false,
+    "office_transition_repaired": false,
+    "runtime_memory_failure_repaired": false,
+    "hardware_package_created": false,
+    "hardware_test_requested": false
+  },
+  "open_gates": {
+    "single_player_exterior_beyond_retained_corridor_populated": false,
+    "census_office_survives_complete_insertion": false,
+    "character_creation_complete": false,
+    "load_from_native_menu_with_real_save": false,
+    "ordinary_single_player_gameplay": false,
+    "physical_ps3_single_player": false,
+    "tes3mp_start_to_visible_world": false,
+    "product_complete": false,
+    "next_boundary": "clear SceneManager cache ownership immediately after chargen class NPC assembly, before later office objects"
+  },
+  "hardware": {
+    "this_work_package_has_physical_ps3_evidence": false,
+    "historical_physical_geometry_observed": "limited cabin or wooden-door geometry only",
+    "package_created": false,
+    "test_requested": false,
+    "frozen_package": "artifacts/updates/wp955-v1.84-single-player-direct-default-settings/openmw-ps3-wp955-v1.84-single-player-direct-default-settings-update.gnpdrm.pkg",
+    "frozen_package_sha256": "340967233201e7351b2ddac3bca11bc22396a5f6840ffcb0794c5df6a9e852cd"
+  }
+}

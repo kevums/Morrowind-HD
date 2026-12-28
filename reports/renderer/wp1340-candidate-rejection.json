@@ -1,0 +1,21 @@
+{
+  "work_package": "WP-1340",
+  "candidate_accepted": false,
+  "production_baseline": "WP1339",
+  "production_commit": "17fac0f469e3173c61972964b81f37f42d774855",
+  "reason": "One native allocation failure; pressure prune found no cache-only source objects and freed zero bytes.",
+  "experiment_patch": "overlays/ps3/wp1340-unused-native-cache-experiment.patch",
+  "experiment_patch_sha256": "60d952c3e1fe56b6a7db848e4ddfb89ae17f02e12153b090388fb2606516c4f1",
+  "candidate_test_sha256": "45f8450e9e43327686d67faabad45036ce53a5fc3b6e40ddccc126838bd4b04c",
+  "as_run_host_script": "artifacts/diagnostics/wp1340-unused-cache-source-v1/as-run/scripts/check-unused-cache-wp1340.sh",
+  "as_run_host_script_sha256": "9d5ddbebafb7dadb1beabdcc106492dcb0f4716e12b51e4bed65171280000c56",
+  "production_source_restored_sha256": {
+    "platform/ps3/osg/OsgNativeResourceSink.hpp": "ff0f000ca2a3a48865508e0c8f8a1e9b6e1e96a7cf2ebe24119e853047ac0c8f",
+    "platform/ps3/osg/OsgNativeResourceSink.cpp": "5b998a5994674fe057ed2f09b8bd1a6c968cd4ea489decee816daff3652df44e",
+    "platform/ps3/osg/OsgNativeWorldBridge.hpp": "5230f2a4816a09e3ce2ce459e86b19ea05b96bca0ecde62c997334e0882e13f7",
+    "platform/ps3/osg/OsgNativeWorldBridge.cpp": "83cf69f6a800ac1ffc449e09cca3af0d4f5e1dcc8895258d29481300235bc9a0"
+  },
+  "new_production_header_removed": true,
+  "scene_overlay_not_promoted": true,
+  "hardware_package_promoted": false
+}

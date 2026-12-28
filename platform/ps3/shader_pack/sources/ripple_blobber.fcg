@@ -1,0 +1,28 @@
+sampler2D imageIn;
+float4 ripplePositions[16];
+float ripplePositionCount;
+float simulationTime;
+float2 rippleOffset;
+float rippleMapSize;
+
+void main(
+    float4 fragmentPosition : WPOS,
+    out float4 color : COLOR0)
+{
+    float2 uv = (fragmentPosition.xy + rippleOffset) / rippleMapSize;
+    color = tex2D(imageIn, uv);
+    float waveMultiplier = 1.0 + 0.055 * sin(16.0 * simulationTime)
+        + 0.065 * sin(12.87645 * simulationTime);
+
+    for (int index = 0; index < 16; ++index)
+    {
+        if (index < ripplePositionCount)
+        {
+            float waveSize = waveMultiplier * ripplePositions[index].z;
+            float distanceFromRing = abs(length((ripplePositions[index].xy + rippleOffset)
+                - fragmentPosition.xy) / max(waveSize, 0.0001) - 1.0);
+            float displacement = saturate(0.2 * distanceFromRing + 0.8);
+            color.rg = lerp(float2(-1.0, -1.0), color.rg, displacement);
+        }
+    }
+}

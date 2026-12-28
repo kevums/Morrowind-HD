@@ -1,0 +1,71 @@
+{
+  "work_package": "WP-1356",
+  "evidence": "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001",
+  "eboot_sha256": "2aff3e61f260de6175f405290e516a40b40fbea37e16758eb3ef5ad3c0d51e1d",
+  "elapsed_seconds": 494.209,
+  "inherited_base_passed": false,
+  "ordinary_entry_checks_passed": true,
+  "failed_entry_checks": [],
+  "controller_actions": [
+    "cross_new_game",
+    "cross_osk_key",
+    "start_osk_accept",
+    "cross_name_confirm"
+  ],
+  "osk_api_events": [
+    "\u00b7W 0:05:53.632904 {PPU[0x1000000] Thread (main_thread) [HLE:0x03220534, LR:0x025e2ef8]} cellOskDialog: cellOskDialogSetInitialInputDevice(inputDevice=0)",
+    "\u00b7W 0:05:53.632920 {PPU[0x1000000] Thread (main_thread) [HLE:0x0322054c, LR:0x025e2ff8]} cellOskDialog: cellOskDialogSetKeyLayoutOption(option=0x2)",
+    "\u00b7W 0:05:53.632923 {PPU[0x1000000] Thread (main_thread) [HLE:0x0322053c, LR:0x025e3178]} cellOskDialog: cellOskDialogSetInitialKeyLayout(initialKeyLayout=2)",
+    "\u00b7W 0:05:53.632924 {PPU[0x1000000] Thread (main_thread) [HLE:0x0322055c, LR:0x025e31b8]} cellOskDialog: cellOskDialogSetLayoutMode(layoutMode=0x2400)",
+    "\u00b7W 0:05:53.632930 {PPU[0x1000000] Thread (main_thread) [HLE:0x032204fc, LR:0x025e3138]} cellOskDialog: cellOskDialogLoadAsync(container=0x3f000001, dialogParam=*0x1056c250, inputFieldInfo=*0x1056c244)",
+    "\u00b7! 0:05:53.632932 {PPU[0x1000000] Thread (main_thread) [HLE:0x032204fc, LR:0x025e3138]} cellOskDialog: cellOskDialogLoadAsync: dialogParam={ allowOskPanelFlg=0x0, prohibitFlgs=0x2, firstViewPanel=0, controlPoint=(0.00,0.00) }",
+    "\u00b7! 0:05:53.632953 {PPU[0x1000000] Thread (main_thread) [HLE:0x032204fc, LR:0x025e3138]} cellOskDialog: cellOskDialogLoadAsync: creating OSK dialog ...",
+    "\u00b7! 0:05:53.633269 {PPU[0x1000000] Thread (main_thread) [HLE:0x032204fc, LR:0x025e3138]} cellOskDialog: cellOskDialogLoadAsync: sending CELL_SYSUTIL_OSKDIALOG_LOADED",
+    "\u00b7! 0:05:53.633280 {PPU[0x1000000] Thread (main_thread) [HLE:0x032204fc, LR:0x025e3138]} cellOskDialog: cellOskDialogLoadAsync: created OSK dialog",
+    "\u00b7! 0:07:00.401873 cellOskDialog: on_osk_close(status=0)",
+    "\u00b7! 0:07:00.401881 cellOskDialog: on_osk_close: sending CELL_SYSUTIL_OSKDIALOG_FINISHED",
+    "\u00b7W 0:07:00.420845 {PPU[0x1000000] Thread (main_thread) [HLE:0x0322050c, LR:0x025e2f78]} cellOskDialog: cellOskDialogUnloadAsync(OutputInfo=*0x1056c264)",
+    "\u00b7! 0:07:00.420858 {PPU[0x1000000] Thread (main_thread) [HLE:0x0322050c, LR:0x025e2f78]} cellOskDialog: cellOskDialogUnloadAsync: sending CELL_SYSUTIL_OSKDIALOG_UNLOADED"
+  ],
+  "osk_tty_events": [
+    "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 stage=reserved bytes=2097152",
+    "WP610_OSK_OPEN physical_keyboard=0 max=255",
+    "WP610_OSK_LOADED",
+    "WP610_OSK_UNLOADED result=0",
+    "WP610_OSK_TEXT bytes=1",
+    "OPENMW_PS3_WP1053_OSK_CONTAINER schema=1 stage=destroyed rc=00000000",
+    "OPENMW_PS3_WP1055_OSK_CONTAINER_RELEASE schema=1 stage=post_use valid=0"
+  ],
+  "chargen_events": [
+    "OPENMW_PS3_WP1054_CHARGEN schema=1 stage=name_committed bytes=1",
+    "OPENMW_PS3_WP1054_CHARGEN schema=1 stage=name_stage_advanced creation_stage=1"
+  ],
+  "text_event_bytes": [
+    1
+  ],
+  "committed_name_bytes": [
+    1
+  ],
+  "no_internal_name_or_chargen_automation": true,
+  "name_entry_verified": true,
+  "chargen_complete": false,
+  "scene_visibility_accepted": false,
+  "guest_abort_calls": 0,
+  "no_fatal_or_enomem": true,
+  "closed_payload_and_owner_audit_passed": true,
+  "physical_ps3_evidence": false,
+  "production_baseline_promoted": false,
+  "checked_files_sha256": {
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\post-run-payload-audit.json": "6b6516023b9cfa17655bf9963f6efb21095a130b58c0ddc122aa15dbc220dc09",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\result.json": "eb7b8c374d55d06526c789dfab6c7f97fe1eb26e2513cb88a63e91c22e686b80",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\wp1356-name-entry-result.json": "8bd7ea0fb4a52aed9012842c1dc5c98a5f442882e66fd032c07d5685684c66fe",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\native-audit.json": "f5fb072ce7613924f69103f1d1cba522576ec8531a595dab58c0d41dae93a5a0",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\TTY.log": "56716792f5fc2109ef929dd67686e565586399aa4e9a29dd7257aded1e1d7f5f",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\RPCS3.log": "803c0cf4fd4b3a1b75f57ce5d7f8f824066c75b307153b6cb0925f2d366bdf4c",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\vgamepad.out": "8d5070975e68c444347b5e494a4b0513d4455cb1e7c6bc22eff4e649c162f1f1",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\vgamepad.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\executed-runner.ps1": "f8744582a7976fcc5844140261ff8104fe0034f205c13cee2471975119b305b4",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\executed-helper.py": "bc9636f81944369cea341389068f31c1b8b6dddf94c235c86b135c5c9d7dcb25",
+    "F:\\DEV\\OpenMW PS3\\openmw-ps3\\reports\\runtime\\wp1356-osk-name-entry-rpcs3-0001\\executed-wrapper.ps1": "7a4c78ce7c23c14c4031ea95d01ee45e21990695050c610c0f7d85de2e38a209"
+  }
+}

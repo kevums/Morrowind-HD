@@ -1,0 +1,38 @@
+diff --git a/src/joystick/psl1ght/SDL_sysjoystick.c b/src/joystick/psl1ght/SDL_sysjoystick.c
+--- a/src/joystick/psl1ght/SDL_sysjoystick.c
++++ b/src/joystick/psl1ght/SDL_sysjoystick.c
+@@ -32,7 +32,7 @@
+ 
+ #include <io/pad.h>
+ 
+-#define pdprintf(x) printf(x)
++#define pdprintf(...) printf(__VA_ARGS__)
+ 
+ #define NAMESIZE 10
+ 
+@@ -93,10 +93,13 @@ SDL_SYS_JoystickGetCount(void)
+ void
+ SDL_SYS_JoystickDetect(void)
+ {
+-	padInfo padinfo;
++	padInfo2 padinfo;
++	SDL_zero(padinfo);
+ 
+-	int iReturn = ioPadGetInfo(&padinfo);
+-	pdprintf("\tGot info\n");
++	int iReturn = ioPadGetInfo2(&padinfo);
++	pdprintf("\tGot info2 rc=%d max=%u connected=%u port0=0x%08x\n",
++		iReturn, padinfo.max, padinfo.connected,
++		(unsigned int)padinfo.port_status[0]);
+ 	if( iReturn != 0)
+ 	{
+ 		SDL_SetError("SDL_SYS_JoystickInit() : Couldn't get PS3 pads information ");
+@@ -108,7 +111,7 @@ SDL_SYS_JoystickDetect(void)
+ 
+ 		for(i = 0; i < padinfo.connected; i++)
+ 		{
+-			if( padinfo.status[i])
++			if( padinfo.port_status[i] & 1U)
+ 			{
+ 				sprintf( joy_data[i].name, "PAD%02X", i);
+ 			}

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-480",
+  "status": "native_frame_lifecycle_probe_passed_full_game_shell_linked_packaged_rpcs3_loader_boundary_before_main",
+  "date": "2026-08-15",
+  "upstream_openmw": {
+    "version": "0.51.0",
+    "commit": "f4bec41444214a7903bebd178389ca22ca13f646"
+  },
+  "sdl2_external_rsx": {
+    "source_version": "2.31.0",
+    "source_commit": "ff728706388b4cfa0bd666e3a8897987e1400681",
+    "license_sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662",
+    "overlay_sha256": "aff853431b6e23a3d7a265b70ff5074f9c5a9a82800c4082e38e26c174b59cf9",
+    "archive": {
+      "bytes": 2234882,
+      "sha256": "e429d3e6174c65fd6fc8c443167262e593dce9ecdd965b00d86cb47f9967dd09"
+    },
+    "video_driver_compiled": true,
+    "joystick_driver_compiled": true,
+    "audio_driver_compiled": true,
+    "hardware_renderer_compiled": false,
+    "rsx_initialization_disabled": true,
+    "video_configuration_disabled": true,
+    "flip_submission_disabled": true,
+    "allowed_video_metadata_imports": [
+      "videoGetResolution",
+      "videoGetState"
+    ],
+    "forbidden_undefined_symbols": [],
+    "input_runtime_proved_here": false,
+    "audio_runtime_proved_here": false
+  },
+  "native_rsx_runtime": {
+    "compiler": "GCC 13.2.0 PPU",
+    "language_mode": "gnu++20",
+    "minimal_toc": true,
+    "deterministic_archive_headers": true,
+    "clean_rebuild_hash_stable": true,
+    "same_archive_used_by_probe_and_game_shell": true,
+    "archive": {
+      "bytes": 795930,
+      "sha256": "26b3542ad539ba3e9d9ce15113bdae9e4bf965a23b9249efd8763a6b32573323"
+    },
+    "probe_debug_elf": {
+      "bytes": 2030600,
+      "sha256": "7d8f96dc93bfd5af4656777b89686ff05c72b1325f88a93c99834ff3c7450bef"
+    }
+  },
+  "frame_lifecycle_contract": {
+    "presentation_owner": "RsxRenderDevice",
+    "surface": {
+      "width": 1280,
+      "height": 720,
+      "color_bits": 32,
+      "depth_bits": 24,
+      "stencil_bits": 8,
+      "double_buffered": true
+    },
+    "duplicate_begin_is_idempotent": true,
+    "one_swap_submits_one_flip": true,
+    "inactive_present_rejected": true,
+    "gl_flush_submits_flip": false,
+    "gl_finish_submits_flip": false,
+    "native_ui_frame_begun_before_draw": true,
+    "native_ui_frame_ended_before_present": true,
+    "next_frame_begins_after_present": true,
+    "marker_path": "/dev_hdd0/tmp/openmw_ps3_wp480_frame_lifecycle.txt",
+    "marker": "OPENMW_PS3_NATIVE_FRAME_LIFECYCLE_READY schema=1 installed=1 owner=game_shell presentation=sdl_swap",
+    "marker_write_is_startup_requirement": false
+  },
+  "openmw_sdl_osg_bridge": {
+    "sdl_window_requests_opengl": false,
+    "desktop_gl_context_created": false,
+    "window_size_forced_to_native_surface": true,
+    "osg_traits_from_native_surface": true,
+    "desktop_gl_realize_operations_skipped": true,
+    "native_max_texture_image_units": 16,
+    "external_rsx_sdl_archive_required_by_cmake": true,
+    "native_frame_lifecycle_required_by_cmake": true
+  },
+  "cell_toc_policy": {
+    "openmw_and_selected_dependencies_minimal_toc": true,
+    "recast_detour_minimal_toc": true,
+    "linker_no_toc_sort": true,
+    "automatic_multi_toc_remains_enabled": true,
+    "reason": "the additional SDL platform surface exposed Recast and prebuilt libstdc++ R_PPC64_TOC16_DS reach limits"
+  },
+  "recast_refresh": {
+    "revision": "03259f3287ff8330f0d66fcd98d022edddffaa97",
+    "librecast": {
+      "bytes": 280044,
+      "sha256": "9bd7cdc21ab05f2e722e0078c43df8ff09f23e8815e7821419f4c7465775ac91"
+    },
+    "libdetour": {
+      "bytes": 187042,
+      "sha256": "ebe2701c44a155c184ef6e5e31284b261766d0a0a751192ad0ffc6ffab5d2e76"
+    },
+    "libdetour_tile_cache": {
+      "bytes": 88140,
+      "sha256": "75e4f7a14105b4f83282f83f6c364545c54f5067c26e690e2fc7559bd492bde6"
+    }
+  },
+  "rpcs3_lifecycle_probe": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "resolution": [1280, 720],
+    "probe_schema": 11,
+    "probe_completed": true,
+    "guest_failures": 0,
+    "exact_eboot": {
+      "bytes": 216592,
+      "sha256": "6eb5310a021391692e031411f43d5478ba094639bb1a5d05bef0ca836b607e0f"
+    },
+    "native_ui": {
+      "passed": true,
+      "binding": true,
+      "lifecycle": true,
+      "frame_begin": true,
+      "duplicate_begin": true,
+      "presented": true,
+      "inactive_present_rejected": true,
+      "one_flip": true,
+      "geometry": true,
+      "texture": true,
+      "invalid_rejected": true,
+      "valid_draw": true,
+      "scissor": true,
+      "image": true,
+      "clear_pixel": "0x102040ff",
+      "center_pixel": "0x1030d0f0",
+      "outside_pixel": "0x102040ff",
+      "geometry_uploads": 1,
+      "texture_uploads": 1,
+      "ui_draws": 1,
+      "rejected": 1
+    },
+    "evidence": {
+      "directory": "reports/runtime/wp480-frame-lifecycle-rpcs3-v1",
+      "result_sha256": "d0c4832b6b287efb25f968cbdb0e3bfb6a49c4b1bde89042059e9aec51cad6a5",
+      "tty_sha256": "f35aa00e5e45f03060172c535a8259be9b21b045304c03b151b125bcd1613d27",
+      "rpcs3_log_sha256": "872c2fd717e5575429ea4a7af5bb9cb9f746a0bda05e49255aa04639d197a6a5"
+    }
+  },
+  "game_shell": {
+    "complete_openmw_target_linked": true,
+    "external_rsx_sdl_archive_linked": true,
+    "elf_class": "ELF64",
+    "byte_order": "big endian",
+    "machine": "PowerPC64",
+    "entry_point": "0x10000000",
+    "native_device_initialized_before_openmw_configuration": true,
+    "native_lifecycle_installed_before_openmw_configuration": true,
+    "debug_elf": {
+      "bytes": 1078909744,
+      "sha256": "feddd6f2c2e25bc2591a331ec8f27797d14708b5252d36b5eaefe0308a9b0af9"
+    },
+    "openmw_lib": {
+      "archive_members": 369,
+      "bytes": 2119608658,
+      "sha256": "dacc0e65c0fec0e2bef4652d2e32f09ddd4c3ce32f08218a4cefea4eb3c26a62"
+    }
+  },
+  "rolling_baselines": {
+    "standalone_lifecycle": {
+      "label": "wp480-v0.60-frame-lifecycle",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "eboot": {
+        "bytes": 216592,
+        "sha256": "6eb5310a021391692e031411f43d5478ba094639bb1a5d05bef0ca836b607e0f"
+      },
+      "raw_package": {
+        "bytes": 218224,
+        "sha256": "ed8edc00975197e1e86b1b86732362233137fb0fe0d6b866f05247cfe108a9d7"
+      },
+      "finalized_package": {
+        "bytes": 218224,
+        "sha256": "3545c4d76fd5e31e845c4b1ef0e2cfbbc501576518d2fcf76776da87e65488a0"
+      }
+    },
+    "game_shell": {
+      "label": "wp480-v0.61-native-frame-game-shell",
+      "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+      "runtime_elf": {
+        "bytes": 61087912,
+        "sha256": "30d7144dc6ca690f2f9741c67f73d2e43033444b10209b8717e5b70b0b3f5e05"
+      },
+      "param_sfo": {
+        "bytes": 1040,
+        "sha256": "ec989ed5fe088229d8943c535b20efc2a686801ba55b5266d8f1ed90a36d4515"
+      },
+      "eboot": {
+        "bytes": 19949808,
+        "sha256": "bb2d6772d7371a2487c1a449177f92fd8278594e3e3a7cca302bd785bbb00117"
+      },
+      "raw_package": {
+        "bytes": 19951408,
+        "sha256": "4924db8ece683b632492897809b0195e091684ddbb9c07dca2a0508646a5fe2e"
+      },
+      "finalized_package": {
+        "bytes": 19951408,
+        "sha256": "2822ced562192523a3d6c28a04bd7ebfab7f6109d5b295dbdc97b1b42ba3c141"
+      }
+    }
+  },
+  "rpcs3_game_shell": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "exact_final_self_accepted": true,
+    "opd_read": true,
+    "ppu_initialize_entered": true,
+    "native_frame_marker_observed": false,
+    "loader_boundary_observed": true,
+    "timed_out": false,
+    "fatal_lines": 0,
+    "opd_read_seconds": 2.784621,
+    "cell_process_elf_seconds": 24.397791,
+    "loader_boundary_seconds": 24.453734,
+    "repeatable_loader_boundary": "sys_prx TODO: _sys_prx_register_module(name=_sysProcessElf)",
+    "config_unchanged": true,
+    "config_sha256": "7efdfb666f5d52103b7913a9a0d949fd37cffaff88661642431af229e09aed24",
+    "classification": "RPCS3 emulator loader limitation before OpenMW main; not a physical-console failure",
+    "evidence": {
+      "directory": "reports/runtime/wp480-native-frame-game-shell-rpcs3-robust-classified-final",
+      "result_json_sha256": "956ce859c206b258c84d2e6703fd8b8f3aee657ff8fe8755584ac7cf75917208",
+      "result_txt_sha256": "2b39aadb15dcc15e2e24a73d0491e52b5974e18f1d54014d0671750531d0b470",
+      "tty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rpcs3_log_sha256": "c9e89da50c7a4de8c835d1563a17720d76fe7b6f306397cba5dd74f82e6db54f"
+    }
+  },
+  "physical_console_gate": {
+    "required_now": false,
+    "useful_when_requested": true,
+    "procedure": [
+      "delete /dev_hdd0/tmp/openmw_ps3_wp480_frame_lifecycle.txt if present",
+      "install or launch wp480-v0.61-native-frame-game-shell",
+      "wait 60 seconds",
+      "check whether /dev_hdd0/tmp/openmw_ps3_wp480_frame_lifecycle.txt was recreated",
+      "preserve the marker and observed screen state"
+    ]
+  },
+  "runtime_boundary": {
+    "native_frame_lifecycle_complete": true,
+    "native_ui_packet_presented_in_standalone_probe": true,
+    "sdl_external_rsx_ownership_complete": true,
+    "osg_world_draw_translation_complete": false,
+    "general_texture_resource_lowering_complete": false,
+    "first_live_openmw_frame_presented": false,
+    "game_data_loaded": false,
+    "physical_console_execution_proved": false
+  },
+  "claims_not_made": [
+    "OpenMW main entry on RPCS3 or physical PS3",
+    "complete OSG world draw or resource translation",
+    "a live OpenMW or MyGUI frame from the complete game shell",
+    "SDL input or audio runtime behavior",
+    "game data or expansion loading",
+    "menu or gameplay correctness",
+    "final engine memory fit",
+    "720p60 or 1080p30 performance",
+    "frame-packed stereo with the complete game shell",
+    "Move camera tracking",
+    "CECHA/B offload"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1228-IMAGE-LOAD-PHASE-TIMING",
+  "status": "diagnostic_complete",
+  "physical_ps3_evidence": false,
+  "hardware_package_created": false,
+  "production_policy_changed": false,
+  "production_candidate_warranted": true,
+  "source_overlay_reverted": true,
+  "candidate_set_changed": false,
+  "visual_policy_changed": false,
+  "runtime_evidence": "reports/runtime/wp1228-image-load-phase-timing-rpcs3-0001",
+  "comparison_contract": {
+    "audio_renderer": "Null",
+    "video_renderer": "Vulkan",
+    "ppu_decoder": "Interpreter (static)",
+    "effective_config_sha256": "d53ba1fe2af95f06c29e298e08305378c8fc43dccb55a1299d27f34d4fd25d8a",
+    "restored_config_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "cold_load_samples": 42,
+  "image_requests": {
+    "total": 184,
+    "cache_hits": 142,
+    "cache_misses": 42,
+    "accounting_passed": true
+  },
+  "aggregate_us": {
+    "texture_path": 4325,
+    "image_manager": 74566,
+    "cache_lookup": 975,
+    "vfs_open": 23996,
+    "reader_setup": 2335,
+    "decode": 43382,
+    "post_process": 461,
+    "cache_insert": 718,
+    "residual": 2699
+  },
+  "manager_phase_share_percent": {
+    "decode": 58.18,
+    "vfs_open": 32.18
+  },
+  "dominant_longboat": {
+    "sample": 16,
+    "requests": 43,
+    "cache_hits": 33,
+    "cache_misses": 10,
+    "texture_path_us": 1109,
+    "image_manager_us": 36161,
+    "decode_us": 27744,
+    "decode_share_percent": 76.72
+  },
+  "resource_chain_context_us": {
+    "nif_total": 132322,
+    "nif_hash": 21465,
+    "nif_parse_body": 79362,
+    "osg_convert": 149829,
+    "image": 74566,
+    "osg_graph": 75263
+  },
+  "coverage": {
+    "ordinary_save_read": true,
+    "exterior_cell_16_4": true,
+    "water": true,
+    "stereo_fixed_ui": true,
+    "distant_instances": 108,
+    "minimum_available_bytes": 18128896,
+    "fatal_lines": 0
+  },
+  "native_raw_sha256": "49c52c56ccb5fdd770839da92794efecd5e2dc363f9935e5d0fe3e86ce33a62a",
+  "native_linked_sha256": "80e60be6281f86ffb0cf1c2efdc48bc83210cbe8a5c7499860e4963a0c16b5b5",
+  "eboot_sha256": "3402071cfa66dcebc0c6f94228bb6ab48357ae0d1513b8d7f114032ee4a9ead2",
+  "payload_manifest_sha256": "1f66e3b22c782b96483e789fa655f09dc113e1ecfc0eb61d829056f8fd215e69",
+  "evidence_sha256": {
+    "tty": "705e38cea3853bf82fb4d285810571b53e66b42cd0f1f54fcc8b4ca04c1d3e85",
+    "result": "b2e5de5e773240642ea1ec835e8012f9cdd780176477e7a5c61e46d384895e91"
+  },
+  "passed_correctness": true,
+  "finding": "Texture decode is the largest measured unique-image-load phase at 43,382 microseconds (58.18% of image-manager time), followed by VFS open at 23,996 microseconds (32.18%). The longboat concentrates 27,744 microseconds in decode. The next bounded candidate should identify the expensive texture format/reader and optimize decode without reducing texture quality."
+}

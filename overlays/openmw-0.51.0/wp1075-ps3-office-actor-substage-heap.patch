@@ -1,0 +1,140 @@
+diff --git a/apps/openmw/mwworld/scene.cpp b/apps/openmw/mwworld/scene.cpp
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -196,6 +196,36 @@ namespace
+     void reportPs3SceneInsertMemory(const char*, unsigned int, const char*, const MWWorld::Ptr&) {}
+ #endif
+ 
++#if defined(__PSL1GHT__)
++    bool isPs3OfficeActorHeapTarget(const MWWorld::Ptr& ptr)
++    {
++        const char* const id = ps3ReferenceIdText(ptr);
++        return std::strcmp(id, "chargen door guard") == 0
++            || std::strcmp(id, "chargen captain") == 0
++            || std::strcmp(id, "chargen class") == 0;
++    }
++
++    void reportPs3OfficeActorHeap(
++        bool enabled, const char* event, const char* substage, const MWWorld::Ptr& ptr)
++    {
++        if (!enabled || !isPs3OfficeActorHeapTarget(ptr))
++            return;
++        Ps3SceneInsertMemoryInfo memory {};
++        const s32 result = queryPs3SceneInsertMemory(&memory);
++        const struct mallinfo heap = mallinfo();
++        std::printf(
++            "OPENMW_PS3_WP1075_OFFICE_ACTOR_HEAP schema=1 id=%s event=%s substage=%s "
++            "result=%d system_available=%u arena=%d used=%d free=%d top=%d "
++            "free_chunks=%d mmapped_regions=%d mmapped_bytes=%d\n",
++            ps3ReferenceIdText(ptr), event, substage, static_cast<int>(result), memory.available,
++            heap.arena, heap.uordblks, heap.fordblks, heap.keepcost, heap.ordblks,
++            heap.hblks, heap.hblkhd);
++        std::fflush(stdout);
++    }
++#else
++    void reportPs3OfficeActorHeap(bool, const char*, const char*, const MWWorld::Ptr&) {}
++#endif
++
+     osg::Quat makeActorOsgQuat(const ESM::Position& position)
+     {
+         return osg::Quat(position.rot[2], osg::Vec3(0, 0, -1));
+@@ -249,39 +279,63 @@ namespace
+ 
+     void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const std::vector<ESM::RefNum>& pagedRefs,
+-        MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering)
++        MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering, bool reportOfficeActorHeap)
+     {
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "duplicate_guard", ptr);
+         if (ptr.getRefData().getBaseNode() || physics.getActor(ptr))
+         {
+             Log(Debug::Warning) << "Warning: Tried to add " << ptr.getCellRef().getRefId() << " to the scene twice";
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "skipped", "duplicate_guard", ptr);
+             return;
+         }
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "duplicate_guard", ptr);
+ 
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "model_and_rotation", ptr);
+         const VFS::Path::Normalized model = getModel(ptr);
+         const auto rotation = makeDirectNodeRotation(ptr);
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "model_and_rotation", ptr);
+ 
+         ESM::RefNum refnum = ptr.getCellRef().getRefNum();
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "rendering_insertion", ptr);
+         if (!refnum.hasContentFile() || !std::binary_search(pagedRefs.begin(), pagedRefs.end(), refnum))
+             ptr.getClass().insertObjectRendering(ptr, model, rendering);
+         else
+             ptr.getRefData().setBaseNode(pagedNode);
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "rendering_insertion", ptr);
++
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "node_rotation", ptr);
+         setNodeRotation(ptr, rendering, rotation);
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "node_rotation", ptr);
+ 
+         if (ptr.getClass().useAnim())
++        {
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "mechanics_registration", ptr);
+             MWBase::Environment::get().getMechanicsManager()->add(ptr);
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "mechanics_registration", ptr);
++        }
+ 
+         if (ptr.getClass().isActor())
++        {
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "ripple_emitter", ptr);
+             rendering.addWaterRippleEmitter(ptr);
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "ripple_emitter", ptr);
++        }
+ 
+         // Restore effect particles
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "looping_particles", ptr);
+         world.applyLoopingParticles(ptr);
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "looping_particles", ptr);
+ 
+         if (!model.empty())
+         {
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "physics_insertion", ptr);
+             ptr.getClass().insertObject(ptr, model, rotation, physics);
++            reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "physics_insertion", ptr);
+             reportPs3ShipwreckCollision(ptr, physics);
+         }
+ 
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "before", "lua_notification", ptr);
+         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);
++        reportPs3OfficeActorHeap(reportOfficeActorHeap, "after", "lua_notification", ptr);
+     }
+ 
+     void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const MWPhysics::PhysicsSystem& physics,
+@@ -1855,16 +1909,24 @@ namespace MWWorld
+     {
+         const bool isInterior = !cell.isExterior();
++#if defined(__PSL1GHT__)
++        const bool reportOfficeActorHeap = isInterior
++            && cell.getCell()->getNameId() == "Seyda Neen, Census and Excise Office";
++#else
++        const bool reportOfficeActorHeap = false;
++#endif
+         InsertVisitor insertVisitor(cell, loadingListener);
+         cell.forEach(insertVisitor);
+ #if defined(__PSL1GHT__)
+         if (cell.isExterior())
+             insertVisitor.retainNearPosition(position,
+                 ps3ExteriorReferenceActivationRadius,
+                 ps3ExteriorMinimumInitialReferences,
+                 ps3ExteriorMaximumInitialReferences);
+ #endif
+         insertVisitor.insert("rendering",
+-            [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });
++            [&](const MWWorld::Ptr& ptr) {
++                addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering, reportOfficeActorHeap);
++            });
+         insertVisitor.insert("physics", [&](const MWWorld::Ptr& ptr) {
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator, navigatorUpdateGuard);
+         });
+@@ -1905,7 +1967,7 @@ namespace MWWorld
+         bool inserted = false;
+         try
+         {
+-            addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
++            addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering, false);
+             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator);
+             mWorld.scaleObject(ptr, ptr.getCellRef().getScale());
+             inserted = true;

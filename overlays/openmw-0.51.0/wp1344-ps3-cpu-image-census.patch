@@ -1,0 +1,99 @@
+--- a/components/resource/imagemanager.cpp
++++ b/components/resource/imagemanager.cpp
+@@ -1,4 +1,10 @@
+ #include "imagemanager.hpp"
++
++#if defined(__PSL1GHT__)
++#include <platform/ps3/osg/CpuImageMemoryCensus.hpp>
++#include <osg/Stats>
++#include <cstdio>
++#endif
+ 
+ #include <cassert>
+ #include <osgDB/Registry>
+@@ -224,6 +230,36 @@
+ 
+     void ImageManager::reportStats(unsigned int frameNumber, osg::Stats* stats) const
+     {
++#if defined(__PSL1GHT__)
++        if (stats->collectStats("ps3 image memory"))
++        {
++            OpenMWPS3::OSG::CpuImageMemoryCensus<> census;
++            mCache->call([&](const auto& name, osg::Object* object) {
++                census.add(name.c_str(), dynamic_cast<osg::Image*>(object));
++            });
++            std::printf("OPENMW_PS3_WP1344_CPU_IMAGES schema=1 sample=%u entries=%llu "
++                "non_images=%llu unique_images=%llu duplicate_images=%llu empty_images=%llu "
++                "one_ref_images=%llu multi_ref_images=%llu logical_bytes=%llu union_bytes=%llu "
++                "union_spans=%llu overlapping_images=%llu truncated=%llu invalid_spans=%llu "
++                "complete=%u allocator_bytes_claimed=0\n", frameNumber,
++                static_cast<unsigned long long>(census.entries), static_cast<unsigned long long>(census.nonImages),
++                static_cast<unsigned long long>(census.imageCount), static_cast<unsigned long long>(census.duplicateImages),
++                static_cast<unsigned long long>(census.emptyImages), static_cast<unsigned long long>(census.oneReferenceImages),
++                static_cast<unsigned long long>(census.multipleReferenceImages), static_cast<unsigned long long>(census.logicalBytes),
++                static_cast<unsigned long long>(census.uniqueSpanBytes), static_cast<unsigned long long>(census.spanCount),
++                static_cast<unsigned long long>(census.overlappingImages), static_cast<unsigned long long>(census.truncatedImages),
++                static_cast<unsigned long long>(census.invalidSpans), census.complete() ? 1U : 0U);
++            unsigned int rank = 0;
++            for (const auto& value : census.largest)
++            {
++                if (value.bytes == 0) break;
++                std::printf("OPENMW_PS3_WP1344_CPU_IMAGE_LARGEST schema=1 sample=%u rank=%u bytes=%llu "
++                    "width=%d height=%d depth=%d references=%d format=%u type=%u mipmaps=%u name=%s\n",
++                    frameNumber, ++rank, static_cast<unsigned long long>(value.bytes), value.width, value.height,
++                    value.depth, value.references, value.format, value.type, value.mipmaps, value.name.data());
++            }
++        }
++#endif
+         Resource::reportStats("Image", frameNumber, mCache->getStats(), *stats);
+     }
+ 
+--- a/apps/openmw/mwworld/scene.cpp
++++ b/apps/openmw/mwworld/scene.cpp
+@@ -13,6 +13,8 @@
+ 
+ #include <ppu-lv2.h>
+ #include <platform/ps3/osg/OsgNativeWorldBridge.hpp>
++#include <platform/ps3/renderer/NearbyRenderDiagnostic.hpp>
++#include <osg/Stats>
+ #endif
+ 
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+@@ -1164,6 +1166,37 @@
+                     static_cast<int>(memoryAfterResult), memoryAfter.total, memoryAfter.available,
+                     heap.arena, heap.uordblks, heap.fordblks, heap.keepcost,
+                     heap.hblkhd, heap.hblks);
++            }
++
++            // Observe the first activation batch and first memory block, without
++            // expiring, releasing, reloading or resizing any image resource.
++            static unsigned int cpuImageCensusSamples = 0;
++            if (OpenMWPS3::Renderer::nearbyRenderDiagnostic.enabled.load()
++                && cpuImageCensusSamples < 2 && (cpuImageCensusSamples == 0 || memoryBlocked))
++            {
++                const unsigned int censusSample = ++cpuImageCensusSamples;
++                const struct mallinfo observerBefore = mallinfo();
++                {
++                    osg::ref_ptr<osg::Stats> stats = new osg::Stats("WP1344", 1);
++                    stats->collectStats("ps3 image memory", true);
++                    mRendering.getResourceSystem()->reportStats(censusSample, stats);
++                    const auto& metrics = stats->getAttributeMap(censusSample);
++                    unsigned int emitted = 0;
++                    for (const auto& [name, value] : metrics)
++                    {
++                        if (emitted++ == 64) break;
++                        std::printf("OPENMW_PS3_WP1344_CACHE_METRIC schema=1 sample=%u value=%.0f name=%s\n",
++                            censusSample, value, name.c_str());
++                    }
++                    std::printf("OPENMW_PS3_WP1344_CACHE_METRICS schema=1 sample=%u count=%llu complete=%u\n",
++                        censusSample, static_cast<unsigned long long>(metrics.size()), metrics.size() <= 64 ? 1U : 0U);
++                }
++                const struct mallinfo observerAfter = mallinfo();
++                std::printf("OPENMW_PS3_WP1344_IMAGE_CENSUS_BOUNDARY schema=1 sample=%u residents=%u blocked=%u "
++                    "kernel_free=%u arena_before=%d allocated_before=%d arena_after=%d allocated_after=%d "
++                    "observer_allocated_delta=%d policy_changed=0\n", censusSample, residents, memoryBlocked ? 1U : 0U,
++                    memoryAfter.available, observerBefore.arena, observerBefore.uordblks,
++                    observerAfter.arena, observerAfter.uordblks, observerAfter.uordblks - observerBefore.uordblks);
+             }
+             std::printf(
+                 "OPENMW_PS3_EXTERIOR_RESIDENCY_UPDATE schema=1 activation_radius=%.1f "

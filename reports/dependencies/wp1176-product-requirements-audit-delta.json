@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1176",
+  "checkpoint": "the exact WP1175 image renders the loaded shipwreck cabin after the ordinary opening fade in RPCS3",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "requirements_strengthened": {
+    "REQ-CORE-OPENMW": [
+      "authentic title-menu Load reaches a correctly textured and lit cabin on the current image",
+      "normal controller Activate unloads the cabin and loads the exterior cell grid"
+    ],
+    "REQ-CONTENT-GOTY": [
+      "owned base Morrowind.esm supplies the cabin and exterior cells",
+      "the TES3MP session layer is absent"
+    ],
+    "REQ-GAMEPAD": [
+      "controller A selects Load, accepts the save, and activates the focused hatch"
+    ]
+  },
+  "corrected_evidence_interpretation": {
+    "wp1175_first_frame": "opening fade; not persistent world failure",
+    "wp1176_delayed_frame": "direct 1280x720 RSX readback with 642141 nonblack world-region pixels",
+    "physical_inference_allowed": false
+  },
+  "open_gates": {
+    "post_hatch_correct_exterior_framebuffer": true,
+    "physical_correct_world": true,
+    "physical_status_9_repair": true,
+    "dialogue_inventory_combat_and_quest_progression": true,
+    "broad_world_complete": true,
+    "single_player_performance_targets": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1177",
+    "name": "normal hatch transition with settled exterior readback",
+    "acceptance": [
+      "same shared single-player engine image lineage",
+      "authentic title-menu Load and ordinary controller Activate",
+      "capture occurs after Azura's Coast Region (16, 4) and its neighbor grid load",
+      "direct native framebuffer contains attributable exterior world pixels",
+      "zero nonrecoverable fatal or native UI rejection lines",
+      "no physical claim from RPCS3"
+    ],
+    "hardware_test_policy": "RPCS3 first; no hardware package or request yet"
+  }
+}

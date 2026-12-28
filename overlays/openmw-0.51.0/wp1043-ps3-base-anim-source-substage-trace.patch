@@ -1,0 +1,157 @@
+diff --git a/apps/openmw/mwrender/animation.cpp b/apps/openmw/mwrender/animation.cpp
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -7,6 +7,7 @@
+ #if defined(__PSL1GHT__)
+ #include <cstdint>
+ #include <cstdio>
++#include <exception>
+ 
+ #include <ppu-lv2.h>
+ #endif
+@@ -77,7 +78,7 @@
+ 
+ namespace
+ {
+-#if defined(__PSL1GHT__) && defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
++#if defined(__PSL1GHT__)
+     struct Ps3AnimSourceMemoryInfo
+     {
+         std::uint32_t total;
+@@ -90,20 +91,85 @@ namespace
+         return_to_user_prog(s32);
+     }
+ 
++    bool sPs3Wp1043BaseAnimSourceTraceActive = false;
++    const char* sPs3Wp1043BaseAnimSourceCurrentStage = "none";
++
++    void reportPs3Wp1043BaseAnimSource(
++        const char* event, const char* stage, const char* exception)
++    {
++        if (!sPs3Wp1043BaseAnimSourceTraceActive)
++            return;
++
++        Ps3AnimSourceMemoryInfo info {};
++        const s32 result = queryPs3AnimSourceMemory(&info);
++        std::printf(
++            "OPENMW_PS3_WP1043_BASE_ANIM_SOURCE_SUBSTAGE schema=1 ref=player "
++            "event=%s substage=%s memory_result=%d total=%u available=%u "
++            "exception=%s\n",
++            event, stage, static_cast<int>(result), info.total, info.available,
++            exception);
++        std::fflush(stdout);
++    }
++
+     void reportPs3AnimSourceMemory(bool active, const char* stage)
+     {
+         if (!active)
+             return;
+ 
++#if defined(OPENMW_PS3_DEEP_MEMORY_TELEMETRY)
+         Ps3AnimSourceMemoryInfo info {};
+         const s32 result = queryPs3AnimSourceMemory(&info);
+         std::printf(
+             "OPENMW_PS3_ANIM_SOURCE_MEMORY schema=1 stage=%s result=%d total=%u available=%u used=%u\n",
+             stage, static_cast<int>(result), info.total, info.available,
+             result == 0 && info.total >= info.available ? info.total - info.available : 0);
++#endif
++        sPs3Wp1043BaseAnimSourceCurrentStage = stage;
++        reportPs3Wp1043BaseAnimSource("checkpoint", stage, "none");
+     }
++
++    class Ps3Wp1043BaseAnimSourceTraceScope
++    {
++    public:
++        explicit Ps3Wp1043BaseAnimSourceTraceScope(bool active)
++            : mActive(active)
++            , mUncaughtExceptions(std::uncaught_exceptions())
++        {
++            if (mActive)
++            {
++                sPs3Wp1043BaseAnimSourceCurrentStage = "none";
++                sPs3Wp1043BaseAnimSourceTraceActive = true;
++            }
++        }
++
++        ~Ps3Wp1043BaseAnimSourceTraceScope()
++        {
++            if (mActive && std::uncaught_exceptions() > mUncaughtExceptions)
++            {
++                reportPs3Wp1043BaseAnimSource(
++                    "exception", sPs3Wp1043BaseAnimSourceCurrentStage, "escaping");
++            }
++            if (mActive)
++                sPs3Wp1043BaseAnimSourceTraceActive = false;
++        }
++
++        Ps3Wp1043BaseAnimSourceTraceScope(
++            const Ps3Wp1043BaseAnimSourceTraceScope&) = delete;
++        Ps3Wp1043BaseAnimSourceTraceScope& operator=(
++            const Ps3Wp1043BaseAnimSourceTraceScope&) = delete;
++
++    private:
++        bool mActive;
++        int mUncaughtExceptions;
++    };
+ #else
+     void reportPs3AnimSourceMemory(bool, const char*) {}
++
++    class Ps3Wp1043BaseAnimSourceTraceScope
++    {
++    public:
++        explicit Ps3Wp1043BaseAnimSourceTraceScope(bool) {}
++    };
+ #endif
+ 
+     /// Removes all particle systems and related nodes in a subgraph.
+@@ -706,6 +772,7 @@ namespace MWRender
+ 
+     void Animation::addAnimSource(std::string_view model, const std::string& baseModel, bool reportPs3Substages)
+     {
++        Ps3Wp1043BaseAnimSourceTraceScope traceScope(reportPs3Substages);
+         reportPs3AnimSourceMemory(reportPs3Substages, "add_source_begin");
+         constexpr VFS::Path::ExtensionView kf("kf");
+         constexpr VFS::Path::ExtensionView nif("nif");
+diff --git a/apps/openmw/mwrender/npcanimation.cpp b/apps/openmw/mwrender/npcanimation.cpp
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -101,6 +101,20 @@ namespace
+         return enabled;
+     }
+ 
++    bool ps3Wp1043BaseAnimSourceTraceEnabled()
++    {
++        static const bool enabled = [] {
++            std::FILE* const sentinel = std::fopen(
++                "/app_home/openmw/wp1043-base-anim-source-substage-trace.enabled",
++                "rb");
++            if (sentinel == nullptr)
++                return false;
++            static_cast<void>(std::fclose(sentinel));
++            return true;
++        }();
++        return enabled;
++    }
++
+     void reportPs3Wp1042UpdateNpcBase(
+         const char* event, const char* stage, const char* exception)
+     {
+@@ -149,6 +163,7 @@ namespace
+     };
+ #else
+     bool ps3Wp1042UpdateNpcBaseTraceEnabled() { return false; }
++    bool ps3Wp1043BaseAnimSourceTraceEnabled() { return false; }
+     void reportPs3Wp1042UpdateNpcBaseCheckpoint(const char*) {}
+     void reportPs3Wp1042UpdateNpcBaseException(const char*) {}
+ #endif
+@@ -825,7 +840,9 @@ namespace MWRender
+ 
+         bool reportBaseAnimSourceSubstages = false;
+ #if defined(__PSL1GHT__)
+-        reportBaseAnimSourceSubstages = sPs3NpcRebuildTelemetryActive;
++        reportBaseAnimSourceSubstages = sPs3NpcRebuildTelemetryActive
++            || (sPs3Wp1042UpdateNpcBaseTraceActive
++                && ps3Wp1043BaseAnimSourceTraceEnabled());
+ #endif
+ 
+         if (!base.empty())

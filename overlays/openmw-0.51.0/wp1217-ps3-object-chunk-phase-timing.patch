@@ -1,0 +1,270 @@
+diff --git a/apps/openmw/mwrender/objectpaging.cpp b/apps/openmw/mwrender/objectpaging.cpp
+--- a/apps/openmw/mwrender/objectpaging.cpp
++++ b/apps/openmw/mwrender/objectpaging.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
+ #include <atomic>
++#include <chrono>
+ #include <cstdio>
+ #include <unordered_map>
+ #include <vector>
+@@ -903,6 +904,23 @@ namespace MWRender
+     osg::ref_ptr<osg::Node> ObjectPaging::createChunk(float size, const osg::Vec2f& center, bool activeGrid,
+         const osg::Vec3f& viewPoint, bool compile, unsigned char lod)
+     {
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        using Ps3ChunkClock = std::chrono::steady_clock;
++        using Ps3ChunkTimePoint = Ps3ChunkClock::time_point;
++        static std::atomic<unsigned int> sChunkTraceCount{ 0 };
++        const unsigned int traceIndex = sChunkTraceCount.fetch_add(1, std::memory_order_relaxed);
++        const bool ps3TraceChunk = traceIndex < 32;
++        const auto ps3Now = [&]() {
++            return ps3TraceChunk ? Ps3ChunkClock::now() : Ps3ChunkTimePoint{};
++        };
++        const Ps3ChunkTimePoint ps3ChunkStart = ps3Now();
++        unsigned long long ps3ResolveModelUs = 0;
++        unsigned long long ps3TemplateUs = 0;
++        unsigned long long ps3BoundsUs = 0;
++        unsigned long long ps3AnalyzeUs = 0;
++        unsigned long long ps3CopyUs = 0;
++        unsigned long long ps3StateCompileUs = 0;
++#endif
+         const osg::Vec2i startCell(static_cast<int>(std::floor(center.x() - size / 2.f)),
+             static_cast<int>(std::floor(center.y() - size / 2.f)));
+         const MWBase::World& world = *MWBase::Environment::get().getWorld();
+@@ -934,6 +952,10 @@ namespace MWRender
+                 );
+         }
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3AfterCollection = ps3Now();
++#endif
++
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+         const std::size_t ps3CollectedRefs = ps3CollectionStats.mCollectedRefs;
+         std::size_t ps3CandidateRefsDropped = ps3CollectedRefs - refs.size();
+@@ -1056,6 +1078,10 @@ namespace MWRender
+         const float higherDistanceToChunk
+             = activeGrid ? ((size < 1) ? 5 : 3) * cellSize * size + 1 : smallestDistanceToChunk + 1;
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3SelectionStart = ps3Now();
++#endif
++
+         AnalyzeVisitor analyzeVisitor(copyMask);
+         const float minSize = mMinSizeMergeFactor ? mMinSize * mMinSizeMergeFactor : mMinSize;
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+@@ -1129,7 +1155,13 @@ namespace MWRender
+             if (!activeGrid)
+             {
+                 bool cacheHit = false;
++                const Ps3ChunkTimePoint ps3ResolveStart = ps3Now();
+                 model = resolvePs3DistantModel(ref, refNum, cacheHit);
++                if (ps3TraceChunk)
++                    ps3ResolveModelUs += static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3ChunkClock::now() - ps3ResolveStart)
++                            .count());
+                 if (cacheHit)
+                     ++ps3ResolvedModelCacheHits;
+                 else
+@@ -1183,7 +1215,17 @@ namespace MWRender
+             }
+ #endif
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            const Ps3ChunkTimePoint ps3TemplateStart = ps3Now();
++#endif
+             osg::ref_ptr<const osg::Node> cnode = mSceneManager->getTemplate(model, false);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (ps3TraceChunk)
++                ps3TemplateUs += static_cast<unsigned long long>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        Ps3ChunkClock::now() - ps3TemplateStart)
++                        .count());
++#endif
+ 
+             if (activeGrid)
+             {
+@@ -1209,7 +1251,17 @@ namespace MWRender
+                 }
+             }
+ 
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            const Ps3ChunkTimePoint ps3BoundsStart = ps3Now();
++#endif
+             const float radius2 = cnode->getBound().radius2() * ref.mScale * ref.mScale;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (ps3TraceChunk)
++                ps3BoundsUs += static_cast<unsigned long long>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        Ps3ChunkClock::now() - ps3BoundsStart)
++                        .count());
++#endif
+             if (radius2 < dSqr * minSize * minSize && !activeGrid)
+             {
+                 std::lock_guard<std::mutex> lock(mSizeCacheMutex);
+@@ -1240,8 +1292,18 @@ namespace MWRender
+                 analyzeVisitor.mDistances = LODRange{ smallestDistanceToChunk, higherDistanceToChunk } / ref.mScale;
+                 const osg::Node* const nodePtr = emplaced.first->first.get();
+                 // const-trickery required because there is no const version of NodeVisitor
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                const Ps3ChunkTimePoint ps3AnalyzeStart = ps3Now();
++#endif
+                 const_cast<osg::Node*>(nodePtr)->accept(analyzeVisitor);
+                 emplaced.first->second.mAnalyzeResult = analyzeVisitor.retrieveResult();
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                if (ps3TraceChunk)
++                    ps3AnalyzeUs += static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3ChunkClock::now() - ps3AnalyzeStart)
++                            .count());
++#endif
+                 emplaced.first->second.mNeedCompile = compile && nodePtr->referenceCount() <= 2;
+             }
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+@@ -1276,7 +1338,11 @@ namespace MWRender
+             collectChunkNodes(ps3OrderedRefs);
+ #else
+         collectChunkNodes(refs);
+ #endif
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3AfterSelection = ps3Now();
++        const Ps3ChunkTimePoint ps3AssemblyStart = ps3AfterSelection;
++#endif
+ 
+         const osg::Vec3f worldCenter
+             = osg::Vec3f(center.x(), center.y(), 0) * static_cast<float>(getCellSize(mWorldspace));
+@@ -1335,7 +1401,17 @@ namespace MWRender
+                 copyop.mNodePath.push_back(trans);
+                 copyop.mDistances = LODRange{ smallestDistanceToChunk, higherDistanceToChunk } / ref.mScale;
+                 copyop.mViewVector = (viewPoint - worldCenter);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                const Ps3ChunkTimePoint ps3CopyStart = ps3Now();
++#endif
+                 copyop.copy(cnode, trans);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                if (ps3TraceChunk)
++                    ps3CopyUs += static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3ChunkClock::now() - ps3CopyStart)
++                            .count());
++#endif
+                 copyop.mNodePath.pop_back();
+ 
+                 if (activeGrid)
+@@ -1376,10 +1452,23 @@ namespace MWRender
+                     if (!merge)
+                         mode |= osgUtil::GLObjectsVisitor::COMPILE_DISPLAY_LISTS;
+                     stateToCompile._mode = mode;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    const Ps3ChunkTimePoint ps3CompileStart = ps3Now();
++#endif
+                     const_cast<osg::Node*>(cnode)->accept(stateToCompile);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                    if (ps3TraceChunk)
++                        ps3StateCompileUs += static_cast<unsigned long long>(
++                            std::chrono::duration_cast<std::chrono::microseconds>(
++                                Ps3ChunkClock::now() - ps3CompileStart)
++                                .count());
++#endif
+                 }
+             }
+         }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3AfterAssembly = ps3Now();
++#endif
+ 
+         const osg::Vec3f relativeViewPoint = viewPoint - worldCenter;
+ 
+@@ -1405,9 +1494,22 @@ namespace MWRender
+             if (compile)
+             {
+                 stateToCompile._mode = osgUtil::GLObjectsVisitor::COMPILE_DISPLAY_LISTS;
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                const Ps3ChunkTimePoint ps3CompileStart = ps3Now();
++#endif
+                 mergeGroup->accept(stateToCompile);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++                if (ps3TraceChunk)
++                    ps3StateCompileUs += static_cast<unsigned long long>(
++                        std::chrono::duration_cast<std::chrono::microseconds>(
++                            Ps3ChunkClock::now() - ps3CompileStart)
++                            .count());
++#endif
+             }
+         }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3AfterOptimize = ps3Now();
++#endif
+ 
+         osgUtil::IncrementalCompileOperation* const ico = mSceneManager->getIncrementalCompileOperation();
+         if (!stateToCompile.empty() && ico)
+@@ -1416,8 +1518,21 @@ namespace MWRender
+         {
+             auto compileSet = new osgUtil::IncrementalCompileOperation::CompileSet(group);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            const Ps3ChunkTimePoint ps3CompileStart = ps3Now();
++#endif
+             compileSet->buildCompileMap(ico->getContextSet(), stateToCompile);
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++            if (ps3TraceChunk)
++                ps3StateCompileUs += static_cast<unsigned long long>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(
++                        Ps3ChunkClock::now() - ps3CompileStart)
++                        .count());
++#endif
+             ico->add(compileSet, false);
+         }
++#if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
++        const Ps3ChunkTimePoint ps3AfterCompile = ps3Now();
++#endif
+ 
+         group->getBound();
+         group->setNodeMask(Mask_Static);
+@@ -1438,9 +1553,8 @@ namespace MWRender
+         udc->addUserObject(templateRefs);
+ 
+ #if defined(OPENMW_PS3_BOUNDED_OBJECT_PAGING)
+-        static std::atomic<unsigned int> sChunkTraceCount{ 0 };
+-        const unsigned int traceIndex = sChunkTraceCount.fetch_add(1, std::memory_order_relaxed);
+-        if (traceIndex < 32)
++        const Ps3ChunkTimePoint ps3ChunkFinished = ps3Now();
++        if (ps3TraceChunk)
+         {
+             std::printf(
+                 "OPENMW_PS3_WP1196_OBJECT_CHUNK schema=1 sample=%u "
+@@ -1545,6 +1659,32 @@ namespace MWRender
+                     static_cast<unsigned int>(ps3VertexBudgetDrops));
+                 std::fflush(stdout);
+             }
++            const auto ps3ElapsedUs = [](Ps3ChunkTimePoint begin, Ps3ChunkTimePoint end) {
++                return static_cast<unsigned long long>(
++                    std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
++            };
++            const unsigned long long ps3TotalUs = ps3ElapsedUs(ps3ChunkStart, ps3ChunkFinished);
++            const unsigned long long ps3CollectionUs = ps3ElapsedUs(ps3ChunkStart, ps3AfterCollection);
++            const unsigned long long ps3PrepareUs = ps3ElapsedUs(ps3AfterCollection, ps3SelectionStart);
++            const unsigned long long ps3SelectionUs = ps3ElapsedUs(ps3SelectionStart, ps3AfterSelection);
++            const unsigned long long ps3AssemblyUs = ps3ElapsedUs(ps3AssemblyStart, ps3AfterAssembly);
++            const unsigned long long ps3OptimizeUs = ps3ElapsedUs(ps3AfterAssembly, ps3AfterOptimize);
++            const unsigned long long ps3CompileUs = ps3ElapsedUs(ps3AfterOptimize, ps3AfterCompile);
++            const unsigned long long ps3FinalizeUs = ps3ElapsedUs(ps3AfterCompile, ps3ChunkFinished);
++            std::printf(
++                "OPENMW_PS3_WP1217_OBJECT_CHUNK_TIMING schema=1 sample=%u "
++                "total_us=%llu collection_us=%llu prepare_us=%llu selection_us=%llu "
++                "assembly_us=%llu optimize_us=%llu compile_us=%llu finalize_us=%llu "
++                "resolve_model_us=%llu template_us=%llu bounds_us=%llu analyze_us=%llu "
++                "copy_us=%llu state_compile_us=%llu refs_examined=%u accepted_instances=%u "
++                "candidate_set=unchanged\n",
++                traceIndex + 1, ps3TotalUs, ps3CollectionUs, ps3PrepareUs, ps3SelectionUs,
++                ps3AssemblyUs, ps3OptimizeUs, ps3CompileUs, ps3FinalizeUs,
++                ps3ResolveModelUs, ps3TemplateUs, ps3BoundsUs, ps3AnalyzeUs,
++                ps3CopyUs, ps3StateCompileUs,
++                static_cast<unsigned int>(ps3CandidateRefsExamined),
++                static_cast<unsigned int>(ps3AcceptedInstances));
++            std::fflush(stdout);
+         }
+ #endif
+ 

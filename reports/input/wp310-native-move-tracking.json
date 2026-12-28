@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-310",
+  "status": "native_pipeline_complete_physical_tracking_gate_open",
+  "native_lifecycle": {
+    "camera_module": "0x23",
+    "gem_module": "0x5a",
+    "camera": {
+      "type": "PlayStation_Eye_required",
+      "format": "RAW8",
+      "resolution": [640, 480],
+      "rate_hz": 60,
+      "memory_container_bytes": 2097152
+    },
+    "moves_maximum": 2,
+    "aligned_gem_memory": true,
+    "spurs": {
+      "shared_engine_instance_supported": true,
+      "probe_owned_worker_spus": 5
+    },
+    "automatic_calibration_request": true,
+    "automatic_hue_request": true,
+    "reverse_order_teardown": true
+  },
+  "navigation": {
+    "controller_is_separate_pad": true,
+    "preferred_transport": "PS3_pad_API",
+    "vendor_id": "0x054c",
+    "product_id": "0x042f",
+    "gem_external_port_role": "accessory_fallback_only"
+  },
+  "pose_processing": {
+    "gem_position_units": "millimetres",
+    "gameplay_position_units": "metres",
+    "ring_capacity_per_move": 16,
+    "tracking_render_decoupled": true,
+    "late_pose_maximum_us": 50000,
+    "optical_position_prediction_us": 100000,
+    "shoulder_blend_us": 250000,
+    "inertial_orientation_retained": true,
+    "confidence_decay": true
+  },
+  "rpcs3": {
+    "version": "0.0.42-19745-2dc6cf01",
+    "evidence_directory": "reports/runtime/wp310-rpcs3-v053-move-final2",
+    "camera_and_gem_imports_loaded": true,
+    "camera_init_executed": true,
+    "failure_stage": "camera_get_type",
+    "native_result_signed": -2146170873,
+    "native_result_hex": "0x80140807",
+    "native_result_name": "CAMERA_ERRO_NO_DEVICE_FOUND",
+    "timed_out": false,
+    "guest_failures": 0,
+    "tty_bytes": 209,
+    "tty_sha256": "e79af6109a665d6201ab9329a23af96371d54d9483a073e93c960cad093f6da2",
+    "rpcs3_log_bytes": 339241,
+    "rpcs3_log_sha256": "298d07a01e708f63b359c0847511346b9bdfa908d359325497b8d2aa1806c3a5"
+  },
+  "verification": {
+    "release_ctest": "10/10",
+    "asan_ubsan_ctest": "10/10",
+    "ps3_gcc": "13.2.0",
+    "ps3_warnings_as_errors": true,
+    "native_probe_compile_and_link": true,
+    "rpcs3_absence_path_passed": true
+  },
+  "hardware_artifact": {
+    "label": "wp310-v0.53-move-capability",
+    "raw_elf_bytes": 2492960,
+    "raw_elf_sha256": "9b65ef1cb4afd69729f88b0faf816717749b1b1d91ba9bd836e9b48cf3867b2b",
+    "eboot_bytes": 119648,
+    "eboot_sha256": "3a22f207555f9650a0effe9bdce1b80bc2d4037ea0dbb049845a28ff727db40b",
+    "package_bytes": 121264,
+    "package_sha256": "01ba2f72cf72aebe57aec1fa82a7a09d93c4c770476bebbeed7325358089b2b6",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "contains_game_data": false
+  },
+  "evidence_boundary": {
+    "host_tracking_policy": true,
+    "native_api_imports": true,
+    "native_no_eye_path": true,
+    "camera_frames": false,
+    "gem_updates": false,
+    "spurs_gem_jobs": false,
+    "one_move_optical": false,
+    "two_move_optical": false,
+    "navigation_pad": false,
+    "physical_console": false,
+    "tracking_latency": false,
+    "dual_move_plus_framepacked_30fps": false
+  },
+  "hardware_gate": {
+    "instructions": "docs/wp310-hardware-move-check.md",
+    "result_path": "/dev_hdd0/tmp/openmw_ps3_wp310_move.txt",
+    "run_after_wp400_framepacked_check": true
+  },
+  "provenance": {
+    "implementation": "original",
+    "public_api_reference": "pinned_PSL1GHT_headers_and_samples",
+    "local_Quake_Move_code_reused": false
+  }
+}

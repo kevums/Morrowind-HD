@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1151-DUAL-EXISTING-STDIO-TRACE",
+  "status": "implementation_complete_rpcs3_gate_passed",
+  "date": "2026-08-30",
+  "completion_claimed": false,
+  "physical_ps3_evidence": false,
+  "source_checkpoint": "c459ed6+wp1151",
+  "physical_input": {
+    "evidence": "reports/runtime/wp1150-v1.89-hardware-xmb-0001",
+    "result": "black_then_return_to_xmb",
+    "wp1149_image_confirmed": true,
+    "raw_lv2_writer_physical_result": "failed_to_replace_existing_trace",
+    "rpcs3_raw_lv2_result": "passed",
+    "classification": "emulator_only_filesystem_success"
+  },
+  "implementation": {
+    "parse_options_variant": 1151,
+    "primary_trace": "/dev_hdd0/tmp/openmw_ps3_wp942_engine_trace.txt",
+    "secondary_trace": "/dev_hdd0/tmp/openmw_ps3_wp1143_installed_runtime_root.txt",
+    "trace_writer": "fopen_fwrite_fflush_fclose",
+    "trace_destinations_preexisting_on_physical_ps3": true,
+    "raw_lv2_trace_writer": false,
+    "mirrored_categories": [
+      "engine",
+      "parse_options",
+      "settings",
+      "exception"
+    ],
+    "dedicated_parse_settings_exception_files": false,
+    "tes3mp_session_layer_compiled": false,
+    "single_player_first": true
+  },
+  "sdoj_reference": {
+    "path": "F:/DEV/SDOJ/work/sdoj-ps3/source/main.c",
+    "pattern": "fopen_fwrite_fflush_fclose"
+  },
+  "cell_image": {
+    "bytes": 94441616,
+    "sha256": "7005d454ab3be2edc4c9f6003d40f87100ca6e647e86068a30f92f1b3774747f",
+    "opd_size_hex": "0x2805f0",
+    "development_app_home_references": 0,
+    "inline_savres_branch_count": 0
+  },
+  "eboot": {
+    "bytes": 18475200,
+    "sha256": "1b2a2458472379e1fab2908188c51c97093cbf356c8cbd47ca73e200841269f7"
+  },
+  "rpcs3": {
+    "evidence": "reports/runtime/wp1151-dual-existing-stdio-rpcs3-0001",
+    "installed_title_layout": true,
+    "preexisting_trace_files_exercised": true,
+    "primary_trace_passed": true,
+    "secondary_trace_passed": true,
+    "engine_loop_observed": true,
+    "exception_absent": true,
+    "dedicated_traces_absent": true,
+    "passed": true,
+    "is_not_physical_proof": true
+  },
+  "adr": "docs/adr/0309-use-proven-stdio-for-existing-physical-traces.md",
+  "hardware_gate": "WP-1152 v1.90 pending"
+}

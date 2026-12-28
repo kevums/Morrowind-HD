@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1188-COMPACT-WATER-GRID",
+  "decision": "retained_and_packaged_for_physical_ps3",
+  "source_contract": {
+    "segments": 40,
+    "source_vertices": 6400,
+    "compact_vertices": 1681,
+    "indices": 9600,
+    "source_attribute_bytes": 204800,
+    "compact_attribute_bytes": 53792,
+    "attribute_byte_reduction": 151008,
+    "attribute_percent_reduction": 73.734375,
+    "exact_position_uv_reuse": true
+  },
+  "accepted_rpcs3_evidence": "reports/runtime/wp1188-compact-water-grid-rpcs3-0005",
+  "runtime": {
+    "eboot_sha256": "a4013814d04481ad172dff6b50fa1fa78cdbfc205d3959d7f1c10fb60d4d81fa",
+    "save_reads": 1,
+    "loaded_save_settling_markers": 1,
+    "distant_natural_control_markers": 1,
+    "residency_updates": 6,
+    "activations": 45,
+    "far_activations": 28,
+    "far_visible_scenery": 28,
+    "final_residents": 65,
+    "minimum_available_bytes": 22126592,
+    "memory_blocked": 0,
+    "enomem": 0,
+    "bad_alloc": 0,
+    "fatal": 0,
+    "final_frame_nonblack": 914464,
+    "final_frame_world_nonblack": 689264,
+    "direct_window_fps": 55.94,
+    "direct_window_observation": "continuous textured water, land, dock, HUD, and distant natural rocks visible; no water-grid seams observed"
+  },
+  "hardware_package": {
+    "path": "artifacts/updates/wp1188-v2.03-water-distant-hardware-save-safe/openmw-ps3-wp1188-v2.03-water-distant-hardware-save-safe-update.gnpdrm.pkg",
+    "sha256": "7d2239425b0d1d0c5d3188ac4e7d8deec87aecab57a825d08e5e6640447328a7",
+    "bytes": 26475120,
+    "title_id": "OMWP00010",
+    "version": "02.03",
+    "files": 392,
+    "directories": 63,
+    "items": 455,
+    "existing_save_files_preserved": true,
+    "bethesda_game_data_included": false,
+    "physical_ps3_result": "pending"
+  }
+}

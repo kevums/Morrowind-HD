@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1246-INLINE-BOUND-TEXTURES",
+  "decision": "rejected",
+  "scope": "Replace the recursive PS3 NIF bound-texture std::vector with a four-entry boost::container::small_vector while retaining heap spill fallback and the non-PS3 std::vector path.",
+  "source_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "candidate_behavior": {
+    "active_ps3_guard": "__PSL1GHT__",
+    "ps3_container": "boost::container::small_vector<unsigned int, 4>",
+    "inline_capacity": 4,
+    "heap_spill_fallback_retained": true,
+    "non_ps3_container": "std::vector<unsigned int>",
+    "visual_policy_changed": false,
+    "candidate_set_changed": false
+  },
+  "control_medians_microseconds": {
+    "nif": 115488,
+    "osg": 140599,
+    "image_manager": 65947,
+    "graph": 74652,
+    "resource_chain": 272828
+  },
+  "candidate_observation": {
+    "path": "reports/runtime/wp1246-inline-bound-textures-rpcs3-0001",
+    "nif_microseconds": 131526,
+    "osg_microseconds": 136161,
+    "image_manager_microseconds": 54431,
+    "graph_microseconds": 81730,
+    "resource_chain_microseconds": 267687,
+    "minimum_available_bytes": 17080320,
+    "correctness_passed": true
+  },
+  "observed_change_percent": {
+    "nif_reduction": -13.89,
+    "osg_reduction": 3.16,
+    "image_manager_reduction": 17.46,
+    "graph_reduction": -9.48,
+    "resource_chain_reduction": 1.88
+  },
+  "bound_texture_profile": {
+    "models": 42,
+    "profiled_nodes": 376,
+    "entry_elements": 0,
+    "post_property_elements": 184,
+    "zero_entry_nodes": 376,
+    "one_entry_nodes": 0,
+    "two_to_four_entry_nodes": 0,
+    "entry_spill_nodes": 0,
+    "post_property_spill_nodes": 0,
+    "maximum_elements": 1,
+    "longboat_profiled_nodes": 89,
+    "longboat_entry_elements": 0,
+    "longboat_post_property_elements": 43,
+    "longboat_maximum_elements": 1
+  },
+  "decision_basis": [
+    "All 376 recursive node entries carried an empty inherited bound-texture list, so std::vector copies in the measured corpus already performed no element allocation or copying.",
+    "Properties produced 184 total list entries, every resulting list had at most one element, and no list reached the heap-spill path.",
+    "The targeted graph slice was 81730 microseconds, 9.48 percent slower than the WP1239 control median of 74652 microseconds.",
+    "The broader OSG and resource-chain totals appeared faster only because image-manager time fell outside the candidate path; that unrelated variance cannot promote the container change.",
+    "The mechanism had zero inherited-list allocation opportunities and the first target observation regressed, so additional repeats cannot establish the intended optimization and were not run."
+  ],
+  "correctness": {
+    "runs_passed": 1,
+    "fatal_lines_total": 0,
+    "prebuffered_models": 42,
+    "distant_object_instances": 108,
+    "direct_save_read_observed": true,
+    "compact_water_grid_observed": true,
+    "stereo_fixed_ui_gate_passed": true,
+    "minimum_available_bytes": 17080320,
+    "control_minimum_available_bytes": 18128896,
+    "candidate_memory_floor_reduction_bytes": 1048576,
+    "memory_floor_bytes": 12582912,
+    "memory_floor_passed": true
+  },
+  "identity": {
+    "diagnostic_raw_elf_sha256": "a637fda317f9a89ae8304553ff847fe7d55df8a426ebb8a375affe0526d90512",
+    "diagnostic_linked_elf_sha256": "2cb1e9503542ad6f9a5fe6efef65aa3563a4fbf82c1a77c946ef214832573263",
+    "diagnostic_eboot_sha256": "547eefc99d65ae56c664b71dfa88ac4c1cc4458780b1db0ff89de1f531d72f4e",
+    "diagnostic_stage_manifest_sha256": "667c300259ca1049ea20caa47895761f262d0bd99a539c56064283aff9e4335f",
+    "diagnostic_opd_size_hex": "280d70",
+    "inline_savres_branches": 0,
+    "linked_import_count": 585,
+    "linked_import_table_passed": true,
+    "diagnostic_raw_bytes": 94587232,
+    "diagnostic_eboot_bytes": 18536992,
+    "rpcs3_config_restored_sha256": "2d42cb4e5cb5b44f4daf2c2efb61c0615fde4e6999528ec940c875e7fc732347"
+  },
+  "restoration": {
+    "active_nifloader_sha256": "a33ecee925ec0dad15c2ff6b8b7fbdf21719b20a0954166d6a36abcb0cc95b9d",
+    "candidate_overlay_absent": true,
+    "timing_overlays_absent": true,
+    "production_translation_unit_recompiled": true
+  },
+  "measurement_boundary": "RPCS3 static-interpreter timings support relative code-path selection, not physical-PS3 frame-rate claims.",
+  "candidate_overlay_applied_to_active_source": false,
+  "active_production_baseline": "WP-1239-SEMANTIC-TEXTURE-TYPE-CACHE",
+  "hardware_package_created": false,
+  "physical_ps3_evidence": false,
+  "pending_hardware_gate": "WP1216 is the first software-cursor package; WP1214 has no software mouse."
+}

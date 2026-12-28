@@ -1,0 +1,50 @@
+{
+  "work_package": "WP-1323",
+  "host_pipeline_session": 67935,
+  "host_pipeline_exit_code": 0,
+  "renderer_regression_session": 57354,
+  "renderer_regression_exit_code": 0,
+  "original_negative_control_session": 28451,
+  "original_negative_control_outer_exit_code": 0,
+  "original_negative_control_test_exit_code": 1,
+  "original_control_failure": "vertex colors cannot modulate an untextured material whose source ignores them",
+  "source_sha256": {
+    "platform/ps3/osg/OsgConstantDiffuse.hpp": "915829f42fe072384e1f0158ad28810fe42d93f4e3fab7d44759cd88d2bbf7c0",
+    "platform/ps3/osg/OsgFiniteShaderSink.cpp": "5b7705375c4afdf3c3457e2436133ae51a454abc9357f445f83bc6c1989abf1c",
+    "tests/renderer/test_untextured_pipeline_wp1322.cpp": "3e7a8c2248b040114dd08a14fd291c8771583cb7d2396fed3c19905e82852874",
+    "scripts/check-untextured-pipeline-wp1322.sh": "edf4d0f1ad7b3b6517c31b106a4644124a5a3f9c671fe1005c07a3bf27195f8f",
+    "scripts/check-untextured-regressions-wp1322.sh": "af1e789941e49fecca0e03f173be601fe0094eada3d25c07f9ed0ebce49ca0ed",
+    "scripts/check-untextured-color-control-wp1323.sh": "48e6c452e0d758393e296b02fd38a9dd759231f9b862d053f9931581fd4e7ad8"
+  },
+  "evidence_sha256": {
+    "artifacts/wp1323-untextured-host-pipeline-v3.log": "7d772793d9273131e5b5104c18b95772e394c484d524ca4b1f0b1abf8bb19da6",
+    "artifacts/wp1323-renderer-regressions-v1.log": "8a9bd994cfcdfc9a5523448b05e70ecab9998c09586f239c00c6b786ec707808",
+    "artifacts/wp1323-original-color-negative-control-v1.log": "a1bb98eedde47133727c92fb667aba2c3fe517e9f521a957efe18b02052fac26",
+    "artifacts/diagnostics/wp1323-original-color-negative-control-v1/inputs.sha256": "519ff1e9f6d6f9c884fbef42be3a30d5fe290634e0c6aabe5fc978a3bf2222d5",
+    "artifacts/diagnostics/wp1323-original-color-negative-control-v1/input-recheck.log": "573cc317130a324e687e48e72d86579e8307a0ae98dd9964a7dcedeadbc9c49d"
+  },
+  "all_host_compilation_werror": true,
+  "actual_osg_pipeline_checks_passed": true,
+  "all_original_renderer_regressions_passed": true,
+  "observed_material_and_fog_preserved": true,
+  "vertex_color_arrays_rejected": true,
+  "missing_wrong_typed_nonzero_uniforms_rejected": true,
+  "live_stateset_override_and_protection_checked": true,
+  "ordinary_and_untextured_draws_recover_after_negative_cases": true,
+  "native_layout_unchanged_from_wp1322": true,
+  "compile_attempts": [
+    {
+      "session": 94335,
+      "exit_code": 1,
+      "reason": "Test used unavailable StateSet.setUniformMode; corrected to addUniform."
+    },
+    {
+      "session": 61109,
+      "exit_code": 1,
+      "reason": "Pinned OSG exposes only non-const getStateSetStack; resolver now matches existing extractor API."
+    }
+  ],
+  "native_execution_verified": false,
+  "physical_ps3_evidence": false,
+  "hardware_package_promoted": false
+}

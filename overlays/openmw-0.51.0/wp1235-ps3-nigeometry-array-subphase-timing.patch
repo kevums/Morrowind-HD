@@ -1,0 +1,107 @@
+diff --git a/components/nifosg/nifloader.hpp b/components/nifosg/nifloader.hpp
+--- a/components/nifosg/nifloader.hpp
++++ b/components/nifosg/nifloader.hpp
+@@ -39,0 +40,4 @@ namespace NifOsg
++        std::uint64_t mGeometryVertexArrayUs = 0;
++        std::uint64_t mGeometryNormalArrayUs = 0;
++        std::uint64_t mGeometryColorArrayUs = 0;
++        std::uint64_t mGeometryUvArrayUs = 0;
+@@ -54,0 +59,8 @@ namespace NifOsg
++        std::uint32_t mVertexArrayCount = 0;
++        std::uint32_t mNormalArrayCount = 0;
++        std::uint32_t mColorArrayCount = 0;
++        std::uint32_t mUvArrayCount = 0;
++        std::uint64_t mVertexElementCount = 0;
++        std::uint64_t mNormalElementCount = 0;
++        std::uint64_t mColorElementCount = 0;
++        std::uint64_t mUvElementCount = 0;
+diff --git a/components/nifosg/nifloader.cpp b/components/nifosg/nifloader.cpp
+--- a/components/nifosg/nifloader.cpp
++++ b/components/nifosg/nifloader.cpp
+@@ -1642,12 +1642,36 @@ namespace NifOsg
+             const auto& normals = niGeometryData->mNormals;
+             const auto& colors = niGeometryData->mColors;
+ 
+-            geometry->setVertexArray(new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
++            {
++                Ps3OsgPhaseTimer timer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryVertexArrayUs : nullptr);
++                geometry->setVertexArray(
++                    new osg::Vec3Array(static_cast<unsigned>(vertices.size()), vertices.data()));
++            }
++            if (mPs3Timing != nullptr)
++            {
++                ++mPs3Timing->mVertexArrayCount;
++                mPs3Timing->mVertexElementCount += vertices.size();
++            }
+             if (!normals.empty())
++            {
++                Ps3OsgPhaseTimer timer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryNormalArrayUs : nullptr);
+                 geometry->setNormalArray(new osg::Vec3Array(static_cast<unsigned>(normals.size()), normals.data()),
+                     osg::Array::BIND_PER_VERTEX);
++            }
++            if (mPs3Timing != nullptr && !normals.empty())
++            {
++                ++mPs3Timing->mNormalArrayCount;
++                mPs3Timing->mNormalElementCount += normals.size();
++            }
+             if (!colors.empty())
++            {
++                Ps3OsgPhaseTimer timer(
++                    mPs3Timing != nullptr ? &mPs3Timing->mGeometryColorArrayUs : nullptr);
+                 geometry->setColorArray(new osg::Vec4Array(static_cast<unsigned>(colors.size()), colors.data()),
+                     osg::Array::BIND_PER_VERTEX);
++            }
++            if (mPs3Timing != nullptr && !colors.empty())
++            {
++                ++mPs3Timing->mColorArrayCount;
++                mPs3Timing->mColorElementCount += colors.size();
++            }
+ 
+             const auto& uvlist = niGeometryData->mUVList;
+             int textureStage = 0;
+@@ -1664,9 +1688,18 @@ namespace NifOsg
+                     uvSet = 0;
+                 }
+ 
+-                geometry->setTexCoordArray(textureStage,
+-                    new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
+-                    osg::Array::BIND_PER_VERTEX);
++                {
++                    Ps3OsgPhaseTimer timer(
++                        mPs3Timing != nullptr ? &mPs3Timing->mGeometryUvArrayUs : nullptr);
++                    geometry->setTexCoordArray(textureStage,
++                        new osg::Vec2Array(static_cast<unsigned>(uvlist[uvSet].size()), uvlist[uvSet].data()),
++                        osg::Array::BIND_PER_VERTEX);
++                }
++                if (mPs3Timing != nullptr)
++                {
++                    ++mPs3Timing->mUvArrayCount;
++                    mPs3Timing->mUvElementCount += uvlist[uvSet].size();
++                }
+             }
+             }
+ 
+diff --git a/components/resource/scenemanager.cpp b/components/resource/scenemanager.cpp
+--- a/components/resource/scenemanager.cpp
++++ b/components/resource/scenemanager.cpp
+@@ -867 +867,4 @@ namespace Resource
+-                    "ni_geometries=%u bs_geometries=%u\n",
++                    "ni_geometries=%u bs_geometries=%u array_vertex_us=%llu array_normal_us=%llu "
++                    "array_color_us=%llu array_uv_us=%llu vertex_arrays=%u normal_arrays=%u "
++                    "color_arrays=%u uv_arrays=%u vertex_elements=%llu normal_elements=%llu "
++                    "color_elements=%llu uv_elements=%llu\n",
+@@ -893 +896,12 @@ namespace Resource
+-                    ps3OsgTiming.mNiGeometryCount, ps3OsgTiming.mBsGeometryCount);
++                    ps3OsgTiming.mNiGeometryCount, ps3OsgTiming.mBsGeometryCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryVertexArrayUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryNormalArrayUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryColorArrayUs),
++                    static_cast<unsigned long long>(ps3OsgTiming.mGeometryUvArrayUs),
++                    ps3OsgTiming.mVertexArrayCount, ps3OsgTiming.mNormalArrayCount,
++                    ps3OsgTiming.mColorArrayCount, ps3OsgTiming.mUvArrayCount,
++                    static_cast<unsigned long long>(ps3OsgTiming.mVertexElementCount),
++                    static_cast<unsigned long long>(ps3OsgTiming.mNormalElementCount),
++                    static_cast<unsigned long long>(ps3OsgTiming.mColorElementCount),
++                    static_cast<unsigned long long>(ps3OsgTiming.mUvElementCount));

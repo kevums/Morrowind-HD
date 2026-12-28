@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-940",
+  "status": "implementation_and_forced_1080p_rpcs3_gate_passed",
+  "date": "2026-08-23",
+  "source_checkpoint": "3539b06",
+  "completion_claimed": false,
+  "physical_input": {
+    "tested_package": "WP-939 single-player",
+    "tes3mp_package_tested": false,
+    "evidence": "reports/runtime/wp939-hardware-xmb-0001",
+    "result": "returned_to_xmb_after_start_game",
+    "configured_resolution": "1080p",
+    "target_resolution": "720p",
+    "adopted_pitch_bytes": 7680,
+    "adopted_capacity_height": 1080,
+    "video_configure_result": 0,
+    "display_buffer_registration_result": 0,
+    "failed_phase": "target_confirm",
+    "engine_entry_observed": false,
+    "visible_world_observed": false,
+    "secondary_ready_files_classified_as_stale": true
+  },
+  "decision": {
+    "successful_native_video_configure_is_authoritative": true,
+    "successful_display_buffer_registration_is_authoritative": true,
+    "post_transition_resolution_and_state_queries_are_diagnostic": true,
+    "post_transition_query_mismatch_is_nonfatal": true,
+    "durable_confirmation_trace": "/dev_hdd0/tmp/openmw_ps3_wp940_video_confirmation_trace.txt",
+    "durable_confirmation_schema": 1
+  },
+  "runtime": {
+    "elf": "artifacts/diagnostics/wp940-nonfatal-video-confirmation-runtime/openmw-wp940-linked.elf",
+    "elf_bytes": 56699656,
+    "elf_sha256": "04cb831111b32745e2628c737c10c0ba319808f8d91792cc078db35735e9d54e",
+    "eboot": "artifacts/diagnostics/wp940-nonfatal-video-confirmation-runtime/EBOOT.BIN",
+    "eboot_bytes": 18625824,
+    "eboot_sha256": "f86f93753a50e4c86bad57772614d85c3ae38545928d0b1408f66858c63d592b",
+    "application_import_table_nonzero": true
+  },
+  "rpcs3": {
+    "accepted_evidence": "reports/runtime/wp940-owned-goty-nonfatal-video-confirmation-rpcs3-0002",
+    "discarded_same_mode_evidence": "reports/runtime/wp940-owned-goty-nonfatal-video-confirmation-rpcs3-0001",
+    "discarded_same_mode_reason": "720p retained-adopted regression passed but did not exercise changed-mode confirmation",
+    "decoder": "Interpreter (static)",
+    "forced_initial_resolution": "1920x1080",
+    "target_resolution": "1280x720",
+    "elapsed_seconds": 161.902,
+    "video_transition_phases": [
+      "begin",
+      "target_configure",
+      "target_buffers",
+      "target_resolution_advisory",
+      "target_state_advisory",
+      "complete"
+    ],
+    "video_confirmation_classification": "confirmation_matched_and_accepted",
+    "all_owned_goty_masters_loaded": true,
+    "new_game_start_observed": true,
+    "interior_change_observed": true,
+    "native_world_presented": true,
+    "world_draws": 15,
+    "geometry_uploads": 327,
+    "readback_width": 1280,
+    "readback_height": 720,
+    "readback_nonblack_pixels": 8734,
+    "world_region_nonblack_pixels": 2069,
+    "fatal_lines": 0,
+    "cell_enomem_lines": 0,
+    "gate_passed": true,
+    "result_sha256": "dd7ebd556baba323aca0a0e7bdb35b3e4fac91e6cb5cd2b9c85714983a44a9a2",
+    "tty_sha256": "bf39c36d7127c496b9d7e34d144023421d21c66a5b4e2290d71a6b522c2523c6",
+    "rsx_trace_sha256": "d7ab2dc4428b17430f5d08f382b37c017486712c6327a416beb26732b91a44a9",
+    "video_transition_trace_sha256": "e81393b9ab3a1f4f56041a26679444829735167329250352d3d1934b281be5fd",
+    "video_confirmation_trace_sha256": "8eb38146f44a6d3e08ae0a18c483142f8481eb1146a2a5b3a50d2fb6380ae173",
+    "physical_ps3_evidence": false
+  },
+  "verification": {
+    "focused_wp9_renderer_python_tests_passed": 178,
+    "broad_renderer_python_tests_passed": 808,
+    "cell_rsx_runtime_build_passed": true,
+    "cell_full_openmw_link_passed": true,
+    "powershell_parsers_passed": true
+  },
+  "hardware_boundary": {
+    "single_player_physical_start_to_visible_world": "open_followup_package_required",
+    "tes3mp_physical_start_to_visible_world": "open_not_tested",
+    "single_player_and_tes3mp_share_engine_rsx_input_display_and_content": true,
+    "tes3mp_adds_session_and_network_layer": true,
+    "rpcs3_is_implementation_evidence_not_physical_proof": true,
+    "cecha_b_deferred": true
+  }
+}

@@ -1,0 +1,39 @@
+--- a/BulletCollision/NarrowPhaseCollision/btGjkEpa2.cpp
++++ b/BulletCollision/NarrowPhaseCollision/btGjkEpa2.cpp
+@@ -1,4 +1,9 @@
+ #include <platform/ps3/diagnostics/BulletSweepTrace.hpp>
++#if defined(__PSL1GHT__)
++#include "LinearMath/btAlignedAllocator.h"
++#include <memory>
++#include <new>
++#endif
+ /*
+ Bullet Continuous Collision Detection and Physics Library
+ Copyright (c) 2003-2008 Erwin Coumans  http://continuousphysics.com/Bullet/
+@@ -990,7 +995,26 @@
+ 	{
+ 		case GJK::eStatus::Inside:
+ 		{
++#if defined(__PSL1GHT__)
++            // The PS3 loader provides a 64 KiB main stack. EPA's fixed face and
++            // vertex arrays alone occupied most of it at this nested call site.
++            // Keep each query's storage private, aligned, and exception-safe.
++            struct EpaDeleter
++            {
++                void operator()(EPA* value) const
++                {
++                    value->~EPA();
++                    btAlignedFree(value);
++                }
++            };
++            void* const memory = btAlignedAlloc(sizeof(EPA), 16);
++            if (!memory)
++                throw std::bad_alloc();
++            std::unique_ptr<EPA, EpaDeleter> storage(new (memory) EPA);
++            EPA& epa = *storage;
++#else
+ 			EPA epa;
++#endif
+ 			PS3_BULLET_SCOPE(ps3EpaEval, "epa_evaluate", 0, 0)
+ 			EPA::eStatus::_ epa_status = epa.Evaluate(gjk, -guess);
+ 			PS3_BULLET_END(ps3EpaEval)

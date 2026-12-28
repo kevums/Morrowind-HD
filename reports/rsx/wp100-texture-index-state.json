@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-100",
+  "checkpoint": "texture_index_state_v0.3",
+  "status": "emulator_tested",
+  "scope_status": "partial_wp100_checkpoint",
+  "implementation": {
+    "backend": "original direct librsx RsxRenderDevice",
+    "texture": {
+      "format": "A8R8G8B8 linear",
+      "base_dimensions": "32x32",
+      "mip_levels": 3,
+      "pitch_bytes": 128,
+      "selection": "explicit tex2Dlod plus per-draw native 8.8 min/max LOD clamp"
+    },
+    "geometry": {
+      "textured_vertices": 12,
+      "indices": 18,
+      "index_type": "GCM_INDEX_TYPE_16B",
+      "draws": 3
+    },
+    "state_cases": [
+      "scissor",
+      "alpha blend",
+      "depth test/write",
+      "back-face cull/front-face winding",
+      "viewport",
+      "alpha test reject/pass"
+    ],
+    "donor_code_imported": false,
+    "donor_generated_microcode_imported": false
+  },
+  "runtime_result": {
+    "passed": true,
+    "width": 1280,
+    "height": 720,
+    "clear_triangle_regression": {
+      "passed": true,
+      "frames_presented": 16,
+      "non_clear_samples": 729,
+      "sample_fnv1a64": "0x6d512b1841c3fc6f"
+    },
+    "texture_index": {
+      "frames_presented": 2,
+      "shader_loaded": true,
+      "indexed_draw_submitted": true,
+      "mip_sampling_passed": true,
+      "mip_pixels": ["0x10ff2020", "0x1020ff20", "0x102020ff"],
+      "sample_fnv1a64": "0x4024d73df2a7c60f"
+    },
+    "state_matrix": {
+      "passed": true,
+      "scissor": {
+        "passed": true,
+        "inside": "0x10ff0000",
+        "outside": "0x102040ff"
+      },
+      "blend": {
+        "passed": true,
+        "pixel": "0x10800080",
+        "operation": "50% red source over blue destination"
+      },
+      "depth": {
+        "passed": true,
+        "pixel": "0x1000ff00",
+        "operation": "near green retained over later far red with LESS"
+      },
+      "cull": {
+        "passed": true,
+        "accepted": "0x10ff0000",
+        "rejected": "0x102040ff"
+      },
+      "viewport": {
+        "passed": true,
+        "inside": "0x10ffff00",
+        "outside": "0x102040ff"
+      },
+      "alpha_test": {
+        "passed": true,
+        "rejected": "0x102040ff",
+        "accepted": "0x1000ff00",
+        "source_alpha": 128,
+        "reject_reference": 200,
+        "accept_reference": 64
+      },
+      "sample_fnv1a64": "0xa5df2d8489100ee7"
+    }
+  },
+  "emulator": {
+    "version": "RPCS3 v0.0.42-19745-2dc6cf01 Alpha | master",
+    "executable_sha256": "679f6106c445df691c85798370cb342a91a2b3fd531c9226c5808b327ef5607f",
+    "launch_mode": "--no-gui",
+    "write_color_buffers_during_probe": true,
+    "configuration_restored_after_probe": true,
+    "runtime_evidence": {
+      "directory": "reports/runtime/wp100-rpcs3-20260813-174406",
+      "rpcs3_log": {
+        "bytes": 341207,
+        "sha256": "a6beb1b736b72d028407196c4c6376df78e570398c6c02198cde73a2da115bd3"
+      },
+      "tty_log": {
+        "bytes": 949,
+        "sha256": "980b7c54b99d40c0a10e4adffaa5910a8c55a58a85595a5b01956bd0029be0bc"
+      }
+    }
+  },
+  "shader_manifest": {
+    "toolchain_lock": "config/shader-toolchain-lock.json",
+    "cgcomp_sha256": "c15595695692ce1a50db69cf8388ee26fe6229aee8dc4855faa40f76b9aa599b",
+    "libcg_sha256": "01c8bbbd3c373cb5f337ab0fd7a252b9d01212d35ffc1e2ea2ea8de9d1e557d3",
+    "libcg_bundled": false,
+    "new_items": [
+      {
+        "stage": "vertex_textured_lod",
+        "source": "platform/ps3/rsx/shaders/textured_lod.vcg",
+        "source_bytes": 288,
+        "source_sha256": "249a1f524365a168504d54e7905c4cae47e9826ac5767cf75a33b745a93f629c",
+        "output_bytes": 144,
+        "output_sha256": "c8a4426f288ab0c828dad2bc7bb53ee5544228c64f9422194207cb0a7c244898"
+      },
+      {
+        "stage": "fragment_textured_lod",
+        "source": "platform/ps3/rsx/shaders/textured_lod.fcg",
+        "source_bytes": 204,
+        "source_sha256": "8123fa7099a92c62d11fcd06865af208a505a33923dff1d26f25c244600d5d86",
+        "output_bytes": 224,
+        "output_sha256": "e1ce7a161d3b614cf44fd0ea24d52a6e9cdedc182f1b34e1def7040e269f7064"
+      }
+    ],
+    "legal_status": "Original shader source is tracked. NVIDIA libCg.so is separately installed and never bundled; its redistribution and generated-output terms remain a separate review gate."
+  },
+  "build_artifacts": {
+    "clean_rebuild_match": true,
+    "elf": {
+      "bytes": 1507840,
+      "sha256": "d9241623406e36ad4006afd371348e118a75fa549a6def1e47684ca798aa7b12"
+    },
+    "linker_map": {
+      "bytes": 705031,
+      "sha256": "5425b46bbbe349d28dd007ef13ac839ad2f22f22451b871a4f0edabc88658571"
+    }
+  },
+  "rolling_update": {
+    "version": "v0.3",
+    "payload_files": ["PARAM.SFO", "USRDIR/EBOOT.BIN"],
+    "hash_scope": "tested_package_instance; NPDRM encryption is not byte-reproducible across packaging runs",
+    "param_sfo_sha256": "0726fa456b329990924a4d0148aca35a09b74350eea5b4618d45f9576b91e034",
+    "eboot_sha256": "eeb7dfe37d38f8b7063c5c94f5120a79d7d0a3d470ac2f201f14befe7e648327",
+    "raw_package_sha256": "4d7cfcd10cafb3c075efe38a27b1e016e6900dd8e025c2587d4bb5073465abd7",
+    "final_package_sha256": "3fd3bcda43ba186c3d432601de8c639d89af38051d6ac8aba82e5c11b1014742"
+  },
+  "validated_capabilities": [
+    "linear A8R8G8B8 texture sampling",
+    "three stored and sampled mip levels",
+    "16-bit indexed triangle draws",
+    "fragment sampler and constant lookup",
+    "scissor and viewport state",
+    "source-alpha blending",
+    "depth test and depth write",
+    "front-face selection and back-face culling",
+    "alpha-function reject and pass",
+    "state reset between probe phases",
+    "local-to-main render-target readback"
+  ],
+  "remaining_wp100_capabilities": [
+    "render-to-texture targets",
+    "shadow/depth texture targets",
+    "eye-target allocation and stereo composition hooks"
+  ],
+  "hardware_status": "not_tested",
+  "hardware_test_required_now": false
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1128",
+  "date": "2026-08-30",
+  "baseline_audit": "reports/dependencies/wp892-product-requirements-audit.json",
+  "focus": "Base-Morrowind single-player exterior visibility before TES3MP-specific work",
+  "changes": [
+    {
+      "requirement": "Single-player first",
+      "status": "improved_open",
+      "evidence": "The deterministic single-player route exposes rocks, ground cover, and more terrain at 3072, but broad-world correctness and physical hardware remain unproven."
+    },
+    {
+      "requirement": "Shared OpenMW engine and native RSX path",
+      "status": "preserved",
+      "evidence": "The accepted candidate changes only the shared PS3 viewing-distance setting and uses the same EBOOT as the control."
+    },
+    {
+      "requirement": "TES3MP-specific implementation",
+      "status": "deferred",
+      "evidence": "No TES3MP session-layer code or server state was changed."
+    },
+    {
+      "requirement": "Performance and memory",
+      "status": "bounded_improvement",
+      "evidence": "3072 averages 38.69 simulated FPS and has 9,871,360 capture-time bytes available, above the 8 MiB activation floor."
+    },
+    {
+      "requirement": "Physical PS3 proof",
+      "status": "open",
+      "evidence": "No WP1128 hardware package was created or requested; all new evidence is RPCS3-only."
+    }
+  ],
+  "accepted_default": {
+    "setting": "Camera/viewing distance",
+    "old_value": 2048,
+    "new_value": 3072
+  },
+  "rejected_candidate": {
+    "value": 4096,
+    "reason": "Lower capture headroom and unresolved canopy/rigging fragmentation"
+  },
+  "single_player_start_to_visible_world_gate_complete": false,
+  "tes3mp_start_to_visible_world_gate_complete": false,
+  "physical_ps3_evidence": false
+}

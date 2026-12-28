@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1133",
+  "checkpoint": "first and second native terrain-blend layers are visually safe on the compressed 4096-unit single-player route",
+  "single_player_priority": true,
+  "physical_ps3_evidence": false,
+  "accepted": {
+    "terrain_blend_submitted": 54,
+    "terrain_blend_total": 77,
+    "layers": [1, 2],
+    "same_executable_ab": true
+  },
+  "rejected": {
+    "layer": 3,
+    "reason": "two saturated 64-pixel horizontal streaks appear in the sky",
+    "submitted_with_layer_three": 68,
+    "saturated_sky_streak_pixels": 128
+  },
+  "open_gates": {
+    "third_layer_rogue_draw_owner": true,
+    "fourth_or_deeper_rejected_leaves": 9,
+    "native_sky_leaves": 0,
+    "pale_far_horizon": true,
+    "broad_world_complete": false,
+    "single_player_start_to_visible_world_physical": true,
+    "tes3mp_start_to_visible_world": true
+  },
+  "next_independently_testable_gap": {
+    "work_package": "WP-1134",
+    "name": "third-layer rogue horizontal streak owner",
+    "method": "capture and replay the bounded third-layer records by stable geometry/program/state identity, accepting one subset at a time",
+    "acceptance": [
+      "identify the exact third-layer record or state class that creates the streak",
+      "retain only third-layer submissions that do not produce saturated sky streak pixels",
+      "preserve 54 accepted first/second submissions and 31 terrain-base submissions",
+      "no fatal or allocation failure",
+      "keep physical claims and TES3MP-specific work out of scope"
+    ],
+    "hardware_test_policy": "do not request hardware while the visual regression is fully observable in RPCS3"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "work_package": "WP-1043",
+  "date": "2026-08-26",
+  "title": "Current-image TES3MP settled-exterior base animation-source substage trace",
+  "status": "accepted_diagnostic_keyframe_manager_get_bad_alloc",
+  "source_checkpoint": "02f524b+WP1043",
+  "verification": "reports/runtime/wp1043-owned-goty-tes3mp-base-anim-source-substage-trace-rpcs3-0001/base-anim-source-substage-trace-verification.json",
+  "verification_sha256": "92f26e280d8c03286169cc364122ea8b4cda9baeb4866319d26477bef8ad0116",
+  "decision": "docs/adr/0222-localize-exterior-actor-failure-to-keyframe-manager-get.md",
+  "objective": "Identify the exact throwing substage inside the remote base addAnimSource call without activating deep-memory behavior policy.",
+  "target_control": {
+    "source_stage_work_package": "WP-1042",
+    "source_stage_result_sha256": "9c2603091bd0a2fddc8e704117ebdcbc2cc43fd5b97ffb0015be1df3fc20cb88",
+    "source_stage_manifest_sha256": "dcaadb3b1b122afbc041840c8e176d0f39ea36a47176fd60382ff79f208ba5c3",
+    "source_eboot_sha256": "f0943b1cf8f3e60edcc3dfbe1603b6373d66848717fbc833b6d1dd7668645978",
+    "trace_stage_result_sha256": "c5df5086a318e2113a10492cbc9361d02cc9d38f158e8cd76809bac6501239d4",
+    "trace_stage_manifest_sha256": "87e8b3a9a42f77028a20fcace2e9bb40491459966953e217bcae303fa7d51da9",
+    "trace_eboot_sha256": "47d661fd7f541043f405f0baf075e8d1d694e14a3181895af3233dd3a23ef809",
+    "linked_elf_sha256": "32d56d8b24f5c944df2b14bf6e50c099faf67b0d06e8535663e70dd4757e4c29",
+    "linked_elf_imports": 640,
+    "overlay_sha256": "5aa06b3d4b80bd81a9279c0671824098d00ecaa922401b10a70c813f71640994",
+    "only_payload_changes_from_wp1042": [
+      "replace USRDIR/EBOOT.BIN with the trace-only WP1043 image",
+      "add USRDIR/openmw/wp1043-base-anim-source-substage-trace.enabled"
+    ],
+    "existing_animation_source_checkpoints_observed": true,
+    "behavior_changing_deep_telemetry_active": false,
+    "production_policy_changed": false,
+    "diagnostic_trace_only": true
+  },
+  "runtime": {
+    "accepted_evidence": "reports/runtime/wp1043-owned-goty-tes3mp-base-anim-source-substage-trace-rpcs3-0001",
+    "result_sha256": "ba6c114ae69bbd26cac663913c2752d3e480ff3208dbd556e2a3a4d04b4c3eb7",
+    "tty_sha256": "78f73628f6738b6882d34ecfc738bdbf63d3e6edc5b322590fa36bf85c14de7e",
+    "frame_sha256": "e47620a8c9d6adeed288178f9d38713a07be64540d46d7024b5166a430e7df3f",
+    "decoder": "Interpreter (static)",
+    "decoder_request_honored": true,
+    "elapsed_seconds": 371.274,
+    "existing_visible_world_diagnostic_gate_passed": true,
+    "world_draws": 15,
+    "world_geometry_uploads": 343,
+    "world_region_nonblack_pixels": 2069,
+    "visually_correct_cabin_or_exterior_claimed": false,
+    "anchor_host": "192.168.7.5",
+    "anchor_delay_ms": 165000,
+    "anchor_cell": "16,4",
+    "server_pid": 5456,
+    "server_preserved": true,
+    "diagnostic_gate_passed": true,
+    "exterior_actor_render_gate_passed": false
+  },
+  "trace_scope": {
+    "remote_raw_storage_start_count": 1,
+    "remote_scope_rule": "parse only after the unique WP1041 before:raw_storage_allocation marker",
+    "substage_record_count": 9,
+    "observer_active_only_for_remote_base_source_call": true
+  },
+  "trace": {
+    "remote_sequence": [
+      "checkpoint:add_source_begin",
+      "checkpoint:keyframe_path_ready",
+      "checkpoint:single_source_before",
+      "checkpoint:single_begin",
+      "checkpoint:vfs_exists_ready",
+      "checkpoint:anim_source_alloc_before",
+      "checkpoint:anim_source_alloc_ready",
+      "checkpoint:keyframe_get_before",
+      "exception:keyframe_get_before"
+    ],
+    "keyframe_path_ready": true,
+    "vfs_exists": true,
+    "anim_source_allocated": true,
+    "throwing_substage": "keyframe_get_before",
+    "resolved_call": "Resource::KeyframeManager::get(baseKfPath)",
+    "unwind_marker": "escaping",
+    "outer_exception": "std::bad_alloc",
+    "total_memory_bytes": 223346688,
+    "available_before_bytes": 4694016,
+    "available_at_exception_bytes": 3907584,
+    "available_delta_bytes": -786432,
+    "keyframe_get_ready": false,
+    "base_animation_source_ready": false
+  },
+  "actor": {
+    "created": true,
+    "updated": true,
+    "interpolated_frames": 76,
+    "stats_updates": 1,
+    "removed": true,
+    "actor_deletes": 1,
+    "tracked_after_disconnect": 0,
+    "initial_native_draws_submitted": 0,
+    "updated_native_draws_submitted": 0
+  },
+  "validation": {
+    "formal_verifier": "13/13 passed",
+    "target_build": "incremental Cell OpenMW compile and link passed",
+    "linked_import_table": "640 imports passed",
+    "focused_python_tests": "510/510 passed for WP971-WP1043",
+    "affected_wp896_wp897_tests": "20/20 passed",
+    "compiled_host_tests": "33/33 passed with unlimited WSL stack",
+    "hardware_run": false
+  },
+  "claims": {
+    "tes3mp_current_image_exterior_actor_keyframe_manager_get_failure": true,
+    "tes3mp_current_image_exterior_actor_keyframe_get_internal_substage_identified": false,
+    "tes3mp_current_image_exterior_remote_actor_render": false,
+    "tes3mp_sustained_session": false,
+    "single_player_physical_start_to_visible_world": false,
+    "tes3mp_physical_start_to_visible_world": false
+  },
+  "selected_follow_on": {
+    "work_package": "WP-1044",
+    "objective": "Trace the existing ordered substages inside KeyframeManager::get for the base KF path, correlating an unwind marker without enabling deep-memory policy.",
+    "hardware_test_required": false,
+    "cecha_b_deferred": true
+  },
+  "rpcs3_is_physical_ps3_evidence": false
+}
