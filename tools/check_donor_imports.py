@@ -33,6 +33,40 @@ ALLOWED_EXACT = {
     PurePosixPath("platform/ps3/shader_pack/sources/ui_textured.vcg"),
     PurePosixPath("platform/ps3/shader_pack/sources/world_lit.fcg"),
     PurePosixPath("platform/ps3/shader_pack/sources/world_lit.vcg"),
+    # Native OpenMW PS3 shader sources reviewed against the port's original
+    # history. The commit next to each path is its introduction in that tree.
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_constant_color.fcg"),  # a7b65ce0
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_constant_green.fcg"),  # 0e61033f
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_constant_magenta.fcg"),  # de225c49
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_ambient_emission_vertex_color.vcg"),  # 3b65a0be
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_directional_diffuse_vertex_color.vcg"),  # 14f5297c
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_global_ambient_vertex_color.vcg"),  # c7472a6a
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_input_vertex_color.vcg"),  # 892a1461
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_material_ambient_vertex_color.vcg"),  # 12eaaf47
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_point_light_primary_vertex_color.vcg"),  # 0d178771
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_position_constant_color.vcg"),  # c44f6785
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_position_vertex_color.vcg"),  # c52fd982
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_secondary_vertex_color.vcg"),  # 05ccf8c3
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_shadow0_vertex_color.vcg"),  # 255453ad
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_shadow1_vertex_color.vcg"),  # f282b827
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_shadow2_vertex_color.vcg"),  # 53b394fd
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_signature_vertex_color.vcg"),  # 12579c92
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_view_position_vertex_color.vcg"),  # d5afaef0
+    PurePosixPath("platform/ps3/rsx/shaders/diagnostic_world_view_shadows_vertex_color.vcg"),  # c3c05ccd
+    PurePosixPath("platform/ps3/rsx/shaders/world_lit_branch_free_primary.vcg"),  # cfeebaa0
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_cloud_final_output.fcg"),  # 54f1b583
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_cloud_fragment_inputs.fcg"),  # 27384db2
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_terrain_fixed_uv.fcg"),  # 5075a4c1
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_terrain_interpolated_uv.fcg"),  # 5075a4c1
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_wpos_depth.fcg"),  # 55525ddc
+    PurePosixPath("platform/ps3/shader_pack/sources/diagnostic_wpos_depth_centered.fcg"),  # bfb998f8
+    PurePosixPath("platform/ps3/shader_pack/sources/sky.fcg"),  # 65930f4e
+    PurePosixPath("platform/ps3/shader_pack/sources/sky.vcg"),  # 65930f4e
+    PurePosixPath("platform/ps3/shader_pack/sources/terrain_base.fcg"),  # 401d0307
+    PurePosixPath("platform/ps3/shader_pack/sources/terrain_base.vcg"),  # 401d0307
+    PurePosixPath("platform/ps3/shader_pack/sources/terrain_blend.fcg"),  # 1994b6c9
+    PurePosixPath("platform/ps3/shader_pack/sources/terrain_blend.vcg"),  # 1994b6c9
+    PurePosixPath("platform/ps3/shader_pack/sources/ui_textured_stereo_mrt.fcg"),  # 92a9ec0c
     PurePosixPath("tools/check_donor_imports.py"),
     PurePosixPath("tools/verify_donor_policy.py"),
 }
