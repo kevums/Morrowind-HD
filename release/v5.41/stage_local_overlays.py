@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path, PurePosixPath
 import shutil
 
-MANIFEST = Path(__file__).with_name("OPTIONAL-OVERLAY-SHA256SUMS")
+MANIFEST = Path(__file__).with_name("MODS-ENABLED-OVERLAY-SHA256SUMS")
 
 
 def digest(path):

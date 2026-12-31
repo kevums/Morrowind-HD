@@ -12,9 +12,8 @@ In RPCS3 0.0.42, Package Manager installed the standalone PKG in an isolated pro
 
 The release includes the optional PlayStation Real 5.39 Windows companion and the previously built Intel and Apple Silicon macOS companion archives. The macOS builds use their original version labels.
 
-To restore the historical mod collection, use a local 5.41 title backup as input to stage_local_overlays.py. The helper checks each exact overlay file and stages a USRDIR tree in a new directory. Copy its contents into the installed title after the base game launches. Run the command from this directory with Python 3.11 or newer.
+Use the [Mods Enabled restoration kit](MODS-ENABLED.md) to restore the historical mod collection from a local 5.41 title backup. The helper checks each exact overlay file and stages a USRDIR tree in a new directory. Copy its contents into the installed title after the base game launches. Run the command from this directory with Python 3.11 or newer.
 
 ```text
 python stage_local_overlays.py <local-5.41-title-backup> <new-overlay-output>
 ```
-

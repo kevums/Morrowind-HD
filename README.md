@@ -25,7 +25,7 @@ Morrowind HD brings the OpenMW engine to PlayStation 3 for owners of *The Elder 
     Video/
 ```
 
-The PKG supplies the engine, runtime resources, starter settings and the owned-data configuration. The release includes a manifest for the optional overlays used in the original local build. Those overlays include game-derived art, meshes, textures and plugins, and some come from separately licensed mods. Restore them from your local 5.41 installation or matching local staging files if you want the full prior mod selection. Treat the original full-install PKG and ISO as local backups because they contain the owned content and console profile.
+The PKG supplies the engine, runtime resources, starter settings and the owned-data configuration. The release includes a manifest for the optional overlays used in the original local build. Those overlays include game-derived art, meshes, textures and plugins, and some come from separately licensed mods. The standalone PKG ships Held Light Boost and MorrowRead overlay files. To restore the full prior mod selection from a local 5.41 backup, follow the [Mods Enabled instructions](release/v5.41/MODS-ENABLED.md). Treat the original full-install PKG and ISO as local backups because they contain the owned content and console profile.
 
 ## What the port does
 
@@ -53,7 +53,3 @@ The HTML and PDF preserve the original guide. Their installer examples and bundl
 ## Verification
 
 RPCS3 installed the standalone 5.41 PKG and reached the main menu with the owner-supplied GOTY data. The package was also verified file by file. Physical PS3 and extended gameplay testing remain pending. [Release verification](release/v5.41/README.md)
-
-
-
-
