@@ -6,11 +6,11 @@ Morrowind HD brings the OpenMW engine to PlayStation 3 for owners of *The Elder 
 
 ## Install and launch
 
-1. Download **Morrowind-HD-PS3-v5.41.pkg** from the [5.41 release](../../releases/tag/v5.41). Back up existing saves and settings before installing over an older copy.
+1. Download **Morrowind-HD-PS3-v5.41-All-Mods.pkg** from the [5.41 release](../../releases/tag/v5.41). Back up existing saves and settings before installing over an older copy.
 2. Install the PKG with Package Manager on a PS3 set up for homebrew. The title ID is **OMWP00010**.
 3. Copy the **contents** of the PC GOTY installation's **Data Files** directory to the console directory below. Preserve its layout and names. You should see the six master and archive files immediately inside **content**, alongside any other original Data Files directories.
 4. If you want the original cinematics, copy your PC installation's **Video** folder into **media**, beside **content** under the paths shown below.
-5. Start **Morrowind HD** from the XMB. Start in 2D with a DualShock 3 for the initial launch check. If an existing save expects additional plugins, restore the matching mods before loading it.
+5. Start **Morrowind HD** from the XMB. Start in 2D with a DualShock 3 for the initial launch check. If a save requires plugins from outside this build, restore those before loading it.
 
 ```text
 /dev_hdd0/game/OMWP00010/USRDIR/userdata/openmw/owned-goty-v1/
@@ -25,7 +25,7 @@ Morrowind HD brings the OpenMW engine to PlayStation 3 for owners of *The Elder 
     Video/
 ```
 
-The PKG supplies the engine, runtime resources, starter settings and the owned-data configuration. The release includes a manifest for the optional overlays used in the original local build. Those overlays include game-derived art, meshes, textures and plugins, and some come from separately licensed mods. The standalone PKG ships Held Light Boost and MorrowRead overlay files. To restore the full prior mod selection from a local 5.41 backup, follow the [Mods Enabled instructions](release/v5.41/MODS-ENABLED.md). Treat the original full-install PKG and ISO as local backups because they contain the owned content and console profile.
+The **All Mods** PKG supplies the same 5.41 engine, runtime settings and complete mod overlay set used by the local build. Copy your own GOTY Data Files to the path above. The PKG uses the standard title ID and keeps saved games, persistent Lua storage and PSReal pairing data out of the installer. Pair PSReal separately if you use it. The earlier standalone and Mod Ready PKGs are smaller downloads with a limited overlay set.
 
 ## What the port does
 
@@ -35,7 +35,7 @@ The PKG supplies the engine, runtime resources, starter settings and the owned-d
 | Controls and interface | DualShock 3 menus and button hints, inventory navigation, and PlayStation Move input. Move + Navigation and Two Move have separate control schemes. |
 | Audio and dialogue | Outdoor audio and interior-weather support, mic input, and optional PlayStation Real interaction. The companion experience supports typed or spoken interactions and optional NPC jobs. Standard game dialogue and services are available through the main game. |
 | Reading | MorrowRead displays locally supplied EPUBs as a held book. It has one- and two-page layouts, seated reading, page-turn controls, and camera options. In 5.41 opening the book preserves heading, R3 toggles standing look with the right stick on DualShock 3, and revised page edges reduce stereo seams. |
-| Mods | Mod Config controls PS3 UI and gameplay options and discovers installed overlays. The optional collection adds optimization meshes, window lighting, weather, NPC routines, seating, official plugins, Inventory Extender Redone, and Watercraft. The PS3 adaptations include controller inventory navigation, companion item transfer, rowing and boat views, persistent boat storage, and a dock reset. |
+| Mods | Mod Config controls PS3 UI and gameplay options and discovers installed overlays. The All Mods package includes optimization meshes, window lighting, weather, NPC routines, seating, official plugins, Inventory Extender Redone, and Watercraft. The PS3 adaptations include controller inventory navigation, companion item transfer, rowing and boat views, persistent boat storage, and a dock reset. |
 | Multiplayer | Separate TES3MP and split-screen work is documented in the guide. Modes depend on the installed build and session setup. |
 
 ## Guides and project records
