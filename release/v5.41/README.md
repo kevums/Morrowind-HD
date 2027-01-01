@@ -4,9 +4,9 @@
 
 Use **Morrowind-HD-PS3-v5.41-All-Mods.pkg** for the complete 5.41 mod set. The package includes the same overlay files and 5.41 executable as the local full build. The six base GOTY master and archive files, other original Data Files, cinematics, PSReal pairing, saved Lua state and animated XMB media are supplied separately or remain on the console. The release includes a SHA-256 checksum and a file-by-file payload manifest. The [main installation guide](../../README.md#install-and-launch) shows where to put the GOTY files.
 
-## Earlier installers and restoration kit
+## Historical installer verification and restoration kit
 
-The standalone PS3 PKG was built from the cumulative 5.41 manifest and the 5.40 executable used by 5.41. The executable was matched against the original link record. The finalized installer was read back and all 453 files were compared to their expected payload. The XMB title remains Morrowind HD under OMWP00010.
+The earlier standalone PS3 PKG was built from the cumulative 5.41 manifest and the 5.40 executable used by 5.41. The executable was matched against the original link record. The finalized installer was read back and all 453 files were compared to their expected payload. The XMB title remains Morrowind HD under OMWP00010.
 
 - [Download checksums](SHA256SUMS)
 - [Package file inventory](PKG-PAYLOAD-SHA256SUMS)

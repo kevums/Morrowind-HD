@@ -25,7 +25,7 @@ Morrowind HD brings the OpenMW engine to PlayStation 3 for owners of *The Elder 
     Video/
 ```
 
-The **All Mods** PKG supplies the same 5.41 engine, runtime settings and complete mod overlay set used by the local build. Copy your own GOTY Data Files to the path above. The PKG uses the standard title ID and keeps saved games, persistent Lua storage and PSReal pairing data out of the installer. Pair PSReal separately if you use it. The earlier standalone and Mod Ready PKGs are smaller downloads with a limited overlay set.
+The **All Mods** PKG supplies the same 5.41 engine, runtime settings and complete mod overlay set used by the local build. Copy your own GOTY Data Files to the path above. The PKG uses the standard title ID and keeps saved games, persistent Lua storage and PSReal pairing data out of the installer. Pair PSReal separately if you use it. All Mods is the sole PKG on the release page.
 
 ## What the port does
 
